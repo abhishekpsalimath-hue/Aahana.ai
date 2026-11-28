@@ -51,3 +51,24 @@ test("includes bounded classified recovery metadata without raw tool error messa
   assert.equal(result.failures[0].retryable, false);
   assert.equal("message" in result.failures[0], false);
 });
+
+
+test("rejects raw tool errors and unbounded execution evidence", () => {
+  assert.throws(() => buildSelfImproveExecutionOutcome({
+    ...base,
+    failedToolCalls: 1,
+    failureDetails: [{ tool: "read_approved_source_file", message: "provider token leaked" }],
+  }), /classified recovery metadata/);
+  assert.throws(() => buildSelfImproveExecutionOutcome({
+    ...base,
+    executionSteps: [{ step: 1, tool: "delete_repository", status: "succeeded", outcomeCode: "TOOL_SUCCEEDED", retryAllowed: false }],
+  }), /bounded journal contract/);
+  assert.throws(() => buildSelfImproveExecutionOutcome({
+    ...base,
+    executionSteps: [{ step: 2, tool: "read_approved_source_file", status: "succeeded", outcomeCode: "TOOL_SUCCEEDED", retryAllowed: false }],
+  }), /bounded journal contract/);
+  assert.throws(() => buildSelfImproveExecutionOutcome({
+    ...base,
+    failureDetails: Array.from({ length: 9 }, () => ({ tool: "read_approved_source_file", code: "INVALID_INPUT", retryable: false, recoveryAction: "CORRECT_TOOL_ARGUMENTS" })),
+  }), /classified recovery metadata/);
+});
