@@ -19,6 +19,30 @@ export function buildSelfImproveExecutionOutcome({
   }
   if (typeof finalResponse !== "string") throw new TypeError("Final response must be a string.");
   if (!Array.isArray(acceptanceCheckLabels) || acceptanceCheckLabels.length > 5 || acceptanceCheckLabels.some((label) => typeof label !== "string" || !label.trim() || label.length > 240)) throw new TypeError("Acceptance check labels are invalid.");
+  const allowedTools = new Set([
+    "list_approved_source_files",
+    "submit_change_plan",
+    "read_approved_source_file",
+    "propose_source_changes",
+  ]);
+  if (!Array.isArray(failureDetails) || failureDetails.length > 8 ||
+      failureDetails.some((failure) => !failure || typeof failure !== "object" ||
+        !allowedTools.has(failure.tool) ||
+        typeof failure.code !== "string" || !/^[A-Z0-9_]{1,64}$/.test(failure.code) ||
+        typeof failure.retryable !== "boolean" ||
+        typeof failure.recoveryAction !== "string" || !/^[A-Z0-9_]{1,64}$/.test(failure.recoveryAction) ||
+        Object.keys(failure).some((key) => !["tool", "code", "retryable", "recoveryAction"].includes(key)))) {
+    throw new TypeError("Failure details must contain only bounded classified recovery metadata.");
+  }
+  if (!Array.isArray(executionSteps) || executionSteps.length > 8 ||
+      executionSteps.some((step, index) => !step || typeof step !== "object" ||
+        step.step !== index + 1 || !allowedTools.has(step.tool) ||
+        !["started", "succeeded", "failed"].includes(step.status) ||
+        typeof step.outcomeCode !== "string" || !/^[A-Z0-9_]{1,64}$/.test(step.outcomeCode) ||
+        typeof step.retryAllowed !== "boolean" ||
+        Object.keys(step).some((key) => !["step", "tool", "status", "outcomeCode", "retryAllowed"].includes(key)))) {
+    throw new TypeError("Execution steps must match the bounded journal contract.");
+  }
 
   let status;
   let reasonCode;
