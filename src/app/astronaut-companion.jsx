@@ -77,18 +77,24 @@ export default function AstronautCompanion({ variant = "assistant" }) {
       if (motion?.matches) stop();
       else start();
     };
-    const handleResize = () => setPosition(randomPosition());
+    const handleViewportChange = () => setPosition(randomPosition());
 
     setPosition(randomPosition());
     document.addEventListener("visibilitychange", handleVisibility);
-    window.addEventListener("resize", handleResize, { passive: true });
+    window.addEventListener("resize", handleViewportChange, { passive: true });
+    window.visualViewport?.addEventListener("resize", handleViewportChange, { passive: true });
+    window.visualViewport?.addEventListener("scroll", handleViewportChange, { passive: true });
+    mobileQuery?.addEventListener?.("change", handleViewportChange);
     motion?.addEventListener?.("change", handleMotionPreference);
     start();
 
     return () => {
       stop();
       document.removeEventListener("visibilitychange", handleVisibility);
-      window.removeEventListener("resize", handleResize);
+      window.removeEventListener("resize", handleViewportChange);
+      window.visualViewport?.removeEventListener("resize", handleViewportChange);
+      window.visualViewport?.removeEventListener("scroll", handleViewportChange);
+      mobileQuery?.removeEventListener?.("change", handleViewportChange);
       motion?.removeEventListener?.("change", handleMotionPreference);
     };
   }, []);
