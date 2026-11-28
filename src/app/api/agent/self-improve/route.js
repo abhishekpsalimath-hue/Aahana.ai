@@ -266,6 +266,7 @@ export async function POST(request) {
       if (remainingRuntimeMs <= 0) {
         return NextResponse.json({ error: `Aahana reached its ${MAX_AGENT_RUNTIME_MS / 1000}-second safety budget. No repository changes were committed.` }, { status: 504 });
       }
+      const upstreamSignal = AbortSignal.any([request.signal, AbortSignal.timeout(remainingRuntimeMs)]);
       const upstream = await fetch("https://api.groq.com/openai/v1/chat/completions", {
         method: "POST",
         headers: { Authorization: "Bearer " + apiKey, "Content-Type": "application/json" },
@@ -287,12 +288,18 @@ export async function POST(request) {
           max_completion_tokens: 4096,
           stream: false,
         }),
-        signal: AbortSignal.any([request.signal, AbortSignal.timeout(remainingRuntimeMs)]),
+        signal: upstreamSignal,
       });
       let payload;
       try {
-        payload = await readBoundedUpstreamJson(upstream);
+        payload = await readBoundedUpstreamJson(upstream, undefined, upstreamSignal);
       } catch (error) {
+        if (request.signal.aborted || error?.code === "ABORTED") {
+          return NextResponse.json({ error: "Aahana's self-improvement task was cancelled." }, { status: 499 });
+        }
+        if (upstreamSignal.aborted) {
+          return NextResponse.json({ error: "Aahana reached its execution time limit. No repository changes were committed." }, { status: 504 });
+        }
         console.error("Aahana self-improvement upstream response was rejected:", error?.code || "READ_FAILED");
         return NextResponse.json({ error: "Aahana's agent service returned an invalid or oversized response. Please try again." }, { status: 502 });
       }
