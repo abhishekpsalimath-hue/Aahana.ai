@@ -60,3 +60,16 @@ test("rejects invalid content lengths and invalid limits", async () => {
   const valid = responseFromChunks(["{}"]);
   await assert.rejects(readBoundedUpstreamJson(valid.response, 0), { code: "INVALID_RESPONSE" });
 });
+
+test("aborts a stalled upstream response and cancels its reader", async () => {
+  let cancelled = false;
+  const response = new Response(new ReadableStream({
+    pull() {},
+    cancel() { cancelled = true; },
+  }));
+  const controller = new AbortController();
+  const pending = readBoundedUpstreamJson(response, undefined, controller.signal);
+  controller.abort();
+  await assert.rejects(pending, { code: "ABORTED" });
+  assert.equal(cancelled, true);
+});
