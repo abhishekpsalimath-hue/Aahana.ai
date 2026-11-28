@@ -17,26 +17,38 @@ export default function AstronautCompanion({ variant = "assistant" }) {
 
   useEffect(() => {
     const motion = window.matchMedia?.("(prefers-reduced-motion: reduce)");
-    const mobile = window.matchMedia?.("(max-width: 760px)").matches === true;
+    const mobileQuery = window.matchMedia?.("(max-width: 760px)");
     let timer = null;
 
+    // Android Chrome's visual viewport can change height independently of the
+    // layout viewport as browser chrome expands/collapses or the keyboard opens.
+    // Use the visible viewport for placement so the portrait never drifts under
+    // the composer, footer, or browser controls.
+    const viewport = () => {
+      const visual = window.visualViewport;
+      return {
+        width: visual?.width || window.innerWidth,
+        height: visual?.height || window.innerHeight,
+        offsetTop: visual?.offsetTop || 0,
+      };
+    };
+
     // Match the rendered CSS width, then calculate the full portrait height.
-    // The old code used the width as the height too, allowing the astronaut's
-    // boots to drift into the mobile footer and desktop composer area.
     const dimensions = () => {
-      const width = mobile
-        ? 68
-        : Math.min(112, Math.max(88, window.innerWidth * 0.08));
-      return { width, height: width * (1536 / 857) };
+      const { width: viewportWidth } = viewport();
+      const mobile = mobileQuery?.matches === true;
+      const width = mobile ? 68 : Math.min(112, Math.max(88, viewportWidth * 0.08));
+      return { width, height: width * (1536 / 857), mobile };
     };
 
     const randomPosition = () => {
-      const { width, height } = dimensions();
+      const view = viewport();
+      const { width, height, mobile } = dimensions();
       const sideInset = 10;
-      const minTop = mobile ? 76 : 84;
+      const minTop = view.offsetTop + (mobile ? 76 : 84);
       const bottomReserve = mobile ? 108 : 144;
-      const maxLeft = Math.max(sideInset, window.innerWidth - width - sideInset);
-      const maxTop = Math.max(minTop, window.innerHeight - height - bottomReserve);
+      const maxLeft = Math.max(sideInset, view.width - width - sideInset);
+      const maxTop = Math.max(minTop, view.offsetTop + view.height - height - bottomReserve);
       return {
         left: Math.round(sideInset + Math.random() * Math.max(0, maxLeft - sideInset)),
         top: Math.round(minTop + Math.random() * Math.max(0, maxTop - minTop)),
