@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { getAstronautPlacement } from "./astronaut-placement.mjs";
 
 const moments = [
   { action: "drift" },
@@ -33,26 +34,15 @@ export default function AstronautCompanion({ variant = "assistant" }) {
       };
     };
 
-    // Match the rendered CSS width, then calculate the full portrait height.
-    const dimensions = () => {
-      const { width: viewportWidth } = viewport();
-      const mobile = mobileQuery?.matches === true;
-      const width = mobile ? 68 : Math.min(112, Math.max(88, viewportWidth * 0.08));
-      return { width, height: width * (1536 / 857), mobile };
-    };
-
     const randomPosition = () => {
       const view = viewport();
-      const { width, height, mobile } = dimensions();
-      const sideInset = 10;
-      const minTop = view.offsetTop + (mobile ? 76 : 84);
-      const bottomReserve = mobile ? 108 : 144;
-      const maxLeft = Math.max(sideInset, view.width - width - sideInset);
-      const maxTop = Math.max(minTop, view.offsetTop + view.height - height - bottomReserve);
-      return {
-        left: Math.round(sideInset + Math.random() * Math.max(0, maxLeft - sideInset)),
-        top: Math.round(minTop + Math.random() * Math.max(0, maxTop - minTop)),
-      };
+      const placement = getAstronautPlacement({
+        viewportWidth: view.width,
+        viewportHeight: view.height,
+        offsetTop: view.offsetTop,
+        mobile: mobileQuery?.matches === true,
+      });
+      return { left: placement.left, top: placement.top };
     };
 
     const move = () => {
