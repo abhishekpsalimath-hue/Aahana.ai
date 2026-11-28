@@ -6,7 +6,28 @@ function upstreamError(message, code) {
   return error;
 }
 
-export async function readBoundedUpstreamJson(response, maxBytes = MAX_AGENT_UPSTREAM_JSON_BYTES) {
+async function readWithAbort(reader, signal) {
+  if (!signal) return { result: await reader.read(), aborted: false };
+  if (signal.aborted) return { aborted: true };
+  let onAbort;
+  const aborted = new Promise((resolve) => {
+    onAbort = () => {
+      reader.cancel(signal.reason).catch(() => {});
+      resolve({ aborted: true });
+    };
+    signal.addEventListener("abort", onAbort, { once: true });
+  });
+  try {
+    return await Promise.race([
+      reader.read().then((result) => ({ result, aborted: false })),
+      aborted,
+    ]);
+  } finally {
+    signal.removeEventListener("abort", onAbort);
+  }
+}
+
+export async function readBoundedUpstreamJson(response, maxBytes = MAX_AGENT_UPSTREAM_JSON_BYTES, signal) {
   if (!response || typeof response !== "object" || !response.body ||
       !Number.isSafeInteger(maxBytes) || maxBytes < 1) {
     throw upstreamError("Invalid upstream response or byte limit.", "INVALID_RESPONSE");
@@ -36,7 +57,9 @@ export async function readBoundedUpstreamJson(response, maxBytes = MAX_AGENT_UPS
   let raw = "";
   try {
     while (true) {
-      const { done, value } = await reader.read();
+      const outcome = await readWithAbort(reader, signal);
+      if (outcome.aborted) throw upstreamError("Upstream response was cancelled.", "ABORTED");
+      const { done, value } = outcome.result;
       if (done) break;
       totalBytes += value.byteLength;
       if (totalBytes > maxBytes) {
