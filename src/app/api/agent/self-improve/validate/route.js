@@ -132,7 +132,6 @@ export async function POST(request) {
     // Remove GitHub access before overlaying agent-authored code or running it.
     await sandbox.update({ networkPolicy: "deny-all" });
     lifecycle.throwIfAborted();
-    lifecycle.throwIfAborted();
     await sandbox.writeFiles(changeSet.files.map((file) => ({
       path: REPOSITORY_DIR + "/" + file.path,
       content: Buffer.from(file.content, "utf8"),
