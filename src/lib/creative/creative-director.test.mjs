@@ -25,6 +25,9 @@ test("photo category directions protect portrait identity, fashion construction 
   const fashion = buildImagePrompt("Editorial fashion photography of a model wearing a red silk sari", "masterpiece");
   assert.match(fashion, /FASHION PHOTOGRAPHY/i);
   assert.match(fashion, /garment design, silhouette, cut/i);
+  const portraitFashion = buildImagePrompt("A photorealistic portrait photo in an editorial fashion campaign, wearing a tailored black suit", "masterpiece");
+  assert.match(portraitFashion, /PORTRAIT PHOTOGRAPHY/i);
+  assert.match(portraitFashion, /FASHION PHOTOGRAPHY/i);
   const product = buildImagePrompt("A studio product photograph of a perfume bottle", "masterpiece");
   assert.match(product, /PRODUCT PHOTOGRAPHY/i);
   assert.match(product, /exact product silhouette/i);
