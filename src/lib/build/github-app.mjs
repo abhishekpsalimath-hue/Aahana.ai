@@ -23,6 +23,7 @@ export function createGitHubAppJwt({ appId, privateKey, now = Math.floor(Date.no
 }
 
 const MAX_GITHUB_RESPONSE_BYTES = 2 * 1024 * 1024;
+const GITHUB_REQUEST_TIMEOUT_MS = 8_000;
 
 async function readBoundedGitHubResponse(response, maxBytes = MAX_GITHUB_RESPONSE_BYTES) {
   const declaredLength = response.headers?.get?.("content-length");
@@ -61,7 +62,9 @@ async function readBoundedGitHubResponse(response, maxBytes = MAX_GITHUB_RESPONS
   catch { throw new Error("GitHub returned invalid UTF-8."); }
 }
 
-async function githubRequest(path, token, { fetchImpl = fetch, method = "GET", body } = {}) {
+async function githubRequest(path, token, { fetchImpl = fetch, method = "GET", body, signal } = {}) {
+  const timeoutSignal = AbortSignal.timeout(GITHUB_REQUEST_TIMEOUT_MS);
+  const requestSignal = signal ? AbortSignal.any([signal, timeoutSignal]) : timeoutSignal;
   const response = await fetchImpl(API + path, {
     method,
     headers: {
@@ -72,6 +75,7 @@ async function githubRequest(path, token, { fetchImpl = fetch, method = "GET", b
     },
     ...(body ? { body: JSON.stringify(body) } : {}),
     cache: "no-store",
+    signal: requestSignal,
   });
   const text = await readBoundedGitHubResponse(response);
   let data;
@@ -85,7 +89,7 @@ async function githubRequest(path, token, { fetchImpl = fetch, method = "GET", b
   return data;
 }
 
-async function getInstallationToken(config, env, fetchImpl) {
+async function getInstallationToken(config, env, fetchImpl, signal) {
   const jwt = createGitHubAppJwt({
     appId: env.AAHANA_GITHUB_APP_ID,
     privateKey: env.AAHANA_GITHUB_PRIVATE_KEY,
@@ -95,7 +99,7 @@ async function getInstallationToken(config, env, fetchImpl) {
   const data = await githubRequest(
     "/app/installations/" + encodeURIComponent(installationId) + "/access_tokens",
     jwt,
-    { fetchImpl, method: "POST", body: { repositories: [repositoryName] } },
+    { fetchImpl, signal, method: "POST", body: { repositories: [repositoryName] }, signal },
   );
   if (typeof data.token !== "string" || !data.token) {
     throw new Error("GitHub did not issue a repository installation token.");
@@ -115,10 +119,10 @@ function gitBlobSha(content) {
     .digest("hex");
 }
 
-async function findVerifiedProposalBranch({ prefix, branch, baseSha, baseTreeSha, files, token, fetchImpl }) {
+async function findVerifiedProposalBranch({ prefix, branch, baseSha, baseTreeSha, files, token, fetchImpl, signal }) {
   let ref;
   try {
-    ref = await githubRequest(prefix + "/git/ref/heads/" + encodeURIComponent(branch), token, { fetchImpl });
+    ref = await githubRequest(prefix + "/git/ref/heads/" + encodeURIComponent(branch), token, { fetchImpl, signal });
   } catch (error) {
     if (error.status === 404) return null;
     throw error;
@@ -156,19 +160,19 @@ async function findVerifiedProposalBranch({ prefix, branch, baseSha, baseTreeSha
   return { sha: commitSha };
 }
 
-export async function getSelfBuildRepository({ env = process.env, fetchImpl = fetch } = {}) {
+export async function getSelfBuildRepository({ env = process.env, fetchImpl = fetch, signal } = {}) {
   const config = getSelfBuildConfig(env);
   if (!config.enabled) throw new Error("Aahana self-build is not configured.");
-  const token = await getInstallationToken(config, env, fetchImpl);
+  const token = await getInstallationToken(config, env, fetchImpl, signal);
   const [owner, repo] = config.repository.split("/");
   const branch = String(env.AAHANA_SELF_BUILD_BASE_BRANCH || "main");
   const ref = await githubRequest(
     "/repos/" + encodeURIComponent(owner) + "/" + encodeURIComponent(repo) + "/git/ref/heads/" + encodeURIComponent(branch),
-    token, { fetchImpl },
+    token, { fetchImpl, signal },
   );
   const tree = await githubRequest(
     "/repos/" + encodeURIComponent(owner) + "/" + encodeURIComponent(repo) + "/git/trees/" + encodeURIComponent(ref.object.sha) + "?recursive=1",
-    token, { fetchImpl },
+    token, { fetchImpl, signal },
   );
   if (tree.truncated) throw new Error("The repository tree is too large to inspect safely.");
   const approvedEntries = (tree.tree || [])
@@ -180,7 +184,7 @@ export async function getSelfBuildRepository({ env = process.env, fetchImpl = fe
   return { repository: config.repository, branch, baseSha: ref.object.sha, files };
 }
 
-export async function getSelfBuildFile({ path, ref, env = process.env, fetchImpl = fetch }) {
+export async function getSelfBuildFile({ path, ref, env = process.env, fetchImpl = fetch, signal }) {
   if (!isAllowedSelfBuildPath(path)) throw new Error("This file is outside Aahana's approved self-build scope.");
   const config = getSelfBuildConfig(env);
   if (!config.enabled) throw new Error("Aahana self-build is not configured.");
@@ -216,7 +220,7 @@ export async function getSelfBuildFile({ path, ref, env = process.env, fetchImpl
 }
 
 export async function createSelfBuildPullRequest({
-  baseSha, files, title, summary, env = process.env, fetchImpl = fetch,
+  baseSha, files, title, summary, env = process.env, fetchImpl = fetch, signal,
 }) {
   const config = getSelfBuildConfig(env);
   if (!config.enabled) throw new Error("Aahana self-build is not configured.");
@@ -254,7 +258,7 @@ export async function createSelfBuildPullRequest({
     const pinnedBaseCommit = await githubRequest(prefix + "/git/commits/" + changeSet.baseSha, token, { fetchImpl });
     const verifiedBranch = await findVerifiedProposalBranch({
       prefix, branch, baseSha: changeSet.baseSha, baseTreeSha: pinnedBaseCommit.tree.sha,
-      files: changeSet.files, token, fetchImpl,
+      files: changeSet.files, token, fetchImpl, signal,
     });
     if (!verifiedBranch || existingPullRequest.head?.sha !== verifiedBranch.sha) {
       throw new Error("The existing draft no longer matches the exact approved change set. It was not reused.");
@@ -287,17 +291,17 @@ export async function createSelfBuildPullRequest({
     const treeEntries = [];
     for (const file of changeSet.files) {
       const blob = await githubRequest(prefix + "/git/blobs", token, {
-        fetchImpl, method: "POST",
+        fetchImpl, signal, method: "POST",
         body: { content: Buffer.from(file.content, "utf8").toString("base64"), encoding: "base64" },
       });
       treeEntries.push({ path: file.path, mode: "100644", type: "blob", sha: blob.sha });
     }
     const tree = await githubRequest(prefix + "/git/trees", token, {
-      fetchImpl, method: "POST",
+      fetchImpl, signal, method: "POST",
       body: { base_tree: baseCommit.tree.sha, tree: treeEntries },
     });
     const commit = await githubRequest(prefix + "/git/commits", token, {
-      fetchImpl, method: "POST",
+      fetchImpl, signal, method: "POST",
       body: {
         message: "Aahana self-build: " + title.trim(),
         tree: tree.sha,
@@ -306,7 +310,7 @@ export async function createSelfBuildPullRequest({
     });
     try {
       await githubRequest(prefix + "/git/refs", token, {
-        fetchImpl, method: "POST",
+        fetchImpl, signal, method: "POST",
         body: { ref: "refs/heads/" + branch, sha: commit.sha },
       });
       proposalCommit = { sha: commit.sha };
@@ -315,7 +319,7 @@ export async function createSelfBuildPullRequest({
       if (error.status !== 422) throw error;
       proposalCommit = await findVerifiedProposalBranch({
         prefix, branch, baseSha: changeSet.baseSha, baseTreeSha: baseCommit.tree.sha,
-        files: changeSet.files, token, fetchImpl,
+        files: changeSet.files, token, fetchImpl, signal,
       });
       if (!proposalCommit) throw error;
     }
