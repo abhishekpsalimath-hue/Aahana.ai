@@ -33,11 +33,23 @@ test("rejects malformed, non-object, and invalid UTF-8 request bodies", async ()
   }
 });
 
-test("rejects invalid and oversized declared request lengths", async () => {
-  assert.equal((await readBoundedImageGenerationJson(requestFrom("{}", { "content-length": "2x" }))).status, 400);
-  assert.equal((await readBoundedImageGenerationJson(requestFrom("{}", {
-    "content-length": String(MAX_IMAGE_GENERATION_REQUEST_BYTES + 1),
-  }))).status, 413);
+test("rejects invalid and oversized declared request lengths and cancels their streams", async () => {
+  for (const [contentLength, expectedStatus] of [["2x", 400], [String(MAX_IMAGE_GENERATION_REQUEST_BYTES + 1), 413]]) {
+    let cancelled = false;
+    const body = new ReadableStream({
+      start(controller) { controller.enqueue(new TextEncoder().encode("{}")); },
+      cancel() { cancelled = true; },
+    });
+    const request = new Request("https://aahana.test/api/images/generate", {
+      method: "POST",
+      headers: { "content-type": "application/json", "content-length": contentLength },
+      body,
+      duplex: "half",
+    });
+    const result = await readBoundedImageGenerationJson(request);
+    assert.equal(result.status, expectedStatus);
+    assert.equal(cancelled, true);
+  }
 });
 
 test("enforces the request byte limit while streaming without a declared length", async () => {
@@ -91,7 +103,6 @@ test("rejects oversized provider responses by declared and streamed byte lengths
 test("rejects invalid provider response limits", async () => {
   assert.equal((await readBoundedImageProviderJson(responseFrom("{}"), 0)).ok, false);
 });
-
 
 test("cancels a stalled request-body read when the client disconnects", async () => {
   const controller = new AbortController();
