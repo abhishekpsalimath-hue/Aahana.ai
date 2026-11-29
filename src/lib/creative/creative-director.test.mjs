@@ -9,9 +9,64 @@ test("masterpiece image direction adds composition, lighting, and detail guidanc
   assert.match(prompt, /Treat the user prompt as a specification/i);
 });
 
+test("explicit photo prompts receive photographic optics and natural-surface guidance", () => {
+  const prompt = buildImagePrompt("A natural-light editorial photograph of a man standing beside a vintage motorcycle", "masterpiece");
+  assert.match(prompt, /believable photograph, not an illustration/i);
+  assert.match(prompt, /plausible photographic perspective/i);
+  assert.match(prompt, /natural skin texture/i);
+  assert.match(prompt, /do not add cinematic haze/i);
+  assert.match(prompt, /vintage motorcycle/i);
+});
+
+test("photo category directions protect portrait identity, fashion construction and product design", () => {
+  const portrait = buildImagePrompt("A photorealistic portrait photo of a woman, preserve her identity", "masterpiece");
+  assert.match(portrait, /PORTRAIT PHOTOGRAPHY/i);
+  assert.match(portrait, /facial proportions, age cues/i);
+  const fashion = buildImagePrompt("Editorial fashion photography of a model wearing a red silk sari", "masterpiece");
+  assert.match(fashion, /FASHION PHOTOGRAPHY/i);
+  assert.match(fashion, /garment design, silhouette, cut/i);
+  const portraitFashion = buildImagePrompt("A photorealistic portrait photo in an editorial fashion campaign, wearing a tailored black suit", "masterpiece");
+  assert.match(portraitFashion, /PORTRAIT PHOTOGRAPHY/i);
+  assert.match(portraitFashion, /FASHION PHOTOGRAPHY/i);
+  const product = buildImagePrompt("A studio product photograph of a perfume bottle", "masterpiece");
+  assert.match(product, /PRODUCT PHOTOGRAPHY/i);
+  assert.match(product, /exact product silhouette/i);
+});
+
+test("food, architecture and landscape photo directions stay tied to explicit photography requests", () => {
+  const food = buildImagePrompt("A realistic food photograph of masala dosa on a plate", "masterpiece");
+  assert.match(food, /FOOD PHOTOGRAPHY/i);
+  assert.match(food, /named dish/i);
+  const interior = buildImagePrompt("Architectural photography of a modern living room", "masterpiece");
+  assert.match(interior, /ARCHITECTURE AND INTERIOR PHOTOGRAPHY/i);
+  assert.match(interior, /straight, structurally plausible lines/i);
+  const landscape = buildImagePrompt("A photorealistic landscape photograph of the Western Ghats", "masterpiece");
+  assert.match(landscape, /LANDSCAPE PHOTOGRAPHY/i);
+  assert.match(landscape, /requested geography, season/i);
+  const illustration = buildImagePrompt("A watercolor illustration of a mountain landscape", "masterpiece");
+  assert.doesNotMatch(illustration, /LANDSCAPE PHOTOGRAPHY/i);
+});
+
+test("photographic direction does not override explicitly requested illustration styles", () => {
+  const illustration = buildImagePrompt("A hand-painted watercolor portrait with soft paper texture", "masterpiece");
+  assert.doesNotMatch(illustration, /PHOTOGRAPHIC BRIEF/i);
+  assert.match(illustration, /Match the requested medium/i);
+});
+
 test("standard image direction stays minimal and unknown quality is rejected", () => {
   assert.equal(buildImagePrompt("A portrait", "standard"), "A portrait");
   assert.equal(buildImagePrompt("A portrait", "unknown"), null);
+});
+
+test("Naruto requests receive concise anime-specific direction without generic masterpiece prompt bloat", () => {
+  const prompt = buildImagePrompt("Generate an image of Naruto Anime", "masterpiece");
+  assert.match(prompt, /Naruto Uzumaki/i);
+  assert.match(prompt, /spiky blond hair/i);
+  assert.match(prompt, /three whisker-like marks/i);
+  assert.match(prompt, /Leaf Village forehead protector/i);
+  assert.match(prompt, /Japanese anime illustration/i);
+  assert.doesNotMatch(prompt, /portfolio-worthy hero image/i);
+  assert.doesNotMatch(prompt, /Faces, hands, fingers/i);
 });
 
 test("Ardhanarishvara gets a dedicated unified-form direction before standalone Shiva matching", () => {
@@ -146,6 +201,9 @@ test("recognizes common transliterated Shiva and Hanuman devotional names", () =
 
 
 test("recognizes common transliterated names for Ganesha, Krishna and Rama", () => {
+  for (const name of ["Ganesh", "Ganesha", "Ganpati", "Ganapati"]) {
+    assert.match(buildImagePrompt("A devotional portrait of " + name, "masterpiece"), /elephant-headed Hindu deity/i, name);
+  }
   for (const name of ["Ganpati", "Ganapati", "Gajanan", "Lambodara", "Vighnaharta"]) {
     const prompt = buildImagePrompt("A devotional portrait of " + name, "masterpiece");
     assert.match(prompt, /elephant-headed Hindu deity/i, name);

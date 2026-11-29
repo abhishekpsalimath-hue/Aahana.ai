@@ -101,7 +101,7 @@ const SACRED_SUBJECT_DIRECTIONS = [
     direction: "Depict Lord Hanuman (Anjaneya) unmistakably as the Hindu monkey-faced deity, not a human saint, monk, or generic warrior. Preserve the clearly recognizable vanara face and muzzle, expressive compassionate divine eyes, traditional crown or ornaments where appropriate, gada (mace), and devotional strength. If the scene calls for it, include a saffron dhoti and a reverent devotional pose. Do not replace the monkey-faced divine form with an ordinary human face."
   },
   {
-    pattern: /\b(lord\s+)?ganesha\b|\bganapati\b|\bganpati\b|\bvinayaka\b|\bgajanan(?:a)?\b|\blambodara\b|\bvighnaharta\b|\bekadanta\b|\bvakratunda\b|\bsiddhivinayak\b/i,
+    pattern: /\b(lord\s+)?ganesh(?:a)?\b|\bganapati\b|\bganpati\b|\bvinayaka\b|\bgajanan(?:a)?\b|\blambodara\b|\bvighnaharta\b|\bekadanta\b|\bvakratunda\b|\bsiddhivinayak\b/i,
     direction: "Depict Lord Ganesha unmistakably as the elephant-headed Hindu deity, with a clear elephant face and trunk, traditional crown and ornaments, and his characteristic divine form. Never substitute an ordinary human face."
   },
   {
@@ -114,11 +114,39 @@ const SACRED_SUBJECT_DIRECTIONS = [
   }
 ];
 
+const PHOTOGRAPHY_DIRECTION = [
+  "PHOTOGRAPHIC BRIEF — create a believable photograph, not an illustration or a generic AI-art interpretation. Preserve the exact requested person, product, place, event, age cues, expression, pose, wardrobe, props, environment, and framing. Do not beautify, restyle, replace, or add people or objects.",
+  "CAMERA AND OPTICS — reproduce plausible photographic perspective, lens rendering, depth of field, focus falloff, exposure, motion rendering, and natural optical behavior. Use a camera or lens specification only when the user supplied one; otherwise choose a restrained, physically plausible setup that supports the requested framing.",
+  "LIGHT AND MATERIAL — make light direction, softness, intensity, reflections, shadows, skin tones, fabric, hair, glass, metal, and other surfaces physically coherent with the scene. Preserve natural skin texture and realistic tonal variation; avoid waxy skin, excessive retouching, artificial sharpening, halos, and synthetic-looking bokeh.",
+  "REALISM CHECK — hands, eyes, teeth, hairlines, jewelry, fabric edges, product geometry, reflections, and background perspective must remain coherent. Keep the requested scene and visual hierarchy; do not add cinematic haze, dramatic color grading, extra props, or decorative effects unless requested."
+].join(" ");
+
+const PHOTOGRAPHY_CATEGORY_DIRECTIONS = Object.freeze([
+  { pattern: /\b(?:portrait|headshot|profile\s+photo|professional\s+photo)\b/i, direction: "PORTRAIT PHOTOGRAPHY — preserve the person's identity, facial proportions, age cues, expression, skin tone and natural asymmetries. Use believable facial perspective, natural catchlights and realistic hair detail. Do not reshape facial features, apply beauty-filter skin, or change age or expression." },
+  { pattern: /\b(?:fashion|outfit|apparel|garment|clothing)\b/i, direction: "FASHION PHOTOGRAPHY — preserve garment design, silhouette, cut, seams, closures, pattern, color, fit and accessories. Show believable fabric weight, drape, folds and stitching. Do not redesign garments or add accessories." },
+  { pattern: /\b(?:product|packaging|bottle|watch|shoe|sneaker|jewelry)\b/i, direction: "PRODUCT PHOTOGRAPHY — preserve the exact product silhouette, proportions, components, label placement, material and finish. Keep typography, reflections and contact shadows coherent. Do not invent features, distort logos or change product design." },
+  { pattern: /\b(?:food|dish|meal|recipe|plated|cuisine|dessert)\b/i, direction: "FOOD PHOTOGRAPHY — keep ingredients and plating plausible and faithful to the named dish. Render natural food texture, realistic moisture and believable portion scale. Avoid plastic-looking surfaces, excessive garnish or unrequested props." },
+  { pattern: /\b(?:architecture|architectural|building|interior|room|kitchen|living\s+room)\b/i, direction: "ARCHITECTURE AND INTERIOR PHOTOGRAPHY — maintain straight, structurally plausible lines and consistent perspective. Preserve layout, openings, furniture positions, materials and proportions. Keep doors, windows and built-in elements geometrically coherent." },
+  { pattern: /\b(?:landscape|mountain|forest|beach|seascape|cityscape|nature)\b/i, direction: "LANDSCAPE PHOTOGRAPHY — preserve requested geography, season, weather, time of day and horizon placement. Maintain believable atmospheric depth, natural scale and coherent light direction. Do not add landmarks or weather effects unless requested." }
+]);
+
+const NARUTO_ANIME_DIRECTION = [
+  "Anime character direction: depict Naruto Uzumaki as the clearly recognizable character, with spiky blond hair, bright blue eyes, three whisker-like marks on each cheek, a Leaf Village forehead protector, and his familiar orange-and-black ninja outfit.",
+  "Use polished Japanese anime illustration, confident expressive eyes, clean cel-shaded forms, crisp linework, a vivid orange-and-blue palette, and dynamic but readable composition. Preserve the user's requested pose, setting, framing, and any additional scene details. Keep the character design consistent; do not substitute a generic ninja or add unrequested characters, captions, or watermarks."
+].join(" ");
+
 export function buildImagePrompt(prompt, quality = "masterpiece") {
   if (quality !== "standard" && quality !== "masterpiece") return null;
+  const naruto = /\b(naruto|uzumaki)\b/i.test(prompt);
+  if (naruto) return [prompt, NARUTO_ANIME_DIRECTION].join("\n\n");
   const subject = SACRED_SUBJECT_DIRECTIONS.find(({ pattern }) => pattern.test(prompt));
+  const isPhotographyRequest = /\b(?:photos?|photograph(?:s|y|ic)?|photorealistic|realistic\s+photo|dslr)\b/i.test(prompt);
+  const photography = isPhotographyRequest ? PHOTOGRAPHY_DIRECTION : "";
+  const photographyCategory = isPhotographyRequest
+    ? PHOTOGRAPHY_CATEGORY_DIRECTIONS.filter(({ pattern }) => pattern.test(prompt)).map(({ direction }) => direction).join("\n\n")
+    : "";
   const direction = quality === "masterpiece" ? IMAGE_MASTERPIECE_DIRECTION : "";
-  return [prompt, subject?.direction, direction].filter(Boolean).join("\n\n");
+  return [prompt, subject?.direction, photography, photographyCategory, direction].filter(Boolean).join("\n\n");
 }
 
 export function buildImageEditPrompt(referencePrompt, editPrompt) {
