@@ -58,6 +58,23 @@ test("inspects only approved repository source paths at a pinned base commit", a
   assert.match(calls[0].options.headers.Authorization, /^Bearer /);
 });
 
+test("propagates request cancellation into GitHub App API calls", async () => {
+  const controller = new AbortController();
+  let receivedSignal;
+  const fetchImpl = async (_url, options) => {
+    receivedSignal = options.signal;
+    return new Promise((_, reject) => {
+      if (options.signal.aborted) return reject(options.signal.reason);
+      options.signal.addEventListener("abort", () => reject(options.signal.reason), { once: true });
+    });
+  };
+  const pending = getSelfBuildRepository({ env, fetchImpl, signal: controller.signal });
+  await new Promise((resolve) => setImmediate(resolve));
+  controller.abort(new Error("request cancelled"));
+  await assert.rejects(pending, /request cancelled/);
+  assert.equal(receivedSignal.aborted, true);
+});
+
 test("defaults to main instead of the Preview deployment branch when no explicit base branch is configured", async () => {
   const calls = [];
   const previewEnv = { ...env, AAHANA_SELF_BUILD_BASE_BRANCH: "", VERCEL_GIT_COMMIT_REF: "feat/preview-self-build" };
