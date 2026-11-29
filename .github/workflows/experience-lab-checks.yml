@@ -1,4 +1,5 @@
 name: Aahana interactive experience lab checks
+# Revalidate this stacked PR against the current Core Intelligence evaluation catalogue.
 
 on:
   pull_request:
