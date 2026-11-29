@@ -11,6 +11,7 @@ test("mobile portrait placement stays inside visual viewport safe areas", () => 
     random: () => 1,
   });
   assert.equal(placement.width, 68);
+  assert.equal(placement.visible, true);
   assert.equal(placement.height, 68 * ASTRONAUT_ASPECT_RATIO);
   assert.ok(placement.left + placement.width <= 390 - 10);
   assert.ok(placement.top + placement.height <= 24 + 620 - 108 + 1);
@@ -25,6 +26,7 @@ test("desktop placement scales within its viewport and respects composer reserve
     random: () => 1,
   });
   assert.equal(placement.width, 112);
+  assert.equal(placement.visible, true);
   assert.ok(placement.left + placement.width <= 1430);
   assert.ok(placement.top + placement.height <= 900 - 144 + 1);
 });
@@ -48,6 +50,18 @@ test("chooses horizontal and vertical positions independently", () => {
   });
   assert.equal(placement.left, 10);
   assert.equal(placement.top, Math.round(24 + 76 + Math.max(0, 24 + 700 - (24 + 76) - placement.height - 108)));
+});
+
+test("hides the companion when a mobile keyboard leaves no safe vertical space", () => {
+  const placement = getAstronautPlacement({
+    viewportWidth: 390,
+    viewportHeight: 250,
+    offsetTop: 0,
+    mobile: true,
+    random: () => 0.5,
+  });
+  assert.equal(placement.visible, false);
+  assert.ok(placement.width < 44);
 });
 
 test("rejects non-finite random placement samples", () => {
