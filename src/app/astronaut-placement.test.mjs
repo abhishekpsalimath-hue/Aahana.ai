@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { ASTRONAUT_ASPECT_RATIO, getAstronautPlacement } from "./astronaut-placement.mjs";
+import { ASTRONAUT_ASPECT_RATIO, ASTRONAUT_MOVE_INTERVAL_MS, ASTRONAUT_POSITION_TRANSITION_MS, getAstronautPlacement } from "./astronaut-placement.mjs";
 
 test("mobile portrait placement stays inside visual viewport safe areas", () => {
   const placement = getAstronautPlacement({
@@ -73,4 +73,10 @@ test("rejects non-finite random placement samples", () => {
 test("invalid viewport geometry fails closed", () => {
   assert.throws(() => getAstronautPlacement({ viewportWidth: 0, viewportHeight: 500 }), TypeError);
   assert.throws(() => getAstronautPlacement({ viewportWidth: 500, viewportHeight: 500, offsetTop: -1 }), TypeError);
+});
+
+
+test("astronaut waits for its flight transition to finish before choosing another destination", () => {
+  assert.ok(ASTRONAUT_MOVE_INTERVAL_MS > ASTRONAUT_POSITION_TRANSITION_MS);
+  assert.equal(ASTRONAUT_MOVE_INTERVAL_MS - ASTRONAUT_POSITION_TRANSITION_MS, 2000);
 });
