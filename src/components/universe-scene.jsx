@@ -2,6 +2,7 @@
 
 import { useEffect, useRef } from "react";
 import * as THREE from "three";
+import { getUniverseParticleBudget } from "./universe-particle-budget.mjs";
 
 export default function UniverseScene() {
   const canvasRef = useRef(null);
@@ -147,7 +148,7 @@ export default function UniverseScene() {
     scene.add(rimLight);
 
     // Mobile/low-power devices retain the layered sky but use bounded particle buffers.
-    const starCount = lowPower ? 1100 : compact ? 1500 : 6400;
+    const { starCount, nearStarCount } = getUniverseParticleBudget({ lowPower, compact });
     const starPositions = new Float32Array(starCount * 3);
     const starColors = new Float32Array(starCount * 3);
     const palette = [new THREE.Color(0xffffff), new THREE.Color(0xffdfbd), new THREE.Color(0xcbb5ff), new THREE.Color(0x9caef0)];
@@ -1072,7 +1073,7 @@ export default function UniverseScene() {
     // A stream of near-field stars travels towards the viewer, creating
     // genuine forward movement rather than rotating a static star dome.
     // Preserve 20,000 forward-travelling stars on desktop, 10,000 on capable phones, and a bounded 6,000 on constrained devices.
-    const nearStarCount = lowPower ? 1200 : compact ? 2200 : 16000;
+
     const nearStarPositions = new Float32Array(nearStarCount * 3);
     const nearStarColors = new Float32Array(nearStarCount * 3);
     const nearStarSpeeds = new Float32Array(nearStarCount);
