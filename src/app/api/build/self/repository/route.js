@@ -5,7 +5,7 @@ import { getSelfBuildRepository } from "@/lib/build/github-app.mjs";
 
 export const runtime = "nodejs";
 
-export async function GET() {
+export async function GET(request) {
   const supabase = await createClient();
   const { data: { user }, error } = await supabase.auth.getUser();
   if (error || !user) return NextResponse.json({ error: "Please sign in to inspect Aahana's repository." }, { status: 401 });
@@ -15,7 +15,7 @@ export async function GET() {
     return NextResponse.json({ error: "Aahana Self-Build is available only to its authorized owner." }, { status: 403 });
   }
   try {
-    const repository = await getSelfBuildRepository();
+    const repository = await getSelfBuildRepository({ signal: request.signal });
     return NextResponse.json(repository, { headers: { "Cache-Control": "private, no-store" } });
   } catch (error) {
     console.error("Aahana self-build repository inspection failed:", error?.message || "unknown error");
