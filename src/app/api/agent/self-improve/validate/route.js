@@ -4,6 +4,7 @@ import { createClient } from "@/lib/supabase/server";
 import { getSelfBuildConfig, isSelfBuildOwner, isAllowedSelfBuildPath, validateSelfBuildChangeSet } from "@/lib/build/self-build-policy.mjs";
 import { getSelfBuildRepository, getSelfBuildFile } from "@/lib/build/github-app.mjs";
 import { createValidationToken } from "../approval-token.mjs";
+import { createSandboxLifecycle } from "../sandbox-lifecycle.mjs";
 
 export const runtime = "nodejs";
 export const maxDuration = 180;
@@ -17,14 +18,6 @@ const REPOSITORY_DIR = "Aahana.ai";
 
 function tail(value) {
   return String(value || "").slice(-MAX_OUTPUT_CHARS);
-}
-
-function throwIfAborted(signal) {
-  if (signal?.aborted) {
-    const error = new Error("Validation request cancelled.");
-    error.code = "ABORTED";
-    throw error;
-  }
 }
 
 async function commandOutput(command) {
@@ -91,18 +84,11 @@ export async function POST(request) {
   }
 
   let sandbox;
-  let sandboxStopPromise;
-  const stopSandbox = () => {
-    if (!sandbox) return Promise.resolve();
-    if (!sandboxStopPromise) sandboxStopPromise = sandbox.stop().catch(() => {});
-    return sandboxStopPromise;
-  };
-  const onAbort = () => { void stopSandbox(); };
-  request.signal.addEventListener("abort", onAbort, { once: true });
+  const lifecycle = createSandboxLifecycle(request.signal);
   try {
-    throwIfAborted(request.signal);
+    lifecycle.throwIfAborted();
     const repository = await getSelfBuildRepository({ signal: request.signal });
-    throwIfAborted(request.signal);
+    lifecycle.throwIfAborted();
     if (repository.baseSha !== baseSha) {
       return NextResponse.json({ error: "Aahana's base branch changed. Refresh the repository and review the latest source before validating." }, { status: 409 });
     }
@@ -118,7 +104,7 @@ export async function POST(request) {
       }
       seen.add(item.path);
       const original = await getSelfBuildFile({ path: item.path, ref: baseSha, signal: request.signal });
-      throwIfAborted(request.signal);
+      lifecycle.throwIfAborted();
       if (original.sha !== item.baseVersion) {
         return NextResponse.json({ error: "A source file changed after it was reviewed. Refresh and review it again: " + item.path }, { status: 409 });
       }
@@ -139,26 +125,27 @@ export async function POST(request) {
       networkPolicy: { allow: ["github.com", "codeload.github.com"] },
     });
 
-    // If the client cancelled while the bounded sandbox creation was pending,
-    // stop it immediately before performing any validation work.
-    throwIfAborted(request.signal);
+    // If the client cancelled while bounded sandbox creation was pending,
+    // attach() stops it immediately before any validation work begins.
+    await lifecycle.attach(sandbox);
+    lifecycle.throwIfAborted();
     // Remove GitHub access before overlaying agent-authored code or running it.
     await sandbox.update({ networkPolicy: "deny-all" });
-    throwIfAborted(request.signal);
-    throwIfAborted(request.signal);
+    lifecycle.throwIfAborted();
+    lifecycle.throwIfAborted();
     await sandbox.writeFiles(changeSet.files.map((file) => ({
       path: REPOSITORY_DIR + "/" + file.path,
       content: Buffer.from(file.content, "utf8"),
     })));
-    throwIfAborted(request.signal);
+    lifecycle.throwIfAborted();
 
     // Remove any committed environment or npm config files before dependency resolution.
     await sandbox.runCommand({ cmd: "find", args: [".", "-type", "f", "(", "-name", ".env*", "-o", "-name", ".npmrc", ")", "-delete"], cwd: REPOSITORY_DIR, timeout: 5000 });
-    throwIfAborted(request.signal);
+    lifecycle.throwIfAborted();
 
     // Dependencies may come only from the public npm registry. Lifecycle scripts are disabled.
     await sandbox.update({ networkPolicy: { allow: ["registry.npmjs.org"] } });
-    throwIfAborted(request.signal);
+    lifecycle.throwIfAborted();
     const install = await sandbox.runCommand({
       cmd: "npm",
       args: ["install", "--ignore-scripts", "--package-lock=false", "--no-audit", "--no-fund", "--registry=https://registry.npmjs.org/"],
@@ -166,7 +153,7 @@ export async function POST(request) {
       timeout: MAX_INSTALL_MS,
     });
     const installOutput = await commandOutput(install);
-    throwIfAborted(request.signal);
+    lifecycle.throwIfAborted();
     await sandbox.update({ networkPolicy: "deny-all" });
     if (install.exitCode !== 0) {
       return NextResponse.json({
@@ -184,7 +171,7 @@ export async function POST(request) {
       timeout: MAX_BUILD_MS,
     });
     const buildOutput = await commandOutput(build);
-    throwIfAborted(request.signal);
+    lifecycle.throwIfAborted();
     return NextResponse.json({
       ok: build.exitCode === 0,
       stage: "production_build",
@@ -203,7 +190,6 @@ export async function POST(request) {
     console.error("Aahana isolated self-validation failed:", error?.message || "unknown error");
     return NextResponse.json({ error: "Aahana could not complete isolated validation. No repository changes were committed." }, { status: 502 });
   } finally {
-    request.signal.removeEventListener("abort", onAbort);
-    await stopSandbox();
+    await lifecycle.cleanup();
   }
 }
