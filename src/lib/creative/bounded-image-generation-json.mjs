@@ -26,14 +26,24 @@ async function readWithAbort(reader, signal, reason) {
   }
 }
 
+async function cancelRequestBody(request, reason) {
+  await request.body?.cancel(reason).catch(() => {});
+}
+
 export async function readBoundedImageGenerationJson(request, maxBytes = MAX_IMAGE_GENERATION_REQUEST_BYTES, signal = request.signal) {
   if (!Number.isSafeInteger(maxBytes) || maxBytes < 1) return { ok: false, status: 500, error: "Invalid request limit." };
   if (signal?.aborted) return { ok: false, status: 499, error: "Image generation cancelled.", aborted: true };
 
   const declaredLength = request.headers.get("content-length");
   if (declaredLength !== null) {
-    if (!/^\d+$/.test(declaredLength)) return { ok: false, status: 400, error: "Invalid request size." };
-    if (Number(declaredLength) > maxBytes) return { ok: false, status: 413, error: "Image-generation request is too large." };
+    if (!/^\\d+$/.test(declaredLength)) {
+      await cancelRequestBody(request, "Invalid request content length.");
+      return { ok: false, status: 400, error: "Invalid request size." };
+    }
+    if (Number(declaredLength) > maxBytes) {
+      await cancelRequestBody(request, "Request size limit exceeded.");
+      return { ok: false, status: 413, error: "Image-generation request is too large." };
+    }
   }
   if (!request.body) return { ok: false, status: 400, error: "Invalid request." };
 
@@ -84,7 +94,7 @@ export async function readBoundedImageProviderJson(response, maxBytes = MAX_IMAG
   }
   const declaredLength = response.headers.get("content-length");
   if (declaredLength !== null) {
-    if (!/^\d+$/.test(declaredLength) || Number(declaredLength) > maxBytes) {
+    if (!/^\\d+$/.test(declaredLength) || Number(declaredLength) > maxBytes) {
       await response.body?.cancel("Provider response exceeds the allowed size.").catch(() => {});
       return { ok: false, error: "Provider response is too large or invalid." };
     }
