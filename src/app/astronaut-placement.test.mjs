@@ -37,6 +37,25 @@ test("placement is deterministic at both random boundaries", () => {
   assert.ok(max.top >= min.top);
 });
 
+test("chooses horizontal and vertical positions independently", () => {
+  const samples = [0, 1];
+  const placement = getAstronautPlacement({
+    viewportWidth: 390,
+    viewportHeight: 700,
+    offsetTop: 24,
+    mobile: true,
+    random: () => samples.shift(),
+  });
+  assert.equal(placement.left, 10);
+  assert.equal(placement.top, Math.round(24 + 76 + Math.max(0, 24 + 700 - (24 + 76) - placement.height - 108)));
+});
+
+test("rejects non-finite random placement samples", () => {
+  assert.throws(() => getAstronautPlacement({
+    viewportWidth: 390, viewportHeight: 700, mobile: true, random: () => Number.NaN,
+  }), TypeError);
+});
+
 test("invalid viewport geometry fails closed", () => {
   assert.throws(() => getAstronautPlacement({ viewportWidth: 0, viewportHeight: 500 }), TypeError);
   assert.throws(() => getAstronautPlacement({ viewportWidth: 500, viewportHeight: 500, offsetTop: -1 }), TypeError);
