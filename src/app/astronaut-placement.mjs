@@ -20,11 +20,17 @@ export function getAstronautPlacement({
   const bottomReserve = mobile ? 108 : 144;
   const maxLeft = Math.max(sideInset, viewportWidth - width - sideInset);
   const maxTop = Math.max(minTop, offsetTop + viewportHeight - height - bottomReserve);
-  const boundedRandom = Math.min(1, Math.max(0, random()));
+  const sample = () => {
+    const value = random();
+    if (!Number.isFinite(value)) throw new TypeError("Random placement samples must be finite.");
+    return Math.min(1, Math.max(0, value));
+  };
+  const horizontalRandom = sample();
+  const verticalRandom = sample();
 
   return {
-    left: Math.round(sideInset + boundedRandom * Math.max(0, maxLeft - sideInset)),
-    top: Math.round(minTop + boundedRandom * Math.max(0, maxTop - minTop)),
+    left: Math.round(sideInset + horizontalRandom * Math.max(0, maxLeft - sideInset)),
+    top: Math.round(minTop + verticalRandom * Math.max(0, maxTop - minTop)),
     width,
     height,
   };
