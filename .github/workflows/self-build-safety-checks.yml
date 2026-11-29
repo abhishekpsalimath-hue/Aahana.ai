@@ -3,6 +3,7 @@ on:
   pull_request:
     branches:
       - main
+      - fix/core-knowledge-intelligence-mainline
     paths:
       - "src/app/api/agent/self-improve/**"
       - "src/app/api/build/self/**"
