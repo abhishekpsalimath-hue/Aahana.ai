@@ -67,11 +67,21 @@ export function summarizeKnowledgeEvaluation(results) {
       dimension, average(rows.map((row) => row[dimension])),
     ]));
     const failureTags = [...new Set(rows.flatMap((row) => row.criticalFailureTags))].sort();
+    const completedCaseIds = new Set(rows.map((row) => row.caseId.trim()));
+    const missingCases = KNOWLEDGE_EVALUATION_CASES
+      .map((item) => item.id)
+      .filter((caseId) => !completedCaseIds.has(caseId));
+    const complete = missingCases.length === 0;
+    const observedPassRate = Number((passed / rows.length).toFixed(3));
     return {
       model,
       cases: rows.length,
+      expectedCases: KNOWLEDGE_EVALUATION_CASES.length,
+      complete,
+      missingCases,
       passedCases: passed,
-      passRate: Number((passed / rows.length).toFixed(3)),
+      passRate: complete ? observedPassRate : null,
+      observedPassRate,
       dimensionAverages,
       overallAverage: average(rows.flatMap((row) => DIMENSIONS.map((dimension) => row[dimension]))),
       criticalFailureCases: rows.filter((row) => row.criticalFailureTags.length > 0).length,
