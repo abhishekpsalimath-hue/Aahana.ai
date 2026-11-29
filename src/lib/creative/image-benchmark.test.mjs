@@ -119,3 +119,11 @@ test("validates hard-failure tags and rejects malformed or duplicate tags", () =
     assert.throws(() => summarizeImageBenchmark([result({ hardFailureTags })]), /hardFailureTags must be a unique array/);
   }
 });
+
+
+test("normalizes hard-failure tag whitespace in summaries", () => {
+  const summary = summarizeImageBenchmark([
+    result({ hardFailureTags: ["  wrong-subject-identity  "] }),
+  ])[0];
+  assert.deepEqual(summary.hardFailureTags, ["wrong-subject-identity"]);
+});
