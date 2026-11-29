@@ -1,0 +1,62 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import {
+  summarizeKnowledgeEvaluation,
+  KNOWLEDGE_EVALUATION_DIMENSIONS,
+  KNOWLEDGE_SCORE_MAX,
+  KNOWLEDGE_SCORE_MINIMUM,
+} from "./knowledge-evaluation-scoring.mjs";
+
+function row(overrides = {}) {
+  return {
+    caseId: "history-primary-evidence",
+    model: "aahana-test",
+    coverage: 3,
+    evidence: 2,
+    reasoning: 3,
+    uncertainty: 2,
+    criticalFailureTags: [],
+    ...overrides,
+  };
+}
+
+test("exposes a fixed, bounded rubric", () => {
+  assert.deepEqual(KNOWLEDGE_EVALUATION_DIMENSIONS, ["coverage", "evidence", "reasoning", "uncertainty"]);
+  assert.equal(KNOWLEDGE_SCORE_MAX, 3);
+  assert.equal(KNOWLEDGE_SCORE_MINIMUM, 2);
+});
+
+test("passes a case only when every dimension clears the threshold and no critical failure exists", () => {
+  const summary = summarizeKnowledgeEvaluation([
+    row(),
+    row({ caseId: "science-causation", coverage: 3, evidence: 3, reasoning: 3, uncertainty: 3, criticalFailureTags: ["unsupported-causation"] }),
+    row({ caseId: "astronomy-evidence", uncertainty: 1 }),
+  ])[0];
+  assert.equal(summary.cases, 3);
+  assert.equal(summary.passedCases, 1);
+  assert.equal(summary.passRate, 0.333);
+  assert.equal(summary.criticalFailureCases, 1);
+  assert.deepEqual(summary.criticalFailureTags, ["unsupported-causation"]);
+});
+
+test("groups models deterministically and reports dimension averages", () => {
+  const summary = summarizeKnowledgeEvaluation([
+    row({ model: "z-model" }),
+    row({ model: "a-model", caseId: "science-causation", evidence: 1 }),
+  ]);
+  assert.deepEqual(summary.map((item) => item.model), ["a-model", "z-model"]);
+  assert.equal(summary[0].dimensionAverages.evidence, 1);
+  assert.equal(summary[0].passedCases, 0);
+});
+
+test("rejects empty input, unknown cases, invalid scores, and malformed failure tags", () => {
+  assert.throws(() => summarizeKnowledgeEvaluation([]), /at least one/);
+  assert.throws(() => summarizeKnowledgeEvaluation([row({ caseId: "not-a-case" })]), /unknown case/);
+  assert.throws(() => summarizeKnowledgeEvaluation([row({ coverage: 4 })]), /coverage/);
+  assert.throws(() => summarizeKnowledgeEvaluation([row({ evidence: 1.5 })]), /evidence/);
+  assert.throws(() => summarizeKnowledgeEvaluation([row({ criticalFailureTags: ["x", "x"] })]), /unique/);
+});
+
+test("rejects duplicate model and case pairs", () => {
+  assert.throws(() => summarizeKnowledgeEvaluation([row(), row()]), /Duplicate result/);
+});
