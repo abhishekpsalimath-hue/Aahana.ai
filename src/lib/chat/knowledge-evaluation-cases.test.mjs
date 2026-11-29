@@ -5,8 +5,12 @@ import { KNOWLEDGE_EVALUATION_CASES, KNOWLEDGE_EVALUATION_CRITERIA } from "./kno
 test("knowledge evaluation cases have unique stable IDs and cover distinct domains", () => {
   const ids = KNOWLEDGE_EVALUATION_CASES.map((item) => item.id);
   assert.equal(new Set(ids).size, ids.length);
-  assert.ok(KNOWLEDGE_EVALUATION_CASES.length >= 10);
-  assert.ok(new Set(KNOWLEDGE_EVALUATION_CASES.map((item) => item.domain)).size >= 8);
+  assert.ok(KNOWLEDGE_EVALUATION_CASES.length >= 20);
+  const domains = new Set(KNOWLEDGE_EVALUATION_CASES.map((item) => item.domain));
+  assert.ok(domains.size >= 18);
+  for (const domain of ["philosophy", "linguistics", "engineering", "ecology", "economics", "geography", "music", "public-health", "art-history", "computer-science"]) {
+    assert.ok(domains.has(domain), `missing evaluation domain: ${domain}`);
+  }
 });
 
 test("every case has a concrete prompt and observable answer criteria", () => {
