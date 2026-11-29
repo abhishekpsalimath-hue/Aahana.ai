@@ -54,6 +54,22 @@ test("groups models deterministically and reports dimension averages", () => {
   assert.equal(summary[0].observedPassRate, 0);
 });
 
+test("reports per-domain coverage and withholds domain pass rates when a domain is incomplete", () => {
+  const summary = summarizeKnowledgeEvaluation([row()])[0];
+  const byDomain = new Map(summary.domainSummaries.map((item) => [item.domain, item]));
+  const history = byDomain.get("history");
+  const philosophy = byDomain.get("philosophy");
+  assert.equal(history.cases, 1);
+  assert.equal(history.expectedCases, 1);
+  assert.equal(history.complete, true);
+  assert.equal(history.passRate, 1);
+  assert.equal(philosophy.cases, 0);
+  assert.equal(philosophy.complete, false);
+  assert.equal(philosophy.passRate, null);
+  assert.equal(philosophy.observedPassRate, null);
+  assert.deepEqual(philosophy.missingCases, ["philosophy-ethical-frameworks"]);
+});
+
 test("rejects empty input, unknown cases, invalid scores, and malformed failure tags", () => {
   assert.throws(() => summarizeKnowledgeEvaluation([]), /at least one/);
   assert.throws(() => summarizeKnowledgeEvaluation([row({ caseId: "not-a-case" })]), /unknown case/);
@@ -76,4 +92,6 @@ test("reports a final pass rate only when every evaluation case is scored", asyn
   assert.deepEqual(summary.missingCases, []);
   assert.equal(summary.passRate, 1);
   assert.equal(summary.observedPassRate, 1);
+  assert.equal(summary.domainSummaries.length, new Set(KNOWLEDGE_EVALUATION_CASES.map((item) => item.domain)).size);
+  assert.ok(summary.domainSummaries.every((item) => item.complete && item.passRate === 1));
 });
