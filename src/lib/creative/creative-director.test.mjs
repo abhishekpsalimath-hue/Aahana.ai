@@ -9,6 +9,21 @@ test("masterpiece image direction adds composition, lighting, and detail guidanc
   assert.match(prompt, /Treat the user prompt as a specification/i);
 });
 
+test("explicit photo prompts receive photographic optics and natural-surface guidance", () => {
+  const prompt = buildImagePrompt("A natural-light editorial photograph of a man standing beside a vintage motorcycle", "masterpiece");
+  assert.match(prompt, /believable photograph, not an illustration/i);
+  assert.match(prompt, /plausible photographic perspective/i);
+  assert.match(prompt, /natural skin texture/i);
+  assert.match(prompt, /do not add cinematic haze/i);
+  assert.match(prompt, /vintage motorcycle/i);
+});
+
+test("photographic direction does not override explicitly requested illustration styles", () => {
+  const illustration = buildImagePrompt("A hand-painted watercolor portrait with soft paper texture", "masterpiece");
+  assert.doesNotMatch(illustration, /PHOTOGRAPHIC BRIEF/i);
+  assert.match(illustration, /Match the requested medium/i);
+});
+
 test("standard image direction stays minimal and unknown quality is rejected", () => {
   assert.equal(buildImagePrompt("A portrait", "standard"), "A portrait");
   assert.equal(buildImagePrompt("A portrait", "unknown"), null);
