@@ -99,7 +99,7 @@ async function getInstallationToken(config, env, fetchImpl, signal) {
   const data = await githubRequest(
     "/app/installations/" + encodeURIComponent(installationId) + "/access_tokens",
     jwt,
-    { fetchImpl, signal, method: "POST", body: { repositories: [repositoryName] }, signal },
+    { fetchImpl, signal, method: "POST", body: { repositories: [repositoryName] } },
   );
   if (typeof data.token !== "string" || !data.token) {
     throw new Error("GitHub did not issue a repository installation token.");
@@ -131,13 +131,13 @@ async function findVerifiedProposalBranch({ prefix, branch, baseSha, baseTreeSha
   if (typeof commitSha !== "string" || !commitSha) {
     throw new Error("An interrupted proposal branch could not be verified safely.");
   }
-  const commit = await githubRequest(prefix + "/git/commits/" + encodeURIComponent(commitSha), token, { fetchImpl });
+  const commit = await githubRequest(prefix + "/git/commits/" + encodeURIComponent(commitSha), token, { fetchImpl, signal });
   if (commit.parents?.length !== 1 || commit.parents[0]?.sha !== baseSha) {
     throw new Error("An existing proposal branch does not match the pinned base commit.");
   }
   const [baseTree, proposalTree] = await Promise.all([
-    githubRequest(prefix + "/git/trees/" + encodeURIComponent(baseTreeSha) + "?recursive=1", token, { fetchImpl }),
-    githubRequest(prefix + "/git/trees/" + encodeURIComponent(commit.tree?.sha || "") + "?recursive=1", token, { fetchImpl }),
+    githubRequest(prefix + "/git/trees/" + encodeURIComponent(baseTreeSha) + "?recursive=1", token, { fetchImpl, signal }),
+    githubRequest(prefix + "/git/trees/" + encodeURIComponent(commit.tree?.sha || "") + "?recursive=1", token, { fetchImpl, signal }),
   ]);
   if (baseTree.truncated || proposalTree.truncated) {
     throw new Error("An existing proposal branch is too large to verify safely.");
@@ -188,12 +188,12 @@ export async function getSelfBuildFile({ path, ref, env = process.env, fetchImpl
   if (!isAllowedSelfBuildPath(path)) throw new Error("This file is outside Aahana's approved self-build scope.");
   const config = getSelfBuildConfig(env);
   if (!config.enabled) throw new Error("Aahana self-build is not configured.");
-  const token = await getInstallationToken(config, env, fetchImpl);
+  const token = await getInstallationToken(config, env, fetchImpl, signal);
   const [owner, repo] = config.repository.split("/");
   const branch = String(env.AAHANA_SELF_BUILD_BASE_BRANCH || "main");
   const data = await githubRequest(
     "/repos/" + encodeURIComponent(owner) + "/" + encodeURIComponent(repo) + "/contents/" + repositoryPath(path) + "?ref=" + encodeURIComponent(ref || branch),
-    token, { fetchImpl },
+    token, { fetchImpl, signal },
   );
   if (data.type !== "file" || typeof data.content !== "string" || data.encoding !== "base64") {
     throw new Error("GitHub did not return a supported text source file.");
@@ -232,7 +232,7 @@ export async function createSelfBuildPullRequest({
     throw new Error("A change summary must be 1–5,000 characters.");
   }
 
-  const token = await getInstallationToken(config, env, fetchImpl);
+  const token = await getInstallationToken(config, env, fetchImpl, signal);
   const [owner, repo] = config.repository.split("/");
   const baseBranch = String(env.AAHANA_SELF_BUILD_BASE_BRANCH || "main");
   const prefix = "/repos/" + encodeURIComponent(owner) + "/" + encodeURIComponent(repo);
@@ -246,7 +246,7 @@ export async function createSelfBuildPullRequest({
   const existingPullRequests = await githubRequest(
     prefix + "/pulls?state=all&head=" + encodeURIComponent(owner + ":" + branch) + "&base=" + encodeURIComponent(baseBranch),
     token,
-    { fetchImpl },
+    { fetchImpl, signal },
   );
   const existingPullRequest = Array.isArray(existingPullRequests)
     ? existingPullRequests.find((item) => item.head?.ref === branch && item.base?.ref === baseBranch)
@@ -255,7 +255,7 @@ export async function createSelfBuildPullRequest({
     if (existingPullRequest.state !== "open") {
       throw new Error("An earlier proposal for this exact change set is closed. Prepare a fresh change set instead of reusing a closed draft.");
     }
-    const pinnedBaseCommit = await githubRequest(prefix + "/git/commits/" + changeSet.baseSha, token, { fetchImpl });
+    const pinnedBaseCommit = await githubRequest(prefix + "/git/commits/" + changeSet.baseSha, token, { fetchImpl, signal });
     const verifiedBranch = await findVerifiedProposalBranch({
       prefix, branch, baseSha: changeSet.baseSha, baseTreeSha: pinnedBaseCommit.tree.sha,
       files: changeSet.files, token, fetchImpl, signal,
@@ -276,13 +276,13 @@ export async function createSelfBuildPullRequest({
   }
 
   const currentRef = await githubRequest(
-    prefix + "/git/ref/heads/" + encodeURIComponent(baseBranch), token, { fetchImpl },
+    prefix + "/git/ref/heads/" + encodeURIComponent(baseBranch), token, { fetchImpl, signal },
   );
   if (currentRef.object?.sha !== changeSet.baseSha) {
     throw new Error("Aahana's base branch changed. Refresh the repository before creating a pull request.");
   }
 
-  const baseCommit = await githubRequest(prefix + "/git/commits/" + changeSet.baseSha, token, { fetchImpl });
+  const baseCommit = await githubRequest(prefix + "/git/commits/" + changeSet.baseSha, token, { fetchImpl, signal });
   let proposalCommit = await findVerifiedProposalBranch({
     prefix, branch, baseSha: changeSet.baseSha, baseTreeSha: baseCommit.tree.sha,
     files: changeSet.files, token, fetchImpl,
@@ -350,7 +350,7 @@ export async function createSelfBuildPullRequest({
     const racedPullRequests = await githubRequest(
       prefix + "/pulls?state=open&head=" + encodeURIComponent(owner + ":" + branch) + "&base=" + encodeURIComponent(baseBranch),
       token,
-      { fetchImpl },
+      { fetchImpl, signal },
     );
     const racedPullRequest = Array.isArray(racedPullRequests)
       ? racedPullRequests.find((item) => item.state === "open" && item.head?.ref === branch && item.base?.ref === baseBranch)
