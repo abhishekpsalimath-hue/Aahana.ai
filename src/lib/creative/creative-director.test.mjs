@@ -157,6 +157,9 @@ test("recognizes common transliterated Shiva and Hanuman devotional names", () =
 
 
 test("recognizes common transliterated names for Ganesha, Krishna and Rama", () => {
+  for (const name of ["Ganesh", "Ganesha", "Ganpati", "Ganapati"]) {
+    assert.match(buildImagePrompt("A devotional portrait of " + name, "masterpiece"), /elephant-headed Hindu deity/i, name);
+  }
   for (const name of ["Ganpati", "Ganapati", "Gajanan", "Lambodara", "Vighnaharta"]) {
     const prompt = buildImagePrompt("A devotional portrait of " + name, "masterpiece");
     assert.match(prompt, /elephant-headed Hindu deity/i, name);
