@@ -1,12 +1,12 @@
 "use client";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 
 const panel = { marginTop: 18, padding: 18, border: "1px solid #514365", borderRadius: 18, background: "#171323", color: "#f4efff" };
 const button = { border: "1px solid #766292", borderRadius: 999, padding: "9px 14px", background: "#302544", color: "#f5edff", cursor: "pointer", fontWeight: 600 };
 const muted = { color: "#b9adc9", fontSize: 13, lineHeight: 1.55 };
 
-async function send(url, body) {
-  const response = await fetch(url, { method: "POST", credentials: "same-origin", cache: "no-store", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
+async function send(url, body, signal) {
+  const response = await fetch(url, { method: "POST", credentials: "same-origin", cache: "no-store", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body), signal });
   const data = await response.json().catch(() => ({}));
   if (!response.ok) throw new Error(data.error || "The request could not be completed.");
   return data;
@@ -26,6 +26,7 @@ export default function AahanaSelfBuildPanel() {
   const [pullRequest, setPullRequest] = useState(null);
   const [finalResponse, setFinalResponse] = useState("");
   const [execution, setExecution] = useState(null);
+  const activeRequest = useRef(null);
 
   useEffect(() => {
     let active = true;
@@ -37,37 +38,47 @@ export default function AahanaSelfBuildPanel() {
     return () => { active = false; };
   }, []);
 
+  function beginRequest() { const controller = new AbortController(); activeRequest.current = controller; return controller; }
+  function finishRequest(controller) { if (activeRequest.current === controller) activeRequest.current = null; setBusy(false); }
+  function cancelRequest() { activeRequest.current?.abort(); }
+
+  useEffect(() => () => activeRequest.current?.abort(), []);
+
   async function preparePlan() {
+    const controller = beginRequest();
     setBusy(true); setError(""); setPlan(null); setProposals([]); setValidation(null); setPullRequest(null); setFinalResponse("");
     try {
-      const data = await send("/api/agent/self-improve", { task, phase: "plan", pathHint: null });
+      const data = await send("/api/agent/self-improve", { task, phase: "plan", pathHint: null }, controller.signal);
       setPlan(data.changePlan); setApprovalToken(data.approvalToken); setBaseSha(data.repository.baseSha); setFinalResponse(data.finalResponse || ""); setExecution(data.execution || null);
-    } catch (e) { setError(e.message || "Aahana could not prepare a plan."); }
-    finally { setBusy(false); }
+    } catch (e) { setError(controller.signal.aborted ? "Request cancelled." : (e.message || "Aahana could not prepare a plan.")); }
+    finally { finishRequest(controller); }
   }
 
   async function approveAndRun() {
     if (!plan || !approvalToken || !baseSha) return;
+    const controller = beginRequest();
     setBusy(true); setError(""); setProposals([]); setValidation(null); setPullRequest(null);
     try {
-      const data = await send("/api/agent/self-improve", { task, phase: "execute", pathHint: null, approvedPlan: plan, approvedBaseSha: baseSha, approvalToken });
+      const data = await send("/api/agent/self-improve", { task, phase: "execute", pathHint: null, approvedPlan: plan, approvedBaseSha: baseSha, approvalToken }, controller.signal);
       setProposals(Array.isArray(data.proposals) ? data.proposals : []); setFinalResponse(data.finalResponse || ""); setExecution(data.execution || null); setApprovalToken("");
-    } catch (e) { setError(e.message || "Aahana could not complete the approved task."); }
-    finally { setBusy(false); }
+    } catch (e) { setError(controller.signal.aborted ? "Request cancelled." : (e.message || "Aahana could not complete the approved task.")); }
+    finally { finishRequest(controller); }
   }
 
   async function validateProposal() {
     if (!proposals.length || !baseSha) return;
+    const controller = beginRequest();
     setBusy(true); setError(""); setValidation(null);
     try {
-      const data = await send("/api/agent/self-improve/validate", { baseSha, files: proposals.map((f) => ({ path: f.path, baseVersion: f.baseVersion, content: f.updatedContent })) });
+      const data = await send("/api/agent/self-improve/validate", { baseSha, files: proposals.map((f) => ({ path: f.path, baseVersion: f.baseVersion, content: f.updatedContent })) }, controller.signal);
       setValidation(data);
-    } catch (e) { setError(e.message || "Isolated validation could not run."); }
-    finally { setBusy(false); }
+    } catch (e) { setError(controller.signal.aborted ? "Request cancelled." : (e.message || "Isolated validation could not run.")); }
+    finally { finishRequest(controller); }
   }
 
   async function createDraftPullRequest() {
     if (!proposals.length || !baseSha || !validation?.ok) return;
+    const controller = beginRequest();
     setBusy(true); setError(""); setPullRequest(null);
     try {
       const data = await send("/api/build/self/pull-request", {
@@ -75,10 +86,10 @@ export default function AahanaSelfBuildPanel() {
         summary: [plan?.problem || "A focused Aahana self-improvement.", plan?.approach || "", "Acceptance checks: " + (plan?.acceptanceChecks || []).join("; "), "Isolated validation passed."].filter(Boolean).join("\n\n"),
         files: proposals.map((f) => ({ path: f.path, content: f.updatedContent })),
         validationToken: validation?.validationToken,
-      });
+      }, controller.signal);
       setPullRequest(data.pullRequest);
-    } catch (e) { setError(e.message || "A draft pull request could not be created."); }
-    finally { setBusy(false); }
+    } catch (e) { setError(controller.signal.aborted ? "Request cancelled." : (e.message || "A draft pull request could not be created.")); }
+    finally { finishRequest(controller); }
   }
 
   if (!status?.ownerAllowed) return null;
@@ -101,6 +112,7 @@ export default function AahanaSelfBuildPanel() {
         <div style={{ display: "flex", gap: 9, flexWrap: "wrap" }}>
           <button type="button" style={button} disabled={busy || !task.trim() || !status.agentReady} onClick={preparePlan}>{busy ? "Working…" : "Ask Aahana to plan"}</button>
           {plan && !proposals.length && <button type="button" style={button} disabled={busy} onClick={approveAndRun}>Approve plan & let Aahana work</button>}
+          {busy && <button type="button" style={button} onClick={cancelRequest}>Cancel request</button>}
         </div>
         {plan && <div style={{ borderTop: "1px solid #514365", paddingTop: 12 }}>
           <strong>{plan.title}</strong><p style={muted}>{plan.problem}</p><p style={muted}>{plan.approach}</p>
