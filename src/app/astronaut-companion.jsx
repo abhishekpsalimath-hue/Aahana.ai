@@ -42,7 +42,7 @@ export default function AstronautCompanion({ variant = "assistant" }) {
         offsetTop: view.offsetTop,
         mobile: mobileQuery?.matches === true,
       });
-      return { left: placement.left, top: placement.top };
+      return { left: placement.left, top: placement.top, width: placement.width, visible: placement.visible };
     };
 
     const move = () => {
@@ -91,7 +91,7 @@ export default function AstronautCompanion({ variant = "assistant" }) {
 
   const current = moments[moment];
   return (
-    <aside className={`astronaut-companion astronaut-companion--${variant} astronaut-action--${current.action}`} aria-label="Aahana astronaut companion" style={position ? { left: `${position.left}px`, top: `${position.top}px`, visibility: "visible" } : { visibility: "hidden" }}>
+    <aside className={`astronaut-companion astronaut-companion--${variant} astronaut-action--${current.action}`} aria-label="Aahana astronaut companion" style={position ? { left: `${position.left}px`, top: `${position.top}px`, width: `${position.width}px`, visibility: position.visible ? "visible" : "hidden" } : { visibility: "hidden" }}>
       <img
         className="astronaut-companion__image"
         src="/astronaut.webp"
