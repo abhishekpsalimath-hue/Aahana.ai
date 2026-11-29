@@ -13,11 +13,16 @@ export function getAstronautPlacement({
     throw new TypeError("A valid visual viewport is required.");
   }
 
-  const width = mobile ? 68 : Math.min(112, Math.max(88, viewportWidth * 0.08));
-  const height = width * ASTRONAUT_ASPECT_RATIO;
+  const desiredWidth = mobile ? 68 : Math.min(112, Math.max(88, viewportWidth * 0.08));
   const sideInset = 10;
   const minTop = offsetTop + (mobile ? 76 : 84);
   const bottomReserve = mobile ? 108 : 144;
+  // If the Android keyboard leaves too little vertical room, shrink the
+  // companion to fit or hide it rather than letting it cover the composer.
+  const availableHeight = Math.max(0, viewportHeight - (minTop - offsetTop) - bottomReserve);
+  const width = mobile ? Math.min(desiredWidth, availableHeight / ASTRONAUT_ASPECT_RATIO) : desiredWidth;
+  const height = width * ASTRONAUT_ASPECT_RATIO;
+  const visible = width >= (mobile ? 44 : 64) && viewportWidth >= width + sideInset * 2;
   const maxLeft = Math.max(sideInset, viewportWidth - width - sideInset);
   const maxTop = Math.max(minTop, offsetTop + viewportHeight - height - bottomReserve);
   const sample = () => {
@@ -33,5 +38,6 @@ export function getAstronautPlacement({
     top: Math.round(minTop + verticalRandom * Math.max(0, maxTop - minTop)),
     width,
     height,
+    visible,
   };
 }
