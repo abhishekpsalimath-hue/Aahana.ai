@@ -78,7 +78,7 @@ export async function POST(request) {
     if (!response.ok || !imageMimeType) {
       const providerStatus = response.status;
       const failure = classifyCloudflareImageFailure(providerStatus, result?.errors);
-      console.error("Aahana image provider request failed:", { status: providerStatus, code: failure.code || "unknown", providerError: result?.errors?.[0]?.message || "No valid image returned" });
+      console.error("Aahana image provider request failed:", { status: providerStatus, code: failure.code || "unknown" });
       return NextResponse.json({ error: failure.message }, { status: failure.status });
     }
 
