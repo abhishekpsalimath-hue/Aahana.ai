@@ -50,7 +50,7 @@ Score meanings:
 - **4 — Strong:** brief is substantially followed with only minor defects.
 - **5 — Exacting:** all important constraints are respected and the result is clean and coherent.
 
-For each output, record a short reason for every score below 4 and tag concrete failures (wrong count, wrong identity, anatomy, layout, text, style drift, cultural mismatch, hallucinated object, malformed geometry, clipping, or other).
+For each output, record a short reason for every score below 4 and tag concrete failures (wrong count, wrong identity, anatomy, layout, text, style drift, cultural mismatch, hallucinated object, malformed geometry, clipping, or other). Record hard failures separately in `hardFailureTags`; a hard failure blocks case acceptance even if the numeric average is high. The summary must report hard-failure count, rate and unique tags separately from average scores.
 
 ## Hard-failure checks
 
