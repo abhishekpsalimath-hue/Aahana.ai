@@ -100,3 +100,22 @@ test("rejects duplicate model and case pairs and malformed optional metrics", ()
   assert.throws(() => summarizeImageBenchmark([result({ latencySeconds: -1 })]), /latencySeconds/);
   assert.throws(() => summarizeImageBenchmark([result({ exactTextPass: "yes" })]), /exactTextPass/);
 });
+
+
+test("hard failures block acceptance even when average scores are high", () => {
+  const summary = summarizeImageBenchmark([
+    result({ caseId: "IMG-001", subjectFidelity: 5, attributeFidelity: 5, compositionFidelity: 5, constraintFidelity: 5, visualCoherence: 5, hardFailureTags: ["wrong-subject-identity"] }),
+    result({ caseId: "IMG-002", subjectFidelity: 5, attributeFidelity: 5, compositionFidelity: 5, constraintFidelity: 5, visualCoherence: 5 }),
+  ])[0];
+  assert.equal(summary.acceptedCases, 1);
+  assert.equal(summary.hardFailureCases, 1);
+  assert.equal(summary.hardFailureRate, 0.5);
+  assert.deepEqual(summary.hardFailureTags, ["wrong-subject-identity"]);
+  assert.equal(summary.caseAcceptanceRate, 0.5);
+});
+
+test("validates hard-failure tags and rejects malformed or duplicate tags", () => {
+  for (const hardFailureTags of ["wrong-subject-identity", ["", ""], ["same", "same"], [42]]) {
+    assert.throws(() => summarizeImageBenchmark([result({ hardFailureTags })]), /hardFailureTags must be a unique array/);
+  }
+});
