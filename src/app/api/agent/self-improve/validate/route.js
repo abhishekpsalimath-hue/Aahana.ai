@@ -19,6 +19,14 @@ function tail(value) {
   return String(value || "").slice(-MAX_OUTPUT_CHARS);
 }
 
+function throwIfAborted(signal) {
+  if (signal?.aborted) {
+    const error = new Error("Validation request cancelled.");
+    error.code = "ABORTED";
+    throw error;
+  }
+}
+
 async function commandOutput(command) {
   const [stdout, stderr] = await Promise.all([
     command.stdout().catch(() => ""),
@@ -83,8 +91,18 @@ export async function POST(request) {
   }
 
   let sandbox;
+  let sandboxStopPromise;
+  const stopSandbox = () => {
+    if (!sandbox) return Promise.resolve();
+    if (!sandboxStopPromise) sandboxStopPromise = sandbox.stop().catch(() => {});
+    return sandboxStopPromise;
+  };
+  const onAbort = () => { void stopSandbox(); };
+  request.signal.addEventListener("abort", onAbort, { once: true });
   try {
-    const repository = await getSelfBuildRepository();
+    throwIfAborted(request.signal);
+    const repository = await getSelfBuildRepository({ signal: request.signal });
+    throwIfAborted(request.signal);
     if (repository.baseSha !== baseSha) {
       return NextResponse.json({ error: "Aahana's base branch changed. Refresh the repository and review the latest source before validating." }, { status: 409 });
     }
@@ -99,7 +117,8 @@ export async function POST(request) {
         return NextResponse.json({ error: "The reviewed change set contains an invalid or duplicate file." }, { status: 400 });
       }
       seen.add(item.path);
-      const original = await getSelfBuildFile({ path: item.path, ref: baseSha });
+      const original = await getSelfBuildFile({ path: item.path, ref: baseSha, signal: request.signal });
+      throwIfAborted(request.signal);
       if (original.sha !== item.baseVersion) {
         return NextResponse.json({ error: "A source file changed after it was reviewed. Refresh and review it again: " + item.path }, { status: 409 });
       }
@@ -120,18 +139,26 @@ export async function POST(request) {
       networkPolicy: { allow: ["github.com", "codeload.github.com"] },
     });
 
+    // If the client cancelled while the bounded sandbox creation was pending,
+    // stop it immediately before performing any validation work.
+    throwIfAborted(request.signal);
     // Remove GitHub access before overlaying agent-authored code or running it.
     await sandbox.update({ networkPolicy: "deny-all" });
+    throwIfAborted(request.signal);
+    throwIfAborted(request.signal);
     await sandbox.writeFiles(changeSet.files.map((file) => ({
       path: REPOSITORY_DIR + "/" + file.path,
       content: Buffer.from(file.content, "utf8"),
     })));
+    throwIfAborted(request.signal);
 
     // Remove any committed environment or npm config files before dependency resolution.
     await sandbox.runCommand({ cmd: "find", args: [".", "-type", "f", "(", "-name", ".env*", "-o", "-name", ".npmrc", ")", "-delete"], cwd: REPOSITORY_DIR, timeout: 5000 });
+    throwIfAborted(request.signal);
 
     // Dependencies may come only from the public npm registry. Lifecycle scripts are disabled.
     await sandbox.update({ networkPolicy: { allow: ["registry.npmjs.org"] } });
+    throwIfAborted(request.signal);
     const install = await sandbox.runCommand({
       cmd: "npm",
       args: ["install", "--ignore-scripts", "--package-lock=false", "--no-audit", "--no-fund", "--registry=https://registry.npmjs.org/"],
@@ -139,6 +166,7 @@ export async function POST(request) {
       timeout: MAX_INSTALL_MS,
     });
     const installOutput = await commandOutput(install);
+    throwIfAborted(request.signal);
     await sandbox.update({ networkPolicy: "deny-all" });
     if (install.exitCode !== 0) {
       return NextResponse.json({
@@ -156,6 +184,7 @@ export async function POST(request) {
       timeout: MAX_BUILD_MS,
     });
     const buildOutput = await commandOutput(build);
+    throwIfAborted(request.signal);
     return NextResponse.json({
       ok: build.exitCode === 0,
       stage: "production_build",
@@ -168,9 +197,13 @@ export async function POST(request) {
       validationToken: build.exitCode === 0 ? createValidationToken({ userId: user.id, baseSha, files: changeSet.files }) : null,
     }, { status: build.exitCode === 0 ? 200 : 422, headers: { "Cache-Control": "private, no-store" } });
   } catch (error) {
+    if (request.signal.aborted || error?.code === "ABORTED") {
+      return NextResponse.json({ error: "Aahana's isolated validation was cancelled. The sandbox is being stopped." }, { status: 499 });
+    }
     console.error("Aahana isolated self-validation failed:", error?.message || "unknown error");
     return NextResponse.json({ error: "Aahana could not complete isolated validation. No repository changes were committed." }, { status: 502 });
   } finally {
-    if (sandbox) await sandbox.stop().catch(() => {});
+    request.signal.removeEventListener("abort", onAbort);
+    await stopSandbox();
   }
 }
