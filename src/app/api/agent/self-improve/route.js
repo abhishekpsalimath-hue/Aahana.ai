@@ -172,7 +172,7 @@ export async function POST(request) {
 
   let repository;
   try {
-    repository = await getSelfBuildRepository();
+    repository = await getSelfBuildRepository({ signal: request.signal });
   } catch (error) {
     console.error("Aahana self-improvement repository inspection failed:", error?.message || "unknown error");
     return NextResponse.json({ error: "Aahana could not inspect its repository. Check the GitHub App connection." }, { status: 503 });
@@ -393,7 +393,7 @@ export async function POST(request) {
             }
             let file = readFiles.get(path);
             if (!file) {
-              file = await getSelfBuildFile({ path, ref: repository.baseSha });
+              file = await getSelfBuildFile({ path, ref: repository.baseSha, signal: request.signal });
               const fileBytes = Buffer.byteLength(file.content, "utf8");
               if (fileBytes > 120 * 1024) throw new Error("This source file exceeds the 120 KB agent context limit. Choose a smaller focused file.");
               if (readFiles.size >= MAX_PROPOSED_FILES) throw new Error("The agent may read at most three distinct files per task.");
