@@ -285,7 +285,7 @@ export async function createSelfBuildPullRequest({
   const baseCommit = await githubRequest(prefix + "/git/commits/" + changeSet.baseSha, token, { fetchImpl, signal });
   let proposalCommit = await findVerifiedProposalBranch({
     prefix, branch, baseSha: changeSet.baseSha, baseTreeSha: baseCommit.tree.sha,
-    files: changeSet.files, token, fetchImpl,
+    files: changeSet.files, token, fetchImpl, signal,
   });
   if (!proposalCommit) {
     const treeEntries = [];
@@ -327,7 +327,7 @@ export async function createSelfBuildPullRequest({
   let pullRequest;
   try {
     pullRequest = await githubRequest(prefix + "/pulls", token, {
-      fetchImpl, method: "POST",
+      fetchImpl, signal, method: "POST",
       body: {
         title: title.trim(),
         head: branch,
@@ -358,7 +358,7 @@ export async function createSelfBuildPullRequest({
     if (!racedPullRequest) throw error;
     const verifiedBranch = await findVerifiedProposalBranch({
       prefix, branch, baseSha: changeSet.baseSha, baseTreeSha: baseCommit.tree.sha,
-      files: changeSet.files, token, fetchImpl,
+      files: changeSet.files, token, fetchImpl, signal,
     });
     if (!verifiedBranch || racedPullRequest.head?.sha !== verifiedBranch.sha || verifiedBranch.sha !== proposalCommit.sha) {
       throw new Error("A concurrent draft proposal could not be verified against the exact approved change set.");
