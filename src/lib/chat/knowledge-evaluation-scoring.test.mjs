@@ -34,7 +34,10 @@ test("passes a case only when every dimension clears the threshold and no critic
   ])[0];
   assert.equal(summary.cases, 3);
   assert.equal(summary.passedCases, 1);
-  assert.equal(summary.passRate, 0.333);
+  assert.equal(summary.passRate, null, "partial results must not be reported as a final pass rate");
+  assert.equal(summary.observedPassRate, 0.333);
+  assert.equal(summary.complete, false);
+  assert.ok(summary.missingCases.includes("sculpture-attribution"));
   assert.equal(summary.criticalFailureCases, 1);
   assert.deepEqual(summary.criticalFailureTags, ["unsupported-causation"]);
 });
@@ -47,6 +50,8 @@ test("groups models deterministically and reports dimension averages", () => {
   assert.deepEqual(summary.map((item) => item.model), ["a-model", "z-model"]);
   assert.equal(summary[0].dimensionAverages.evidence, 1);
   assert.equal(summary[0].passedCases, 0);
+  assert.equal(summary[0].passRate, null);
+  assert.equal(summary[0].observedPassRate, 0);
 });
 
 test("rejects empty input, unknown cases, invalid scores, and malformed failure tags", () => {
@@ -59,4 +64,16 @@ test("rejects empty input, unknown cases, invalid scores, and malformed failure 
 
 test("rejects duplicate model and case pairs", () => {
   assert.throws(() => summarizeKnowledgeEvaluation([row(), row()]), /Duplicate result/);
+});
+
+test("reports a final pass rate only when every evaluation case is scored", async () => {
+  const { KNOWLEDGE_EVALUATION_CASES } = await import("./knowledge-evaluation-cases.mjs");
+  const completeResults = KNOWLEDGE_EVALUATION_CASES.map((item) => row({ caseId: item.id }));
+  const summary = summarizeKnowledgeEvaluation(completeResults)[0];
+  assert.equal(summary.complete, true);
+  assert.equal(summary.cases, KNOWLEDGE_EVALUATION_CASES.length);
+  assert.equal(summary.expectedCases, KNOWLEDGE_EVALUATION_CASES.length);
+  assert.deepEqual(summary.missingCases, []);
+  assert.equal(summary.passRate, 1);
+  assert.equal(summary.observedPassRate, 1);
 });
