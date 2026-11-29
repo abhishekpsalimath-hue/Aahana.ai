@@ -61,6 +61,7 @@ export async function POST(request) {
       files: body?.files,
       title: body?.title,
       summary: body?.summary,
+      signal: request.signal,
     });
     return NextResponse.json({ pullRequest: result }, { status: result.reused ? 200 : 201, headers: { "Cache-Control": "private, no-store" } });
   } catch (error) {
