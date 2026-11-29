@@ -114,6 +114,13 @@ const SACRED_SUBJECT_DIRECTIONS = [
   }
 ];
 
+const PHOTOGRAPHY_DIRECTION = [
+  "PHOTOGRAPHIC BRIEF — create a believable photograph, not an illustration or a generic AI-art interpretation. Preserve the exact requested person, product, place, event, age cues, expression, pose, wardrobe, props, environment, and framing. Do not beautify, restyle, replace, or add people or objects.",
+  "CAMERA AND OPTICS — reproduce plausible photographic perspective, lens rendering, depth of field, focus falloff, exposure, motion rendering, and natural optical behavior. Use a camera or lens specification only when the user supplied one; otherwise choose a restrained, physically plausible setup that supports the requested framing.",
+  "LIGHT AND MATERIAL — make light direction, softness, intensity, reflections, shadows, skin tones, fabric, hair, glass, metal, and other surfaces physically coherent with the scene. Preserve natural skin texture and realistic tonal variation; avoid waxy skin, excessive retouching, artificial sharpening, halos, and synthetic-looking bokeh.",
+  "REALISM CHECK — hands, eyes, teeth, hairlines, jewelry, fabric edges, product geometry, reflections, and background perspective must remain coherent. Keep the requested scene and visual hierarchy; do not add cinematic haze, dramatic color grading, extra props, or decorative effects unless requested."
+].join(" ");
+
 const NARUTO_ANIME_DIRECTION = [
   "Anime character direction: depict Naruto Uzumaki as the clearly recognizable character, with spiky blond hair, bright blue eyes, three whisker-like marks on each cheek, a Leaf Village forehead protector, and his familiar orange-and-black ninja outfit.",
   "Use polished Japanese anime illustration, confident expressive eyes, clean cel-shaded forms, crisp linework, a vivid orange-and-blue palette, and dynamic but readable composition. Preserve the user's requested pose, setting, framing, and any additional scene details. Keep the character design consistent; do not substitute a generic ninja or add unrequested characters, captions, or watermarks."
@@ -124,8 +131,10 @@ export function buildImagePrompt(prompt, quality = "masterpiece") {
   const naruto = /\b(naruto|uzumaki)\b/i.test(prompt);
   if (naruto) return [prompt, NARUTO_ANIME_DIRECTION].join("\n\n");
   const subject = SACRED_SUBJECT_DIRECTIONS.find(({ pattern }) => pattern.test(prompt));
+  const isPhotographyRequest = /\\b(?:photo(?:graph)?s?|photorealistic|realistic\\s+photo|dslr|editorial\\s+photography|product\\s+photography|fashion\\s+photography|studio\\s+photography)\\b/i.test(prompt);
+  const photography = isPhotographyRequest ? PHOTOGRAPHY_DIRECTION : "";
   const direction = quality === "masterpiece" ? IMAGE_MASTERPIECE_DIRECTION : "";
-  return [prompt, subject?.direction, direction].filter(Boolean).join("\n\n");
+  return [prompt, subject?.direction, photography, direction].filter(Boolean).join("\n\n");
 }
 
 export function buildImageEditPrompt(referencePrompt, editPrompt) {
