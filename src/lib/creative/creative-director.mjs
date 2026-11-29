@@ -101,7 +101,7 @@ const SACRED_SUBJECT_DIRECTIONS = [
     direction: "Depict Lord Hanuman (Anjaneya) unmistakably as the Hindu monkey-faced deity, not a human saint, monk, or generic warrior. Preserve the clearly recognizable vanara face and muzzle, expressive compassionate divine eyes, traditional crown or ornaments where appropriate, gada (mace), and devotional strength. If the scene calls for it, include a saffron dhoti and a reverent devotional pose. Do not replace the monkey-faced divine form with an ordinary human face."
   },
   {
-    pattern: /\b(lord\s+)?ganesha\b|\bganapati\b|\bganpati\b|\bvinayaka\b|\bgajanan(?:a)?\b|\blambodara\b|\bvighnaharta\b|\bekadanta\b|\bvakratunda\b|\bsiddhivinayak\b/i,
+    pattern: /\b(lord\s+)?ganesh(?:a)?\b|\bganapati\b|\bganpati\b|\bvinayaka\b|\bgajanan(?:a)?\b|\blambodara\b|\bvighnaharta\b|\bekadanta\b|\bvakratunda\b|\bsiddhivinayak\b/i,
     direction: "Depict Lord Ganesha unmistakably as the elephant-headed Hindu deity, with a clear elephant face and trunk, traditional crown and ornaments, and his characteristic divine form. Never substitute an ordinary human face."
   },
   {
