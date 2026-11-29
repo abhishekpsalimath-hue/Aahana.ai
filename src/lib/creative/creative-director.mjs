@@ -131,7 +131,7 @@ export function buildImagePrompt(prompt, quality = "masterpiece") {
   const naruto = /\b(naruto|uzumaki)\b/i.test(prompt);
   if (naruto) return [prompt, NARUTO_ANIME_DIRECTION].join("\n\n");
   const subject = SACRED_SUBJECT_DIRECTIONS.find(({ pattern }) => pattern.test(prompt));
-  const isPhotographyRequest = /\\b(?:photo(?:graph)?s?|photorealistic|realistic\\s+photo|dslr|editorial\\s+photography|product\\s+photography|fashion\\s+photography|studio\\s+photography)\\b/i.test(prompt);
+  const isPhotographyRequest = /\b(?:photo(?:graph)?s?|photorealistic|realistic\s+photo|dslr|editorial\s+photography|product\s+photography|fashion\s+photography|studio\s+photography)\b/i.test(prompt);
   const photography = isPhotographyRequest ? PHOTOGRAPHY_DIRECTION : "";
   const direction = quality === "masterpiece" ? IMAGE_MASTERPIECE_DIRECTION : "";
   return [prompt, subject?.direction, photography, direction].filter(Boolean).join("\n\n");
