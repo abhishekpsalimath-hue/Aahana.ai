@@ -18,6 +18,32 @@ test("explicit photo prompts receive photographic optics and natural-surface gui
   assert.match(prompt, /vintage motorcycle/i);
 });
 
+test("photo category directions protect portrait identity, fashion construction and product design", () => {
+  const portrait = buildImagePrompt("A photorealistic portrait photo of a woman, preserve her identity", "masterpiece");
+  assert.match(portrait, /PORTRAIT PHOTOGRAPHY/i);
+  assert.match(portrait, /facial proportions, age cues/i);
+  const fashion = buildImagePrompt("Editorial fashion photography of a model wearing a red silk sari", "masterpiece");
+  assert.match(fashion, /FASHION PHOTOGRAPHY/i);
+  assert.match(fashion, /garment design, silhouette, cut/i);
+  const product = buildImagePrompt("A studio product photograph of a perfume bottle", "masterpiece");
+  assert.match(product, /PRODUCT PHOTOGRAPHY/i);
+  assert.match(product, /exact product silhouette/i);
+});
+
+test("food, architecture and landscape photo directions stay tied to explicit photography requests", () => {
+  const food = buildImagePrompt("A realistic food photograph of masala dosa on a plate", "masterpiece");
+  assert.match(food, /FOOD PHOTOGRAPHY/i);
+  assert.match(food, /named dish/i);
+  const interior = buildImagePrompt("Architectural photography of a modern living room", "masterpiece");
+  assert.match(interior, /ARCHITECTURE AND INTERIOR PHOTOGRAPHY/i);
+  assert.match(interior, /straight, structurally plausible lines/i);
+  const landscape = buildImagePrompt("A photorealistic landscape photograph of the Western Ghats", "masterpiece");
+  assert.match(landscape, /LANDSCAPE PHOTOGRAPHY/i);
+  assert.match(landscape, /requested geography, season/i);
+  const illustration = buildImagePrompt("A watercolor illustration of a mountain landscape", "masterpiece");
+  assert.doesNotMatch(illustration, /LANDSCAPE PHOTOGRAPHY/i);
+});
+
 test("photographic direction does not override explicitly requested illustration styles", () => {
   const illustration = buildImagePrompt("A hand-painted watercolor portrait with soft paper texture", "masterpiece");
   assert.doesNotMatch(illustration, /PHOTOGRAPHIC BRIEF/i);
