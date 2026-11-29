@@ -24,7 +24,7 @@ test("stops a sandbox attached after cancellation", async () => {
   assert.equal(stops, 1);
 });
 
-test("does not stop a sandbox on successful completion", async () => {
+test("stops a sandbox once during normal cleanup", async () => {
   const controller = new AbortController();
   let stops = 0;
   const lifecycle = createSandboxLifecycle(controller.signal);
