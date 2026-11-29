@@ -21,7 +21,7 @@ export async function GET(request) {
     return NextResponse.json({ error: "Refresh the repository before reading a source file." }, { status: 400 });
   }
   try {
-    const file = await getSelfBuildFile({ path, ref });
+    const file = await getSelfBuildFile({ path, ref, signal: request.signal });
     return NextResponse.json(file, { headers: { "Cache-Control": "private, no-store" } });
   } catch (error) {
     console.error("Aahana self-build source read failed:", error?.message || "unknown error");
