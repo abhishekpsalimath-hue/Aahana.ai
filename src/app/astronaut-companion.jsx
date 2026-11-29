@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { getAstronautPlacement } from "./astronaut-placement.mjs";
+import { ASTRONAUT_MOVE_INTERVAL_MS, getAstronautPlacement } from "./astronaut-placement.mjs";
 
 const moments = [
   { action: "drift" },
@@ -57,7 +57,7 @@ export default function AstronautCompanion({ variant = "assistant" }) {
     };
     const start = () => {
       if (timer !== null || document.hidden || motion?.matches) return;
-      timer = window.setInterval(move, 7600);
+      timer = window.setInterval(move, ASTRONAUT_MOVE_INTERVAL_MS);
     };
     const handleVisibility = () => {
       if (document.hidden) stop();
