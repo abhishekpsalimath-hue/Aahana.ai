@@ -147,7 +147,7 @@ export async function POST(request) {
     lifecycle.throwIfAborted();
     const install = await sandbox.runCommand({
       cmd: "npm",
-      args: ["ci", "--ignore-scripts", "--no-audit", "--no-fund", "--registry=https://registry.npmjs.org/"],
+      args: ["install", "--ignore-scripts", "--package-lock=false", "--no-audit", "--no-fund", "--registry=https://registry.npmjs.org/"],
       cwd: REPOSITORY_DIR,
       timeout: MAX_INSTALL_MS,
     });
