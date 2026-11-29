@@ -121,6 +121,15 @@ const PHOTOGRAPHY_DIRECTION = [
   "REALISM CHECK — hands, eyes, teeth, hairlines, jewelry, fabric edges, product geometry, reflections, and background perspective must remain coherent. Keep the requested scene and visual hierarchy; do not add cinematic haze, dramatic color grading, extra props, or decorative effects unless requested."
 ].join(" ");
 
+const PHOTOGRAPHY_CATEGORY_DIRECTIONS = Object.freeze([
+  { pattern: /\\b(?:portrait|headshot|profile\\s+photo|professional\\s+photo)\\b/i, direction: "PORTRAIT PHOTOGRAPHY — preserve the person's identity, facial proportions, age cues, expression, skin tone and natural asymmetries. Use believable facial perspective, natural catchlights and realistic hair detail. Do not reshape facial features, apply beauty-filter skin, or change age or expression." },
+  { pattern: /\\b(?:fashion|outfit|apparel|garment|clothing)\\b/i, direction: "FASHION PHOTOGRAPHY — preserve garment design, silhouette, cut, seams, closures, pattern, color, fit and accessories. Show believable fabric weight, drape, folds and stitching. Do not redesign garments or add accessories." },
+  { pattern: /\\b(?:product|packaging|bottle|watch|shoe|sneaker|jewelry)\\b/i, direction: "PRODUCT PHOTOGRAPHY — preserve the exact product silhouette, proportions, components, label placement, material and finish. Keep typography, reflections and contact shadows coherent. Do not invent features, distort logos or change product design." },
+  { pattern: /\\b(?:food|dish|meal|recipe|plated|cuisine|dessert)\\b/i, direction: "FOOD PHOTOGRAPHY — keep ingredients and plating plausible and faithful to the named dish. Render natural food texture, realistic moisture and believable portion scale. Avoid plastic-looking surfaces, excessive garnish or unrequested props." },
+  { pattern: /\\b(?:architecture|architectural|building|interior|room|kitchen|living\\s+room)\\b/i, direction: "ARCHITECTURE AND INTERIOR PHOTOGRAPHY — maintain straight, structurally plausible lines and consistent perspective. Preserve layout, openings, furniture positions, materials and proportions. Keep doors, windows and built-in elements geometrically coherent." },
+  { pattern: /\\b(?:landscape|mountain|forest|beach|seascape|cityscape|nature)\\b/i, direction: "LANDSCAPE PHOTOGRAPHY — preserve requested geography, season, weather, time of day and horizon placement. Maintain believable atmospheric depth, natural scale and coherent light direction. Do not add landmarks or weather effects unless requested." }
+]);
+
 const NARUTO_ANIME_DIRECTION = [
   "Anime character direction: depict Naruto Uzumaki as the clearly recognizable character, with spiky blond hair, bright blue eyes, three whisker-like marks on each cheek, a Leaf Village forehead protector, and his familiar orange-and-black ninja outfit.",
   "Use polished Japanese anime illustration, confident expressive eyes, clean cel-shaded forms, crisp linework, a vivid orange-and-blue palette, and dynamic but readable composition. Preserve the user's requested pose, setting, framing, and any additional scene details. Keep the character design consistent; do not substitute a generic ninja or add unrequested characters, captions, or watermarks."
@@ -133,8 +142,9 @@ export function buildImagePrompt(prompt, quality = "masterpiece") {
   const subject = SACRED_SUBJECT_DIRECTIONS.find(({ pattern }) => pattern.test(prompt));
   const isPhotographyRequest = /\b(?:photo(?:graph)?s?|photorealistic|realistic\s+photo|dslr|editorial\s+photography|product\s+photography|fashion\s+photography|studio\s+photography)\b/i.test(prompt);
   const photography = isPhotographyRequest ? PHOTOGRAPHY_DIRECTION : "";
+  const photographyCategory = isPhotographyRequest ? PHOTOGRAPHY_CATEGORY_DIRECTIONS.find(({ pattern }) => pattern.test(prompt))?.direction : "";
   const direction = quality === "masterpiece" ? IMAGE_MASTERPIECE_DIRECTION : "";
-  return [prompt, subject?.direction, photography, direction].filter(Boolean).join("\n\n");
+  return [prompt, subject?.direction, photography, photographyCategory, direction].filter(Boolean).join("\n\n");
 }
 
 export function buildImageEditPrompt(referencePrompt, editPrompt) {
