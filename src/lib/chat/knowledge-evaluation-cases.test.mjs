@@ -8,7 +8,7 @@ test("knowledge evaluation cases have unique stable IDs and cover distinct domai
   assert.ok(KNOWLEDGE_EVALUATION_CASES.length >= 20);
   const domains = new Set(KNOWLEDGE_EVALUATION_CASES.map((item) => item.domain));
   assert.ok(domains.size >= 18);
-  for (const domain of ["philosophy", "linguistics", "engineering", "ecology", "economics", "geography", "music", "public-health", "art-history", "computer-science"]) {
+  for (const domain of ["philosophy", "linguistics", "engineering", "ecology", "economics", "geography", "music", "public-health", "art-history", "computer-science", "biology", "chemistry", "physics", "geology", "agriculture"]) {
     assert.ok(domains.has(domain), `missing evaluation domain: ${domain}`);
   }
 });
