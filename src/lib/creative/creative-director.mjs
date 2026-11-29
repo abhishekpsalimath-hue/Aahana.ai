@@ -142,7 +142,9 @@ export function buildImagePrompt(prompt, quality = "masterpiece") {
   const subject = SACRED_SUBJECT_DIRECTIONS.find(({ pattern }) => pattern.test(prompt));
   const isPhotographyRequest = /\b(?:photo(?:graph)?s?|photorealistic|realistic\s+photo|dslr|editorial\s+photography|product\s+photography|fashion\s+photography|studio\s+photography)\b/i.test(prompt);
   const photography = isPhotographyRequest ? PHOTOGRAPHY_DIRECTION : "";
-  const photographyCategory = isPhotographyRequest ? PHOTOGRAPHY_CATEGORY_DIRECTIONS.find(({ pattern }) => pattern.test(prompt))?.direction : "";
+  const photographyCategory = isPhotographyRequest
+    ? PHOTOGRAPHY_CATEGORY_DIRECTIONS.filter(({ pattern }) => pattern.test(prompt)).map(({ direction }) => direction).join("\n\n")
+    : "";
   const direction = quality === "masterpiece" ? IMAGE_MASTERPIECE_DIRECTION : "";
   return [prompt, subject?.direction, photography, photographyCategory, direction].filter(Boolean).join("\n\n");
 }
