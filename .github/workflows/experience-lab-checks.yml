@@ -14,6 +14,7 @@ on:
       - fix/build-workspace-size-preflight
       - fix/build-preview-oidc-runtime-detection
       - integration/creative-continuity-mainline
+      - fix/core-knowledge-intelligence-mainline
     paths:
       - "src/app/experience-lab/**"
       - "src/app/universe-lab/**"
