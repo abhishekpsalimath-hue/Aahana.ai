@@ -153,7 +153,8 @@ export function createOrchestrationTaskRepository(adapter) {
       });
       if (!allowed.allowed) throw new Error("Orchestration transition denied: " + allowed.reason + ".");
 
-      if (now < current.task.updatedAt) throw new RangeError("Task timestamps cannot move backwards.");\n      let next = { ...current.task, updatedAt: now };
+      if (now < current.task.updatedAt) throw new RangeError("Task timestamps cannot move backwards.");
+      let next = { ...current.task, updatedAt: now };
       if (event === "checkpoint") {
         if (!checkpoint || typeof checkpoint !== "object" || Array.isArray(checkpoint)) {
           throw new TypeError("A checkpoint evidence object is required.");
