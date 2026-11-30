@@ -301,3 +301,24 @@ test("marks a task failed when its final allowed lease expires", async () => {
   const recovered = await repository.recoverExpiredLeases({ ownerId: "owner-1", now: 150 });
   assert.equal(recovered[0].task.state, "failed");
 });
+
+
+test("cancels a claimed task and clears its active worker lease", async () => {
+  const repository = createOrchestrationTaskRepository(makeAdapter());
+  await repository.enqueue(makeTask());
+  const claimed = await repository.claimNext({
+    ownerId: "owner-1", workerId: "worker-1", workstream: "core-assistant",
+    now: 110, leaseExpiresAt: 200,
+  });
+  const cancelled = await repository.transition({
+    ownerId: "owner-1", taskId: "task-1", expectedRevision: claimed.revision,
+    event: "cancel", now: 120,
+  });
+  assert.equal(cancelled.record.task.state, "cancelled");
+  assert.equal(cancelled.record.task.lease, null);
+  const noReclaim = await repository.claimNext({
+    ownerId: "owner-1", workerId: "worker-2", workstream: "core-assistant",
+    now: 130, leaseExpiresAt: 220,
+  });
+  assert.equal(noReclaim, null);
+});
