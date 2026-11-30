@@ -55,9 +55,8 @@ test("cancels a stream that exceeds its declared or configured byte ceiling", as
     size: 3,
     stream() {
       return new ReadableStream({
-        start(controller) {
+        pull(controller) {
           controller.enqueue(new Uint8Array([1, 2, 3, 4]));
-          controller.close();
         },
         cancel() { cancelled = true; },
       });
