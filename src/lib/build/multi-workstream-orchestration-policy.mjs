@@ -17,7 +17,11 @@ function timestamp(value, field) {
 }
 function boundedEvidenceRef(value, field) {
   const reference = boundedText(value, field, 300);
-  if (!/^(ci|pr|commit|artifact|test|report|approval|run):\\/\\/[A-Za-z0-9._~:/-]{1,280}$/.test(reference)) {
+  const separator = reference.indexOf("://");
+  const scheme = separator > 0 ? reference.slice(0, separator) : "";
+  const resource = separator > 0 ? reference.slice(separator + 3) : "";
+  const allowedSchemes = new Set(["ci", "pr", "commit", "artifact", "test", "report", "approval", "run"]);
+  if (!allowedSchemes.has(scheme) || !/^[A-Za-z0-9._~:/-]{1,280}$/.test(resource)) {
     throw new TypeError(field + " must be an opaque evidence reference, not raw content or a URL with query parameters.");
   }
   return reference;
