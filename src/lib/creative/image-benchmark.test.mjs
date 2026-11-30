@@ -32,7 +32,7 @@ test("defines a strict case-level acceptance threshold", () => {
 test("exposes the five fixed scoring dimensions", () => {
   assert.deepEqual(IMAGE_BENCHMARK_DIMENSIONS, [
     "subjectFidelity", "attributeFidelity", "compositionFidelity",
-    "constraintFidelity", "visualCoherence",
+    "constraintFidelity", "visualCoherence", "culturalIconographyFidelity",
   ]);
 });
 
@@ -63,6 +63,7 @@ test("summarizes per-model dimensions, text pass rate, latency and categories", 
     compositionFidelity: 3.5,
     constraintFidelity: 3.5,
     visualCoherence: 4,
+    culturalIconographyFidelity: null,
   });
   assert.equal(first.exactTextPassRate, 0.5);
   assert.equal(first.exactTextCases, 2);
@@ -99,4 +100,64 @@ test("rejects duplicate model and case pairs and malformed optional metrics", ()
   assert.throws(() => summarizeImageBenchmark([result(), result()]), /Duplicate result/);
   assert.throws(() => summarizeImageBenchmark([result({ latencySeconds: -1 })]), /latencySeconds/);
   assert.throws(() => summarizeImageBenchmark([result({ exactTextPass: "yes" })]), /exactTextPass/);
+});
+
+test("requires a separate cultural-iconography score for sacred imagery", () => {
+  assert.throws(() => summarizeImageBenchmark([
+    result({ caseId: "IMG-061", category: "sacred" }),
+  ]), /needs a valid culturalIconographyFidelity/);
+  assert.throws(() => summarizeImageBenchmark([
+    result({ culturalIconographyFidelity: 4 }),
+  ]), /cannot use culturalIconographyFidelity outside the sacred category/);
+  assert.throws(() => summarizeImageBenchmark([
+    result({ caseId: "IMG-064", category: "sacred", culturalIconographyFidelity: 6 }),
+  ]), /needs a valid culturalIconographyFidelity/);
+});
+
+test("does not let high general image scores hide inaccurate sacred iconography", () => {
+  const summaries = summarizeImageBenchmark([
+    result({
+      caseId: "IMG-061",
+      category: "sacred",
+      subjectFidelity: 5,
+      attributeFidelity: 5,
+      compositionFidelity: 5,
+      constraintFidelity: 5,
+      visualCoherence: 5,
+      culturalIconographyFidelity: 5,
+    }),
+    result({
+      caseId: "IMG-064",
+      category: "sacred",
+      subjectFidelity: 5,
+      attributeFidelity: 5,
+      compositionFidelity: 5,
+      constraintFidelity: 5,
+      visualCoherence: 5,
+      culturalIconographyFidelity: 2,
+    }),
+  ]);
+  assert.equal(summaries[0].cases, 2);
+  assert.equal(summaries[0].acceptedCases, 1);
+  assert.equal(summaries[0].caseAcceptanceRate, 0.5);
+  assert.equal(summaries[0].dimensions.culturalIconographyFidelity, 3.5);
+});
+
+test("includes cultural iconography in case and sacred-category averages only", () => {
+  const summaries = summarizeImageBenchmark([
+    result({
+      caseId: "IMG-061", category: "sacred",
+      subjectFidelity: 4, attributeFidelity: 4, compositionFidelity: 4,
+      constraintFidelity: 4, visualCoherence: 4, culturalIconographyFidelity: 2,
+    }),
+    result({
+      caseId: "IMG-011", category: "products",
+      subjectFidelity: 4, attributeFidelity: 4, compositionFidelity: 4,
+      constraintFidelity: 4, visualCoherence: 4,
+    }),
+  ]);
+  assert.equal(summaries[0].dimensions.culturalIconographyFidelity, 2);
+  assert.equal(summaries[0].categoryScores.sacred.averageScore, 3.67);
+  assert.equal(summaries[0].categoryScores.products.averageScore, 4);
+  assert.equal(summaries[0].acceptedCases, 0);
 });
