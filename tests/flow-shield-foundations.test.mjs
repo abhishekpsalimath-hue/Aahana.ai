@@ -1,3 +1,4 @@
+import { validateWorkspaceMembership } from "../src/lib/security/workspace-membership-contract.mjs";
 import test from "node:test";
 import assert from "node:assert/strict";
 import { createFlowRun, transitionFlowRun, canRetryFlowStep } from "../src/lib/flow/flow-engine-contract.mjs";
@@ -126,4 +127,65 @@ test("Shield data policy rejects hostile, accessor-backed and unsupported policy
     action: "read",
     controls: { encryptionAtRest: true, encryptionInTransit: true, mfa: true, audit: true, bypass: true },
   }).allowed, false);
+});
+
+test("Workspace membership binds active tenant role to the verified session subject", () => {
+  const valid = validateWorkspaceMembership({
+    authenticatedUserId: "user_1",
+    membership: {
+      membershipId: "membership_1",
+      userId: "user_1",
+      tenantId: "tenant_1",
+      role: "operator",
+      status: "active",
+    },
+  });
+  assert.equal(valid.valid, true);
+  assert.deepEqual(valid.membership, {
+    membershipId: "membership_1",
+    userId: "user_1",
+    tenantId: "tenant_1",
+    role: "operator",
+  });
+  assert.equal(Object.isFrozen(valid.membership), true);
+
+  assert.equal(validateWorkspaceMembership({
+    authenticatedUserId: "user_1",
+    membership: { membershipId: "m1", userId: "user_2", tenantId: "tenant_1", role: "owner", status: "active" },
+  }).valid, false);
+  assert.equal(validateWorkspaceMembership({
+    authenticatedUserId: "user_1",
+    membership: { membershipId: "m1", userId: "user_1", tenantId: "tenant_1", role: "owner", status: "invited" },
+  }).valid, false);
+  assert.equal(validateWorkspaceMembership({
+    authenticatedUserId: "user_1",
+    membership: { membershipId: "m1", userId: "user_1", tenantId: "tenant_1", role: "superadmin", status: "active" },
+  }).valid, false);
+});
+
+test("Workspace membership validation fails closed on accessors, unsupported fields and hostile proxies", () => {
+  let invoked = false;
+  const accessorMembership = {
+    membershipId: "m1",
+    userId: "user_1",
+    tenantId: "tenant_1",
+    role: "owner",
+    status: "active",
+    get privilege() { invoked = true; return "root"; },
+  };
+  assert.equal(validateWorkspaceMembership({
+    authenticatedUserId: "user_1",
+    membership: accessorMembership,
+  }).valid, false);
+  assert.equal(invoked, false);
+
+  const hostile = new Proxy({}, { ownKeys() { throw new Error("blocked"); } });
+  assert.equal(validateWorkspaceMembership({
+    authenticatedUserId: "user_1",
+    membership: hostile,
+  }).valid, false);
+  assert.equal(validateWorkspaceMembership({
+    authenticatedUserId: "user_1",
+    membership: { membershipId: "m1", userId: "user_1", tenantId: "tenant_1", role: "owner", status: "active", isRoot: true },
+  }).valid, false);
 });
