@@ -22,7 +22,7 @@ function countMatches(value, pattern) {
   return [...value.matchAll(pattern)].length;
 }
 
-/** Infer a browser speech-synthesis locale from the response script, with a device-locale fallback. */
+/** Infer a browser speech locale from the text script, with a device-locale fallback. */
 export function inferSpeechLanguage(value, fallback = "en-IN") {
   const text = typeof value === "string" ? value : "";
   const safeFallback = typeof fallback === "string" && /^[a-z]{2,3}(?:-[A-Z]{2})?$/i.test(fallback)
