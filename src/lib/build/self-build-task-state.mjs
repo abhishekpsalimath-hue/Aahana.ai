@@ -36,7 +36,7 @@ function assertTask(task) {
   }
   if (!Array.isArray(task.history)) throw new TypeError("Task history must be an array.");
   if (!Number.isInteger(task.attempts) || task.attempts < 0 ||
-      !Number.isInteger(task.maxAttempts) || task.maxAttempts < 1 ||
+      !Number.isInteger(task.maxAttempts) || task.maxAttempts < 1 || task.maxAttempts > 5 ||
       task.attempts > task.maxAttempts) {
     throw new TypeError("Task attempt counters are invalid.");
   }
@@ -115,6 +115,7 @@ export function claimSelfBuildTask(task, { workerId, now = Date.now(), leaseMs =
   const next = copy(task);
   next.state = "claimed";
   next.attempts += 1;
+  next.failure = null;
   next.lease = { owner, expiresAt: now + leaseMs };
   next.updatedAt = now;
   next.history.push({ state: "claimed", at: now, reason: "claimed", workerId: owner });
@@ -141,6 +142,9 @@ export function transitionSelfBuildTask(task, {
       throw new Error("Returning an approved task to the queue requires an owner identity.");
     }
   }
+  if (task.state === "failed" && to === "queued" && task.attempts >= task.maxAttempts) {
+    throw new Error("The task retry budget is exhausted and cannot be re-queued.");
+  }
   if (to === "proposed") {
     let artifactUrl;
     try { artifactUrl = new URL(result?.url); } catch {}
@@ -160,6 +164,7 @@ export function transitionSelfBuildTask(task, {
     // A changed/retried task must be reviewed again before execution resumes.
     next.approvedAt = null;
     next.approvedBy = null;
+    next.failure = null;
   }
   if (to === "proposed") next.result = cloneValue(result);
   if (to === "failed" || to === "blocked") next.failure = requiredText(String(failure || reason || ""), "failure", 500);
