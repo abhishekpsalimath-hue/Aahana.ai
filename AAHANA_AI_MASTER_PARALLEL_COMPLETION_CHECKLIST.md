@@ -18,7 +18,7 @@
 | B. Build intelligence | Coding, websites/apps, project workspace, preview, safe editing, export/deploy boundaries | [~] Existing foundations; workflow and quality audit required |
 | C. Creative intelligence | Image generation/edit/upscale, video generation, prompt fidelity, reference consistency, production controls | [~] Existing endpoints/foundations; quality and provider-path audit required |
 | D. Voice and multimodal | Speech input/output, interruption, language handling, accessibility, media/file understanding | [~] Browser-dependent voice foundations; end-to-end coverage required |
-| E. Autonomous Aahana Agent | Task planning, isolated execution, durable progress, tool boundaries, approvals, reports, safe self-improvement | [~] Agent/build foundations; autonomy and reliability audit required |
+| E. Autonomous Aahana Agent | Task planning, isolated execution, durable progress, tool boundaries, approvals, reports, safe self-improvement | [~] Separate seven-workstream proposal/lifecycle policy in draft PR #296; no durable queue or execution |
 | F. Student / Learn Mode | Six learning activities, tutor quality, quizzes, animated lessons, 3D, memory, accessibility | [~] Candidate work in PR #291; separate Student checklist is authoritative for detailed acceptance |
 | G. Shared platform foundations | Auth, privacy, security, cost, rate limits, observability, accessibility, performance, testing, release readiness | [~] Existing controls; systematic audit required |
 
@@ -213,4 +213,4 @@
 | Date | Workstream | Evidence | Status |
 |---|---|---|---|
 | 2026-12-01 | Student Mode | PR #291, exact-head CI run 1383, 463 tests passed and production build succeeded | Candidate; manual QA outstanding |
-| 2026-12-01 | Core / Build / Creative / Voice / Agent / Shared foundations | Repository routes and README inspected; full authenticated end-to-end audit not yet performed | Audit required |
+| 2026-12-01 | Core / Build / Creative / Voice / Agent / Shared foundations | Repository routes and README inspected; full authenticated end-to-end audit not yet performed | Audit required |\n| 2026-12-01 | Autonomous Agent / all workstreams | Draft PR #296 adds pure seven-workstream candidate selection and owner-review lifecycle guards; workflow run 1385 pending at audit time | Candidate only; no persistence, atomic claims, workers, or runtime integration |
