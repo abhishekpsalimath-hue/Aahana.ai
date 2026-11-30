@@ -218,3 +218,5 @@
 | 2026-12-01 | Creative Intelligence | Draft PR #297 adds sacred iconography scoring and an 80% overall/per-category readiness gate; run 1412 passed 446 tests and production build | Evaluation rubric candidate; no provider output generated/scored yet |
 | 2026-12-01 | Voice Experience | Draft PR #298 adds stoppable browser speech input, locale inference and cleanup; run 1413 passed 438 tests/build; isolated workflow 226 passed 15 tests | Candidate only; browser/device manual QA and server-side speech remain outstanding |
 | 2026-12-01 | Build Intelligence | Draft PR #299 adds trusted signed-URL streaming with a 1 MiB cap; run 1420 passed 445 tests and production build | Candidate only; authenticated Build Mode QA and sandbox provider readiness remain outstanding |
+| 2026-12-01 | Shared platform / memory API | Draft PR #293 exact-head run 1421 passed 438 tests and production build; 8 KiB bounded request parsing | Candidate only; consent race remains approval-gated DB work |
+| 2026-12-01 | Shared platform / projects API | Draft PR #294 exact-head run 1422 passed 438 tests and production build | Candidate only; no production activation |
