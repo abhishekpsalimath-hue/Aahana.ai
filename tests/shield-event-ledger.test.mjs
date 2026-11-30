@@ -48,3 +48,20 @@ test("Shield ledger fails closed on hostile proxy metadata", () => {
   assert.equal(result.accepted, false);
   assert.equal(result.ledger, created.ledger);
 });
+
+test("Shield ledger rejects forged snapshots and preserves trusted immutable lineage", () => {
+  const created = createSecurityEventLedger({ maxEvents: 3 });
+  const forged = Object.freeze({ maxEvents: 3, events: Object.freeze([]), dedupeKeys: Object.freeze([]) });
+  const forgedResult = ingestSecurityEvent(forged, event("evt_forged"));
+  assert.equal(forgedResult.accepted, false);
+  assert.equal(forgedResult.ledger, null);
+
+  const first = ingestSecurityEvent(created.ledger, event("evt_1"));
+  assert.equal(first.accepted, true);
+  assert.equal(Object.isFrozen(first.ledger), true);
+  assert.equal(Object.isFrozen(first.ledger.events), true);
+  assert.equal(Object.isFrozen(first.ledger.events[0]), true);
+  const next = ingestSecurityEvent(first.ledger, event("evt_2"));
+  assert.equal(next.accepted, true);
+  assert.deepEqual(next.ledger.events.map((item) => item.eventId), ["evt_1", "evt_2"]);
+});
