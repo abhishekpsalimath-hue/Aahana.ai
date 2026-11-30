@@ -44,7 +44,7 @@ test("inspects only approved repository source paths at a pinned base commit", a
     if (url.endsWith("/access_tokens")) return mockResponse({ token: "installation-token" });
     if (url.includes("/git/ref/heads/main")) return mockResponse({ object: { sha: baseSha } });
     if (url.includes("/git/trees/")) return mockResponse({ truncated: false, tree: [
-      { type: "blob", path: "src/app/experience-lab/page.jsx", sha: "b".repeat(40), size: 123 },
+      { type: "blob", path: "src/app/experience-lab/self-build-panel.jsx", sha: "b".repeat(40), size: 123 },
       { type: "blob", path: "src/app/student-mode/page.jsx", sha: "c".repeat(40), size: 456 },
       { type: "blob", path: "package.json", sha: "d".repeat(40), size: 789 },
     ] });
@@ -53,9 +53,14 @@ test("inspects only approved repository source paths at a pinned base commit", a
   const result = await getSelfBuildRepository({ env, fetchImpl });
   assert.equal(result.repository, "owner/Aahana.ai");
   assert.equal(result.baseSha, baseSha);
-  assert.deepEqual(result.files.map((file) => file.path), ["src/app/experience-lab/page.jsx"]);
+  assert.deepEqual(result.files.map((file) => file.path), ["src/app/experience-lab/self-build-panel.jsx"]);
   assert.equal(calls.length, 3);
   assert.match(calls[0].options.headers.Authorization, /^Bearer /);
+  const installationTokenRequest = calls.find((call) => call.url.endsWith("/access_tokens"));
+  assert.deepEqual(JSON.parse(installationTokenRequest.options.body), {
+    repositories: ["Aahana.ai"],
+    permissions: { contents: "write", pull_requests: "write" },
+  });
 });
 
 test("propagates request cancellation into GitHub App API calls", async () => {
@@ -109,7 +114,7 @@ test("creates a draft pull request from a pinned base and never merges or deploy
   };
   const result = await createSelfBuildPullRequest({
     baseSha,
-    files: [{ path: "src/app/experience-lab/page.jsx", content: "export default function Page() {}" }],
+    files: [{ path: "src/app/experience-lab/self-build-panel.jsx", content: "export default function Page() {}" }],
     title: "Improve Build workspace",
     summary: "A focused self-build improvement.",
     env,
@@ -135,7 +140,7 @@ test("refuses to write when the main branch moved after inspection", async () =>
   };
   await assert.rejects(() => createSelfBuildPullRequest({
     baseSha,
-    files: [{ path: "src/app/experience-lab/page.jsx", content: "x" }],
+    files: [{ path: "src/app/experience-lab/self-build-panel.jsx", content: "x" }],
     title: "Stale change",
     summary: "Must not be created.",
     env,
@@ -160,7 +165,7 @@ test("does not report a previously closed proposal as an available draft", async
   };
   await assert.rejects(() => createSelfBuildPullRequest({
     baseSha,
-    files: [{ path: "src/app/experience-lab/page.jsx", content: "export default function Page() {}" }],
+    files: [{ path: "src/app/experience-lab/self-build-panel.jsx", content: "export default function Page() {}" }],
     title: "Do not reuse closed proposal",
     summary: "Must stop safely.",
     env,
@@ -187,10 +192,10 @@ test("recovers an interrupted proposal branch only when its exact pinned diff ma
       parents: [{ sha: baseSha }], tree: { sha: proposalTreeSha },
     });
     if (url.includes("/git/trees/" + "e".repeat(40))) return mockResponse({
-      truncated: false, tree: [{ type: "blob", mode: "100644", path: "src/app/experience-lab/page.jsx", sha: "b".repeat(40) }],
+      truncated: false, tree: [{ type: "blob", mode: "100644", path: "src/app/experience-lab/self-build-panel.jsx", sha: "b".repeat(40) }],
     });
     if (url.includes("/git/trees/" + proposalTreeSha)) return mockResponse({
-      truncated: false, tree: [{ type: "blob", mode: "100644", path: "src/app/experience-lab/page.jsx", sha: expectedBlobSha }],
+      truncated: false, tree: [{ type: "blob", mode: "100644", path: "src/app/experience-lab/self-build-panel.jsx", sha: expectedBlobSha }],
     });
     if (url.endsWith("/pulls")) return mockResponse({
       number: 29, html_url: "https://github.com/owner/Aahana.ai/pull/29",
@@ -199,7 +204,7 @@ test("recovers an interrupted proposal branch only when its exact pinned diff ma
   };
   const result = await createSelfBuildPullRequest({
     baseSha,
-    files: [{ path: "src/app/experience-lab/page.jsx", content: source }],
+    files: [{ path: "src/app/experience-lab/self-build-panel.jsx", content: source }],
     title: "Recover interrupted proposal",
     summary: "Resume the exact approved proposal.",
     env,
@@ -232,7 +237,7 @@ test("refuses to reuse an interrupted branch that contains an unapproved file", 
     });
     if (url.includes("/git/trees/" + proposalTreeSha)) return mockResponse({
       truncated: false, tree: [
-        { type: "blob", mode: "100644", path: "src/app/experience-lab/page.jsx", sha: expectedBlobSha },
+        { type: "blob", mode: "100644", path: "src/app/experience-lab/self-build-panel.jsx", sha: expectedBlobSha },
         { type: "blob", mode: "100644", path: "src/lib/build/unapproved.mjs", sha: "7".repeat(40) },
       ],
     });
@@ -240,7 +245,7 @@ test("refuses to reuse an interrupted branch that contains an unapproved file", 
   };
   await assert.rejects(() => createSelfBuildPullRequest({
     baseSha,
-    files: [{ path: "src/app/experience-lab/page.jsx", content: source }],
+    files: [{ path: "src/app/experience-lab/self-build-panel.jsx", content: source }],
     title: "Reject unsafe branch",
     summary: "Must not create a pull request.",
     env,
@@ -272,7 +277,7 @@ test("reuses a concurrently created draft after verifying the exact proposal bra
     });
     if (url.includes("/git/trees/" + "e".repeat(40))) return mockResponse({ truncated: false, tree: [] });
     if (url.includes("/git/trees/" + "1".repeat(40))) return mockResponse({ truncated: false, tree: [
-      { type: "blob", mode: "100644", path: "src/app/experience-lab/page.jsx", sha: expectedBlobSha },
+      { type: "blob", mode: "100644", path: "src/app/experience-lab/self-build-panel.jsx", sha: expectedBlobSha },
     ] });
     if (url.endsWith("/git/blobs")) return mockResponse({ sha: expectedBlobSha });
     if (url.endsWith("/git/trees")) return mockResponse({ sha: "1".repeat(40) });
@@ -290,7 +295,7 @@ test("reuses a concurrently created draft after verifying the exact proposal bra
   };
   const result = await createSelfBuildPullRequest({
     baseSha,
-    files: [{ path: "src/app/experience-lab/page.jsx", content: source }],
+    files: [{ path: "src/app/experience-lab/self-build-panel.jsx", content: source }],
     title: "Concurrent retry",
     summary: "Reuse the winner of a concurrent create.",
     env,
@@ -325,16 +330,16 @@ test("refuses to reuse a proposal that changes an approved source file into a sy
       parents: [{ sha: baseSha }], tree: { sha: proposalTreeSha },
     });
     if (url.includes("/git/trees/" + "e".repeat(40))) return mockResponse({
-      truncated: false, tree: [{ type: "blob", mode: "100644", path: "src/app/experience-lab/page.jsx", sha: "b".repeat(40) }],
+      truncated: false, tree: [{ type: "blob", mode: "100644", path: "src/app/experience-lab/self-build-panel.jsx", sha: "b".repeat(40) }],
     });
     if (url.includes("/git/trees/" + proposalTreeSha)) return mockResponse({
-      truncated: false, tree: [{ type: "blob", mode: "120000", path: "src/app/experience-lab/page.jsx", sha: expectedBlobSha }],
+      truncated: false, tree: [{ type: "blob", mode: "120000", path: "src/app/experience-lab/self-build-panel.jsx", sha: expectedBlobSha }],
     });
     throw new Error("A symlink proposal must be rejected before pull-request creation: " + url);
   };
   await assert.rejects(() => createSelfBuildPullRequest({
     baseSha,
-    files: [{ path: "src/app/experience-lab/page.jsx", content: source }],
+    files: [{ path: "src/app/experience-lab/self-build-panel.jsx", content: source }],
     title: "Reject symlink proposal",
     summary: "Must not create a pull request.",
     env,
@@ -367,7 +372,7 @@ test("reuses an existing draft only after verifying its exact pinned branch cont
     });
     if (url.includes("/git/trees/" + "e".repeat(40))) return mockResponse({ truncated: false, tree: [] });
     if (url.includes("/git/trees/" + "1".repeat(40))) return mockResponse({ truncated: false, tree: [
-      { type: "blob", mode: "100644", path: "src/app/experience-lab/page.jsx", sha: expectedBlobSha },
+      { type: "blob", mode: "100644", path: "src/app/experience-lab/self-build-panel.jsx", sha: expectedBlobSha },
     ] });
     if (url.endsWith("/git/blobs")) return mockResponse({ sha: expectedBlobSha });
     if (url.endsWith("/git/trees")) return mockResponse({ sha: "1".repeat(40) });
@@ -387,7 +392,7 @@ test("reuses an existing draft only after verifying its exact pinned branch cont
   };
   const input = {
     baseSha,
-    files: [{ path: "src/app/experience-lab/page.jsx", content: source }],
+    files: [{ path: "src/app/experience-lab/self-build-panel.jsx", content: source }],
     title: "Improve Build workspace",
     summary: "A focused self-build improvement.",
     env,
@@ -432,7 +437,7 @@ test("reads only canonical base64 UTF-8 content whose bytes match GitHub's blob 
     if (url.includes("/contents/")) return mockResponse({ type: "file", encoding: "base64", content: bytes.toString("base64"), sha });
     throw new Error("Unexpected GitHub request: " + url);
   };
-  const result = await getSelfBuildFile({ path: "src/app/experience-lab/page.jsx", ref: baseSha, env, fetchImpl });
+  const result = await getSelfBuildFile({ path: "src/app/experience-lab/self-build-panel.jsx", ref: baseSha, env, fetchImpl });
   assert.equal(result.content, source);
   assert.equal(result.sha, sha);
 });
@@ -450,7 +455,7 @@ test("rejects malformed base64, malformed UTF-8 and mismatched GitHub blob hashe
       throw new Error("Unexpected GitHub request: " + url);
     };
     await assert.rejects(() => getSelfBuildFile({
-      path: "src/app/experience-lab/page.jsx", ref: baseSha, env, fetchImpl,
+      path: "src/app/experience-lab/self-build-panel.jsx", ref: baseSha, env, fetchImpl,
     }));
   }
 });
