@@ -6,7 +6,7 @@ const APPROVAL_OPERATIONS = new Set(["prepare_draft", "notify_owner"]);
 const ORCHESTRATION_KEYS = new Set(["run", "workflow", "steps"]);
 const RUN_KEYS = new Set(["runId", "workflowId", "tenantId", "state", "attempt", "createdAt", "updatedAt", "externalSideEffectsStarted", "approvalRequired"]);
 const RUN_STATES = new Set(["queued", "running", "waiting-approval", "succeeded", "failed", "cancelled"]);
-const SAFE_ID = /^[a-zA-Z0-9][a-zA-Z0-9_-]{0,63}$/u;
+const SAFE_ID = /^[a-zA-Z0-9][a-zA-Z0-9_-]{0,63}$/u;\nconst TRUSTED_SNAPSHOTS = new WeakSet();
 
 function isPlainRecord(value, keys, exactKeys = true) {
   if (!value || typeof value !== "object" || Array.isArray(value)) return false;
@@ -82,7 +82,7 @@ export function createFlowOrchestration({ workflow, runId, tenantId, now } = {})
 }
 
 function validateOrchestration(orchestration) {
-  if (!isPlainRecord(orchestration, ORCHESTRATION_KEYS) ||
+  if (!TRUSTED_SNAPSHOTS.has(orchestration) || !isPlainRecord(orchestration, ORCHESTRATION_KEYS) ||
       !Object.isFrozen(orchestration) || !Object.isFrozen(orchestration.steps) ||
       !Object.isFrozen(orchestration.workflow) || !Object.isFrozen(orchestration.workflow.steps)) return false;
   const { run, workflow, steps } = orchestration;
