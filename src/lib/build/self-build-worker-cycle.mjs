@@ -93,6 +93,8 @@ export async function runSelfBuildWorkerCycle({
   if (!Number.isFinite(startedAt) || startedAt < 0) throw new TypeError("The worker clock is invalid.");
   const deadlineAt = startedAt + maxRuntimeMs;
   const abortController = new AbortController();
+  const runtimeSignal = AbortSignal.timeout(maxRuntimeMs);
+  const workerSignal = AbortSignal.any([abortController.signal, runtimeSignal]);
   const forwardAbort = () => abortController.abort(signal?.reason || new Error("Worker cycle cancelled."));
   if (signal?.aborted) forwardAbort();
   else signal?.addEventListener("abort", forwardAbort, { once: true });
@@ -100,7 +102,7 @@ export async function runSelfBuildWorkerCycle({
   let claim = null;
   let claimVersion = null;
   try {
-    if (abortController.signal.aborted) return Object.freeze({ status: "cancelled", reason: "cancelled-before-claim" });
+    if (workerSignal.aborted) return Object.freeze({ status: "cancelled", reason: "cancelled-before-claim" });
     claim = await store.claimNextTask({
       workerId: owner, now: startedAt, leaseMs,
       allowedWorkstreams: [...WORKSTREAMS], approvedOnly: true,
@@ -112,11 +114,11 @@ export async function runSelfBuildWorkerCycle({
     claimVersion = claim.version;
     let lastHeartbeatAt = startedAt;
     const heartbeat = async () => {
-      if (abortController.signal.aborted) throw abortController.signal.reason || new Error("Worker cycle cancelled.");
+      if (workerSignal.aborted) throw workerSignal.reason || new Error("Worker cycle cancelled.");
       const at = now();
       if (!Number.isFinite(at) || at >= deadlineAt) {
         abortController.abort(new Error("Worker runtime budget exhausted."));
-        throw abortController.signal.reason;
+        throw workerSignal.reason;
       }
       if (at - lastHeartbeatAt < Math.min(1000, Math.floor(leaseMs / 4))) {
         throw new Error("Worker heartbeat was requested too frequently.");
@@ -128,22 +130,33 @@ export async function runSelfBuildWorkerCycle({
       if (!renewed || renewed.committed !== true || !Number.isSafeInteger(renewed.version) ||
           renewed.version <= claimVersion) {
         abortController.abort(new Error("Task lease was lost or its version changed."));
-        throw abortController.signal.reason;
+        throw workerSignal.reason;
       }
       claimVersion = renewed.version;
       lastHeartbeatAt = at;
       return Object.freeze({ version: claimVersion, leaseExpiresAt: renewed.leaseExpiresAt });
     };
 
-    const rawOutcome = await execute(Object.freeze({
-      task: claim.task, workerId: owner, signal: abortController.signal,
-      deadlineAt, heartbeat,
-    }));
-    if (abortController.signal.aborted) throw abortController.signal.reason || new Error("Worker cycle cancelled.");
+    let rejectOnAbort;
+    const abortPromise = new Promise((_, reject) => { rejectOnAbort = reject; });
+    const onWorkerAbort = () => rejectOnAbort(workerSignal.reason || new Error("Worker cycle cancelled."));
+    workerSignal.addEventListener("abort", onWorkerAbort, { once: true });
+    let rawOutcome;
+    try {
+      rawOutcome = await Promise.race([
+        Promise.resolve().then(() => execute(Object.freeze({
+          task: claim.task, workerId: owner, signal: workerSignal, deadlineAt, heartbeat,
+        }))),
+        abortPromise,
+      ]);
+    } finally {
+      workerSignal.removeEventListener("abort", onWorkerAbort);
+    }
+    if (workerSignal.aborted) throw workerSignal.reason || new Error("Worker cycle cancelled.");
     const finishedAt = now();
     if (!Number.isFinite(finishedAt) || finishedAt >= deadlineAt) {
       abortController.abort(new Error("Worker runtime budget exhausted."));
-      throw abortController.signal.reason;
+      throw workerSignal.reason;
     }
     const outcome = validateOutcome(rawOutcome);
     const committed = await store.finishTask({
@@ -164,7 +177,7 @@ export async function runSelfBuildWorkerCycle({
         await store.releaseClaim({
           taskId: claim.task?.id, workerId: owner, leaseToken: claim.leaseToken,
           expectedVersion: claimVersion ?? claim.version, now: Number.isFinite(at) ? at : startedAt,
-          reason: abortController.signal.aborted ? "cancelled-or-expired" : reason,
+          reason: workerSignal.aborted ? "cancelled-or-expired" : reason,
         });
       } catch {
         // The lease expiry/recovery path remains the store's final safety net.
