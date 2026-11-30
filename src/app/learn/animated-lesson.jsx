@@ -301,11 +301,11 @@ export default function AnimatedLesson({ content, topic = "", memoryEnabled = fa
     {scene.media && <div className="motion-learning-media" aria-label="Additional learning media">
       {scene.media.images.map((image) => <figure className="motion-learning-image" key={image.url}>
         <img src={image.url} alt={image.alt} loading="lazy" decoding="async" referrerPolicy="no-referrer" />
-        {(image.caption || image.source) && <figcaption>{image.caption}{image.source ? <span>Source: {image.source}</span> : null}</figcaption>}
+        {(image.caption || image.source) && <figcaption>{image.caption}{image.source ? <a href={image.sourceUrl} target="_blank" rel="noopener noreferrer">Source: {image.source}</a> : null}</figcaption>}
       </figure>)}
       {scene.media.video && <figure className="motion-learning-video">
         <div className="motion-learning-video-frame"><iframe src={scene.media.video.url} title={scene.media.video.title} loading="lazy" referrerPolicy="strict-origin-when-cross-origin" allow="accelerometer; encrypted-media; gyroscope; picture-in-picture; fullscreen" allowFullScreen sandbox="allow-scripts allow-same-origin allow-presentation" /></div>
-        <figcaption>{scene.media.video.title}{scene.media.video.source ? <span>Source: {scene.media.video.source}</span> : null}</figcaption>
+        <figcaption>{scene.media.video.title}{scene.media.video.source ? <a href={scene.media.video.sourceUrl} target="_blank" rel="noopener noreferrer">Source: {scene.media.video.source}</a> : null}</figcaption>
       </figure>}
     </div>}
     <div className="motion-action"><strong>Explore:</strong> {scene.action}</div>
