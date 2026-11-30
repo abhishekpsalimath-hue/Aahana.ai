@@ -17,8 +17,8 @@ export function normalizeLearningImage(image) {
   const url = parseHttpsUrl(image.url, IMAGE_HOSTS);
   const alt = typeof image.alt === "string" ? image.alt.trim().slice(0, 180) : "";
   const caption = typeof image.caption === "string" ? image.caption.trim().slice(0, 180) : "";
-  const source = url.hostname.endsWith(".nasa.gov") ? "NASA" : "Wikimedia Commons";
   if (!url || !alt) return null;
+  const source = url.hostname.endsWith(".nasa.gov") ? "NASA" : "Wikimedia Commons";
   return { url: url.href, alt, caption, source };
 }
 
@@ -47,8 +47,7 @@ export function normalizeLearningVideo(video) {
   const title = typeof video.title === "string" ? video.title.trim().slice(0, 120) : "";
   const source = url.hostname.includes("vimeo.com") ? "Vimeo" : "YouTube";
   if (!title) return null;
-  const transcript = typeof video.transcript === "string" ? video.transcript.trim().slice(0, 2400) : "";
-  return { url: embedUrl, title, source, transcript };
+  return { url: embedUrl, title, source };
 }
 
 export function normalizeLearningMedia(media) {
