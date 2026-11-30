@@ -36,6 +36,7 @@ test("Shield triage rejects accessor-backed and malformed event records", () => 
   Object.defineProperty(accessorEvent, "type", { enumerable: true, get() { return "suspicious_sign_in"; } });
   assert.equal(classifySecurityEvent(accessorEvent).accepted, false);
   assert.equal(classifySecurityEvent({ eventId: "evt_2", tenantId: "tenant_1", type: "suspicious_sign_in", occurredAt: "not-a-date" }).accepted, false);
+  assert.equal(classifySecurityEvent({ eventId: "evt_3", tenantId: "tenant_1", type: "suspicious_sign_in", occurredAt: "2026-11-30T10:00:00Z", rawPayload: "private data" }).accepted, false);
 });
 
 test("Autonomous tasks reject reuse of the same retry idempotency key", () => {
