@@ -40,6 +40,7 @@ function sameTaskSnapshot(left, right) {
  * - getOwned: owner-filtered task read.
  * - claimNextAtomic: one transaction selects and claims one eligible task,
  *   checks retry budget and active lease, increments attempt, and writes a lease.
+ * - recoverExpiredLeases: atomically fences expired workers and recovers/requeues eligible tasks.
  * - compareAndSwap: atomic owner-scoped revision check and replacement.
  * - verifyOwnerDecision: server-side check that the authenticated approver is the task owner.
  *
