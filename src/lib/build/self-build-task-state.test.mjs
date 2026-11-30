@@ -32,7 +32,9 @@ test("freezes nested lease, history and proposal result snapshots", () => {
   assert.throws(() => { claimed.lease.owner = "attacker"; }, TypeError);
   let task = transitionSelfBuildTask(claimed, { to: "planning", workerId: "worker-a", now: 2100 });
   task = transitionSelfBuildTask(task, { to: "awaiting_approval", workerId: "worker-a", now: 2200 });
-  task = transitionSelfBuildTask(task, { to: "queued", now: 2300, reason: "owner approved" });
+  task = transitionSelfBuildTask(task, { to: "queued", now: 2300, reason: "owner approved", approvedBy: "owner@example.test" });
+  assert.equal(task.approvedBy, "owner@example.test");
+  assert.equal(task.approvedAt, 2300);
   task = claimSelfBuildTask(task, { workerId: "worker-b", now: 2400 });
   task = transitionSelfBuildTask(task, { to: "executing", workerId: "worker-b", now: 2450 });
   task = transitionSelfBuildTask(task, { to: "validating", workerId: "worker-b", now: 2500 });
@@ -54,6 +56,13 @@ test("claims queued work with a bounded lease and increments attempts once", () 
   assert.equal(task.attempts, 1);
   assert.deepEqual(task.lease, { owner: "worker-a", expiresAt: 32_000 });
   assert.throws(() => claimSelfBuildTask(task, { workerId: "worker-b", now: 2001 }), /Only queued/);
+  assert.throws(() => transitionSelfBuildTask(task, {
+    to: "executing", workerId: "worker-a", now: 2100,
+  }), /Invalid task transition/);
+  const claimedWithoutApproval = claimSelfBuildTask(base(), { workerId: "worker-a", now: 2200 });
+  assert.throws(() => transitionSelfBuildTask(claimedWithoutApproval, {
+    to: "executing", workerId: "worker-a", now: 2300,
+  }), /explicit owner approval/);
 });
 
 test("only the active lease owner may advance work and expired leases cannot write", () => {
@@ -77,7 +86,7 @@ test("enforces the plan, approval, execution, validation, proposal sequence", ()
   task = transitionSelfBuildTask(task, { to: "awaiting_approval", workerId: "worker-a", now: 2200 });
   assert.equal(task.lease, null);
   assert.throws(() => transitionSelfBuildTask(task, { to: "proposed", now: 2300, result: { url: "https://example.com/pr/1" } }), /Invalid task transition/);
-  task = transitionSelfBuildTask(task, { to: "queued", now: 2300, reason: "owner approved" });
+  task = transitionSelfBuildTask(task, { to: "queued", now: 2300, reason: "owner approved", approvedBy: "owner@example.test" });
   task = claimSelfBuildTask(task, { workerId: "worker-b", now: 2400 });
   task = transitionSelfBuildTask(task, { to: "executing", workerId: "worker-b", now: 2450 });
   task = transitionSelfBuildTask(task, { to: "validating", workerId: "worker-b", now: 2500 });
