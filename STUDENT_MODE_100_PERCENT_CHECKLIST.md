@@ -231,8 +231,8 @@
 |---|---|
 | Workstream PR | [PR #291](https://github.com/abhishekpsalimath-hue/Aahana.ai/pull/291) |
 | Candidate branch | `fix/student-mode-profile-personalization-20261201` |
-| Latest verified CI baseline | Earlier candidate: 453/453 tests passed and production build completed |
-| Latest exact-head CI | Pending after subsequent hardening changes |
+| Latest verified CI | Commit `f5e5c61c60c3614f8599b33e30efab4881373e32`: 454/454 tests passed; production build completed (GitHub Actions run 1377) |
+| Latest code verification | Exact code head `f5e5c61c60c3614f8599b33e30efab4881373e32` passed; this checklist update is documentation-only |
 | Authenticated browser/mobile QA | Not completed |
 | Production deployment | Not performed |
 | Student Mode completion | **Not 100% — remains in progress** |
