@@ -28,6 +28,9 @@ function normalizeVersionedRecord(record, ownerId, taskId) {
 function freezeRecord(task, revision) {
   return Object.freeze({ revision, task: validateOrchestrationTaskRecord(task) });
 }
+function sameTaskSnapshot(left, right) {
+  return JSON.stringify(left) === JSON.stringify(right);
+}
 
 /**
  * Owner-scoped repository facade over an atomic persistence adapter.
@@ -43,7 +46,7 @@ function freezeRecord(task, revision) {
  * No database implementation or in-memory production fallback is supplied.
  */
 export function createOrchestrationTaskRepository(adapter) {
-  for (const method of ["insertIfAbsent", "getOwned", "claimNextAtomic", "compareAndSwap", "verifyOwnerDecision"]) {
+  for (const method of ["insertIfAbsent", "getOwned", "claimNextAtomic", "recoverExpiredLeases", "compareAndSwap", "verifyOwnerDecision"]) {
     if (typeof adapter?.[method] !== "function") {
       throw new TypeError("Orchestration persistence adapter must implement " + method + "().");
     }
@@ -77,6 +80,24 @@ export function createOrchestrationTaskRepository(adapter) {
       const taskId = requireId(taskInput, "Task id");
       const record = await adapter.getOwned(ownerId, taskId);
       return record === null ? null : normalizeVersionedRecord(record, ownerId, taskId);
+    },
+
+    async recoverExpiredLeases({ ownerId: ownerInput, now, limit = 20 } = {}) {
+      const ownerId = requireId(ownerInput, "Owner id");
+      requireTime(now, "Lease recovery time");
+      if (!Number.isInteger(limit) || limit < 1 || limit > 100) throw new RangeError("Recovery limit must be between 1 and 100.");
+      const recovered = await adapter.recoverExpiredLeases({ ownerId, now, limit });
+      if (!Array.isArray(recovered) || recovered.length > limit) {
+        throw new TypeError("The orchestration adapter returned an invalid lease recovery result.");
+      }
+      return Object.freeze(recovered.map((record) => {
+        const normalized = normalizeVersionedRecord(record, ownerId, record?.task?.taskId);
+        if (!["queued", "checkpointed", "failed"].includes(normalized.task.state) ||
+            normalized.task.lease !== null || normalized.task.updatedAt !== now) {
+          throw new Error("Lease recovery adapter returned an invalid recovered task.");
+        }
+        return normalized;
+      }));
     },
 
     async claimNext({ ownerId: ownerInput, workerId: workerInput, workstream, now, leaseExpiresAt } = {}) {
@@ -193,9 +214,10 @@ export function createOrchestrationTaskRepository(adapter) {
           record: latest === null ? null : normalizeVersionedRecord(latest, ownerId, taskId),
         });
       }
-      const persisted = normalizeVersionedRecord(result.record ?? nextRecord, ownerId, taskId);
-      if (persisted.revision !== nextRecord.revision) {
-        throw new Error("The orchestration adapter did not persist the expected revision.");
+      if (!result.record) throw new TypeError("The orchestration adapter must return the persisted task snapshot.");
+      const persisted = normalizeVersionedRecord(result.record, ownerId, taskId);
+      if (persisted.revision !== nextRecord.revision || !sameTaskSnapshot(persisted.task, nextRecord.task)) {
+        throw new Error("The orchestration adapter did not persist the exact expected revision and task snapshot.");
       }
       return Object.freeze({ status: "updated", record: persisted });
     },
