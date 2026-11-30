@@ -91,6 +91,7 @@ test("research topic classification recognises news across supported languages",
     "Teach me the meaning of samachar",
     "Explain what taaza means in Hindi",
     "Translate the word suddi into English",
+    "Teach me Kannada grammar using the word samachar",
   ]) assert.equal(getResearchTopic(prompt), "general", prompt);
 });
 
@@ -100,6 +101,7 @@ test("research topic classification recognises transliterated Kannada and Hindi 
     "aaj ki taaza khabrein",
     "ivattina suddi",
     "latest samachara",
+    "Explain today’s taaza news",
   ]) assert.equal(getResearchTopic(prompt), "news", prompt);
   for (const prompt of [
     "Explain how photosynthesis works",
