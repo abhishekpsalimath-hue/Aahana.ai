@@ -1,6 +1,7 @@
 import { IMAGE_BENCHMARK_CASES } from "./image-benchmark-cases.mjs";
 
 const BENCHMARK_CASE_BY_ID = new Map(IMAGE_BENCHMARK_CASES.map((item) => [item.id, item]));
+const BENCHMARK_CATEGORIES = Object.freeze([...new Set(IMAGE_BENCHMARK_CASES.map((item) => item.category))].sort());
 
 const BASE_DIMENSIONS = Object.freeze([
   "subjectFidelity",
@@ -15,6 +16,9 @@ const DIMENSIONS = Object.freeze([...BASE_DIMENSIONS, CULTURAL_DIMENSION]);
 // A case counts as accepted only when the subject and explicit constraints
 // are each at least 4/5 and the five-dimension mean is at least 4/5.
 export const IMAGE_CASE_ACCEPTANCE_THRESHOLD = 4;
+export const IMAGE_BENCHMARK_READINESS_TARGET = 0.8;
+export const IMAGE_BENCHMARK_MIN_CASES = 100;
+export const IMAGE_BENCHMARK_CATEGORIES = BENCHMARK_CATEGORIES;
 
 function isScore(value) {
   return Number.isFinite(value) && value >= 0 && value <= 5;
@@ -22,6 +26,18 @@ function isScore(value) {
 
 function mean(values) {
   return values.length ? Number((values.reduce((sum, value) => sum + value, 0) / values.length).toFixed(2)) : null;
+}
+
+function isAcceptedCase(entry) {
+  const sacred = entry.category.trim() === "sacred";
+  const scores = [
+    ...BASE_DIMENSIONS.map((dimension) => entry[dimension]),
+    ...(sacred ? [entry[CULTURAL_DIMENSION]] : []),
+  ];
+  return entry.subjectFidelity >= IMAGE_CASE_ACCEPTANCE_THRESHOLD &&
+    entry.constraintFidelity >= IMAGE_CASE_ACCEPTANCE_THRESHOLD &&
+    mean(scores) >= IMAGE_CASE_ACCEPTANCE_THRESHOLD &&
+    (!sacred || entry[CULTURAL_DIMENSION] >= IMAGE_CASE_ACCEPTANCE_THRESHOLD);
 }
 
 function validateResult(result, index) {
@@ -99,26 +115,26 @@ export function summarizeImageBenchmark(results) {
       ...BASE_DIMENSIONS.map((dimension) => entry[dimension]),
       ...(entry.category.trim() === "sacred" ? [entry[CULTURAL_DIMENSION]] : []),
     ]));
-    const acceptedCases = entries.filter((entry) =>
-      entry.subjectFidelity >= IMAGE_CASE_ACCEPTANCE_THRESHOLD &&
-      entry.constraintFidelity >= IMAGE_CASE_ACCEPTANCE_THRESHOLD &&
-      mean([
-        ...BASE_DIMENSIONS.map((dimension) => entry[dimension]),
-        ...(entry.category.trim() === "sacred" ? [entry[CULTURAL_DIMENSION]] : []),
-      ]) >= IMAGE_CASE_ACCEPTANCE_THRESHOLD &&
-      (entry.category.trim() !== "sacred" || entry[CULTURAL_DIMENSION] >= IMAGE_CASE_ACCEPTANCE_THRESHOLD)
-    ).length;
+    const acceptedCases = entries.filter(isAcceptedCase).length;
     const textChecks = entries.filter((entry) => entry.exactTextPass !== undefined);
     const latencies = entries.filter((entry) => entry.latencySeconds !== undefined).map((entry) => entry.latencySeconds);
     const categories = [...new Set(entries.map((entry) => entry.category.trim()))].sort();
     const categoryScores = Object.fromEntries(categories.map((category) => {
       const categoryEntries = entries.filter((entry) => entry.category.trim() === category);
+      const textChecks = categoryEntries.filter((entry) => entry.exactTextPass !== undefined);
+      const accepted = categoryEntries.filter(isAcceptedCase).length;
       return [category, {
         cases: categoryEntries.length,
         averageScore: mean(categoryEntries.map((entry) => mean([
           ...BASE_DIMENSIONS.map((dimension) => entry[dimension]),
           ...(entry.category.trim() === "sacred" ? [entry[CULTURAL_DIMENSION]] : []),
         ]))),
+        acceptedCases: accepted,
+        acceptanceRate: Number((accepted / categoryEntries.length).toFixed(3)),
+        exactTextCases: textChecks.length,
+        exactTextPassRate: textChecks.length
+          ? Number((textChecks.filter((entry) => entry.exactTextPass).length / textChecks.length).toFixed(3))
+          : null,
       }];
     }));
     return {
@@ -141,3 +157,62 @@ export function summarizeImageBenchmark(results) {
 }
 
 export const IMAGE_BENCHMARK_DIMENSIONS = DIMENSIONS;
+
+
+/**
+ * Apply the measurable 80% image-quality release gate to manually scored outputs.
+ * A model must meet the overall and per-category acceptance targets, with explicit
+ * sacred-iconography and typography-text checks. No provider is called here.
+ */
+export function evaluateImageBenchmarkReadiness(results, {
+  minCases = IMAGE_BENCHMARK_MIN_CASES,
+  targetAcceptanceRate = IMAGE_BENCHMARK_READINESS_TARGET,
+  minCategoryCases = 5,
+} = {}) {
+  if (!Number.isInteger(minCases) || minCases < 1 || minCases > IMAGE_BENCHMARK_CASES.length) {
+    throw new RangeError("minCases must be between 1 and the benchmark catalog size.");
+  }
+  if (!Number.isFinite(targetAcceptanceRate) || targetAcceptanceRate <= 0 || targetAcceptanceRate > 1) {
+    throw new RangeError("targetAcceptanceRate must be greater than 0 and at most 1.");
+  }
+  if (!Number.isInteger(minCategoryCases) || minCategoryCases < 1 || minCategoryCases > IMAGE_BENCHMARK_CASES.length) {
+    throw new RangeError("minCategoryCases must be between 1 and the benchmark catalog size.");
+  }
+  const summaries = summarizeImageBenchmark(results);
+  return summaries.map((summary) => {
+    const reasons = [];
+    if (summary.cases < minCases) reasons.push("insufficient-total-cases");
+    if (summary.caseAcceptanceRate < targetAcceptanceRate) reasons.push("overall-acceptance-below-target");
+    for (const category of BENCHMARK_CATEGORIES) {
+      const categoryResult = summary.categoryScores[category];
+      if (!categoryResult || categoryResult.cases < minCategoryCases) {
+        reasons.push("insufficient-category-coverage:" + category);
+        continue;
+      }
+      if (categoryResult.acceptanceRate < targetAcceptanceRate) {
+        reasons.push("category-acceptance-below-target:" + category);
+      }
+      if (category === "sacred" &&
+          (summary.dimensions[CULTURAL_DIMENSION] === null ||
+           summary.dimensions[CULTURAL_DIMENSION] < IMAGE_CASE_ACCEPTANCE_THRESHOLD)) {
+        reasons.push("sacred-iconography-below-threshold");
+      }
+      if (category === "typography" &&
+          (categoryResult.exactTextPassRate === null ||
+           categoryResult.exactTextPassRate < targetAcceptanceRate)) {
+        reasons.push("typography-exact-text-below-target");
+      }
+    }
+    return Object.freeze({
+      model: summary.model,
+      ready: reasons.length === 0,
+      cases: summary.cases,
+      acceptedCases: summary.acceptedCases,
+      caseAcceptanceRate: summary.caseAcceptanceRate,
+      targetAcceptanceRate,
+      minCases,
+      minCategoryCases,
+      reasons: Object.freeze(reasons),
+    });
+  });
+}
