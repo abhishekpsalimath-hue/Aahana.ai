@@ -30,6 +30,7 @@ on:
       - "src/lib/build/**"
       - "src/lib/chat/**"
       - "src/lib/creative/**"
+      - "src/app/astronaut-companion.jsx"
       - "src/lib/agent/**"
       - "src/lib/flow/**"
       - "src/lib/shield/**"
@@ -52,6 +53,7 @@ on:
       - feat/creative-director-multimodel-foundation
       - release/assistance-creative-mainline
       - integration/creative-continuity-mainline
+      - feat/aahana-flow-shield-foundation
     paths:
       - "src/app/experience-lab/**"
       - "src/app/api/build/**"
@@ -62,6 +64,13 @@ on:
       - "src/components/universe-scene.jsx"
       - "src/lib/build/**"
       - "src/lib/creative/**"
+      - "tests/**"
+      - "src/app/astronaut-companion.jsx"
+      - "src/lib/products/**"
+      - "src/lib/security/**"
+      - "src/lib/shield/**"
+      - "src/lib/flow/**"
+      - "src/lib/agent/**"
       - ".github/workflows/experience-lab-checks.yml"
       - "package.json"
 
