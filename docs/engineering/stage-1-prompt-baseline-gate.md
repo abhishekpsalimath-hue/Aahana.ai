@@ -154,3 +154,13 @@ PR #273 is materially broader than a continuously running autonomous worker: its
 - PR #281 adds transliterated Kannada/Hindi live-research intent detection and tests. Its exact-head `verify` check is successful.
 - Keep it separate from the Stage 1 prompt extraction. Review its intent-routing behaviour independently; do not silently fold it into this byte-equivalence change.
 
+
+### Creative Intelligence — current provider capability facts from source
+
+- Image generation code defaults to Cloudflare FLUX.1 Schnell when `AAHANA_IMAGE_MODEL` is unset. It supports explicit server-side selections for FLUX.2 Klein 4B and FLUX.2 Dev; the latter uses 25 steps and guidance 4. The deployed environment's actual selection is not visible from repository source, so do not assume which model production currently uses.
+- The default Schnell path is square-only in the current capability check. Alternate aspect ratios require one of the FLUX.2 models.
+- The 4K image-upscale route is explicitly gated by `AAHANA_IMAGE_UPSCALE_ENABLED` and requires a private worker URL and shared secret. The route's existence is not evidence that the worker is configured or that 4K enhancement is live.
+- The only implemented video provider in the current registry is Cloudflare's `xai/grok-imagine-video`: up to 15 seconds, 480p/720p, text-to-video and image-to-video. The registry declares no audio generation, voiceover, captions or native multi-shot capability.
+- The storyboard compiler produces one bounded provider prompt and explicitly disclaims guaranteed shot boundaries. The renderer-neutral EDL supports up to 3840-pixel dimensions but explicitly reports `execution: not-rendered`; it is not a video renderer.
+- Therefore the production-readiness gap is not simply “add more effects”: it is verified model/config selection, provider-backed quality runs, human-rated image evidence, and a real render/export pipeline with honest capability reporting. Do not market 4K video, native multi-shot or voiceover as active based on these source files.
+
