@@ -40,9 +40,16 @@ function assertTask(task) {
   }
 }
 
+function deepFreeze(value) {
+  if (!value || typeof value !== "object" || Object.isFrozen(value)) return value;
+  for (const nested of Object.values(value)) deepFreeze(nested);
+  return Object.freeze(value);
+}
+
 function copy(task) {
   return { ...task, lease: task.lease ? { ...task.lease } : null,
-    history: [...task.history] };
+    result: task.result ? { ...task.result } : null,
+    history: task.history.map((entry) => ({ ...entry })) };
 }
 
 export function createSelfBuildTask({
@@ -70,7 +77,7 @@ export function createSelfBuildTask({
     throw new RangeError("maxAttempts must be between 1 and 5.");
   }
   if (!Number.isFinite(createdAt)) throw new TypeError("createdAt must be a timestamp.");
-  return Object.freeze(task);
+  return deepFreeze(task);
 }
 
 export function claimSelfBuildTask(task, { workerId, now = Date.now(), leaseMs = 60_000 }) {
@@ -87,7 +94,7 @@ export function claimSelfBuildTask(task, { workerId, now = Date.now(), leaseMs =
   next.lease = { owner, expiresAt: now + leaseMs };
   next.updatedAt = now;
   next.history.push({ state: "claimed", at: now, reason: "claimed", workerId: owner });
-  return Object.freeze(next);
+  return deepFreeze(next);
 }
 
 export function transitionSelfBuildTask(task, {
@@ -114,7 +121,7 @@ export function transitionSelfBuildTask(task, {
   if (!ACTIVE.has(to)) next.lease = null;
   next.history.push({ state: to, at: now, reason: requiredText(reason || to, "reason", 300),
     ...(workerId ? { workerId } : {}) });
-  return Object.freeze(next);
+  return deepFreeze(next);
 }
 
 export function recoverExpiredSelfBuildTask(task, { now = Date.now() } = {}) {
@@ -133,7 +140,7 @@ export function recoverExpiredSelfBuildTask(task, { now = Date.now() } = {}) {
     next.failure = "Worker lease expired; task returned to the queue.";
   }
   next.history.push({ state: next.state, at: now, reason: "expired_lease_recovery" });
-  return Object.freeze(next);
+  return deepFreeze(next);
 }
 
 export function isTerminalSelfBuildTask(task) {
