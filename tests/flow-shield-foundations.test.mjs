@@ -232,3 +232,66 @@ test("Workspace membership validation fails closed on accessors, unsupported fie
     membership: { membershipId: "m1", userId: "user_1", tenantId: "tenant_1", role: "owner", status: "active", isRoot: true },
   }).valid, false);
 });
+
+
+test("Flow integration grant validation rejects hostile, accessor-backed and malformed scope inputs", () => {
+  const hostile = new Proxy({}, { ownKeys() { throw new Error("blocked"); } });
+  assert.equal(validateIntegrationGrant(hostile).valid, false);
+
+  let invoked = false;
+  const accessor = {
+    provider: "email",
+    tenantId: "t1",
+    connectionId: "c1",
+    approvedBy: "u1",
+    scopes: ["email.read"],
+    secretReference: "vault:integrations/email/c1",
+    get secretReferenceOverride() { invoked = true; return "vault:bad"; },
+  };
+  assert.equal(validateIntegrationGrant(accessor).valid, false);
+  assert.equal(invoked, false);
+
+  const scopeGetter = ["email.read"];
+  Object.defineProperty(scopeGetter, "0", {
+    get() { invoked = true; return "email.read"; },
+    configurable: true,
+  });
+  assert.equal(validateIntegrationGrant({
+    provider: "email", tenantId: "t1", connectionId: "c1", approvedBy: "u1",
+    scopes: scopeGetter, secretReference: "vault:integrations/email/c1",
+  }).valid, false);
+  assert.equal(invoked, false);
+
+  const sparse = new Array(1);
+  assert.equal(validateIntegrationGrant({
+    provider: "email", tenantId: "t1", connectionId: "c1", approvedBy: "u1",
+    scopes: sparse, secretReference: "vault:integrations/email/c1",
+  }).valid, false);
+});
+
+test("Flow integration lifecycle rejects accessor-backed consent and access requests", () => {
+  const grant = validateIntegrationGrant({
+    provider: "email", tenantId: "t1", connectionId: "c4", approvedBy: "u1",
+    scopes: ["email.read"], secretReference: "vault:integrations/email/c4",
+  }).connection;
+  let invoked = false;
+  const consent = {
+    tenantId: "t1",
+    providerConsentVerified: true,
+    providerAccountRef: "account_4",
+    get consentedAt() { invoked = true; return "2026-11-30T10:00:00.000Z"; },
+  };
+  assert.equal(transitionIntegrationGrant(grant, "activate", consent).ok, false);
+  assert.equal(invoked, false);
+
+  const active = transitionIntegrationGrant(grant, "activate", {
+    tenantId: "t1", providerConsentVerified: true,
+    providerAccountRef: "account_4", consentedAt: "2026-11-30T10:00:00.000Z",
+  }).connection;
+  const access = {
+    tenantId: "t1",
+    get requiredScope() { invoked = true; return "email.read"; },
+  };
+  assert.equal(isIntegrationActionAllowed(active, access).allowed, false);
+  assert.equal(invoked, false);
+});
