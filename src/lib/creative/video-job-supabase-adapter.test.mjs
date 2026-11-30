@@ -151,16 +151,31 @@ test("rejects a mismatched idempotency key and owner in the returned database ro
   await assert.rejects(adapter.getOwned(job.ownerId, job.id), /mismatched identity/);
 });
 
-test("allows queued cancellation before a worker starts", async () => {
+test("persists queued cancellation as a revisioned transition, not an initial insert", async () => {
   const adapter = createSupabaseVideoJobAdapter(fakeClient());
-  const cancelled = {
-    ...job, state: "cancelled", updatedAt: 1100, completedAt: 1100,
-  };
-  const result = await adapter.insertIfAbsent({
-    ownerId: job.ownerId, idempotencyKey: job.idempotencyKey, job: cancelled, revision: 1,
+  const inserted = await adapter.insertIfAbsent({
+    ownerId: job.ownerId, idempotencyKey: job.idempotencyKey, job, revision: 1,
   });
+  assert.equal(inserted.record.job.state, "queued");
+
+  const cancelled = {
+    revision: 2,
+    job: { ...job, state: "cancelled", updatedAt: 1100, completedAt: 1100 },
+  };
+  const result = await adapter.compareAndSwap({
+    ownerId: job.ownerId, jobId: job.id, expectedRevision: 1, nextRecord: cancelled,
+  });
+  assert.equal(result.updated, true);
   assert.equal(result.record.job.state, "cancelled");
   assert.equal(result.record.job.startedAt, null);
+});
+
+test("rejects non-queued initial snapshots to match the database insert trigger", async () => {
+  const adapter = createSupabaseVideoJobAdapter(fakeClient());
+  const cancelled = { ...job, state: "cancelled", updatedAt: 1100, completedAt: 1100 };
+  await assert.rejects(adapter.insertIfAbsent({
+    ownerId: job.ownerId, idempotencyKey: job.idempotencyKey, job: cancelled, revision: 1,
+  }), /revision-1 queued snapshots/);
 });
 
 test("rejects timestamp strings and malformed enum or boolean values returned by storage", async () => {
