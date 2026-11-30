@@ -88,7 +88,7 @@ test("fails closed on unknown workstreams, non-queued tasks, duplicate identitie
 
 test("allows read-only work to complete only after a claim or checkpoint", () => {
   assert.equal(canTransitionOrchestrationTask({ state: "queued", actionScope: "read-only", event: "complete" }).allowed, false);
-  assert.equal(canTransitionOrchestrationTask({ state: "claimed", actionScope: "read-only", event: "complete" }).allowed, true);
+  assert.equal(canTransitionOrchestrationTask({ state: "claimed", actionScope: "read-only", event: "complete" }).allowed, false);
   assert.equal(canTransitionOrchestrationTask({ state: "checkpointed", actionScope: "read-only", event: "complete" }).allowed, true);
 });
 
@@ -201,4 +201,19 @@ test("rejects invalid retry counts, backwards timestamps, duplicate checkpoints 
     state: "checkpointed", updatedAt: 150, checkpoints: [duplicate, duplicate],
   })), /Checkpoint IDs must be unique/);
   assert.throws(() => validateOrchestrationTaskRecord(record({ actionScope: "production-deploy" })), /protected/);
+});
+
+test("requires a verified owner decision to approve or reject a pending review", () => {
+  assert.deepEqual(
+    canTransitionOrchestrationTask({ state: "awaiting-owner-review", actionScope: "draft-change", event: "approve" }),
+    { allowed: false, reason: "verified-owner-decision-required" },
+  );
+  assert.deepEqual(
+    canTransitionOrchestrationTask({ state: "awaiting-owner-review", actionScope: "draft-change", event: "approve", ownerDecisionVerified: true }),
+    { allowed: true, reason: "policy-allows-transition" },
+  );
+  assert.deepEqual(
+    canTransitionOrchestrationTask({ state: "awaiting-owner-review", actionScope: "draft-change", event: "reject", ownerDecisionVerified: true }),
+    { allowed: true, reason: "policy-allows-transition" },
+  );
 });
