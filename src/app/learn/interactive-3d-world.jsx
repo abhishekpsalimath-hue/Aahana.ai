@@ -384,15 +384,31 @@ function makeSceneModel(group,id,selectedPlanet=null,cellFocus="all",chemistryMo
     membrane.userData.learningPart="membrane";
     if(plant){const wall=new THREE.Mesh(new THREE.BoxGeometry(2.05,1.45,1.45),new THREE.MeshStandardMaterial({color:0x75a95d,wireframe:true,transparent:true,opacity:.65}));wall.userData.learningPart="cellWall";group.add(wall);}
     const nucleus=sphere(group,[0,.08,.05],.34,0x9c72c6);nucleus.userData.learningPart="nucleus";
-    for(let i=0;i<7;i++){
-      const a=i*Math.PI*2/7;
-      const part=sphere(group,[Math.cos(a)*.58,Math.sin(a)*.48,Math.sin(a*2)*.24],.12,i%2?0xe9b66c:0x69b78e);
-      part.userData.learningPart=i===0||i===3?"mitochondria":!plant&&i===5?"endoplasmicReticulum":plant?"chloroplasts":"ribosomes";
+    const mitochondriaPositions=plant?[[-.48,.3,.22,.35],[.48,-.28,-.18,-.45]]:[[-.48,.3,.22,.35],[.48,-.28,-.18,-.45]];
+    mitochondriaPositions.forEach(([x,y,z,angle])=>{
+      const mitochondrion=sphere(group,[x,y,z],.14,0xe9a65d);
+      mitochondrion.scale.set(1.7,.78,.72);
+      mitochondrion.rotation.z=angle;
+      mitochondrion.userData.learningPart="mitochondria";
+      tube(group,[[x-.16,y-.025,z],[x-.08,y+.045,z+.015],[x+.015,y-.035,z-.015],[x+.16,y+.025,z]],0x9b633c,.018);
+    });
+    if(!plant){
+      tube(group,[[-.42,.12,.1],[-.3,.25,.12],[-.08,.2,.14],[.06,.12,.12]],0x64b78d,.025).userData.learningPart="endoplasmicReticulum";
+      tube(group,[[-.4,-.02,.18],[-.22,-.15,.2],[.02,-.13,.18],[.25,-.02,.15]],0x64b78d,.025).userData.learningPart="endoplasmicReticulum";
+      [[-.42,.18,.2],[-.27,.31,.16],[-.1,.25,.2],[.04,.18,.17],[.2,-.04,.18],[.34,-.08,.14]].forEach(([x,y,z])=>{
+        const ribosome=sphere(group,[x,y,z],.035,0x69b78e);
+        ribosome.userData.learningPart="ribosomes";
+      });
     }
     if(plant){
       const vacuole=sphere(group,[0,0,0],.48,0x9ad7ef,{material:new THREE.MeshPhysicalMaterial({color:0x83cfe8,transparent:true,opacity:.38,roughness:.2})});
       vacuole.userData.learningPart="vacuole";
-      for(let i=0;i<8;i++){const a=i*Math.PI/4;const chloroplast=sphere(group,[Math.cos(a)*.72,Math.sin(a)*.48,.18],.09,0x6cba66);chloroplast.userData.learningPart="chloroplasts";}
+      [[-.66,.38,.18],[-.68,-.3,.18],[.65,.34,.18],[.67,-.32,.18],[0,.56,.18],[0,-.55,.18]].forEach(([x,y,z])=>{
+        const chloroplast=sphere(group,[x,y,z],.105,0x6cba66);
+        chloroplast.scale.set(1.55,.72,.72);
+        chloroplast.userData.learningPart="chloroplasts";
+        tube(group,[[x-.1,y,z+.015],[x-.03,y+.015,z+.02],[x+.04,y-.015,z+.02],[x+.1,y,z+.015]],0x3f7e42,.012);
+      });
     }
     if(cellFocus!=="all"){
       group.traverse((object)=>{
