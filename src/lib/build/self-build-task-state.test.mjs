@@ -152,6 +152,29 @@ test("recovers an expired lease and fails closed after the retry budget", () => 
   assert.equal(isTerminalSelfBuildTask(failed), true);
 });
 
+test("does not re-queue a failed task after its retry budget is exhausted", () => {
+  let task = createSelfBuildTask({
+    id: "task-limited", idempotencyKey: "signal:core:limited", workstream: "core-assistant",
+    title: "Bounded retry", description: "Verify retry exhaustion.", baseSha: "b".repeat(40),
+    maxAttempts: 2, createdAt: 1000,
+  });
+  task = claimSelfBuildTask(task, { workerId: "planner", now: 2000 });
+  task = transitionSelfBuildTask(task, { to: "planning", workerId: "planner", now: 2100 });
+  task = transitionSelfBuildTask(task, { to: "awaiting_approval", workerId: "planner", now: 2200 });
+  task = transitionSelfBuildTask(task, {
+    to: "queued", now: 2300, reason: "approved", approvedBy: "owner@example.test",
+  });
+  task = claimSelfBuildTask(task, { workerId: "executor", now: 2400 });
+  task = transitionSelfBuildTask(task, { to: "executing", workerId: "executor", now: 2500 });
+  task = transitionSelfBuildTask(task, {
+    to: "failed", workerId: "executor", now: 2600, failure: "provider rejected proposal",
+  });
+  assert.equal(task.attempts, 2);
+  assert.throws(() => transitionSelfBuildTask(task, {
+    to: "queued", now: 2700, reason: "retry anyway",
+  }), /retry budget is exhausted/);
+});
+
 test("rejects invalid transitions, unbounded retries, and proposals without an artifact", () => {
   assert.throws(() => createSelfBuildTask({
     id: "x", idempotencyKey: "x", workstream: "core-assistant", title: "x", description: "x",
