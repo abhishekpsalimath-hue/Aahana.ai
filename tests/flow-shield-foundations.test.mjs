@@ -2,7 +2,7 @@ import { validateWorkspaceMembership } from "../src/lib/security/workspace-membe
 import test from "node:test";
 import assert from "node:assert/strict";
 import { createFlowRun, transitionFlowRun, canRetryFlowStep } from "../src/lib/flow/flow-engine-contract.mjs";
-import { validateIntegrationGrant, isIntegrationActionAllowed } from "../src/lib/flow/integration-contract.mjs";
+import { validateIntegrationGrant, transitionIntegrationGrant, isIntegrationActionAllowed } from "../src/lib/flow/integration-contract.mjs";
 import { classifySecurityEvent } from "../src/lib/shield/security-event-triage.mjs";
 import { getDataProtectionRequirements, evaluateDataAccess } from "../src/lib/shield/data-protection-policy.mjs";
 import { authorizeWorkspaceAction } from "../src/lib/security/workspace-access-policy.mjs";
@@ -31,14 +31,57 @@ test("Integration grants reject unknown scopes and raw credentials", () => {
   assert.equal(invalid.valid, false);
   const valid = validateIntegrationGrant({ provider: "email", tenantId: "t1", connectionId: "c1", approvedBy: "u1", scopes: ["email.read"], secretReference: "vault:integrations/email/c1" });
   assert.equal(valid.valid, true);
+  assert.equal(valid.connection.status, "pending-provider-consent");
   assert.equal(isIntegrationActionAllowed(valid.connection, { tenantId: "t1", requiredScope: "email.read" }).allowed, false);
 });
 
-test("Integration access requires active status, matching tenant and exact scope", () => {
-  const connection = { tenantId: "t1", status: "active", scopes: ["sheets.read"] };
-  assert.equal(isIntegrationActionAllowed(connection, { tenantId: "t2", requiredScope: "sheets.read" }).allowed, false);
-  assert.equal(isIntegrationActionAllowed(connection, { tenantId: "t1", requiredScope: "sheets.write" }).allowed, false);
-  assert.equal(isIntegrationActionAllowed(connection, { tenantId: "t1", requiredScope: "sheets.read" }).allowed, true);
+test("Integration activation requires verified tenant-bound provider consent", () => {
+  const grant = validateIntegrationGrant({
+    provider: "spreadsheets", tenantId: "t1", connectionId: "c2", approvedBy: "u1",
+    scopes: ["sheets.read"], secretReference: "vault:integrations/sheets/c2",
+  }).connection;
+  assert.equal(transitionIntegrationGrant(grant, "activate", {
+    tenantId: "t2", providerConsentVerified: true,
+    providerAccountRef: "account_1", consentedAt: "2026-11-30T10:00:00.000Z",
+  }).ok, false);
+  assert.equal(transitionIntegrationGrant(grant, "activate", {
+    tenantId: "t1", providerConsentVerified: false,
+    providerAccountRef: "account_1", consentedAt: "2026-11-30T10:00:00.000Z",
+  }).ok, false);
+  const active = transitionIntegrationGrant(grant, "activate", {
+    tenantId: "t1", providerConsentVerified: true,
+    providerAccountRef: "account_1", consentedAt: "2026-11-30T10:00:00.000Z",
+  });
+  assert.equal(active.ok, true);
+  assert.equal(active.connection.status, "active");
+  assert.equal(isIntegrationActionAllowed(active.connection, {
+    tenantId: "t1", requiredScope: "sheets.read",
+  }).allowed, true);
+});
+
+test("Integration access rejects forged active snapshots and supports scoped revocation", () => {
+  const forged = { tenantId: "t1", status: "active", scopes: ["sheets.read"] };
+  assert.equal(isIntegrationActionAllowed(forged, {
+    tenantId: "t1", requiredScope: "sheets.read",
+  }).allowed, false);
+
+  const pending = validateIntegrationGrant({
+    provider: "spreadsheets", tenantId: "t1", connectionId: "c3", approvedBy: "u1",
+    scopes: ["sheets.read"], secretReference: "vault:integrations/sheets/c3",
+  }).connection;
+  const active = transitionIntegrationGrant(pending, "activate", {
+    tenantId: "t1", providerConsentVerified: true,
+    providerAccountRef: "account_2", consentedAt: "2026-11-30T10:00:00.000Z",
+  }).connection;
+  const revoked = transitionIntegrationGrant(active, "revoke", {
+    tenantId: "t1", revokedBy: "u1", revokedAt: "2026-11-30T11:00:00.000Z",
+  });
+  assert.equal(revoked.ok, true);
+  assert.equal(revoked.connection.status, "revoked");
+  assert.equal(isIntegrationActionAllowed(revoked.connection, {
+    tenantId: "t1", requiredScope: "sheets.read",
+  }).allowed, false);
+  assert.equal(transitionIntegrationGrant(revoked.connection, "activate", {}).ok, false);
 });
 
 test("Shield event triage classifies known events without automated remediation", () => {
