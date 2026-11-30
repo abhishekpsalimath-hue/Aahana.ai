@@ -227,3 +227,19 @@ test("requires a verified owner decision to approve or reject a pending review",
     { allowed: true, reason: "policy-allows-transition" },
   );
 });
+
+
+test("allows cancellation of active work but keeps terminal states immutable", () => {
+  assert.deepEqual(
+    canTransitionOrchestrationTask({ state: "claimed", actionScope: "draft-change", event: "cancel" }),
+    { allowed: true, reason: "policy-allows-transition" },
+  );
+  assert.deepEqual(
+    canTransitionOrchestrationTask({ state: "completed", actionScope: "read-only", event: "cancel" }),
+    { allowed: false, reason: "invalid-transition" },
+  );
+  assert.deepEqual(
+    canTransitionOrchestrationTask({ state: "cancelled", actionScope: "read-only", event: "claim" }),
+    { allowed: false, reason: "invalid-transition" },
+  );
+});
