@@ -189,3 +189,15 @@ The integration-grant domain contract now distinguishes a validated grant from a
 The input boundary now reads plain own data properties only. Unknown keys, custom prototypes, symbol keys, accessors, hostile proxies, sparse or accessor-backed scope arrays, duplicate scopes, and unapproved provider scopes fail closed without invoking getters. Credentials remain represented only by vault references and are never returned to the client.
 
 This is a pure domain contract and test suite, not a live OAuth integration. It does not validate a real provider callback, store encrypted credentials, refresh tokens, poll provider health, or revoke credentials at a provider. A future server-side OAuth callback must independently validate OAuth state, issuer, tenant binding, exact granted scopes and provider response before calling the activation transition. The latest commit is awaiting CI; no provider was connected or activated.
+
+## Shield incident review lifecycle — 30 November 2026
+
+A pure domain contract now creates a human-review record only from an event in a trusted, tenant-filtered Shield ledger snapshot. The lifecycle is monotonic: `open → acknowledged → resolved`. Acknowledgement requires a bounded reviewer identity, timestamp and note. Resolution requires a prior acknowledgement, a reviewer, a resolution note, a valid evidence reference and a timestamp that does not predate acknowledgement. Review snapshots are immutable and only snapshots created by the contract can transition; forged objects, accessor-backed metadata, hostile proxies, cross-tenant event references and coercible non-string IDs are rejected.
+
+The ledger exposes a tenant-filtered immutable event snapshot for this purpose. The tenant scope must still come from a trusted server-side membership resolver; the contract does not authenticate callers or resolve membership. No database persistence, alert delivery, provider access, automated remediation, or UI wiring is included.
+
+## Supabase backend preflight — 30 November 2026
+
+A separate read-only audit was recorded in `docs/security/aahana-supabase-preflight-audit.md`. It found that the live migration ledger contains 22 applied versions while the repository currently has only two migration SQL files. This migration-history mismatch blocks safe creation of another migration until the missing source files are recovered and reconciled.
+
+The audit also confirmed that the three agent/system tables flagged for RLS-without-policies have no direct table grants to `anon` or `authenticated`; the current posture is consistent with privileged server-only access. Seven flagged SECURITY DEFINER RPC definitions were inspected: each uses an empty search path and explicit `auth.uid()`/user-ownership checks. These warnings are retained for continued review rather than addressed with blanket grants or revocations. Leaked-password protection remains a project-setting item for owner review. No schema, data, Auth setting, or user record was changed.
