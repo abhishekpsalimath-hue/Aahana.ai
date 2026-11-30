@@ -1,6 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { summarizeImageBenchmark, IMAGE_BENCHMARK_DIMENSIONS, IMAGE_CASE_ACCEPTANCE_THRESHOLD } from "./image-benchmark.mjs";
+import { IMAGE_BENCHMARK_CASES } from "./image-benchmark-cases.mjs";
 
 function result(overrides = {}) {
   return {
@@ -160,4 +161,13 @@ test("includes cultural iconography in case and sacred-category averages only", 
   assert.equal(summaries[0].categoryScores.sacred.averageScore, 3.67);
   assert.equal(summaries[0].categoryScores.products.averageScore, 4);
   assert.equal(summaries[0].acceptedCases, 1);
+});
+
+test("keeps sacred benchmark coverage for the user's named visual failure cases", () => {
+  const sacred = IMAGE_BENCHMARK_CASES.filter((item) => item.category === "sacred");
+  assert.equal(sacred.length, 10);
+  assert.match(sacred.find((item) => item.id === "IMG-061").prompt, /Ardhanarishvara/);
+  assert.match(sacred.find((item) => item.id === "IMG-062").prompt, /Lord Shiva/);
+  assert.match(sacred.find((item) => item.id === "IMG-064").prompt, /Lord Hanuman/);
+  assert.match(sacred.find((item) => item.id === "IMG-064").prompt, /vanara face/);
 });
