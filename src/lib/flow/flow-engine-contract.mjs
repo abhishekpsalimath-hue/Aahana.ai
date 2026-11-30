@@ -49,12 +49,12 @@ export function transitionFlowRun(run, nextState, { now = new Date().toISOString
   return { ok: true, run: updated };
 }
 
-export function canRetryFlowStep({ idempotent, hasIdempotencyKey, attempt = 0 } = {}) {
+export function canRetryFlowStep({ idempotent, idempotencyKey, attempt = 0 } = {}) {
   if (!Number.isInteger(attempt) || attempt < 0 || attempt >= MAX_ATTEMPTS) {
     return { allowed: false, reason: "Retry limit reached." };
   }
-  if (idempotent !== true && hasIdempotencyKey !== true) {
-    return { allowed: false, reason: "Non-idempotent actions require a durable idempotency key before retry." };
+  if (idempotent !== true && (typeof idempotencyKey !== "string" || idempotencyKey.length < 8 || idempotencyKey.length > 128 || !/^[a-zA-Z0-9][a-zA-Z0-9._:-]*$/u.test(idempotencyKey))) {
+    return { allowed: false, reason: "Non-idempotent actions require a valid durable idempotency key before retry." };
   }
   return { allowed: true, reason: "Retry is eligible subject to the workflow's approval and authorization policies." };
 }
