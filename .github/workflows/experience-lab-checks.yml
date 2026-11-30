@@ -14,6 +14,7 @@ on:
       - fix/build-workspace-size-preflight
       - fix/build-preview-oidc-runtime-detection
       - integration/creative-continuity-mainline
+      - feat/aahana-flow-shield-foundation
       - fix/core-knowledge-intelligence-mainline
     paths:
       - "src/app/experience-lab/**"
@@ -51,7 +52,6 @@ on:
       - feat/creative-director-multimodel-foundation
       - release/assistance-creative-mainline
       - integration/creative-continuity-mainline
-      - feat/aahana-flow-shield-foundation
     paths:
       - "src/app/experience-lab/**"
       - "src/app/api/build/**"
@@ -62,12 +62,6 @@ on:
       - "src/components/universe-scene.jsx"
       - "src/lib/build/**"
       - "src/lib/creative/**"
-      - "src/lib/agent/**"
-      - "src/lib/flow/**"
-      - "src/lib/shield/**"
-      - "src/lib/security/**"
-      - "src/lib/products/**"
-      - "tests/**"
       - ".github/workflows/experience-lab-checks.yml"
       - "package.json"
 
