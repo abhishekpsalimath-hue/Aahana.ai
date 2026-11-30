@@ -500,8 +500,10 @@ button:focus-visible,a:focus-visible{outline-color:#c4a7ff}
 :root{--lilac:#cbb5ff;--lilac-2:#a98be8;--line:#292536}
 html,body{font-family:"DM Sans",sans-serif}
 h1,.brand,.composer-mode,.breadcrumb{font-family:"Space Grotesk","Manrope",sans-serif}
-.main-panel{background:radial-gradient(ellipse at 68% 22%,#241b3828 0%,transparent 42%),linear-gradient(145deg,#09090e 0%,#0d0b14 48%,#09090d 100%)}
-.topbar{background:linear-gradient(90deg,#0b0a10d9,#100d18b8,#0b0a10d9);backdrop-filter:blur(18px);border-bottom-color:#c7afff18}
+/* Let the live 3D cosmos read as the workspace environment, not a hidden wallpaper.
+   Dark translucent washes preserve text contrast without covering the scene. */
+.main-panel{background:linear-gradient(145deg,rgba(9,9,14,.46) 0%,rgba(13,11,20,.30) 48%,rgba(9,9,13,.48) 100%)}
+.topbar{background:linear-gradient(90deg,rgba(11,10,16,.88),rgba(16,13,24,.78),rgba(11,10,16,.88));border-bottom-color:#c7afff18}
 .welcome{isolation:isolate;z-index:1}
 .welcome::before,.welcome::after{content:"";position:absolute;z-index:-1;pointer-events:none;transform-style:preserve-3d}
 .welcome::before{width:min(72vw,720px);height:min(58vw,510px);min-height:300px;top:-145px;right:-24%;border-radius:48%;background:radial-gradient(ellipse at 54% 42%,#9b78dc26 0%,#69539a18 28%,#25203b0b 56%,transparent 72%),radial-gradient(ellipse at 30% 65%,#8798d41a,transparent 48%);filter:blur(22px);animation:aahana-atmosphere 19s ease-in-out infinite alternate}
