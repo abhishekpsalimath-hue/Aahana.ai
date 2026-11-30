@@ -20,7 +20,8 @@ test("Flow run lifecycle starts queued and enforces human approval to resume", (
 
 test("Flow retries require idempotency for unsafe actions and respect retry limit", () => {
   assert.equal(canRetryFlowStep({ idempotent: false }).allowed, false);
-  assert.equal(canRetryFlowStep({ idempotent: false, hasIdempotencyKey: true }).allowed, true);
+  assert.equal(canRetryFlowStep({ idempotent: false, idempotencyKey: "flow-retry-0001" }).allowed, true);
+  assert.equal(canRetryFlowStep({ idempotent: false, idempotencyKey: "short" }).allowed, false);
   assert.equal(canRetryFlowStep({ idempotent: true, attempt: 3 }).allowed, false);
 });
 
