@@ -1,0 +1,216 @@
+# Aahana AI — Master Parallel Completion Checklist
+
+> **Mission:** Complete every approved product idea and every checklist requirement across Aahana AI. Workstreams progress in parallel when dependencies and code ownership are independent. This is an execution and evidence contract, not a claim that the product is complete.
+> **Product contract:** Aahana remains one general-purpose AI workspace with Assistance and Student experiences. Creative capabilities belong inside the existing product; do not introduce a separate Creative Studio mode. Preserve established layouts unless the user explicitly approves a redesign.
+
+## Status rules
+- [x] Verified complete: implementation exists and acceptance evidence is recorded.
+- [~] Partially implemented or candidate-only: not accepted as complete.
+- [ ] Not implemented, not verified, or blocked.
+- Unknown status is treated as incomplete until audited.
+- A passing unit test or successful build alone never proves a user-facing capability is complete.
+- Do not infer provider availability from UI or route presence. Verify signed-in end-to-end behaviour.
+
+## Parallel workstreams
+| Workstream | Scope | Current status |
+|---|---|---|
+| A. Core AI assistant | Conversation quality, context, multilingual reasoning, streaming, attachments, history, reliability | [~] Existing foundations; full end-to-end capability audit required |
+| B. Build intelligence | Coding, websites/apps, project workspace, preview, safe editing, export/deploy boundaries | [~] Existing foundations; workflow and quality audit required |
+| C. Creative intelligence | Image generation/edit/upscale, video generation, prompt fidelity, reference consistency, production controls | [~] Existing endpoints/foundations; quality and provider-path audit required |
+| D. Voice and multimodal | Speech input/output, interruption, language handling, accessibility, media/file understanding | [~] Browser-dependent voice foundations; end-to-end coverage required |
+| E. Autonomous Aahana Agent | Task planning, isolated execution, durable progress, tool boundaries, approvals, reports, safe self-improvement | [~] Agent/build foundations; autonomy and reliability audit required |
+| F. Student / Learn Mode | Six learning activities, tutor quality, quizzes, animated lessons, 3D, memory, accessibility | [~] Candidate work in PR #291; separate Student checklist is authoritative for detailed acceptance |
+| G. Shared platform foundations | Auth, privacy, security, cost, rate limits, observability, accessibility, performance, testing, release readiness | [~] Existing controls; systematic audit required |
+
+## A. Core AI assistant
+### A1. Conversation fundamentals
+- [ ] Verify signed-in text chat works end-to-end with the configured provider.
+- [ ] Verify streaming starts promptly, renders incrementally, and terminates cleanly.
+- [ ] Verify stop/cancel halts provider work and does not persist partial/duplicate assistant messages.
+- [ ] Verify retries do not duplicate user messages, conversations, tool calls, or saved records.
+- [ ] Verify conversation history ordering, pagination, refresh, resume, rename/archive/delete where supported.
+- [ ] Verify context uses the correct recent messages and bounded context windows.
+- [ ] Verify mode switching does not leak instructions or stale responses across modes.
+- [ ] Verify useful empty, loading, offline, provider-error, timeout, rate-limit, and interrupted states.
+- [ ] Verify ordinary text chat has no artificial daily product cap; retain abuse and provider-capacity safeguards.
+- [ ] Verify responses distinguish facts, estimates, uncertainty, and unsupported claims.
+### A2. Intelligence and breadth
+- [ ] Evaluate reasoning across mathematics, science, technology, coding, business, law/policy education, history, geography, arts, language, and practical tasks.
+- [ ] Test multi-step reasoning, calculations, structured plans, long context, ambiguity, and corrections.
+- [ ] Improve answer relevance, depth control, concise/simple explanations, and follow-up continuity.
+- [ ] Verify no fabricated citations, tool results, live data, or claims of completed actions.
+- [ ] Add representative regression suites and quality scoring with human-reviewed expected outcomes.
+### A3. Multilingual
+- [ ] Understand and respond in the language used without a mandatory language selector.
+- [ ] Test Kannada, Hindi, Tamil, Telugu, Malayalam, Marathi, Bengali, Urdu, Arabic, and additional supported languages.
+- [ ] Test code-switching, native scripts, diacritics, RTL, transliteration, and mixed-language technical content.
+- [ ] Preserve script and mathematical/code notation in streamed and persisted messages.
+- [ ] Verify language behaviour across chat, files, voice, creative prompts, and Student Mode.
+### A4. Files and knowledge
+- [ ] Verify PDF, DOC/DOCX, XLS/XLSX, CSV, text, and supported image upload limits and parsing.
+- [ ] Verify file type is detected from content, not only extension or client MIME.
+- [ ] Verify extracted tables, formulas, charts, page structure, and citations remain grounded.
+- [ ] Verify large, malformed, encrypted, scanned, and unsupported files fail gracefully.
+- [ ] Verify file ownership, download/delete, retention, and cross-user isolation.
+- [ ] Verify assistant distinguishes file evidence from inference and does not claim unseen content.
+
+## B. Build intelligence — coding, websites, and apps
+### B1. Build workflow
+- [ ] Verify prompt-to-project planning and requirements clarification.
+- [ ] Verify generation of coherent multi-file codebases rather than isolated snippets when an app is requested.
+- [ ] Verify code editing, diffs, undo/recovery, file tree, project persistence, and session resume.
+- [ ] Verify preview boot, logs, build errors, restart, and graceful sandbox failure.
+- [ ] Verify generated websites/apps are responsive and accessible.
+- [ ] Verify export/download of project artifacts where promised.
+- [ ] Keep deployment/publishing as an explicit user-approved action; never auto-publish.
+- [ ] Verify user-owned projects cannot be read or modified by another account.
+### B2. Code quality and safety
+- [ ] Add language/framework-specific validation and test execution.
+- [ ] Detect missing dependencies, broken imports, syntax errors, unsafe scripts, and insecure defaults.
+- [ ] Prevent generated code from accessing secrets or host environment outside approved sandbox boundaries.
+- [ ] Add bounded execution time, resource limits, network restrictions, and cleanup.
+- [ ] Verify generated code does not silently change auth, billing, database schema, or production configuration.
+- [ ] Add project-level regression tests and reproducible preview evidence.
+### B3. Build intelligence maturity
+- [ ] Improve plan → implement → test → repair loops with bounded retries.
+- [ ] Make failures explainable and actionable; never claim success without a verified build/run.
+- [ ] Preserve user intent and constraints across iterative edits.
+- [ ] Add quality checks for security, performance, SEO, responsive layout, and accessibility.
+- [ ] Verify project history and rollback/recovery behaviour.
+
+## C. Creative intelligence — image, video, and visual production
+### C1. Image generation and editing
+- [ ] Verify provider configuration, authentication, quota/error handling, and user-visible readiness.
+- [ ] Evaluate prompt adherence, subject identity, anatomy, composition, object count, typography, and text rendering.
+- [ ] Improve reference-image fidelity and consistency across variations.
+- [ ] Verify image edit operations preserve untouched regions and respect requested changes.
+- [ ] Verify image upload validation, MIME sniffing, pixel bounds, and decompression/resource limits.
+- [ ] Verify upscale output dimensions, quality, and truthful enhancement claims.
+- [ ] Add benchmark sets covering people, cultural/religious subjects, products, scenes, diagrams, and typography.
+- [ ] Track failures by dimension and use repeatable scoring; do not publish unsupported accuracy percentages.
+### C2. Video and motion
+- [ ] Verify text/image-to-video request construction, provider status, polling, completion, and failure recovery.
+- [ ] Verify duration, aspect ratio, resolution, audio, and output-format claims match actual provider support.
+- [ ] Improve subject/scene consistency, motion coherence, camera direction, lighting, and temporal stability.
+- [ ] Verify job cancellation, duplicate prevention, timeouts, retries, and artifact persistence.
+- [ ] Verify generated assets are accessible only to their owner and have clear status/progress.
+- [ ] Add representative quality benchmarks and human review before claiming production readiness.
+### C3. Creative workflow
+- [ ] Support a coherent brief → prompt refinement → generation → review → edit → export workflow.
+- [ ] Keep image/video capabilities within the existing Assistance experience; no separate Creative Studio mode.
+- [ ] Provide honest fallback when a provider is unavailable; never silently switch to a paid provider.
+- [ ] Document limits, content restrictions, cost exposure, and provider dependencies.
+
+## D. Voice and multimodal interaction
+- [ ] Verify speech-to-text start, partial transcript, final transcript, correction, and cancellation.
+- [ ] Verify text-to-speech output, playback controls, interruption, and clean stop.
+- [ ] Test natural language selection and multilingual speech where supported.
+- [ ] Verify voice input/output does not overwrite or duplicate typed messages.
+- [ ] Verify permission denial, unsupported browser, noisy audio, silence, and network loss states.
+- [ ] Provide text alternatives and accessible controls for all voice-dependent actions.
+- [ ] Verify image/file/audio context is passed only when actually attached and supported.
+- [ ] Document browser/device/provider limits accurately; do not claim universal voice support without evidence.
+
+## E. Autonomous Aahana Agent
+### E1. Planning and execution
+- [ ] Translate user goals into bounded, reviewable task plans with explicit acceptance criteria.
+- [ ] Maintain durable task state, checkpoints, retries, and recovery after interruption.
+- [ ] Execute independent tasks in parallel only when file ownership and dependencies do not conflict.
+- [ ] Track task provenance, changed files, tests, artifacts, and blockers.
+- [ ] Avoid repeated/duplicate work by checking repository state and prior task history first.
+- [ ] Produce useful daily/progress reports with completed, in-progress, blocked, and next items.
+### E2. Safety and approvals
+- [ ] Enforce least-privilege tool permissions and explicit allowlists.
+- [ ] Keep production deploys, merges, provider activation, billing, migrations, secrets, and user-data changes approval-gated.
+- [ ] Keep self-build changes in isolated branches and draft PRs.
+- [ ] Prevent prompt injection from repository content, external pages, uploaded files, and generated artifacts.
+- [ ] Add task cancellation, audit trail, rollback guidance, and safe failure behaviour.
+- [ ] Verify agent cannot claim an action occurred without tool confirmation.
+### E3. Self-improvement
+- [ ] Measure regressions and quality against fixed synthetic benchmarks.
+- [ ] Generate proposed fixes from evidence, not arbitrary refactors.
+- [ ] Run tests/build/security checks before proposing changes.
+- [ ] Keep synthetic benchmark data isolated from user conversations and personal data.
+- [ ] Prevent self-modification of its own approval/security boundaries.
+- [ ] Report measured progress and unresolved limitations honestly.
+
+## F. Student / Learn Mode
+- [ ] Complete all requirements in STUDENT_MODE_100_PERCENT_CHECKLIST.md.
+- [ ] Keep current Student Mode layout, page shell, section order, and navigation frozen unless explicitly approved.
+- [ ] Verify all six activities end-to-end: Story Mode, Visual Explainer, Play & Solve, Adventure Mode, Talk & Learn, Create & Experiment.
+- [ ] Verify tutor accuracy, adaptive teaching, quiz quality, animation/media provenance, 3D accuracy/performance, consent-based memory, and learner safety.
+- [ ] Verify Student Mode remains isolated from Assistance, authentication, billing, and unrelated user records.
+- [ ] Complete authenticated desktop/mobile and accessibility QA before acceptance.
+
+## G. Shared platform foundations
+### G1. Identity, privacy, and data
+- [ ] Verify signup, login, logout, session refresh, recovery, and account deletion flows.
+- [ ] Verify auth cookies, CSRF/origin protections where applicable, and server-side identity checks.
+- [ ] Verify every user-owned table and storage path has effective ownership enforcement/RLS.
+- [ ] Verify no service-role key, provider secret, or private token reaches client bundles/logs.
+- [ ] Verify memory is opt-in, user-scoped, inspectable, and deletable as promised.
+- [ ] Define retention, export, deletion, and backup expectations.
+- [ ] Verify logs/telemetry avoid prompts, private files, credentials, and unnecessary personal data.
+### G2. Provider and cost governance
+- [ ] Inventory all providers, models, endpoints, credentials, feature flags, and fallback paths.
+- [ ] Verify provider readiness from real authenticated requests, not environment-variable presence alone.
+- [ ] Make free/basic paths explicit and prevent silent paid-provider fallback.
+- [ ] Add request limits, timeouts, concurrency bounds, cost estimation, and abuse controls.
+- [ ] Verify user-facing limits and error messages match actual provider behaviour.
+- [ ] Ensure provider activation or billing changes require explicit approval.
+### G3. Security
+- [ ] Run dependency vulnerability review and remove/upgrade only with compatibility tests.
+- [ ] Review SSRF, unsafe URL/iframe, XSS, injection, file parser, path traversal, and upload attack surfaces.
+- [ ] Review authorization on every API route and object-level read/write.
+- [ ] Review rate limits and denial-of-service exposure on expensive endpoints.
+- [ ] Review sandbox isolation and generated-code execution boundaries.
+- [ ] Add security regression tests for each confirmed issue.
+- [ ] Do not perform destructive migrations or alter production data as part of audit.
+### G4. Reliability and observability
+- [ ] Define health/readiness checks for core chat, build, creative, voice, agent, and learning paths.
+- [ ] Add privacy-safe error reporting and correlation IDs.
+- [ ] Test timeouts, provider outages, malformed responses, rate limits, and network interruptions.
+- [ ] Ensure retries are idempotent and bounded.
+- [ ] Add operational runbooks and recovery/rollback steps.
+- [ ] Verify no unhandled promise rejections, critical console errors, or resource leaks.
+### G5. Accessibility, performance, and UX
+- [ ] Keyboard and screen-reader coverage for all primary workflows.
+- [ ] Contrast, zoom/text scaling, focus order, reduced motion, and responsive layout checks.
+- [ ] Test low-bandwidth and low-/mid-range Android devices.
+- [ ] Lazy-load expensive creative/3D/editor features without blocking core chat.
+- [ ] Set and measure route, interaction, generation, and memory performance budgets.
+- [ ] Preserve established layouts unless a separately approved design task exists.
+### G6. Quality and release gates
+- [ ] Unit tests for validators, policies, state machines, and failure handling.
+- [ ] Integration tests for API/provider/storage boundaries.
+- [ ] End-to-end tests for each advertised capability.
+- [ ] Regression tests for Assistance and Student mode isolation.
+- [ ] Human review for creative quality, educational correctness, and critical user journeys.
+- [ ] Verify exact candidate commit CI and production build.
+- [ ] Record known limitations, release notes, monitoring, and rollback plan.
+- [ ] Require explicit user approval before merge or production release.
+
+## Parallel execution protocol
+1. Maintain one owner/workstream and one acceptance checklist per capability.
+2. Start independent audits and implementation branches in parallel; do not parallel-edit the same files.
+3. Resolve shared dependencies (auth, provider routing, persistence, UI state) before dependent feature work.
+4. Prefer small isolated draft PRs; link related PRs and avoid duplicate fixes.
+5. Keep all changes non-production until the user explicitly approves release.
+6. Every status change must include commit/PR, test evidence, and manual QA evidence where relevant.
+7. Reopen any item when a regression or contradictory evidence is found.
+8. Continue across all workstreams; do not treat one pillar as the sole priority while other independent work remains.
+
+## Initial verified baseline — 1 December 2026
+- [x] Repository inventory confirms a Next.js/Supabase app, chat API, build APIs, image generation/edit/upscale APIs, video generation API, learning API, memory API, and Universe Lab route exist on main.
+- [~] Route presence does not establish end-to-end operational capability; each path requires authenticated verification.
+- [~] README states AI generation is feature-flagged and requires provider configuration; signed-in generation must be verified before calling it operational.
+- [x] Student Mode candidate PR #291 exact head 34f6ec0ab489955bfb14d19db85cfbdb540f5d4d: GitHub Actions run 1383 succeeded; 463 tests passed, 0 failed; Next.js production build completed and generated 22 static pages.
+- [~] PR #291 remains draft and unmerged; authenticated browser/mobile QA remains outstanding.
+- [ ] No full-repository capability audit has yet been completed across all workstreams.
+- [ ] No merge, deployment, provider activation, migration, or production data change is authorised by this checklist.
+
+## Evidence ledger
+| Date | Workstream | Evidence | Status |
+|---|---|---|---|
+| 2026-12-01 | Student Mode | PR #291, exact-head CI run 1383, 463 tests passed and production build succeeded | Candidate; manual QA outstanding |
+| 2026-12-01 | Core / Build / Creative / Voice / Agent / Shared foundations | Repository routes and README inspected; full authenticated end-to-end audit not yet performed | Audit required |
