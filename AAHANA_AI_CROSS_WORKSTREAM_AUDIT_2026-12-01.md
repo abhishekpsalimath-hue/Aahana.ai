@@ -56,3 +56,13 @@ Audit date: 1 December 2026. Scope: source-level inspection of the default branc
 - The file metadata endpoint already uses bounded JSON; file reads and deletes are owner-scoped and signed file access is short-lived.
 - The current GitHub Actions workflow path filters do not include the memory and project API routes, so PRs #293 and #294 have not received the same full test/build run as PR #291. This is a CI coverage gap to fix before treating either API hardening PR as verified.
 - PR #293 and PR #294 remain draft. No production data, schema, RLS, or deployment configuration was changed.
+
+## Follow-up verification — 1 December 2026
+- Expanded the source inventory to all 18 API route handlers under `src/app/api/**/route.js`.
+- Image generation and reference editing already use dedicated bounded JSON/multipart readers; image upscale and video generation also enforce streamed request/response size limits.
+- The chat endpoint uses the shared bounded JSON reader, validates uploaded-image size, authenticates the account, and limits recent conversation context. Live provider and authenticated browser behaviour remain unverified.
+- Learning-journey POST uses a streaming 64 KiB request bound and checks the user's memory setting before persisting. Reads and deletes are scoped to the authenticated user.
+- Conversation and file routes inspected use authenticated user scoping; file-analysis enforces a 10 MiB stored-file ceiling.
+- CI path-filter correction is in draft PR #295. Its workflow run 1384 completed successfully, including dependency installation and the production build. This verifies the workflow change itself, not the runtime API behaviour.
+- PR #293 and #294 remain draft and mergeable; neither has a PR-triggered workflow run yet. Their code remains unverified until the workflow path change is merged/available to the base workflow or an equivalent test run is triggered.
+- The default branch still contains the pre-hardening versions of memory/project metadata handlers until those draft PRs are approved and merged. Do not describe the fixes as live.
