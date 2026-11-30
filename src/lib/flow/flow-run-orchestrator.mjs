@@ -4,15 +4,17 @@ import { createFlowStepRun, transitionFlowStepRun } from "./flow-step-run-contra
 
 const APPROVAL_OPERATIONS = new Set(["prepare_draft", "notify_owner"]);
 const ORCHESTRATION_KEYS = new Set(["run", "workflow", "steps"]);
+const RUN_KEYS = new Set(["runId", "workflowId", "tenantId", "state", "attempt", "createdAt", "updatedAt", "externalSideEffectsStarted", "approvalRequired"]);
+const RUN_STATES = new Set(["queued", "running", "waiting-approval", "succeeded", "failed", "cancelled"]);
 const SAFE_ID = /^[a-zA-Z0-9][a-zA-Z0-9_-]{0,63}$/u;
 
-function isPlainRecord(value, keys) {
+function isPlainRecord(value, keys, exactKeys = true) {
   if (!value || typeof value !== "object" || Array.isArray(value)) return false;
   try {
     const prototype = Object.getPrototypeOf(value);
     if (prototype !== Object.prototype && prototype !== null) return false;
     const ownKeys = Reflect.ownKeys(value);
-    if (ownKeys.length !== keys.size || ownKeys.some((key) => typeof key !== "string" || !keys.has(key))) return false;
+    if ((exactKeys && ownKeys.length !== keys.size) || ownKeys.some((key) => typeof key !== "string" || !keys.has(key))) return false;
     return ownKeys.every((key) => {
       const descriptor = Object.getOwnPropertyDescriptor(value, key);
       return Boolean(descriptor && Object.hasOwn(descriptor, "value"));
@@ -84,8 +86,13 @@ function validateOrchestration(orchestration) {
       !Object.isFrozen(orchestration) || !Object.isFrozen(orchestration.steps) ||
       !Object.isFrozen(orchestration.workflow) || !Object.isFrozen(orchestration.workflow.steps)) return false;
   const { run, workflow, steps } = orchestration;
-  if (!run || !Object.isFrozen(run) || !SAFE_ID.test(run.runId) ||
-      !SAFE_ID.test(run.tenantId) || run.workflowId !== workflow.id ||
+  if (!isPlainRecord(run, RUN_KEYS) || !Object.isFrozen(run) ||
+      ![run.runId, run.workflowId, run.tenantId].every((value) => typeof value === "string" && SAFE_ID.test(value)) ||
+      run.workflowId !== workflow.id || !RUN_STATES.has(run.state) ||
+      !Number.isInteger(run.attempt) || run.attempt < 0 || run.attempt > 3 ||
+      typeof run.createdAt !== "string" || !Number.isFinite(Date.parse(run.createdAt)) ||
+      typeof run.updatedAt !== "string" || !Number.isFinite(Date.parse(run.updatedAt)) ||
+      run.externalSideEffectsStarted !== false || run.approvalRequired !== false ||
       !validateWorkflow(workflow).valid || steps.length !== workflow.steps.length) return false;
   return steps.every((step, index) =>
     Object.isFrozen(step) &&
@@ -124,7 +131,7 @@ export function transitionFlowOrchestration(orchestration, stepId, nextState, op
     return { ok: false, error: "Orchestration snapshot is invalid or has been modified.", orchestration: null };
   }
   if (typeof stepId !== "string" || !SAFE_ID.test(stepId) ||
-      !isPlainRecord(options, new Set(["approvalGranted", "idempotencyKey", "outputRef", "errorCode"]))) {
+      !isPlainRecord(options, new Set(["approvalGranted", "idempotencyKey", "outputRef", "errorCode"]), false)) {
     return { ok: false, error: "Step transition input is invalid.", orchestration: null };
   }
   const index = orchestration.steps.findIndex((step) => step.stepId === stepId);
