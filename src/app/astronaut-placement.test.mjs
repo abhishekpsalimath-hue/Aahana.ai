@@ -10,9 +10,9 @@ test("mobile portrait placement stays inside visual viewport safe areas", () => 
     mobile: true,
     random: () => 1,
   });
-  assert.equal(placement.width, 68);
+  assert.equal(placement.width, 128);
   assert.equal(placement.visible, true);
-  assert.equal(placement.height, 68 * ASTRONAUT_ASPECT_RATIO);
+  assert.equal(placement.height, 128 * ASTRONAUT_ASPECT_RATIO);
   assert.ok(placement.left + placement.width <= 390 - 10);
   assert.ok(placement.top + placement.height <= 24 + 620 - 108 + 1);
   assert.ok(placement.top >= 24 + 76);
@@ -35,7 +35,7 @@ test("placement is deterministic at both random boundaries", () => {
   const min = getAstronautPlacement({ viewportWidth: 390, viewportHeight: 700, mobile: true, random: () => 0 });
   const max = getAstronautPlacement({ viewportWidth: 390, viewportHeight: 700, mobile: true, random: () => 1 });
   assert.equal(min.left, 10);
-  assert.equal(max.left, 312);
+  assert.equal(max.left, 252);
   assert.ok(max.top >= min.top);
 });
 
