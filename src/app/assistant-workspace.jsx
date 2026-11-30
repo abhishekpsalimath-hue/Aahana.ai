@@ -216,6 +216,7 @@ export default function Home({ userEmail = "", aiEnabled = false }) {
   const router = useRouter();
   const conversationEndRef = useRef(null);
   const activeChatControllerRef = useRef(null);
+  const voiceRecognitionRef = useRef(null);
   const [mode, setMode] = useState("solve");
   const [prompt, setPrompt] = useState("");
   const [imageFile, setImageFile] = useState(null);
@@ -326,19 +327,48 @@ export default function Home({ userEmail = "", aiEnabled = false }) {
   const [listening, setListening] = useState(false);
   const [speakingMessage, setSpeakingMessage] = useState(null);
 
+  useEffect(() => () => {
+    const recognition = voiceRecognitionRef.current;
+    voiceRecognitionRef.current = null;
+    try { recognition?.abort?.(); } catch {}
+    try { window.speechSynthesis?.cancel?.(); } catch {}
+  }, []);
+
+  function stopVoiceInput() {
+    const recognition = voiceRecognitionRef.current;
+    voiceRecognitionRef.current = null;
+    try {
+      if (typeof recognition?.abort === "function") recognition.abort();
+      else recognition?.stop?.();
+    } catch {}
+    setListening(false);
+  }
+
   function startVoiceInput() {
     const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
     if (!SpeechRecognition) {
       setError("Voice input is not supported in this browser. Try a recent version of Chrome.");
       return;
     }
+    if (voiceRecognitionRef.current) return;
     const recognition = new SpeechRecognition();
-    recognition.lang = navigator.language || "en-IN";
+    voiceRecognitionRef.current = recognition;
+    recognition.lang = inferSpeechLanguage(prompt, navigator.language || "en-IN");
     recognition.interimResults = false;
     recognition.maxAlternatives = 1;
-    recognition.onstart = () => { setListening(true); setError(""); };
+    recognition.onstart = () => {
+      if (voiceRecognitionRef.current !== recognition) return;
+      setListening(true);
+      setError("");
+    };
     recognition.onresult = (event) => {
-      const transcript = event.results?.[0]?.[0]?.transcript || "";
+      if (voiceRecognitionRef.current !== recognition) return;
+      const transcripts = [];
+      for (let index = event.resultIndex || 0; index < (event.results?.length || 0); index += 1) {
+        const result = event.results[index];
+        if (result?.isFinal && result[0]?.transcript) transcripts.push(result[0].transcript.trim());
+      }
+      const transcript = transcripts.filter(Boolean).join(" ").trim();
       if (transcript) setPrompt((current) => current ? current + " " + transcript : transcript);
     };
     recognition.onerror = (event) => {
@@ -352,13 +382,25 @@ export default function Home({ userEmail = "", aiEnabled = false }) {
             : reason === "network"
               ? "The browser speech service is unavailable. Check your connection and try again."
               : "Voice recognition could not complete. Check microphone permission and try again.";
-      setError(message);
+      if (voiceRecognitionRef.current === recognition) setError(message);
     };
-    recognition.onend = () => setListening(false);
-    try { recognition.start(); } catch { setListening(false); setError("Voice input is already active. Please try again."); }
+    recognition.onend = () => {
+      if (voiceRecognitionRef.current === recognition) {
+        voiceRecognitionRef.current = null;
+        setListening(false);
+      }
+    };
+    try {
+      recognition.start();
+    } catch {
+      if (voiceRecognitionRef.current === recognition) voiceRecognitionRef.current = null;
+      setListening(false);
+      setError("Voice input is already active. Please try again.");
+    }
   }
 
   function speakResponse(text, index) {
+    stopVoiceInput();
     if (!("speechSynthesis" in window)) {
       setError("Spoken responses are not supported in this browser.");
       return;
@@ -1061,6 +1103,11 @@ export default function Home({ userEmail = "", aiEnabled = false }) {
 
   async function submitPrompt(event) {
     event.preventDefault();
+    if (voiceRecognitionRef.current) {
+      stopVoiceInput();
+      setError("Voice input stopped. Review the transcript before sending.");
+      return;
+    }
     const text = prompt.trim();
     if (imageUpscaleFile) { setError("Use Enhance to 4K to process the separately attached image."); return; }
     if ((!text && !imageFile) || busy || buildBusy || imageGenerating || videoGenerating || imageUpscaling) return;
@@ -1504,7 +1551,7 @@ export default function Home({ userEmail = "", aiEnabled = false }) {
             <button type="button" onClick={() => { setMode("build"); setError(""); }}>Build workspace <span aria-hidden="true">↗</span></button>
             <button type="button" onClick={() => { setMode("create"); setError(""); }}>Creative tools <span aria-hidden="true">✧</span></button>
             <button type="button" onClick={() => { setPrompt("Research this topic thoroughly, compare reliable sources and summarize the evidence: "); setError(""); }}>Research <span aria-hidden="true">⌕</span></button>
-            <button type="button" onClick={startVoiceInput} disabled={listening || busy}>{listening ? "Listening…" : "Voice"} <span aria-hidden="true">◖</span></button>
+            <button type="button" onClick={listening ? stopVoiceInput : startVoiceInput} disabled={busy} aria-pressed={listening}>{listening ? "Stop listening" : "Voice"} <span aria-hidden="true">◖</span></button>
           </div>
 
           {messages.length > 0 && (
@@ -1702,7 +1749,7 @@ export default function Home({ userEmail = "", aiEnabled = false }) {
                   </details>
                 </>
               )}
-              <button className="copy-message" type="button" onClick={startVoiceInput} disabled={listening || busy}>{listening ? "Listening…" : "Speak"}</button>
+              <button className="copy-message" type="button" onClick={listening ? stopVoiceInput : startVoiceInput} disabled={busy} aria-pressed={listening}>{listening ? "Stop listening" : "Speak"}</button>
               <label className="image-attach">
                 + Add image
                 <input id="image-upload" type="file" accept="image/png,image/jpeg,image/webp" disabled={busy}
