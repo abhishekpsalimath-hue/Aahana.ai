@@ -85,6 +85,6 @@ Pause new claims automatically on repeated provider failures, lease contention, 
 
 ## Current implementation boundary
 
-PR #273 provides a bounded owner-triggered plan/execute flow with signed approval, pinned source snapshot, narrow source reads, proposal generation, isolated validation and draft-PR controls. It does not yet provide a durable queue, scheduler, lease, resumable background worker or daily autonomous operation.
+PR #273 provides a bounded owner-triggered plan/execute flow with signed approval, pinned source snapshot, narrow source reads, proposal generation, isolated validation and draft-PR controls. It now also contains an adapter-neutral task lifecycle state machine (`src/lib/build/self-build-task-state.mjs`) with explicit state transitions, bounded attempt counts, lease-owner checks, lease-expiry recovery and a terminal-state predicate. Deterministic tests cover those rules.
 
-The next implementation must not simulate persistence with in-memory state or claim continuous autonomy while work only runs during a user request. Database/schema work and any production scheduling remain separately gated; this document does not authorize them.
+This state machine is pure in-memory policy logic: it is **not** a durable queue, atomic database claim, scheduler, resumable background worker or daily autonomous operation. It must not be wired to production scheduling or represented as persistent until a reviewed storage adapter, transactional claim/lease semantics, restart-safe tests, retention policy and bounded worker runtime exist. Database/schema work and any production scheduling remain separately gated; this document does not authorize them.
