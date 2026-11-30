@@ -33,7 +33,7 @@ const NEWS_PATTERNS = [
   /\b(?:Nachrichten|Eilmeldungen|Schlagzeilen|Ankündigungen|Veröffentlichung|Wahlen|Ergebnisse|Markt|Wetter)\b/i,
 ];
 
-const TRANSLITERATED_TERM_EXPLANATION = /\\b(?:what does|meaning of|define|translate|the word|word)\\b.{0,64}\\b(?:samachar|samachara|khabar(?:ein|en)?|khabrein|akhbar|suddi|suddigalu|vaarthe|vaartha|taaza|taza)\\b|\\b(?:explain|teach me|learn)\\b.{0,40}\\b(?:meaning|word|vocabulary|grammar)\\b.{0,40}\\b(?:samachar|samachara|khabar(?:ein|en)?|khabrein|akhbar|suddi|suddigalu|vaarthe|vaartha|taaza|taza)\\b|\\b(?:explain|teach me|learn)\\b.{0,40}\\b(?:samachar|samachara|khabar(?:ein|en)?|khabrein|akhbar|suddi|suddigalu|vaarthe|vaartha|taaza|taza)\\b.{0,24}\\b(?:mean|means|meaning|translate|in english)\\b/i;
+const TRANSLITERATED_TERM_EXPLANATION = /\b(?:what does|meaning of|define|translate|the word|word)\b.{0,64}\b(?:samachar|samachara|khabar(?:ein|en)?|khabrein|akhbar|suddi|suddigalu|vaarthe|vaartha|taaza|taza)\b|\b(?:explain|teach me|learn)\b.{0,40}\b(?:meaning|word|vocabulary|grammar)\b.{0,40}\b(?:samachar|samachara|khabar(?:ein|en)?|khabrein|akhbar|suddi|suddigalu|vaarthe|vaartha|taaza|taza)\b|\b(?:explain|teach me|learn)\b.{0,40}\b(?:samachar|samachara|khabar(?:ein|en)?|khabrein|akhbar|suddi|suddigalu|vaarthe|vaartha|taaza|taza)\b.{0,24}\b(?:mean|means|meaning|translate|in english)\b/i;
 
 export function getResearchTopic(prompt) {
   const text = String(prompt || "").trim();
