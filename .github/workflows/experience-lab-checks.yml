@@ -1,4 +1,6 @@
 name: Aahana interactive experience lab checks
+# Revalidate against the per-domain Core Intelligence evaluation report.
+# Revalidate this stacked PR against the current Core Intelligence evaluation catalogue.
 
 on:
   pull_request:
@@ -24,6 +26,9 @@ on:
       - "src/app/api/images/**"
       - "src/app/api/videos/**"
       - "src/app/assistant-workspace.jsx"
+      - "src/app/astronaut-companion.jsx"
+      - "src/app/astronaut-placement.mjs"
+      - "src/app/astronaut-placement.test.mjs"
       - "src/components/universe-scene.jsx"
       - "src/app/globals.css"
       - "src/lib/build/**"

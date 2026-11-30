@@ -704,7 +704,7 @@ h1,.brand,.composer-mode,.breadcrumb{font-family:"Space Grotesk","Manrope",sans-
 .astronaut-companion{position:fixed;z-index:30;display:flex;flex-direction:column;align-items:center;gap:5px;pointer-events:none;user-select:none;isolation:isolate;background:radial-gradient(ellipse 64% 48% at 50% 58%,rgba(190,170,245,.78) 0%,rgba(102,81,148,.4) 50%,transparent 100%);padding:2px}
 .astronaut-companion--login{left:clamp(12px,calc(50% - 470px),8vw);bottom:5vh;width:clamp(104px,13vw,176px)}
 .astronaut-companion--assistant{right:clamp(12px,2.2vw,34px);bottom:clamp(104px,14vh,148px);width:clamp(96px,11vw,148px)}
-.astronaut-companion__image{display:block;width:100%;height:auto;object-fit:contain;mix-blend-mode:multiply;mask-image:radial-gradient(ellipse 48% 38% at 52% 59%,#000 70%,transparent 100%);-webkit-mask-image:radial-gradient(ellipse 48% 38% at 52% 59%,#000 70%,transparent 100%);filter:contrast(1.22) brightness(1.08) drop-shadow(0 12px 22px rgba(0,0,0,.32));transform-origin:50% 62%;animation:astronaut-companion-float 6.8s ease-in-out infinite;will-change:transform}
+.astronaut-companion__image{display:block;width:100%;height:auto;object-fit:contain;mix-blend-mode:normal;mask-image:radial-gradient(ellipse 48% 38% at 52% 59%,#000 70%,transparent 100%);-webkit-mask-image:radial-gradient(ellipse 48% 38% at 52% 59%,#000 70%,transparent 100%);filter:contrast(1.22) brightness(1.08) drop-shadow(0 12px 22px rgba(0,0,0,.32));transform-origin:50% 62%;animation:astronaut-companion-float 6.8s ease-in-out infinite;will-change:transform}
 .astronaut-companion__message{max-width:220px;padding:8px 12px;border:1px solid #514267;border-radius:14px;background:#171321;box-shadow:0 8px 24px rgba(0,0,0,.28);color:#e9ddff;font:600 11px/1.45 'DM Sans',sans-serif;text-align:center}
 .astronaut-action--drift .astronaut-companion__image{animation-name:astronaut-companion-drift}
 .astronaut-action--bank .astronaut-companion__image{animation-name:astronaut-companion-bank}
@@ -832,7 +832,7 @@ h1,.brand,.composer-mode,.breadcrumb{font-family:"Space Grotesk","Manrope",sans-
 .astronaut-companion{right:auto!important;bottom:auto!important;left:0;top:0;width:clamp(88px,8vw,112px);padding:0!important;gap:0!important;background:transparent!important;box-shadow:none!important;isolation:auto!important;transition:left 9.2s cubic-bezier(.22,.68,.25,1),top 9.2s cubic-bezier(.22,.68,.25,1);}
 .astronaut-companion--login,.astronaut-companion--assistant{right:auto!important;bottom:auto!important;width:clamp(88px,8vw,112px);}
 .astronaut-companion__message{display:none!important}
-.astronaut-companion__image{display:block;width:100%;height:auto;object-fit:contain;mix-blend-mode:multiply;mask-image:none!important;-webkit-mask-image:none!important;filter:drop-shadow(0 8px 18px rgba(156,126,214,.18))!important;transform-origin:50% 58%;animation:astronaut-companion-drift 7.2s ease-in-out infinite!important;will-change:transform;}
+.astronaut-companion__image{display:block;width:100%;height:auto;object-fit:contain;mix-blend-mode:normal;mask-image:none!important;-webkit-mask-image:none!important;filter:drop-shadow(0 8px 18px rgba(156,126,214,.18))!important;transform-origin:50% 58%;animation:astronaut-companion-drift 7.2s ease-in-out infinite!important;will-change:transform;}
 .astronaut-action--drift .astronaut-companion__image{animation-name:astronaut-companion-drift!important}
 .astronaut-action--wave .astronaut-companion__image{animation-name:astronaut-companion-wave!important}
 .astronaut-action--salute .astronaut-companion__image{animation-name:astronaut-companion-salute!important}
@@ -918,4 +918,47 @@ h1,.brand,.composer-mode,.breadcrumb{font-family:"Space Grotesk","Manrope",sans-
   .shell .brand { font-size: 19px; }
   .shell .new-chat { padding: 8px 9px; font-size: 10px; }
   .shell .mobile-history-toggle { padding-inline: 6px; font-size: 9px; }
+}
+
+
+/* Idle stability: avoid a fixed-height mobile workspace being clipped when
+   Android Chrome changes its visual viewport while browser chrome settles. */
+@media (max-width: 760px) {
+  html, body { min-height: 100%; height: auto; overflow-x: clip; }
+  .shell { min-height: 100svh; height: auto; overflow: visible; }
+  .shell > .sidebar { position: relative; top: auto; height: auto; min-height: 58px; }
+  .shell > .main-panel { display: flex; flex-direction: column; min-width: 0; min-height: calc(100svh - 58px); height: auto; overflow: visible; }
+  .shell .welcome { min-height: 0; }
+  .shell .footer { margin-top: auto; }
+}
+
+/* Keep the companion visibly free-floating above the scene and page chrome. */
+/* Let the source matte blend against the actual cosmic backdrop; an isolated
+   stacking context would trap the blend and reveal the rectangular image. */
+.astronaut-companion {
+  z-index: 40;
+  isolation: auto !important;
+  background: transparent !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  outline: 0 !important;
+}
+.astronaut-companion__image {
+  background: transparent !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+}
+
+
+/* The astronaut now uses a real alpha cutout; render it without blend-mode hacks. */
+.astronaut-companion,
+.astronaut-companion__image {
+  background: transparent !important;
+}
+.astronaut-companion__image {
+  mix-blend-mode: normal !important;
+  -webkit-mask-image: none !important;
+  mask-image: none !important;
 }
