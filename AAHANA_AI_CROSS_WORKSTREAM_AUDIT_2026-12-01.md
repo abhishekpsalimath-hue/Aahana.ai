@@ -124,3 +124,9 @@ Audit date: 1 December 2026. Scope: source-level inspection of the default branc
 - Recognition locale is inferred from an existing typed prompt's script, with the browser locale as fallback; active recognition is stopped before sending or speaking a response.
 - Exact PR #298 head `ba75009c2a167c4c9d92dcc9735741d1df4d55e0`, workflow run 1413: **438 tests passed, 0 failed**; Next.js production build compiled and generated 22 static pages. Additional isolated image-upscale workflow run 226 also passed 15 tests and the application build.
 - Browser speech input/output remains device-dependent; no server-side speech provider was added. Manual QA across Android/desktop browsers, permissions, interruption, backgrounding and regional languages is still required.
+
+## Build Intelligence — bounded private source-file read follow-up
+- Draft PR #299 replaces the Build Mode route's second unbounded `blob.arrayBuffer()` copy with a bounded UTF-8 Blob reader. It checks Blob/metadata sizes before reading, enforces a 1 MiB per-file limit while reading chunks, checks the final byte count, rejects invalid UTF-8, and cancels on request abort.
+- The Supabase storage download call still returns a Blob before this helper runs; this change bounds the subsequent read/decode stage and does not claim network-level streaming from storage.
+- Exact PR #299 head `2288ee75066d721d01ad303d763068d4f81e2a11`, workflow run 1414: **443 tests passed, 0 failed**; Next.js production build compiled and generated 22 static pages.
+- No schema, RLS, user files, or production data were changed. Authenticated Build Mode workflow QA and sandbox provider readiness remain outstanding.
