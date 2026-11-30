@@ -152,12 +152,17 @@ export function transitionSelfBuildTask(task, {
   if (task.state === "awaiting_approval" && to === "queued") {
     next.approvedAt = now;
     next.approvedBy = requiredText(approvedBy, "approvedBy", 160);
+  } else if ((task.state === "blocked" || task.state === "failed") && to === "queued") {
+    // A changed/retried task must be reviewed again before execution resumes.
+    next.approvedAt = null;
+    next.approvedBy = null;
   }
   if (to === "proposed") next.result = cloneValue(result);
   if (to === "failed" || to === "blocked") next.failure = requiredText(String(failure || reason || ""), "failure", 500);
   if (!ACTIVE.has(to)) next.lease = null;
   next.history.push({ state: to, at: now, reason: requiredText(reason || to, "reason", 300),
-    ...(workerId ? { workerId } : {}) });
+    ...(workerId ? { workerId } : {}),
+    ...(task.state === "awaiting_approval" && to === "queued" ? { approvedBy: next.approvedBy } : {}) });
   return deepFreeze(next);
 }
 
