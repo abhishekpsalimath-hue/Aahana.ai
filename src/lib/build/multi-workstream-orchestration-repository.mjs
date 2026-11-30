@@ -184,6 +184,9 @@ export function createOrchestrationTaskRepository(adapter) {
       } else if (event === "fail") {
         next.state = "failed";
         next.lease = null;
+      } else if (event === "cancel") {
+        next.state = "cancelled";
+        next.lease = null;
       } else if (event === "release") {
         next.state = current.task.checkpoints.length ? "checkpointed" : "queued";
         next.lease = null;
