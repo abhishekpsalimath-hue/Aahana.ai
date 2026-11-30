@@ -26,9 +26,11 @@ function makeTask(overrides = {}) {
 function makeAdapter() {
   const rows = new Map();
   const unique = new Map();
+  const events = [];
   const key = (ownerId, idempotencyKey) => ownerId + "::" + idempotencyKey;
   return {
-    async insertIfAbsent({ ownerId, idempotencyKey, task, revision }) {
+    events,
+    async insertIfAbsent({ ownerId, idempotencyKey, task, revision, auditEvent }) {
       const index = key(ownerId, idempotencyKey);
       if (unique.has(index)) {
         const existingId = unique.get(index);
@@ -37,12 +39,13 @@ function makeAdapter() {
       const record = { revision, task };
       rows.set(ownerId + "::" + task.taskId, record);
       unique.set(index, task.taskId);
+      events.push({ ...auditEvent });
       return { inserted: true, record };
     },
     async getOwned(ownerId, taskId) {
       return rows.get(ownerId + "::" + taskId) ?? null;
     },
-    async recoverExpiredLeases({ ownerId, now, limit }) {
+    async recoverExpiredLeases({ ownerId, now, limit, auditEvent }) {
       const candidates = [...rows.entries()].filter(([index, record]) =>
         index.startsWith(ownerId + "::") &&
         record.task.state === "claimed" &&
@@ -56,10 +59,11 @@ function makeAdapter() {
           task: { ...current.task, state, lease: null, updatedAt: now },
         };
         rows.set(index, record);
+        events.push({ ...auditEvent, ownerId, taskId: record.task.taskId, fromState: "claimed", toState: state, revision: record.revision });
         return record;
       });
     },
-    async claimNextAtomic({ ownerId, workerId, workstream, now, leaseExpiresAt }) {
+    async claimNextAtomic({ ownerId, workerId, workstream, now, leaseExpiresAt, auditEvent }) {
       const candidate = [...rows.entries()].find(([index, record]) =>
         index.startsWith(ownerId + "::") &&
         record.task.workstream === workstream &&
@@ -76,13 +80,15 @@ function makeAdapter() {
       };
       const record = { revision: current.revision + 1, task: next };
       rows.set(index, record);
+      events.push({ ...auditEvent, ownerId, taskId: next.taskId, fromState: current.task.state, toState: "claimed", revision: record.revision });
       return record;
     },
-    async compareAndSwap({ ownerId, taskId, expectedRevision, nextRecord }) {
+    async compareAndSwap({ ownerId, taskId, expectedRevision, nextRecord, auditEvent }) {
       const index = ownerId + "::" + taskId;
       const current = rows.get(index);
       if (!current || current.revision !== expectedRevision) return { updated: false };
       rows.set(index, nextRecord);
+      events.push({ ...auditEvent });
       return { updated: true, record: nextRecord };
     },
     async verifyOwnerDecision({ ownerId, approverId }) {
@@ -111,6 +117,8 @@ test("enqueues once per owner and idempotency key and keeps owner scopes separat
   assert.equal(replay.record.task.taskId, "task-1");
   assert.equal(otherOwner.inserted, true);
   assert.equal(await repository.getOwned("owner-2", "task-1"), null);
+  assert.deepEqual(makeAdapter().events, []);
+  assert.equal(first.record.task.taskId, "task-1");
 });
 
 test("rejects non-queued task records at the enqueue boundary", async () => {
