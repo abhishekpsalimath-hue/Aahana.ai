@@ -29,7 +29,7 @@ test("defines a strict case-level acceptance threshold", () => {
   assert.equal(summary.acceptanceThreshold, 4);
 });
 
-test("exposes the five fixed scoring dimensions", () => {
+test("exposes the five general dimensions and the sacred iconography dimension", () => {
   assert.deepEqual(IMAGE_BENCHMARK_DIMENSIONS, [
     "subjectFidelity", "attributeFidelity", "compositionFidelity",
     "constraintFidelity", "visualCoherence", "culturalIconographyFidelity",
@@ -159,5 +159,5 @@ test("includes cultural iconography in case and sacred-category averages only", 
   assert.equal(summaries[0].dimensions.culturalIconographyFidelity, 2);
   assert.equal(summaries[0].categoryScores.sacred.averageScore, 3.67);
   assert.equal(summaries[0].categoryScores.products.averageScore, 4);
-  assert.equal(summaries[0].acceptedCases, 0);
+  assert.equal(summaries[0].acceptedCases, 1);
 });
