@@ -1,6 +1,13 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { summarizeImageBenchmark, IMAGE_BENCHMARK_DIMENSIONS, IMAGE_CASE_ACCEPTANCE_THRESHOLD } from "./image-benchmark.mjs";
+import {
+  summarizeImageBenchmark,
+  evaluateImageBenchmarkReadiness,
+  IMAGE_BENCHMARK_DIMENSIONS,
+  IMAGE_CASE_ACCEPTANCE_THRESHOLD,
+  IMAGE_BENCHMARK_READINESS_TARGET,
+  IMAGE_BENCHMARK_MIN_CASES,
+} from "./image-benchmark.mjs";
 import { IMAGE_BENCHMARK_CASES } from "./image-benchmark-cases.mjs";
 
 function result(overrides = {}) {
@@ -173,4 +180,69 @@ test("keeps sacred benchmark coverage for the user's named visual failure cases"
   assert.match(sacred.find((item) => item.id === "IMG-062").prompt, /Lord Shiva/);
   assert.match(sacred.find((item) => item.id === "IMG-064").prompt, /Lord Hanuman/);
   assert.match(sacred.find((item) => item.id === "IMG-064").prompt, /vanara face/);
+});
+
+function scoredCatalog({ underperformingCategory = null, failuresPerCategory = 2 } = {}) {
+  return IMAGE_BENCHMARK_CASES.map((item, index) => {
+    const position = index % 10;
+    const failedCategory = item.category === underperformingCategory;
+    const failed = position < (failedCategory ? failuresPerCategory : 2);
+    const row = {
+      caseId: item.id,
+      model: "readiness-model",
+      category: item.category,
+      subjectFidelity: failed ? 3 : 5,
+      attributeFidelity: 5,
+      compositionFidelity: 5,
+      constraintFidelity: 5,
+      visualCoherence: 5,
+      latencySeconds: 2,
+    };
+    if (item.category === "sacred") row.culturalIconographyFidelity = position === 0 ? 2 : 5;
+    if (item.category === "typography") row.exactTextPass = position >= 2;
+    return row;
+  });
+}
+
+test("defines the 80 percent target and requires a broad benchmark sample", () => {
+  assert.equal(IMAGE_BENCHMARK_READINESS_TARGET, 0.8);
+  assert.equal(IMAGE_BENCHMARK_MIN_CASES, 100);
+  const readiness = evaluateImageBenchmarkReadiness(scoredCatalog());
+  assert.deepEqual(readiness, [{
+    model: "readiness-model",
+    ready: true,
+    cases: 110,
+    acceptedCases: 88,
+    caseAcceptanceRate: 0.8,
+    targetAcceptanceRate: 0.8,
+    minCases: 100,
+    minCategoryCases: 5,
+    reasons: [],
+  }]);
+});
+
+test("blocks release readiness when one category misses the target despite overall score", () => {
+  const readiness = evaluateImageBenchmarkReadiness(scoredCatalog({
+    underperformingCategory: "sacred",
+    failuresPerCategory: 4,
+  }));
+  assert.equal(readiness[0].ready, false);
+  assert.ok(readiness[0].reasons.includes("category-acceptance-below-target:sacred"));
+});
+
+test("blocks readiness for insufficient sample size and invalid thresholds", () => {
+  const readiness = evaluateImageBenchmarkReadiness(scoredCatalog().slice(0, 99));
+  assert.equal(readiness[0].ready, false);
+  assert.ok(readiness[0].reasons.includes("insufficient-total-cases"));
+  assert.throws(() => evaluateImageBenchmarkReadiness(scoredCatalog(), { targetAcceptanceRate: 0 }), /greater than 0/);
+  assert.throws(() => evaluateImageBenchmarkReadiness(scoredCatalog(), { minCases: 111 }), /benchmark catalog size/);
+});
+
+test("requires typography exact-text pass rate to meet the same quality target", () => {
+  const rows = scoredCatalog().map((row) => row.category === "typography"
+    ? { ...row, exactTextPass: row.caseId.endsWith("9") }
+    : row);
+  const readiness = evaluateImageBenchmarkReadiness(rows);
+  assert.equal(readiness[0].ready, false);
+  assert.ok(readiness[0].reasons.includes("typography-exact-text-below-target"));
 });
