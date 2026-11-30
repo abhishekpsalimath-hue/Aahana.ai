@@ -94,10 +94,10 @@ export default function AstronautCompanion({ variant = "assistant" }) {
     <aside className={`astronaut-companion astronaut-companion--${variant} astronaut-action--${current.action}`} aria-label="Aahana astronaut companion" style={position ? { left: `${position.left}px`, top: `${position.top}px`, width: `${position.width}px`, visibility: position.visible ? "visible" : "hidden" } : { visibility: "hidden" }}>
       <img
         className="astronaut-companion__image"
-        src="/astronaut.webp"
+        src="/astronaut-transparent.svg"
         alt="Aahana's astronaut companion"
-        width="857"
-        height="1536"
+        width="225"
+        height="380"
         draggable="false"
         fetchPriority="high"
       />
