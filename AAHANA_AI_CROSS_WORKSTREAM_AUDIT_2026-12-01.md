@@ -1,0 +1,52 @@
+# Aahana AI — Cross-Workstream Audit Findings
+
+Audit date: 1 December 2026. Scope: source-level inspection of the default branch and the current Student Mode candidate. This is not authenticated browser QA or a live provider test.
+
+## Core assistant
+- The chat route authenticates the user and is gated by AAHANA_AI_ENABLED.
+- Provider routing is configuration-dependent: Groq uses GROQ_API_KEY; the alternate path uses a Vercel OIDC token. A successful build does not prove the signed-in generation path is operational.
+- The route has bounded request parsing, image validation, user-scoped conversation/project checks, and a bounded recent-message context window. End-to-end latency, cancellation, provider failure, and multi-turn quality still need authenticated tests.
+
+## Build intelligence
+- Build project and preview APIs are present and feature-flagged. The build project path checks project ownership and source-file metadata, uses a project build lock, and delegates execution to the sandbox engine.
+- Sandbox policy explicitly denies network access, does not pass application credentials/environment into the guest, and restricts paths, files, executables, and package installation scripts.
+- Remaining evidence gap: no authenticated prompt-to-project-to-preview workflow, cross-user isolation test, device QA, or representative generated-app quality review has been completed in this audit.
+
+## Creative image and video
+- Image generation authenticates users, requires Cloudflare account/token configuration, validates bounded input and provider output, and selects a configured image model. The default model is square-only; alternate aspect ratios require a FLUX.2 model.
+- Reference image editing is feature-flagged and requires Cloudflare credentials. Image upscale is separately feature-flagged and requires a configured worker URL plus shared secret.
+- Video generation is feature-flagged off unless explicitly enabled, requires Cloudflare credentials, validates provider capabilities and reference images, and removes temporary reference-image objects in a finally block.
+- Video job lifecycle and owner-scoped repository contracts exist as pure modules, but the repository explicitly requires an external atomic persistence adapter and supplies no database implementation. The current API route performs a synchronous provider request; durable queued job orchestration is not evidenced.
+- Remaining evidence gap: no live provider readiness/quality benchmark, identity/reference consistency score, video continuity review, output retention/ownership review, or full creative workflow QA was performed.
+
+## Voice and multimodal
+- The source inventory contains speech-language inference and browser speech-voice selection helpers. No dedicated server-side speech transcription or speech synthesis API route appears in the inspected application API tree.
+- Treat voice as browser/device-dependent until actual supported-device tests establish input, output, interruption, permission-denial, and multilingual behaviour.
+
+## Autonomous Aahana Agent
+- Autonomous progress reporting is a pure formatter over supplied task evidence; its source explicitly states it does not schedule, execute, persist, call providers, write repositories, merge, or deploy.
+- The self-build scheduler policy is also pure selection logic, supports only core-assistant, creative-intelligence, and autonomous-agent signals, and selects at most one task per cycle. It does not itself provide a durable queue or worker.
+- Therefore, a fully autonomous, persistent, parallel agent is not yet evidenced by these modules. The current self-build safety boundary should be preserved while durable orchestration, independent workstream coverage, checkpointing, and approval gates are designed and tested.
+
+## Shared privacy and memory
+- The private memory POST route on main used request.json() without a streaming byte limit. This was corrected in draft PR #293 by reusing the strict bounded JSON reader and limiting requests to 8 KiB.
+- The same change makes a memory-settings lookup failure return a server error rather than silently treating it as a normal disabled-consent state.
+- PR #293 has not yet completed its full code verification. No memory data, schema, RLS, consent records, or production settings were changed.
+
+## Student / Learn Mode
+- PR #291 exact candidate head 34f6ec0ab489955bfb14d19db85cfbdb540f5d4d passed GitHub Actions run 1383: 463 tests passed, 0 failed; production build generated 22 static pages.
+- Authenticated desktop/mobile QA, six-mode end-to-end acceptance, accessibility, performance, and subject-matter review remain outstanding. The separate Student Mode checklist remains the detailed acceptance source.
+
+## Next parallel audit/implementation queue
+1. Core assistant: run authenticated chat regression matrix and measure cancellation, retries, streaming, language, and attachment paths.
+2. Build: test the project lock lifecycle, sandbox failure recovery, preview ownership, and prompt-to-preview acceptance with synthetic projects.
+3. Creative: test image provider configuration and aspect-ratio enforcement; add output/reference quality evaluation; design durable video job persistence before enabling queued generation.
+4. Voice: map the existing browser speech implementation and define an honest supported-device matrix; add deterministic permission/interruption tests.
+5. Autonomous: map the self-build proposal → approval → isolated PR → CI → owner-review lifecycle; do not enable automatic merge/deploy or broaden execution privileges.
+6. Shared platform: complete route-by-route auth/ownership/request-size/rate-limit audit; extend memory tests and inspect consent-disable race behaviour without changing existing user data.
+7. Student: continue PR #291 acceptance work and keep its existing layout frozen.
+
+## Non-negotiable safety
+- No production merge/deploy, provider activation, billing change, database migration, secrets change, or modification/deletion of existing user data without explicit approval.
+- Source-level findings are not presented as proof of live operational behaviour.
+- Unknown, untested, or provider-blocked items remain incomplete.
