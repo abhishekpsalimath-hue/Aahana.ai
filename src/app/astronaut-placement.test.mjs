@@ -25,7 +25,7 @@ test("desktop placement scales within its viewport and respects composer reserve
     mobile: false,
     random: () => 1,
   });
-  assert.equal(placement.width, 112);
+  assert.equal(placement.width, 144);
   assert.equal(placement.visible, true);
   assert.ok(placement.left + placement.width <= 1430);
   assert.ok(placement.top + placement.height <= 900 - 144 + 1);
