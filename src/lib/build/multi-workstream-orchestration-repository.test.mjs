@@ -1,0 +1,249 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { createOrchestrationTaskRepository } from "./multi-workstream-orchestration-repository.mjs";
+
+function makeTask(overrides = {}) {
+  return {
+    taskId: "task-1",
+    ownerId: "owner-1",
+    workstream: "core-assistant",
+    idempotencyKey: "idempotency-1",
+    title: "Improve assistant reliability",
+    actionScope: "draft-change",
+    state: "queued",
+    priority: 50,
+    attempt: 0,
+    maxAttempts: 3,
+    createdAt: 100,
+    updatedAt: 100,
+    lease: null,
+    checkpoints: [],
+    ownerApproval: null,
+    ...overrides,
+  };
+}
+
+function makeAdapter() {
+  const rows = new Map();
+  const unique = new Map();
+  const key = (ownerId, idempotencyKey) => ownerId + "::" + idempotencyKey;
+  return {
+    async insertIfAbsent({ ownerId, idempotencyKey, task, revision }) {
+      const index = key(ownerId, idempotencyKey);
+      if (unique.has(index)) {
+        const existingId = unique.get(index);
+        return { inserted: false, record: rows.get(ownerId + "::" + existingId) };
+      }
+      const record = { revision, task };
+      rows.set(ownerId + "::" + task.taskId, record);
+      unique.set(index, task.taskId);
+      return { inserted: true, record };
+    },
+    async getOwned(ownerId, taskId) {
+      return rows.get(ownerId + "::" + taskId) ?? null;
+    },
+    async claimNextAtomic({ ownerId, workerId, workstream, now, leaseExpiresAt }) {
+      const candidate = [...rows.entries()].find(([index, record]) =>
+        index.startsWith(ownerId + "::") &&
+        record.task.workstream === workstream &&
+        ["queued", "checkpointed"].includes(record.task.state) &&
+        record.task.attempt < record.task.maxAttempts);
+      if (!candidate) return null;
+      const [index, current] = candidate;
+      const next = {
+        ...current.task,
+        state: "claimed",
+        attempt: current.task.attempt + 1,
+        updatedAt: now,
+        lease: { workerId, claimToken: "opaque-claim-token", expiresAt: leaseExpiresAt },
+      };
+      const record = { revision: current.revision + 1, task: next };
+      rows.set(index, record);
+      return record;
+    },
+    async compareAndSwap({ ownerId, taskId, expectedRevision, nextRecord }) {
+      const index = ownerId + "::" + taskId;
+      const current = rows.get(index);
+      if (!current || current.revision !== expectedRevision) return { updated: false };
+      rows.set(index, nextRecord);
+      return { updated: true, record: nextRecord };
+    },
+    async verifyOwnerDecision({ ownerId, approverId }) {
+      return ownerId === approverId;
+    },
+  };
+}
+
+test("requires every atomic persistence and owner-verification adapter operation", () => {
+  assert.throws(() => createOrchestrationTaskRepository(), /insertIfAbsent/);
+  assert.throws(() => createOrchestrationTaskRepository({
+    insertIfAbsent() {}, getOwned() {}, claimNextAtomic() {}, compareAndSwap() {},
+  }), /verifyOwnerDecision/);
+});
+
+test("enqueues once per owner and idempotency key and keeps owner scopes separate", async () => {
+  const repository = createOrchestrationTaskRepository(makeAdapter());
+  const first = await repository.enqueue(makeTask());
+  const replay = await repository.enqueue(makeTask({ taskId: "replay-task" }));
+  const otherOwner = await repository.enqueue(makeTask({
+    ownerId: "owner-2", taskId: "other-owner-task",
+  }));
+  assert.equal(first.inserted, true);
+  assert.equal(first.record.revision, 1);
+  assert.equal(replay.inserted, false);
+  assert.equal(replay.record.task.taskId, "task-1");
+  assert.equal(otherOwner.inserted, true);
+  assert.equal(await repository.getOwned("owner-2", "task-1"), null);
+});
+
+test("rejects non-queued task records at the enqueue boundary", async () => {
+  const repository = createOrchestrationTaskRepository(makeAdapter());
+  await assert.rejects(repository.enqueue(makeTask({ state: "claimed", attempt: 1,
+    lease: { workerId: "w1", claimToken: "token", expiresAt: 200 } })), /Only unclaimed queued/);
+});
+
+test("claims a single task atomically with owner, worker, attempt and lease checks", async () => {
+  const repository = createOrchestrationTaskRepository(makeAdapter());
+  await repository.enqueue(makeTask());
+  const claimed = await repository.claimNext({
+    ownerId: "owner-1", workerId: "worker-1", workstream: "core-assistant",
+    now: 110, leaseExpiresAt: 200,
+  });
+  assert.equal(claimed.task.state, "claimed");
+  assert.equal(claimed.task.attempt, 1);
+  assert.equal(claimed.task.lease.workerId, "worker-1");
+  assert.equal(claimed.revision, 2);
+  assert.equal(await repository.claimNext({
+    ownerId: "owner-1", workerId: "worker-2", workstream: "core-assistant",
+    now: 120, leaseExpiresAt: 210,
+  }), null);
+  await assert.rejects(repository.claimNext({
+    ownerId: "owner-1", workerId: "worker-1", workstream: "unknown",
+    now: 120, leaseExpiresAt: 210,
+  }), /outside the approved/);
+});
+
+test("records checkpoints, requests owner review, verifies owner and completes draft work", async () => {
+  const repository = createOrchestrationTaskRepository(makeAdapter());
+  await repository.enqueue(makeTask());
+  const claimed = await repository.claimNext({
+    ownerId: "owner-1", workerId: "worker-1", workstream: "core-assistant",
+    now: 110, leaseExpiresAt: 200,
+  });
+  const checkpointed = await repository.transition({
+    ownerId: "owner-1", taskId: "task-1", expectedRevision: claimed.revision,
+    event: "checkpoint", now: 120,
+    checkpoint: { checkpointId: "cp-1", summary: "Unit tests passed", evidenceRef: "ci://run/123" },
+  });
+  assert.equal(checkpointed.record.task.state, "checkpointed");
+  const review = await repository.transition({
+    ownerId: "owner-1", taskId: "task-1", expectedRevision: checkpointed.record.revision,
+    event: "request-owner-review", now: 130,
+  });
+  assert.equal(review.record.task.state, "awaiting-owner-review");
+  await assert.rejects(repository.transition({
+    ownerId: "owner-1", taskId: "task-1", expectedRevision: review.record.revision,
+    event: "approve", now: 140,
+    ownerDecision: { approverId: "not-owner", evidenceRef: "approval://event/1" },
+  }), /transition denied/);
+  const approved = await repository.transition({
+    ownerId: "owner-1", taskId: "task-1", expectedRevision: review.record.revision,
+    event: "approve", now: 150,
+    ownerDecision: { approverId: "owner-1", evidenceRef: "approval://event/1" },
+  });
+  assert.equal(approved.record.task.ownerApproval.approved, true);
+  const completed = await repository.transition({
+    ownerId: "owner-1", taskId: "task-1", expectedRevision: approved.record.revision,
+    event: "complete", now: 160,
+  });
+  assert.equal(completed.record.task.state, "completed");
+  assert.equal(completed.record.revision, 6);
+});
+
+test("requires checkpoint evidence before completion and owner approval for draft changes", async () => {
+  const repository = createOrchestrationTaskRepository(makeAdapter());
+  await repository.enqueue(makeTask({ actionScope: "read-only" }));
+  const claimed = await repository.claimNext({
+    ownerId: "owner-1", workerId: "worker-1", workstream: "core-assistant",
+    now: 110, leaseExpiresAt: 200,
+  });
+  await assert.rejects(repository.transition({
+    ownerId: "owner-1", taskId: "task-1", expectedRevision: claimed.revision,
+    event: "complete", now: 120,
+  }), /transition denied/);
+});
+
+test("supports rejection and safe release/requeue without retaining leases", async () => {
+  const repository = createOrchestrationTaskRepository(makeAdapter());
+  await repository.enqueue(makeTask());
+  const claimed = await repository.claimNext({
+    ownerId: "owner-1", workerId: "worker-1", workstream: "core-assistant",
+    now: 110, leaseExpiresAt: 200,
+  });
+  const released = await repository.transition({
+    ownerId: "owner-1", taskId: "task-1", expectedRevision: claimed.revision,
+    event: "release", now: 120,
+  });
+  assert.equal(released.record.task.state, "queued");
+  assert.equal(released.record.task.lease, null);
+  const reclaimed = await repository.claimNext({
+    ownerId: "owner-1", workerId: "worker-2", workstream: "core-assistant",
+    now: 130, leaseExpiresAt: 220,
+  });
+  const cp = await repository.transition({
+    ownerId: "owner-1", taskId: "task-1", expectedRevision: reclaimed.revision,
+    event: "checkpoint", now: 140,
+    checkpoint: { checkpointId: "cp-2", summary: "Build checked", evidenceRef: "ci://run/124" },
+  });
+  const review = await repository.transition({
+    ownerId: "owner-1", taskId: "task-1", expectedRevision: cp.record.revision,
+    event: "request-owner-review", now: 150,
+  });
+  const rejected = await repository.transition({
+    ownerId: "owner-1", taskId: "task-1", expectedRevision: review.record.revision,
+    event: "reject", now: 160,
+    ownerDecision: { approverId: "owner-1", evidenceRef: "approval://event/2" },
+  });
+  assert.equal(rejected.record.task.state, "blocked");
+  assert.equal(rejected.record.task.ownerApproval.approved, false);
+});
+
+test("uses compare-and-swap revisions to detect concurrent task updates", async () => {
+  const repository = createOrchestrationTaskRepository(makeAdapter());
+  await repository.enqueue(makeTask({ actionScope: "read-only" }));
+  const claimed = await repository.claimNext({
+    ownerId: "owner-1", workerId: "worker-1", workstream: "core-assistant",
+    now: 110, leaseExpiresAt: 200,
+  });
+  const cp = await repository.transition({
+    ownerId: "owner-1", taskId: "task-1", expectedRevision: claimed.revision,
+    event: "checkpoint", now: 120,
+    checkpoint: { checkpointId: "cp-1", summary: "Tests passed", evidenceRef: "ci://run/123" },
+  });
+  const [one, two] = await Promise.all([
+    repository.transition({
+      ownerId: "owner-1", taskId: "task-1", expectedRevision: cp.record.revision,
+      event: "complete", now: 130,
+    }),
+    repository.transition({
+      ownerId: "owner-1", taskId: "task-1", expectedRevision: cp.record.revision,
+      event: "fail", now: 130,
+    }),
+  ]);
+  assert.equal([one, two].filter((item) => item.status === "updated").length, 1);
+  assert.equal([one, two].filter((item) => item.status === "conflict").length, 1);
+});
+
+test("refuses timestamps moving backwards and tasks outside the owner scope", async () => {
+  const repository = createOrchestrationTaskRepository(makeAdapter());
+  await repository.enqueue(makeTask());
+  assert.equal(await repository.getOwned("someone-else", "task-1"), null);
+  const claimed = await repository.claimNext({
+    ownerId: "owner-1", workerId: "worker-1", workstream: "core-assistant",
+    now: 110, leaseExpiresAt: 200,
+  });
+  await assert.rejects(repository.transition({
+    ownerId: "owner-1", taskId: "task-1", expectedRevision: claimed.revision,
+    event: "fail", now: 109,
+  }), /timestamps cannot move backwards/);
+});
