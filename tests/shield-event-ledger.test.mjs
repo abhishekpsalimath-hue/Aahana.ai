@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { createSecurityEventLedger, ingestSecurityEvent } from "../src/lib/shield/security-event-ledger.mjs";
+import { createSecurityEventLedger, ingestSecurityEvent, readSecurityEventLedger } from "../src/lib/shield/security-event-ledger.mjs";
 
 const event = (eventId, tenantId = "tenant_a") => ({
   eventId, tenantId, type: "suspicious_sign_in", occurredAt: "2026-11-30T10:00:00Z",
@@ -47,6 +47,29 @@ test("Shield ledger fails closed on hostile proxy metadata", () => {
   const result = ingestSecurityEvent(created.ledger, hostile);
   assert.equal(result.accepted, false);
   assert.equal(result.ledger, created.ledger);
+});
+
+test("Shield ledger reader returns immutable tenant-only snapshots", () => {
+  const created = createSecurityEventLedger();
+  const first = ingestSecurityEvent(created.ledger, event("evt_1", "tenant_a"));
+  const second = ingestSecurityEvent(first.ledger, event("evt_2", "tenant_b"));
+  const snapshot = readSecurityEventLedger(second.ledger, { tenantId: "tenant_a" });
+  assert.equal(snapshot.ok, true);
+  assert.deepEqual(snapshot.events.map((item) => item.eventId), ["evt_1"]);
+  assert.equal(Object.isFrozen(snapshot.events), true);
+  assert.equal(readSecurityEventLedger(second.ledger, { tenantId: "tenant_missing" }).events.length, 0);
+});
+
+test("Shield ledger reader rejects accessor-backed, hostile and unsupported tenant scopes", () => {
+  const created = createSecurityEventLedger();
+  let invoked = false;
+  const accessor = { get tenantId() { invoked = true; return "tenant_a"; } };
+  assert.equal(readSecurityEventLedger(created.ledger, accessor).ok, false);
+  assert.equal(invoked, false);
+  const hostile = new Proxy({}, { ownKeys() { throw new Error("blocked"); } });
+  assert.equal(readSecurityEventLedger(created.ledger, hostile).ok, false);
+  assert.equal(readSecurityEventLedger(created.ledger, { tenantId: "tenant_a", role: "admin" }).ok, false);
+  assert.equal(readSecurityEventLedger(created.ledger, { tenantId: 12 }).ok, false);
 });
 
 test("Shield ledger rejects forged snapshots and preserves trusted immutable lineage", () => {
