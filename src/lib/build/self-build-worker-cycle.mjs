@@ -1,4 +1,4 @@
-const WORKSTREAMS = new Set(["core-assistant", "creative-intelligence", "autonomous-agent"]);
+const WORKSTREAMS = new Set(["core", "aahana", "image", "flow", "shield", "universe"]);
 const MAX_RUNTIME_MS = 10 * 60 * 1000;
 const MAX_LEASE_MS = 5 * 60 * 1000;
 const SHA_PATTERN = /^[a-f0-9]{40}$/i;
