@@ -14,12 +14,15 @@ const SAFE_ERROR = /^[A-Z][A-Z0-9_]{1,63}$/u;
 const INPUT_KEYS = new Set(["stepId", "runId", "tenantId", "idempotent", "approvalRequired"]);
 const STEP_KEYS = new Set(["stepId", "runId", "tenantId", "state", "idempotent", "approvalRequired", "approvalGranted", "attempt", "maxAttempts", "outputRef", "errorCode", "lastIdempotencyKey"]);
 
-function isPlainDataRecord(value) {
+function isPlainDataRecord(value, allowedKeys = null, exactKeys = false) {
   if (!value || typeof value !== "object" || Array.isArray(value)) return false;
   try {
     const prototype = Object.getPrototypeOf(value);
     if (prototype !== Object.prototype && prototype !== null) return false;
-    return Reflect.ownKeys(value).every((key) => {
+    const keys = Reflect.ownKeys(value);
+    if (allowedKeys && keys.some((key) => typeof key !== "string" || !allowedKeys.has(key))) return false;
+    if (exactKeys && allowedKeys && keys.length !== allowedKeys.size) return false;
+    return keys.every((key) => {
       if (typeof key !== "string") return false;
       const descriptor = Object.getOwnPropertyDescriptor(value, key);
       return Boolean(descriptor && Object.hasOwn(descriptor, "value"));
@@ -30,7 +33,7 @@ function isPlainDataRecord(value) {
 }
 
 export function createFlowStepRun(input) {
-  if (!isPlainDataRecord(input) || Reflect.ownKeys(input).some((key) => !INPUT_KEYS.has(key))) {
+  if (!isPlainDataRecord(input, INPUT_KEYS)) {
     return { ok: false, error: "Step definition must contain only supported own data fields.", step: null };
   }
   if (![input.stepId, input.runId, input.tenantId].every((value) => typeof value === "string" && SAFE_ID.test(value))) {
@@ -70,8 +73,7 @@ export function transitionFlowStepRun(step, nextState, {
   outputRef = null,
   errorCode = null,
 } = {}) {
-  if (!isPlainDataRecord(step) || Reflect.ownKeys(step).some((key) => !STEP_KEYS.has(key)) ||
-      Reflect.ownKeys(step).length !== STEP_KEYS.size ||
+  if (!isPlainDataRecord(step, STEP_KEYS, true) ||
       ![step.stepId, step.runId, step.tenantId].every((value) => typeof value === "string" && SAFE_ID.test(value)) ||
       typeof step.idempotent !== "boolean" || typeof step.approvalRequired !== "boolean" ||
       typeof step.approvalGranted !== "boolean" || !Number.isInteger(step.attempt) || step.attempt < 0 ||
