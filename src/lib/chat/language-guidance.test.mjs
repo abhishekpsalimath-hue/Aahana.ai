@@ -22,6 +22,13 @@ test("recognizes other Indian scripts without guessing a specific language", () 
   assert.match(getLanguageGuidance("മലയാളത്തിൽ മറുപടി നൽകൂ"), /Malayalam script/);
 });
 
+test("recognizes Odia script without assuming a different Indic language", () => {
+  const guidance = getLanguageGuidance("ଓଡ଼ିଆ ଭାଷାରେ ଉତ୍ତର ଦିଅନ୍ତୁ");
+  assert.match(guidance, /Odia script/);
+  assert.match(guidance, /preserve the script/);
+  assert.ok(SUPPORTED_SCRIPT_LABELS.includes("Odia"));
+});
+
 test("recognizes international writing systems", () => {
   assert.match(getLanguageGuidance("안녕하세요, 도와주세요"), /Hangul script/);
   assert.match(getLanguageGuidance("こんにちは、手伝ってください"), /Hiragana script/);
