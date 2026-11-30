@@ -38,7 +38,7 @@ export function parseLearningQuizProgress(content) {
   try {
     const value = JSON.parse(content.slice(LEARNING_QUIZ_PREFIX.length));
     const validated = validateLearningQuizProgress(value);
-    return validated && typeof value.completedAt === "string"
+    return validated && isCanonicalTimestamp(value.completedAt)
       ? { ...validated, completedAt: value.completedAt }
       : null;
   } catch {
