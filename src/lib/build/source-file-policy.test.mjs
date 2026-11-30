@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { getSourceFileMimeType, isSupportedSourceFile, isSafePrivateObjectPath, readBoundedUtf8Blob } from "./source-file-policy.mjs";
+import { getSourceFileMimeType, isSupportedSourceFile, isSafePrivateObjectPath, readBoundedUtf8Blob, readBoundedUtf8Response, isTrustedStorageSignedUrl } from "./source-file-policy.mjs";
 
 test("maps web source files to stable text MIME types", () => {
   assert.equal(getSourceFileMimeType("package.json", "application/octet-stream"), "application/json");
@@ -91,4 +91,38 @@ test("cancels an in-flight blob stream when the build request aborts", async () 
   controller.abort();
   await assert.rejects(pending, (error) => error.status === 499);
   assert.equal(cancelled, true);
+});
+
+
+test("allows only signed storage URLs from the configured Supabase origin and bucket", () => {
+  const base = "https://project.example.supabase.co";
+  assert.equal(isTrustedStorageSignedUrl(
+    "https://project.example.supabase.co/storage/v1/object/sign/aahana-private/user/project/file.js?token=opaque",
+    base,
+    "aahana-private",
+  ), true);
+  assert.equal(isTrustedStorageSignedUrl(
+    "https://attacker.example/storage/v1/object/sign/aahana-private/user/project/file.js?token=x",
+    base,
+    "aahana-private",
+  ), false);
+  assert.equal(isTrustedStorageSignedUrl(
+    "https://project.example.supabase.co/storage/v1/object/sign/other-bucket/user/project/file.js?token=x",
+    base,
+    "aahana-private",
+  ), false);
+  assert.equal(isTrustedStorageSignedUrl(
+    "https://user:pass@project.example.supabase.co/storage/v1/object/sign/aahana-private/user/project/file.js",
+    base,
+    "aahana-private",
+  ), false);
+});
+
+test("reads signed storage response bodies with declared and actual byte ceilings", async () => {
+  const response = new Response("Aahana AI");
+  assert.equal(await readBoundedUtf8Response(response, 9, 20), "Aahana AI");
+  const oversized = new Response("too large", { headers: { "content-length": "100" } });
+  await assert.rejects(readBoundedUtf8Response(oversized, 9, 10), (error) => error.status === 413);
+  const mismatched = new Response("short");
+  await assert.rejects(readBoundedUtf8Response(mismatched, 9, 20), (error) => error.status === 409);
 });
