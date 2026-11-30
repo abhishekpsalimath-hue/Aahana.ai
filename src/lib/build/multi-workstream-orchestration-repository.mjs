@@ -1,0 +1,196 @@
+import {
+  canTransitionOrchestrationTask,
+  validateOrchestrationTaskRecord,
+} from "./multi-workstream-orchestration-policy.mjs";
+
+function requireId(value, label) {
+  if (typeof value !== "string" || !/^[A-Za-z0-9][A-Za-z0-9._:-]{0,99}$/.test(value)) {
+    throw new TypeError(label + " must be a stable opaque identifier.");
+  }
+  return value;
+}
+function requireTime(value, label) {
+  if (!Number.isFinite(value) || value < 0) throw new RangeError(label + " must be a non-negative timestamp.");
+  return value;
+}
+function normalizeVersionedRecord(record, ownerId, taskId) {
+  if (!record || typeof record !== "object" || Array.isArray(record) ||
+      !Number.isSafeInteger(record.revision) || record.revision < 1) {
+    throw new TypeError("The orchestration adapter returned an invalid versioned record.");
+  }
+  const task = validateOrchestrationTaskRecord(record.task);
+  if (task.ownerId !== ownerId || task.taskId !== taskId) {
+    throw new Error("The orchestration adapter returned a record outside the requested owner scope.");
+  }
+  return Object.freeze({ revision: record.revision, task });
+}
+function freezeRecord(task, revision) {
+  return Object.freeze({ revision, task: validateOrchestrationTaskRecord(task) });
+}
+
+/**
+ * Owner-scoped repository facade over an atomic persistence adapter.
+ *
+ * Adapter contract:
+ * - insertIfAbsent: unique on ownerId + idempotencyKey.
+ * - getOwned: owner-filtered task read.
+ * - claimNextAtomic: one transaction selects and claims one eligible task,
+ *   checks retry budget and active lease, increments attempt, and writes a lease.
+ * - compareAndSwap: atomic owner-scoped revision check and replacement.
+ *
+ * No database implementation or in-memory production fallback is supplied.
+ */
+export function createOrchestrationTaskRepository(adapter) {
+  for (const method of ["insertIfAbsent", "getOwned", "claimNextAtomic", "compareAndSwap"]) {
+    if (typeof adapter?.[method] !== "function") {
+      throw new TypeError("Orchestration persistence adapter must implement " + method + "().");
+    }
+  }
+
+  return Object.freeze({
+    async enqueue(input) {
+      const task = validateOrchestrationTaskRecord(input);
+      if (task.state !== "queued" || task.lease) throw new TypeError("Only unclaimed queued tasks can be enqueued.");
+      const result = await adapter.insertIfAbsent({
+        ownerId: task.ownerId,
+        idempotencyKey: task.idempotencyKey,
+        task,
+        revision: 1,
+      });
+      if (!result || typeof result.inserted !== "boolean") {
+        throw new TypeError("The orchestration adapter returned an invalid insert result.");
+      }
+      const record = normalizeVersionedRecord(result.record, task.ownerId, result.record?.task?.taskId);
+      if (record.task.idempotencyKey !== task.idempotencyKey) {
+        throw new Error("The orchestration adapter returned a different idempotency key.");
+      }
+      if (result.inserted && record.task.taskId !== task.taskId) {
+        throw new Error("The orchestration adapter inserted a different task identity.");
+      }
+      return Object.freeze({ inserted: result.inserted, record });
+    },
+
+    async getOwned(ownerInput, taskInput) {
+      const ownerId = requireId(ownerInput, "Owner id");
+      const taskId = requireId(taskInput, "Task id");
+      const record = await adapter.getOwned(ownerId, taskId);
+      return record === null ? null : normalizeVersionedRecord(record, ownerId, taskId);
+    },
+
+    async claimNext({ ownerId: ownerInput, workerId: workerInput, workstream, now, leaseExpiresAt } = {}) {
+      const ownerId = requireId(ownerInput, "Owner id");
+      const workerId = requireId(workerInput, "Worker id");
+      requireTime(now, "Claim time");
+      requireTime(leaseExpiresAt, "Lease expiry");
+      if (leaseExpiresAt <= now) throw new RangeError("Lease expiry must be after claim time.");
+      const result = await adapter.claimNextAtomic({ ownerId, workerId, workstream, now, leaseExpiresAt });
+      if (result === null) return null;
+      const record = normalizeVersionedRecord(result, ownerId, result?.task?.taskId);
+      if (record.task.state !== "claimed" || record.task.updatedAt !== now ||
+          record.task.lease?.workerId !== workerId || record.task.lease?.expiresAt !== leaseExpiresAt ||
+          record.task.workstream !== workstream) {
+        throw new Error("The atomic claim adapter returned a task that violates the claim contract.");
+      }
+      return record;
+    },
+
+    async transition({
+      ownerId: ownerInput, taskId: taskInput, expectedRevision, event, now,
+      checkpoint = null, ownerDecision = null, ownerDecisionVerified = false,
+    } = {}) {
+      const ownerId = requireId(ownerInput, "Owner id");
+      const taskId = requireId(taskInput, "Task id");
+      if (!Number.isSafeInteger(expectedRevision) || expectedRevision < 1) {
+        throw new RangeError("Expected revision must be a positive safe integer.");
+      }
+      requireTime(now, "Transition time");
+      const currentRaw = await adapter.getOwned(ownerId, taskId);
+      if (currentRaw === null) return Object.freeze({ status: "not_found", record: null });
+      const current = normalizeVersionedRecord(currentRaw, ownerId, taskId);
+      if (current.revision !== expectedRevision) return Object.freeze({ status: "conflict", record: current });
+
+      const ownerApproved = current.task.ownerApproval?.approved === true;
+      const decisionRequired = event === "approve" || event === "reject";
+      const decision = decisionRequired && ownerDecisionVerified === true;
+      const allowed = canTransitionOrchestrationTask({
+        state: current.task.state,
+        actionScope: current.task.actionScope,
+        event,
+        ownerApproved,
+        ownerDecisionVerified: decision,
+      });
+      if (!allowed.allowed) throw new Error("Orchestration transition denied: " + allowed.reason + ".");
+
+      let next = { ...current.task, updatedAt: now };
+      if (event === "checkpoint") {
+        if (!checkpoint || typeof checkpoint !== "object" || Array.isArray(checkpoint)) {
+          throw new TypeError("A checkpoint evidence object is required.");
+        }
+        next.state = "checkpointed";
+        next.lease = null;
+        next.checkpoints = [...current.task.checkpoints, {
+          checkpointId: checkpoint.checkpointId,
+          summary: checkpoint.summary,
+          evidenceRef: checkpoint.evidenceRef,
+          at: now,
+        }];
+      } else if (event === "request-owner-review") {
+        next.state = "awaiting-owner-review";
+        next.lease = null;
+      } else if (event === "approve" || event === "reject") {
+        if (!ownerDecision || typeof ownerDecision !== "object" || Array.isArray(ownerDecision)) {
+          throw new TypeError("Verified owner decision evidence is required.");
+        }
+        next.ownerApproval = {
+          approved: event === "approve",
+          approverId: ownerDecision.approverId,
+          evidenceRef: ownerDecision.evidenceRef,
+          approvedAt: now,
+        };
+        if (event === "reject") next.state = "blocked";
+      } else if (event === "complete") {
+        next.state = "completed";
+        next.lease = null;
+      } else if (event === "fail") {
+        next.state = "failed";
+        next.lease = null;
+      } else if (event === "release") {
+        next.state = current.task.checkpoints.length ? "checkpointed" : "queued";
+        next.lease = null;
+      } else if (event === "block") {
+        next.state = "blocked";
+      } else if (event === "queue") {
+        next.state = "queued";
+        next.lease = null;
+      } else {
+        throw new Error("This event must be handled by the atomic claim operation or is not supported.");
+      }
+
+      const validatedNext = validateOrchestrationTaskRecord(next);
+      if (validatedNext.ownerId !== current.task.ownerId ||
+          validatedNext.taskId !== current.task.taskId ||
+          validatedNext.idempotencyKey !== current.task.idempotencyKey) {
+        throw new Error("A transition cannot change task identity, owner or idempotency key.");
+      }
+      const nextRecord = freezeRecord(validatedNext, current.revision + 1);
+      const result = await adapter.compareAndSwap({
+        ownerId, taskId, expectedRevision, nextRecord,
+      });
+      if (!result || typeof result.updated !== "boolean") {
+        throw new TypeError("The orchestration adapter returned an invalid compare-and-swap result.");
+      }
+      if (!result.updated) {
+        const latest = await adapter.getOwned(ownerId, taskId);
+        return Object.freeze({
+          status: "conflict",
+          record: latest === null ? null : normalizeVersionedRecord(latest, ownerId, taskId),
+        });
+      }
+      const persisted = normalizeVersionedRecord(result.record ?? nextRecord, ownerId, taskId);
+      if (persisted.revision !== nextRecord.revision) {
+        throw new Error("The orchestration adapter did not persist the expected revision.");
+      }
+      return Object.freeze({ status: "updated", record: persisted });
+    },
+  });
+}
