@@ -56,6 +56,8 @@ export async function readBoundedUtf8Blob(blob, expectedBytes, maxBytes = 1024 *
   if (signal?.aborted) throw fail("Build cancelled.", 499);
 
   const reader = blob.stream().getReader();
+  const abortRead = () => { reader.cancel().catch(() => {}); };
+  signal?.addEventListener("abort", abortRead, { once: true });
   const chunks = [];
   let totalBytes = 0;
   try {
@@ -65,6 +67,7 @@ export async function readBoundedUtf8Blob(blob, expectedBytes, maxBytes = 1024 *
         throw fail("Build cancelled.", 499);
       }
       const { done, value } = await reader.read();
+      if (signal?.aborted) throw fail("Build cancelled.", 499);
       if (done) break;
       if (!(value instanceof Uint8Array)) throw fail("The stored source file stream is invalid.", 400);
       totalBytes += value.byteLength;
@@ -78,6 +81,7 @@ export async function readBoundedUtf8Blob(blob, expectedBytes, maxBytes = 1024 *
     await reader.cancel().catch(() => {});
     throw error;
   } finally {
+    signal?.removeEventListener("abort", abortRead);
     reader.releaseLock();
   }
 
