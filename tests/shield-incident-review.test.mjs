@@ -47,6 +47,31 @@ test("incident creation rejects cross-tenant events and forged ledgers", () => {
   }).ok, false);
 });
 
+test("incident identifiers must be strings rather than coercible values", () => {
+  const ledger = seededLedger();
+  assert.equal(createSecurityIncidentReview(ledger, {
+    incidentId: 7, tenantId: "tenant_a", eventId: "evt_1",
+    createdBy: "owner_1", createdAt: "2026-11-30T10:10:00Z",
+  }).ok, false);
+  const opened = createReview(ledger).review;
+  assert.equal(transitionSecurityIncidentReview(opened, "acknowledge", {
+    reviewerId: 7, reviewedAt: "2026-11-30T10:11:00Z", note: "Review",
+  }).ok, false);
+});
+
+test("incident transition evidence rejects accessors and hostile proxies without invoking getters", () => {
+  const opened = createReview().review;
+  let invoked = false;
+  const accessor = {
+    reviewerId: "analyst_1", reviewedAt: "2026-11-30T10:11:00Z",
+    get note() { invoked = true; return "Review"; },
+  };
+  assert.equal(transitionSecurityIncidentReview(opened, "acknowledge", accessor).ok, false);
+  assert.equal(invoked, false);
+  const hostile = new Proxy({}, { ownKeys() { throw new Error("blocked"); } });
+  assert.equal(transitionSecurityIncidentReview(opened, "acknowledge", hostile).ok, false);
+});
+
 test("incident creation rejects accessor-backed, unsupported and hostile metadata", () => {
   let invoked = false;
   const accessor = {
