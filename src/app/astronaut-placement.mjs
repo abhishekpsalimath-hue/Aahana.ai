@@ -1,5 +1,6 @@
 // The supplied astronaut portrait is 857px wide by 1536px high.
-export const ASTRONAUT_ASPECT_RATIO = 857 / 1536;
+// Height-to-width ratio of the transparent astronaut canvas (380 × 225).
+export const ASTRONAUT_ASPECT_RATIO = 380 / 225;
 export const ASTRONAUT_POSITION_TRANSITION_MS = 9200;
 // Let each random destination finish its CSS transition before choosing another.
 export const ASTRONAUT_MOVE_INTERVAL_MS = 11200;
