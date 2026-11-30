@@ -82,3 +82,14 @@ Audit date: 1 December 2026. Scope: source-level inspection of the default branc
 - The contract remains pure validation only. It does not provide a database adapter, atomic lease acquisition, transaction isolation, worker scheduling, lease renewal/recovery, authenticated owner identity verification, or persisted audit events.
 - CI run 1385 exposed one incorrect duplicate-idempotency test fixture (the fixture used distinct keys); the fixture was corrected. Subsequent workflow runs were cancelled by newer commits before reaching test execution. Latest exact-head run 1390 was pending at this update; no passing result is claimed.
 - The repository already has a separate video-job repository contract demonstrating owner-scoped reads, unique idempotency insertion and compare-and-swap revisions, but it explicitly supplies no database implementation. This is a useful design reference, not proof that durable orchestration storage exists.
+
+## Orchestration CI verification — 1 December 2026
+- Exact PR #296 head `ef9d1d9a3101daf35fedad9fa287e744333887c2`, GitHub Actions run 1395: **453 tests passed, 0 failed**; Next.js production build compiled successfully and generated 22 static pages.
+- PR #296 remains a draft and unmerged. This is unit/build verification of the isolated policy and record contract only, not evidence of a live queue, database adapter, worker, or autonomous runtime.
+
+## Additional memory-consent race finding — 1 December 2026
+- Source review of `src/app/api/memories/route.js` found that a memory POST checks `user_memory_settings.enabled` and then inserts into `user_memories` in a separate request sequence. A concurrent disable operation can occur between the consent read and insert.
+- The current `user_memories_insert_own` RLS policy checks ownership (`auth.uid() = user_id`) but does not atomically enforce that the corresponding memory setting is still enabled. Therefore the consent check is not transactionally coupled to the insert.
+- This is a source-level race condition; no exploit or live data loss was observed. PR #293's bounded-body hardening does not resolve this concurrency issue.
+- A reliable fix requires a database-transactional consent-and-insert boundary (for example, a narrowly scoped security-reviewed RPC/function or equivalent policy design) and corresponding concurrency tests. That would require a database migration/schema change, so it is recorded as blocked pending explicit approval. No migration or user-data change was made.
+- Existing GET behaviour returns a user's stored memory records even when the setting is disabled; this preserves user access to inspect/delete previously stored records. Do not silently equate disabling consent with deleting historical memory.
