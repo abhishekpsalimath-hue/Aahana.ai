@@ -31,6 +31,10 @@ function assertTask(task) {
   if (!task || typeof task !== "object" || !STATES.has(task.state)) {
     throw new TypeError("A valid Aahana task is required.");
   }
+  if (!APPROVED_WORKSTREAMS.has(task.workstream) || !SHA_PATTERN.test(task.baseSha || "")) {
+    throw new TypeError("Task scope or pinned base commit is invalid.");
+  }
+  if (!Array.isArray(task.history)) throw new TypeError("Task history must be an array.");
   if (!Number.isInteger(task.attempts) || task.attempts < 0 ||
       !Number.isInteger(task.maxAttempts) || task.maxAttempts < 1 ||
       task.attempts > task.maxAttempts) {
@@ -168,12 +172,16 @@ export function transitionSelfBuildTask(task, {
 
 export function recoverExpiredSelfBuildTask(task, { now = Date.now() } = {}) {
   assertTask(task);
+  if (!Number.isFinite(now)) throw new TypeError("A valid recovery timestamp is required.");
   if (!ACTIVE.has(task.state) || task.lease.expiresAt > now) {
     throw new Error("Only tasks with an expired active lease can be recovered.");
   }
   const next = copy(task);
   next.lease = null;
   next.updatedAt = now;
+  // A crashed worker cannot carry forward an approval to a new worker.
+  next.approvedAt = null;
+  next.approvedBy = null;
   if (next.attempts >= next.maxAttempts) {
     next.state = "failed";
     next.failure = "Worker lease expired and retry budget was exhausted.";
