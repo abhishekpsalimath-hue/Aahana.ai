@@ -83,7 +83,7 @@ export function selectParallelWorkstreamCandidates({
 }
 
 /** Pure lifecycle guard. Draft changes require explicit owner approval before completion. */
-export function canTransitionOrchestrationTask({ state, actionScope, event, ownerApproved = false } = {}) {
+export function canTransitionOrchestrationTask({ state, actionScope, event, ownerApproved = false, ownerDecisionVerified = false } = {}) {
   const scopes = new Set(["read-only", "draft-change"]);
   const transitions = {
     queued: new Set(["claim", "block", "fail"]),
@@ -97,9 +97,10 @@ export function canTransitionOrchestrationTask({ state, actionScope, event, owne
   if (!scopes.has(actionScope)) return freeze({ allowed: false, reason: "protected-action-scope" });
   if (!Object.hasOwn(transitions, state) || !transitions[state].has(event)) return freeze({ allowed: false, reason: "invalid-transition" });
   if (event === "complete" && actionScope === "draft-change" && (state !== "awaiting-owner-review" || !ownerApproved)) return freeze({ allowed: false, reason: "owner-approval-required" });
-  if (event === "complete" && actionScope === "read-only" && state !== "checkpointed" && state !== "claimed") return freeze({ allowed: false, reason: "verification-checkpoint-required" });
+  if (event === "complete" && actionScope === "read-only" && state !== "checkpointed") return freeze({ allowed: false, reason: "verification-checkpoint-required" });
   if (event === "request-owner-review" && state !== "claimed" && state !== "checkpointed") return freeze({ allowed: false, reason: "review-evidence-required" });
-  if (event === "approve" && state !== "awaiting-owner-review") return freeze({ allowed: false, reason: "owner-review-not-pending" });
+  if ((event === "approve" || event === "reject") && state !== "awaiting-owner-review") return freeze({ allowed: false, reason: "owner-review-not-pending" });
+  if ((event === "approve" || event === "reject") && ownerDecisionVerified !== true) return freeze({ allowed: false, reason: "verified-owner-decision-required" });
   return freeze({ allowed: true, reason: "policy-allows-transition" });
 }
 
