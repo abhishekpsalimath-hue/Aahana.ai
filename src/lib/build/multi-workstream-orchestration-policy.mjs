@@ -31,10 +31,11 @@ const freeze = (value) => Object.freeze(value);
 /** Pure proposal policy only: no persistence, atomic claims, execution or authorization. */
 export function selectParallelWorkstreamCandidates({
   tasks, activeWorkstreams = [], completedIdempotencyKeys = [], openIdempotencyKeys = [],
+  completedTaskIds = [], openConflictKeys = [],
   afterWorkstream = null, now = Date.now(), maxWorkstreams = WORKSTREAMS.length,
 } = {}) {
   if (!Array.isArray(tasks) || tasks.length > MAX_TASKS) throw new RangeError("tasks must contain at most 500 entries.");
-  if (!Array.isArray(activeWorkstreams) || !Array.isArray(completedIdempotencyKeys) || !Array.isArray(openIdempotencyKeys)) {
+  if (!Array.isArray(activeWorkstreams) || !Array.isArray(completedIdempotencyKeys) || !Array.isArray(openIdempotencyKeys) || !Array.isArray(completedTaskIds) || !Array.isArray(openConflictKeys)) {
     throw new TypeError("Active workstreams and idempotency collections must be arrays.");
   }
   if (!Number.isInteger(maxWorkstreams) || maxWorkstreams < 1 || maxWorkstreams > WORKSTREAMS.length) {
@@ -46,6 +47,8 @@ export function selectParallelWorkstreamCandidates({
   const active = new Set(activeWorkstreams);
   for (const item of active) if (!WORKSTREAM_SET.has(item)) throw new Error("Active workstream is outside the approved Aahana scope.");
   const knownKeys = new Set([...completedIdempotencyKeys, ...openIdempotencyKeys].map((key) => boundedText(key, "idempotency key", 180)));
+  const completedIds = new Set(completedTaskIds.map((id) => boundedText(id, "completed task id", 100)));
+  const reservedConflictKeys = new Set(openConflictKeys.map((key) => boundedText(key, "open conflict key", 180)));
   const seenIds = new Set();
   const seenKeys = new Set();
   const normalized = tasks.map((task) => {
@@ -59,28 +62,50 @@ export function selectParallelWorkstreamCandidates({
     if (!Number.isInteger(task.priority) || task.priority < 0 || task.priority > 100) throw new RangeError("Task priority must be an integer from 0 to 100.");
     timestamp(task.createdAt, "createdAt");
     if (task.createdAt > now) throw new RangeError("Task creation time cannot be in the future.");
+    const dependsOnInput = task.dependsOn === undefined ? [] : task.dependsOn;
+    const conflictKeysInput = task.conflictKeys === undefined ? [] : task.conflictKeys;
+    if (!Array.isArray(dependsOnInput) || dependsOnInput.length > 30) throw new RangeError("dependsOn must contain at most 30 task IDs.");
+    if (!Array.isArray(conflictKeysInput) || conflictKeysInput.length > 50) throw new RangeError("conflictKeys must contain at most 50 keys.");
+    const dependsOn = dependsOnInput.map((id) => boundedText(id, "dependency task id", 100));
+    const conflictKeys = conflictKeysInput.map((key) => boundedText(key, "conflict key", 180));
+    if (new Set(dependsOn).size !== dependsOn.length) throw new Error("Dependency task IDs must be unique.");
+    if (new Set(conflictKeys).size !== conflictKeys.length) throw new Error("Conflict keys must be unique.");
+    if (dependsOn.includes(taskId)) throw new Error("A task cannot depend on itself.");
     if (seenIds.has(taskId)) throw new Error("Task IDs must be unique within a scheduling batch.");
     if (seenKeys.has(idempotencyKey)) throw new Error("Idempotency keys must be unique within a scheduling batch.");
     seenIds.add(taskId); seenKeys.add(idempotencyKey);
-    return { taskId, workstream, idempotencyKey, title, state: "queued", priority: task.priority, createdAt: task.createdAt };
+    return { taskId, workstream, idempotencyKey, title, state: "queued", priority: task.priority, createdAt: task.createdAt, dependsOn: freeze(dependsOn), conflictKeys: freeze(conflictKeys) };
   });
 
-  const eligible = normalized.filter((task) => !active.has(task.workstream) && !knownKeys.has(task.idempotencyKey));
+  const eligible = normalized.filter((task) =>
+    !active.has(task.workstream) &&
+    !knownKeys.has(task.idempotencyKey) &&
+    task.dependsOn.every((dependency) => completedIds.has(dependency)) &&
+    !task.conflictKeys.some((key) => reservedConflictKeys.has(key))
+  );
   const byWorkstream = new Map();
   for (const task of eligible) {
-    const current = byWorkstream.get(task.workstream);
-    if (!current || task.priority > current.priority ||
-      (task.priority === current.priority && task.createdAt < current.createdAt) ||
-      (task.priority === current.priority && task.createdAt === current.createdAt && task.taskId.localeCompare(current.taskId) < 0)) {
-      byWorkstream.set(task.workstream, task);
-    }
+    const candidates = byWorkstream.get(task.workstream) || [];
+    candidates.push(task);
+    byWorkstream.set(task.workstream, candidates);
+  }
+  for (const candidates of byWorkstream.values()) {
+    candidates.sort((left, right) =>
+      right.priority - left.priority ||
+      left.createdAt - right.createdAt ||
+      left.taskId.localeCompare(right.taskId)
+    );
   }
   const startIndex = afterWorkstream === null ? 0 : (WORKSTREAMS.indexOf(afterWorkstream) + 1) % WORKSTREAMS.length;
   const ordered = [...WORKSTREAMS.slice(startIndex), ...WORKSTREAMS.slice(0, startIndex)];
   const selected = [];
   for (const workstream of ordered) {
-    const candidate = byWorkstream.get(workstream);
-    if (candidate) selected.push(freeze({ ...candidate, proposedAt: now }));
+    const candidates = byWorkstream.get(workstream) || [];
+    const candidate = candidates.find((task) => !task.conflictKeys.some((key) => reservedConflictKeys.has(key)));
+    if (candidate) {
+      selected.push(freeze({ ...candidate, proposedAt: now }));
+      for (const key of candidate.conflictKeys) reservedConflictKeys.add(key);
+    }
     if (selected.length >= maxWorkstreams) break;
   }
   return freeze({
