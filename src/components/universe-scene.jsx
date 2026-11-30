@@ -305,6 +305,82 @@ export default function UniverseScene() {
     cosmicWeb.add(new THREE.Points(webNodeGeometry,new THREE.PointsMaterial({color:0xc4b5e8,size:0.19,transparent:true,opacity:0.34,sizeAttenuation:true,depthWrite:false,blending:THREE.AdditiveBlending})));
     scene.add(cosmicWeb);
 
+
+    // The wider cosmos: dark-matter scaffolding, constellations, aurora and
+    // large-scale expansion add structure beyond stars and decorative planets.
+    const constellationGroup = new THREE.Group();
+    constellationGroup.position.set(0, 0, -31);
+    const constellationSets = [
+      [[-13, 5, 0], [-10, 7, -0.4], [-7, 4.8, 0.2], [-4, 6.2, -0.2], [-1.5, 3.5, 0.1]],
+      [[4, 8, 0], [6.8, 6.1, -0.2], [9.2, 7.4, 0.1], [11.8, 4.2, -0.3], [14, 5.5, 0]],
+      [[-11, -5, 0], [-8, -7.2, -0.2], [-5.2, -5.8, 0.1], [-3.1, -8.5, -0.2]],
+      [[3, -6, 0], [5.8, -4.4, -0.2], [8.6, -6.8, 0.1], [11.5, -5.1, -0.3]]
+    ];
+    const constellationPositions = [];
+    const constellationPoints = [];
+    constellationSets.forEach((points) => {
+      points.forEach((point) => constellationPoints.push(...point));
+      for (let i = 0; i < points.length - 1; i++) constellationPositions.push(...points[i], ...points[i + 1]);
+    });
+    const constellationGeometry = new THREE.BufferGeometry();
+    constellationGeometry.setAttribute("position", new THREE.Float32BufferAttribute(constellationPositions, 3));
+    constellationGroup.add(new THREE.LineSegments(constellationGeometry, new THREE.LineBasicMaterial({ color: 0xb9d8e8, transparent: true, opacity: 0.2, depthWrite: false, blending: THREE.AdditiveBlending })));
+    const constellationStarGeometry = new THREE.BufferGeometry();
+    constellationStarGeometry.setAttribute("position", new THREE.Float32BufferAttribute(constellationPoints, 3));
+    constellationGroup.add(new THREE.Points(constellationStarGeometry, new THREE.PointsMaterial({ color: 0xf4e5c8, size: lowPower ? 0.055 : 0.075, transparent: true, opacity: 0.52, sizeAttenuation: true, depthWrite: false, blending: THREE.AdditiveBlending })));
+    scene.add(constellationGroup);
+
+    // Dark matter is represented as a faint, inferred filament scaffold around
+    // the visible cosmic web — not as a claim that dark matter emits light.
+    const darkMatterCount = lowPower ? 220 : compact ? 520 : 1100;
+    const darkMatterPositions = new Float32Array(darkMatterCount * 3);
+    const darkMatterColors = new Float32Array(darkMatterCount * 3);
+    const darkMatterPalette = [new THREE.Color(0x536f9f), new THREE.Color(0x6679b8), new THREE.Color(0x4c8e9c), new THREE.Color(0x8a6cae)];
+    for (let i = 0; i < darkMatterCount; i++) {
+      const edge = webEdges[Math.floor(Math.random() * webEdges.length)];
+      const a = webNodes[edge[0]], b = webNodes[edge[1]], t = Math.random();
+      const spread = 0.22 + Math.random() * 1.05, offset = i * 3;
+      darkMatterPositions[offset] = a[0] + (b[0] - a[0]) * t + (Math.random() - 0.5) * spread;
+      darkMatterPositions[offset + 1] = a[1] + (b[1] - a[1]) * t + (Math.random() - 0.5) * spread;
+      darkMatterPositions[offset + 2] = a[2] + (b[2] - a[2]) * t + (Math.random() - 0.5) * spread * 2;
+      const color = darkMatterPalette[i % darkMatterPalette.length];
+      darkMatterColors[offset] = color.r;
+      darkMatterColors[offset + 1] = color.g;
+      darkMatterColors[offset + 2] = color.b;
+    }
+    const darkMatterGeometry = new THREE.BufferGeometry();
+    darkMatterGeometry.setAttribute("position", new THREE.BufferAttribute(darkMatterPositions, 3));
+    darkMatterGeometry.setAttribute("color", new THREE.BufferAttribute(darkMatterColors, 3));
+    const darkMatterField = new THREE.Points(darkMatterGeometry, new THREE.PointsMaterial({ size: lowPower ? 0.055 : 0.075, vertexColors: true, transparent: true, opacity: 0.16, sizeAttenuation: true, depthWrite: false, blending: THREE.AdditiveBlending }));
+    cosmicWeb.add(darkMatterField);
+
+    // Aurora curtains: slow-moving ionized light in teal, emerald, cyan and violet.
+    const auroraMaterial = new THREE.ShaderMaterial({
+      transparent: true, depthWrite: false, blending: THREE.AdditiveBlending,
+      uniforms: { uTime: { value: 0 } },
+      vertexShader: "varying vec2 vUv; void main(){ vUv=uv; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0); }",
+      fragmentShader: "varying vec2 vUv; uniform float uTime; void main(){ float t=uTime*0.00008; float wave=sin(vUv.x*10.0+t)*0.055+sin(vUv.x*21.0-t*0.72)*0.025; float crest=0.53+wave+sin(vUv.x*4.2+t*0.5)*0.045; float curtain=exp(-pow((vUv.y-crest)*10.0,2.0))*0.52+exp(-pow((vUv.y-(crest-0.13))*15.0,2.0))*0.22; float edge=smoothstep(0.0,0.18,vUv.x)*(1.0-smoothstep(0.78,1.0,vUv.x)); vec3 teal=vec3(0.12,0.82,0.68); vec3 cyan=vec3(0.18,0.62,0.94); vec3 green=vec3(0.34,0.78,0.43); vec3 violet=vec3(0.48,0.34,0.78); vec3 color=mix(teal,green,smoothstep(0.05,0.45,vUv.x)); color=mix(color,cyan,smoothstep(0.42,0.72,vUv.x)); color=mix(color,violet,smoothstep(0.76,0.98,vUv.x)*0.58); float alpha=curtain*edge*(0.12+0.12*sin(vUv.x*17.0+t)); gl_FragColor=vec4(color,alpha); }"
+    });
+    const aurora = new THREE.Mesh(new THREE.PlaneGeometry(54, 19), auroraMaterial);
+    aurora.position.set(0, 5.6, -26);
+    aurora.rotation.z = -0.08;
+    scene.add(aurora);
+
+    // Dark-energy-inspired expansion shells: a visual metaphor, not a physics solver.
+    const expansionField = new THREE.Group();
+    expansionField.position.set(0, -1.2, -55);
+    expansionField.rotation.set(0.72, 0.18, -0.22);
+    const expansionRings = [];
+    [5.5, 9.2, 13.8, 19.4].forEach((radius, index) => {
+      const ring = new THREE.Mesh(
+        new THREE.TorusGeometry(radius, index % 2 ? 0.012 : 0.018, 5, 112),
+        new THREE.MeshBasicMaterial({ color: [0x6e9ec5, 0x8c7bc2, 0x6daaa4, 0xb58a72][index], transparent: true, opacity: 0.11 - index * 0.012, blending: THREE.AdditiveBlending, depthWrite: false })
+      );
+      expansionField.add(ring);
+      expansionRings.push({ ring, phase: index * 1.3, base: 0.92 + index * 0.035 });
+    });
+    scene.add(expansionField);
+
     // Interstellar dust: three overlapping volumetric particle banks give the
     // star systems a sense of scale and suspended matter. Soft point sprites
     // retain their shape at distance and avoid flat, opaque fog cards.
@@ -1210,6 +1286,14 @@ export default function UniverseScene() {
         }
         nebulaMaterial.uniforms.uTime.value = time;
         dustMaterial.uniforms.uTime.value = time;
+        auroraMaterial.uniforms.uTime.value = time;
+        constellationGroup.rotation.z += 0.000006 * delta;
+        darkMatterField.rotation.y += 0.000009 * delta;
+        expansionRings.forEach(({ ring, phase, base }) => {
+          const pulse = 0.025 * Math.sin(time * 0.00011 + phase);
+          ring.scale.setScalar(base + pulse);
+          ring.rotation.z += 0.000006 * delta;
+        });
         interstellarDust.rotation.y += 0.000012 * delta;
         interstellarDust.rotation.z += 0.000006 * delta;
         stars.rotation.y += 0.000035 * delta;
