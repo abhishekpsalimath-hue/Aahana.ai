@@ -131,7 +131,7 @@ test("hard failures block acceptance even when numeric scores are perfect", () =
 
 test("normalizes hard-failure tag whitespace and rejects malformed or duplicate tags", () => {
   const summary = summarizeImageBenchmark([
-    result({ hardFailureTags: ["  wrong-subject-identity  "] }),
+    result({ hardFailureTags: ["  Wrong Subject Identity  "] }),
   ])[0];
   assert.deepEqual(summary.hardFailureTags, ["wrong-subject-identity"]);
 
@@ -140,12 +140,13 @@ test("normalizes hard-failure tag whitespace and rejects malformed or duplicate 
     ["", ""],
     ["same", "same"],
     ["same", " same "],
+    ["Wrong Subject", "wrong subject"],
     [42],
     ["x".repeat(81)],
   ]) {
     assert.throws(
       () => summarizeImageBenchmark([result({ hardFailureTags })]),
-      /hardFailureTags must be a unique array/,
+      /hardFailureTags must be unique after normalization/,
     );
   }
 });
