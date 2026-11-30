@@ -445,29 +445,6 @@ export default function LearningStudio({ userEmail = "" }) {
               </select>
             </label>
           </div>
-          <div className="learning-discovery-selects learning-profile-selects" aria-label="Personalise your learning">
-            <label>Learning level
-              <select value={gradeBand} onChange={(event) => setGradeBand(event.target.value)}>
-                {gradeBands.map(([value, label]) => <option key={value} value={value}>{label}</option>)}
-              </select>
-            </label>
-            <label>School grade (optional)
-              <select value={schoolGrade} onChange={(event) => setSchoolGrade(event.target.value)}>
-                <option value="">Not specified</option>
-                {schoolGrades.map((value) => <option key={value} value={value}>Grade {value}</option>)}
-              </select>
-            </label>
-            <label>Curriculum (optional)
-              <select value={curriculum} onChange={(event) => setCurriculum(event.target.value)}>
-                {curricula.map((value) => <option key={value} value={value}>{value}</option>)}
-              </select>
-            </label>
-            <label>Learning language
-              <select value={language} onChange={(event) => setLanguage(event.target.value)}>
-                {languages.map((value) => <option key={value} value={value}>{value}</option>)}
-              </select>
-            </label>
-          </div>
           <div className="learning-mode-picker" role="group" aria-label="Choose how to learn">
             {learningModes.map((mode) => <button type="button" key={mode.id} className={learningMode === mode.id ? "active" : ""} aria-pressed={learningMode === mode.id} onClick={() => setLearningMode(mode.id)}>
               <span aria-hidden="true">{mode.icon}</span><strong>{mode.title}</strong><small>{mode.detail}</small>
