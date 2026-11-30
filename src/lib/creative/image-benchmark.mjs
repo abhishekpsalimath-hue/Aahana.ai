@@ -57,8 +57,8 @@ function validateResult(result, index) {
   if (result.hardFailureTags !== undefined &&
       (!Array.isArray(result.hardFailureTags) ||
        result.hardFailureTags.some((tag) => typeof tag !== "string" || !tag.trim() || tag.length > 80) ||
-       new Set(result.hardFailureTags.map((tag) => tag.trim())).size !== result.hardFailureTags.length)) {
-    throw new TypeError(`Result ${index + 1} hardFailureTags must be a unique array of non-empty tags (max 80 characters each).`);
+       new Set(result.hardFailureTags.map((tag) => tag.trim().toLowerCase().replace(/\\s+/g, "-"))).size !== result.hardFailureTags.length)) {
+    throw new TypeError(`Result ${index + 1} hardFailureTags must be unique after normalization and contain non-empty tags (max 80 characters each).`);
   }
   return result;
 }
@@ -114,7 +114,7 @@ export function summarizeImageBenchmark(results) {
       acceptedCases,
       hardFailureCases: hardFailureCases.length,
       hardFailureRate: Number((hardFailureCases.length / entries.length).toFixed(3)),
-      hardFailureTags: [...new Set(hardFailureCases.flatMap((entry) => entry.hardFailureTags.map((tag) => tag.trim())))].sort(),
+      hardFailureTags: [...new Set(hardFailureCases.flatMap((entry) => entry.hardFailureTags.map((tag) => tag.trim().toLowerCase().replace(/\\s+/g, "-"))))].sort(),
       caseAcceptanceRate: Number((acceptedCases / entries.length).toFixed(3)),
       acceptanceThreshold: IMAGE_CASE_ACCEPTANCE_THRESHOLD,
       dimensions,
