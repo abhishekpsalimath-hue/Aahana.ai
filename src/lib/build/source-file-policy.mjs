@@ -132,6 +132,7 @@ export async function readBoundedUtf8Response(response, expectedBytes, maxBytes 
   if (contentLength !== null && contentLength !== undefined && /^\d+$/.test(contentLength)) {
     const hintedBytes = Number(contentLength);
     if (Number.isSafeInteger(hintedBytes) && hintedBytes > maxBytes) {
+      await response.body.cancel().catch(() => {});
       throw sourceReadError("The stored source file exceeds the build file-size limit.", 413);
     }
   }
