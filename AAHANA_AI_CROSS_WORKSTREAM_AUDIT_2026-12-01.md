@@ -130,3 +130,9 @@ Audit date: 1 December 2026. Scope: source-level inspection of the default branc
 - The signed URL is checked against the configured Supabase origin and expected private bucket path; it is never returned to the browser or logged.
 - Exact PR #299 head `7dec776e21f2937d3c21ca399623b87b7ce9f864`, workflow run 1420: **445 tests passed, 0 failed**; Next.js production build compiled and generated 22 static pages.
 - No schema, RLS, user files, or production data were changed. Authenticated Build Mode workflow QA and sandbox provider readiness remain outstanding.
+
+## Memory and project API hardening verification
+- PR #293 exact head `f9a0e6951a5b474b581ddbddbfd1efccb14e703b`, run 1421: **438 tests passed, 0 failed**; production build compiled and generated 22 static pages.
+- PR #294 exact head `44f5e0e643653376e6a1e8a3988b4508fe3b471e`, run 1422: **438 tests passed, 0 failed**; production build compiled and generated 22 static pages.
+- Both PRs include the same corrected workflow path filters from PR #295 so their target routes are tested. All remain draft and unmerged; the fixes are not live.
+- PR #293 does not resolve the separately documented memory-consent read/insert race; that still requires an approval-gated transaction-level DB change.
