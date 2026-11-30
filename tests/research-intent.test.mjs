@@ -88,6 +88,9 @@ test("research topic classification recognises news across supported languages",
     "Explain how photosynthesis works",
     "Explain orbital mechanics",
     "Teach me Kannada grammar",
+    "Teach me the meaning of samachar",
+    "Explain what taaza means in Hindi",
+    "Translate the word suddi into English",
   ]) assert.equal(getResearchTopic(prompt), "general", prompt);
 });
 
