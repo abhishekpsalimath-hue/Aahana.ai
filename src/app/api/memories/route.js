@@ -1,11 +1,26 @@
 import { NextResponse } from "next/server";
 import { createClient } from "@/lib/supabase/server";
+import { readBoundedJson } from "@/lib/chat/bounded-json.mjs";
 
 const CATEGORIES = new Set(["personal", "preference", "project", "goal", "other"]);
+const MAX_MEMORY_REQUEST_BYTES = 8 * 1024;
 
 async function getUser(supabase) {
   const { data: { user }, error } = await supabase.auth.getUser();
   return error || !user ? null : user;
+}
+
+async function readMemoryRequest(request) {
+  try {
+    return await readBoundedJson(request, MAX_MEMORY_REQUEST_BYTES);
+  } catch (error) {
+    return {
+      error: NextResponse.json(
+        { error: error?.status === 413 ? "Memory request is too large." : "Invalid request." },
+        { status: error?.status || 400 },
+      ),
+    };
+  }
 }
 
 export async function GET() {
@@ -30,8 +45,9 @@ export async function POST(request) {
   const user = await getUser(supabase);
   if (!user) return NextResponse.json({ error: "Please sign in." }, { status: 401 });
 
-  let body;
-  try { body = await request.json(); } catch { return NextResponse.json({ error: "Invalid request." }, { status: 400 }); }
+  const parsed = await readMemoryRequest(request);
+  if (parsed.error) return parsed.error;
+  const body = parsed;
 
   if (body?.action === "enable" || body?.action === "disable") {
     const enabled = body.action === "enable";
@@ -53,8 +69,12 @@ export async function POST(request) {
   if (!content || content.length > 1200) {
     return NextResponse.json({ error: "Memory must contain between 1 and 1,200 characters." }, { status: 400 });
   }
-  const { data: settings } = await supabase.from("user_memory_settings").select("enabled")
+  const { data: settings, error: settingsError } = await supabase.from("user_memory_settings").select("enabled")
     .eq("user_id", user.id).maybeSingle();
+  if (settingsError) {
+    console.error("Aahana memory consent check failed:", settingsError.message);
+    return NextResponse.json({ error: "Could not verify memory settings." }, { status: 500 });
+  }
   if (settings?.enabled !== true) {
     return NextResponse.json({ error: "Turn on private memory before saving anything." }, { status: 403 });
   }
