@@ -12,6 +12,7 @@ const SAFE_ID = /^[a-zA-Z0-9][a-zA-Z0-9_-]{0,63}$/u;
 const SAFE_REF = /^[a-zA-Z0-9][a-zA-Z0-9._:/-]{0,159}$/u;
 const SAFE_ERROR = /^[A-Z][A-Z0-9_]{1,63}$/u;
 const INPUT_KEYS = new Set(["stepId", "runId", "tenantId", "idempotent", "approvalRequired"]);
+const STEP_KEYS = new Set(["stepId", "runId", "tenantId", "state", "idempotent", "approvalRequired", "approvalGranted", "attempt", "maxAttempts", "outputRef", "errorCode", "lastIdempotencyKey"]);
 
 function isPlainDataRecord(value) {
   if (!value || typeof value !== "object" || Array.isArray(value)) return false;
@@ -47,6 +48,7 @@ export function createFlowStepRun(input) {
       state: "queued",
       idempotent: input.idempotent,
       approvalRequired: input.approvalRequired,
+      approvalGranted: false,
       attempt: 0,
       maxAttempts: MAX_ATTEMPTS,
       outputRef: null,
@@ -68,7 +70,16 @@ export function transitionFlowStepRun(step, nextState, {
   outputRef = null,
   errorCode = null,
 } = {}) {
-  if (!isPlainDataRecord(step) || !STEP_STATES.includes(step.state) || !STEP_STATES.includes(nextState)) {
+  if (!isPlainDataRecord(step) || Reflect.ownKeys(step).some((key) => !STEP_KEYS.has(key)) ||
+      Reflect.ownKeys(step).length !== STEP_KEYS.size ||
+      ![step.stepId, step.runId, step.tenantId].every((value) => typeof value === "string" && SAFE_ID.test(value)) ||
+      typeof step.idempotent !== "boolean" || typeof step.approvalRequired !== "boolean" ||
+      typeof step.approvalGranted !== "boolean" || !Number.isInteger(step.attempt) || step.attempt < 0 ||
+      step.maxAttempts !== MAX_ATTEMPTS ||
+      (step.outputRef !== null && (typeof step.outputRef !== "string" || !SAFE_REF.test(step.outputRef))) ||
+      (step.errorCode !== null && (typeof step.errorCode !== "string" || !SAFE_ERROR.test(step.errorCode))) ||
+      (step.lastIdempotencyKey !== null && (typeof step.lastIdempotencyKey !== "string" || !SAFE_REF.test(step.lastIdempotencyKey))) ||
+      !STEP_STATES.includes(step.state) || !STEP_STATES.includes(nextState)) {
     return { ok: false, error: "Step record or requested state is invalid.", step: null };
   }
   if (!STEP_TRANSITIONS[step.state].has(nextState)) {
@@ -88,6 +99,9 @@ export function transitionFlowStepRun(step, nextState, {
       return { ok: false, error: "This step retry idempotency key has already been used.", step: null };
     }
   }
+  if (nextState === "succeeded" && step.approvalRequired && !step.approvalGranted) {
+    return { ok: false, error: "This step requires explicit approval before completion.", step: null };
+  }
   if (nextState === "succeeded" && outputRef !== null &&
       (typeof outputRef !== "string" || !SAFE_REF.test(outputRef))) {
     return { ok: false, error: "Step output must be represented by a bounded opaque reference.", step: null };
@@ -105,6 +119,7 @@ export function transitionFlowStepRun(step, nextState, {
     step: Object.freeze({
       ...step,
       state: nextState,
+      approvalGranted: step.approvalGranted || (step.state === "waiting-approval" && nextState === "queued" && approvalGranted === true),
       attempt,
       outputRef: nextState === "succeeded" ? outputRef : step.outputRef,
       errorCode: nextState === "failed" ? errorCode : null,
