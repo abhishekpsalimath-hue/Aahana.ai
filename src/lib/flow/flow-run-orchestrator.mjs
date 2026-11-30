@@ -6,7 +6,8 @@ const APPROVAL_OPERATIONS = new Set(["prepare_draft", "notify_owner"]);
 const ORCHESTRATION_KEYS = new Set(["run", "workflow", "steps"]);
 const RUN_KEYS = new Set(["runId", "workflowId", "tenantId", "state", "attempt", "createdAt", "updatedAt", "externalSideEffectsStarted", "approvalRequired"]);
 const RUN_STATES = new Set(["queued", "running", "waiting-approval", "succeeded", "failed", "cancelled"]);
-const SAFE_ID = /^[a-zA-Z0-9][a-zA-Z0-9_-]{0,63}$/u;\nconst TRUSTED_SNAPSHOTS = new WeakSet();
+const SAFE_ID = /^[a-zA-Z0-9][a-zA-Z0-9_-]{0,63}$/u;
+const TRUSTED_SNAPSHOTS = new WeakSet();
 
 function isPlainRecord(value, keys, exactKeys = true) {
   if (!value || typeof value !== "object" || Array.isArray(value)) return false;
@@ -78,6 +79,7 @@ export function createFlowOrchestration({ workflow, runId, tenantId, now } = {})
     workflow: snapshotWorkflow(workflow),
     steps: Object.freeze(steps),
   });
+  TRUSTED_SNAPSHOTS.add(orchestration);
   return { ok: true, orchestration, externalSideEffects: false };
 }
 
@@ -161,9 +163,7 @@ export function transitionFlowOrchestration(orchestration, stepId, nextState, op
     if (!transition?.ok) return { ok: false, error: transition?.error || "Run lifecycle could not follow the step transition.", orchestration: null };
     run = transition.run;
   }
-  return {
-    ok: true,
-    orchestration: Object.freeze({ run, workflow: orchestration.workflow, steps: Object.freeze(steps) }),
-    externalSideEffects: false,
-  };
+  const nextOrchestration = Object.freeze({ run, workflow: orchestration.workflow, steps: Object.freeze(steps) });
+  TRUSTED_SNAPSHOTS.add(nextOrchestration);
+  return { ok: true, orchestration: nextOrchestration, externalSideEffects: false };
 }
