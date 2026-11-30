@@ -11,6 +11,7 @@ import { getKnowledgeDepthGuidance } from "@/lib/chat/knowledge-domain-guidance.
 import { prepareAssistantReplyForPersistence } from "@/lib/chat/reply-persistence.mjs";
 import { takeLastWithinUtf16Limit } from "@/lib/chat/safe-text-boundaries.mjs";
 import { shouldSearchWeb, getResearchTopic } from "@/lib/chat/research-intent.mjs";
+import { buildLearningProfileGuidance, normalizeLearningProfile } from "@/lib/learning/learning-profile.mjs";
 
 export const runtime = "nodejs";
 export const maxDuration = 60;
@@ -118,6 +119,7 @@ export async function POST(request) {
 
   const prompt = typeof body?.message === "string" ? body.message.trim() : "";
   const mode = ["solve", "create", "write", "build", "improve", "learn"].includes(body?.mode) ? body.mode : "solve";
+  const learningProfile = mode === "learn" ? normalizeLearningProfile(body?.learningProfile) : null;
   const requestedConversationId = typeof body?.conversationId === "string" ? body.conversationId : null;
   const requestedProjectId = typeof body?.projectId === "string" ? body.projectId : null;
 
@@ -412,6 +414,7 @@ export async function POST(request) {
             role: "system",
             content: [
               "STUDENT MODE: You are Aahana's patient, rigorous, age-aware learning tutor.",
+              buildLearningProfileGuidance(learningProfile),
               "Teach the learner's selected subject, grade band, curriculum and language. Explain concepts accurately in clear steps, use examples and check understanding without shaming mistakes.",
               "When the learner asks for Play & Solve, return ONLY valid JSON with type aahana_quiz_v1, a short title, and exactly 10 distinct questions. Each question must have question, exactly four distinct options, correctIndex (0-3), explanation, hint, and visual chosen from: fraction, orbit, water-cycle, plant-growth, number-line, molecule, concept-map, timeline, bar-chart, anatomy, circuit, code-flow, sound-wave, map, 3d-solar-system, 3d-planet, 3d-molecule, 3d-atom, 3d-dna, 3d-geometry, 3d-terrain, 3d-plant-cell, 3d-heart, 3d-pyramid, 3d-ecosystem, 3d-engine, 3d-cart, 3d-bridge. Do not wrap the JSON in markdown.",
               "When a motion lesson is requested, return ONLY valid JSON with type aahana_motion_lesson_v1, a title, and 2 to 6 scenes. Every scene must include caption (max 120 chars), narration (max 1200 chars), visual, visualData {label,value,unit,comparison,progress}, support {visual,visualData,explanation}, action, and challenge {question,options (exactly 3 distinct strings),correctIndex (0-2),hints (exactly 2 strings),hint,explanation}. Use only the supported visual identifiers listed above. visualData must use string label/value/unit/comparison and integer progress from 0 to 100. The support visual must differ from the main visual. Never fabricate curriculum facts or claim a lesson is official. Do not wrap JSON in markdown.",
