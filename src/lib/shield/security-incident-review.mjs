@@ -41,7 +41,8 @@ function boundedNote(value, maxLength) {
 }
 
 function sealReview(fields) {
-  const review = Object.freeze({ ...fields });
+  const history = Object.freeze((fields.history ?? []).map((entry) => Object.freeze({ ...entry })));
+  const review = Object.freeze({ ...fields, history });
   TRUSTED_REVIEWS.add(review);
   return review;
 }
@@ -62,6 +63,9 @@ export function createSecurityIncidentReview(ledger, input = {}) {
   if (!snapshot.ok) return { ok: false, error: snapshot.error, review: null };
   const event = snapshot.events.find((item) => item.eventId === values.eventId);
   if (!event) return { ok: false, error: "The event is not present in this tenant's trusted ledger.", review: null };
+  if (Date.parse(values.createdAt) < Date.parse(event.occurredAt)) {
+    return { ok: false, error: "Incident review creation cannot predate its source event.", review: null };
+  }
 
   return {
     ok: true,
@@ -83,6 +87,13 @@ export function createSecurityIncidentReview(ledger, input = {}) {
       resolvedAt: null,
       resolutionNote: null,
       evidenceReference: null,
+      history: [{
+        action: "opened",
+        actorId: values.createdBy,
+        occurredAt: new Date(values.createdAt).toISOString(),
+        note: "Incident review opened from a trusted security event.",
+        evidenceReference: null,
+      }],
     }),
   };
 }
@@ -111,6 +122,13 @@ export function transitionSecurityIncidentReview(review, action, evidence = {}) 
         acknowledgedBy: values.reviewerId,
         acknowledgedAt: new Date(values.reviewedAt).toISOString(),
         acknowledgementNote: values.note.trim(),
+        history: [...review.history, {
+          action: "acknowledged",
+          actorId: values.reviewerId,
+          occurredAt: new Date(values.reviewedAt).toISOString(),
+          note: values.note.trim(),
+          evidenceReference: null,
+        }],
       }),
     };
   }
@@ -133,6 +151,13 @@ export function transitionSecurityIncidentReview(review, action, evidence = {}) 
         resolvedAt: new Date(values.resolvedAt).toISOString(),
         resolutionNote: values.note.trim(),
         evidenceReference: values.evidenceReference,
+        history: [...review.history, {
+          action: "resolved",
+          actorId: values.reviewerId,
+          occurredAt: new Date(values.resolvedAt).toISOString(),
+          note: values.note.trim(),
+          evidenceReference: values.evidenceReference,
+        }],
       }),
     };
   }
