@@ -24,8 +24,8 @@ const SCRIPT_LABELS = Object.freeze([
   ["Georgian", "Georgian"],
 ]);
 
-const LETTERS = /\\p{L}/gu;
-const LATIN_LETTERS = /\\p{Script=Latin}/gu;
+const LETTERS = /\p{L}/gu;
+const LATIN_LETTERS = /\p{Script=Latin}/gu;
 
 const LATIN_TRANSLITERATION_MARKERS = Object.freeze({
   Kannada: new Set([
