@@ -36,12 +36,12 @@ function sameTaskSnapshot(left, right) {
  * Owner-scoped repository facade over an atomic persistence adapter.
  *
  * Adapter contract:
- * - insertIfAbsent: unique on ownerId + idempotencyKey.
+ * - insertIfAbsent: unique on ownerId + idempotencyKey; append task.enqueued only on insert.
  * - getOwned: owner-filtered task read.
  * - claimNextAtomic: one transaction selects and claims one eligible task,
  *   checks retry budget and active lease, increments attempt, and writes a lease.
- * - recoverExpiredLeases: atomically fences expired workers and recovers/requeues eligible tasks.
- * - compareAndSwap: atomic owner-scoped revision check and replacement.
+ * - recoverExpiredLeases: atomically fences expired workers, recovers/requeues eligible tasks, and appends task.lease_expired.
+ * - compareAndSwap: atomic owner-scoped revision check, replacement and immutable audit-event append.
  * - verifyOwnerDecision: server-side check that the authenticated approver is the task owner.
  *
  * No database implementation or in-memory production fallback is supplied.
@@ -62,6 +62,17 @@ export function createOrchestrationTaskRepository(adapter) {
         idempotencyKey: task.idempotencyKey,
         task,
         revision: 1,
+        auditEvent: Object.freeze({
+          event: "task.enqueued",
+          ownerId: task.ownerId,
+          taskId: task.taskId,
+          actorId: task.ownerId,
+          actorType: "owner",
+          fromState: null,
+          toState: "queued",
+          occurredAt: task.createdAt,
+          revision: 1,
+        }),
       });
       if (!result || typeof result.inserted !== "boolean") {
         throw new TypeError("The orchestration adapter returned an invalid insert result.");
@@ -87,7 +98,15 @@ export function createOrchestrationTaskRepository(adapter) {
       const ownerId = requireId(ownerInput, "Owner id");
       requireTime(now, "Lease recovery time");
       if (!Number.isInteger(limit) || limit < 1 || limit > 100) throw new RangeError("Recovery limit must be between 1 and 100.");
-      const recovered = await adapter.recoverExpiredLeases({ ownerId, now, limit });
+      const recovered = await adapter.recoverExpiredLeases({
+        ownerId, now, limit,
+        auditEvent: Object.freeze({
+          event: "task.lease_expired",
+          actorId: "orchestration-system",
+          actorType: "system",
+          occurredAt: now,
+        }),
+      });
       if (!Array.isArray(recovered) || recovered.length > limit) {
         throw new TypeError("The orchestration adapter returned an invalid lease recovery result.");
       }
@@ -108,7 +127,16 @@ export function createOrchestrationTaskRepository(adapter) {
       requireTime(now, "Claim time");
       requireTime(leaseExpiresAt, "Lease expiry");
       if (leaseExpiresAt <= now) throw new RangeError("Lease expiry must be after claim time.");
-      const result = await adapter.claimNextAtomic({ ownerId, workerId, workstream, now, leaseExpiresAt });
+      const result = await adapter.claimNextAtomic({
+        ownerId, workerId, workstream, now, leaseExpiresAt,
+        auditEvent: Object.freeze({
+          event: "task.claimed",
+          actorId: workerId,
+          actorType: "worker",
+          occurredAt: now,
+          leaseExpiresAt,
+        }),
+      });
       if (result === null) return null;
       const record = normalizeVersionedRecord(result, ownerId, result?.task?.taskId);
       if (record.task.state !== "claimed" || record.task.updatedAt !== now ||
@@ -206,8 +234,22 @@ export function createOrchestrationTaskRepository(adapter) {
         throw new Error("A transition cannot change task identity, owner or idempotency key.");
       }
       const nextRecord = freezeRecord(validatedNext, current.revision + 1);
+      const auditActorId = decisionRequired
+        ? requireId(ownerDecision.approverId, "Approver id")
+        : current.task.lease?.workerId || ownerId;
+      const auditEvent = Object.freeze({
+        event: "task." + event,
+        ownerId,
+        taskId,
+        actorId: auditActorId,
+        actorType: decisionRequired || auditActorId === ownerId ? "owner" : "worker",
+        fromState: current.task.state,
+        toState: validatedNext.state,
+        occurredAt: now,
+        revision: nextRecord.revision,
+      });
       const result = await adapter.compareAndSwap({
-        ownerId, taskId, expectedRevision, nextRecord,
+        ownerId, taskId, expectedRevision, nextRecord, auditEvent,
       });
       if (!result || typeof result.updated !== "boolean") {
         throw new TypeError("The orchestration adapter returned an invalid compare-and-swap result.");
