@@ -114,9 +114,17 @@ test("recovers an expired lease and fails closed after the retry budget", () => 
 
 test("rejects invalid transitions, unbounded retries, and proposals without an artifact", () => {
   assert.throws(() => createSelfBuildTask({
-    id: "x", idempotencyKey: "x", workstream: "core", title: "x", description: "x",
+    id: "x", idempotencyKey: "x", workstream: "core-assistant", title: "x", description: "x",
     baseSha: "a".repeat(40), maxAttempts: 99,
   }), /maxAttempts/);
+  assert.throws(() => createSelfBuildTask({
+    id: "x", idempotencyKey: "x", workstream: "universe", title: "x", description: "x",
+    baseSha: "a".repeat(40),
+  }), /approved improvement scope/);
+  assert.throws(() => createSelfBuildTask({
+    id: "x", idempotencyKey: "x", workstream: "core-assistant", title: "x", description: "x",
+    baseSha: "not-a-commit",
+  }), /40-character commit SHA/);
   const claimed = claimSelfBuildTask(base(), { workerId: "worker-a", now: 2000 });
   assert.throws(() => transitionSelfBuildTask(claimed, {
     to: "proposed", workerId: "worker-a", now: 3000,
@@ -125,4 +133,16 @@ test("rejects invalid transitions, unbounded retries, and proposals without an a
     transitionSelfBuildTask(claimed, { to: "planning", workerId: "worker-a", now: 3000 }),
     { to: "failed", workerId: "worker-a", now: 4000 },
   ), /failure reason/);
+  let approved = transitionSelfBuildTask(claimed, { to: "planning", workerId: "worker-a", now: 3000 });
+  approved = transitionSelfBuildTask(approved, { to: "awaiting_approval", workerId: "worker-a", now: 4000 });
+  approved = transitionSelfBuildTask(approved, {
+    to: "queued", now: 5000, reason: "approved", approvedBy: "owner@example.test",
+  });
+  approved = claimSelfBuildTask(approved, { workerId: "worker-b", now: 6000 });
+  approved = transitionSelfBuildTask(approved, { to: "executing", workerId: "worker-b", now: 7000 });
+  approved = transitionSelfBuildTask(approved, { to: "validating", workerId: "worker-b", now: 8000 });
+  assert.throws(() => transitionSelfBuildTask(approved, {
+    to: "proposed", workerId: "worker-b", now: 9000,
+    result: { url: "javascript:alert(1)" },
+  }), /valid HTTPS GitHub pull-request URL/);
 });
