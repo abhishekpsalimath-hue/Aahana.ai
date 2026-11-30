@@ -121,7 +121,7 @@ export async function runSelfBuildWorkerCycle({
     claim = await abortable(store.claimNextTask({
       workerId: owner, now: startedAt, leaseMs,
       allowedWorkstreams: [...WORKSTREAMS], approvedOnly: true,
-    });
+    }), workerSignal);
     if (!claim) return Object.freeze({ status: "idle", reason: "no-approved-task" });
     validateClaim(claim);
     if (claim.leaseExpiresAt <= startedAt) throw new Error("The task store returned an already-expired lease.");
@@ -141,7 +141,7 @@ export async function runSelfBuildWorkerCycle({
       const renewed = await abortable(store.renewLease({
         taskId: claim.task.id, workerId: owner, leaseToken: claim.leaseToken,
         expectedVersion: claimVersion, now: at, leaseMs,
-      });
+      }), workerSignal);
       if (!renewed || renewed.committed !== true || !Number.isSafeInteger(renewed.version) ||
           renewed.version <= claimVersion) {
         abortController.abort(new Error("Task lease was lost or its version changed."));
@@ -177,7 +177,7 @@ export async function runSelfBuildWorkerCycle({
     const committed = await abortable(store.finishTask({
       taskId: claim.task.id, workerId: owner, leaseToken: claim.leaseToken,
       expectedVersion: claimVersion, now: finishedAt, outcome,
-    });
+    }), workerSignal);
     if (!committed || committed.committed !== true) {
       throw new Error("Task completion was rejected because the lease or version is no longer current.");
     }
