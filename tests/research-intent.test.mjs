@@ -20,6 +20,12 @@ test("live research recognises regional-language freshness requests", () => {
     "சமீபத்திய விண்வெளி ஆராய்ச்சியைத் தேடுங்கள்",
     "తాజా సాంకేతిక వార్తలను మూలాలతో వివరించండి",
     "ഇന്നത്തെ പുതിയ വാർത്തകൾ ഉറവിടങ്ങളോടെ പറയൂ",
+    "ivattina AI updates mattu recent developments heli",
+    "ivattu share market rates enu?",
+    "aaj ki taaza khabrein sources ke saath bataiye",
+    "taaza samachar aur latest announcements",
+    "aaj ke current prices compare karo",
+    "ivattina technology suddi heli",
   ]) assert.equal(shouldSearchWeb(prompt), true, prompt);
 });
 
@@ -30,6 +36,9 @@ test("stable conceptual questions do not force a live search", () => {
     "Teach me the basics of orbital mechanics.",
     "Write a short poem about rain.",
     "How does a transformer work?",
+    "Write a fictional story about ivattu",
+    "Teach me Kannada grammar using the word samachar",
+    "Explain what taaza means in Hindi",
   ]) assert.equal(shouldSearchWeb(prompt), false, prompt);
 });
 
@@ -74,6 +83,20 @@ test("research topic classification recognises news across supported languages",
     "Últimas noticias de hoy",
     "Les dernières actualités",
     "Die neuesten Nachrichten",
+  ]) assert.equal(getResearchTopic(prompt), "news", prompt);
+  for (const prompt of [
+    "Explain how photosynthesis works",
+    "Explain orbital mechanics",
+    "Teach me Kannada grammar",
+  ]) assert.equal(getResearchTopic(prompt), "general", prompt);
+});
+
+test("research topic classification recognises transliterated Kannada and Hindi news", async () => {
+  const { getResearchTopic } = await import("../src/lib/chat/research-intent.mjs");
+  for (const prompt of [
+    "aaj ki taaza khabrein",
+    "ivattina suddi",
+    "latest samachara",
   ]) assert.equal(getResearchTopic(prompt), "news", prompt);
   for (const prompt of [
     "Explain how photosynthesis works",
