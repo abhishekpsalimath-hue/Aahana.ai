@@ -1159,10 +1159,6 @@ export default function Interactive3DWorld({ selectedPlanet, onSelectedPlanetCha
             </div>
             <strong>{activeConcept.question}</strong>
             <p>{activeConcept.explanation}</p>
-            <div className="learning-3d-concept-tabs" role="group" aria-label="Guided discovery steps">
-              <button type="button" disabled={activeConceptIndex === 0} onClick={() => setConceptIndex((index) => Math.max(0, index - 1))}>Previous step</button>
-              <button type="button" disabled={activeConceptIndex === concepts.length - 1} onClick={() => setConceptIndex((index) => Math.min(concepts.length - 1, index + 1))}>Next step</button>
-            </div>
           </div>
           <div className="learning-3d-model-list" aria-label="Choose a 3D model">
             {models.map((item) => <button type="button" key={item.id} className={item.id === modelId ? "active" : ""} onClick={() => { setModelId(item.id); setSelectedPlanet(null); setConceptIndex(0); setRotation({ yaw: -.55, pitch: -.22 }); setZoom(1); }} aria-pressed={item.id === modelId}>{item.label}</button>)}
