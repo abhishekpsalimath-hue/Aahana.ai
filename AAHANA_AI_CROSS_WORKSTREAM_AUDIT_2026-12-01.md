@@ -112,3 +112,9 @@ Audit date: 1 December 2026. Scope: source-level inspection of the default branc
 - Sacred cases must provide this additional 0–5 score; non-sacred cases cannot use it. The score contributes to sacred case acceptance and sacred-category averages, so a high general image score cannot mask poor iconographic fidelity.
 - Exact PR #297 head `4505b94df30808373cdf6d7a98a499c7df0bc990`, workflow run 1410: **442 tests passed, 0 failed**; Next.js build compiled and generated 22 static pages.
 - No provider was called and no images were generated. This improves evaluation specificity only; actual accuracy remains unmeasured until benchmark prompts are generated and outputs manually scored.
+
+## Creative Intelligence — 80% readiness gate follow-up
+- PR #297 now includes an explicit readiness gate for manually scored image outputs: at least 100 cases, at least 80% case acceptance overall and in every benchmark category, at least five cases per category, sacred iconography average at least 4/5, and typography exact-text success at least 80%.
+- The gate reports reasons when sample size, category coverage, case acceptance, sacred iconography, or typography text performance falls below target. It does not call a provider or generate images.
+- Exact PR #297 head `63959f833c371c45ad9207999fc7f5d116e671ab`, workflow run 1412: **446 tests passed, 0 failed**; Next.js build compiled and generated 22 static pages.
+- The 80% target is now a defined acceptance criterion, not a measured result. The 110 synthetic prompts still need real provider outputs and manual scoring before any model can be declared ready.
