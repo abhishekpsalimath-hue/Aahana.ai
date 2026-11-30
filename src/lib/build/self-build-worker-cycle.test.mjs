@@ -101,3 +101,16 @@ test("rejects unbounded runtime and lease configuration", async () => {
     store, workerId: "worker-a", maxRuntimeMs: 900_000, execute: async () => ({}),
   }), /within their configured bounds/);
 });
+
+test("enforces the runtime deadline and releases the task when the executor stalls", async () => {
+  const store = makeStore();
+  await assert.rejects(runSelfBuildWorkerCycle({
+    store, workerId: "worker-a", maxRuntimeMs: 1000,
+    execute: async ({ signal }) => {
+      await new Promise((resolve) => setTimeout(resolve, 1500));
+      assert.equal(signal.aborted, true);
+      return { status: "blocked", reason: "too late" };
+    },
+  }), /timed out|deadline|budget/i);
+  assert.equal(store.calls.filter(([name]) => name === "release").length, 1);
+});
