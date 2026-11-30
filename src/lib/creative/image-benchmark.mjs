@@ -2,13 +2,15 @@ import { IMAGE_BENCHMARK_CASES } from "./image-benchmark-cases.mjs";
 
 const BENCHMARK_CASE_BY_ID = new Map(IMAGE_BENCHMARK_CASES.map((item) => [item.id, item]));
 
-const DIMENSIONS = Object.freeze([
+const BASE_DIMENSIONS = Object.freeze([
   "subjectFidelity",
   "attributeFidelity",
   "compositionFidelity",
   "constraintFidelity",
   "visualCoherence",
 ]);
+const CULTURAL_DIMENSION = "culturalIconographyFidelity";
+const DIMENSIONS = Object.freeze([...BASE_DIMENSIONS, CULTURAL_DIMENSION]);
 
 // A case counts as accepted only when the subject and explicit constraints
 // are each at least 4/5 and the five-dimension mean is at least 4/5.
@@ -42,10 +44,16 @@ function validateResult(result, index) {
   if (benchmarkCase.category !== result.category.trim()) {
     throw new RangeError(`Result ${index + 1} category does not match benchmark case ${result.caseId}.`);
   }
-  for (const dimension of DIMENSIONS) {
+  for (const dimension of BASE_DIMENSIONS) {
     if (!isScore(result[dimension])) {
       throw new RangeError(`Result ${index + 1} has an invalid ${dimension} score (expected 0–5).`);
     }
+  }
+  if (result.category === "sacred" && !isScore(result[CULTURAL_DIMENSION])) {
+    throw new RangeError(`Result ${index + 1} needs a valid ${CULTURAL_DIMENSION} score for sacred imagery.`);
+  }
+  if (result.category !== "sacred" && result[CULTURAL_DIMENSION] !== undefined) {
+    throw new TypeError(`Result ${index + 1} cannot use ${CULTURAL_DIMENSION} outside the sacred category.`);
   }
   if (result.latencySeconds !== undefined &&
       (!Number.isFinite(result.latencySeconds) || result.latencySeconds < 0)) {
@@ -79,15 +87,25 @@ export function summarizeImageBenchmark(results) {
   });
 
   return [...byModel.entries()].sort(([a], [b]) => a.localeCompare(b)).map(([model, entries]) => {
-    const dimensions = Object.fromEntries(DIMENSIONS.map((dimension) => [
+    const dimensions = Object.fromEntries(BASE_DIMENSIONS.map((dimension) => [
       dimension,
       mean(entries.map((entry) => entry[dimension])),
     ]));
-    const dimensionValues = Object.values(dimensions);
+    dimensions[CULTURAL_DIMENSION] = mean(entries
+      .filter((entry) => entry.category === "sacred")
+      .map((entry) => entry[CULTURAL_DIMENSION]));
+    const caseScores = entries.map((entry) => mean([
+      ...BASE_DIMENSIONS.map((dimension) => entry[dimension]),
+      ...(entry.category === "sacred" ? [entry[CULTURAL_DIMENSION]] : []),
+    ]));
     const acceptedCases = entries.filter((entry) =>
       entry.subjectFidelity >= IMAGE_CASE_ACCEPTANCE_THRESHOLD &&
       entry.constraintFidelity >= IMAGE_CASE_ACCEPTANCE_THRESHOLD &&
-      mean(DIMENSIONS.map((dimension) => entry[dimension])) >= IMAGE_CASE_ACCEPTANCE_THRESHOLD
+      mean([
+        ...BASE_DIMENSIONS.map((dimension) => entry[dimension]),
+        ...(entry.category === "sacred" ? [entry[CULTURAL_DIMENSION]] : []),
+      ]) >= IMAGE_CASE_ACCEPTANCE_THRESHOLD &&
+      (entry.category !== "sacred" || entry[CULTURAL_DIMENSION] >= IMAGE_CASE_ACCEPTANCE_THRESHOLD)
     ).length;
     const textChecks = entries.filter((entry) => entry.exactTextPass !== undefined);
     const latencies = entries.filter((entry) => entry.latencySeconds !== undefined).map((entry) => entry.latencySeconds);
@@ -96,13 +114,16 @@ export function summarizeImageBenchmark(results) {
       const categoryEntries = entries.filter((entry) => entry.category.trim() === category);
       return [category, {
         cases: categoryEntries.length,
-        averageScore: mean(categoryEntries.flatMap((entry) => DIMENSIONS.map((dimension) => entry[dimension]))),
+        averageScore: mean(categoryEntries.map((entry) => mean([
+          ...BASE_DIMENSIONS.map((dimension) => entry[dimension]),
+          ...(entry.category === "sacred" ? [entry[CULTURAL_DIMENSION]] : []),
+        ]))),
       }];
     }));
     return {
       model,
       cases: entries.length,
-      averageScore: mean(dimensionValues),
+      averageScore: mean(caseScores),
       acceptedCases,
       caseAcceptanceRate: Number((acceptedCases / entries.length).toFixed(3)),
       acceptanceThreshold: IMAGE_CASE_ACCEPTANCE_THRESHOLD,
