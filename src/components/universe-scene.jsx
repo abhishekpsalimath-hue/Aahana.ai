@@ -275,6 +275,78 @@ export default function UniverseScene() {
     ));
     scene.add(distantGalaxy);
 
+    // A real galaxy neighbourhood: three distinct dwarf/spiral systems and
+    // globular clusters add multiple scales and silhouettes beyond the two hero galaxies.
+    // Particle counts are tiered so the expanded cosmos stays bounded on phones.
+    const galaxyNeighbourhood = new THREE.Group();
+    galaxyNeighbourhood.position.set(0, 0, -52);
+    const neighbourhoodSpecs = [
+      { x: -13.5, y: 7.4, z: -4, arms: 2, radius: 1.7, tint: 0xe0b99b },
+      { x: 12.8, y: 2.8, z: 3, arms: 4, radius: 2.25, tint: 0x91a9d6 },
+      { x: -8.5, y: -8.2, z: -8, arms: 3, radius: 1.35, tint: 0xb6a0df },
+    ];
+    const neighbourhoodCount = lowPower ? 300 : compact ? 560 : 920;
+    const neighbourhoodPalette = [0xffd9b8, 0xc5b5ee, 0x8daed0, 0x9fc8bc];
+    neighbourhoodSpecs.forEach((spec, galaxyIndex) => {
+      const system = new THREE.Group();
+      system.position.set(spec.x, spec.y, spec.z);
+      system.rotation.set(0.42 + galaxyIndex * 0.24, 0.2 - galaxyIndex * 0.18, -0.28 + galaxyIndex * 0.31);
+      const positions = new Float32Array(neighbourhoodCount * 3);
+      const colors = new Float32Array(neighbourhoodCount * 3);
+      for (let i = 0; i < neighbourhoodCount; i++) {
+        const arm = i % spec.arms;
+        const radius = Math.pow(Math.random(), 0.76) * spec.radius;
+        const angle = arm * Math.PI * 2 / spec.arms + radius * 1.7 + (Math.random() - 0.5) * (0.22 + radius * 0.08);
+        const offset = i * 3;
+        positions[offset] = Math.cos(angle) * radius;
+        positions[offset + 1] = (Math.random() - 0.5) * (0.08 + radius * 0.11);
+        positions[offset + 2] = Math.sin(angle) * radius;
+        const color = new THREE.Color(neighbourhoodPalette[(i + galaxyIndex) % neighbourhoodPalette.length]);
+        const warmth = 0.52 + Math.random() * 0.42;
+        colors[offset] = color.r * warmth;
+        colors[offset + 1] = color.g * warmth;
+        colors[offset + 2] = color.b * warmth;
+      }
+      const geometry = new THREE.BufferGeometry();
+      geometry.setAttribute("position", new THREE.BufferAttribute(positions, 3));
+      geometry.setAttribute("color", new THREE.BufferAttribute(colors, 3));
+      system.add(new THREE.Points(geometry, new THREE.PointsMaterial({
+        size: lowPower ? 0.022 : 0.03, vertexColors: true, transparent: true,
+        opacity: 0.64, sizeAttenuation: true, depthWrite: false, blending: THREE.AdditiveBlending,
+      })));
+      system.add(new THREE.Mesh(
+        new THREE.SphereGeometry(spec.radius * 0.105, 14, 10),
+        new THREE.MeshBasicMaterial({ color: spec.tint, transparent: true, opacity: 0.44 })
+      ));
+      galaxyNeighbourhood.add(system);
+    });
+    // Globular clusters: compact, spherical old-star populations around the neighbourhood.
+    const clusterCount = lowPower ? 180 : compact ? 320 : 520;
+    const globularPositions = new Float32Array(clusterCount * 3);
+    const globularColors = new Float32Array(clusterCount * 3);
+    for (let i = 0; i < clusterCount; i++) {
+      const shell = 1.8 + Math.random() * 5.2;
+      const theta = Math.random() * Math.PI * 2;
+      const phi = Math.acos(2 * Math.random() - 1);
+      const offset = i * 3;
+      globularPositions[offset] = Math.sin(phi) * Math.cos(theta) * shell;
+      globularPositions[offset + 1] = Math.cos(phi) * shell * 0.62;
+      globularPositions[offset + 2] = Math.sin(phi) * Math.sin(theta) * shell * 0.72;
+      const color = new THREE.Color([0xffe0bd, 0xc5b7e8, 0x9bb7d6][i % 3]);
+      const brightness = 0.38 + Math.random() * 0.52;
+      globularColors[offset] = color.r * brightness;
+      globularColors[offset + 1] = color.g * brightness;
+      globularColors[offset + 2] = color.b * brightness;
+    }
+    const globularGeometry = new THREE.BufferGeometry();
+    globularGeometry.setAttribute("position", new THREE.BufferAttribute(globularPositions, 3));
+    globularGeometry.setAttribute("color", new THREE.BufferAttribute(globularColors, 3));
+    galaxyNeighbourhood.add(new THREE.Points(globularGeometry, new THREE.PointsMaterial({
+      size: lowPower ? 0.024 : 0.032, vertexColors: true, transparent: true,
+      opacity: 0.38, sizeAttenuation: true, depthWrite: false, blending: THREE.AdditiveBlending,
+    })));
+    scene.add(galaxyNeighbourhood);
+
     // Large-scale cosmic web: faint filaments connect distant galaxy-cluster nodes.
     // This adds cosmic structure behind individual galaxies without heavy geometry.
     const cosmicWeb = new THREE.Group();
@@ -1041,6 +1113,57 @@ export default function UniverseScene() {
     });
     world.add(miniatureSystem);
 
+    // Binary star system: two different stellar temperatures orbit a shared barycentre.
+    const binarySystem = new THREE.Group();
+    binarySystem.position.set(-10.2, -3.5, -24);
+    const binaryStars = [];
+    const binarySpecs = [
+      { radius: 0.27, color: 0xffd29a, glow: 0xffa65d, distance: 0.78, speed: 0.00042 },
+      { radius: 0.19, color: 0xa9cfff, glow: 0x719de8, distance: 0.78, speed: -0.00042 },
+    ];
+    binarySpecs.forEach((spec, index) => {
+      const star = new THREE.Group();
+      const core = new THREE.Mesh(new THREE.SphereGeometry(spec.radius, 24, 18), new THREE.MeshBasicMaterial({ color: spec.color }));
+      const corona = new THREE.Mesh(new THREE.SphereGeometry(spec.radius * 1.72, 20, 14), new THREE.MeshBasicMaterial({
+        color: spec.glow, transparent: true, opacity: 0.12, blending: THREE.AdditiveBlending, depthWrite: false,
+      }));
+      star.add(core, corona);
+      binarySystem.add(star);
+      binaryStars.push({ star, distance: spec.distance, speed: spec.speed, phase: index * Math.PI });
+    });
+    const binaryOrbit = new THREE.Mesh(
+      new THREE.TorusGeometry(0.78, 0.009, 5, 96),
+      new THREE.MeshBasicMaterial({ color: 0xd7c5e9, transparent: true, opacity: 0.18, depthWrite: false })
+    );
+    binaryOrbit.rotation.x = 0.32;
+    binarySystem.add(binaryOrbit);
+    world.add(binarySystem);
+
+    // A pulsar and its narrow polar beams add a recognisable high-energy stellar event.
+    const pulsar = new THREE.Group();
+    pulsar.position.set(10.4, -4.4, -34);
+    const pulsarCore = new THREE.Mesh(
+      new THREE.SphereGeometry(0.24, 24, 18),
+      new THREE.MeshBasicMaterial({ color: 0xd7eaff })
+    );
+    const pulsarHalo = new THREE.Mesh(
+      new THREE.SphereGeometry(0.52, 20, 14),
+      new THREE.MeshBasicMaterial({ color: 0x7eb8ed, transparent: true, opacity: 0.13, blending: THREE.AdditiveBlending, depthWrite: false })
+    );
+    pulsar.add(pulsarCore, pulsarHalo);
+    const pulsarBeams = [];
+    [0, Math.PI].forEach((angle) => {
+      const beam = new THREE.Mesh(
+        new THREE.ConeGeometry(0.22, 4.8, 20, 1, true),
+        new THREE.MeshBasicMaterial({ color: 0x9bc9ff, transparent: true, opacity: 0.105, side: THREE.DoubleSide, blending: THREE.AdditiveBlending, depthWrite: false })
+      );
+      beam.position.y = angle === 0 ? 2.35 : -2.35;
+      beam.rotation.z = angle === 0 ? 0 : Math.PI;
+      pulsar.add(beam);
+      pulsarBeams.push(beam);
+    });
+    world.add(pulsar);
+
     // A comet crosses the scene on a long elliptical path with a layered tail.
     const comet = new THREE.Group();
     const cometHead = new THREE.Mesh(new THREE.IcosahedronGeometry(0.16, 2), new THREE.MeshStandardMaterial({ color: 0xf1eaff, emissive: 0x8c70d1, emissiveIntensity: 1.1, roughness: 0.35 }));
@@ -1214,6 +1337,9 @@ export default function UniverseScene() {
         swayY: 0.10 + Math.random() * 0.28,
       });
     };
+    registerDepthDrifter(galaxyNeighbourhood, 0.011, -92, 18, true);
+    registerDepthDrifter(binarySystem, 0.019, -76, 18);
+    registerDepthDrifter(pulsar, 0.014, -88, 18);
     registerDepthDrifter(galaxy, 0.018, -66, 18);
     registerDepthDrifter(distantGalaxy, 0.014, -82, 18);
     registerDepthDrifter(cosmicWeb, 0.008, -102, 18, true);
@@ -1314,6 +1440,19 @@ export default function UniverseScene() {
         interstellarDust.rotation.z += 0.000006 * delta;
         stars.rotation.y += 0.000035 * delta;
         stars.rotation.x += 0.000012 * delta;
+        galaxyNeighbourhood.rotation.y += 0.000012 * delta;
+        galaxyNeighbourhood.rotation.z -= 0.000006 * delta;
+        binaryStars.forEach(({ star, distance, speed, phase }) => {
+          const angle = time * speed + phase;
+          star.position.set(Math.cos(angle) * distance * 0.5, Math.sin(angle) * distance * 0.22, Math.sin(angle) * distance * 0.18);
+        });
+        binaryOrbit.rotation.z += 0.00008 * delta;
+        pulsar.rotation.y += 0.0018 * delta;
+        pulsar.rotation.z += 0.0004 * delta;
+        pulsarHalo.material.opacity = 0.1 + (Math.sin(time * 0.004) + 1) * 0.035;
+        pulsarBeams.forEach((beam, index) => {
+          beam.material.opacity = 0.075 + (Math.sin(time * 0.006 + index * Math.PI) + 1) * 0.025;
+        });
         galaxy.rotation.y += 0.000055 * delta;
         galaxy.rotation.z += 0.000018 * delta;
         distantGalaxy.rotation.y -= 0.000024 * delta;
