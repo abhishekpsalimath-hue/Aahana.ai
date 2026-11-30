@@ -32,7 +32,14 @@ test("owner access is an exact case-insensitive email allowlist match", () => {
 });
 
 test("only approved Experience Lab and non-security Build source paths are writable", () => {
-  assert.equal(isAllowedSelfBuildPath("src/app/experience-lab/page.jsx"), true);
+  assert.equal(isAllowedSelfBuildPath("src/app/experience-lab/self-build-panel.jsx"), true);
+  assert.equal(isAllowedSelfBuildPath("src/app/experience-lab/page.jsx"), false);
+  for (const path of [
+    "src/app/experience-lab/page.tsx",
+    "src/app/experience-lab/route.js",
+    "src/app/experience-lab/layout.jsx",
+    "src/app/experience-lab/template.tsx",
+  ]) assert.equal(isAllowedSelfBuildPath(path), false, path);
   assert.equal(isAllowedSelfBuildPath("src/app/assistant-workspace.jsx"), false);
   assert.equal(isAllowedSelfBuildPath("src/app/assistant-workspace.jsx/child.jsx"), false);
   assert.equal(isAllowedSelfBuildPath("src/lib/build/runtime-budget.mjs"), false);
@@ -57,10 +64,10 @@ test("only approved Experience Lab and non-security Build source paths are writa
 
 test("rejects traversal, encoded paths, absolute paths, and unusual separators", () => {
   for (const path of [
-    "../src/app/experience-lab/page.jsx",
+    "../src/app/experience-lab/self-build-panel.jsx",
     "src/app/experience-lab/../../student/page.jsx",
     "src/app/experience-lab/%2e%2e/page.jsx",
-    "/src/app/experience-lab/page.jsx",
+    "/src/app/experience-lab/self-build-panel.jsx",
     "src\\app\\experience-lab\\page.jsx",
     "src/app/experience-lab/./page.jsx",
     "src⁄app/experience-lab/page.jsx",
@@ -72,20 +79,20 @@ test("rejects traversal, encoded paths, absolute paths, and unusual separators",
 test("validates a bounded change set against the exact base commit", () => {
   const result = validateSelfBuildChangeSet({
     baseSha,
-    files: [{ path: "src/app/experience-lab/page.jsx", content: "export default function Page() {}" }],
+    files: [{ path: "src/app/experience-lab/self-build-panel.jsx", content: "export default function Page() {}" }],
   });
   assert.equal(result.baseSha, baseSha);
   assert.equal(result.files.length, 1);
 });
 
 test("rejects invalid base commits, duplicate paths, oversized files, and secrets", () => {
-  assert.throws(() => validateSelfBuildChangeSet({ baseSha: "main", files: [{ path: "src/app/experience-lab/page.jsx", content: "x" }] }), /base commit/);
+  assert.throws(() => validateSelfBuildChangeSet({ baseSha: "main", files: [{ path: "src/app/experience-lab/self-build-panel.jsx", content: "x" }] }), /base commit/);
   assert.throws(() => validateSelfBuildChangeSet({ baseSha, files: [
-    { path: "src/app/experience-lab/page.jsx", content: "x" },
-    { path: "src/app/experience-lab/page.jsx", content: "y" },
+    { path: "src/app/experience-lab/self-build-panel.jsx", content: "x" },
+    { path: "src/app/experience-lab/self-build-panel.jsx", content: "y" },
   ] }), /duplicate/);
   assert.throws(() => validateSelfBuildChangeSet({ baseSha, files: [
-    { path: "src/app/experience-lab/page.jsx", content: "x".repeat(1024 * 1024 + 1) },
+    { path: "src/app/experience-lab/self-build-panel.jsx", content: "x".repeat(1024 * 1024 + 1) },
   ] }), /1 MB/);
   assert.throws(() => validateSelfBuildChangeSet({ baseSha, files: [
     { path: "src/lib/build/example.mjs", content: "const token = 'ghp_abcdefghijklmnopqrstuvwxyz123456';" },
