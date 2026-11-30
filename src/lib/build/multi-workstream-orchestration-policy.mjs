@@ -89,15 +89,15 @@ export function canTransitionOrchestrationTask({ state, actionScope, event, owne
     queued: new Set(["claim", "block", "fail"]),
     claimed: new Set(["checkpoint", "request-owner-review", "complete", "fail", "release"]),
     checkpointed: new Set(["claim", "request-owner-review", "complete", "fail", "release"]),
-    "awaiting-owner-review": new Set(["approve", "reject", "fail"]),
+    "awaiting-owner-review": new Set(["approve", "reject", "complete", "fail"]),
     blocked: new Set(["queue", "fail"]),
     failed: new Set(["queue"]),
     completed: new Set(),
   };
   if (!scopes.has(actionScope)) return freeze({ allowed: false, reason: "protected-action-scope" });
   if (!Object.hasOwn(transitions, state) || !transitions[state].has(event)) return freeze({ allowed: false, reason: "invalid-transition" });
-  if (event === "complete" && actionScope === "draft-change" && !ownerApproved) return freeze({ allowed: false, reason: "owner-approval-required" });
-  if (event === "complete" && state !== "checkpointed" && state !== "claimed") return freeze({ allowed: false, reason: "verification-checkpoint-required" });
+  if (event === "complete" && actionScope === "draft-change" && (state !== "awaiting-owner-review" || !ownerApproved)) return freeze({ allowed: false, reason: "owner-approval-required" });
+  if (event === "complete" && actionScope === "read-only" && state !== "checkpointed" && state !== "claimed") return freeze({ allowed: false, reason: "verification-checkpoint-required" });
   if (event === "request-owner-review" && state !== "claimed" && state !== "checkpointed") return freeze({ allowed: false, reason: "review-evidence-required" });
   if (event === "approve" && state !== "awaiting-owner-review") return freeze({ allowed: false, reason: "owner-review-not-pending" });
   return freeze({ allowed: true, reason: "policy-allows-transition" });
