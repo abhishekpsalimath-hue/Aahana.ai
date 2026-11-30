@@ -4,7 +4,7 @@ import { createClient } from "@/lib/supabase/server";
 import { readBoundedJson } from "@/lib/chat/bounded-json.mjs";
 import { executeBuildTask } from "@/lib/build/build-engine.mjs";
 import { validateWorkspaceFiles } from "@/lib/build/sandbox-policy.mjs";
-import { isSupportedSourceFile, isSafePrivateObjectPath } from "@/lib/build/source-file-policy.mjs";
+import { isSupportedSourceFile, isSafePrivateObjectPath, readBoundedUtf8Blob } from "@/lib/build/source-file-policy.mjs";
 export const runtime = "nodejs";
 export const maxDuration = 180;
 const MAX_SOURCE_FILES = 100;
@@ -69,8 +69,20 @@ export async function POST(request) {
         return NextResponse.json({ error: "A project source file could not be downloaded." }, { status: 502 });
       }
       let content;
-      try { content = new TextDecoder("utf-8", { fatal: true }).decode(await blob.arrayBuffer()); }
-      catch { return NextResponse.json({ error: "A project source file is not valid UTF-8 text." }, { status: 400 }); }
+      try {
+        content = await readBoundedUtf8Blob(blob, file.size_bytes, 1024 * 1024, request.signal);
+      } catch (error) {
+        if (request.signal.aborted || error?.status === 499) {
+          return NextResponse.json({ error: "Build cancelled." }, { status: 499 });
+        }
+        const status = [400, 409, 413].includes(error?.status) ? error.status : 400;
+        const message = status === 413
+          ? "A project source file exceeds the build file-size limit."
+          : status === 409
+            ? "A project source file changed or no longer matches its stored metadata. Reload the project."
+            : "A project source file is not valid UTF-8 text.";
+        return NextResponse.json({ error: message }, { status });
+      }
       if (request.signal.aborted) return NextResponse.json({ error: "Build cancelled." }, { status: 499 });
       const bytes = new TextEncoder().encode(content).byteLength;
       if (bytes !== file.size_bytes || bytes < 1 || bytes > 1024 * 1024 || totalBytes + bytes > MAX_SOURCE_BYTES) {
