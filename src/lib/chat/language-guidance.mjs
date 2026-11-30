@@ -29,10 +29,10 @@ const LATIN_LETTERS = /\p{Script=Latin}/gu;
 
 const LATIN_TRANSLITERATION_MARKERS = Object.freeze({
   Kannada: new Set([
-    "ivattu", "ivattina", "indina", "nimage", "nimge", "namma", "nanna",
+    "ivattu", "ivattina", "indina", "nimage", "nimge", "nimma", "namma", "nanage", "nange", "nanna", "nanu", "naanu", "neevu", "nivu",
     "hege", "yaake", "yenu", "enu", "suddi", "suddigalu", "helri", "heli",
     "maadi", "beku", "illa", "barutte", "aagide", "agide", "aagalla",
-    "madona", "madbeku", "yaavudu", "yavudu", "andre", "haudu", "banni",
+    "madona", "madbeku", "bekagide", "yaavudu", "yavudu", "andre", "haudu", "banni",
     "kodi", "kodri", "chennagide", "mattu",
   ]),
   Hindi: new Set([
@@ -66,9 +66,9 @@ function getLatinTransliterationGuidance(message, letters) {
 }
 
 /**
- * Return a lightweight, script-aware instruction for multilingual replies.
- * This identifies writing systems, not exact languages: several languages
- * share scripts, so the model must follow the user's wording and context.
+ * Return a lightweight language/script instruction for multilingual replies.
+ * Native scripts are identified by writing system; selected Latin transliterations
+ * use conservative multi-marker detection to avoid guessing from one borrowed word.
  */
 export function getLanguageGuidance(message) {
   if (typeof message !== "string" || !message.trim()) return "";
