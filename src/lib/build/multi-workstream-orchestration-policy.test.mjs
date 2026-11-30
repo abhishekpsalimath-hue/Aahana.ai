@@ -124,6 +124,7 @@ test("blocks protected action scopes and invalid lifecycle transitions", () => {
 
 const record = (overrides = {}) => ({
   taskId: "record-1",
+  ownerId: "owner-opaque-1",
   workstream: "core-assistant",
   idempotencyKey: "record-key-1",
   title: "Improve chat reliability",
@@ -181,6 +182,7 @@ test("requires recorded owner approval before a draft-change record can be compl
     ownerApproval: { approved: true, approverId: "owner-1", evidenceRef: "approval://event/1", approvedAt: 180 },
   }));
   assert.equal(valid.ownerApproval.approved, true);
+  assert.equal(valid.ownerId, "owner-opaque-1");
 });
 
 test("rejects invalid retry counts, backwards timestamps, duplicate checkpoints and protected scopes", () => {
