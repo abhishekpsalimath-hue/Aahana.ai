@@ -142,3 +142,8 @@ Audit date: 1 December 2026. Scope: source-level inspection of the default branc
 - The repository facade clears an active lease when a claimed task is cancelled; tests verify the cancelled task cannot be reclaimed.
 - Exact PR #296 head `7c61a1334e41104905f5f4290b2991a0eef3aad4`, workflow run 1426: **466 tests passed, 0 failed**; production build compiled and generated 22 static pages.
 - This is still a policy/repository contract with a fake adapter. Durable audit-event persistence, real atomic database operations, worker cancellation and scheduler integration remain unimplemented.
+
+## Orchestration audit-event contract verification
+- PR #296 now passes a privacy-minimal audit event into each persistence mutation contract: enqueue, claim, lease expiry recovery and compare-and-swap transition. The fake adapter verifies successful mutations append events and CAS conflicts do not append them; task titles/prompts are not included.
+- The real adapter is still required to append these events immutably in the same database transaction as the corresponding task mutation. No durable audit table or database adapter is present.
+- Exact PR #296 head `8fdc1adb90cb999ba852f9b70477a71f0a21c3c9`, run 1430: **468 tests passed, 0 failed**; production build compiled and generated 22 static pages.
