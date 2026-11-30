@@ -147,3 +147,8 @@ Audit date: 1 December 2026. Scope: source-level inspection of the default branc
 - PR #296 now passes a privacy-minimal audit event into each persistence mutation contract: enqueue, claim, lease expiry recovery and compare-and-swap transition. The fake adapter verifies successful mutations append events and CAS conflicts do not append them; task titles/prompts are not included.
 - The real adapter is still required to append these events immutably in the same database transaction as the corresponding task mutation. No durable audit table or database adapter is present.
 - Exact PR #296 head `8fdc1adb90cb999ba852f9b70477a71f0a21c3c9`, run 1430: **468 tests passed, 0 failed**; production build compiled and generated 22 static pages.
+
+## Dependency and file-conflict-aware orchestration verification
+- PR #296's pure selector now accepts explicit completed dependency IDs and active/open conflict keys. A candidate is withheld until all dependencies are complete; selected tasks cannot overlap conflict keys; and the selector falls back to the next safe candidate within a workstream when its highest-priority candidate conflicts.
+- Duplicate/self-dependencies and duplicate conflict keys are rejected. This is still proposal policy only; a real scheduler must populate these inputs from durable task and lock state.
+- Exact PR #296 head `7cda515948561e72b5078f8547a410db6f8ce085`, run 1432: **471 tests passed, 0 failed**; production build compiled and generated 22 static pages.
