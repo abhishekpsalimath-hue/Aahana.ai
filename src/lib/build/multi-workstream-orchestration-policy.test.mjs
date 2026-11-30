@@ -175,7 +175,8 @@ test("requires bounded checkpoint evidence for checkpointed state", () => {
 
 test("requires recorded owner approval before a draft-change record can be completed", () => {
   assert.throws(() => validateOrchestrationTaskRecord(record({
-    actionScope: "draft-change", state: "completed",
+    actionScope: "draft-change", state: "completed", updatedAt: 180,
+    checkpoints: [{ checkpointId: "cp-before-review", summary: "Checks passed", evidenceRef: "ci://run/455", at: 170 }],
   })), /require recorded owner approval/);
   const valid = validateOrchestrationTaskRecord(record({
     actionScope: "draft-change",
