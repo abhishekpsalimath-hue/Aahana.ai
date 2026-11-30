@@ -860,6 +860,22 @@ export default function UniverseScene() {
     // large-scale landmark; its core remains dark rather than a glowing ball.
     const blackHole = new THREE.Group();
     blackHole.position.set(6.8, -3.8, -20);
+    // A warped space-time reference grid makes curvature around the black hole
+    // legible as a distorted field, rather than relying on a glowing ring alone.
+    const spacetimeGridMaterial = new THREE.ShaderMaterial({
+      transparent: true,
+      depthWrite: false,
+      side: THREE.DoubleSide,
+      blending: THREE.AdditiveBlending,
+      uniforms: { uTime: { value: 0 } },
+      vertexShader: "varying vec2 vUv; varying float vWarp; uniform float uTime; void main(){ vUv=uv; vec3 p=position; float r=length(p.xy); vWarp=exp(-r*0.58); p.z-=vWarp*1.25; p.z+=sin(r*3.2-uTime*0.0003)*0.035*vWarp; gl_Position=projectionMatrix*modelViewMatrix*vec4(p,1.0); }",
+      fragmentShader: "varying vec2 vUv; varying float vWarp; uniform float uTime; void main(){ vec2 cell=abs(fract(vUv*vec2(48.0,34.0)-0.5)-0.5); float line=1.0-smoothstep(0.018,0.055,min(cell.x,cell.y)); float edge=1.0-smoothstep(0.36,0.76,length((vUv-0.5)*vec2(1.45,1.0))); float shimmer=0.86+0.14*sin(uTime*0.0007+vUv.x*18.0); vec3 color=mix(vec3(0.12,0.62,0.72),vec3(0.58,0.42,0.88),vWarp); float alpha=line*edge*(0.075+vWarp*0.22)*shimmer; gl_FragColor=vec4(color,alpha); }"
+    });
+    const spacetimeGrid = new THREE.Mesh(new THREE.PlaneGeometry(12, 8, 72, 48), spacetimeGridMaterial);
+    spacetimeGrid.position.z = -1.42;
+    spacetimeGrid.renderOrder = -1;
+    blackHole.add(spacetimeGrid);
+
     const singularity = new THREE.Mesh(new THREE.SphereGeometry(1.08, 40, 32), new THREE.MeshBasicMaterial({ color: 0x020106 }));
     blackHole.add(singularity);
     // A restrained star-field distortion behind the event horizon hints at
@@ -1337,6 +1353,7 @@ export default function UniverseScene() {
         blackHole.rotation.z += 0.00018 * delta;
         accretionMaterials.forEach((material) => { material.uniforms.uTime.value = time; });
         lensingFieldMaterial.uniforms.uTime.value = time;
+        spacetimeGridMaterial.uniforms.uTime.value = time;
         plasmaKnots.forEach(({ knot, angle, radius }) => {
           const a = angle + time * 0.00022;
           knot.position.set(Math.cos(a) * radius, Math.sin(a) * radius * 0.32, Math.sin(a) * radius * 0.88);
