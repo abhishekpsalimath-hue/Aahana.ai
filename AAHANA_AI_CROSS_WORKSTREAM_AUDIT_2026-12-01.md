@@ -50,3 +50,9 @@ Audit date: 1 December 2026. Scope: source-level inspection of the default branc
 - No production merge/deploy, provider activation, billing change, database migration, secrets change, or modification/deletion of existing user data without explicit approval.
 - Source-level findings are not presented as proof of live operational behaviour.
 - Unknown, untested, or provider-blocked items remain incomplete.
+
+## Additional API input audit
+- Project create and update endpoints also used unbounded request.json() despite accepting only small metadata fields. This was corrected in draft PR #294 by applying the shared strict 8 KiB streaming JSON limit to POST /api/projects and PATCH /api/projects/[id].
+- The file metadata endpoint already uses bounded JSON; file reads and deletes are owner-scoped and signed file access is short-lived.
+- The current GitHub Actions workflow path filters do not include the memory and project API routes, so PRs #293 and #294 have not received the same full test/build run as PR #291. This is a CI coverage gap to fix before treating either API hardening PR as verified.
+- PR #293 and PR #294 remain draft. No production data, schema, RLS, or deployment configuration was changed.
