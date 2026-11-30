@@ -1,0 +1,142 @@
+const STATES = new Set([
+  "queued", "claimed", "planning", "awaiting_approval", "executing",
+  "validating", "proposed", "blocked", "failed", "completed", "cancelled",
+]);
+const ACTIVE = new Set(["claimed", "planning", "executing", "validating"]);
+const TERMINAL = new Set(["proposed", "failed", "completed", "cancelled"]);
+const TRANSITIONS = Object.freeze({
+  queued: new Set(["claimed", "cancelled"]),
+  claimed: new Set(["planning", "queued", "failed", "cancelled"]),
+  planning: new Set(["awaiting_approval", "blocked", "failed", "cancelled"]),
+  awaiting_approval: new Set(["executing", "blocked", "cancelled"]),
+  executing: new Set(["validating", "blocked", "failed", "cancelled"]),
+  validating: new Set(["proposed", "blocked", "failed", "cancelled"]),
+  proposed: new Set(),
+  blocked: new Set(["queued", "cancelled"]),
+  failed: new Set(["queued", "cancelled"]),
+  completed: new Set(),
+  cancelled: new Set(),
+});
+
+function requiredText(value, name, max = 200) {
+  if (typeof value !== "string" || !value.trim() || value.length > max) {
+    throw new TypeError(`${name} must be a non-empty string of at most ${max} characters.`);
+  }
+  return value.trim();
+}
+
+function assertTask(task) {
+  if (!task || typeof task !== "object" || !STATES.has(task.state)) {
+    throw new TypeError("A valid Aahana task is required.");
+  }
+  if (!Number.isInteger(task.attempts) || task.attempts < 0 ||
+      !Number.isInteger(task.maxAttempts) || task.maxAttempts < 1 ||
+      task.attempts > task.maxAttempts) {
+    throw new TypeError("Task attempt counters are invalid.");
+  }
+  if (ACTIVE.has(task.state) && (!task.lease || !task.lease.owner ||
+      !Number.isFinite(task.lease.expiresAt))) {
+    throw new TypeError("An active task must have a valid lease.");
+  }
+}
+
+function copy(task) {
+  return { ...task, lease: task.lease ? { ...task.lease } : null,
+    history: [...task.history] };
+}
+
+export function createSelfBuildTask({
+  id, idempotencyKey, workstream, title, description, baseSha,
+  maxAttempts = 3, createdAt = Date.now(),
+}) {
+  const task = {
+    id: requiredText(id, "id", 100),
+    idempotencyKey: requiredText(idempotencyKey, "idempotencyKey", 160),
+    workstream: requiredText(workstream, "workstream", 40),
+    title: requiredText(title, "title", 160),
+    description: requiredText(description, "description", 3000),
+    baseSha: requiredText(baseSha, "baseSha", 64),
+    state: "queued",
+    attempts: 0,
+    maxAttempts,
+    lease: null,
+    result: null,
+    failure: null,
+    createdAt,
+    updatedAt: createdAt,
+    history: [{ state: "queued", at: createdAt, reason: "created" }],
+  };
+  if (!Number.isInteger(maxAttempts) || maxAttempts < 1 || maxAttempts > 5) {
+    throw new RangeError("maxAttempts must be between 1 and 5.");
+  }
+  if (!Number.isFinite(createdAt)) throw new TypeError("createdAt must be a timestamp.");
+  return Object.freeze(task);
+}
+
+export function claimSelfBuildTask(task, { workerId, now = Date.now(), leaseMs = 60_000 }) {
+  assertTask(task);
+  const owner = requiredText(workerId, "workerId", 120);
+  if (task.state !== "queued") throw new Error("Only queued tasks can be claimed.");
+  if (!Number.isFinite(now) || !Number.isInteger(leaseMs) || leaseMs < 1_000 || leaseMs > 300_000) {
+    throw new RangeError("A valid clock and 1–300 second lease are required.");
+  }
+  if (task.attempts >= task.maxAttempts) throw new Error("Task retry budget is exhausted.");
+  const next = copy(task);
+  next.state = "claimed";
+  next.attempts += 1;
+  next.lease = { owner, expiresAt: now + leaseMs };
+  next.updatedAt = now;
+  next.history.push({ state: "claimed", at: now, reason: "claimed", workerId: owner });
+  return Object.freeze(next);
+}
+
+export function transitionSelfBuildTask(task, {
+  to, workerId, now = Date.now(), reason, result = null, failure = null,
+}) {
+  assertTask(task);
+  if (!STATES.has(to) || !TRANSITIONS[task.state].has(to)) {
+    throw new Error(`Invalid task transition: ${task.state} -> ${to}.`);
+  }
+  if (!Number.isFinite(now)) throw new TypeError("A valid transition timestamp is required.");
+  if (ACTIVE.has(task.state)) {
+    if (task.lease.owner !== workerId) throw new Error("Only the current lease owner may transition an active task.");
+    if (task.lease.expiresAt <= now) throw new Error("The task lease has expired.");
+  }
+  if (to === "proposed" && (!result || typeof result !== "object" || !result.url)) {
+    throw new Error("A proposed task must include a reviewable artifact URL.");
+  }
+  if (to === "failed" && !failure) throw new Error("A failed task must include a failure reason.");
+  const next = copy(task);
+  next.state = to;
+  next.updatedAt = now;
+  if (to === "proposed") next.result = { ...result };
+  if (to === "failed" || to === "blocked") next.failure = requiredText(String(failure || reason || ""), "failure", 500);
+  if (!ACTIVE.has(to)) next.lease = null;
+  next.history.push({ state: to, at: now, reason: requiredText(reason || to, "reason", 300),
+    ...(workerId ? { workerId } : {}) });
+  return Object.freeze(next);
+}
+
+export function recoverExpiredSelfBuildTask(task, { now = Date.now() } = {}) {
+  assertTask(task);
+  if (!ACTIVE.has(task.state) || task.lease.expiresAt > now) {
+    throw new Error("Only tasks with an expired active lease can be recovered.");
+  }
+  const next = copy(task);
+  next.lease = null;
+  next.updatedAt = now;
+  if (next.attempts >= next.maxAttempts) {
+    next.state = "failed";
+    next.failure = "Worker lease expired and retry budget was exhausted.";
+  } else {
+    next.state = "queued";
+    next.failure = "Worker lease expired; task returned to the queue.";
+  }
+  next.history.push({ state: next.state, at: now, reason: "expired_lease_recovery" });
+  return Object.freeze(next);
+}
+
+export function isTerminalSelfBuildTask(task) {
+  assertTask(task);
+  return TERMINAL.has(task.state);
+}
