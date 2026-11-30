@@ -10,6 +10,21 @@ function requiredText(value, name, max = 160) {
   return value.trim();
 }
 
+function abortable(promise, signal) {
+  if (signal.aborted) return Promise.reject(signal.reason || new Error("Worker cycle cancelled."));
+  return new Promise((resolve, reject) => {
+    const onAbort = () => {
+      signal.removeEventListener("abort", onAbort);
+      reject(signal.reason || new Error("Worker cycle cancelled."));
+    };
+    signal.addEventListener("abort", onAbort, { once: true });
+    Promise.resolve(promise).then(
+      (value) => { signal.removeEventListener("abort", onAbort); resolve(value); },
+      (error) => { signal.removeEventListener("abort", onAbort); reject(error); },
+    );
+  });
+}
+
 function validateClaim(claim) {
   if (!claim || typeof claim !== "object" || Array.isArray(claim)) {
     throw new TypeError("The task store returned an invalid claim.");
@@ -103,7 +118,7 @@ export async function runSelfBuildWorkerCycle({
   let claimVersion = null;
   try {
     if (workerSignal.aborted) return Object.freeze({ status: "cancelled", reason: "cancelled-before-claim" });
-    claim = await store.claimNextTask({
+    claim = await abortable(store.claimNextTask({
       workerId: owner, now: startedAt, leaseMs,
       allowedWorkstreams: [...WORKSTREAMS], approvedOnly: true,
     });
@@ -123,7 +138,7 @@ export async function runSelfBuildWorkerCycle({
       if (at - lastHeartbeatAt < Math.min(1000, Math.floor(leaseMs / 4))) {
         throw new Error("Worker heartbeat was requested too frequently.");
       }
-      const renewed = await store.renewLease({
+      const renewed = await abortable(store.renewLease({
         taskId: claim.task.id, workerId: owner, leaseToken: claim.leaseToken,
         expectedVersion: claimVersion, now: at, leaseMs,
       });
@@ -159,7 +174,7 @@ export async function runSelfBuildWorkerCycle({
       throw workerSignal.reason;
     }
     const outcome = validateOutcome(rawOutcome);
-    const committed = await store.finishTask({
+    const committed = await abortable(store.finishTask({
       taskId: claim.task.id, workerId: owner, leaseToken: claim.leaseToken,
       expectedVersion: claimVersion, now: finishedAt, outcome,
     });
