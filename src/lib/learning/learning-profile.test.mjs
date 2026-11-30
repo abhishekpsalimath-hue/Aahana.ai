@@ -62,7 +62,7 @@ test("builds explicit curriculum and language guidance without claiming unspecif
   assert.match(guidance, /Mathematics/);
   assert.match(guidance, /Grade 5/);
   assert.match(guidance, /do not claim official curriculum alignment/);
-  assert.match(guidance, /follow the language used by the learner/);
+  assert.match(guidance, /Follow the language used by the learner/);
   assert.match(guidance, /Play & Solve/);
 });
 
