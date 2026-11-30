@@ -4,6 +4,23 @@ const DEFAULT_MAX_EVENTS = 500;
 const MAX_EVENTS_LIMIT = 5000;
 const TRUSTED_LEDGERS = new WeakSet();
 
+function readTenantScope(options) {
+  try {
+    if (!options || typeof options !== "object" || Array.isArray(options)) return null;
+    const prototype = Object.getPrototypeOf(options);
+    if (prototype !== Object.prototype && prototype !== null) return null;
+    const keys = Reflect.ownKeys(options);
+    if (keys.length !== 1 || keys[0] !== "tenantId") return null;
+    const descriptor = Object.getOwnPropertyDescriptor(options, "tenantId");
+    if (!descriptor || !Object.hasOwn(descriptor, "value")) return null;
+    const tenantId = descriptor.value;
+    return typeof tenantId === "string" &&
+      /^[a-zA-Z0-9][a-zA-Z0-9_-]{0,63}$/.test(tenantId) ? tenantId : null;
+  } catch {
+    return null;
+  }
+}
+
 function sealLedger(maxEvents, events, dedupeKeys) {
   const ledger = Object.freeze({
     maxEvents,
@@ -67,13 +84,13 @@ export function ingestSecurityEvent(ledger, input) {
  * this module. The tenant ID must come from a trusted server-side membership
  * resolver; this helper does not authenticate the caller.
  */
-export function readSecurityEventLedger(ledger, { tenantId } = {}) {
+export function readSecurityEventLedger(ledger, options = {}) {
+  const tenantId = readTenantScope(options);
   if (!ledger || typeof ledger !== "object" || !TRUSTED_LEDGERS.has(ledger) ||
       !Number.isInteger(ledger.maxEvents) || ledger.maxEvents < 1 ||
       ledger.maxEvents > MAX_EVENTS_LIMIT || !Array.isArray(ledger.events) ||
       !Array.isArray(ledger.dedupeKeys) || ledger.events.length !== ledger.dedupeKeys.length ||
-      ledger.events.length > ledger.maxEvents ||
-      typeof tenantId !== "string" || !/^[a-zA-Z0-9][a-zA-Z0-9_-]{0,63}$/.test(tenantId)) {
+      ledger.events.length > ledger.maxEvents || tenantId === null) {
     return { ok: false, error: "A trusted ledger and valid tenant scope are required.", events: Object.freeze([]) };
   }
   return {
