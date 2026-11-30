@@ -56,7 +56,7 @@ test("recognizes sacred subjects written in Kannada, Tamil and Telugu scripts", 
 
 test("recognizes sacred subjects written in Malayalam and Odia scripts", () => {
   const malayalamShiva = buildImagePrompt("ശിവന്റെ ദിവ്യരൂപം", "masterpiece");
-  assert.match(malayalamShiva, /Depict Lord Shiva \\(Mahadev\\) unmistakably/i);
+  assert.match(malayalamShiva, /Depict Lord Shiva \(Mahadev\) unmistakably/i);
 
   const malayalamHanuman = buildImagePrompt("ഹനുമാന്റെ ഭക്തിരൂപം", "masterpiece");
   assert.match(malayalamHanuman, /monkey-faced deity/i);
@@ -74,7 +74,7 @@ test("recognizes sacred subjects written in Malayalam and Odia scripts", () => {
   assert.match(malayalamArdhanarishvara, /one unified divine being/i);
 
   const odiaShiva = buildImagePrompt("ମହାଦେବଙ୍କ ଦିବ୍ୟ ରୂପ", "masterpiece");
-  assert.match(odiaShiva, /Depict Lord Shiva \\(Mahadev\\) unmistakably/i);
+  assert.match(odiaShiva, /Depict Lord Shiva \(Mahadev\) unmistakably/i);
 
   const odiaHanuman = buildImagePrompt("ହନୁମାନଙ୍କ ଦିବ୍ୟ ରୂପ", "masterpiece");
   assert.match(odiaHanuman, /monkey-faced deity/i);
