@@ -85,7 +85,7 @@ This branch is isolated from production. No merge, deployment, provider activati
 - Equality tests: `src/lib/ai/system-prompt.test.mjs`.
 - Route change: replaces the inline array with `buildAahanaSystemPrompt(mode, prompt)` and relocates the two guidance imports into the pure builder module.
 - No other route logic, auth, Supabase, memory, research, context, provider, creative, Student Mode UI or production settings are in scope.
-- Current production `main` still points to the pinned baseline commit. This branch is eleven commits ahead and zero commits behind it as of 2026-11-30 (verified against `main`).
+- Current production `main` still points to the pinned baseline commit. The branch is ahead of production `main` and zero commits behind it as of 2026-11-30 (verified against `main`).
 
 ## Additional repository reconciliation findings
 
