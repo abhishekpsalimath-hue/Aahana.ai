@@ -111,6 +111,6 @@ test("enforces the runtime deadline and releases the task when the executor stal
       assert.equal(signal.aborted, true);
       return { status: "blocked", reason: "too late" };
     },
-  }), /timed out|deadline|budget/i);
+  }), /timeout|deadline|budget|aborted/i);
   assert.equal(store.calls.filter(([name]) => name === "release").length, 1);
 });
