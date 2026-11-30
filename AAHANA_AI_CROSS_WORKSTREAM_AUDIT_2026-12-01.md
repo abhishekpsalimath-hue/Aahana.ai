@@ -66,3 +66,11 @@ Audit date: 1 December 2026. Scope: source-level inspection of the default branc
 - CI path-filter correction is in draft PR #295. Its workflow run 1384 completed successfully, including dependency installation and the production build. This verifies the workflow change itself, not the runtime API behaviour.
 - PR #293 and #294 remain draft and mergeable; neither has a PR-triggered workflow run yet. Their code remains unverified until the workflow path change is merged/available to the base workflow or an equivalent test run is triggered.
 - The default branch still contains the pre-hardening versions of memory/project metadata handlers until those draft PRs are approved and merged. Do not describe the fixes as live.
+
+## Multi-workstream orchestration foundation — 1 December 2026
+- Draft PR #296 adds a separate pure policy module for seven workstreams: core assistant, build intelligence, creative intelligence, voice experience, Student Mode, shared platform, and autonomous agent.
+- The policy proposes at most one queued candidate per workstream in a cycle, excludes active workstreams and previously open/completed idempotency keys, uses deterministic priority/tie-breaking, and rotates the starting workstream to reduce fixed-order starvation.
+- A separate lifecycle guard defines permitted state transitions and requires the task to enter owner review and receive explicit approval before a draft-change task can be marked complete. Protected action scopes are rejected.
+- The new policy is not connected to the existing runtime scheduler. It does not persist tasks, atomically claim work, execute workers, call providers, write repositories, or perform production actions.
+- PR #296 workflow run 1385 is in progress at the time of this audit update. Do not count its tests/build as passed until the run reports success.
+- Remaining engineering gaps are substantial: durable task records, atomic leases/claims, per-workstream worker isolation, persisted checkpoints, retry/backoff and stale-lease recovery, task dependency/conflict detection, authenticated approval evidence, cancellation, audit events, and safe report generation. Any database schema or existing-user-data changes remain approval-gated.
