@@ -15,6 +15,13 @@ function timestamp(value, field) {
   if (!Number.isFinite(value) || value < 0) throw new TypeError(field + " must be a non-negative timestamp.");
   return value;
 }
+function boundedEvidenceRef(value, field) {
+  const reference = boundedText(value, field, 300);
+  if (!/^(ci|pr|commit|artifact|test|report|approval|run):\\/\\/[A-Za-z0-9._~:/-]{1,280}$/.test(reference)) {
+    throw new TypeError(field + " must be an opaque evidence reference, not raw content or a URL with query parameters.");
+  }
+  return reference;
+}
 const freeze = (value) => Object.freeze(value);
 
 /** Pure proposal policy only: no persistence, atomic claims, execution or authorization. */
@@ -47,6 +54,7 @@ export function selectParallelWorkstreamCandidates({
     if (task.state !== "queued") throw new Error("Only queued tasks can be proposed for scheduling.");
     if (!Number.isInteger(task.priority) || task.priority < 0 || task.priority > 100) throw new RangeError("Task priority must be an integer from 0 to 100.");
     timestamp(task.createdAt, "createdAt");
+    if (task.createdAt > now) throw new RangeError("Task creation time cannot be in the future.");
     if (seenIds.has(taskId)) throw new Error("Task IDs must be unique within a scheduling batch.");
     if (seenKeys.has(idempotencyKey)) throw new Error("Idempotency keys must be unique within a scheduling batch.");
     seenIds.add(taskId); seenKeys.add(idempotencyKey);
@@ -157,7 +165,7 @@ export function validateOrchestrationTaskRecord(record) {
     if (!item || typeof item !== "object" || Array.isArray(item)) throw new TypeError("Checkpoint must be an object.");
     const checkpointId = boundedText(item.checkpointId, "checkpointId", 100);
     const summary = boundedText(item.summary, "checkpoint.summary", 300);
-    const evidenceRef = boundedText(item.evidenceRef, "checkpoint.evidenceRef", 300);
+    const evidenceRef = boundedEvidenceRef(item.evidenceRef, "checkpoint.evidenceRef");
     const at = timestamp(item.at, "checkpoint.at");
     if (checkpointIds.has(checkpointId)) throw new Error("Checkpoint IDs must be unique.");
     if (at < createdAt || at > updatedAt || at < previousCheckpointAt) throw new RangeError("Checkpoint timestamps must be ordered within task lifetime.");
@@ -180,7 +188,7 @@ export function validateOrchestrationTaskRecord(record) {
     ownerApproval = freeze({
       approved: record.ownerApproval.approved === true,
       approverId: boundedText(record.ownerApproval.approverId, "ownerApproval.approverId", 100),
-      evidenceRef: boundedText(record.ownerApproval.evidenceRef, "ownerApproval.evidenceRef", 300),
+      evidenceRef: boundedEvidenceRef(record.ownerApproval.evidenceRef, "ownerApproval.evidenceRef"),
       approvedAt: timestamp(record.ownerApproval.approvedAt, "ownerApproval.approvedAt"),
     });
     if (ownerApproval.approvedAt < createdAt || ownerApproval.approvedAt > updatedAt) throw new RangeError("Owner approval timestamp must fall within task lifetime.");
