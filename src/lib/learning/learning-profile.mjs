@@ -70,7 +70,7 @@ export function buildLearningProfileGuidance(profile) {
     `- Language preference: ${JSON.stringify(profile.language)}`,
     `- Learning activity: ${JSON.stringify(activityLabel)}`,
     "Use these preferences to calibrate vocabulary, depth, examples, pacing and practice. If the curriculum is Not specified, do not claim official curriculum alignment. If the language preference is Use my language, follow the language used by the learner. Never infer a learner's age from these settings, and keep explanations respectful and age-appropriate.",
-  ].join("\\n");
+  ].join("\n");
 }
 
 export const learningProfileOptions = Object.freeze({
