@@ -130,3 +130,27 @@ PR #273 is materially broader than a continuously running autonomous worker: its
 - Creative: no new parallel feature branch until the benchmark PR overlap is reconciled and the current provider-backed capability/accuracy evidence is assembled.
 - Autonomous: conduct a security/architecture review of PR #273 against #260; no agent execution, provider activation, or permissions changes.
 - Universe: remain parked.
+
+## Further parallel audit — evidence and integration gaps
+
+### Creative Intelligence — current evidence boundary
+
+- The production image benchmark uses a 110-case synthetic catalogue. A separate route-contract regression file contains at least 50 varied prompts. These are test inputs, not generated outputs.
+- The current scorer has five dimensions and a case-level threshold, but `main` does not yet enforce explicit hard-failure tags. PR #277 adds that gate directly on `main`; PR #280 adds essentially the same gate on a separate Core Intelligence base and additionally normalizes tag whitespace in its summary.
+- Both PR #277 and #280 have successful reported CI check-runs on their respective heads. Their branch ancestry is different, so the patches must be reconciled once—not merged as two independent changes. No live-provider image generation or human scoring is proven by those checks.
+- The benchmark guide is stale: it says “32 prompts” while the current route-contract regression set asserts at least 50 cases and the separate synthetic catalogue contains 110. Update the guide during the benchmark reconciliation, not in this prompt-only Stage 1 PR.
+- No verified image-accuracy percentage is available from the inspected repository evidence. Report accuracy only after a controlled provider-backed run with outputs, blinded human scores, failure tags and model/settings recorded.
+
+### Autonomous Aahana Agent — integration and release gaps
+
+- PR #273 has two successful CI check-runs, but its own description still requires authenticated owner-flow E2E, GitHub App permission review and abuse/security testing.
+- The PR adds `src/app/experience-lab/self-build-panel.jsx`, but its changed-file list does not include a page/workspace integration that renders that component. The component is therefore not proven reachable from the current product UI.
+- PR #260 also adds the panel component; its only `assistant-workspace.jsx` hunk is a blank line, not a component import/render. It does not close the UI integration gap.
+- The owner-only backend candidate has meaningful controls (short-lived approval tokens, pinned base SHA, path allowlist, bounded proposals, isolated validation, no merge/deploy). Those controls do not substitute for proving the UI is wired, the owner flow works end-to-end, or the GitHub App installation has least-privilege permissions.
+- The current production tree has only a pure autonomous progress-report formatter. It does not schedule tasks or run an autonomous worker. Do not describe Aahana as continuously self-building yet.
+
+### Adjacent Core Assistant PR #281
+
+- PR #281 adds transliterated Kannada/Hindi live-research intent detection and tests. Its exact-head `verify` check is successful.
+- Keep it separate from the Stage 1 prompt extraction. Review its intent-routing behaviour independently; do not silently fold it into this byte-equivalence change.
+
