@@ -93,3 +93,10 @@ Audit date: 1 December 2026. Scope: source-level inspection of the default branc
 - This is a source-level race condition; no exploit or live data loss was observed. PR #293's bounded-body hardening does not resolve this concurrency issue.
 - A reliable fix requires a database-transactional consent-and-insert boundary (for example, a narrowly scoped security-reviewed RPC/function or equivalent policy design) and corresponding concurrency tests. That would require a database migration/schema change, so it is recorded as blocked pending explicit approval. No migration or user-data change was made.
 - Existing GET behaviour returns a user's stored memory records even when the setting is disabled; this preserves user access to inspect/delete previously stored records. Do not silently equate disabling consent with deleting historical memory.
+
+## Orchestration repository contract and lease recovery — 1 December 2026
+- PR #296 adds an owner-scoped repository facade contract around an explicit persistence adapter: idempotent enqueue, owner-scoped reads, atomic claim-next, atomic expired-lease recovery, compare-and-swap state transitions, and server-side owner-decision verification.
+- The facade validates returned snapshots, requires monotonic revisions, rejects identity/owner changes, and fences stale workers when an expired lease is recovered and the revision advances.
+- Fake-adapter tests exercise idempotency, owner isolation, claims, checkpoint/review/approval/completion, rejection, release/requeue, CAS conflicts, lease expiry, retry exhaustion, and stale-worker fencing.
+- Exact PR #296 head `7ba9693602cafd4ff3b7f0d03785b2681391a40d`, workflow run 1409: **464 tests passed, 0 failed**; production build compiled successfully and generated 22 static pages.
+- This remains an adapter contract plus fake-adapter verification. No Supabase/Postgres adapter, migration, database transaction, real worker, scheduler integration, or runtime autonomous execution exists in this PR. A real adapter requires a reviewed database transaction design and explicit approval before schema changes.
