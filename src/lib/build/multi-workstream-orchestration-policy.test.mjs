@@ -243,3 +243,50 @@ test("allows cancellation of active work but keeps terminal states immutable", (
     { allowed: false, reason: "invalid-transition" },
   );
 });
+
+
+test("does not propose tasks until all declared dependencies are complete", () => {
+  const result = selectParallelWorkstreamCandidates({
+    tasks: [
+      task("core-assistant", { dependsOn: ["foundation"] }),
+      task("build-intelligence"),
+      task("creative-intelligence", { dependsOn: ["done"] }),
+    ],
+    completedTaskIds: ["done"],
+    now: 900,
+  });
+  assert.deepEqual(result.selectedWorkstreams, ["build-intelligence", "creative-intelligence"]);
+});
+
+test("prevents overlapping conflict keys and falls back to the next safe task", () => {
+  const result = selectParallelWorkstreamCandidates({
+    tasks: [
+      task("core-assistant", { conflictKeys: ["src/shared/config.js"] }),
+      task("build-intelligence", { taskId: "build-conflict", idempotencyKey: "build-conflict", priority: 90, conflictKeys: ["src/shared/config.js"] }),
+      task("build-intelligence", { taskId: "build-safe", idempotencyKey: "build-safe", priority: 40, conflictKeys: ["src/build/isolated.js"] }),
+      task("creative-intelligence", { conflictKeys: ["src/creative/scene.js"] }),
+      task("voice-experience", { conflictKeys: ["db:provider-config"] }),
+    ],
+    openConflictKeys: ["db:provider-config"],
+    now: 900,
+  });
+  assert.deepEqual(result.selected.map((item) => item.taskId), [
+    "task-core-assistant", "build-safe", "task-creative-intelligence",
+  ]);
+  assert.equal(result.selectedWorkstreams.includes("voice-experience"), false);
+});
+
+test("rejects self-dependencies, duplicate dependency/conflict keys and oversized lists", () => {
+  assert.throws(() => selectParallelWorkstreamCandidates({
+    tasks: [task("core-assistant", { dependsOn: ["task-core-assistant"] })],
+  }), /cannot depend on itself/);
+  assert.throws(() => selectParallelWorkstreamCandidates({
+    tasks: [task("core-assistant", { dependsOn: ["dep", "dep"] })],
+  }), /Dependency task IDs must be unique/);
+  assert.throws(() => selectParallelWorkstreamCandidates({
+    tasks: [task("core-assistant", { conflictKeys: ["same", "same"] })],
+  }), /Conflict keys must be unique/);
+  assert.throws(() => selectParallelWorkstreamCandidates({
+    tasks: [task("core-assistant", { dependsOn: Array.from({ length: 31 }, (_, i) => "dep-" + i) })],
+  }), /at most 30/);
+});
