@@ -137,6 +137,9 @@ export function createSupabaseVideoJobAdapter(supabase) {
   return Object.freeze({
     async insertIfAbsent({ ownerId, idempotencyKey, job, revision }) {
       validateIdentity(ownerId, idempotencyKey, job, revision);
+      // Validate the complete snapshot before enforcing the insert-only lifecycle
+      // rule, so malformed timestamps and retry metadata fail for the right reason.
+      validateSnapshot(job, revision);
       if (revision !== 1 || job.state !== "queued") {
         throw new TypeError("New video jobs must be inserted as revision-1 queued snapshots.");
       }
