@@ -137,6 +137,9 @@ export function createSupabaseVideoJobAdapter(supabase) {
   return Object.freeze({
     async insertIfAbsent({ ownerId, idempotencyKey, job, revision }) {
       validateIdentity(ownerId, idempotencyKey, job, revision);
+      if (revision !== 1 || job.state !== "queued") {
+        throw new TypeError("New video jobs must be inserted as revision-1 queued snapshots.");
+      }
       const row = toRow(ownerId, idempotencyKey, job, revision);
       const inserted = await supabase.from(TABLE).insert(row).select("*").maybeSingle();
       if (!inserted.error && inserted.data) {
