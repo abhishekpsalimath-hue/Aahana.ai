@@ -37,6 +37,7 @@ function validateResult(result, index) {
   if (typeof result.category !== "string" || !result.category.trim()) {
     throw new TypeError(`Result ${index + 1} needs a category.`);
   }
+  const category = result.category.trim();
   const benchmarkCase = BENCHMARK_CASE_BY_ID.get(result.caseId.trim());
   if (!benchmarkCase) {
     throw new RangeError(`Result ${index + 1} references an unknown benchmark case: ${result.caseId}.`);
@@ -49,10 +50,10 @@ function validateResult(result, index) {
       throw new RangeError(`Result ${index + 1} has an invalid ${dimension} score (expected 0–5).`);
     }
   }
-  if (result.category === "sacred" && !isScore(result[CULTURAL_DIMENSION])) {
+  if (category === "sacred" && !isScore(result[CULTURAL_DIMENSION])) {
     throw new RangeError(`Result ${index + 1} needs a valid ${CULTURAL_DIMENSION} score for sacred imagery.`);
   }
-  if (result.category !== "sacred" && result[CULTURAL_DIMENSION] !== undefined) {
+  if (category !== "sacred" && result[CULTURAL_DIMENSION] !== undefined) {
     throw new TypeError(`Result ${index + 1} cannot use ${CULTURAL_DIMENSION} outside the sacred category.`);
   }
   if (result.latencySeconds !== undefined &&
@@ -92,11 +93,11 @@ export function summarizeImageBenchmark(results) {
       mean(entries.map((entry) => entry[dimension])),
     ]));
     dimensions[CULTURAL_DIMENSION] = mean(entries
-      .filter((entry) => entry.category === "sacred")
+      .filter((entry) => entry.category.trim() === "sacred")
       .map((entry) => entry[CULTURAL_DIMENSION]));
     const caseScores = entries.map((entry) => mean([
       ...BASE_DIMENSIONS.map((dimension) => entry[dimension]),
-      ...(entry.category === "sacred" ? [entry[CULTURAL_DIMENSION]] : []),
+      ...(entry.category.trim() === "sacred" ? [entry[CULTURAL_DIMENSION]] : []),
     ]));
     const acceptedCases = entries.filter((entry) =>
       entry.subjectFidelity >= IMAGE_CASE_ACCEPTANCE_THRESHOLD &&
@@ -105,7 +106,7 @@ export function summarizeImageBenchmark(results) {
         ...BASE_DIMENSIONS.map((dimension) => entry[dimension]),
         ...(entry.category === "sacred" ? [entry[CULTURAL_DIMENSION]] : []),
       ]) >= IMAGE_CASE_ACCEPTANCE_THRESHOLD &&
-      (entry.category !== "sacred" || entry[CULTURAL_DIMENSION] >= IMAGE_CASE_ACCEPTANCE_THRESHOLD)
+      (entry.category.trim() !== "sacred" || entry[CULTURAL_DIMENSION] >= IMAGE_CASE_ACCEPTANCE_THRESHOLD)
     ).length;
     const textChecks = entries.filter((entry) => entry.exactTextPass !== undefined);
     const latencies = entries.filter((entry) => entry.latencySeconds !== undefined).map((entry) => entry.latencySeconds);
