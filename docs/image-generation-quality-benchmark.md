@@ -6,7 +6,7 @@ Measure whether a model follows the user's brief across many kinds of images. A 
 
 ## Test matrix
 
-Use the 32 prompts in `tests/image-quality-benchmark.test.mjs`. They cover:
+Use the 110 canonical synthetic cases in `src/lib/creative/image-benchmark-cases.mjs` for scored model comparisons. The separate `tests/image-quality-benchmark.test.mjs` suite is an offline prompt-construction regression suite; it does not contain generated images and is not a substitute for scoring the 110 cases. The two suites cover:
 
 - People, groups, anatomy and hands
 - Animals and natural subjects
@@ -50,7 +50,7 @@ Score meanings:
 - **4 — Strong:** brief is substantially followed with only minor defects.
 - **5 — Exacting:** all important constraints are respected and the result is clean and coherent.
 
-For each output, record a short reason for every score below 4 and tag concrete failures (wrong count, wrong identity, anatomy, layout, text, style drift, cultural mismatch, hallucinated object, malformed geometry, clipping, or other).
+For each output, record a short reason for every score below 4 and tag concrete failures (wrong count, wrong identity, anatomy, layout, text, style drift, cultural mismatch, hallucinated object, malformed geometry, clipping, or other). Record hard failures separately in `hardFailureTags`; a hard failure blocks case acceptance even if the numeric average is high. The summary reports hard-failure count, rate and unique tags separately from average scores.
 
 ## Hard-failure checks
 
@@ -67,6 +67,7 @@ Regardless of average score, flag an output as a hard failure if it:
 Report:
 - Number of prompts and outputs attempted, completed and failed.
 - Mean and median for each of the five dimensions.
+- Hard-failure count, rate and unique failure tags, separately from average scores.
 - Per-category scores and hard-failure rate.
 - Results by language and style.
 - Most frequent failure tags with representative examples.
