@@ -119,6 +119,25 @@ test("requires fresh owner approval after blocked or failed work is re-queued", 
   }), /explicit owner approval/);
 });
 
+test("expired execution lease clears approval before another worker can resume", () => {
+  let task = claimSelfBuildTask(base(), { workerId: "worker-a", now: 2000, leaseMs: 1000 });
+  task = transitionSelfBuildTask(task, { to: "planning", workerId: "worker-a", now: 2100 });
+  task = transitionSelfBuildTask(task, { to: "awaiting_approval", workerId: "worker-a", now: 2200 });
+  task = transitionSelfBuildTask(task, {
+    to: "queued", now: 2300, reason: "owner approved", approvedBy: "owner@example.test",
+  });
+  task = claimSelfBuildTask(task, { workerId: "worker-b", now: 2400, leaseMs: 1000 });
+  task = transitionSelfBuildTask(task, { to: "executing", workerId: "worker-b", now: 2450 });
+  const recovered = recoverExpiredSelfBuildTask(task, { now: 3400 });
+  assert.equal(recovered.state, "queued");
+  assert.equal(recovered.approvedAt, null);
+  assert.equal(recovered.approvedBy, null);
+  const nextWorker = claimSelfBuildTask(recovered, { workerId: "worker-c", now: 3500 });
+  assert.throws(() => transitionSelfBuildTask(nextWorker, {
+    to: "executing", workerId: "worker-c", now: 3600,
+  }), /explicit owner approval/);
+});
+
 test("recovers an expired lease and fails closed after the retry budget", () => {
   const claimed = claimSelfBuildTask(base(), { workerId: "worker-a", now: 2000, leaseMs: 1000 });
   const queued = recoverExpiredSelfBuildTask(claimed, { now: 3000 });
