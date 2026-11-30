@@ -65,3 +65,14 @@ test("builds explicit curriculum and language guidance without claiming unspecif
   assert.match(guidance, /follow the language used by the learner/);
   assert.match(guidance, /Play & Solve/);
 });
+
+test("does not invent a learner's age, grade, curriculum or language preference", () => {
+  const profile = normalizeLearningProfile({ subject: "Science", learningMode: "adventure" });
+  const guidance = buildLearningProfileGuidance(profile);
+  assert.match(guidance, /Learning stage: Not provided/);
+  assert.match(guidance, /School grade: Not provided/);
+  assert.match(guidance, /Curriculum: Not provided/);
+  assert.match(guidance, /Follow the language used by the learner/);
+  assert.match(guidance, /do not guess the learner's age or school level/);
+  assert.match(guidance, /do not claim official curriculum alignment/);
+});
