@@ -98,6 +98,27 @@ test("enforces the plan, approval, execution, validation, proposal sequence", ()
   assert.equal(task.result.url, "https://github.com/example/repo/pull/1");
 });
 
+test("requires fresh owner approval after blocked or failed work is re-queued", () => {
+  let task = claimSelfBuildTask(base(), { workerId: "worker-a", now: 2000 });
+  task = transitionSelfBuildTask(task, { to: "planning", workerId: "worker-a", now: 2100 });
+  task = transitionSelfBuildTask(task, { to: "awaiting_approval", workerId: "worker-a", now: 2200 });
+  task = transitionSelfBuildTask(task, {
+    to: "queued", now: 2300, reason: "approved", approvedBy: "owner@example.test",
+  });
+  task = claimSelfBuildTask(task, { workerId: "worker-b", now: 2400 });
+  task = transitionSelfBuildTask(task, { to: "executing", workerId: "worker-b", now: 2500 });
+  task = transitionSelfBuildTask(task, {
+    to: "blocked", workerId: "worker-b", now: 2600, reason: "validation needs review",
+  });
+  task = transitionSelfBuildTask(task, { to: "queued", now: 2700, reason: "retry after review" });
+  assert.equal(task.approvedAt, null);
+  assert.equal(task.approvedBy, null);
+  task = claimSelfBuildTask(task, { workerId: "worker-c", now: 2800 });
+  assert.throws(() => transitionSelfBuildTask(task, {
+    to: "executing", workerId: "worker-c", now: 2900,
+  }), /explicit owner approval/);
+});
+
 test("recovers an expired lease and fails closed after the retry budget", () => {
   const claimed = claimSelfBuildTask(base(), { workerId: "worker-a", now: 2000, leaseMs: 1000 });
   const queued = recoverExpiredSelfBuildTask(claimed, { now: 3000 });
