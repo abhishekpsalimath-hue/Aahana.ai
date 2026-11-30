@@ -390,7 +390,7 @@ function makeSceneModel(group,id,selectedPlanet=null,cellFocus="all",chemistryMo
       mitochondrion.scale.set(1.7,.78,.72);
       mitochondrion.rotation.z=angle;
       mitochondrion.userData.learningPart="mitochondria";
-      tube(group,[[x-.16,y-.025,z],[x-.08,y+.045,z+.015],[x+.015,y-.035,z-.015],[x+.16,y+.025,z]],0x9b633c,.018);
+      tube(group,[[x-.16,y-.025,z],[x-.08,y+.045,z+.015],[x+.015,y-.035,z-.015],[x+.16,y+.025,z]],0x9b633c,.018).userData.learningPart="mitochondria";
     });
     if(!plant){
       tube(group,[[-.42,.12,.1],[-.3,.25,.12],[-.08,.2,.14],[.06,.12,.12]],0x64b78d,.025).userData.learningPart="endoplasmicReticulum";
@@ -407,7 +407,7 @@ function makeSceneModel(group,id,selectedPlanet=null,cellFocus="all",chemistryMo
         const chloroplast=sphere(group,[x,y,z],.105,0x6cba66);
         chloroplast.scale.set(1.55,.72,.72);
         chloroplast.userData.learningPart="chloroplasts";
-        tube(group,[[x-.1,y,z+.015],[x-.03,y+.015,z+.02],[x+.04,y-.015,z+.02],[x+.1,y,z+.015]],0x3f7e42,.012);
+        tube(group,[[x-.1,y,z+.015],[x-.03,y+.015,z+.02],[x+.04,y-.015,z+.02],[x+.1,y,z+.015]],0x3f7e42,.012).userData.learningPart="chloroplasts";
       });
     }
     if(cellFocus!=="all"){
