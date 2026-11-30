@@ -10,8 +10,13 @@ const RULES = Object.freeze({
 const SAFE_ID = /^[a-zA-Z0-9][a-zA-Z0-9_-]{0,63}$/;
 
 export function classifySecurityEvent(event) {
-  if (!event || typeof event !== "object" || Array.isArray(event)) {
-    return { accepted: false, error: "Event must be a structured metadata record.", event: null };
+  if (!event || typeof event !== "object" || Array.isArray(event) ||
+      (Object.getPrototypeOf(event) !== Object.prototype && Object.getPrototypeOf(event) !== null)) {
+    return { accepted: false, error: "Event must be a plain structured metadata record.", event: null };
+  }
+  const allowedKeys = new Set(["eventId", "tenantId", "type", "occurredAt"]);
+  if (Reflect.ownKeys(event).some((key) => typeof key !== "string" || !allowedKeys.has(key))) {
+    return { accepted: false, error: "Event contains unsupported fields; submit metadata only.", event: null };
   }
   const type = Object.getOwnPropertyDescriptor(event, "type");
   const tenant = Object.getOwnPropertyDescriptor(event, "tenantId");
