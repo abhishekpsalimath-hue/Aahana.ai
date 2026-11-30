@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { getSourceFileMimeType, isSupportedSourceFile, isSafePrivateObjectPath } from "./source-file-policy.mjs";
+import { getSourceFileMimeType, isSupportedSourceFile, isSafePrivateObjectPath, readBoundedUtf8Blob } from "./source-file-policy.mjs";
 
 test("maps web source files to stable text MIME types", () => {
   assert.equal(getSourceFileMimeType("package.json", "application/octet-stream"), "application/json");
@@ -25,4 +25,53 @@ test("validates private object paths against owner and project boundaries", () =
   assert.equal(isSafePrivateObjectPath("user-1/project-1/a\\b.js", "user-1", "project-1"), false);
   assert.equal(isSafePrivateObjectPath("user-1/project-1/\u0000.js", "user-1", "project-1"), false);
   assert.equal(isSafePrivateObjectPath("user-1/project-1/" + "a".repeat(1025), "user-1", "project-1"), false);
+});
+
+
+test("reads valid UTF-8 source blobs in bounded chunks", async () => {
+  const blob = new Blob(["Aahana", " AI"]);
+  const content = await readBoundedUtf8Blob(blob, blob.size, 1024);
+  assert.equal(content, "Aahana AI");
+});
+
+test("rejects oversized or metadata-mismatched blobs before reading", async () => {
+  let streamed = false;
+  const blob = {
+    size: 11,
+    stream() {
+      streamed = true;
+      return new Blob(["hello world"]).stream();
+    },
+  };
+  await assert.rejects(readBoundedUtf8Blob(blob, 11, 10), (error) => error.status === 413);
+  assert.equal(streamed, false);
+  await assert.rejects(readBoundedUtf8Blob(blob, 10, 20), (error) => error.status === 409);
+  assert.equal(streamed, false);
+});
+
+test("cancels a stream that exceeds its declared or configured byte ceiling", async () => {
+  let cancelled = false;
+  const blob = {
+    size: 3,
+    stream() {
+      return new ReadableStream({
+        start(controller) {
+          controller.enqueue(new Uint8Array([1, 2, 3, 4]));
+          controller.close();
+        },
+        cancel() { cancelled = true; },
+      });
+    },
+  };
+  await assert.rejects(readBoundedUtf8Blob(blob, 3, 10), (error) => error.status === 413);
+  assert.equal(cancelled, true);
+});
+
+test("rejects invalid UTF-8 and already-cancelled reads", async () => {
+  const invalidUtf8 = new Blob([new Uint8Array([0xff])]);
+  await assert.rejects(readBoundedUtf8Blob(invalidUtf8, 1, 10), (error) => error.status === 400);
+  const controller = new AbortController();
+  controller.abort();
+  const blob = new Blob(["hello"]);
+  await assert.rejects(readBoundedUtf8Blob(blob, blob.size, 10, controller.signal), (error) => error.status === 499);
 });
