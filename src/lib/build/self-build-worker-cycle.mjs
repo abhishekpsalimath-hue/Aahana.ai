@@ -98,6 +98,7 @@ export async function runSelfBuildWorkerCycle({
   else signal?.addEventListener("abort", forwardAbort, { once: true });
 
   let claim = null;
+  let claimVersion = null;
   try {
     if (abortController.signal.aborted) return Object.freeze({ status: "cancelled", reason: "cancelled-before-claim" });
     claim = await store.claimNextTask({
@@ -108,7 +109,7 @@ export async function runSelfBuildWorkerCycle({
     validateClaim(claim);
     if (claim.leaseExpiresAt <= startedAt) throw new Error("The task store returned an already-expired lease.");
 
-    let version = claim.version;
+    claimVersion = claim.version;
     let lastHeartbeatAt = startedAt;
     const heartbeat = async () => {
       if (abortController.signal.aborted) throw abortController.signal.reason || new Error("Worker cycle cancelled.");
@@ -122,16 +123,16 @@ export async function runSelfBuildWorkerCycle({
       }
       const renewed = await store.renewLease({
         taskId: claim.task.id, workerId: owner, leaseToken: claim.leaseToken,
-        expectedVersion: version, now: at, leaseMs,
+        expectedVersion: claimVersion, now: at, leaseMs,
       });
       if (!renewed || renewed.committed !== true || !Number.isSafeInteger(renewed.version) ||
-          renewed.version <= version) {
+          renewed.version <= claimVersion) {
         abortController.abort(new Error("Task lease was lost or its version changed."));
         throw abortController.signal.reason;
       }
-      version = renewed.version;
+      claimVersion = renewed.version;
       lastHeartbeatAt = at;
-      return Object.freeze({ version, leaseExpiresAt: renewed.leaseExpiresAt });
+      return Object.freeze({ version: claimVersion, leaseExpiresAt: renewed.leaseExpiresAt });
     };
 
     const rawOutcome = await execute(Object.freeze({
@@ -147,13 +148,14 @@ export async function runSelfBuildWorkerCycle({
     const outcome = validateOutcome(rawOutcome);
     const committed = await store.finishTask({
       taskId: claim.task.id, workerId: owner, leaseToken: claim.leaseToken,
-      expectedVersion: version, now: finishedAt, outcome,
+      expectedVersion: claimVersion, now: finishedAt, outcome,
     });
     if (!committed || committed.committed !== true) {
       throw new Error("Task completion was rejected because the lease or version is no longer current.");
     }
+    const taskId = claim.task.id;
     claim = null;
-    return Object.freeze({ status: outcome.status, taskId: rawOutcome.taskId || undefined, outcome });
+    return Object.freeze({ status: outcome.status, taskId, outcome });
   } catch (error) {
     if (claim) {
       const at = now();
@@ -161,7 +163,7 @@ export async function runSelfBuildWorkerCycle({
       try {
         await store.releaseClaim({
           taskId: claim.task?.id, workerId: owner, leaseToken: claim.leaseToken,
-          expectedVersion: claim.version, now: Number.isFinite(at) ? at : startedAt,
+          expectedVersion: claimVersion ?? claim.version, now: Number.isFinite(at) ? at : startedAt,
           reason: abortController.signal.aborted ? "cancelled-or-expired" : reason,
         });
       } catch {
