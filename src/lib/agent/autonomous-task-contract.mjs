@@ -157,7 +157,7 @@ export function transitionAutonomousTask(task, nextState, {
     return { ok: false, error: "Approval must be explicitly granted before resuming the task." };
   }
   if (task.state === "failed" && nextState === "queued") {
-    if (task.attempt >= task.maxAttempts || !boundedText(retryKey, 8, 128)) {
+    if (task.attempt >= task.maxAttempts || typeof retryKey !== "string" || retryKey.length < 8 || retryKey.length > 128 || /[\\u0000-\\u001f\\u007f]/u.test(retryKey)) {
       return { ok: false, error: "Retry limit reached or a valid idempotency key is missing." };
     }
   }
