@@ -1,4 +1,5 @@
-export const ASTRONAUT_ASPECT_RATIO = 1536 / 857;
+// The supplied astronaut portrait is 857px wide by 1536px high.
+export const ASTRONAUT_ASPECT_RATIO = 857 / 1536;
 export const ASTRONAUT_POSITION_TRANSITION_MS = 9200;
 // Let each random destination finish its CSS transition before choosing another.
 export const ASTRONAUT_MOVE_INTERVAL_MS = 11200;
@@ -16,7 +17,7 @@ export function getAstronautPlacement({
     throw new TypeError("A valid visual viewport is required.");
   }
 
-  const desiredWidth = mobile ? 68 : Math.min(112, Math.max(88, viewportWidth * 0.08));
+  const desiredWidth = mobile ? Math.min(128, Math.max(104, viewportWidth * 0.34)) : Math.min(148, Math.max(112, viewportWidth * 0.1));
   const sideInset = 10;
   const minTop = offsetTop + (mobile ? 76 : 84);
   const bottomReserve = mobile ? 108 : 144;
