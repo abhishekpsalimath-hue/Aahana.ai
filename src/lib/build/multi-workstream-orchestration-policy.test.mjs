@@ -4,6 +4,7 @@ import {
   AAHANA_ORCHESTRATION_WORKSTREAMS,
   canTransitionOrchestrationTask,
   selectParallelWorkstreamCandidates,
+  validateOrchestrationTaskRecord,
 } from "./multi-workstream-orchestration-policy.mjs";
 
 const workstreams = AAHANA_ORCHESTRATION_WORKSTREAMS;
@@ -119,4 +120,75 @@ test("blocks protected action scopes and invalid lifecycle transitions", () => {
     canTransitionOrchestrationTask({ state: "queued", actionScope: "draft-change", event: "request-owner-review" }),
     { allowed: false, reason: "invalid-transition" },
   );
+});
+
+const record = (overrides = {}) => ({
+  taskId: "record-1",
+  workstream: "core-assistant",
+  idempotencyKey: "record-key-1",
+  title: "Improve chat reliability",
+  actionScope: "read-only",
+  state: "queued",
+  priority: 50,
+  attempt: 0,
+  maxAttempts: 3,
+  createdAt: 100,
+  updatedAt: 100,
+  lease: null,
+  checkpoints: [],
+  ownerApproval: null,
+  ...overrides,
+});
+
+test("validates and freezes a minimal task record without arbitrary payloads", () => {
+  const validated = validateOrchestrationTaskRecord(record({ privatePrompt: "must not be copied" }));
+  assert.equal(validated.taskId, "record-1");
+  assert.equal(Object.hasOwn(validated, "privatePrompt"), false);
+  assert.equal(Object.isFrozen(validated), true);
+});
+
+test("requires a lease for claimed tasks and forbids leases on other states", () => {
+  assert.throws(() => validateOrchestrationTaskRecord(record({ state: "claimed" })), /require a lease/);
+  assert.throws(() => validateOrchestrationTaskRecord(record({
+    lease: { workerId: "worker-1", claimToken: "opaque-token", expiresAt: 200 },
+  })), /Only claimed tasks/);
+  const claimed = validateOrchestrationTaskRecord(record({
+    state: "claimed",
+    lease: { workerId: "worker-1", claimToken: "opaque-token", expiresAt: 200 },
+  }));
+  assert.equal(claimed.lease.workerId, "worker-1");
+});
+
+test("requires bounded checkpoint evidence for checkpointed state", () => {
+  assert.throws(() => validateOrchestrationTaskRecord(record({ state: "checkpointed" })), /require checkpoint evidence/);
+  const valid = validateOrchestrationTaskRecord(record({
+    state: "checkpointed",
+    updatedAt: 150,
+    checkpoints: [{ checkpointId: "cp-1", summary: "Unit tests passed", evidenceRef: "ci://run/123", at: 150 }],
+  }));
+  assert.equal(valid.checkpoints.length, 1);
+  assert.equal(Object.isFrozen(valid.checkpoints), true);
+});
+
+test("requires recorded owner approval before a draft-change record can be completed", () => {
+  assert.throws(() => validateOrchestrationTaskRecord(record({
+    actionScope: "draft-change", state: "completed",
+  })), /require recorded owner approval/);
+  const valid = validateOrchestrationTaskRecord(record({
+    actionScope: "draft-change",
+    state: "completed",
+    updatedAt: 180,
+    ownerApproval: { approved: true, approverId: "owner-1", evidenceRef: "approval://event/1", approvedAt: 180 },
+  }));
+  assert.equal(valid.ownerApproval.approved, true);
+});
+
+test("rejects invalid retry counts, backwards timestamps, duplicate checkpoints and protected scopes", () => {
+  assert.throws(() => validateOrchestrationTaskRecord(record({ attempt: 4, maxAttempts: 3 })), /cannot be below attempt/);
+  assert.throws(() => validateOrchestrationTaskRecord(record({ createdAt: 200, updatedAt: 100 })), /cannot precede/);
+  const duplicate = { checkpointId: "same", summary: "Verified", evidenceRef: "ci://1", at: 150 };
+  assert.throws(() => validateOrchestrationTaskRecord(record({
+    state: "checkpointed", updatedAt: 150, checkpoints: [duplicate, duplicate],
+  })), /Checkpoint IDs must be unique/);
+  assert.throws(() => validateOrchestrationTaskRecord(record({ actionScope: "production-deploy" })), /protected/);
 });
