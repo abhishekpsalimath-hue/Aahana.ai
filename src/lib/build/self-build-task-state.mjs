@@ -38,6 +38,10 @@ function assertTask(task) {
       !Number.isFinite(task.lease.expiresAt))) {
     throw new TypeError("An active task must have a valid lease.");
   }
+  if ((task.approvedAt === null) !== (task.approvedBy === null) ||
+      (task.approvedAt !== null && (!Number.isFinite(task.approvedAt) || typeof task.approvedBy !== "string" || !task.approvedBy.trim()))) {
+    throw new TypeError("Task approval metadata is invalid.");
+  }
 }
 
 function cloneValue(value) {
@@ -75,6 +79,8 @@ export function createSelfBuildTask({
     lease: null,
     result: null,
     failure: null,
+    approvedAt: null,
+    approvedBy: null,
     createdAt,
     updatedAt: createdAt,
     history: [{ state: "queued", at: createdAt, reason: "created" }],
@@ -104,7 +110,7 @@ export function claimSelfBuildTask(task, { workerId, now = Date.now(), leaseMs =
 }
 
 export function transitionSelfBuildTask(task, {
-  to, workerId, now = Date.now(), reason, result = null, failure = null,
+  to, workerId, now = Date.now(), reason, result = null, failure = null, approvedBy,
 }) {
   assertTask(task);
   if (!STATES.has(to) || !TRANSITIONS[task.state].has(to)) {
@@ -115,6 +121,14 @@ export function transitionSelfBuildTask(task, {
     if (task.lease.owner !== workerId) throw new Error("Only the current lease owner may transition an active task.");
     if (task.lease.expiresAt <= now) throw new Error("The task lease has expired.");
   }
+  if (to === "executing" && !Number.isFinite(task.approvedAt)) {
+    throw new Error("Execution requires explicit owner approval.");
+  }
+  if (task.state === "awaiting_approval" && to === "queued") {
+    if (typeof approvedBy !== "string" || !approvedBy.trim()) {
+      throw new Error("Returning an approved task to the queue requires an owner identity.");
+    }
+  }
   if (to === "proposed" && (!result || typeof result !== "object" || !result.url)) {
     throw new Error("A proposed task must include a reviewable artifact URL.");
   }
@@ -122,6 +136,10 @@ export function transitionSelfBuildTask(task, {
   const next = copy(task);
   next.state = to;
   next.updatedAt = now;
+  if (task.state === "awaiting_approval" && to === "queued") {
+    next.approvedAt = now;
+    next.approvedBy = requiredText(approvedBy, "approvedBy", 160);
+  }
   if (to === "proposed") next.result = cloneValue(result);
   if (to === "failed" || to === "blocked") next.failure = requiredText(String(failure || reason || ""), "failure", 500);
   if (!ACTIVE.has(to)) next.lease = null;
