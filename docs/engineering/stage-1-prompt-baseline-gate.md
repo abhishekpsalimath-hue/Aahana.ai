@@ -51,7 +51,8 @@ Each case records the exact composed system prompt, byte length, SHA-256, select
 - The repository's package scripts confirm the native test runner is Node's built-in test runner.
 - The previously mentioned `eval/offline-harness` branch and `evals/` directory were not found during the earlier repository inspection. The claimed 440/440 result is therefore **unverified** and is not accepted as a baseline.
 - The GitHub code-search endpoint did not return the previously referenced assistant-evaluation files in this pass. Their paths and current existence must be resolved from the actual repository tree before relying on them.
-- The exact golden snapshots have **not** been captured yet. Do not claim the 72-case gate is complete.
+- The 72-case golden snapshot fixture has now been captured on the isolated branch from the exact pinned route and helper blob SHAs listed below. It contains complete prompt text, UTF-8 byte lengths and SHA-256 digests for all six modes × twelve scenarios.
+- The prompt builder has been extracted into `src/lib/ai/system-prompt.mjs`; the chat route now delegates to it. A test compares the extracted builder output byte-for-byte against every stored snapshot. CI has not yet run on this draft branch, so the gate is **implemented but not yet CI-verified**.
 
 ## Safe next sequence
 
@@ -73,6 +74,19 @@ Each case records the exact composed system prompt, byte length, SHA-256, select
 ## Release controls
 
 This branch is isolated from production. No merge, deployment, provider activation, auth/configuration change, migration, or modification of existing users/data/settings is authorised by this Stage 1 approval.
+
+## Stage 1 implementation checkpoint
+
+- Snapshot source commit: `5276ca5ea73aaf6c5283e7e81c69b4124fbab9bb`.
+- Chat route blob: `1127f9237dc33b0321e6143dd8658b47997e9510`.
+- Language guidance blob: `239ccb531ea588063b7e112e72ce1133a3563f45`.
+- Knowledge-depth guidance blob: `7e3a6370bb9ed4114e85efda15f91792ffe59256`.
+- Snapshot fixture: `src/lib/ai/__snapshots__/system-prompt-baseline.json` (72 cases; full prompt text + UTF-8 byte length + SHA-256 per case).
+- Extracted builder: `src/lib/ai/system-prompt.mjs`.
+- Equality tests: `src/lib/ai/system-prompt.test.mjs`.
+- Route change: replaces the inline array with `buildAahanaSystemPrompt(mode, prompt)` and relocates the two guidance imports into the pure builder module.
+- No other route logic, auth, Supabase, memory, research, context, provider, creative, Student Mode UI or production settings are in scope.
+- Current production `main` still points to the pinned baseline commit. This branch is six commits ahead and zero commits behind it.
 
 ## Additional repository reconciliation findings
 
