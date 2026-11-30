@@ -54,6 +54,12 @@ function validateResult(result, index) {
   if (result.exactTextPass !== undefined && typeof result.exactTextPass !== "boolean") {
     throw new TypeError(`Result ${index + 1} exactTextPass must be true or false.`);
   }
+  if (result.hardFailureTags !== undefined &&
+      (!Array.isArray(result.hardFailureTags) ||
+       result.hardFailureTags.some((tag) => typeof tag !== "string" || !tag.trim() || tag.length > 80) ||
+       new Set(result.hardFailureTags.map((tag) => tag.trim().toLowerCase().replace(/\s+/g, "-"))).size !== result.hardFailureTags.length)) {
+    throw new TypeError(`Result ${index + 1} hardFailureTags must be unique after normalization and contain non-empty tags (max 80 characters each).`);
+  }
   return result;
 }
 
@@ -84,7 +90,9 @@ export function summarizeImageBenchmark(results) {
       mean(entries.map((entry) => entry[dimension])),
     ]));
     const dimensionValues = Object.values(dimensions);
+    const hardFailureCases = entries.filter((entry) => (entry.hardFailureTags?.length ?? 0) > 0);
     const acceptedCases = entries.filter((entry) =>
+      (entry.hardFailureTags?.length ?? 0) === 0 &&
       entry.subjectFidelity >= IMAGE_CASE_ACCEPTANCE_THRESHOLD &&
       entry.constraintFidelity >= IMAGE_CASE_ACCEPTANCE_THRESHOLD &&
       mean(DIMENSIONS.map((dimension) => entry[dimension])) >= IMAGE_CASE_ACCEPTANCE_THRESHOLD
@@ -104,6 +112,9 @@ export function summarizeImageBenchmark(results) {
       cases: entries.length,
       averageScore: mean(dimensionValues),
       acceptedCases,
+      hardFailureCases: hardFailureCases.length,
+      hardFailureRate: Number((hardFailureCases.length / entries.length).toFixed(3)),
+      hardFailureTags: [...new Set(hardFailureCases.flatMap((entry) => entry.hardFailureTags.map((tag) => tag.trim().toLowerCase().replace(/\s+/g, "-"))))].sort(),
       caseAcceptanceRate: Number((acceptedCases / entries.length).toFixed(3)),
       acceptanceThreshold: IMAGE_CASE_ACCEPTANCE_THRESHOLD,
       dimensions,
