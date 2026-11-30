@@ -310,10 +310,10 @@ function makeSceneModel(group,id,selectedPlanet=null,cellFocus="all",chemistryMo
       },
       ammonia: {
         atoms: [
-          { role:"nitrogen", position:[0,.12,0], radius:.34, color:0x7298dc },
-          { role:"hydrogen", position:[.93,-.36,0], radius:.2, color:0xe9edf7 },
-          { role:"hydrogen", position:[-.465,-.36,.806], radius:.2, color:0xe9edf7 },
-          { role:"hydrogen", position:[-.465,-.36,-.806], radius:.2, color:0xe9edf7 },
+          { role:"nitrogen", position:[0,0,0], radius:.34, color:0x7298dc },
+          { role:"hydrogen", position:[.928,-.372,0], radius:.2, color:0xe9edf7 },
+          { role:"hydrogen", position:[-.464,-.372,.804], radius:.2, color:0xe9edf7 },
+          { role:"hydrogen", position:[-.464,-.372,-.804], radius:.2, color:0xe9edf7 },
         ],
         bonds:[[0,1],[0,2],[0,3]],
       },
