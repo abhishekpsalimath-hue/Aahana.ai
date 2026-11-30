@@ -118,3 +118,9 @@ Audit date: 1 December 2026. Scope: source-level inspection of the default branc
 - The gate reports reasons when sample size, category coverage, case acceptance, sacred iconography, or typography text performance falls below target. It does not call a provider or generate images.
 - Exact PR #297 head `63959f833c371c45ad9207999fc7f5d116e671ab`, workflow run 1412: **446 tests passed, 0 failed**; Next.js build compiled and generated 22 static pages.
 - The 80% target is now a defined acceptance criterion, not a measured result. The 110 synthetic prompts still need real provider outputs and manual scoring before any model can be declared ready.
+
+## Voice Experience implementation follow-up
+- Draft PR #298 fixes the Assistance voice controls: recording can now be stopped, active recognition is retained and cancelled safely, stale callbacks are ignored, final transcript segments are appended, and speech activity is cleaned up on workspace unmount.
+- Recognition locale is inferred from an existing typed prompt's script, with the browser locale as fallback; active recognition is stopped before sending or speaking a response.
+- Exact PR #298 head `ba75009c2a167c4c9d92dcc9735741d1df4d55e0`, workflow run 1413: **438 tests passed, 0 failed**; Next.js production build compiled and generated 22 static pages. Additional isolated image-upscale workflow run 226 also passed 15 tests and the application build.
+- Browser speech input/output remains device-dependent; no server-side speech provider was added. Manual QA across Android/desktop browsers, permissions, interruption, backgrounding and regional languages is still required.
