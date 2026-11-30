@@ -46,7 +46,7 @@ const TRANSITIONS = Object.freeze({
 
 const TASK_KEYS = new Set([
   "id", "tenantId", "ownerId", "title", "description", "capabilities",
-  "state", "attempt", "maxAttempts", "createdAt", "approval",
+  "state", "attempt", "maxAttempts", "createdAt", "approval", "lastRetryKey",
 ]);
 
 function isPlainRecord(value) {
@@ -113,6 +113,7 @@ export function createAutonomousTask(input, { now = new Date().toISOString() } =
     attempt: 0,
     maxAttempts: 3,
     createdAt: now,
+    lastRetryKey: null,
     approval: approvalRequired ? { required: true, status: "not-requested" } : { required: false, status: "not-required" },
   };
   return { ok: true, task: Object.freeze({ ...task, capabilities: Object.freeze(capabilities), approval: Object.freeze(task.approval) }) };
@@ -160,6 +161,9 @@ export function transitionAutonomousTask(task, nextState, {
     if (task.attempt >= task.maxAttempts || typeof retryKey !== "string" || retryKey.length < 8 || retryKey.length > 128 || /[\\u0000-\\u001f\\u007f]/u.test(retryKey)) {
       return { ok: false, error: "Retry limit reached or a valid idempotency key is missing." };
     }
+    if (typeof task.lastRetryKey === "string" && task.lastRetryKey === retryKey) {
+      return { ok: false, error: "This retry idempotency key has already been used." };
+    }
   }
   const attempt = nextState === "running" && task.state === "queued" ? task.attempt + 1 : task.attempt;
   if (attempt > task.maxAttempts) return { ok: false, error: "Task retry limit reached." };
@@ -169,6 +173,7 @@ export function transitionAutonomousTask(task, nextState, {
       ...task,
       state: nextState,
       attempt,
+      ...(task.state === "failed" && nextState === "queued" ? { lastRetryKey: retryKey } : {}),
       ...(task.state === "awaiting-approval" && nextState === "queued"
         ? { approval: Object.freeze({ required: true, status: "granted" }) }
         : {}),
