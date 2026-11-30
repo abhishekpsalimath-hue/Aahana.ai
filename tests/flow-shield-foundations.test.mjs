@@ -1,0 +1,63 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { createFlowRun, transitionFlowRun, canRetryFlowStep } from "../src/lib/flow/flow-engine-contract.mjs";
+import { validateIntegrationGrant, isIntegrationActionAllowed } from "../src/lib/flow/integration-contract.mjs";
+import { classifySecurityEvent } from "../src/lib/shield/security-event-triage.mjs";
+import { getDataProtectionRequirements, evaluateDataAccess } from "../src/lib/shield/data-protection-policy.mjs";
+import { authorizeWorkspaceAction } from "../src/lib/security/workspace-access-policy.mjs";
+
+test("Flow run lifecycle starts queued and enforces human approval to resume", () => {
+  const created = createFlowRun({ runId: "run_1", workflowId: "wf_1", tenantId: "tenant_1" });
+  assert.equal(created.ok, true);
+  assert.equal(created.run.state, "queued");
+  const running = transitionFlowRun(created.run, "running");
+  assert.equal(running.run.state, "running");
+  const waiting = transitionFlowRun(running.run, "waiting-approval");
+  assert.equal(waiting.run.state, "waiting-approval");
+  assert.equal(transitionFlowRun(waiting.run, "running").ok, false);
+  assert.equal(transitionFlowRun(waiting.run, "running", { approvalGranted: true }).ok, true);
+});
+
+test("Flow retries require idempotency for unsafe actions and respect retry limit", () => {
+  assert.equal(canRetryFlowStep({ idempotent: false }).allowed, false);
+  assert.equal(canRetryFlowStep({ idempotent: false, hasIdempotencyKey: true }).allowed, true);
+  assert.equal(canRetryFlowStep({ idempotent: true, attempt: 3 }).allowed, false);
+});
+
+test("Integration grants reject unknown scopes and raw credentials", () => {
+  const invalid = validateIntegrationGrant({ provider: "email", tenantId: "t1", connectionId: "c1", approvedBy: "u1", scopes: ["email.send", "admin.all"], secretReference: "plain-secret" });
+  assert.equal(invalid.valid, false);
+  const valid = validateIntegrationGrant({ provider: "email", tenantId: "t1", connectionId: "c1", approvedBy: "u1", scopes: ["email.read"], secretReference: "vault:integrations/email/c1" });
+  assert.equal(valid.valid, true);
+  assert.equal(isIntegrationActionAllowed(valid.connection, { tenantId: "t1", requiredScope: "email.read" }).allowed, false);
+});
+
+test("Integration access requires active status, matching tenant and exact scope", () => {
+  const connection = { tenantId: "t1", status: "active", scopes: ["sheets.read"] };
+  assert.equal(isIntegrationActionAllowed(connection, { tenantId: "t2", requiredScope: "sheets.read" }).allowed, false);
+  assert.equal(isIntegrationActionAllowed(connection, { tenantId: "t1", requiredScope: "sheets.write" }).allowed, false);
+  assert.equal(isIntegrationActionAllowed(connection, { tenantId: "t1", requiredScope: "sheets.read" }).allowed, true);
+});
+
+test("Shield event triage classifies known events without automated remediation", () => {
+  const result = classifySecurityEvent({ eventId: "evt_1", tenantId: "t1", type: "unusual_data_export", occurredAt: "2026-11-30T10:00:00Z" });
+  assert.equal(result.accepted, true);
+  assert.equal(result.event.severity, "critical");
+  assert.equal(result.event.automatedRemediation, false);
+  assert.equal(classifySecurityEvent({ eventId: "evt_2", tenantId: "t1", type: "unknown", occurredAt: "2026-11-30T10:00:00Z" }).accepted, false);
+});
+
+test("Shield data policy fails closed when controls or export approval are missing", () => {
+  assert.equal(getDataProtectionRequirements("restricted").valid, true);
+  assert.equal(evaluateDataAccess({ classification: "confidential", action: "read" }).allowed, false);
+  const controls = { encryptionAtRest: true, encryptionInTransit: true, mfa: true, audit: true };
+  assert.equal(evaluateDataAccess({ classification: "confidential", action: "export", controls }).allowed, false);
+  assert.equal(evaluateDataAccess({ classification: "confidential", action: "export", controls, humanApproval: true }).allowed, true);
+});
+
+test("Shared access policy blocks cross-tenant and sensitive actions without step-up MFA", () => {
+  assert.equal(authorizeWorkspaceAction({ actorTenantId: "t1", resourceTenantId: "t2", role: "owner", permission: "workspace.read" }).allowed, false);
+  assert.equal(authorizeWorkspaceAction({ actorTenantId: "t1", resourceTenantId: "t1", role: "admin", permission: "security.manage" }).allowed, false);
+  assert.equal(authorizeWorkspaceAction({ actorTenantId: "t1", resourceTenantId: "t1", role: "owner", permission: "data.export", mfaVerified: true }).allowed, false);
+  assert.equal(authorizeWorkspaceAction({ actorTenantId: "t1", resourceTenantId: "t1", role: "owner", permission: "data.export", mfaVerified: true, humanApproval: true }).allowed, true);
+});
