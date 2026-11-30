@@ -31,49 +31,57 @@ export function isSafePrivateObjectPath(objectPath, userId, projectId) {
 }
 
 
-/**
- * Read a private project source Blob with a hard streaming byte ceiling.
- * The storage metadata is checked before reading and the actual streamed byte
- * count is checked again before UTF-8 decoding.
- */
-export async function readBoundedUtf8Blob(blob, expectedBytes, maxBytes = 1024 * 1024, signal) {
-  const fail = (message, status) => {
-    const error = new Error(message);
-    error.status = status;
-    return error;
-  };
-  if (!blob || typeof blob !== "object" || typeof blob.stream !== "function" ||
-      !Number.isSafeInteger(blob.size) || !Number.isSafeInteger(expectedBytes) ||
-      !Number.isSafeInteger(maxBytes) || expectedBytes < 1 || maxBytes < 1) {
-    throw fail("The stored source file is invalid.", 400);
-  }
-  if (blob.size > maxBytes || expectedBytes > maxBytes) {
-    throw fail("The stored source file exceeds the build file-size limit.", 413);
-  }
-  if (blob.size !== expectedBytes) {
-    throw fail("The stored source file size no longer matches its metadata.", 409);
-  }
-  if (signal?.aborted) throw fail("Build cancelled.", 499);
 
-  const reader = blob.stream().getReader();
+function sourceReadError(message, status) {
+  const error = new Error(message);
+  error.status = status;
+  return error;
+}
+
+export function isTrustedStorageSignedUrl(signedUrl, supabaseUrl, bucket) {
+  if (typeof signedUrl !== "string" || typeof supabaseUrl !== "string" ||
+      typeof bucket !== "string" || !/^[a-z0-9_-]{1,100}$/.test(bucket)) return false;
+  try {
+    const signed = new URL(signedUrl);
+    const base = new URL(supabaseUrl);
+    return signed.origin === base.origin &&
+      signed.protocol === base.protocol &&
+      !signed.username && !signed.password &&
+      signed.pathname.startsWith("/storage/v1/object/sign/" + bucket + "/");
+  } catch {
+    return false;
+  }
+}
+
+/** Read a ReadableStream under a hard byte ceiling and decode only verified UTF-8. */
+export async function readBoundedUtf8Stream(stream, expectedBytes, maxBytes = 1024 * 1024, signal) {
+  if (!stream || typeof stream.getReader !== "function" ||
+      !Number.isSafeInteger(expectedBytes) || !Number.isSafeInteger(maxBytes) ||
+      expectedBytes < 1 || maxBytes < 1) {
+    throw sourceReadError("The stored source file stream is invalid.", 400);
+  }
+  if (expectedBytes > maxBytes) throw sourceReadError("The stored source file exceeds the build file-size limit.", 413);
+  if (signal?.aborted) throw sourceReadError("Build cancelled.", 499);
+
+  const reader = stream.getReader();
   const abortRead = () => { reader.cancel().catch(() => {}); };
-  signal?.addEventListener("abort", abortRead, { once: true });
+  signal?.addEventListener?.("abort", abortRead, { once: true });
   const chunks = [];
   let totalBytes = 0;
   try {
     while (true) {
       if (signal?.aborted) {
         await reader.cancel().catch(() => {});
-        throw fail("Build cancelled.", 499);
+        throw sourceReadError("Build cancelled.", 499);
       }
       const { done, value } = await reader.read();
-      if (signal?.aborted) throw fail("Build cancelled.", 499);
+      if (signal?.aborted) throw sourceReadError("Build cancelled.", 499);
       if (done) break;
-      if (!(value instanceof Uint8Array)) throw fail("The stored source file stream is invalid.", 400);
+      if (!(value instanceof Uint8Array)) throw sourceReadError("The stored source file stream is invalid.", 400);
       totalBytes += value.byteLength;
       if (totalBytes > maxBytes || totalBytes > expectedBytes) {
         await reader.cancel().catch(() => {});
-        throw fail("The stored source file exceeded its declared size while downloading.", 413);
+        throw sourceReadError("The stored source file exceeded its declared size while downloading.", 413);
       }
       chunks.push(value);
     }
@@ -81,12 +89,12 @@ export async function readBoundedUtf8Blob(blob, expectedBytes, maxBytes = 1024 *
     await reader.cancel().catch(() => {});
     throw error;
   } finally {
-    signal?.removeEventListener("abort", abortRead);
+    signal?.removeEventListener?.("abort", abortRead);
     reader.releaseLock();
   }
 
   if (totalBytes !== expectedBytes) {
-    throw fail("The stored source file size changed while downloading.", 409);
+    throw sourceReadError("The stored source file size changed while downloading.", 409);
   }
   const bytes = new Uint8Array(totalBytes);
   let offset = 0;
@@ -97,6 +105,35 @@ export async function readBoundedUtf8Blob(blob, expectedBytes, maxBytes = 1024 *
   try {
     return new TextDecoder("utf-8", { fatal: true }).decode(bytes);
   } catch {
-    throw fail("The stored source file is not valid UTF-8 text.", 400);
+    throw sourceReadError("The stored source file is not valid UTF-8 text.", 400);
   }
+}
+
+/** Read a private project source Blob with metadata and streamed byte checks. */
+export async function readBoundedUtf8Blob(blob, expectedBytes, maxBytes = 1024 * 1024, signal) {
+  if (!blob || typeof blob !== "object" || typeof blob.stream !== "function" ||
+      !Number.isSafeInteger(blob.size) || !Number.isSafeInteger(expectedBytes) ||
+      !Number.isSafeInteger(maxBytes) || expectedBytes < 1 || maxBytes < 1) {
+    throw sourceReadError("The stored source file is invalid.", 400);
+  }
+  if (blob.size > maxBytes || expectedBytes > maxBytes) {
+    throw sourceReadError("The stored source file exceeds the build file-size limit.", 413);
+  }
+  if (blob.size !== expectedBytes) {
+    throw sourceReadError("The stored source file size no longer matches its metadata.", 409);
+  }
+  return readBoundedUtf8Stream(blob.stream(), expectedBytes, maxBytes, signal);
+}
+
+/** Enforce response length hints, then verify the actual streamed response bytes. */
+export async function readBoundedUtf8Response(response, expectedBytes, maxBytes = 1024 * 1024, signal) {
+  if (!response || !response.body) throw sourceReadError("The storage response did not contain a file stream.", 502);
+  const contentLength = response.headers?.get?.("content-length");
+  if (contentLength !== null && contentLength !== undefined && /^\\d+$/.test(contentLength)) {
+    const hintedBytes = Number(contentLength);
+    if (Number.isSafeInteger(hintedBytes) && hintedBytes > maxBytes) {
+      throw sourceReadError("The stored source file exceeds the build file-size limit.", 413);
+    }
+  }
+  return readBoundedUtf8Stream(response.body, expectedBytes, maxBytes, signal);
 }
