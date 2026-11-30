@@ -40,6 +40,12 @@ function assertTask(task) {
   }
 }
 
+function cloneValue(value) {
+  if (Array.isArray(value)) return value.map(cloneValue);
+  if (!value || typeof value !== "object") return value;
+  return Object.fromEntries(Object.entries(value).map(([key, nested]) => [key, cloneValue(nested)]));
+}
+
 function deepFreeze(value) {
   if (!value || typeof value !== "object" || Object.isFrozen(value)) return value;
   for (const nested of Object.values(value)) deepFreeze(nested);
@@ -48,7 +54,7 @@ function deepFreeze(value) {
 
 function copy(task) {
   return { ...task, lease: task.lease ? { ...task.lease } : null,
-    result: task.result ? { ...task.result } : null,
+    result: task.result ? cloneValue(task.result) : null,
     history: task.history.map((entry) => ({ ...entry })) };
 }
 
@@ -116,7 +122,7 @@ export function transitionSelfBuildTask(task, {
   const next = copy(task);
   next.state = to;
   next.updatedAt = now;
-  if (to === "proposed") next.result = { ...result };
+  if (to === "proposed") next.result = cloneValue(result);
   if (to === "failed" || to === "blocked") next.failure = requiredText(String(failure || reason || ""), "failure", 500);
   if (!ACTIVE.has(to)) next.lease = null;
   next.history.push({ state: to, at: now, reason: requiredText(reason || to, "reason", 300),
