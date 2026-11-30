@@ -33,8 +33,13 @@ const NEWS_PATTERNS = [
   /\b(?:Nachrichten|Eilmeldungen|Schlagzeilen|Ankündigungen|Veröffentlichung|Wahlen|Ergebnisse|Markt|Wetter)\b/i,
 ];
 
+const TRANSLITERATED_TERM_EXPLANATION = /\\b(?:what does|meaning of|define|translate|explain|teach me|learn|grammar|vocabulary|word)\\b.{0,64}\\b(?:samachar|samachara|khabar(?:ein|en)?|khabrein|akhbar|suddi|suddigalu|vaarthe|vaartha|taaza|taza)\\b/i;
+
 export function getResearchTopic(prompt) {
   const text = String(prompt || "").trim();
+  // Mentioning a transliterated news word as a vocabulary item is not itself
+  // a request for news; avoid misrouting language-learning questions.
+  if (TRANSLITERATED_TERM_EXPLANATION.test(text)) return "general";
   return NEWS_PATTERNS.some((pattern) => pattern.test(text)) ? "news" : "general";
 }
 
