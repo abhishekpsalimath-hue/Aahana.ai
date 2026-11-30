@@ -100,3 +100,9 @@ Audit date: 1 December 2026. Scope: source-level inspection of the default branc
 - Fake-adapter tests exercise idempotency, owner isolation, claims, checkpoint/review/approval/completion, rejection, release/requeue, CAS conflicts, lease expiry, retry exhaustion, and stale-worker fencing.
 - Exact PR #296 head `7ba9693602cafd4ff3b7f0d03785b2681391a40d`, workflow run 1409: **464 tests passed, 0 failed**; production build compiled successfully and generated 22 static pages.
 - This remains an adapter contract plus fake-adapter verification. No Supabase/Postgres adapter, migration, database transaction, real worker, scheduler integration, or runtime autonomous execution exists in this PR. A real adapter requires a reviewed database transaction design and explicit approval before schema changes.
+
+## Core assistant request-path follow-up — 1 December 2026
+- The inspected chat handler contains no artificial daily message counter or fixed daily allowance. The request still has an 8,000-character prompt bound, bounded payload/image limits, a 20-message history window, a 24,000-character context budget, and a 45-second upstream timeout; provider-side 429/rate limits still apply.
+- The Basic/default provider path selects Groq and does not silently fall back to the paid Vercel AI Gateway when Groq fails. A different configured provider explicitly selects the gateway path; actual provider readiness depends on server configuration and a signed-in end-to-end request.
+- User messages are saved before the provider response is received. A provider/network failure can therefore leave the user message saved without an assistant reply; no request-idempotency contract was evidenced in this route, so retry duplication remains an end-to-end test item.
+- The streaming path cancels the upstream reader on client cancellation and persists the assistant reply only after a completed non-empty stream. This is source-level evidence, not authenticated browser QA.
