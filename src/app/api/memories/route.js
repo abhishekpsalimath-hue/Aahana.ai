@@ -12,10 +12,11 @@ async function getUser(supabase) {
 
 async function readMemoryRequest(request) {
   try {
-    return await readBoundedJson(request, MAX_MEMORY_REQUEST_BYTES);
+    return { ok: true, value: await readBoundedJson(request, MAX_MEMORY_REQUEST_BYTES) };
   } catch (error) {
     return {
-      error: NextResponse.json(
+      ok: false,
+      response: NextResponse.json(
         { error: error?.status === 413 ? "Memory request is too large." : "Invalid request." },
         { status: error?.status || 400 },
       ),
@@ -46,8 +47,8 @@ export async function POST(request) {
   if (!user) return NextResponse.json({ error: "Please sign in." }, { status: 401 });
 
   const parsed = await readMemoryRequest(request);
-  if (parsed.error) return parsed.error;
-  const body = parsed;
+  if (!parsed.ok) return parsed.response;
+  const body = parsed.value;
 
   if (body?.action === "enable" || body?.action === "disable") {
     const enabled = body.action === "enable";
