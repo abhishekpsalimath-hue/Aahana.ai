@@ -54,9 +54,14 @@ function sealConnection(fields) {
 }
 
 function validIsoTimestamp(value) {
-  if (typeof value !== "string" || !/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d{1,3})?Z$/.test(value)) return false;
+  const match = typeof value === "string"
+    ? /^(\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2})(?:\.(\d{1,3}))?Z$/.exec(value)
+    : null;
+  if (!match) return false;
   const parsed = Date.parse(value);
-  return Number.isFinite(parsed) && new Date(parsed).toISOString() === new Date(value).toISOString();
+  if (!Number.isFinite(parsed)) return false;
+  const normalizedInput = match[1] + "." + (match[2] ?? "").padEnd(3, "0") + "Z";
+  return new Date(parsed).toISOString() === normalizedInput;
 }
 
 export function validateIntegrationGrant(input = {}) {
