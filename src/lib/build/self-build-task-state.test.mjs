@@ -19,7 +19,30 @@ test("creates an immutable queued task with a stable idempotency key", () => {
   assert.equal(task.state, "queued");
   assert.equal(task.idempotencyKey, "signal:core:123");
   assert.equal(Object.isFrozen(task), true);
+  assert.equal(Object.isFrozen(task.history), true);
+  assert.equal(Object.isFrozen(task.history[0]), true);
   assert.throws(() => { task.state = "claimed"; }, TypeError);
+  assert.throws(() => { task.history[0].state = "failed"; }, TypeError);
+});
+
+test("freezes nested lease, history and proposal result snapshots", () => {
+  const claimed = claimSelfBuildTask(base(), { workerId: "worker-a", now: 2000 });
+  assert.equal(Object.isFrozen(claimed.lease), true);
+  assert.equal(Object.isFrozen(claimed.history.at(-1)), true);
+  assert.throws(() => { claimed.lease.owner = "attacker"; }, TypeError);
+  let task = transitionSelfBuildTask(claimed, { to: "planning", workerId: "worker-a", now: 2100 });
+  task = transitionSelfBuildTask(task, { to: "awaiting_approval", workerId: "worker-a", now: 2200 });
+  task = transitionSelfBuildTask(task, { to: "queued", now: 2300, reason: "owner approved" });
+  task = claimSelfBuildTask(task, { workerId: "worker-b", now: 2400 });
+  task = transitionSelfBuildTask(task, { to: "executing", workerId: "worker-b", now: 2450 });
+  task = transitionSelfBuildTask(task, { to: "validating", workerId: "worker-b", now: 2500 });
+  task = transitionSelfBuildTask(task, {
+    to: "proposed", workerId: "worker-b", now: 2600,
+    result: { url: "https://github.com/example/repo/pull/1", metadata: { label: "review" } },
+  });
+  assert.equal(Object.isFrozen(task.result), true);
+  assert.equal(Object.isFrozen(task.result.metadata), true);
+  assert.throws(() => { task.result.metadata.label = "tampered"; }, TypeError);
 });
 
 test("claims queued work with a bounded lease and increments attempts once", () => {
