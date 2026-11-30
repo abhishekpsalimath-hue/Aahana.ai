@@ -129,7 +129,7 @@ export async function readBoundedUtf8Blob(blob, expectedBytes, maxBytes = 1024 *
 export async function readBoundedUtf8Response(response, expectedBytes, maxBytes = 1024 * 1024, signal) {
   if (!response || !response.body) throw sourceReadError("The storage response did not contain a file stream.", 502);
   const contentLength = response.headers?.get?.("content-length");
-  if (contentLength !== null && contentLength !== undefined && /^\\d+$/.test(contentLength)) {
+  if (contentLength !== null && contentLength !== undefined && /^\d+$/.test(contentLength)) {
     const hintedBytes = Number(contentLength);
     if (Number.isSafeInteger(hintedBytes) && hintedBytes > maxBytes) {
       throw sourceReadError("The stored source file exceeds the build file-size limit.", 413);
