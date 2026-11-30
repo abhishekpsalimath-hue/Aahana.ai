@@ -103,4 +103,85 @@ export function canTransitionOrchestrationTask({ state, actionScope, event, owne
   return freeze({ allowed: true, reason: "policy-allows-transition" });
 }
 
+
+const TASK_STATES = new Set([
+  "queued", "claimed", "checkpointed", "awaiting-owner-review", "blocked", "failed", "completed",
+]);
+
+/**
+ * Validate and return a minimal orchestration record.
+ * This intentionally excludes prompts, user content, credentials and arbitrary payloads.
+ * It is a data contract only; it does not persist or claim a record.
+ */
+export function validateOrchestrationTaskRecord(record) {
+  if (!record || typeof record !== "object" || Array.isArray(record)) {
+    throw new TypeError("Task record must be an object.");
+  }
+  const taskId = boundedText(record.taskId, "taskId", 100);
+  const workstream = boundedText(record.workstream, "workstream", 40);
+  const idempotencyKey = boundedText(record.idempotencyKey, "idempotencyKey", 180);
+  const title = boundedText(record.title, "title", 160);
+  const actionScope = boundedText(record.actionScope, "actionScope", 30);
+  if (!WORKSTREAM_SET.has(workstream)) throw new Error("Task workstream is outside the approved Aahana scope.");
+  if (actionScope !== "read-only" && actionScope !== "draft-change") throw new Error("Task action scope is protected.");
+  if (!TASK_STATES.has(record.state)) throw new Error("Task state is not recognised.");
+  if (!Number.isInteger(record.priority) || record.priority < 0 || record.priority > 100) throw new RangeError("Task priority must be an integer from 0 to 100.");
+  if (!Number.isInteger(record.attempt) || record.attempt < 0 || record.attempt > 20) throw new RangeError("Task attempt must be an integer from 0 to 20.");
+  if (!Number.isInteger(record.maxAttempts) || record.maxAttempts < 1 || record.maxAttempts > 20 || record.attempt > record.maxAttempts) {
+    throw new RangeError("Task maxAttempts must be 1 to 20 and cannot be below attempt.");
+  }
+  const createdAt = timestamp(record.createdAt, "createdAt");
+  const updatedAt = timestamp(record.updatedAt, "updatedAt");
+  if (updatedAt < createdAt) throw new RangeError("updatedAt cannot precede createdAt.");
+
+  let lease = null;
+  if (record.lease !== null && record.lease !== undefined) {
+    if (!record.lease || typeof record.lease !== "object" || Array.isArray(record.lease)) throw new TypeError("lease must be null or an object.");
+    lease = freeze({
+      workerId: boundedText(record.lease.workerId, "lease.workerId", 100),
+      claimToken: boundedText(record.lease.claimToken, "lease.claimToken", 180),
+      expiresAt: timestamp(record.lease.expiresAt, "lease.expiresAt"),
+    });
+  }
+  if (record.state === "claimed" && !lease) throw new Error("Claimed tasks require a lease.");
+  if (record.state !== "claimed" && lease) throw new Error("Only claimed tasks may hold an active lease.");
+
+  if (!Array.isArray(record.checkpoints) || record.checkpoints.length > 100) throw new RangeError("checkpoints must be an array containing at most 100 entries.");
+  const checkpointIds = new Set();
+  const checkpoints = record.checkpoints.map((item) => {
+    if (!item || typeof item !== "object" || Array.isArray(item)) throw new TypeError("Checkpoint must be an object.");
+    const checkpointId = boundedText(item.checkpointId, "checkpointId", 100);
+    const summary = boundedText(item.summary, "checkpoint.summary", 300);
+    const evidenceRef = boundedText(item.evidenceRef, "checkpoint.evidenceRef", 300);
+    const at = timestamp(item.at, "checkpoint.at");
+    if (checkpointIds.has(checkpointId)) throw new Error("Checkpoint IDs must be unique.");
+    if (at < createdAt || at > updatedAt) throw new RangeError("Checkpoint timestamp must fall within task lifetime.");
+    checkpointIds.add(checkpointId);
+    return freeze({ checkpointId, summary, evidenceRef, at });
+  });
+  if (record.state === "checkpointed" && checkpoints.length === 0) throw new Error("Checkpointed tasks require checkpoint evidence.");
+
+  let ownerApproval = null;
+  if (record.ownerApproval !== null && record.ownerApproval !== undefined) {
+    if (!record.ownerApproval || typeof record.ownerApproval !== "object" || Array.isArray(record.ownerApproval)) {
+      throw new TypeError("ownerApproval must be null or an object.");
+    }
+    ownerApproval = freeze({
+      approved: record.ownerApproval.approved === true,
+      approverId: boundedText(record.ownerApproval.approverId, "ownerApproval.approverId", 100),
+      evidenceRef: boundedText(record.ownerApproval.evidenceRef, "ownerApproval.evidenceRef", 300),
+      approvedAt: timestamp(record.ownerApproval.approvedAt, "ownerApproval.approvedAt"),
+    });
+    if (ownerApproval.approvedAt < createdAt || ownerApproval.approvedAt > updatedAt) throw new RangeError("Owner approval timestamp must fall within task lifetime.");
+  }
+  if (record.state === "completed" && actionScope === "draft-change" && (!ownerApproval || !ownerApproval.approved)) {
+    throw new Error("Completed draft-change tasks require recorded owner approval.");
+  }
+  return freeze({
+    taskId, workstream, idempotencyKey, title, actionScope, state: record.state,
+    priority: record.priority, attempt: record.attempt, maxAttempts: record.maxAttempts,
+    createdAt, updatedAt, lease, checkpoints: freeze(checkpoints), ownerApproval,
+  });
+}
+
 export const AAHANA_ORCHESTRATION_WORKSTREAMS = WORKSTREAMS;
