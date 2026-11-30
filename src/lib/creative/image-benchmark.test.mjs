@@ -108,6 +108,9 @@ test("requires a separate cultural-iconography score for sacred imagery", () => 
     result({ caseId: "IMG-061", category: "sacred" }),
   ]), /needs a valid culturalIconographyFidelity/);
   assert.throws(() => summarizeImageBenchmark([
+    result({ caseId: "IMG-061", category: " sacred " }),
+  ]), /needs a valid culturalIconographyFidelity/);
+  assert.throws(() => summarizeImageBenchmark([
     result({ culturalIconographyFidelity: 4 }),
   ]), /cannot use culturalIconographyFidelity outside the sacred category/);
   assert.throws(() => summarizeImageBenchmark([
