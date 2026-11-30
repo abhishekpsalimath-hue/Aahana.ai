@@ -5,6 +5,7 @@ const SCRIPT_LABELS = Object.freeze([
   ["Malayalam", "Malayalam"],
   ["Bengali", "Bengali"],
   ["Gujarati", "Gujarati"],
+  ["Odia", "Odia"],
   ["Gurmukhi", "Gurmukhi"],
   ["Devanagari", "Devanagari"],
   ["Arabic", "Arabic-derived"],
