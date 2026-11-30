@@ -2,6 +2,7 @@ import { readSecurityEventLedger } from "./security-event-ledger.mjs";
 
 const TRUSTED_REVIEWS = new WeakSet();
 const SAFE_ID = /^[a-zA-Z0-9][a-zA-Z0-9_-]{0,63}$/;
+const safeId = (value) => typeof value === "string" && SAFE_ID.test(value);
 const CREATE_KEYS = new Set(["incidentId", "tenantId", "eventId", "createdBy", "createdAt"]);
 
 function readOwnDataRecord(value, allowedKeys) {
@@ -51,9 +52,9 @@ function sealReview(fields) {
  */
 export function createSecurityIncidentReview(ledger, input = {}) {
   const values = readOwnDataRecord(input, CREATE_KEYS);
-  if (!values || !SAFE_ID.test(values.incidentId ?? "") ||
-      !SAFE_ID.test(values.tenantId ?? "") || !SAFE_ID.test(values.eventId ?? "") ||
-      !SAFE_ID.test(values.createdBy ?? "") || !validIsoTimestamp(values.createdAt)) {
+  if (!values || !safeId(values.incidentId) ||
+      !safeId(values.tenantId) || !safeId(values.eventId) ||
+      !safeId(values.createdBy) || !validIsoTimestamp(values.createdAt)) {
     return { ok: false, error: "Incident review metadata is malformed or incomplete.", review: null };
   }
 
@@ -97,7 +98,7 @@ export function transitionSecurityIncidentReview(review, action, evidence = {}) 
 
   if (action === "acknowledge") {
     const values = readOwnDataRecord(evidence, new Set(["reviewerId", "reviewedAt", "note"]));
-    if (!values || review.status !== "open" || !SAFE_ID.test(values.reviewerId ?? "") ||
+    if (!values || review.status !== "open" || !safeId(values.reviewerId) ||
         !validIsoTimestamp(values.reviewedAt) || !boundedNote(values.note, 500) ||
         Date.parse(values.reviewedAt) < Date.parse(review.createdAt)) {
       return { ok: false, review, error: "A valid human acknowledgement after incident creation is required." };
@@ -116,7 +117,7 @@ export function transitionSecurityIncidentReview(review, action, evidence = {}) 
 
   if (action === "resolve") {
     const values = readOwnDataRecord(evidence, new Set(["reviewerId", "resolvedAt", "note", "evidenceReference"]));
-    if (!values || review.status !== "acknowledged" || !SAFE_ID.test(values.reviewerId ?? "") ||
+    if (!values || review.status !== "acknowledged" || !safeId(values.reviewerId) ||
         !validIsoTimestamp(values.resolvedAt) || Date.parse(values.resolvedAt) < Date.parse(review.acknowledgedAt) ||
         !boundedNote(values.note, 1000) ||
         typeof values.evidenceReference !== "string" ||
