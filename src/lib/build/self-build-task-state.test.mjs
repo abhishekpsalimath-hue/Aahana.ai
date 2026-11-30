@@ -58,7 +58,7 @@ test("claims queued work with a bounded lease and increments attempts once", () 
   assert.throws(() => claimSelfBuildTask(task, { workerId: "worker-b", now: 2001 }), /Only queued/);
   assert.throws(() => transitionSelfBuildTask(task, {
     to: "executing", workerId: "worker-a", now: 2100,
-  }), /Invalid task transition/);
+  }), /explicit owner approval/);
   const claimedWithoutApproval = claimSelfBuildTask(base(), { workerId: "worker-a", now: 2200 });
   assert.throws(() => transitionSelfBuildTask(claimedWithoutApproval, {
     to: "executing", workerId: "worker-a", now: 2300,
