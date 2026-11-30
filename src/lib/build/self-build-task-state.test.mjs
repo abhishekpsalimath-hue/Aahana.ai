@@ -51,8 +51,9 @@ test("enforces the plan, approval, execution, validation, proposal sequence", ()
   task = transitionSelfBuildTask(task, { to: "awaiting_approval", workerId: "worker-a", now: 2200 });
   assert.equal(task.lease, null);
   assert.throws(() => transitionSelfBuildTask(task, { to: "proposed", now: 2300, result: { url: "https://example.com/pr/1" } }), /Invalid task transition/);
-  task = transitionSelfBuildTask(task, { to: "executing", now: 2300, reason: "owner approved" });
-  task = claimSelfBuildTask({ ...task, state: "queued", lease: null }, { workerId: "worker-b", now: 2400 });
+  task = transitionSelfBuildTask(task, { to: "queued", now: 2300, reason: "owner approved" });
+  task = claimSelfBuildTask(task, { workerId: "worker-b", now: 2400 });
+  task = transitionSelfBuildTask(task, { to: "executing", workerId: "worker-b", now: 2450 });
   task = transitionSelfBuildTask(task, { to: "validating", workerId: "worker-b", now: 2500 });
   task = transitionSelfBuildTask(task, {
     to: "proposed", workerId: "worker-b", now: 2600,
@@ -68,7 +69,8 @@ test("recovers an expired lease and fails closed after the retry budget", () => 
   assert.equal(queued.state, "queued");
   assert.equal(queued.lease, null);
   const second = claimSelfBuildTask(queued, { workerId: "worker-b", now: 4000, leaseMs: 1000 });
-  const third = claimSelfBuildTask({ ...second, state: "queued", lease: null }, { workerId: "worker-c", now: 6000, leaseMs: 1000 });
+  const requeued = recoverExpiredSelfBuildTask(second, { now: 5000 });
+  const third = claimSelfBuildTask(requeued, { workerId: "worker-c", now: 6000, leaseMs: 1000 });
   const failed = recoverExpiredSelfBuildTask(third, { now: 7000 });
   assert.equal(failed.state, "failed");
   assert.match(failed.failure, /retry budget was exhausted/);
