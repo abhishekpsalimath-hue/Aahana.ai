@@ -86,3 +86,24 @@ test("Shield event triage rejects hostile proxies, revoked proxies and accessor 
   assert.equal(classifySecurityEvent(accessor).accepted, false);
   assert.equal(invoked, false);
 });
+
+test("Shared access policy fails closed on hostile, accessor-backed and unsupported input", () => {
+  const hostile = new Proxy({}, { ownKeys() { throw new Error("blocked"); } });
+  assert.equal(authorizeWorkspaceAction(hostile).allowed, false);
+
+  let invoked = false;
+  const accessor = {
+    actorTenantId: "t1",
+    resourceTenantId: "t1",
+    role: "owner",
+    permission: "workspace.read",
+    get mfaVerified() { invoked = true; return true; },
+  };
+  assert.equal(authorizeWorkspaceAction(accessor).allowed, false);
+  assert.equal(invoked, false);
+
+  assert.equal(authorizeWorkspaceAction({
+    actorTenantId: "t1", resourceTenantId: "t1", role: "owner",
+    permission: "workspace.read", isAdmin: true,
+  }).allowed, false);
+});
