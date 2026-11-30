@@ -147,7 +147,7 @@ export default function UniverseScene() {
     scene.add(rimLight);
 
     // Mobile/low-power devices retain the layered sky but use bounded particle buffers.
-    const starCount = lowPower ? 1800 : compact ? 3000 : 4800;
+    const starCount = lowPower ? 1800 : compact ? 3600 : 20000;
     const starPositions = new Float32Array(starCount * 3);
     const starColors = new Float32Array(starCount * 3);
     const palette = [new THREE.Color(0xffffff), new THREE.Color(0xffdfbd), new THREE.Color(0xcbb5ff), new THREE.Color(0x9caef0)];
