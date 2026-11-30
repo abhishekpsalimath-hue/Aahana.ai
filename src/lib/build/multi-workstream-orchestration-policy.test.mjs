@@ -83,6 +83,7 @@ test("fails closed on unknown workstreams, non-queued tasks, duplicate identitie
   assert.throws(() => selectParallelWorkstreamCandidates({ tasks: [task("core-assistant"), task("core-assistant")]}), /Task IDs must be unique/);
   assert.throws(() => selectParallelWorkstreamCandidates({ tasks: [task("core-assistant"), task("build-intelligence", { taskId: "second", idempotencyKey: "key-core-assistant" })]}), /Idempotency keys must be unique/);
   assert.throws(() => selectParallelWorkstreamCandidates({ tasks: [], maxWorkstreams: 8 }), /between 1 and 7/);
+  assert.throws(() => selectParallelWorkstreamCandidates({ tasks: [task("core-assistant", { createdAt: 901 })], now: 900 }), /cannot be in the future/);
   assert.throws(() => selectParallelWorkstreamCandidates({ tasks: [task("core-assistant")], activeWorkstreams: ["unknown"] }), /outside the approved/);
 });
 
@@ -202,6 +203,14 @@ test("rejects invalid retry counts, backwards timestamps, duplicate checkpoints 
     state: "checkpointed", updatedAt: 150, checkpoints: [duplicate, duplicate],
   })), /Checkpoint IDs must be unique/);
   assert.throws(() => validateOrchestrationTaskRecord(record({ actionScope: "production-deploy" })), /protected/);
+  assert.throws(() => validateOrchestrationTaskRecord(record({
+    state: "checkpointed", updatedAt: 150,
+    checkpoints: [{ checkpointId: "cp-bad", summary: "No raw payload", evidenceRef: "private user prompt", at: 150 }],
+  })), /opaque evidence reference/);
+  assert.throws(() => validateOrchestrationTaskRecord(record({
+    state: "checkpointed", updatedAt: 150,
+    checkpoints: [{ checkpointId: "cp-bad-url", summary: "No query string", evidenceRef: "ci://run/123?token=secret", at: 150 }],
+  })), /opaque evidence reference/);
 });
 
 test("requires a verified owner decision to approve or reject a pending review", () => {
