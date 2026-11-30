@@ -1,6 +1,6 @@
 # Stage 1 — Core Assistant Prompt Baseline Gate
 
-Status: **baseline reconstruction in progress — no prompt refactor started**
+Status: **Stage 1 extraction implemented; 72-case byte-equivalence gate and exact-head CI passed; draft review only**
 
 ## Immutable source baseline
 
@@ -50,24 +50,23 @@ Each case records the exact composed system prompt, byte length, SHA-256, select
 - The source route was fetched successfully from `main`; its current blob SHA is recorded above.
 - The repository's package scripts confirm the native test runner is Node's built-in test runner.
 - The previously mentioned `eval/offline-harness` branch and `evals/` directory were not found during the earlier repository inspection. The claimed 440/440 result is therefore **unverified** and is not accepted as a baseline.
-- The GitHub code-search endpoint did not return the previously referenced assistant-evaluation files in this pass. Their paths and current existence must be resolved from the actual repository tree before relying on them.
+- The earlier code-search limitation is historical and does not block this Stage 1 change; no external evaluation score is used as release evidence.
 - The 72-case golden snapshot fixture has now been captured on the isolated branch from the exact pinned route and helper blob SHAs listed below. It contains complete prompt text, UTF-8 byte lengths and SHA-256 digests for all six modes × twelve scenarios.
-- The prompt builder has been extracted into `src/lib/ai/system-prompt.mjs`; the chat route now delegates to it. A test compares the extracted builder output byte-for-byte against every stored snapshot. CI has not yet run on this draft branch, so the gate is **implemented but not yet CI-verified**.
+- The prompt builder is extracted into `src/lib/ai/system-prompt.mjs`; the chat route delegates to it. Exact-head GitHub Actions run `46373438280` completed successfully, including the full `npm run build` command (`npm test` and Next.js production build). Independent replay matched 72/72 complete prompt strings, byte lengths and SHA-256 digests. The gate is **implemented and CI-verified**.
 
-## Safe next sequence
+## Stage 1 completion and remaining release gate
 
-1. Reconfirm the full source tree and all existing prompt-related tests from the pinned baseline.
-2. Identify a no-behaviour-change way to execute the existing prompt composition and capture the 72 outputs. If that requires a test seam, isolate it and prove the route's current output is unchanged before modularising.
-3. Commit the baseline fixtures and capture script on this branch.
-4. Run `node --test`, lint, and production build in CI; inspect all results.
-5. Only after snapshots exist, move prompt strings into named blocks and compose them in the original order.
-6. Run byte-for-byte equality against all 72 fixtures. Any difference is a failure requiring investigation, not an acceptable cleanup.
+1. The baseline is pinned to production commit `5276ca5ea73aaf6c5283e7e81c69b4124fbab9bb`.
+2. The extracted builder and 72-case fixture are committed on this isolated branch.
+3. Exact-head CI passed; independent replay confirmed 72/72 exact matches.
+4. Vercel preview creation was rate-limited by the project's daily deployment quota; this is not a successful preview and must not be represented as one.
+5. Remaining before release: human review of the route-only diff and, when the preview quota permits, a preview smoke test. Merge/deploy still requires explicit owner approval.
 
 ## Parallel workstream boundaries
 
-- **Core Assistant:** active; Stage 1 baseline gate only until snapshots are captured.
-- **Creative Intelligence:** audit existing generation routes, provider adapters, validation, cancellation, output persistence, and UI contracts. Do not activate providers, change credentials, or modify generation behaviour in parallel with the prompt baseline.
-- **Autonomous Aahana Agent:** audit current task queue/worker boundaries, owner approval gates, allowed write paths, audit trail, cancellation, and isolation. No task execution or permission expansion.
+- **Core Assistant:** Stage 1 prompt extraction and baseline gate are implemented; multilingual transliteration work remains isolated in PR #281.
+- **Creative Intelligence:** benchmark hard-failure gate is isolated in PR #283; no provider activation, credential changes, or generation-behaviour changes are authorised.
+- **Autonomous Aahana Agent:** owner-gated self-build candidate is isolated in PR #273; authenticated owner-flow E2E and security review remain outstanding. No task execution or permission expansion.
 - **Universe:** parked behind the three current priorities.
 - **Student Mode:** frozen; no changes.
 
@@ -144,7 +143,7 @@ PR #273 is materially broader than a continuously running autonomous worker: its
 ### Autonomous Aahana Agent — integration and release gaps
 
 - PR #273 has two successful CI check-runs, but its own description still requires authenticated owner-flow E2E, GitHub App permission review and abuse/security testing.
-- The PR adds `src/app/experience-lab/self-build-panel.jsx`, but its changed-file list does not include a page/workspace integration that renders that component. The component is therefore not proven reachable from the current product UI.
+- PR #273 now adds a server-rendered `/experience-lab` page that mounts the self-build panel. The earlier component-only integration gap is closed in the latest candidate; authenticated owner-flow reachability is still not verified.
 - PR #260 also adds the panel component; its only `assistant-workspace.jsx` hunk is a blank line, not a component import/render. It does not close the UI integration gap.
 - The owner-only backend candidate has meaningful controls (short-lived approval tokens, pinned base SHA, path allowlist, bounded proposals, isolated validation, no merge/deploy). Those controls do not substitute for proving the UI is wired, the owner flow works end-to-end, or the GitHub App installation has least-privilege permissions.
 - The current production tree has only a pure autonomous progress-report formatter. It does not schedule tasks or run an autonomous worker. Do not describe Aahana as continuously self-building yet.
