@@ -296,7 +296,7 @@ function makeSceneModel(group,id,selectedPlanet=null,cellFocus="all",chemistryMo
           { role:"carbon", position:[0,0,0], radius:.31, color:0x737b8d },
           { role:"oxygen", position:[.9,0,0], radius:.27, color:0xe66b78 },
         ],
-        bonds:[[0,1],[1,2]],
+        bonds:[[0,1,2],[1,2,2]],
       },
       methane: {
         atoms: [
@@ -320,7 +320,17 @@ function makeSceneModel(group,id,selectedPlanet=null,cellFocus="all",chemistryMo
     };
     const molecule = definitions[chemistryMolecule] || definitions.water;
     if(chemistryShowBonds){
-      molecule.bonds.forEach(([from,to])=>rod(group,molecule.atoms[from].position,molecule.atoms[to].position,0xb9c8e2,.035));
+      molecule.bonds.forEach(([from,to,order=1])=>{
+        const start=new THREE.Vector3(...molecule.atoms[from].position);
+        const end=new THREE.Vector3(...molecule.atoms[to].position);
+        const direction=end.clone().sub(start).normalize();
+        const reference=Math.abs(direction.z)<.9?new THREE.Vector3(0,0,1):new THREE.Vector3(0,1,0);
+        const offset=direction.clone().cross(reference).normalize();
+        for(let bond=0;bond<order;bond++){
+          const shift=offset.clone().multiplyScalar((bond-(order-1)/2)*.12);
+          rod(group,start.clone().add(shift).toArray(),end.clone().add(shift).toArray(),0xb9c8e2,.025);
+        }
+      });
     }
     molecule.atoms.forEach((atom)=>{
       const selected=chemistryFocus==="all"||chemistryFocus===atom.role;
