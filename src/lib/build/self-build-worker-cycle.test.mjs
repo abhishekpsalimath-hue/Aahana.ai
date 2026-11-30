@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { runSelfBuildWorkerCycle } from "./self-build-worker-cycle.mjs";
 
 const makeTask = (overrides = {}) => ({
-  id: "task-1", idempotencyKey: "test:core:1", workstream: "core-assistant",
+  id: "task-1", idempotencyKey: "test:core:1", workstream: "core",
   title: "Improve reliability", description: "Add a deterministic regression.",
   baseSha: "a".repeat(40), approvedAt: 1000, approvedBy: "owner-1", ...overrides,
 });
@@ -65,6 +65,19 @@ test("returns idle without invoking the executor when no approved task exists", 
   });
   assert.deepEqual(result, { status: "idle", reason: "no-approved-task" });
   assert.equal(executed, false);
+});
+
+test("accepts work across all six Aahana roadmap pillars", async () => {
+  const pillars = ["core", "aahana", "image", "flow", "shield", "universe"];
+  for (const workstream of pillars) {
+    const store = makeStore({ task: makeTask({ workstream }) });
+    const result = await runSelfBuildWorkerCycle({
+      store, workerId: "worker-a",
+      execute: async () => ({ status: "blocked", reason: "Awaiting the next approved implementation step." }),
+    });
+    assert.equal(result.status, "blocked", workstream);
+    assert.equal(store.calls.filter(([name]) => name === "finish").length, 1, workstream);
+  }
 });
 
 test("rejects Student Mode and unapproved claims before execution, then releases the lease", async () => {
