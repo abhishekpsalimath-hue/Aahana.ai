@@ -118,6 +118,7 @@ export function validateOrchestrationTaskRecord(record) {
     throw new TypeError("Task record must be an object.");
   }
   const taskId = boundedText(record.taskId, "taskId", 100);
+  const ownerId = boundedText(record.ownerId, "ownerId", 100);
   const workstream = boundedText(record.workstream, "workstream", 40);
   const idempotencyKey = boundedText(record.idempotencyKey, "idempotencyKey", 180);
   const title = boundedText(record.title, "title", 160);
@@ -178,7 +179,7 @@ export function validateOrchestrationTaskRecord(record) {
     throw new Error("Completed draft-change tasks require recorded owner approval.");
   }
   return freeze({
-    taskId, workstream, idempotencyKey, title, actionScope, state: record.state,
+    taskId, ownerId, workstream, idempotencyKey, title, actionScope, state: record.state,
     priority: record.priority, attempt: record.attempt, maxAttempts: record.maxAttempts,
     createdAt, updatedAt, lease, checkpoints: freeze(checkpoints), ownerApproval,
   });
