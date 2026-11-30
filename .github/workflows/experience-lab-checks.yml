@@ -14,7 +14,9 @@ on:
       - fix/build-workspace-size-preflight
       - fix/build-preview-oidc-runtime-detection
       - integration/creative-continuity-mainline
+      - feat/aahana-flow-shield-mainline-reconciled
       - fix/core-knowledge-intelligence-mainline
+      - feat/aahana-flow-shield-mainline-reconciled
     paths:
       - "src/app/experience-lab/**"
       - "src/app/universe-lab/**"
@@ -29,6 +31,14 @@ on:
       - "src/lib/build/**"
       - "src/lib/chat/**"
       - "src/lib/creative/**"
+      - "src/app/flow/**"
+      - "src/app/shield/**"
+      - "src/lib/agent/**"
+      - "src/lib/flow/**"
+      - "src/lib/security/**"
+      - "src/lib/shield/**"
+      - "src/lib/products/**"
+      - "tests/**"
       - ".github/workflows/experience-lab-checks.yml"
       - "package.json"
   push:
