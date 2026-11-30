@@ -16,7 +16,6 @@ on:
       - integration/creative-continuity-mainline
       - feat/aahana-flow-shield-mainline-reconciled
       - fix/core-knowledge-intelligence-mainline
-      - feat/aahana-flow-shield-mainline-reconciled
     paths:
       - "src/app/experience-lab/**"
       - "src/app/universe-lab/**"
@@ -55,6 +54,7 @@ on:
       - feat/creative-director-multimodel-foundation
       - release/assistance-creative-mainline
       - integration/creative-continuity-mainline
+      - feat/aahana-flow-shield-mainline-reconciled
     paths:
       - "src/app/experience-lab/**"
       - "src/app/api/build/**"
@@ -65,6 +65,14 @@ on:
       - "src/components/universe-scene.jsx"
       - "src/lib/build/**"
       - "src/lib/creative/**"
+      - "src/app/flow/**"
+      - "src/app/shield/**"
+      - "src/lib/agent/**"
+      - "src/lib/flow/**"
+      - "src/lib/security/**"
+      - "src/lib/shield/**"
+      - "src/lib/products/**"
+      - "tests/**"
       - ".github/workflows/experience-lab-checks.yml"
       - "package.json"
 
