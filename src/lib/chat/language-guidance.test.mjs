@@ -34,3 +34,27 @@ test("handles mixed-script text and avoids overclaiming language identity", () =
   assert.match(guidance, /assume a specific language solely/);
   assert.ok(SUPPORTED_SCRIPT_LABELS.includes("Gurmukhi"));
 });
+
+
+test("recognizes Kannada written in Latin transliteration and preserves that script", () => {
+  const guidance = getLanguageGuidance("ivattina AI updates mattu recent developments heli");
+  assert.match(guidance, /Kannada using Latin transliteration/);
+  assert.match(guidance, /using Latin transliteration, preserving the user's chosen script/);
+  assert.match(guidance, /Do not switch to the native writing system or English/);
+});
+
+test("recognizes Hindi written in Latin transliteration and preserves that script", () => {
+  const guidance = getLanguageGuidance("aaj ki taaza khabrein sources ke saath bataiye");
+  assert.match(guidance, /Hindi using Latin transliteration/);
+  assert.match(guidance, /preserving the user's chosen script/);
+});
+
+test("does not guess a transliterated language from one borrowed or ambiguous word", () => {
+  assert.equal(getLanguageGuidance("Explain what ivattu means in English"), "");
+  assert.equal(getLanguageGuidance("Can you explain the word kya?"), "");
+  assert.equal(getLanguageGuidance("I need help with my project today"), "");
+});
+
+test("does not guess when Kannada and Hindi transliteration markers are tied", () => {
+  assert.equal(getLanguageGuidance("aaj kya ivattu hege"), "");
+});
