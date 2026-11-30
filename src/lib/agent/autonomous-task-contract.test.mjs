@@ -92,6 +92,8 @@ test("failed task retries require an idempotency key and stop after three attemp
   assert.equal(queued.ok, true);
   const secondRun = transitionAutonomousTask(queued.task, "running").task;
   const secondFailed = transitionAutonomousTask(secondRun, "failed").task;
+  assert.equal(transitionAutonomousTask(secondFailed, "queued", { retryKey: "retry-0001" }).ok, true);
+  assert.equal(transitionAutonomousTask(secondFailed, "queued", { retryKey: "retry-0002" }).task.lastRetryKey, "retry-0002");
   const queuedAgain = transitionAutonomousTask(secondFailed, "queued", { retryKey: "retry-0002" });
   const thirdRun = transitionAutonomousTask(queuedAgain.task, "running").task;
   const thirdFailed = transitionAutonomousTask(thirdRun, "failed").task;
