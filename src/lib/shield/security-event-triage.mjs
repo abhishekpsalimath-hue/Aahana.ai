@@ -10,37 +10,47 @@ const RULES = Object.freeze({
 const SAFE_ID = /^[a-zA-Z0-9][a-zA-Z0-9_-]{0,63}$/;
 
 export function classifySecurityEvent(event) {
-  if (!event || typeof event !== "object" || Array.isArray(event) ||
-      (Object.getPrototypeOf(event) !== Object.prototype && Object.getPrototypeOf(event) !== null)) {
-    return { accepted: false, error: "Event must be a plain structured metadata record.", event: null };
+  try {
+    if (!event || typeof event !== "object" || Array.isArray(event)) {
+      return { accepted: false, error: "Event must be a plain structured metadata record.", event: null };
+    }
+    const prototype = Object.getPrototypeOf(event);
+    if (prototype !== Object.prototype && prototype !== null) {
+      return { accepted: false, error: "Event must be a plain structured metadata record.", event: null };
+    }
+    const allowedKeys = new Set(["eventId", "tenantId", "type", "occurredAt"]);
+    const ownKeys = Reflect.ownKeys(event);
+    if (ownKeys.length !== allowedKeys.size ||
+        ownKeys.some((key) => typeof key !== "string" || !allowedKeys.has(key))) {
+      return { accepted: false, error: "Event contains unsupported fields; submit metadata only.", event: null };
+    }
+    const values = Object.create(null);
+    for (const key of ownKeys) {
+      const descriptor = Object.getOwnPropertyDescriptor(event, key);
+      if (!descriptor || !Object.hasOwn(descriptor, "value")) {
+        return { accepted: false, error: "Required event fields must be own data properties.", event: null };
+      }
+      values[key] = descriptor.value;
+    }
+    if (typeof values.type !== "string" || !Object.hasOwn(RULES, values.type) ||
+        typeof values.tenantId !== "string" || !SAFE_ID.test(values.tenantId) ||
+        typeof values.eventId !== "string" || !SAFE_ID.test(values.eventId) ||
+        typeof values.occurredAt !== "string" || !Number.isFinite(Date.parse(values.occurredAt))) {
+      return { accepted: false, error: "Event type, identifiers or timestamp are invalid.", event: null };
+    }
+    const rule = RULES[values.type];
+    return {
+      accepted: true,
+      event: Object.freeze({
+        eventId: values.eventId, tenantId: values.tenantId, type: values.type,
+        occurredAt: new Date(values.occurredAt).toISOString(),
+        severity: rule.severity, recommendedResponse: rule.response,
+        requiresHumanReview: true, automatedRemediation: false,
+      }),
+    };
+  } catch {
+    return { accepted: false, error: "Event metadata could not be safely inspected.", event: null };
   }
-  const allowedKeys = new Set(["eventId", "tenantId", "type", "occurredAt"]);
-  if (Reflect.ownKeys(event).some((key) => typeof key !== "string" || !allowedKeys.has(key))) {
-    return { accepted: false, error: "Event contains unsupported fields; submit metadata only.", event: null };
-  }
-  const type = Object.getOwnPropertyDescriptor(event, "type");
-  const tenant = Object.getOwnPropertyDescriptor(event, "tenantId");
-  const eventId = Object.getOwnPropertyDescriptor(event, "eventId");
-  const occurredAt = Object.getOwnPropertyDescriptor(event, "occurredAt");
-  if (![type, tenant, eventId, occurredAt].every((item) => item && Object.hasOwn(item, "value"))) {
-    return { accepted: false, error: "Required event fields must be own data properties.", event: null };
-  }
-  if (typeof type.value !== "string" || !Object.hasOwn(RULES, type.value) ||
-      typeof tenant.value !== "string" || !SAFE_ID.test(tenant.value) ||
-      typeof eventId.value !== "string" || !SAFE_ID.test(eventId.value) ||
-      typeof occurredAt.value !== "string" || !Number.isFinite(Date.parse(occurredAt.value))) {
-    return { accepted: false, error: "Event type, identifiers or timestamp are invalid.", event: null };
-  }
-  const rule = RULES[type.value];
-  return {
-    accepted: true,
-    event: Object.freeze({
-      eventId: eventId.value, tenantId: tenant.value, type: type.value,
-      occurredAt: new Date(occurredAt.value).toISOString(),
-      severity: rule.severity, recommendedResponse: rule.response,
-      requiresHumanReview: true, automatedRemediation: false,
-    }),
-  };
 }
 
 export const SHIELD_EVENT_TYPES = Object.freeze(Object.keys(RULES));
