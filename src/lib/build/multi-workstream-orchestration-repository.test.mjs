@@ -42,6 +42,23 @@ function makeAdapter() {
     async getOwned(ownerId, taskId) {
       return rows.get(ownerId + "::" + taskId) ?? null;
     },
+    async recoverExpiredLeases({ ownerId, now, limit }) {
+      const candidates = [...rows.entries()].filter(([index, record]) =>
+        index.startsWith(ownerId + "::") &&
+        record.task.state === "claimed" &&
+        record.task.lease.expiresAt <= now).slice(0, limit);
+      return candidates.map(([index, current]) => {
+        const state = current.task.attempt >= current.task.maxAttempts
+          ? "failed"
+          : current.task.checkpoints.length ? "checkpointed" : "queued";
+        const record = {
+          revision: current.revision + 1,
+          task: { ...current.task, state, lease: null, updatedAt: now },
+        };
+        rows.set(index, record);
+        return record;
+      });
+    },
     async claimNextAtomic({ ownerId, workerId, workstream, now, leaseExpiresAt }) {
       const candidate = [...rows.entries()].find(([index, record]) =>
         index.startsWith(ownerId + "::") &&
@@ -77,7 +94,7 @@ function makeAdapter() {
 test("requires every atomic persistence and owner-verification adapter operation", () => {
   assert.throws(() => createOrchestrationTaskRepository(), /insertIfAbsent/);
   assert.throws(() => createOrchestrationTaskRepository({
-    insertIfAbsent() {}, getOwned() {}, claimNextAtomic() {}, compareAndSwap() {},
+    insertIfAbsent() {}, getOwned() {}, claimNextAtomic() {}, recoverExpiredLeases() {}, compareAndSwap() {},
   }), /verifyOwnerDecision/);
 });
 
@@ -246,4 +263,41 @@ test("refuses timestamps moving backwards and tasks outside the owner scope", as
     ownerId: "owner-1", taskId: "task-1", expectedRevision: claimed.revision,
     event: "fail", now: 109,
   }), /timestamps cannot move backwards/);
+});
+
+test("recovers expired leases atomically and fences stale workers by revision", async () => {
+  const repository = createOrchestrationTaskRepository(makeAdapter());
+  await repository.enqueue(makeTask());
+  const claimed = await repository.claimNext({
+    ownerId: "owner-1", workerId: "worker-1", workstream: "core-assistant",
+    now: 110, leaseExpiresAt: 150,
+  });
+  const recovered = await repository.recoverExpiredLeases({ ownerId: "owner-1", now: 150 });
+  assert.equal(recovered.length, 1);
+  assert.equal(recovered[0].task.state, "queued");
+  assert.equal(recovered[0].task.lease, null);
+  assert.equal(recovered[0].revision, claimed.revision + 1);
+  const stale = await repository.transition({
+    ownerId: "owner-1", taskId: "task-1", expectedRevision: claimed.revision,
+    event: "fail", now: 160,
+  });
+  assert.equal(stale.status, "conflict");
+  const reclaimed = await repository.claimNext({
+    ownerId: "owner-1", workerId: "worker-2", workstream: "core-assistant",
+    now: 160, leaseExpiresAt: 250,
+  });
+  assert.equal(reclaimed.task.attempt, 2);
+  assert.equal(reclaimed.task.lease.workerId, "worker-2");
+});
+
+test("marks a task failed when its final allowed lease expires", async () => {
+  const repository = createOrchestrationTaskRepository(makeAdapter());
+  await repository.enqueue(makeTask({ attempt: 2, maxAttempts: 3 }));
+  const claimed = await repository.claimNext({
+    ownerId: "owner-1", workerId: "worker-1", workstream: "core-assistant",
+    now: 110, leaseExpiresAt: 150,
+  });
+  assert.equal(claimed.task.attempt, 3);
+  const recovered = await repository.recoverExpiredLeases({ ownerId: "owner-1", now: 150 });
+  assert.equal(recovered[0].task.state, "failed");
 });
