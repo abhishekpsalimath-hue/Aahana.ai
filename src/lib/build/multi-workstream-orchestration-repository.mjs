@@ -39,7 +39,7 @@ function sameTaskSnapshot(left, right) {
  * - insertIfAbsent: unique on ownerId + idempotencyKey; append task.enqueued only on insert.
  * - getOwned: owner-filtered task read.
  * - claimNextAtomic: one transaction selects and claims one eligible task,
- *   checks retry budget and active lease, increments attempt, and writes a lease.
+ *   checks retry budget and active lease, increments attempt, writes a lease, and appends task.claimed.
  * - recoverExpiredLeases: atomically fences expired workers, recovers/requeues eligible tasks, and appends task.lease_expired.
  * - compareAndSwap: atomic owner-scoped revision check, replacement and immutable audit-event append.
  * - verifyOwnerDecision: server-side check that the authenticated approver is the task owner.
