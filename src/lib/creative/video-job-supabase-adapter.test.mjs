@@ -143,12 +143,12 @@ test("rejects retryable failed jobs once the maximum attempt count is reached", 
 });
 
 
-test("rejects a mismatched idempotency key and owner in the returned database row", async () => {
+test("rejects an empty idempotency key returned by storage", async () => {
   const client = fakeClient();
   const adapter = createSupabaseVideoJobAdapter(client);
   await adapter.insertIfAbsent({ ownerId: job.ownerId, idempotencyKey: job.idempotencyKey, job, revision: 1 });
-  client.rows[0].idempotency_key = "another-key";
-  await assert.rejects(adapter.getOwned(job.ownerId, job.id), /mismatched identity/);
+  client.rows[0].idempotency_key = "";
+  await assert.rejects(adapter.getOwned(job.ownerId, job.id), /invalid fields/);
 });
 
 test("persists queued cancellation as a revisioned transition, not an initial insert", async () => {
