@@ -99,7 +99,15 @@ async function getInstallationToken(config, env, fetchImpl, signal) {
   const data = await githubRequest(
     "/app/installations/" + encodeURIComponent(installationId) + "/access_tokens",
     jwt,
-    { fetchImpl, signal, method: "POST", body: { repositories: [repositoryName] } },
+    {
+      fetchImpl,
+      signal,
+      method: "POST",
+      body: {
+        repositories: [repositoryName],
+        permissions: { contents: "write", pull_requests: "write" },
+      },
+    },
   );
   if (typeof data.token !== "string" || !data.token) {
     throw new Error("GitHub did not issue a repository installation token.");
