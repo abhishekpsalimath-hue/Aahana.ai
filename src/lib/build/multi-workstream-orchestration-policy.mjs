@@ -98,13 +98,14 @@ export function selectParallelWorkstreamCandidates({
 export function canTransitionOrchestrationTask({ state, actionScope, event, ownerApproved = false, ownerDecisionVerified = false } = {}) {
   const scopes = new Set(["read-only", "draft-change"]);
   const transitions = {
-    queued: new Set(["claim", "block", "fail"]),
-    claimed: new Set(["checkpoint", "request-owner-review", "complete", "fail", "release"]),
-    checkpointed: new Set(["claim", "request-owner-review", "complete", "fail", "release"]),
-    "awaiting-owner-review": new Set(["approve", "reject", "complete", "fail"]),
-    blocked: new Set(["queue", "fail"]),
-    failed: new Set(["queue"]),
+    queued: new Set(["claim", "block", "fail", "cancel"]),
+    claimed: new Set(["checkpoint", "request-owner-review", "complete", "fail", "release", "cancel"]),
+    checkpointed: new Set(["claim", "request-owner-review", "complete", "fail", "release", "cancel"]),
+    "awaiting-owner-review": new Set(["approve", "reject", "complete", "fail", "cancel"]),
+    blocked: new Set(["queue", "fail", "cancel"]),
+    failed: new Set(["queue", "cancel"]),
     completed: new Set(),
+    cancelled: new Set(),
   };
   if (!scopes.has(actionScope)) return freeze({ allowed: false, reason: "protected-action-scope" });
   if (!Object.hasOwn(transitions, state) || !transitions[state].has(event)) return freeze({ allowed: false, reason: "invalid-transition" });
@@ -118,7 +119,7 @@ export function canTransitionOrchestrationTask({ state, actionScope, event, owne
 
 
 const TASK_STATES = new Set([
-  "queued", "claimed", "checkpointed", "awaiting-owner-review", "blocked", "failed", "completed",
+  "queued", "claimed", "checkpointed", "awaiting-owner-review", "blocked", "failed", "completed", "cancelled",
 ]);
 
 /**
