@@ -80,6 +80,7 @@ export async function POST(request) {
           cache: "no-store",
         });
         if (!sourceResponse.ok) {
+          await sourceResponse.body?.cancel().catch(() => {});
           return NextResponse.json({ error: "A project source file could not be downloaded." }, { status: 502 });
         }
         content = await readBoundedUtf8Response(sourceResponse, file.size_bytes, 1024 * 1024, request.signal);
