@@ -70,3 +70,7 @@ The security advisor reports that leaked-password protection is disabled. This i
 ## Release status
 
 **Draft only.** No provider integration was activated. No Flow or Shield persistence was created. No production deploy, merge, migration application, auth-setting change, or existing-user/data change was performed.
+
+## Migration source recovery follow-up
+
+The branch inventory was expanded after the initial preflight. Although `main` and this draft branch each contain only two migration SQL files, historical Aahana branches contain additional candidate SQL. Several filenames resemble live applied migrations but use different version prefixes, and several applied versions still have no source candidate. The exact per-version inventory and branch provenance are recorded in `docs/security/aahana-migration-recovery-inventory.md`. This improves recovery visibility but does not remove the migration-history blocker: no candidate should be replayed or renamed without exact provenance and schema/function comparison.
