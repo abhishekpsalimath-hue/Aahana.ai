@@ -51,7 +51,10 @@ test("approval-required steps cannot resume without an explicit approval decisio
   const needsApproval = transitionFlowStepRun(waiting.step, "waiting-approval");
   assert.equal(needsApproval.ok, true);
   assert.equal(transitionFlowStepRun(needsApproval.step, "queued").ok, false);
-  assert.equal(transitionFlowStepRun(needsApproval.step, "queued", { approvalGranted: true }).ok, true);
+  const resumed = transitionFlowStepRun(needsApproval.step, "queued", { approvalGranted: true });
+  assert.equal(resumed.ok, true);
+  const resumedRun = transitionFlowStepRun(resumed.step, "running");
+  assert.equal(transitionFlowStepRun(resumedRun.step, "succeeded", { outputRef: "vault:outputs/approved" }).ok, true);
 });
 
 test("step records reject malformed, accessor-backed and forged state", () => {
@@ -62,4 +65,9 @@ test("step records reject malformed, accessor-backed and forged state", () => {
   assert.equal(createFlowStepRun(hostile).ok, false);
   const forged = { ...create().step, attempt: 99 };
   assert.equal(transitionFlowStepRun(forged, "running").ok, false);
+  const forgedLimit = { ...create().step, maxAttempts: 999 };
+  assert.equal(transitionFlowStepRun(forgedLimit, "running").ok, false);
+  const gated = create({ approvalRequired: true }).step;
+  const unapprovedRun = transitionFlowStepRun(gated, "running").step;
+  assert.equal(transitionFlowStepRun(unapprovedRun, "succeeded", { outputRef: "vault:outputs/no" }).ok, false);
 });
