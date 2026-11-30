@@ -4,6 +4,8 @@ const STATES = new Set([
 ]);
 const ACTIVE = new Set(["claimed", "planning", "executing", "validating"]);
 const TERMINAL = new Set(["proposed", "failed", "completed", "cancelled"]);
+const APPROVED_WORKSTREAMS = new Set(["core-assistant", "creative-intelligence", "autonomous-agent"]);
+const SHA_PATTERN = /^[a-f0-9]{40}$/i;
 const TRANSITIONS = Object.freeze({
   queued: new Set(["claimed", "cancelled"]),
   claimed: new Set(["planning", "executing", "queued", "failed", "cancelled"]),
@@ -85,6 +87,12 @@ export function createSelfBuildTask({
     updatedAt: createdAt,
     history: [{ state: "queued", at: createdAt, reason: "created" }],
   };
+  if (!APPROVED_WORKSTREAMS.has(task.workstream)) {
+    throw new Error("The task workstream is outside Aahana's approved improvement scope.");
+  }
+  if (!SHA_PATTERN.test(task.baseSha)) {
+    throw new TypeError("baseSha must be a full 40-character commit SHA.");
+  }
   if (!Number.isInteger(maxAttempts) || maxAttempts < 1 || maxAttempts > 5) {
     throw new RangeError("maxAttempts must be between 1 and 5.");
   }
@@ -129,8 +137,13 @@ export function transitionSelfBuildTask(task, {
       throw new Error("Returning an approved task to the queue requires an owner identity.");
     }
   }
-  if (to === "proposed" && (!result || typeof result !== "object" || !result.url)) {
-    throw new Error("A proposed task must include a reviewable artifact URL.");
+  if (to === "proposed") {
+    let artifactUrl;
+    try { artifactUrl = new URL(result?.url); } catch {}
+    if (!artifactUrl || artifactUrl.protocol !== "https:" ||
+        artifactUrl.hostname !== "github.com" || !/^\/[A-Za-z0-9_.-]+\/[A-Za-z0-9_.-]+\/pull\/\d+\/?$/.test(artifactUrl.pathname)) {
+      throw new Error("A proposed task must include a valid HTTPS GitHub pull-request URL.");
+    }
   }
   if (to === "failed" && !failure) throw new Error("A failed task must include a failure reason.");
   const next = copy(task);
