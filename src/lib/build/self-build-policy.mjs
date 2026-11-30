@@ -18,6 +18,11 @@ const BLOCKED_SEGMENTS = new Set([
 const BLOCKED_FILES = new Set([
   "self-build-policy.mjs", "sandbox-policy.mjs", "github-app.mjs",
   "build-engine.mjs", "source-file-policy.mjs", "runtime-budget.mjs",
+  // Keep the server-rendered owner gate and API/layout entry points outside agent write scope.
+  "page.js", "page.jsx", "page.ts", "page.tsx",
+  "route.js", "route.jsx", "route.ts", "route.tsx",
+  "layout.js", "layout.jsx", "layout.ts", "layout.tsx",
+  "template.js", "template.jsx", "template.ts", "template.tsx",
 ]);
 
 const SECRET_PATTERNS = [
