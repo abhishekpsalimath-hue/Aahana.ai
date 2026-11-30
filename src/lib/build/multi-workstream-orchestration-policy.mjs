@@ -145,10 +145,13 @@ export function validateOrchestrationTaskRecord(record) {
     });
   }
   if (record.state === "claimed" && !lease) throw new Error("Claimed tasks require a lease.");
+  if (record.state === "claimed" && record.attempt < 1) throw new Error("Claimed tasks must have at least one attempt.");
+  if (lease && lease.expiresAt <= updatedAt) throw new RangeError("A task lease must expire after the latest task update.");
   if (record.state !== "claimed" && lease) throw new Error("Only claimed tasks may hold an active lease.");
 
   if (!Array.isArray(record.checkpoints) || record.checkpoints.length > 100) throw new RangeError("checkpoints must be an array containing at most 100 entries.");
   const checkpointIds = new Set();
+  let previousCheckpointAt = createdAt;
   const checkpoints = record.checkpoints.map((item) => {
     if (!item || typeof item !== "object" || Array.isArray(item)) throw new TypeError("Checkpoint must be an object.");
     const checkpointId = boundedText(item.checkpointId, "checkpointId", 100);
@@ -156,11 +159,17 @@ export function validateOrchestrationTaskRecord(record) {
     const evidenceRef = boundedText(item.evidenceRef, "checkpoint.evidenceRef", 300);
     const at = timestamp(item.at, "checkpoint.at");
     if (checkpointIds.has(checkpointId)) throw new Error("Checkpoint IDs must be unique.");
-    if (at < createdAt || at > updatedAt) throw new RangeError("Checkpoint timestamp must fall within task lifetime.");
+    if (at < createdAt || at > updatedAt || at < previousCheckpointAt) throw new RangeError("Checkpoint timestamps must be ordered within task lifetime.");
+    previousCheckpointAt = at;
     checkpointIds.add(checkpointId);
     return freeze({ checkpointId, summary, evidenceRef, at });
   });
-  if (record.state === "checkpointed" && checkpoints.length === 0) throw new Error("Checkpointed tasks require checkpoint evidence.");
+  if (["checkpointed", "awaiting-owner-review"].includes(record.state) && checkpoints.length === 0) {
+    throw new Error("Checkpointed and owner-review tasks require checkpoint evidence.");
+  }
+  if (record.state === "completed" && checkpoints.length === 0) {
+    throw new Error("Completed tasks require checkpoint evidence.");
+  }
 
   let ownerApproval = null;
   if (record.ownerApproval !== null && record.ownerApproval !== undefined) {
