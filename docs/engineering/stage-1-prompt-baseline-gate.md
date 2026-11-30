@@ -73,3 +73,46 @@ Each case records the exact composed system prompt, byte length, SHA-256, select
 ## Release controls
 
 This branch is isolated from production. No merge, deployment, provider activation, auth/configuration change, migration, or modification of existing users/data/settings is authorised by this Stage 1 approval.
+
+## Additional repository reconciliation findings
+
+### Existing prompt-extraction candidate — PR #95
+
+PR #95 contains a prior `src/lib/ai/system-prompt.mjs` extraction and a provider-direct 100-case runner. It is **not safe to reuse as-is** for this Stage 1 baseline:
+- Its head is based on `stage-1/five-dimension-evaluation`, not the pinned production baseline.
+- Its extracted prompt function accepts only `mode`; the current production route also composes `getKnowledgeDepthGuidance(mode)` and `getLanguageGuidance(prompt)`.
+- The candidate prompt replaces the current script-preserving multilingual guidance with a shorter, materially different block.
+- Its route diff is not limited to prompt extraction: the candidate route changes request parsing and other chat-route behavior relative to the current source.
+- Its tests assert selected phrases and a dry-run report, but do not establish byte-for-byte equivalence to the current production route across the 72-case matrix.
+
+Conclusion: PR #95 is useful as a reference for an isolated provider-direct evaluation runner, but it is **not a valid baseline or drop-in Stage 1 implementation**. Do not merge, cherry-pick, or stack on it without rebuilding from the pinned production baseline and proving exact output equivalence.
+
+### Creative Intelligence audit
+
+The pinned production tree already includes a broad, test-paired creative subsystem:
+- Image prompt direction, subject-specific identity handling, image edit prompting and provider status.
+- Image generation, bounded request/response parsing, image validation and upscale helpers.
+- Image benchmark cases, sample review, series review, benchmark scoring, regression checks, snapshots, model comparison, and improvement proposals.
+- Video prompt/storyboard/render planning, provider capability registry, continuity preflight, generation validation, job lifecycle/repository, and sample review.
+- Authenticated image generation/edit/upscale and video generation API routes.
+
+The 110-case image catalogue and the video benchmark catalogue are **offline test inputs**, not proof of generated-image/video accuracy. Human-scored outputs and provider-backed runs are still separate evidence. Do not claim an 80% accuracy result without a completed, reproducible generation-and-review run.
+
+### Creative benchmark PR overlap
+
+PR #277 and PR #280 modify the same three benchmark files for hard-failure acceptance. PR #280 is based on a separate Core Intelligence branch rather than `main`; it is not an independent additive patch to merge beside #277. Reconcile the branch ancestry and select one current-mainline implementation after inspecting exact diffs and CI. Neither draft is approved for merge by this Stage 1 task.
+
+### Autonomous Agent audit
+
+The pinned production tree contains Build safety primitives and an autonomous progress-report formatter, but it does **not** contain the full `/api/agent/self-improve` owner workflow. That workflow exists only in competing draft branches/PRs:
+- PR #260: earlier mainline reconciliation candidate.
+- PR #273: newer owner-only workflow candidate with approval tokens, bounded source proposals, execution journal/outcome, request cancellation and isolated validation.
+
+PR #273 is materially broader than a continuously running autonomous worker: its own release notes describe an owner-triggered, approval-gated draft-PR flow, with authenticated end-to-end owner testing and security review still outstanding. Treat it as a candidate architecture, not an active production agent. Do not enable it, expand its write scope, or treat planning as autonomous execution.
+
+### Parallel workstream decision
+
+- Core: proceed with Stage 1 baseline capture only; separately track PR #281 multilingual transliteration research intent for review after exact-head CI and route-level compatibility checks.
+- Creative: no new parallel feature branch until the benchmark PR overlap is reconciled and the current provider-backed capability/accuracy evidence is assembled.
+- Autonomous: conduct a security/architecture review of PR #273 against #260; no agent execution, provider activation, or permissions changes.
+- Universe: remain parked.
