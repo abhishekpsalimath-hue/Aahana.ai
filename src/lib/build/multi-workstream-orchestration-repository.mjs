@@ -1,4 +1,5 @@
 import {
+  AAHANA_ORCHESTRATION_WORKSTREAMS,
   canTransitionOrchestrationTask,
   validateOrchestrationTaskRecord,
 } from "./multi-workstream-orchestration-policy.mjs";
@@ -36,12 +37,12 @@ function freezeRecord(task, revision) {
  * - getOwned: owner-filtered task read.
  * - claimNextAtomic: one transaction selects and claims one eligible task,
  *   checks retry budget and active lease, increments attempt, and writes a lease.
- * - compareAndSwap: atomic owner-scoped revision check and replacement.
+ * - compareAndSwap: atomic owner-scoped revision check and replacement.\n * - verifyOwnerDecision: server-side check that the authenticated approver is the task owner.
  *
  * No database implementation or in-memory production fallback is supplied.
  */
 export function createOrchestrationTaskRepository(adapter) {
-  for (const method of ["insertIfAbsent", "getOwned", "claimNextAtomic", "compareAndSwap"]) {
+  for (const method of ["insertIfAbsent", "getOwned", "claimNextAtomic", "compareAndSwap", "verifyOwnerDecision"]) {
     if (typeof adapter?.[method] !== "function") {
       throw new TypeError("Orchestration persistence adapter must implement " + method + "().");
     }
@@ -80,6 +81,7 @@ export function createOrchestrationTaskRepository(adapter) {
     async claimNext({ ownerId: ownerInput, workerId: workerInput, workstream, now, leaseExpiresAt } = {}) {
       const ownerId = requireId(ownerInput, "Owner id");
       const workerId = requireId(workerInput, "Worker id");
+      if (!AAHANA_ORCHESTRATION_WORKSTREAMS.includes(workstream)) throw new Error("Workstream is outside the approved Aahana scope.");
       requireTime(now, "Claim time");
       requireTime(leaseExpiresAt, "Lease expiry");
       if (leaseExpiresAt <= now) throw new RangeError("Lease expiry must be after claim time.");
@@ -96,7 +98,7 @@ export function createOrchestrationTaskRepository(adapter) {
 
     async transition({
       ownerId: ownerInput, taskId: taskInput, expectedRevision, event, now,
-      checkpoint = null, ownerDecision = null, ownerDecisionVerified = false,
+      checkpoint = null, ownerDecision = null,
     } = {}) {
       const ownerId = requireId(ownerInput, "Owner id");
       const taskId = requireId(taskInput, "Task id");
@@ -111,7 +113,14 @@ export function createOrchestrationTaskRepository(adapter) {
 
       const ownerApproved = current.task.ownerApproval?.approved === true;
       const decisionRequired = event === "approve" || event === "reject";
-      const decision = decisionRequired && ownerDecisionVerified === true;
+      let decision = false;
+      if (decisionRequired) {
+        if (!ownerDecision || typeof ownerDecision !== "object" || Array.isArray(ownerDecision)) {
+          throw new TypeError("Verified owner decision evidence is required.");
+        }
+        const approverId = requireId(ownerDecision.approverId, "Approver id");
+        decision = await adapter.verifyOwnerDecision({ ownerId, approverId }) === true;
+      }
       const allowed = canTransitionOrchestrationTask({
         state: current.task.state,
         actionScope: current.task.actionScope,
@@ -121,7 +130,7 @@ export function createOrchestrationTaskRepository(adapter) {
       });
       if (!allowed.allowed) throw new Error("Orchestration transition denied: " + allowed.reason + ".");
 
-      let next = { ...current.task, updatedAt: now };
+      if (now < current.task.updatedAt) throw new RangeError("Task timestamps cannot move backwards.");\n      let next = { ...current.task, updatedAt: now };
       if (event === "checkpoint") {
         if (!checkpoint || typeof checkpoint !== "object" || Array.isArray(checkpoint)) {
           throw new TypeError("A checkpoint evidence object is required.");
@@ -138,9 +147,6 @@ export function createOrchestrationTaskRepository(adapter) {
         next.state = "awaiting-owner-review";
         next.lease = null;
       } else if (event === "approve" || event === "reject") {
-        if (!ownerDecision || typeof ownerDecision !== "object" || Array.isArray(ownerDecision)) {
-          throw new TypeError("Verified owner decision evidence is required.");
-        }
         next.ownerApproval = {
           approved: event === "approve",
           approverId: ownerDecision.approverId,
