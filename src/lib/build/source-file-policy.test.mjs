@@ -74,3 +74,21 @@ test("rejects invalid UTF-8 and already-cancelled reads", async () => {
   const blob = new Blob(["hello"]);
   await assert.rejects(readBoundedUtf8Blob(blob, blob.size, 10, controller.signal), (error) => error.status === 499);
 });
+
+
+test("cancels an in-flight blob stream when the build request aborts", async () => {
+  const controller = new AbortController();
+  let cancelled = false;
+  const blob = {
+    size: 5,
+    stream() {
+      return new ReadableStream({
+        cancel() { cancelled = true; },
+      });
+    },
+  };
+  const pending = readBoundedUtf8Blob(blob, 5, 10, controller.signal);
+  controller.abort();
+  await assert.rejects(pending, (error) => error.status === 499);
+  assert.equal(cancelled, true);
+});
