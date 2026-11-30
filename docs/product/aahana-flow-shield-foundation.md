@@ -180,3 +180,12 @@ Source snapshot `d93dc11506b0d6b3418d7835e7d16e9feabb55ab` passed both GitHub Ac
 - Private image-upscale workflow: isolated image-upscale checks passed, and its application test/build stage also passed.
 
 This verification covers the Flow action reorder controls, bounded versioned JSON import/export, strict pure export parser, custom workflow identity preservation, parser regression tests, and the existing Shield work. The verification is CI-only: no production deployment or preview deployment is implied.
+
+
+## Flow integration consent lifecycle — isolated contract update
+
+The integration-grant domain contract now distinguishes a validated grant from an activated provider connection. New grants remain `pending-provider-consent`; they cannot authorize workflow actions. Activation requires a tenant match plus an explicit server-side provider-consent verification result, a bounded provider account reference, and a canonical consent timestamp. Revocation produces a new immutable snapshot and prevents subsequent action authorization. Only snapshots produced by the contract's own validation/transition path are accepted; fabricated objects that merely claim `status: "active"` are rejected.
+
+The input boundary now reads plain own data properties only. Unknown keys, custom prototypes, symbol keys, accessors, hostile proxies, sparse or accessor-backed scope arrays, duplicate scopes, and unapproved provider scopes fail closed without invoking getters. Credentials remain represented only by vault references and are never returned to the client.
+
+This is a pure domain contract and test suite, not a live OAuth integration. It does not validate a real provider callback, store encrypted credentials, refresh tokens, poll provider health, or revoke credentials at a provider. A future server-side OAuth callback must independently validate OAuth state, issuer, tenant binding, exact granted scopes and provider response before calling the activation transition. The latest commit is awaiting CI; no provider was connected or activated.
