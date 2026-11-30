@@ -89,6 +89,41 @@ test("incident creation rejects accessor-backed, unsupported and hostile metadat
   assert.equal(createSecurityIncidentReview(seededLedger(), hostile).ok, false);
 });
 
+test("incident review history is immutable, ordered and includes human evidence", () => {
+  const opened = createReview().review;
+  assert.equal(opened.history.length, 1);
+  assert.equal(opened.history[0].action, "opened");
+  assert.equal(Object.isFrozen(opened.history), true);
+  assert.equal(Object.isFrozen(opened.history[0]), true);
+
+  const acknowledged = transitionSecurityIncidentReview(opened, "acknowledge", {
+    reviewerId: "analyst_1", reviewedAt: "2026-11-30T10:11:00Z", note: "Reviewed export context",
+  }).review;
+  const resolved = transitionSecurityIncidentReview(acknowledged, "resolve", {
+    reviewerId: "analyst_1", resolvedAt: "2026-11-30T10:20:00Z",
+    note: "Export confirmed as authorized",
+    evidenceReference: "evidence:case/3",
+  }).review;
+  assert.deepEqual(resolved.history.map(entry => entry.action), ["opened", "acknowledged", "resolved"]);
+  assert.equal(resolved.history[2].evidenceReference, "evidence:case/3");
+  assert.equal(Object.isFrozen(resolved.history), true);
+  assert.equal(resolved.history.every(Object.isFrozen), true);
+  assert.equal(opened.history.length, 1);
+  assert.equal(acknowledged.history.length, 2);
+});
+
+test("incident review creation cannot predate the source event", () => {
+  const ledger = seededLedger();
+  assert.equal(createSecurityIncidentReview(ledger, {
+    incidentId: "inc_early", tenantId: "tenant_a", eventId: "evt_1",
+    createdBy: "owner_1", createdAt: "2026-11-30T09:59:59Z",
+  }).ok, false);
+  assert.equal(createSecurityIncidentReview(ledger, {
+    incidentId: "inc_on_time", tenantId: "tenant_a", eventId: "evt_1",
+    createdBy: "owner_1", createdAt: "2026-11-30T10:00:00Z",
+  }).ok, true);
+});
+
 test("incident review requires acknowledgement before resolution", () => {
   const opened = createReview().review;
   const premature = transitionSecurityIncidentReview(opened, "resolve", {
