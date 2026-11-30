@@ -155,6 +155,7 @@ test("requires a lease for claimed tasks and forbids leases on other states", ()
   })), /Only claimed tasks/);
   const claimed = validateOrchestrationTaskRecord(record({
     state: "claimed",
+    attempt: 1,
     lease: { workerId: "worker-1", claimToken: "opaque-token", expiresAt: 200 },
   }));
   assert.equal(claimed.lease.workerId, "worker-1");
@@ -162,6 +163,7 @@ test("requires a lease for claimed tasks and forbids leases on other states", ()
 
 test("requires bounded checkpoint evidence for checkpointed state", () => {
   assert.throws(() => validateOrchestrationTaskRecord(record({ state: "checkpointed" })), /require checkpoint evidence/);
+  assert.throws(() => validateOrchestrationTaskRecord(record({ state: "awaiting-owner-review" })), /require checkpoint evidence/);
   const valid = validateOrchestrationTaskRecord(record({
     state: "checkpointed",
     updatedAt: 150,
@@ -179,6 +181,8 @@ test("requires recorded owner approval before a draft-change record can be compl
     actionScope: "draft-change",
     state: "completed",
     updatedAt: 180,
+    attempt: 0,
+    checkpoints: [{ checkpointId: "cp-final", summary: "CI passed", evidenceRef: "ci://run/456", at: 170 }],
     ownerApproval: { approved: true, approverId: "owner-1", evidenceRef: "approval://event/1", approvedAt: 180 },
   }));
   assert.equal(valid.ownerApproval.approved, true);
@@ -187,6 +191,10 @@ test("requires recorded owner approval before a draft-change record can be compl
 
 test("rejects invalid retry counts, backwards timestamps, duplicate checkpoints and protected scopes", () => {
   assert.throws(() => validateOrchestrationTaskRecord(record({ attempt: 4, maxAttempts: 3 })), /cannot be below attempt/);
+  assert.throws(() => validateOrchestrationTaskRecord(record({
+    state: "claimed", attempt: 1, updatedAt: 150,
+    lease: { workerId: "worker-1", claimToken: "token", expiresAt: 150 },
+  })), /lease must expire/);
   assert.throws(() => validateOrchestrationTaskRecord(record({ createdAt: 200, updatedAt: 100 })), /cannot precede/);
   const duplicate = { checkpointId: "same", summary: "Verified", evidenceRef: "ci://1", at: 150 };
   assert.throws(() => validateOrchestrationTaskRecord(record({
