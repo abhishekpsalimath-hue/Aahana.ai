@@ -74,3 +74,13 @@ The security advisor reports that leaked-password protection is disabled. This i
 ## Migration source recovery follow-up
 
 The branch inventory was expanded after the initial preflight. Although `main` and this draft branch each contain only two migration SQL files, historical Aahana branches contain additional candidate SQL. Several filenames resemble live applied migrations but use different version prefixes, and several applied versions still have no source candidate. The exact per-version inventory and branch provenance are recorded in `docs/security/aahana-migration-recovery-inventory.md`. This improves recovery visibility but does not remove the migration-history blocker: no candidate should be replayed or renamed without exact provenance and schema/function comparison.
+
+## Follow-up schema and ownership inspection — 30 November 2026
+
+A second read-only inspection confirmed 17 public tables, all with RLS enabled. There is no dedicated Flow run/step/approval persistence, no Shield event/incident persistence, and no workspace or workspace-membership table. Existing autonomous work is represented by `aahana_agent_tasks` and `aahana_agent_task_events`, with agent-specific lease and worker semantics; these should not be repurposed as Flow runs.
+
+The agent task, agent event and system event tables have privileges only for `service_role` and `postgres` in the inspected table grants. No direct grants were found for `anon` or `authenticated`. The absence of RLS policies on these three tables is therefore consistent with the current private server-only model. Keep it that way unless a narrowly scoped, reviewed access path is required.
+
+The migration recovery investigation found one historical agent-worker branch with nine migration files. Only the private-user-memory filename exactly matches one live migration version; the other source filenames carry different timestamps from the corresponding live ledger entries. They are recovery clues, not safe files to copy/replay. Several live migration versions still have no recovered SQL source.
+
+The proposed Flow/Shield record model and ownership boundaries are documented separately in `docs/architecture/aahana-flow-shield-persistence-design.md`. This is a design proposal only. No table, policy, grant, function, Auth setting or user data was changed.
