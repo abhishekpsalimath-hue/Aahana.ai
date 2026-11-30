@@ -46,7 +46,7 @@ const TRANSITIONS = Object.freeze({
 
 const TASK_KEYS = new Set([
   "id", "tenantId", "ownerId", "title", "description", "capabilities",
-  "state", "attempt", "maxAttempts", "createdAt", "approval", "lastRetryKey",
+  "state", "attempt", "maxAttempts", "createdAt", "approval",
 ]);
 
 function isPlainRecord(value) {
