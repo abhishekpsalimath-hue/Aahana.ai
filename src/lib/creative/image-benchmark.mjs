@@ -104,7 +104,7 @@ export function summarizeImageBenchmark(results) {
       entry.constraintFidelity >= IMAGE_CASE_ACCEPTANCE_THRESHOLD &&
       mean([
         ...BASE_DIMENSIONS.map((dimension) => entry[dimension]),
-        ...(entry.category === "sacred" ? [entry[CULTURAL_DIMENSION]] : []),
+        ...(entry.category.trim() === "sacred" ? [entry[CULTURAL_DIMENSION]] : []),
       ]) >= IMAGE_CASE_ACCEPTANCE_THRESHOLD &&
       (entry.category.trim() !== "sacred" || entry[CULTURAL_DIMENSION] >= IMAGE_CASE_ACCEPTANCE_THRESHOLD)
     ).length;
@@ -117,7 +117,7 @@ export function summarizeImageBenchmark(results) {
         cases: categoryEntries.length,
         averageScore: mean(categoryEntries.map((entry) => mean([
           ...BASE_DIMENSIONS.map((dimension) => entry[dimension]),
-          ...(entry.category === "sacred" ? [entry[CULTURAL_DIMENSION]] : []),
+          ...(entry.category.trim() === "sacred" ? [entry[CULTURAL_DIMENSION]] : []),
         ]))),
       }];
     }));
