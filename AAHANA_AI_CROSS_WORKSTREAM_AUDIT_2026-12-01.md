@@ -106,3 +106,9 @@ Audit date: 1 December 2026. Scope: source-level inspection of the default branc
 - The Basic/default provider path selects Groq and does not silently fall back to the paid Vercel AI Gateway when Groq fails. A different configured provider explicitly selects the gateway path; actual provider readiness depends on server configuration and a signed-in end-to-end request.
 - User messages are saved before the provider response is received. A provider/network failure can therefore leave the user message saved without an assistant reply; no request-idempotency contract was evidenced in this route, so retry duplication remains an end-to-end test item.
 - The streaming path cancels the upstream reader on client cancellation and persists the assistant reply only after a completed non-empty stream. This is source-level evidence, not authenticated browser QA.
+
+## Creative Intelligence — sacred iconography evaluation follow-up
+- Draft PR #297 adds a dedicated `culturalIconographyFidelity` score for the existing sacred benchmark category, which includes 10 synthetic prompts such as Ardhanarishvara, Shiva, Ganesha and Hanuman.
+- Sacred cases must provide this additional 0–5 score; non-sacred cases cannot use it. The score contributes to sacred case acceptance and sacred-category averages, so a high general image score cannot mask poor iconographic fidelity.
+- Exact PR #297 head `4505b94df30808373cdf6d7a98a499c7df0bc990`, workflow run 1410: **442 tests passed, 0 failed**; Next.js build compiled and generated 22 static pages.
+- No provider was called and no images were generated. This improves evaluation specificity only; actual accuracy remains unmeasured until benchmark prompts are generated and outputs manually scored.
