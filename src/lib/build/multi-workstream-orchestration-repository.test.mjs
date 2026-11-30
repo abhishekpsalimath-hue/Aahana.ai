@@ -105,7 +105,8 @@ test("requires every atomic persistence and owner-verification adapter operation
 });
 
 test("enqueues once per owner and idempotency key and keeps owner scopes separate", async () => {
-  const repository = createOrchestrationTaskRepository(makeAdapter());
+  const adapter = makeAdapter();
+  const repository = createOrchestrationTaskRepository(adapter);
   const first = await repository.enqueue(makeTask());
   const replay = await repository.enqueue(makeTask({ taskId: "replay-task" }));
   const otherOwner = await repository.enqueue(makeTask({
@@ -117,8 +118,8 @@ test("enqueues once per owner and idempotency key and keeps owner scopes separat
   assert.equal(replay.record.task.taskId, "task-1");
   assert.equal(otherOwner.inserted, true);
   assert.equal(await repository.getOwned("owner-2", "task-1"), null);
-  assert.deepEqual(makeAdapter().events, []);
   assert.equal(first.record.task.taskId, "task-1");
+  assert.deepEqual(adapter.events.map((event) => event.event), ["task.enqueued", "task.enqueued"]);
 });
 
 test("rejects non-queued task records at the enqueue boundary", async () => {
@@ -329,4 +330,53 @@ test("cancels a claimed task and clears its active worker lease", async () => {
     now: 130, leaseExpiresAt: 220,
   });
   assert.equal(noReclaim, null);
+});
+
+
+test("passes immutable audit metadata for successful mutations without copying task content", async () => {
+  const adapter = makeAdapter();
+  const repository = createOrchestrationTaskRepository(adapter);
+  await repository.enqueue(makeTask({ title: "Sensitive title must not enter audit" }));
+  await repository.enqueue(makeTask({ taskId: "duplicate", title: "Retry", idempotencyKey: "idempotency-1" }));
+  const claimed = await repository.claimNext({
+    ownerId: "owner-1", workerId: "worker-1", workstream: "core-assistant",
+    now: 110, leaseExpiresAt: 200,
+  });
+  const checkpointed = await repository.transition({
+    ownerId: "owner-1", taskId: "task-1", expectedRevision: claimed.revision,
+    event: "checkpoint", now: 120,
+    checkpoint: { checkpointId: "audit-cp", summary: "Tests passed", evidenceRef: "ci://run/123" },
+  });
+  assert.deepEqual(adapter.events.map((event) => event.event), [
+    "task.enqueued", "task.claimed", "task.checkpoint",
+  ]);
+  assert.equal(adapter.events[1].actorType, "worker");
+  assert.equal(adapter.events[1].actorId, "worker-1");
+  assert.equal(adapter.events[2].fromState, "claimed");
+  assert.equal(adapter.events[2].toState, "checkpointed");
+  assert.equal(adapter.events[2].revision, checkpointed.record.revision);
+  assert.equal(Object.hasOwn(adapter.events[0], "title"), false);
+  assert.equal(Object.hasOwn(adapter.events[0], "prompt"), false);
+});
+
+test("does not append an audit event when compare-and-swap loses a race", async () => {
+  const adapter = makeAdapter();
+  const repository = createOrchestrationTaskRepository(adapter);
+  await repository.enqueue(makeTask({ actionScope: "read-only" }));
+  const claimed = await repository.claimNext({
+    ownerId: "owner-1", workerId: "worker-1", workstream: "core-assistant",
+    now: 110, leaseExpiresAt: 200,
+  });
+  const checkpointed = await repository.transition({
+    ownerId: "owner-1", taskId: "task-1", expectedRevision: claimed.revision,
+    event: "checkpoint", now: 120,
+    checkpoint: { checkpointId: "audit-cp", summary: "Tests passed", evidenceRef: "ci://run/123" },
+  });
+  const before = adapter.events.length;
+  const stale = await repository.transition({
+    ownerId: "owner-1", taskId: "task-1", expectedRevision: checkpointed.record.revision - 1,
+    event: "complete", now: 130,
+  });
+  assert.equal(stale.status, "conflict");
+  assert.equal(adapter.events.length, before);
 });
