@@ -80,7 +80,7 @@ test("fails closed on unknown workstreams, non-queued tasks, duplicate identitie
   assert.throws(() => selectParallelWorkstreamCandidates({ tasks: [task("unapproved")]}), /outside the approved/);
   assert.throws(() => selectParallelWorkstreamCandidates({ tasks: [task("core-assistant", { state: "claimed" })]}), /Only queued/);
   assert.throws(() => selectParallelWorkstreamCandidates({ tasks: [task("core-assistant"), task("core-assistant")]}), /Task IDs must be unique/);
-  assert.throws(() => selectParallelWorkstreamCandidates({ tasks: [task("core-assistant"), task("build-intelligence", { taskId: "second" })]}), /Idempotency keys must be unique/);
+  assert.throws(() => selectParallelWorkstreamCandidates({ tasks: [task("core-assistant"), task("build-intelligence", { taskId: "second", idempotencyKey: "key-core-assistant" })]}), /Idempotency keys must be unique/);
   assert.throws(() => selectParallelWorkstreamCandidates({ tasks: [], maxWorkstreams: 8 }), /between 1 and 7/);
   assert.throws(() => selectParallelWorkstreamCandidates({ tasks: [task("core-assistant")], activeWorkstreams: ["unknown"] }), /outside the approved/);
 });
