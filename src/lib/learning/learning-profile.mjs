@@ -74,7 +74,7 @@ export function buildLearningProfileGuidance(profile) {
     `- Curriculum: ${curriculumProvided ? JSON.stringify(profile.curriculum) : "Not provided"}`,
     `- Language preference: ${languageProvided ? JSON.stringify(profile.language) : "Follow the language used by the learner"}`,
     "Use the current topic and activity to make the lesson relevant, clear, interactive and appropriately paced. When learning stage or grade is not provided, do not guess the learner's age or school level; begin with an accessible explanation and adapt to the learner's questions and demonstrated understanding. When curriculum is not provided, do not claim official curriculum alignment. Follow the learner's language unless they explicitly request another. Ask at most one concise clarifying question when the missing context materially changes the explanation.",
-  ].join("\\n");
+  ].join("\n");
 }
 
 export const learningProfileOptions = Object.freeze({
