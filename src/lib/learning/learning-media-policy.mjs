@@ -1,11 +1,11 @@
-const IMAGE_HOSTS = new Set(["images.nasa.gov", "images-assets.nasa.gov", "science.nasa.gov", "upload.wikimedia.org", "commons.wikimedia.org", "images.unsplash.com"]);
+const IMAGE_HOSTS = new Set(["images.nasa.gov", "images-assets.nasa.gov", "science.nasa.gov", "upload.wikimedia.org", "commons.wikimedia.org"]);
 const VIDEO_HOSTS = new Set(["www.youtube.com", "youtube.com", "youtu.be", "www.youtube-nocookie.com", "player.vimeo.com", "vimeo.com"]);
 
 function parseHttpsUrl(value, hosts) {
   if (typeof value !== "string" || value.length > 2048) return null;
   try {
     const url = new URL(value);
-    if (url.protocol !== "https:" || url.username || url.password || !hosts.has(url.hostname.toLowerCase())) return null;
+    if (url.protocol !== "https:" || url.username || url.password || (url.port && url.port !== "443") || !hosts.has(url.hostname.toLowerCase())) return null;
     return url;
   } catch {
     return null;
@@ -17,7 +17,7 @@ export function normalizeLearningImage(image) {
   const url = parseHttpsUrl(image.url, IMAGE_HOSTS);
   const alt = typeof image.alt === "string" ? image.alt.trim().slice(0, 180) : "";
   const caption = typeof image.caption === "string" ? image.caption.trim().slice(0, 180) : "";
-  const source = typeof image.source === "string" ? image.source.trim().slice(0, 80) : "";
+  const source = url.hostname.endsWith(".nasa.gov") ? "NASA" : "Wikimedia Commons";
   if (!url || !alt) return null;
   return { url: url.href, alt, caption, source };
 }
@@ -45,7 +45,7 @@ export function normalizeLearningVideo(video) {
   }
   if (!embedUrl) return null;
   const title = typeof video.title === "string" ? video.title.trim().slice(0, 120) : "";
-  const source = typeof video.source === "string" ? video.source.trim().slice(0, 80) : "";
+  const source = url.hostname.includes("vimeo.com") ? "Vimeo" : "YouTube";
   if (!title) return null;
   const transcript = typeof video.transcript === "string" ? video.transcript.trim().slice(0, 2400) : "";
   return { url: embedUrl, title, source, transcript };
