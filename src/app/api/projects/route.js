@@ -1,7 +1,9 @@
 import { NextResponse } from "next/server";
 import { createClient } from "@/lib/supabase/server";
+import { readBoundedJson } from "@/lib/chat/bounded-json.mjs";
 
 const TYPES = ["web", "app", "design", "other"];
+const MAX_PROJECT_REQUEST_BYTES = 8 * 1024;
 
 export async function GET() {
   const supabase = await createClient();
@@ -29,7 +31,14 @@ export async function POST(request) {
   if (authError || !user) return NextResponse.json({ error: "Please sign in." }, { status: 401 });
 
   let body;
-  try { body = await request.json(); } catch { return NextResponse.json({ error: "Invalid request." }, { status: 400 }); }
+  try {
+    body = await readBoundedJson(request, MAX_PROJECT_REQUEST_BYTES);
+  } catch (error) {
+    return NextResponse.json(
+      { error: error?.status === 413 ? "Project request is too large." : "Invalid request." },
+      { status: error?.status || 400 },
+    );
+  }
 
   const name = typeof body?.name === "string" ? body.name.trim() : "";
   const description = typeof body?.description === "string" ? body.description.trim() : "";
