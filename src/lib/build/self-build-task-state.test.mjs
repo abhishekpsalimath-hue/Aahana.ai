@@ -36,13 +36,16 @@ test("freezes nested lease, history and proposal result snapshots", () => {
   task = claimSelfBuildTask(task, { workerId: "worker-b", now: 2400 });
   task = transitionSelfBuildTask(task, { to: "executing", workerId: "worker-b", now: 2450 });
   task = transitionSelfBuildTask(task, { to: "validating", workerId: "worker-b", now: 2500 });
+  const externalResult = { url: "https://github.com/example/repo/pull/1", metadata: { label: "review" } };
   task = transitionSelfBuildTask(task, {
-    to: "proposed", workerId: "worker-b", now: 2600,
-    result: { url: "https://github.com/example/repo/pull/1", metadata: { label: "review" } },
+    to: "proposed", workerId: "worker-b", now: 2600, result: externalResult,
   });
   assert.equal(Object.isFrozen(task.result), true);
+  assert.equal(Object.isFrozen(externalResult), false);
+  externalResult.metadata.label = "caller-owned";
   assert.equal(Object.isFrozen(task.result.metadata), true);
   assert.throws(() => { task.result.metadata.label = "tampered"; }, TypeError);
+  assert.equal(task.result.metadata.label, "review");
 });
 
 test("claims queued work with a bounded lease and increments attempts once", () => {
