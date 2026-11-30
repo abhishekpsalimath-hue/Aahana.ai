@@ -62,6 +62,26 @@ export function ingestSecurityEvent(ledger, input) {
   };
 }
 
+/**
+ * Returns an immutable tenant-filtered event snapshot from a ledger created by
+ * this module. The tenant ID must come from a trusted server-side membership
+ * resolver; this helper does not authenticate the caller.
+ */
+export function readSecurityEventLedger(ledger, { tenantId } = {}) {
+  if (!ledger || typeof ledger !== "object" || !TRUSTED_LEDGERS.has(ledger) ||
+      !Number.isInteger(ledger.maxEvents) || ledger.maxEvents < 1 ||
+      ledger.maxEvents > MAX_EVENTS_LIMIT || !Array.isArray(ledger.events) ||
+      !Array.isArray(ledger.dedupeKeys) || ledger.events.length !== ledger.dedupeKeys.length ||
+      ledger.events.length > ledger.maxEvents ||
+      typeof tenantId !== "string" || !/^[a-zA-Z0-9][a-zA-Z0-9_-]{0,63}$/.test(tenantId)) {
+    return { ok: false, error: "A trusted ledger and valid tenant scope are required.", events: Object.freeze([]) };
+  }
+  return {
+    ok: true,
+    events: Object.freeze(ledger.events.filter((event) => event.tenantId === tenantId)),
+  };
+}
+
 export const SHIELD_LEDGER_LIMITS = Object.freeze({
   defaultMaxEvents: DEFAULT_MAX_EVENTS,
   maxEvents: MAX_EVENTS_LIMIT,
