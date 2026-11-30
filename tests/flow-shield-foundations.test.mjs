@@ -62,3 +62,27 @@ test("Shared access policy blocks cross-tenant and sensitive actions without ste
   assert.equal(authorizeWorkspaceAction({ actorTenantId: "t1", resourceTenantId: "t1", role: "owner", permission: "data.export", mfaVerified: true }).allowed, false);
   assert.equal(authorizeWorkspaceAction({ actorTenantId: "t1", resourceTenantId: "t1", role: "owner", permission: "data.export", mfaVerified: true, humanApproval: true }).allowed, true);
 });
+
+
+test("Shield event triage rejects hostile proxies, revoked proxies and accessor metadata without throwing", () => {
+  const hostile = new Proxy({
+    eventId: "evt_2", tenantId: "t1", type: "suspicious_sign_in",
+    occurredAt: "2026-11-30T10:00:00.000Z",
+  }, { ownKeys() { throw new Error("hostile ownKeys"); } });
+  assert.equal(classifySecurityEvent(hostile).accepted, false);
+
+  const revocable = Proxy.revocable({
+    eventId: "evt_3", tenantId: "t1", type: "suspicious_sign_in",
+    occurredAt: "2026-11-30T10:00:00.000Z",
+  }, {});
+  revocable.revoke();
+  assert.equal(classifySecurityEvent(revocable.proxy).accepted, false);
+
+  let invoked = false;
+  const accessor = {
+    eventId: "evt_4", tenantId: "t1", type: "suspicious_sign_in",
+    get occurredAt() { invoked = true; return "2026-11-30T10:00:00.000Z"; },
+  };
+  assert.equal(classifySecurityEvent(accessor).accepted, false);
+  assert.equal(invoked, false);
+});
