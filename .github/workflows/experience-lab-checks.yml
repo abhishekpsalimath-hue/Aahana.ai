@@ -13,9 +13,22 @@ on:
       - feat/experience-lab-ai-code-proposals
       - fix/build-workspace-size-preflight
       - fix/build-preview-oidc-runtime-detection
-      - integration/creative-continuity-mainline
-      - feat/aahana-flow-shield-foundation
-    paths:
+name: Aahana interactive experience lab checks
+
+on:
+  pull_request:
+    branches:
+      - main
+      - feat/assistance-integrated-tools
+      - feat/assistance-live-preview
+      - feat/creative-image-video-foundation
+      - feat/creative-director-multimodel-foundation
+      - feat/experience-lab-live-assistant
+      - fix/experience-lab-source-edit-conflicts
+      - feat/experience-lab-ai-code-proposals
+      - fix/build-workspace-size-preflight
+      - fix/build-preview-oidc-runtime-detection
+
       - "src/app/experience-lab/**"
       - "src/app/universe-lab/**"
       - "src/app/api/build/**"
