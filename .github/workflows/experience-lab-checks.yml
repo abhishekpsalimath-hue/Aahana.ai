@@ -13,22 +13,9 @@ on:
       - feat/experience-lab-ai-code-proposals
       - fix/build-workspace-size-preflight
       - fix/build-preview-oidc-runtime-detection
-name: Aahana interactive experience lab checks
-
-on:
-  pull_request:
-    branches:
-      - main
-      - feat/assistance-integrated-tools
-      - feat/assistance-live-preview
-      - feat/creative-image-video-foundation
-      - feat/creative-director-multimodel-foundation
-      - feat/experience-lab-live-assistant
-      - fix/experience-lab-source-edit-conflicts
-      - feat/experience-lab-ai-code-proposals
-      - fix/build-workspace-size-preflight
-      - fix/build-preview-oidc-runtime-detection
-
+      - integration/creative-continuity-mainline
+      - fix/core-knowledge-intelligence-mainline
+    paths:
       - "src/app/experience-lab/**"
       - "src/app/universe-lab/**"
       - "src/app/api/build/**"
@@ -37,6 +24,7 @@ on:
       - "src/app/api/images/**"
       - "src/app/api/videos/**"
       - "src/app/assistant-workspace.jsx"
+      - "src/components/universe-scene.jsx"
       - "src/app/globals.css"
       - "src/lib/build/**"
       - "src/lib/chat/**"
@@ -71,14 +59,9 @@ on:
       - "src/app/api/images/**"
       - "src/app/api/videos/**"
       - "src/app/assistant-workspace.jsx"
+      - "src/components/universe-scene.jsx"
       - "src/lib/build/**"
       - "src/lib/creative/**"
-      - "src/lib/agent/**"
-      - "src/lib/flow/**"
-      - "src/lib/shield/**"
-      - "src/lib/security/**"
-      - "src/lib/products/**"
-      - "tests/**"
       - ".github/workflows/experience-lab-checks.yml"
       - "package.json"
 
