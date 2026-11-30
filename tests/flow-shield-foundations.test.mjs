@@ -107,3 +107,23 @@ test("Shared access policy fails closed on hostile, accessor-backed and unsuppor
     permission: "workspace.read", isAdmin: true,
   }).allowed, false);
 });
+
+test("Shield data policy rejects hostile, accessor-backed and unsupported policy inputs", () => {
+  const hostile = new Proxy({}, { ownKeys() { throw new Error("blocked"); } });
+  assert.equal(evaluateDataAccess(hostile).allowed, false);
+
+  let invoked = false;
+  const accessor = {
+    classification: "confidential",
+    action: "read",
+    get humanApproval() { invoked = true; return true; },
+  };
+  assert.equal(evaluateDataAccess(accessor).allowed, false);
+  assert.equal(invoked, false);
+
+  assert.equal(evaluateDataAccess({
+    classification: "confidential",
+    action: "read",
+    controls: { encryptionAtRest: true, encryptionInTransit: true, mfa: true, audit: true, bypass: true },
+  }).allowed, false);
+});
