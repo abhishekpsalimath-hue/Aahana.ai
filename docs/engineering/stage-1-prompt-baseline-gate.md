@@ -85,7 +85,7 @@ This branch is isolated from production. No merge, deployment, provider activati
 - Equality tests: `src/lib/ai/system-prompt.test.mjs`.
 - Route change: replaces the inline array with `buildAahanaSystemPrompt(mode, prompt)` and relocates the two guidance imports into the pure builder module.
 - No other route logic, auth, Supabase, memory, research, context, provider, creative, Student Mode UI or production settings are in scope.
-- Current production `main` still points to the pinned baseline commit. This branch is six commits ahead and zero commits behind it.
+- Current production `main` still points to the pinned baseline commit. This branch is eleven commits ahead and zero commits behind it as of 2026-11-30 (verified against `main`).
 
 ## Additional repository reconciliation findings
 
@@ -111,9 +111,9 @@ The pinned production tree already includes a broad, test-paired creative subsys
 
 The 110-case image catalogue and the video benchmark catalogue are **offline test inputs**, not proof of generated-image/video accuracy. Human-scored outputs and provider-backed runs are still separate evidence. Do not claim an 80% accuracy result without a completed, reproducible generation-and-review run.
 
-### Creative benchmark PR overlap
+### Creative benchmark implementation — current checkpoint (2026-11-30)
 
-PR #277 and PR #280 modify the same three benchmark files for hard-failure acceptance. PR #280 is based on a separate Core Intelligence branch rather than `main`; it is not an independent additive patch to merge beside #277. Reconcile the branch ancestry and select one current-mainline implementation after inspecting exact diffs and CI. Neither draft is approved for merge by this Stage 1 task.
+PR #283 is the current isolated hard-failure-gate candidate, based directly on the pinned production `main` commit. Its exact-head CI run `46374337337` passed. It validates hard-failure tags, excludes tagged cases from acceptance even when numeric scores are high, and reports hard-failure count/rate/tags separately. This remains benchmark plumbing only: no provider-backed generation or human-scored output is included, and no accuracy claim is supported. PR #283 remains a draft and is not approved for merge by this Stage 1 task.
 
 ### Autonomous Agent audit
 
@@ -123,12 +123,12 @@ The pinned production tree contains Build safety primitives and an autonomous pr
 
 PR #273 is materially broader than a continuously running autonomous worker: its own release notes describe an owner-triggered, approval-gated draft-PR flow, with authenticated end-to-end owner testing and security review still outstanding. Treat it as a candidate architecture, not an active production agent. Do not enable it, expand its write scope, or treat planning as autonomous execution.
 
-### Parallel workstream decision
+### Parallel workstream checkpoint (2026-11-30)
 
-- Core: proceed with Stage 1 baseline capture only; separately track PR #281 multilingual transliteration research intent for review after exact-head CI and route-level compatibility checks.
-- Creative: no new parallel feature branch until the benchmark PR overlap is reconciled and the current provider-backed capability/accuracy evidence is assembled.
-- Autonomous: conduct a security/architecture review of PR #273 against #260; no agent execution, provider activation, or permissions changes.
-- Universe: remain parked.
+- Core Assistant: Stage 1 extraction remains exact-byte equivalent across 72/72 snapshots; PR #281 extends transliterated Kannada/Hindi intent detection. Its latest run `46378085216` failed one regression test ("Teach me the meaning of samachar" was routed as news); the fix is being applied on the isolated PR #281 branch and must pass a fresh exact-head CI run before acceptance.
+- Creative Intelligence: PR #283 is the current mainline-based hard-failure-gate candidate; exact-head CI run `46374337337` passed. Provider-backed image generation and human review remain outstanding.
+- Autonomous Agent: PR #273 is an owner-triggered, approval-gated draft-proposal workflow, not a continuously running worker. Security review and authenticated owner-flow E2E remain outstanding. A persistent queue, scheduler, resumable worker and progress ledger are a separate future implementation stage requiring explicit data-retention and operational boundaries.
+- Universe remains parked. Student Mode remains frozen.
 
 ## Further parallel audit — evidence and integration gaps
 
