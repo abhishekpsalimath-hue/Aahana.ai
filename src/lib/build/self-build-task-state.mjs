@@ -6,9 +6,9 @@ const ACTIVE = new Set(["claimed", "planning", "executing", "validating"]);
 const TERMINAL = new Set(["proposed", "failed", "completed", "cancelled"]);
 const TRANSITIONS = Object.freeze({
   queued: new Set(["claimed", "cancelled"]),
-  claimed: new Set(["planning", "queued", "failed", "cancelled"]),
+  claimed: new Set(["planning", "executing", "queued", "failed", "cancelled"]),
   planning: new Set(["awaiting_approval", "blocked", "failed", "cancelled"]),
-  awaiting_approval: new Set(["executing", "blocked", "cancelled"]),
+  awaiting_approval: new Set(["queued", "blocked", "cancelled"]),
   executing: new Set(["validating", "blocked", "failed", "cancelled"]),
   validating: new Set(["proposed", "blocked", "failed", "cancelled"]),
   proposed: new Set(),
