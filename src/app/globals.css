@@ -933,8 +933,11 @@ h1,.brand,.composer-mode,.breadcrumb{font-family:"Space Grotesk","Manrope",sans-
 }
 
 /* Keep the companion visibly free-floating above the scene and page chrome. */
+/* Let the source matte blend against the actual cosmic backdrop; an isolated
+   stacking context would trap the blend and reveal the rectangular image. */
 .astronaut-companion {
   z-index: 40;
+  isolation: auto !important;
   background: transparent !important;
   border: 0 !important;
   border-radius: 0 !important;
@@ -956,7 +959,7 @@ h1,.brand,.composer-mode,.breadcrumb{font-family:"Space Grotesk","Manrope",sans-
   background: transparent !important;
 }
 .astronaut-companion__image {
-  mix-blend-mode: darken !important;
+  mix-blend-mode: multiply !important;
   -webkit-mask-image: none !important;
   mask-image: none !important;
 }
