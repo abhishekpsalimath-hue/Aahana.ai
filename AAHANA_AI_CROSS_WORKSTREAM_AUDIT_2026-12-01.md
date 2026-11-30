@@ -136,3 +136,9 @@ Audit date: 1 December 2026. Scope: source-level inspection of the default branc
 - PR #294 exact head `44f5e0e643653376e6a1e8a3988b4508fe3b471e`, run 1422: **438 tests passed, 0 failed**; production build compiled and generated 22 static pages.
 - Both PRs include the same corrected workflow path filters from PR #295 so their target routes are tested. All remain draft and unmerged; the fixes are not live.
 - PR #293 does not resolve the separately documented memory-consent read/insert race; that still requires an approval-gated transaction-level DB change.
+
+## Autonomous task cancellation verification
+- PR #296 adds an explicit terminal `cancelled` task state and cancellation transitions from queued, claimed, checkpointed, owner-review, blocked and failed states.
+- The repository facade clears an active lease when a claimed task is cancelled; tests verify the cancelled task cannot be reclaimed.
+- Exact PR #296 head `7c61a1334e41104905f5f4290b2991a0eef3aad4`, workflow run 1426: **466 tests passed, 0 failed**; production build compiled and generated 22 static pages.
+- This is still a policy/repository contract with a fake adapter. Durable audit-event persistence, real atomic database operations, worker cancellation and scheduler integration remain unimplemented.
