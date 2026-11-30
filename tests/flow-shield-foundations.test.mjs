@@ -59,6 +59,28 @@ test("Integration activation requires verified tenant-bound provider consent", (
   }).allowed, true);
 });
 
+test("Integration consent timestamps accept canonical UTC and reject malformed or normalized dates", () => {
+  const grant = validateIntegrationGrant({
+    provider: "spreadsheets", tenantId: "t1", connectionId: "c4", approvedBy: "u1",
+    scopes: ["sheets.read"], secretReference: "vault:integrations/sheets/c4",
+  }).connection;
+  for (const consentedAt of [
+    "2026-02-30T10:00:00.000Z",
+    "2026-11-30T10:00:00+00:00",
+    "not-a-date",
+    "2026-11-30T10:00:00.0000Z",
+  ]) {
+    assert.equal(transitionIntegrationGrant(grant, "activate", {
+      tenantId: "t1", providerConsentVerified: true,
+      providerAccountRef: "account_4", consentedAt,
+    }).ok, false, consentedAt);
+  }
+  assert.equal(transitionIntegrationGrant(grant, "activate", {
+    tenantId: "t1", providerConsentVerified: true,
+    providerAccountRef: "account_4", consentedAt: "2026-11-30T10:00:00.000Z",
+  }).ok, true);
+});
+
 test("Integration access rejects forged active snapshots and supports scoped revocation", () => {
   const forged = { tenantId: "t1", status: "active", scopes: ["sheets.read"] };
   assert.equal(isIntegrationActionAllowed(forged, {
