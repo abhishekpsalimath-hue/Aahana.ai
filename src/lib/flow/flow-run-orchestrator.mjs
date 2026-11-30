@@ -137,7 +137,9 @@ export function transitionFlowOrchestration(orchestration, stepId, nextState, op
   const index = orchestration.steps.findIndex((step) => step.stepId === stepId);
   if (index < 0) return { ok: false, error: "Step does not belong to this workflow run.", orchestration: null };
   const next = getNextFlowStep(orchestration);
-  if (!next.ok || next.step?.stepId !== stepId) {
+  const currentStep = orchestration.steps[index];
+  const isExplicitGateDecision = currentStep.state === "waiting-approval" || currentStep.state === "failed";
+  if (!next.ok || (next.step?.stepId !== stepId && !isExplicitGateDecision)) {
     return { ok: false, error: next.reason || "Workflow steps must advance in sequence.", orchestration: null };
   }
   const stepResult = transitionFlowStepRun(orchestration.steps[index], nextState, options);
