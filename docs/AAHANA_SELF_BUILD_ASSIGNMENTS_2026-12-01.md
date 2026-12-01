@@ -144,6 +144,17 @@ Acceptance:
 - No unverifiable completion percentages.
 - Exact-commit CI passes.
 
+## Execution updates — 2026-12-01
+
+| Assignment | Current evidence | Status |
+|---|---|---|
+| CORE-01 | PR #300 isolates stream-completion persistence handling and adds deterministic failure tests. CI run 1453 is in progress at the current PR head. | In review; not accepted until CI passes |
+| AGENT-01 | PR #296 contains the pure lifecycle/repository contracts. The scheduler allowlist is now restricted to the three approved workstreams. CI run 1454 is in progress after a test expectation correction. | In review; no live worker/runtime |
+| CREATIVE-01 | Benchmark case bank and scoring protocol exist in PR #297; no provider-generated outputs have been scored. | Queued for execution |
+| Remaining assignments | No new implementation evidence recorded in this cycle. | Queued |
+
+A failed CI attempt is retained as evidence and must be corrected rather than overwritten in the status narrative. Deployment-provider rate-limit statuses are not product test results and do not authorize or trigger a deployment.
+
 ## Suggested execution order and parallelism
 - Start CORE-01, CREATIVE-01 and AGENT-01 as three separate isolated tasks.
 - CORE-02 and CREATIVE-02 may proceed in parallel after their helper/test ownership is confirmed.
