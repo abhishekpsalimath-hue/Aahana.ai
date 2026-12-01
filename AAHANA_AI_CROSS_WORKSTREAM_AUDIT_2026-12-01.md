@@ -152,3 +152,9 @@ Audit date: 1 December 2026. Scope: source-level inspection of the default branc
 - PR #296's pure selector now accepts explicit completed dependency IDs and active/open conflict keys. A candidate is withheld until all dependencies are complete; selected tasks cannot overlap conflict keys; and the selector falls back to the next safe candidate within a workstream when its highest-priority candidate conflicts.
 - Duplicate/self-dependencies and duplicate conflict keys are rejected. This is still proposal policy only; a real scheduler must populate these inputs from durable task and lock state.
 - Exact PR #296 head `7cda515948561e72b5078f8547a410db6f8ce085`, run 1432: **471 tests passed, 0 failed**; production build compiled and generated 22 static pages.
+
+## Dependency and conflict-aware orchestration verification
+- PR #296 exact current head `7cda515948561e72b5078f8547a410db6f8ce085`, run 1432: **471 tests passed, 0 failed**; production build compiled and generated 22 static pages.
+- Selector proposals now exclude tasks with incomplete dependencies and tasks whose conflict keys are already active/open. When the highest-priority task in a workstream conflicts with a selected task, the selector can fall back to the next safe candidate.
+- Tests cover missing prerequisites, completed prerequisites, self-dependency, duplicate/oversized dependency lists, overlapping conflict keys and safe fallback.
+- This remains a pure candidate-selection policy. It does not itself reserve conflict keys in a database; a real atomic adapter must enforce conflict-key reservation at claim time to close cross-worker races.
