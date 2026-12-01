@@ -51,5 +51,5 @@ test("detects additional international scripts", () => {
 
 test("uses conservative Urdu and Persian hints for shared Arabic-script text", () => {
   assert.equal(inferSpeechLanguage("آپ کیسے ہیں"), "ur-PK");
-  assert.equal(inferSpeechLanguage("سلام، خوبی؟"), "fa-IR");
+  assert.equal(inferSpeechLanguage("خوبی، چطوری؟"), "fa-IR");
 });
