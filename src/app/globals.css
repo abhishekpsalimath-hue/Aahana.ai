@@ -961,3 +961,43 @@ h1,.brand,.composer-mode,.breadcrumb{font-family:"Space Grotesk","Manrope",sans-
 /* Keep the companion clear of the message composer, especially on narrow screens. */
 @media(min-width:761px){.astronaut-companion{width:clamp(132px,13vw,178px);right:18px;bottom:14px}}
 @media(max-width:760px){.astronaut-companion{top:66px;bottom:auto;right:7px;width:88px}.astronaut-speech{max-width:150px;font-size:8px;padding:6px 7px}.astronaut-tap-hint{font-size:6px;padding:4px 6px}.astronaut-hide{width:20px;height:20px;font-size:14px}}
+
+
+/* Aahana astronaut: visible, independently roaming, and clear of the mobile composer. */
+.astronaut-companion.astronaut-companion--roaming{
+  position:fixed!important;z-index:35!important;left:var(--astronaut-left,12px)!important;top:var(--astronaut-top,100px)!important;
+  right:auto!important;bottom:auto!important;width:var(--astronaut-width,132px)!important;max-width:32vw;
+  padding:0!important;gap:7px!important;background:transparent!important;box-shadow:none!important;
+  pointer-events:none;display:flex;flex-direction:column;align-items:flex-start;
+  transition:left 6.4s cubic-bezier(.22,.68,.25,1),top 6.4s cubic-bezier(.22,.68,.25,1),width .25s ease;
+}
+.astronaut-companion--roaming .astronaut-stage{width:100%;pointer-events:none}
+.astronaut-companion--roaming .astronaut-character{width:100%;aspect-ratio:225/380;filter:drop-shadow(0 10px 18px #0008);pointer-events:auto}
+.astronaut-companion--roaming .astronaut-character img{object-fit:contain}
+.astronaut-companion--roaming .astronaut-panel{width:min(290px,calc(100vw - 28px));pointer-events:auto}
+.astronaut-companion--roaming .astronaut-speech{max-width:min(230px,calc(100vw - 30px));}
+.astronaut-companion--roaming .astronaut-hide{pointer-events:auto}
+.astronaut-companion--roaming .gesture-salute{animation:astronaut-salute .85s ease-in-out 1}
+.astronaut-companion--roaming .gesture-bank{animation:astronaut-bank .95s ease-in-out 1}
+.astronaut-companion--roaming .gesture-spin{animation:astronaut-spin 1.15s cubic-bezier(.2,.8,.2,1) 1}
+.astronaut-companion--roaming .gesture-cheer{animation:astronaut-cheer .8s cubic-bezier(.2,.8,.2,1) 1}
+.astronaut-companion--roaming .gesture-wave{animation:astronaut-wave .85s ease-in-out 2}
+@keyframes astronaut-salute{0%,100%{transform:translateY(0) rotate(0)}30%{transform:translateY(-8px) rotate(-9deg)}65%{transform:translateY(-4px) rotate(7deg)}}
+@keyframes astronaut-bank{0%,100%{transform:rotate(0) translateX(0)}35%{transform:rotate(-13deg) translateX(-8px)}70%{transform:rotate(10deg) translateX(7px)}}
+@keyframes astronaut-spin{0%{transform:rotate(0) translateY(0)}45%{transform:rotate(190deg) translateY(-15px)}100%{transform:rotate(360deg) translateY(0)}}
+@media(max-width:760px){
+  .astronaut-companion.astronaut-companion--roaming{max-width:28vw;gap:3px!important}
+  .astronaut-companion--roaming .astronaut-speech{font-size:8px;padding:6px 8px;max-width:150px}
+  .astronaut-companion--roaming .astronaut-panel{width:min(260px,calc(100vw - 20px));padding:11px}
+  .astronaut-companion--roaming .astronaut-tap-hint{opacity:1;font-size:6px;padding:4px 6px}
+  .astronaut-companion--roaming .astronaut-hide{opacity:1;width:20px;height:20px;font-size:14px}
+}
+@media(prefers-reduced-motion:reduce){
+  .astronaut-companion.astronaut-companion--roaming{transition:none!important}
+  .astronaut-companion--roaming .astronaut-character,
+  .astronaut-companion--roaming .astronaut-character.gesture-wave,
+  .astronaut-companion--roaming .astronaut-character.gesture-cheer,
+  .astronaut-companion--roaming .astronaut-character.gesture-salute,
+  .astronaut-companion--roaming .astronaut-character.gesture-bank,
+  .astronaut-companion--roaming .astronaut-character.gesture-spin{animation:none!important;transform:none!important}
+}
