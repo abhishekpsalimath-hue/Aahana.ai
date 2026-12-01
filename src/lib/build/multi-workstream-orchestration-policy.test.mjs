@@ -48,16 +48,16 @@ test("skips workstreams already active and idempotency keys already open or comp
   const result = selectParallelWorkstreamCandidates({
     tasks: [
       task("core-assistant"),
-      task("autonomous-agent", { idempotencyKey: "done" }),
+      task("autonomous-agent", { taskId: "done-task", idempotencyKey: "done" }),
       task("creative-intelligence", { idempotencyKey: "open" }),
-      task("autonomous-agent"),
+      task("autonomous-agent", { taskId: "next-task", idempotencyKey: "next-key" }),
     ],
     activeWorkstreams: ["core-assistant"],
     completedIdempotencyKeys: ["done"],
     openIdempotencyKeys: ["open"],
     now: 900,
   });
-  assert.deepEqual(result.selectedWorkstreams, ["autonomous-agent"]);
+  assert.deepEqual(result.selected.map((item) => item.taskId), ["next-task"]);
 });
 
 test("rotates the starting workstream to avoid a fixed first-workstream bias", () => {
@@ -67,8 +67,8 @@ test("rotates the starting workstream to avoid a fixed first-workstream bias", (
     maxWorkstreams: 3,
     now: 900,
   });
-  assert.deepEqual(result.selectedWorkstreams, ["autonomous-agent", "core-assistant"]);
-  assert.equal(result.nextAfterWorkstream, "core-assistant");
+  assert.deepEqual(result.selectedWorkstreams, ["autonomous-agent", "core-assistant", "creative-intelligence"]);
+  assert.equal(result.nextAfterWorkstream, "creative-intelligence");
 });
 
 test("returns a stable empty proposal when nothing is eligible", () => {
@@ -81,7 +81,7 @@ test("fails closed on unknown workstreams, non-queued tasks, duplicate identitie
   assert.throws(() => selectParallelWorkstreamCandidates({ tasks: [task("unapproved")]}), /outside the approved/);
   assert.throws(() => selectParallelWorkstreamCandidates({ tasks: [task("core-assistant", { state: "claimed" })]}), /Only queued/);
   assert.throws(() => selectParallelWorkstreamCandidates({ tasks: [task("core-assistant"), task("core-assistant")]}), /Task IDs must be unique/);
-  assert.throws(() => selectParallelWorkstreamCandidates({ tasks: [task("core-assistant"), task("build-intelligence", { taskId: "second", idempotencyKey: "key-core-assistant" })]}), /Idempotency keys must be unique/);
+  assert.throws(() => selectParallelWorkstreamCandidates({ tasks: [task("core-assistant"), task("creative-intelligence", { taskId: "second", idempotencyKey: "key-core-assistant" })]}), /Idempotency keys must be unique/);
   assert.throws(() => selectParallelWorkstreamCandidates({ tasks: [], maxWorkstreams: 8 }), /between 1 and 3/);
   assert.throws(() => selectParallelWorkstreamCandidates({ tasks: [task("core-assistant", { createdAt: 901 })], now: 900 }), /cannot be in the future/);
   assert.throws(() => selectParallelWorkstreamCandidates({ tasks: [task("core-assistant")], activeWorkstreams: ["unknown"] }), /outside the approved/);
