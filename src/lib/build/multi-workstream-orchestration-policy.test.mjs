@@ -272,7 +272,7 @@ test("prevents overlapping conflict keys and falls back to the next safe task", 
     now: 900,
   });
   assert.deepEqual(result.selected.map((item) => item.taskId), [
-    "task-core-assistant", "creative-safe",
+    "task-core-assistant", "task-creative-intelligence",
   ]);
   assert.equal(result.selectedWorkstreams.includes("autonomous-agent"), false);
 });
