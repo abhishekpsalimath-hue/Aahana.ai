@@ -68,3 +68,7 @@ Report, per model/version:
 - All failed readiness reasons and any missing category coverage.
 
 Never label a model "80% accurate" based on prompts, synthetic fixtures, provider marketing, a partial category sample or unverified score records. A readiness result is an internal gate, not a universal guarantee for every prompt or user.
+
+
+## Artifact-byte integrity check
+The benchmark module now exports `verifyImageBenchmarkArtifact({ bytes, expectedSha256 })`. A runner should call it on the actual artifact bytes before accepting a scoring record. It accepts a non-empty `Uint8Array` up to 50 MiB, validates the declared 64-character SHA-256 digest, computes the digest from the bytes and compares it using a timing-safe comparison. A passing metadata-only readiness result is still not proof that the file exists: the runner must retrieve the artifact bytes, verify them, and preserve the resulting verification evidence alongside the score. This helper is unit-tested with synthetic bytes; no generated images or provider outputs were evaluated in this change.
