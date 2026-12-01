@@ -150,7 +150,7 @@ Acceptance:
 |---|---|---|
 | CORE-01 | PR #300 isolates stream-completion persistence handling and adds deterministic failure tests. Exact head `1727e4f39d66aae6863d5d1ebc297c4717149cea`; CI run 1453 passed 443 tests and the production build generated 22 static pages. | CI passed; authenticated provider E2E remains outstanding |
 | AGENT-01 | PR #296 contains the pure lifecycle/repository contracts. The scheduler allowlist is restricted to the three approved workstreams. Exact head `487378d9be31ed735e6e07b6c74247c98a83941c`; CI run 1454 passed 471 tests and the production build generated 22 static pages. | Policy/contracts CI passed; no live worker/runtime or durable adapter |
-| CREATIVE-01 | Benchmark case bank and scoring protocol exist in PR #297; no provider-generated outputs have been scored. | Queued for execution |
+| CREATIVE-01 | Benchmark case bank and scoring protocol exist in PR #297 exact head `1740b95a11263a8039d9135847c67687bf6cc7ff`; CI run 1458 passed 450 tests and the production build generated 22 static pages. The PR now includes actual-byte SHA-256 verification, but no provider-generated outputs have been scored. | Benchmark integrity checks in draft PR; actual image generation/scoring still queued |
 | Remaining assignments | No new implementation evidence recorded in this cycle. | Queued |
 
 A failed CI attempt is retained as evidence and must be corrected rather than overwritten in the status narrative. Deployment-provider rate-limit statuses are not product test results and do not authorize or trigger a deployment.
