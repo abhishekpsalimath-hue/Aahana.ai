@@ -919,3 +919,43 @@ h1,.brand,.composer-mode,.breadcrumb{font-family:"Space Grotesk","Manrope",sans-
   .shell .new-chat { padding: 8px 9px; font-size: 10px; }
   .shell .mobile-history-toggle { padding-inline: 6px; font-size: 9px; }
 }
+
+
+/* Interactive astronaut companion */
+.astronaut-companion{position:fixed;z-index:35;right:clamp(12px,2.2vw,34px);bottom:18px;width:clamp(150px,16vw,218px);pointer-events:none;display:flex;flex-direction:column;align-items:flex-end;gap:8px}
+.astronaut-stage{position:relative;width:100%;display:flex;flex-direction:column;align-items:center;pointer-events:none}
+.astronaut-character{position:relative;display:block;width:100%;height:auto;aspect-ratio:3/4.4;border:0;background:transparent;padding:0;cursor:pointer;pointer-events:auto;isolation:isolate;filter:drop-shadow(0 12px 22px #0008);animation:astronaut-float 5.2s ease-in-out infinite;transform-origin:50% 58%;-webkit-tap-highlight-color:transparent}
+.astronaut-character img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;object-position:center bottom;user-select:none;pointer-events:none}
+.astronaut-glow{position:absolute;z-index:-1;inset:18% 8% 8%;border-radius:50%;background:radial-gradient(ellipse,#b99aff30 0%,#8d6be51a 42%,transparent 72%);filter:blur(12px);pointer-events:none}
+.astronaut-speech{max-width:220px;margin:0 auto -2px;padding:9px 13px;border:1px solid #55436f;border-radius:13px 13px 13px 4px;background:linear-gradient(145deg,#211a2d,#111018);color:#e9ddff;font-size:11px;line-height:1.45;text-align:center;box-shadow:0 8px 28px #0008;pointer-events:none;animation:astronaut-pop .35s ease both}
+.astronaut-tap-hint{position:absolute;bottom:2%;left:50%;transform:translateX(-50%);padding:5px 9px;border:1px solid #c4a7ff55;border-radius:999px;background:#100d18d9;color:#e4d7ff;font-size:8px;letter-spacing:1.2px;white-space:nowrap;opacity:0;transition:opacity .2s}
+.astronaut-character:hover .astronaut-tap-hint,.astronaut-character:focus-visible .astronaut-tap-hint{opacity:1}
+.astronaut-character:focus-visible,.astronaut-hide:focus-visible,.astronaut-dismiss:focus-visible,.astronaut-quickstarts button:focus-visible,.astronaut-reopen:focus-visible{outline:2px solid #d3bdff;outline-offset:4px}
+.astronaut-character.gesture-wave{animation:astronaut-wave .75s ease-in-out 2}
+.astronaut-character.gesture-cheer{animation:astronaut-cheer .8s cubic-bezier(.2,.8,.2,1) 1}
+.astronaut-character.gesture-float{animation:astronaut-float 5.2s ease-in-out infinite}
+.astronaut-hide{position:absolute;top:12%;right:2%;width:25px;height:25px;border:1px solid #ffffff26;border-radius:50%;background:#100d18d9;color:#cfc3e3;font-size:17px;line-height:1;pointer-events:auto;opacity:0;transition:opacity .2s}
+.astronaut-stage:hover .astronaut-hide,.astronaut-hide:focus-visible{opacity:1}
+.astronaut-panel{width:min(290px,calc(100vw - 28px));margin-right:4px;padding:14px;border:1px solid #49385f;border-radius:16px;background:linear-gradient(145deg,#1a1623f5,#0d0c12f7);box-shadow:0 18px 55px #0009;pointer-events:auto;animation:astronaut-pop .22s ease both}
+.astronaut-panel-top{display:flex;align-items:center;justify-content:space-between}
+.astronaut-online{display:flex;align-items:center;gap:7px;color:#c7b2ee;font-size:9px;font-weight:700;letter-spacing:1.3px}
+.astronaut-online i{width:6px;height:6px;border-radius:50%;background:#a6e8c1;box-shadow:0 0 10px #a6e8c1}
+.astronaut-dismiss{width:25px;height:25px;border:0;border-radius:7px;background:#ffffff0d;color:#bcb1cb;font-size:18px}
+.astronaut-message{margin:10px 0 12px;color:#f1ebf9;font-size:13px;line-height:1.55}
+.astronaut-quickstarts{display:grid;gap:7px}
+.astronaut-quickstarts button{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;padding:9px 10px;border:1px solid #40344f;border-radius:9px;background:#211b2d;color:#e5d9fa;text-align:left;font-size:11px;transition:background .18s,border-color .18s,transform .18s}
+.astronaut-quickstarts button:hover{background:#302441;border-color:#8f73ba;transform:translateX(-2px)}
+.astronaut-quickstarts button span{color:#c8aaff}
+.astronaut-panel-foot{margin:10px 0 0;color:#8f879d;font-size:9px;line-height:1.5}
+.astronaut-reopen{position:fixed;z-index:35;right:18px;bottom:18px;display:flex;align-items:center;gap:8px;padding:10px 13px;border:1px solid #594674;border-radius:999px;background:#17121f;color:#e6d8ff;font-size:11px;box-shadow:0 8px 30px #0008}
+.astronaut-reopen span:first-child{color:#c6a8ff;font-size:15px}
+@keyframes astronaut-float{0%,100%{transform:translateY(0) rotate(-1deg)}50%{transform:translateY(-11px) rotate(1.3deg)}}
+@keyframes astronaut-wave{0%,100%{transform:translateY(0) rotate(0)}25%{transform:translateY(-8px) rotate(-5deg)}55%{transform:translateY(-4px) rotate(5deg)}80%{transform:translateY(-6px) rotate(-2deg)}}
+@keyframes astronaut-cheer{0%{transform:translateY(0) scale(1)}35%{transform:translateY(-20px) scale(1.04) rotate(-4deg)}70%{transform:translateY(2px) scale(.99) rotate(3deg)}100%{transform:translateY(0) scale(1)}}
+@keyframes astronaut-pop{from{opacity:0;transform:translateY(8px) scale(.97)}to{opacity:1;transform:translateY(0) scale(1)}}
+@media(max-width:760px){.astronaut-companion{right:5px;bottom:8px;width:clamp(112px,31vw,158px);gap:5px}.astronaut-speech{font-size:9px;padding:7px 9px;max-width:170px}.astronaut-panel{width:min(265px,calc(100vw - 24px));padding:12px}.astronaut-hide{opacity:1;top:10%}.astronaut-tap-hint{opacity:1;font-size:7px}}
+@media(prefers-reduced-motion:reduce){.astronaut-character,.astronaut-character.gesture-wave,.astronaut-character.gesture-cheer,.astronaut-speech,.astronaut-panel{animation:none!important}.astronaut-character{transform:none!important}}
+
+/* Keep the companion clear of the message composer, especially on narrow screens. */
+@media(min-width:761px){.astronaut-companion{width:clamp(132px,13vw,178px);right:18px;bottom:14px}}
+@media(max-width:760px){.astronaut-companion{top:66px;bottom:auto;right:7px;width:88px}.astronaut-speech{max-width:150px;font-size:8px;padding:6px 7px}.astronaut-tap-hint{font-size:6px;padding:4px 6px}.astronaut-hide{width:20px;height:20px;font-size:14px}}
