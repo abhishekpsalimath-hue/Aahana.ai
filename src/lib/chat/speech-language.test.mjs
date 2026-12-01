@@ -36,3 +36,20 @@ test("uses a validated device locale when script detection is inconclusive", () 
   assert.equal(inferSpeechLanguage("Hello", "not a locale"), "en-IN");
   assert.equal(inferSpeechLanguage(null, "kn-IN"), "kn-IN");
 });
+
+
+test("detects additional international scripts", () => {
+  assert.equal(inferSpeechLanguage("Γειά σου"), "el-GR");
+  assert.equal(inferSpeechLanguage("Բարեւ"), "hy-AM");
+  assert.equal(inferSpeechLanguage("გამარჯობა"), "ka-GE");
+  assert.equal(inferSpeechLanguage("ආයුබෝවන්"), "si-LK");
+  assert.equal(inferSpeechLanguage("မင်္ဂလာပါ"), "my-MM");
+  assert.equal(inferSpeechLanguage("សួស្តី"), "km-KH");
+  assert.equal(inferSpeechLanguage("ສະບາຍດີ"), "lo-LA");
+  assert.equal(inferSpeechLanguage("ሰላም"), "am-ET");
+});
+
+test("uses conservative Urdu and Persian hints for shared Arabic-script text", () => {
+  assert.equal(inferSpeechLanguage("آپ کیسے ہیں"), "ur-PK");
+  assert.equal(inferSpeechLanguage("سلام، خوبی؟"), "fa-IR");
+});
