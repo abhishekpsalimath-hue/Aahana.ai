@@ -116,6 +116,7 @@ export async function runSelfBuildWorkerCycle({
 
   let claim = null;
   let claimVersion = null;
+  let executionStarted = false;
   try {
     if (workerSignal.aborted) return Object.freeze({ status: "cancelled", reason: "cancelled-before-claim" });
     claim = await abortable(store.claimNextTask({
@@ -158,6 +159,7 @@ export async function runSelfBuildWorkerCycle({
     workerSignal.addEventListener("abort", onWorkerAbort, { once: true });
     let rawOutcome;
     try {
+      executionStarted = true;
       rawOutcome = await Promise.race([
         Promise.resolve().then(() => execute(Object.freeze({
           task: claim.task, workerId: owner, signal: workerSignal, deadlineAt, heartbeat,
@@ -185,18 +187,22 @@ export async function runSelfBuildWorkerCycle({
     claim = null;
     return Object.freeze({ status: outcome.status, taskId, outcome });
   } catch (error) {
-    if (claim) {
+    if (claim && !(executionStarted && workerSignal.aborted)) {
       const at = now();
       const reason = String(error?.message || "Worker execution failed.").slice(0, 500);
       try {
         await store.releaseClaim({
           taskId: claim.task?.id, workerId: owner, leaseToken: claim.leaseToken,
           expectedVersion: claimVersion ?? claim.version, now: Number.isFinite(at) ? at : startedAt,
-          reason: workerSignal.aborted ? "cancelled-or-expired" : reason,
+          reason,
         });
       } catch {
         // The lease expiry/recovery path remains the store's final safety net.
       }
+    } else if (claim) {
+      // The executor may still be unwinding after cancellation/deadline. Keep its
+      // lease fenced until expiry/recovery rather than making the task runnable
+      // while stale work may still be mutating its isolated workspace.
     }
     throw error;
   } finally {
