@@ -19,11 +19,7 @@ const quickStarts = [
 
 const gestures = ["float", "wave", "salute", "bank", "cheer", "spin"];
 
-function clamp(value, min, max) {
-  return Math.min(max, Math.max(min, value));
-}
-
-function samplePlacement() {
+function samplePlacement(panelOpen = false) {
   const visual = window.visualViewport;
   const viewportWidth = visual?.width || window.innerWidth;
   const viewportHeight = visual?.height || window.innerHeight;
@@ -37,7 +33,10 @@ function samplePlacement() {
   const topMin = offsetTop + (mobile ? 76 : 86);
   const bottomReserve = mobile ? 138 : 168;
   const maxLeft = Math.max(offsetLeft + 10, offsetLeft + viewportWidth - width - 12);
-  const maxTop = Math.max(topMin, offsetTop + viewportHeight - height - bottomReserve);
+  // The panel opens above the astronaut; reserve its height as well so the
+  // expanded companion does not drift down over the message composer.
+  const panelReserve = panelOpen ? 188 : 0;
+  const maxTop = Math.max(topMin, offsetTop + viewportHeight - height - panelReserve - bottomReserve);
   const visible = viewportHeight - (topMin - offsetTop) - bottomReserve >= Math.min(height, 150);
   const left = Math.round(offsetLeft + 10 + Math.random() * Math.max(0, maxLeft - offsetLeft - 10));
   return {
@@ -62,7 +61,7 @@ export default function AstronautCompanion({ variant = "assistant", onPrompt }) 
     let active = true;
 
     const updatePlacement = () => {
-      if (active) setPlacement(samplePlacement());
+      if (active) setPlacement(samplePlacement(open));
     };
     const stop = () => {
       if (timer !== null) window.clearTimeout(timer);
