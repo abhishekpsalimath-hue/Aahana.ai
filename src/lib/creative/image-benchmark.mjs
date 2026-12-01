@@ -1,3 +1,4 @@
+import { createHash, timingSafeEqual } from "node:crypto";
 import { IMAGE_BENCHMARK_CASES } from "./image-benchmark-cases.mjs";
 
 const BENCHMARK_CASE_BY_ID = new Map(IMAGE_BENCHMARK_CASES.map((item) => [item.id, item]));
@@ -19,6 +20,28 @@ export const IMAGE_CASE_ACCEPTANCE_THRESHOLD = 4;
 export const IMAGE_BENCHMARK_READINESS_TARGET = 0.8;
 export const IMAGE_BENCHMARK_MIN_CASES = 100;
 export const IMAGE_BENCHMARK_CATEGORIES = BENCHMARK_CATEGORIES;
+
+export const MAX_IMAGE_BENCHMARK_ARTIFACT_BYTES = 50 * 1024 * 1024;
+
+/**
+ * Verify real artifact bytes against their recorded SHA-256 digest.
+ * Metadata-only readiness checks cannot establish that an artifact exists or
+ * matches its provenance record; runners should call this before scoring.
+ */
+export function verifyImageBenchmarkArtifact({ bytes, expectedSha256 } = {}) {
+  if (!(bytes instanceof Uint8Array)) {
+    throw new TypeError("Artifact bytes must be supplied as a Uint8Array.");
+  }
+  if (bytes.byteLength < 1 || bytes.byteLength > MAX_IMAGE_BENCHMARK_ARTIFACT_BYTES) {
+    throw new RangeError("Artifact bytes must be between 1 byte and 50 MiB.");
+  }
+  if (typeof expectedSha256 !== "string" || !/^[a-f0-9]{64}$/i.test(expectedSha256)) {
+    throw new TypeError("expectedSha256 must be a 64-character hexadecimal SHA-256 digest.");
+  }
+  const actual = createHash("sha256").update(bytes).digest();
+  const expected = Buffer.from(expectedSha256, "hex");
+  return timingSafeEqual(actual, expected);
+}
 
 function isScore(value) {
   return Number.isFinite(value) && value >= 0 && value <= 5;
