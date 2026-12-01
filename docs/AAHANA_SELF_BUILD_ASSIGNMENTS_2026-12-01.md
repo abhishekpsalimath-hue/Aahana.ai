@@ -149,7 +149,7 @@ Acceptance:
 | Assignment | Current evidence | Status |
 |---|---|---|
 | CORE-01 | PR #300 isolates stream-completion persistence handling and adds deterministic failure tests. Exact head `1727e4f39d66aae6863d5d1ebc297c4717149cea`; CI run 1453 passed 443 tests and the production build generated 22 static pages. | CI passed; authenticated provider E2E remains outstanding |
-| AGENT-01 | PR #296 contains the pure lifecycle/repository contracts. The scheduler allowlist is now restricted to the three approved workstreams. CI run 1454 is in progress after a test expectation correction. | In review; no live worker/runtime |
+| AGENT-01 | PR #296 contains the pure lifecycle/repository contracts. The scheduler allowlist is restricted to the three approved workstreams. Exact head `487378d9be31ed735e6e07b6c74247c98a83941c`; CI run 1454 passed 471 tests and the production build generated 22 static pages. | Policy/contracts CI passed; no live worker/runtime or durable adapter |
 | CREATIVE-01 | Benchmark case bank and scoring protocol exist in PR #297; no provider-generated outputs have been scored. | Queued for execution |
 | Remaining assignments | No new implementation evidence recorded in this cycle. | Queued |
 
