@@ -340,7 +340,7 @@ export default function Home({ userEmail = "", aiEnabled = false }) {
   }, []);
 
   function cancelSpeechOutput() {
-    speechSessionRef.current += 1;
+    speechSessionGate.cancel();
     try { window.speechSynthesis?.cancel?.(); } catch {}
     setSpeakingMessage(null);
   }
@@ -429,7 +429,7 @@ export default function Home({ userEmail = "", aiEnabled = false }) {
       if (speechSessionGate.isCurrent(session)) setSpeakingMessage(null);
     };
     utterance.onerror = () => {
-      if (speechSessionRef.current === session) setSpeakingMessage(null);
+      if (speechSessionGate.isCurrent(session)) setSpeakingMessage(null);
     };
     setSpeakingMessage(index);
     window.speechSynthesis.speak(utterance);
