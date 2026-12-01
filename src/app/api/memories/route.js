@@ -1,9 +1,17 @@
 import { NextResponse } from "next/server";
 import { createClient } from "@/lib/supabase/server";
 import { readBoundedJson } from "@/lib/chat/bounded-json.mjs";
+import { privateNoStoreHeaders } from "@/lib/http/private-response-headers.mjs";
 
 const CATEGORIES = new Set(["personal", "preference", "project", "goal", "other"]);
 const MAX_MEMORY_REQUEST_BYTES = 8 * 1024;
+
+function memoryJson(payload, init = {}) {
+  return memoryJson(payload, {
+    ...init,
+    headers: privateNoStoreHeaders(init.headers),
+  });
+}
 
 async function getUser(supabase) {
   const { data: { user }, error } = await supabase.auth.getUser();
@@ -16,7 +24,7 @@ async function readMemoryRequest(request) {
   } catch (error) {
     return {
       ok: false,
-      response: NextResponse.json(
+      response: memoryJson(
         { error: error?.status === 413 ? "Memory request is too large." : "Invalid request." },
         { status: error?.status || 400 },
       ),
@@ -27,7 +35,7 @@ async function readMemoryRequest(request) {
 export async function GET() {
   const supabase = await createClient();
   const user = await getUser(supabase);
-  if (!user) return NextResponse.json({ error: "Please sign in." }, { status: 401 });
+  if (!user) return memoryJson({ error: "Please sign in." }, { status: 401 });
 
   const [{ data: settings, error: settingsError }, { data: memories, error: memoriesError }] = await Promise.all([
     supabase.from("user_memory_settings").select("enabled, consented_at, updated_at").eq("user_id", user.id).maybeSingle(),
@@ -36,15 +44,15 @@ export async function GET() {
   ]);
   if (settingsError || memoriesError) {
     console.error("Aahana memory load failed:", settingsError?.message || memoriesError?.message);
-    return NextResponse.json({ error: "Could not load memory settings." }, { status: 500 });
+    return memoryJson({ error: "Could not load memory settings." }, { status: 500 });
   }
-  return NextResponse.json({ enabled: settings?.enabled === true, consentedAt: settings?.consented_at || null, memories: memories || [] });
+  return memoryJson({ enabled: settings?.enabled === true, consentedAt: settings?.consented_at || null, memories: memories || [] });
 }
 
 export async function POST(request) {
   const supabase = await createClient();
   const user = await getUser(supabase);
-  if (!user) return NextResponse.json({ error: "Please sign in." }, { status: 401 });
+  if (!user) return memoryJson({ error: "Please sign in." }, { status: 401 });
 
   const parsed = await readMemoryRequest(request);
   if (!parsed.ok) return parsed.response;
@@ -60,48 +68,48 @@ export async function POST(request) {
     }, { onConflict: "user_id" });
     if (error) {
       console.error("Aahana memory consent update failed:", error.message);
-      return NextResponse.json({ error: "Could not update memory settings." }, { status: 500 });
+      return memoryJson({ error: "Could not update memory settings." }, { status: 500 });
     }
-    return NextResponse.json({ enabled });
+    return memoryJson({ enabled });
   }
 
   const content = typeof body?.content === "string" ? body.content.trim() : "";
   const category = CATEGORIES.has(body?.category) ? body.category : "personal";
   if (!content || content.length > 1200) {
-    return NextResponse.json({ error: "Memory must contain between 1 and 1,200 characters." }, { status: 400 });
+    return memoryJson({ error: "Memory must contain between 1 and 1,200 characters." }, { status: 400 });
   }
   const { data: settings, error: settingsError } = await supabase.from("user_memory_settings").select("enabled")
     .eq("user_id", user.id).maybeSingle();
   if (settingsError) {
     console.error("Aahana memory consent check failed:", settingsError.message);
-    return NextResponse.json({ error: "Could not verify memory settings." }, { status: 500 });
+    return memoryJson({ error: "Could not verify memory settings." }, { status: 500 });
   }
   if (settings?.enabled !== true) {
-    return NextResponse.json({ error: "Turn on private memory before saving anything." }, { status: 403 });
+    return memoryJson({ error: "Turn on private memory before saving anything." }, { status: 403 });
   }
   const { data, error } = await supabase.from("user_memories")
     .insert({ user_id: user.id, content, category, source: "user" })
     .select("id, content, category, source, created_at, updated_at").single();
   if (error || !data) {
     console.error("Aahana memory save failed:", error?.message);
-    return NextResponse.json({ error: "Could not save this memory." }, { status: 500 });
+    return memoryJson({ error: "Could not save this memory." }, { status: 500 });
   }
-  return NextResponse.json({ memory: data }, { status: 201 });
+  return memoryJson({ memory: data }, { status: 201 });
 }
 
 export async function DELETE(request) {
   const supabase = await createClient();
   const user = await getUser(supabase);
-  if (!user) return NextResponse.json({ error: "Please sign in." }, { status: 401 });
+  if (!user) return memoryJson({ error: "Please sign in." }, { status: 401 });
 
   const id = new URL(request.url).searchParams.get("id");
-  if (!id) return NextResponse.json({ error: "A memory ID is required." }, { status: 400 });
+  if (!id) return memoryJson({ error: "A memory ID is required." }, { status: 400 });
   let deletion = supabase.from("user_memories").delete({ count: "exact" }).eq("user_id", user.id);
   if (id !== "all") deletion = deletion.eq("id", id);
   const { error, count } = await deletion;
   if (error) {
     console.error("Aahana memory delete failed:", error.message);
-    return NextResponse.json({ error: "Could not delete this memory." }, { status: 500 });
+    return memoryJson({ error: "Could not delete this memory." }, { status: 500 });
   }
-  return NextResponse.json({ deleted: true, count: count ?? null });
+  return memoryJson({ deleted: true, count: count ?? null });
 }
