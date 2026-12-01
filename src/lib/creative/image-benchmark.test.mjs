@@ -7,6 +7,7 @@ import {
   IMAGE_CASE_ACCEPTANCE_THRESHOLD,
   IMAGE_BENCHMARK_READINESS_TARGET,
   IMAGE_BENCHMARK_MIN_CASES,
+  verifyImageBenchmarkArtifact,
 } from "./image-benchmark.mjs";
 import { IMAGE_BENCHMARK_CASES } from "./image-benchmark-cases.mjs";
 
@@ -298,4 +299,16 @@ test("validates the minimum independent review count option", () => {
     () => evaluateImageBenchmarkReadiness(scoredCatalog(), { minDoubleScoredCases: 111 }),
     /benchmark catalog size/,
   );
+});
+
+
+test("verifies actual benchmark artifact bytes against the recorded SHA-256 digest", () => {
+  const bytes = new TextEncoder().encode("synthetic benchmark image bytes");
+  const { createHash } = await import("node:crypto");
+  const expectedSha256 = createHash("sha256").update(bytes).digest("hex");
+  assert.equal(verifyImageBenchmarkArtifact({ bytes, expectedSha256 }), true);
+  assert.equal(verifyImageBenchmarkArtifact({ bytes, expectedSha256: "0".repeat(64) }), false);
+  assert.throws(() => verifyImageBenchmarkArtifact({ bytes: "not-bytes", expectedSha256 }), /Uint8Array/);
+  assert.throws(() => verifyImageBenchmarkArtifact({ bytes, expectedSha256: "bad" }), /64-character/);
+  assert.throws(() => verifyImageBenchmarkArtifact({ bytes: new Uint8Array(), expectedSha256 }), /between 1 byte/);
 });
