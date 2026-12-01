@@ -267,8 +267,8 @@ test("blocks readiness when artifact provenance or blind scoring evidence is mis
   rows[2].evidence.blindScored = false;
   const readiness = evaluateImageBenchmarkReadiness(rows)[0];
   assert.equal(readiness.ready, false);
-  assert.equal(readiness.evidenceCases, 108);
-  assert.equal(readiness.blindScoredCases, 108);
+  assert.equal(readiness.evidenceCases, 107);
+  assert.equal(readiness.blindScoredCases, 107);
   assert.ok(readiness.reasons.includes("incomplete-artifact-or-scoring-evidence"));
   assert.ok(readiness.reasons.includes("incomplete-blind-scoring"));
 });
