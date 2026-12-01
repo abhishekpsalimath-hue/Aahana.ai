@@ -33,7 +33,12 @@ export function inferSpeechLanguage(value, fallback = "en-IN") {
     const count = countMatches(text, pattern);
     if (count > best.count) best = { count, language };
   }
-  if (best.count > 0) return best.language;
+  if (best.count > 0) {
+    // Urdu and Persian share the Arabic block; distinctive letters provide a conservative hint.
+    if (/[ٹڈڑںھۓے]/u.test(text)) return "ur-PK";
+    if (/[پچژگ]/u.test(text)) return "fa-IR";
+    return best.language;
+  }
   if (/[ăâđêôơưạ-ỹ]/iu.test(text)) return "vi-VN";
   if (/[ãõ]/iu.test(text)) return "pt-BR";
   if (/[¿¡ñáéíóú]/iu.test(text)) return "es-ES";
