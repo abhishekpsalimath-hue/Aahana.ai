@@ -115,7 +115,7 @@ test("rejects unbounded runtime and lease configuration", async () => {
   }), /within their configured bounds/);
 });
 
-test("enforces the runtime deadline and releases the task when the executor stalls", async () => {
+test("enforces the runtime deadline without releasing a lease while stale executor work may still unwind", async () => {
   const store = makeStore();
   await assert.rejects(runSelfBuildWorkerCycle({
     store, workerId: "worker-a", maxRuntimeMs: 1000,
@@ -125,5 +125,5 @@ test("enforces the runtime deadline and releases the task when the executor stal
       return { status: "blocked", reason: "too late" };
     },
   }), /timeout|deadline|budget|aborted/i);
-  assert.equal(store.calls.filter(([name]) => name === "release").length, 1);
+  assert.equal(store.calls.filter(([name]) => name === "release").length, 0);
 });
