@@ -19,11 +19,11 @@ const task = (workstream, overrides = {}) => ({
   ...overrides,
 });
 
-test("proposes independent candidates across all seven workstreams in one cycle", () => {
+test("proposes independent candidates only across the three currently approved workstreams", () => {
   const result = selectParallelWorkstreamCandidates({
     tasks: workstreams.map((name) => task(name)), now: 500,
   });
-  assert.equal(result.selected.length, 7);
+  assert.equal(result.selected.length, 3);
   assert.deepEqual(result.selectedWorkstreams, workstreams);
   assert.equal(result.executionStarted, false);
   assert.equal(result.atomicClaimPerformed, false);
@@ -36,7 +36,7 @@ test("selects only one task per workstream using priority and stable tie breaker
       task("core-assistant", { taskId: "low", idempotencyKey: "low", priority: 10 }),
       task("core-assistant", { taskId: "high", idempotencyKey: "high", priority: 90 }),
       task("core-assistant", { taskId: "older", idempotencyKey: "older", priority: 90, createdAt: 50 }),
-      task("build-intelligence"),
+      task("creative-intelligence", { taskId: "creative-second", idempotencyKey: "creative-second" }),
     ],
     now: 900,
   });
@@ -48,16 +48,16 @@ test("skips workstreams already active and idempotency keys already open or comp
   const result = selectParallelWorkstreamCandidates({
     tasks: [
       task("core-assistant"),
-      task("build-intelligence", { idempotencyKey: "done" }),
+      task("autonomous-agent", { idempotencyKey: "done" }),
       task("creative-intelligence", { idempotencyKey: "open" }),
-      task("voice-experience"),
+      task("autonomous-agent"),
     ],
     activeWorkstreams: ["core-assistant"],
     completedIdempotencyKeys: ["done"],
     openIdempotencyKeys: ["open"],
     now: 900,
   });
-  assert.deepEqual(result.selectedWorkstreams, ["voice-experience"]);
+  assert.deepEqual(result.selectedWorkstreams, ["autonomous-agent"]);
 });
 
 test("rotates the starting workstream to avoid a fixed first-workstream bias", () => {
@@ -67,8 +67,8 @@ test("rotates the starting workstream to avoid a fixed first-workstream bias", (
     maxWorkstreams: 3,
     now: 900,
   });
-  assert.deepEqual(result.selectedWorkstreams, ["voice-experience", "student-mode", "shared-platform"]);
-  assert.equal(result.nextAfterWorkstream, "shared-platform");
+  assert.deepEqual(result.selectedWorkstreams, ["autonomous-agent", "core-assistant"]);
+  assert.equal(result.nextAfterWorkstream, "core-assistant");
 });
 
 test("returns a stable empty proposal when nothing is eligible", () => {
@@ -82,7 +82,7 @@ test("fails closed on unknown workstreams, non-queued tasks, duplicate identitie
   assert.throws(() => selectParallelWorkstreamCandidates({ tasks: [task("core-assistant", { state: "claimed" })]}), /Only queued/);
   assert.throws(() => selectParallelWorkstreamCandidates({ tasks: [task("core-assistant"), task("core-assistant")]}), /Task IDs must be unique/);
   assert.throws(() => selectParallelWorkstreamCandidates({ tasks: [task("core-assistant"), task("build-intelligence", { taskId: "second", idempotencyKey: "key-core-assistant" })]}), /Idempotency keys must be unique/);
-  assert.throws(() => selectParallelWorkstreamCandidates({ tasks: [], maxWorkstreams: 8 }), /between 1 and 7/);
+  assert.throws(() => selectParallelWorkstreamCandidates({ tasks: [], maxWorkstreams: 8 }), /between 1 and 3/);
   assert.throws(() => selectParallelWorkstreamCandidates({ tasks: [task("core-assistant", { createdAt: 901 })], now: 900 }), /cannot be in the future/);
   assert.throws(() => selectParallelWorkstreamCandidates({ tasks: [task("core-assistant")], activeWorkstreams: ["unknown"] }), /outside the approved/);
 });
@@ -249,31 +249,31 @@ test("does not propose tasks until all declared dependencies are complete", () =
   const result = selectParallelWorkstreamCandidates({
     tasks: [
       task("core-assistant", { dependsOn: ["foundation"] }),
-      task("build-intelligence"),
-      task("creative-intelligence", { dependsOn: ["done"] }),
+      task("creative-intelligence"),
+      task("autonomous-agent", { dependsOn: ["done"] }),
     ],
     completedTaskIds: ["done"],
     now: 900,
   });
-  assert.deepEqual(result.selectedWorkstreams, ["build-intelligence", "creative-intelligence"]);
+  assert.deepEqual(result.selectedWorkstreams, ["creative-intelligence", "autonomous-agent"]);
 });
 
 test("prevents overlapping conflict keys and falls back to the next safe task", () => {
   const result = selectParallelWorkstreamCandidates({
     tasks: [
       task("core-assistant", { conflictKeys: ["src/shared/config.js"] }),
-      task("build-intelligence", { taskId: "build-conflict", idempotencyKey: "build-conflict", priority: 90, conflictKeys: ["src/shared/config.js"] }),
-      task("build-intelligence", { taskId: "build-safe", idempotencyKey: "build-safe", priority: 40, conflictKeys: ["src/build/isolated.js"] }),
+      task("creative-intelligence", { taskId: "creative-conflict", idempotencyKey: "creative-conflict", priority: 90, conflictKeys: ["src/shared/config.js"] }),
+      task("creative-intelligence", { taskId: "creative-safe", idempotencyKey: "creative-safe", priority: 40, conflictKeys: ["src/creative/isolated.js"] }),
       task("creative-intelligence", { conflictKeys: ["src/creative/scene.js"] }),
-      task("voice-experience", { conflictKeys: ["db:provider-config"] }),
+      task("autonomous-agent", { conflictKeys: ["docs/agent-policy.md"] }),
     ],
-    openConflictKeys: ["db:provider-config"],
+    openConflictKeys: ["docs/agent-policy.md"],
     now: 900,
   });
   assert.deepEqual(result.selected.map((item) => item.taskId), [
-    "task-core-assistant", "build-safe", "task-creative-intelligence",
+    "task-core-assistant", "creative-safe", "task-autonomous-agent",
   ]);
-  assert.equal(result.selectedWorkstreams.includes("voice-experience"), false);
+  assert.equal(result.selectedWorkstreams.includes("autonomous-agent"), false);
 });
 
 test("rejects self-dependencies, duplicate dependency/conflict keys and oversized lists", () => {
