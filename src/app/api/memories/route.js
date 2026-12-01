@@ -7,7 +7,7 @@ const CATEGORIES = new Set(["personal", "preference", "project", "goal", "other"
 const MAX_MEMORY_REQUEST_BYTES = 8 * 1024;
 
 function memoryJson(payload, init = {}) {
-  return memoryJson(payload, {
+  return NextResponse.json(payload, {
     ...init,
     headers: privateNoStoreHeaders(init.headers),
   });
