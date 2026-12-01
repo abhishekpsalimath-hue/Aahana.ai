@@ -1,5 +1,8 @@
 import { NextResponse } from "next/server";
 import { createClient } from "@/lib/supabase/server";
+import { readBoundedJson } from "@/lib/chat/bounded-json.mjs";
+
+const MAX_PROJECT_REQUEST_BYTES = 8 * 1024;
 
 export async function PATCH(request, { params }) {
   const supabase = await createClient();
@@ -8,7 +11,14 @@ export async function PATCH(request, { params }) {
 
   const { id } = await params;
   let body;
-  try { body = await request.json(); } catch { return NextResponse.json({ error: "Invalid request." }, { status: 400 }); }
+  try {
+    body = await readBoundedJson(request, MAX_PROJECT_REQUEST_BYTES);
+  } catch (error) {
+    return NextResponse.json(
+      { error: error?.status === 413 ? "Project request is too large." : "Invalid request." },
+      { status: error?.status || 400 },
+    );
+  }
 
   const updates = {};
   if (typeof body?.name === "string") {
