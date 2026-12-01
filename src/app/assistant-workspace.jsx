@@ -1375,7 +1375,7 @@ export default function Home({ userEmail = "", aiEnabled = false }) {
           </div>
         </div>
       </div>
-      <AstronautCompanion variant="assistant" />
+      <AstronautCompanion variant="assistant" onPrompt={(value) => { setPrompt(value); document.getElementById("prompt")?.focus(); }} />
 
       <aside className="sidebar">
         <a className="brand" href="/" aria-label="Aahana AI home">
