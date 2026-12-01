@@ -158,3 +158,15 @@ Audit date: 1 December 2026. Scope: source-level inspection of the default branc
 - Selector proposals now exclude tasks with incomplete dependencies and tasks whose conflict keys are already active/open. When the highest-priority task in a workstream conflicts with a selected task, the selector can fall back to the next safe candidate.
 - Tests cover missing prerequisites, completed prerequisites, self-dependency, duplicate/oversized dependency lists, overlapping conflict keys and safe fallback.
 - This remains a pure candidate-selection policy. It does not itself reserve conflict keys in a database; a real atomic adapter must enforce conflict-key reservation at claim time to close cross-worker races.
+
+## Creative image-evaluation evidence hardening
+- PR #297 adds evidence-gated image readiness: every scored output must carry an opaque artifact reference, SHA-256 syntax, pseudonymous scorer ID, rubric version, blind-scoring declaration and reviewer count; at least 10% of the minimum sample must be independently double-scored.
+- Added `docs/IMAGE_BENCHMARK_SCORING_PROTOCOL.md` with score anchors, category-specific scoring guidance, reproducibility and reporting requirements.
+- Exact code/test head `92a6d4babbe50378802a06e7e120ab642f6afec4`, run 1440: **449 tests passed, 0 failed**; production build compiled and generated 22 static pages. Documentation-only follow-up commit `0709417746cdee3738904c8836380dfdafbc897f`.
+- This is still an evaluation gate, not a generation improvement. No images were generated. Metadata checks do not independently authenticate artifact bytes, scorer identity or reviewer independence.
+
+## Assistance voice race-condition hardening
+- PR #298 adds a monotonic speech-session gate. Late `onend`/`onerror` callbacks from a cancelled utterance cannot reset the state of a newer utterance.
+- Added pure tests for current-session acceptance, cancellation invalidation, monotonic session renewal and malformed tokens.
+- Exact PR head `70e5d558c8741744b51467503c5f7e9016774d48`, run 1439: **442 tests passed, 0 failed**; production build compiled and generated 22 static pages. Separate isolated image-upscale workflow run 231 passed.
+- Browser/device microphone and speech output QA is still required; SpeechRecognition/speechSynthesis remain device dependent and there is no server-side transcription/synthesis path.
