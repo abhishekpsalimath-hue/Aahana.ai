@@ -1,6 +1,7 @@
+// Current owner-approved autonomous scope: Core Assistant, Creative Intelligence, Autonomous Agent.
+// Student Mode and all other workstreams remain excluded until explicitly re-authorised.
 const WORKSTREAMS = Object.freeze([
-  "core-assistant", "build-intelligence", "creative-intelligence",
-  "voice-experience", "student-mode", "shared-platform", "autonomous-agent",
+  "core-assistant", "creative-intelligence", "autonomous-agent",
 ]);
 const WORKSTREAM_SET = new Set(WORKSTREAMS);
 const MAX_TASKS = 500;
@@ -39,7 +40,7 @@ export function selectParallelWorkstreamCandidates({
     throw new TypeError("Active workstreams and idempotency collections must be arrays.");
   }
   if (!Number.isInteger(maxWorkstreams) || maxWorkstreams < 1 || maxWorkstreams > WORKSTREAMS.length) {
-    throw new RangeError("maxWorkstreams must be between 1 and 7.");
+    throw new RangeError("maxWorkstreams must be between 1 and 3.");
   }
   timestamp(now, "now");
   if (afterWorkstream !== null && !WORKSTREAM_SET.has(afterWorkstream)) throw new Error("afterWorkstream is not an approved Aahana workstream.");
