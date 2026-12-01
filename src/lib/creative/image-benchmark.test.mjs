@@ -1,5 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
+import { createHash } from "node:crypto";
 import {
   summarizeImageBenchmark,
   evaluateImageBenchmarkReadiness,
@@ -304,7 +305,6 @@ test("validates the minimum independent review count option", () => {
 
 test("verifies actual benchmark artifact bytes against the recorded SHA-256 digest", () => {
   const bytes = new TextEncoder().encode("synthetic benchmark image bytes");
-  const { createHash } = await import("node:crypto");
   const expectedSha256 = createHash("sha256").update(bytes).digest("hex");
   assert.equal(verifyImageBenchmarkArtifact({ bytes, expectedSha256 }), true);
   assert.equal(verifyImageBenchmarkArtifact({ bytes, expectedSha256: "0".repeat(64) }), false);
