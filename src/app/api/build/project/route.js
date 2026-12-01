@@ -4,7 +4,7 @@ import { createClient } from "@/lib/supabase/server";
 import { readBoundedJson } from "@/lib/chat/bounded-json.mjs";
 import { executeBuildTask } from "@/lib/build/build-engine.mjs";
 import { validateWorkspaceFiles } from "@/lib/build/sandbox-policy.mjs";
-import { isSupportedSourceFile, isSafePrivateObjectPath } from "@/lib/build/source-file-policy.mjs";
+import { isSupportedSourceFile, isSafePrivateObjectPath, isTrustedStorageSignedUrl, readBoundedUtf8Response } from "@/lib/build/source-file-policy.mjs";
 export const runtime = "nodejs";
 export const maxDuration = 180;
 const MAX_SOURCE_FILES = 100;
@@ -64,13 +64,38 @@ export async function POST(request) {
       if (!filename || filename.split("/").some((part) => !part || part === "." || part === "..") || usedPaths.has(filename)) {
         return NextResponse.json({ error: "Project files contain an invalid or duplicate workspace path." }, { status: 400 });
       }
-      const { data: blob, error: downloadError } = await supabase.storage.from("aahana-private").download(file.object_path);
-      if (downloadError || !blob) {
-        return NextResponse.json({ error: "A project source file could not be downloaded." }, { status: 502 });
+      const { data: signedObject, error: signedUrlError } = await supabase.storage
+        .from("aahana-private")
+        .createSignedUrl(file.object_path, 60);
+      if (signedUrlError || !signedObject?.signedUrl ||
+          !isTrustedStorageSignedUrl(signedObject.signedUrl, process.env.NEXT_PUBLIC_SUPABASE_URL, "aahana-private")) {
+        return NextResponse.json({ error: "A project source file could not be accessed safely." }, { status: 502 });
       }
       let content;
-      try { content = new TextDecoder("utf-8", { fatal: true }).decode(await blob.arrayBuffer()); }
-      catch { return NextResponse.json({ error: "A project source file is not valid UTF-8 text." }, { status: 400 }); }
+      try {
+        const sourceResponse = await fetch(signedObject.signedUrl, {
+          method: "GET",
+          signal: request.signal,
+          redirect: "error",
+          cache: "no-store",
+        });
+        if (!sourceResponse.ok) {
+          await sourceResponse.body?.cancel().catch(() => {});
+          return NextResponse.json({ error: "A project source file could not be downloaded." }, { status: 502 });
+        }
+        content = await readBoundedUtf8Response(sourceResponse, file.size_bytes, 1024 * 1024, request.signal);
+      } catch (error) {
+        if (request.signal.aborted || error?.status === 499) {
+          return NextResponse.json({ error: "Build cancelled." }, { status: 499 });
+        }
+        const status = [400, 409, 413, 502].includes(error?.status) ? error.status : 502;
+        const message = status === 413
+          ? "A project source file exceeds the build file-size limit."
+          : status === 409
+            ? "A project source file changed or no longer matches its stored metadata. Reload the project."
+            : "A project source file could not be read safely.";
+        return NextResponse.json({ error: message }, { status });
+      }
       if (request.signal.aborted) return NextResponse.json({ error: "Build cancelled." }, { status: 499 });
       const bytes = new TextEncoder().encode(content).byteLength;
       if (bytes !== file.size_bytes || bytes < 1 || bytes > 1024 * 1024 || totalBytes + bytes > MAX_SOURCE_BYTES) {
