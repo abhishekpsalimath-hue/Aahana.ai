@@ -3,6 +3,7 @@
 import { createReferenceImageFile } from "@/lib/creative/reference-image-file.mjs";
 import { inferSpeechLanguage } from "@/lib/chat/speech-language.mjs";
 import { selectSpeechVoice } from "@/lib/chat/speech-voice-selection.mjs";
+import { createSpeechSessionGate } from "@/lib/chat/speech-session-gate.mjs";
 import UniverseScene from "@/components/universe-scene";
 import AstronautCompanion from "./astronaut-companion";
 
@@ -217,7 +218,9 @@ export default function Home({ userEmail = "", aiEnabled = false }) {
   const conversationEndRef = useRef(null);
   const activeChatControllerRef = useRef(null);
   const voiceRecognitionRef = useRef(null);
-  const speechSessionRef = useRef(0);
+  const speechSessionRef = useRef(null);
+  if (!speechSessionRef.current) speechSessionRef.current = createSpeechSessionGate();
+  const speechSessionGate = speechSessionRef.current;
   const [mode, setMode] = useState("solve");
   const [prompt, setPrompt] = useState("");
   const [imageFile, setImageFile] = useState(null);
@@ -331,7 +334,7 @@ export default function Home({ userEmail = "", aiEnabled = false }) {
   useEffect(() => () => {
     const recognition = voiceRecognitionRef.current;
     voiceRecognitionRef.current = null;
-    speechSessionRef.current += 1;
+    speechSessionGate.cancel();
     try { recognition?.abort?.(); } catch {}
     try { window.speechSynthesis?.cancel?.(); } catch {}
   }, []);
@@ -417,13 +420,13 @@ export default function Home({ userEmail = "", aiEnabled = false }) {
     const wasAlreadySpeaking = speakingMessage === index;
     cancelSpeechOutput();
     if (wasAlreadySpeaking) return;
-    const session = speechSessionRef.current;
+    const session = speechSessionGate.begin();
     const utterance = new SpeechSynthesisUtterance(String(text || ""));
     utterance.lang = inferSpeechLanguage(text, navigator.language || "en-IN");
     const matchingVoice = selectSpeechVoice(window.speechSynthesis.getVoices(), utterance.lang);
     if (matchingVoice) utterance.voice = matchingVoice;
     utterance.onend = () => {
-      if (speechSessionRef.current === session) setSpeakingMessage(null);
+      if (speechSessionGate.isCurrent(session)) setSpeakingMessage(null);
     };
     utterance.onerror = () => {
       if (speechSessionRef.current === session) setSpeakingMessage(null);
