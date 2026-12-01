@@ -170,3 +170,10 @@ Audit date: 1 December 2026. Scope: source-level inspection of the default branc
 - Added pure tests for current-session acceptance, cancellation invalidation, monotonic session renewal and malformed tokens.
 - Exact PR head `70e5d558c8741744b51467503c5f7e9016774d48`, run 1439: **442 tests passed, 0 failed**; production build compiled and generated 22 static pages. Separate isolated image-upscale workflow run 231 passed.
 - Browser/device microphone and speech output QA is still required; SpeechRecognition/speechSynthesis remain device dependent and there is no server-side transcription/synthesis path.
+
+## Latest exact-head verification (2026-12-01)
+- PR #298 Assistance voice expanded script-locale coverage and speech-session cancellation fencing: exact head `e7bd536d9ce960aa8e90c52e450210bdee11b835`, run 1449 **444 tests passed, 0 failed**, production build compiled and generated all 22 static pages. This remains heuristic locale detection and browser/device-dependent speech; no server transcription/synthesis.
+- PR #293 memory API bounded request parsing: exact head `ebcf1caad60ddd79a978030597f5c530e97a225f`, run 1448 **440 tests passed, 0 failed**, production build compiled and generated all 22 static pages. Consent-disable vs insert race remains unresolved and requires an approval-gated transactional database change.
+- PR #294 project API bounded request parsing: exact head `44f5e0e643653376e6a1e8a3988b4508fe3b471e`, run 1422 **438 tests passed, 0 failed**, production build compiled and generated all 22 static pages.
+- PR #299 Build Mode bounded private source-file download remains verified at exact head `7dec776e21f2937d3c21ca399623b87b7ce9f864`, run 1420 **445 tests passed, 0 failed**, production build generated all 22 static pages.
+- All referenced PRs remain draft; successful CI is not a substitute for authenticated end-to-end, browser/device or production acceptance testing.
