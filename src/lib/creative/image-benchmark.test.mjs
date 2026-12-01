@@ -197,6 +197,14 @@ function scoredCatalog({ underperformingCategory = null, failuresPerCategory = 2
       constraintFidelity: 5,
       visualCoherence: 5,
       latencySeconds: 2,
+      evidence: {
+        artifactRef: "artifact://bench/readiness-model/" + item.id,
+        artifactSha256: String(index + 1).padStart(64, "0"),
+        scorerId: "reviewer-primary",
+        protocolVersion: "aahana-image-rubric-v1",
+        blindScored: true,
+        independentReviewerCount: index % 11 === 0 ? 2 : 1,
+      },
     };
     if (item.category === "sacred") row.culturalIconographyFidelity = position === 0 ? 2 : 5;
     if (item.category === "typography") row.exactTextPass = position >= 2;
@@ -217,6 +225,10 @@ test("defines the 80 percent target and requires a broad benchmark sample", () =
     targetAcceptanceRate: 0.8,
     minCases: 100,
     minCategoryCases: 5,
+    evidenceCases: 110,
+    blindScoredCases: 110,
+    doubleScoredCases: 10,
+    minDoubleScoredCases: 10,
     reasons: [],
   }]);
 });
@@ -245,4 +257,45 @@ test("requires typography exact-text pass rate to meet the same quality target",
   const readiness = evaluateImageBenchmarkReadiness(rows);
   assert.equal(readiness[0].ready, false);
   assert.ok(readiness[0].reasons.includes("typography-exact-text-below-target"));
+});
+
+
+test("blocks readiness when artifact provenance or blind scoring evidence is missing", () => {
+  const rows = scoredCatalog();
+  delete rows[0].evidence;
+  rows[1].evidence.artifactSha256 = "not-a-sha256";
+  rows[2].evidence.blindScored = false;
+  const readiness = evaluateImageBenchmarkReadiness(rows)[0];
+  assert.equal(readiness.ready, false);
+  assert.equal(readiness.evidenceCases, 108);
+  assert.equal(readiness.blindScoredCases, 108);
+  assert.ok(readiness.reasons.includes("incomplete-artifact-or-scoring-evidence"));
+  assert.ok(readiness.reasons.includes("incomplete-blind-scoring"));
+});
+
+test("requires independent double-scoring for at least ten percent of the minimum sample", () => {
+  const rows = scoredCatalog().map((row) => ({
+    ...row,
+    evidence: { ...row.evidence, independentReviewerCount: 1 },
+  }));
+  const readiness = evaluateImageBenchmarkReadiness(rows)[0];
+  assert.equal(readiness.ready, false);
+  assert.equal(readiness.doubleScoredCases, 0);
+  assert.ok(readiness.reasons.includes("insufficient-independent-double-scoring"));
+  const enough = scoredCatalog().map((row) => ({
+    ...row,
+    evidence: { ...row.evidence, independentReviewerCount: 2 },
+  }));
+  assert.equal(evaluateImageBenchmarkReadiness(enough)[0].ready, true);
+});
+
+test("validates the minimum independent review count option", () => {
+  assert.throws(
+    () => evaluateImageBenchmarkReadiness(scoredCatalog(), { minDoubleScoredCases: -1 }),
+    /non-negative integer/,
+  );
+  assert.throws(
+    () => evaluateImageBenchmarkReadiness(scoredCatalog(), { minDoubleScoredCases: 111 }),
+    /benchmark catalog size/,
+  );
 });
