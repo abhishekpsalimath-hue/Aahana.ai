@@ -23,6 +23,7 @@ test("proposes independent candidates only across the three currently approved w
   const result = selectParallelWorkstreamCandidates({
     tasks: workstreams.map((name) => task(name)), now: 500,
   });
+  assert.deepEqual(workstreams, ["core-assistant", "creative-intelligence", "autonomous-agent"]);
   assert.equal(result.selected.length, 3);
   assert.deepEqual(result.selectedWorkstreams, workstreams);
   assert.equal(result.executionStarted, false);
@@ -271,7 +272,7 @@ test("prevents overlapping conflict keys and falls back to the next safe task", 
     now: 900,
   });
   assert.deepEqual(result.selected.map((item) => item.taskId), [
-    "task-core-assistant", "creative-safe", "task-autonomous-agent",
+    "task-core-assistant", "creative-safe",
   ]);
   assert.equal(result.selectedWorkstreams.includes("autonomous-agent"), false);
 });
