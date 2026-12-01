@@ -275,6 +275,78 @@ export default function UniverseScene() {
     ));
     scene.add(distantGalaxy);
 
+    // A real galaxy neighbourhood: three distinct dwarf/spiral systems and
+    // globular clusters add multiple scales and silhouettes beyond the two hero galaxies.
+    // Particle counts are tiered so the expanded cosmos stays bounded on phones.
+    const galaxyNeighbourhood = new THREE.Group();
+    galaxyNeighbourhood.position.set(0, 0, -52);
+    const neighbourhoodSpecs = [
+      { x: -13.5, y: 7.4, z: -4, arms: 2, radius: 1.7, tint: 0xe0b99b },
+      { x: 12.8, y: 2.8, z: 3, arms: 4, radius: 2.25, tint: 0x91a9d6 },
+      { x: -8.5, y: -8.2, z: -8, arms: 3, radius: 1.35, tint: 0xb6a0df },
+    ];
+    const neighbourhoodCount = lowPower ? 300 : compact ? 560 : 920;
+    const neighbourhoodPalette = [0xffd9b8, 0xc5b5ee, 0x8daed0, 0x9fc8bc];
+    neighbourhoodSpecs.forEach((spec, galaxyIndex) => {
+      const system = new THREE.Group();
+      system.position.set(spec.x, spec.y, spec.z);
+      system.rotation.set(0.42 + galaxyIndex * 0.24, 0.2 - galaxyIndex * 0.18, -0.28 + galaxyIndex * 0.31);
+      const positions = new Float32Array(neighbourhoodCount * 3);
+      const colors = new Float32Array(neighbourhoodCount * 3);
+      for (let i = 0; i < neighbourhoodCount; i++) {
+        const arm = i % spec.arms;
+        const radius = Math.pow(Math.random(), 0.76) * spec.radius;
+        const angle = arm * Math.PI * 2 / spec.arms + radius * 1.7 + (Math.random() - 0.5) * (0.22 + radius * 0.08);
+        const offset = i * 3;
+        positions[offset] = Math.cos(angle) * radius;
+        positions[offset + 1] = (Math.random() - 0.5) * (0.08 + radius * 0.11);
+        positions[offset + 2] = Math.sin(angle) * radius;
+        const color = new THREE.Color(neighbourhoodPalette[(i + galaxyIndex) % neighbourhoodPalette.length]);
+        const warmth = 0.52 + Math.random() * 0.42;
+        colors[offset] = color.r * warmth;
+        colors[offset + 1] = color.g * warmth;
+        colors[offset + 2] = color.b * warmth;
+      }
+      const geometry = new THREE.BufferGeometry();
+      geometry.setAttribute("position", new THREE.BufferAttribute(positions, 3));
+      geometry.setAttribute("color", new THREE.BufferAttribute(colors, 3));
+      system.add(new THREE.Points(geometry, new THREE.PointsMaterial({
+        size: lowPower ? 0.022 : 0.03, vertexColors: true, transparent: true,
+        opacity: 0.64, sizeAttenuation: true, depthWrite: false, blending: THREE.AdditiveBlending,
+      })));
+      system.add(new THREE.Mesh(
+        new THREE.SphereGeometry(spec.radius * 0.105, 14, 10),
+        new THREE.MeshBasicMaterial({ color: spec.tint, transparent: true, opacity: 0.44 })
+      ));
+      galaxyNeighbourhood.add(system);
+    });
+    // Globular clusters: compact, spherical old-star populations around the neighbourhood.
+    const clusterCount = lowPower ? 180 : compact ? 320 : 520;
+    const globularPositions = new Float32Array(clusterCount * 3);
+    const globularColors = new Float32Array(clusterCount * 3);
+    for (let i = 0; i < clusterCount; i++) {
+      const shell = 1.8 + Math.random() * 5.2;
+      const theta = Math.random() * Math.PI * 2;
+      const phi = Math.acos(2 * Math.random() - 1);
+      const offset = i * 3;
+      globularPositions[offset] = Math.sin(phi) * Math.cos(theta) * shell;
+      globularPositions[offset + 1] = Math.cos(phi) * shell * 0.62;
+      globularPositions[offset + 2] = Math.sin(phi) * Math.sin(theta) * shell * 0.72;
+      const color = new THREE.Color([0xffe0bd, 0xc5b7e8, 0x9bb7d6][i % 3]);
+      const brightness = 0.38 + Math.random() * 0.52;
+      globularColors[offset] = color.r * brightness;
+      globularColors[offset + 1] = color.g * brightness;
+      globularColors[offset + 2] = color.b * brightness;
+    }
+    const globularGeometry = new THREE.BufferGeometry();
+    globularGeometry.setAttribute("position", new THREE.BufferAttribute(globularPositions, 3));
+    globularGeometry.setAttribute("color", new THREE.BufferAttribute(globularColors, 3));
+    galaxyNeighbourhood.add(new THREE.Points(globularGeometry, new THREE.PointsMaterial({
+      size: lowPower ? 0.024 : 0.032, vertexColors: true, transparent: true,
+      opacity: 0.38, sizeAttenuation: true, depthWrite: false, blending: THREE.AdditiveBlending,
+    })));
+    scene.add(galaxyNeighbourhood);
+
     // Large-scale cosmic web: faint filaments connect distant galaxy-cluster nodes.
     // This adds cosmic structure behind individual galaxies without heavy geometry.
     const cosmicWeb = new THREE.Group();
@@ -304,6 +376,82 @@ export default function UniverseScene() {
     webNodeGeometry.setAttribute("position",new THREE.Float32BufferAttribute(webNodes.flat(),3));
     cosmicWeb.add(new THREE.Points(webNodeGeometry,new THREE.PointsMaterial({color:0xc4b5e8,size:0.19,transparent:true,opacity:0.34,sizeAttenuation:true,depthWrite:false,blending:THREE.AdditiveBlending})));
     scene.add(cosmicWeb);
+
+
+    // The wider cosmos: dark-matter scaffolding, constellations, aurora and
+    // large-scale expansion add structure beyond stars and decorative planets.
+    const constellationGroup = new THREE.Group();
+    constellationGroup.position.set(0, 0, -31);
+    const constellationSets = [
+      [[-13, 5, 0], [-10, 7, -0.4], [-7, 4.8, 0.2], [-4, 6.2, -0.2], [-1.5, 3.5, 0.1]],
+      [[4, 8, 0], [6.8, 6.1, -0.2], [9.2, 7.4, 0.1], [11.8, 4.2, -0.3], [14, 5.5, 0]],
+      [[-11, -5, 0], [-8, -7.2, -0.2], [-5.2, -5.8, 0.1], [-3.1, -8.5, -0.2]],
+      [[3, -6, 0], [5.8, -4.4, -0.2], [8.6, -6.8, 0.1], [11.5, -5.1, -0.3]]
+    ];
+    const constellationPositions = [];
+    const constellationPoints = [];
+    constellationSets.forEach((points) => {
+      points.forEach((point) => constellationPoints.push(...point));
+      for (let i = 0; i < points.length - 1; i++) constellationPositions.push(...points[i], ...points[i + 1]);
+    });
+    const constellationGeometry = new THREE.BufferGeometry();
+    constellationGeometry.setAttribute("position", new THREE.Float32BufferAttribute(constellationPositions, 3));
+    constellationGroup.add(new THREE.LineSegments(constellationGeometry, new THREE.LineBasicMaterial({ color: 0xb9d8e8, transparent: true, opacity: 0.2, depthWrite: false, blending: THREE.AdditiveBlending })));
+    const constellationStarGeometry = new THREE.BufferGeometry();
+    constellationStarGeometry.setAttribute("position", new THREE.Float32BufferAttribute(constellationPoints, 3));
+    constellationGroup.add(new THREE.Points(constellationStarGeometry, new THREE.PointsMaterial({ color: 0xf4e5c8, size: lowPower ? 0.055 : 0.075, transparent: true, opacity: 0.52, sizeAttenuation: true, depthWrite: false, blending: THREE.AdditiveBlending })));
+    scene.add(constellationGroup);
+
+    // Dark matter is represented as a faint, inferred filament scaffold around
+    // the visible cosmic web — not as a claim that dark matter emits light.
+    const darkMatterCount = lowPower ? 220 : compact ? 520 : 1100;
+    const darkMatterPositions = new Float32Array(darkMatterCount * 3);
+    const darkMatterColors = new Float32Array(darkMatterCount * 3);
+    const darkMatterPalette = [new THREE.Color(0x536f9f), new THREE.Color(0x6679b8), new THREE.Color(0x4c8e9c), new THREE.Color(0x8a6cae)];
+    for (let i = 0; i < darkMatterCount; i++) {
+      const edge = webEdges[Math.floor(Math.random() * webEdges.length)];
+      const a = webNodes[edge[0]], b = webNodes[edge[1]], t = Math.random();
+      const spread = 0.22 + Math.random() * 1.05, offset = i * 3;
+      darkMatterPositions[offset] = a[0] + (b[0] - a[0]) * t + (Math.random() - 0.5) * spread;
+      darkMatterPositions[offset + 1] = a[1] + (b[1] - a[1]) * t + (Math.random() - 0.5) * spread;
+      darkMatterPositions[offset + 2] = a[2] + (b[2] - a[2]) * t + (Math.random() - 0.5) * spread * 2;
+      const color = darkMatterPalette[i % darkMatterPalette.length];
+      darkMatterColors[offset] = color.r;
+      darkMatterColors[offset + 1] = color.g;
+      darkMatterColors[offset + 2] = color.b;
+    }
+    const darkMatterGeometry = new THREE.BufferGeometry();
+    darkMatterGeometry.setAttribute("position", new THREE.BufferAttribute(darkMatterPositions, 3));
+    darkMatterGeometry.setAttribute("color", new THREE.BufferAttribute(darkMatterColors, 3));
+    const darkMatterField = new THREE.Points(darkMatterGeometry, new THREE.PointsMaterial({ size: lowPower ? 0.055 : 0.075, vertexColors: true, transparent: true, opacity: 0.16, sizeAttenuation: true, depthWrite: false, blending: THREE.AdditiveBlending }));
+    cosmicWeb.add(darkMatterField);
+
+    // Aurora curtains: slow-moving ionized light in teal, emerald, cyan and violet.
+    const auroraMaterial = new THREE.ShaderMaterial({
+      transparent: true, depthWrite: false, blending: THREE.AdditiveBlending,
+      uniforms: { uTime: { value: 0 } },
+      vertexShader: "varying vec2 vUv; void main(){ vUv=uv; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0); }",
+      fragmentShader: "varying vec2 vUv; uniform float uTime; void main(){ float t=uTime*0.00008; float wave=sin(vUv.x*10.0+t)*0.055+sin(vUv.x*21.0-t*0.72)*0.025; float crest=0.53+wave+sin(vUv.x*4.2+t*0.5)*0.045; float curtain=exp(-pow((vUv.y-crest)*10.0,2.0))*0.52+exp(-pow((vUv.y-(crest-0.13))*15.0,2.0))*0.22; float edge=smoothstep(0.0,0.18,vUv.x)*(1.0-smoothstep(0.78,1.0,vUv.x)); vec3 teal=vec3(0.12,0.82,0.68); vec3 cyan=vec3(0.18,0.62,0.94); vec3 green=vec3(0.34,0.78,0.43); vec3 violet=vec3(0.48,0.34,0.78); vec3 color=mix(teal,green,smoothstep(0.05,0.45,vUv.x)); color=mix(color,cyan,smoothstep(0.42,0.72,vUv.x)); color=mix(color,violet,smoothstep(0.76,0.98,vUv.x)*0.58); float alpha=curtain*edge*(0.12+0.12*sin(vUv.x*17.0+t)); gl_FragColor=vec4(color,alpha); }"
+    });
+    const aurora = new THREE.Mesh(new THREE.PlaneGeometry(54, 19), auroraMaterial);
+    aurora.position.set(0, 5.6, -26);
+    aurora.rotation.z = -0.08;
+    scene.add(aurora);
+
+    // Dark-energy-inspired expansion shells: a visual metaphor, not a physics solver.
+    const expansionField = new THREE.Group();
+    expansionField.position.set(0, -1.2, -55);
+    expansionField.rotation.set(0.72, 0.18, -0.22);
+    const expansionRings = [];
+    [5.5, 9.2, 13.8, 19.4].forEach((radius, index) => {
+      const ring = new THREE.Mesh(
+        new THREE.TorusGeometry(radius, index % 2 ? 0.012 : 0.018, 5, 112),
+        new THREE.MeshBasicMaterial({ color: [0x6e9ec5, 0x8c7bc2, 0x6daaa4, 0xb58a72][index], transparent: true, opacity: 0.11 - index * 0.012, blending: THREE.AdditiveBlending, depthWrite: false })
+      );
+      expansionField.add(ring);
+      expansionRings.push({ ring, phase: index * 1.3, base: 0.92 + index * 0.035 });
+    });
+    scene.add(expansionField);
 
     // Interstellar dust: three overlapping volumetric particle banks give the
     // star systems a sense of scale and suspended matter. Soft point sprites
@@ -784,6 +932,22 @@ export default function UniverseScene() {
     // large-scale landmark; its core remains dark rather than a glowing ball.
     const blackHole = new THREE.Group();
     blackHole.position.set(6.8, -3.8, -20);
+    // A warped space-time reference grid makes curvature around the black hole
+    // legible as a distorted field, rather than relying on a glowing ring alone.
+    const spacetimeGridMaterial = new THREE.ShaderMaterial({
+      transparent: true,
+      depthWrite: false,
+      side: THREE.DoubleSide,
+      blending: THREE.AdditiveBlending,
+      uniforms: { uTime: { value: 0 } },
+      vertexShader: "varying vec2 vUv; varying float vWarp; uniform float uTime; void main(){ vUv=uv; vec3 p=position; float r=length(p.xy); vWarp=exp(-r*0.58); p.z-=vWarp*1.25; p.z+=sin(r*3.2-uTime*0.0003)*0.035*vWarp; gl_Position=projectionMatrix*modelViewMatrix*vec4(p,1.0); }",
+      fragmentShader: "varying vec2 vUv; varying float vWarp; uniform float uTime; void main(){ vec2 cell=abs(fract(vUv*vec2(48.0,34.0)-0.5)-0.5); float line=1.0-smoothstep(0.018,0.055,min(cell.x,cell.y)); float edge=1.0-smoothstep(0.36,0.76,length((vUv-0.5)*vec2(1.45,1.0))); float shimmer=0.86+0.14*sin(uTime*0.0007+vUv.x*18.0); vec3 color=mix(vec3(0.12,0.62,0.72),vec3(0.58,0.42,0.88),vWarp); float alpha=line*edge*(0.075+vWarp*0.22)*shimmer; gl_FragColor=vec4(color,alpha); }"
+    });
+    const spacetimeGrid = new THREE.Mesh(new THREE.PlaneGeometry(12, 8, 72, 48), spacetimeGridMaterial);
+    spacetimeGrid.position.z = -1.42;
+    spacetimeGrid.renderOrder = -1;
+    blackHole.add(spacetimeGrid);
+
     const singularity = new THREE.Mesh(new THREE.SphereGeometry(1.08, 40, 32), new THREE.MeshBasicMaterial({ color: 0x020106 }));
     blackHole.add(singularity);
     // A restrained star-field distortion behind the event horizon hints at
@@ -948,6 +1112,57 @@ export default function UniverseScene() {
       systemOrbits.push({ orbit, speed: (i % 2 ? -1 : 1) * (0.0018 / (1 + i * 0.8)) });
     });
     world.add(miniatureSystem);
+
+    // Binary star system: two different stellar temperatures orbit a shared barycentre.
+    const binarySystem = new THREE.Group();
+    binarySystem.position.set(-10.2, -3.5, -24);
+    const binaryStars = [];
+    const binarySpecs = [
+      { radius: 0.27, color: 0xffd29a, glow: 0xffa65d, distance: 0.78, speed: 0.00042 },
+      { radius: 0.19, color: 0xa9cfff, glow: 0x719de8, distance: 0.78, speed: -0.00042 },
+    ];
+    binarySpecs.forEach((spec, index) => {
+      const star = new THREE.Group();
+      const core = new THREE.Mesh(new THREE.SphereGeometry(spec.radius, 24, 18), new THREE.MeshBasicMaterial({ color: spec.color }));
+      const corona = new THREE.Mesh(new THREE.SphereGeometry(spec.radius * 1.72, 20, 14), new THREE.MeshBasicMaterial({
+        color: spec.glow, transparent: true, opacity: 0.12, blending: THREE.AdditiveBlending, depthWrite: false,
+      }));
+      star.add(core, corona);
+      binarySystem.add(star);
+      binaryStars.push({ star, distance: spec.distance, speed: spec.speed, phase: index * Math.PI });
+    });
+    const binaryOrbit = new THREE.Mesh(
+      new THREE.TorusGeometry(0.78, 0.009, 5, 96),
+      new THREE.MeshBasicMaterial({ color: 0xd7c5e9, transparent: true, opacity: 0.18, depthWrite: false })
+    );
+    binaryOrbit.rotation.x = 0.32;
+    binarySystem.add(binaryOrbit);
+    world.add(binarySystem);
+
+    // A pulsar and its narrow polar beams add a recognisable high-energy stellar event.
+    const pulsar = new THREE.Group();
+    pulsar.position.set(10.4, -4.4, -34);
+    const pulsarCore = new THREE.Mesh(
+      new THREE.SphereGeometry(0.24, 24, 18),
+      new THREE.MeshBasicMaterial({ color: 0xd7eaff })
+    );
+    const pulsarHalo = new THREE.Mesh(
+      new THREE.SphereGeometry(0.52, 20, 14),
+      new THREE.MeshBasicMaterial({ color: 0x7eb8ed, transparent: true, opacity: 0.13, blending: THREE.AdditiveBlending, depthWrite: false })
+    );
+    pulsar.add(pulsarCore, pulsarHalo);
+    const pulsarBeams = [];
+    [0, Math.PI].forEach((angle) => {
+      const beam = new THREE.Mesh(
+        new THREE.ConeGeometry(0.22, 4.8, 20, 1, true),
+        new THREE.MeshBasicMaterial({ color: 0x9bc9ff, transparent: true, opacity: 0.105, side: THREE.DoubleSide, blending: THREE.AdditiveBlending, depthWrite: false })
+      );
+      beam.position.y = angle === 0 ? 2.35 : -2.35;
+      beam.rotation.z = angle === 0 ? 0 : Math.PI;
+      pulsar.add(beam);
+      pulsarBeams.push(beam);
+    });
+    world.add(pulsar);
 
     // A comet crosses the scene on a long elliptical path with a layered tail.
     const comet = new THREE.Group();
@@ -1122,6 +1337,9 @@ export default function UniverseScene() {
         swayY: 0.10 + Math.random() * 0.28,
       });
     };
+    registerDepthDrifter(galaxyNeighbourhood, 0.011, -92, 18, true);
+    registerDepthDrifter(binarySystem, 0.019, -76, 18);
+    registerDepthDrifter(pulsar, 0.014, -88, 18);
     registerDepthDrifter(galaxy, 0.018, -66, 18);
     registerDepthDrifter(distantGalaxy, 0.014, -82, 18);
     registerDepthDrifter(cosmicWeb, 0.008, -102, 18, true);
@@ -1210,10 +1428,31 @@ export default function UniverseScene() {
         }
         nebulaMaterial.uniforms.uTime.value = time;
         dustMaterial.uniforms.uTime.value = time;
+        auroraMaterial.uniforms.uTime.value = time;
+        constellationGroup.rotation.z += 0.000006 * delta;
+        darkMatterField.rotation.y += 0.000009 * delta;
+        expansionRings.forEach(({ ring, phase, base }) => {
+          const pulse = 0.025 * Math.sin(time * 0.00011 + phase);
+          ring.scale.setScalar(base + pulse);
+          ring.rotation.z += 0.000006 * delta;
+        });
         interstellarDust.rotation.y += 0.000012 * delta;
         interstellarDust.rotation.z += 0.000006 * delta;
         stars.rotation.y += 0.000035 * delta;
         stars.rotation.x += 0.000012 * delta;
+        galaxyNeighbourhood.rotation.y += 0.000012 * delta;
+        galaxyNeighbourhood.rotation.z -= 0.000006 * delta;
+        binaryStars.forEach(({ star, distance, speed, phase }) => {
+          const angle = time * speed + phase;
+          star.position.set(Math.cos(angle) * distance * 0.5, Math.sin(angle) * distance * 0.22, Math.sin(angle) * distance * 0.18);
+        });
+        binaryOrbit.rotation.z += 0.00008 * delta;
+        pulsar.rotation.y += 0.0018 * delta;
+        pulsar.rotation.z += 0.0004 * delta;
+        pulsarHalo.material.opacity = 0.1 + (Math.sin(time * 0.004) + 1) * 0.035;
+        pulsarBeams.forEach((beam, index) => {
+          beam.material.opacity = 0.075 + (Math.sin(time * 0.006 + index * Math.PI) + 1) * 0.025;
+        });
         galaxy.rotation.y += 0.000055 * delta;
         galaxy.rotation.z += 0.000018 * delta;
         distantGalaxy.rotation.y -= 0.000024 * delta;
@@ -1253,6 +1492,7 @@ export default function UniverseScene() {
         blackHole.rotation.z += 0.00018 * delta;
         accretionMaterials.forEach((material) => { material.uniforms.uTime.value = time; });
         lensingFieldMaterial.uniforms.uTime.value = time;
+        spacetimeGridMaterial.uniforms.uTime.value = time;
         plasmaKnots.forEach(({ knot, angle, radius }) => {
           const a = angle + time * 0.00022;
           knot.position.set(Math.cos(a) * radius, Math.sin(a) * radius * 0.32, Math.sin(a) * radius * 0.88);

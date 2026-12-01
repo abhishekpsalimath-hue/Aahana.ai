@@ -7,6 +7,8 @@ const greetings = [
   "Got a big idea? Let's give it a launch.",
   "Need a hand? I'm right here.",
   "Curiosity looks good on you. What's next?",
+  "Wheee! Just passing through your galaxy.",
+  "Mission control says: your ideas have no limits.",
 ];
 
 const quickStarts = [
@@ -15,33 +17,112 @@ const quickStarts = [
   { label: "Surprise me", prompt: "Give me one surprising, useful idea I can explore today." },
 ];
 
+const gestures = ["float", "wave", "salute", "bank", "cheer", "spin"];
+
+function samplePlacement(panelOpen = false) {
+  const visual = window.visualViewport;
+  const viewportWidth = visual?.width || window.innerWidth;
+  const viewportHeight = visual?.height || window.innerHeight;
+  const offsetLeft = visual?.offsetLeft || 0;
+  const offsetTop = visual?.offsetTop || 0;
+  const mobile = viewportWidth <= 760;
+  const width = mobile
+    ? Math.min(112, Math.max(76, viewportWidth * 0.23))
+    : Math.min(158, Math.max(116, viewportWidth * 0.105));
+  const height = width * (380 / 225);
+  const topMin = offsetTop + (mobile ? 76 : 86);
+  const bottomReserve = mobile ? 138 : 168;
+  const maxLeft = Math.max(offsetLeft + 10, offsetLeft + viewportWidth - width - 12);
+  // The panel opens above the astronaut and contains three quick-start
+  // actions; reserve the full expanded stack so it stays clear of the composer.
+  const panelReserve = panelOpen ? 280 : 0;
+  const maxTop = Math.max(topMin, offsetTop + viewportHeight - height - panelReserve - bottomReserve);
+  const visible = viewportHeight - (topMin - offsetTop) - bottomReserve >= Math.min(height, 150);
+  const left = Math.round(offsetLeft + 10 + Math.random() * Math.max(0, maxLeft - offsetLeft - 10));
+  return {
+    left,
+    top: Math.round(topMin + Math.random() * Math.max(0, maxTop - topMin)),
+    width: Math.round(width),
+    visible,
+    align: left < offsetLeft + viewportWidth / 2 ? "flex-start" : "flex-end",
+  };
+}
+
 export default function AstronautCompanion({ variant = "assistant", onPrompt }) {
   const [open, setOpen] = useState(false);
   const [greetingIndex, setGreetingIndex] = useState(0);
   const [gesture, setGesture] = useState("float");
   const [dismissed, setDismissed] = useState(false);
+  const [placement, setPlacement] = useState({ left: 12, top: 100, width: 132, visible: true, align: "right" });
 
   useEffect(() => {
-    if (open || dismissed) return undefined;
-    const timer = window.setInterval(() => {
-      setGreetingIndex((current) => (current + 1) % greetings.length);
-      setGesture("wave");
-      window.setTimeout(() => setGesture("float"), 1300);
-    }, 10500);
-    return () => window.clearInterval(timer);
+    const motion = window.matchMedia?.("(prefers-reduced-motion: reduce)");
+    let timer = null;
+    let active = true;
+
+    const updatePlacement = () => {
+      if (active) setPlacement(samplePlacement(open));
+    };
+    const stop = () => {
+      if (timer !== null) window.clearTimeout(timer);
+      timer = null;
+    };
+    const schedule = () => {
+      stop();
+      if (!active || open || dismissed || document.hidden || motion?.matches) return;
+      timer = window.setTimeout(() => {
+        updatePlacement();
+        setGreetingIndex((current) => (current + 1) % greetings.length);
+        setGesture(gestures[1 + Math.floor(Math.random() * (gestures.length - 1))]);
+        schedule();
+      }, 8200 + Math.floor(Math.random() * 3200));
+    };
+    const onVisibility = () => {
+      if (document.hidden) stop();
+      else schedule();
+    };
+    const onMotionChange = () => {
+      if (motion?.matches) {
+        stop();
+        setGesture("float");
+      } else {
+        schedule();
+      }
+    };
+
+    updatePlacement();
+    schedule();
+    window.addEventListener("resize", updatePlacement, { passive: true });
+    window.addEventListener("orientationchange", updatePlacement, { passive: true });
+    window.visualViewport?.addEventListener("resize", updatePlacement, { passive: true });
+    window.visualViewport?.addEventListener("scroll", updatePlacement, { passive: true });
+    document.addEventListener("visibilitychange", onVisibility);
+    motion?.addEventListener?.("change", onMotionChange);
+
+    return () => {
+      active = false;
+      stop();
+      window.removeEventListener("resize", updatePlacement);
+      window.removeEventListener("orientationchange", updatePlacement);
+      window.visualViewport?.removeEventListener("resize", updatePlacement);
+      window.visualViewport?.removeEventListener("scroll", updatePlacement);
+      document.removeEventListener("visibilitychange", onVisibility);
+      motion?.removeEventListener?.("change", onMotionChange);
+    };
   }, [open, dismissed]);
 
-  if (dismissed) {
-    return (
+  if (dismissed || !placement.visible) {
+    return dismissed ? (
       <button className="astronaut-reopen" type="button" onClick={() => setDismissed(false)} aria-label="Bring back your astronaut companion">
         <span aria-hidden="true">✦</span><span>Need a hand?</span>
       </button>
-    );
+    ) : null;
   }
 
   function greet() {
-    setOpen((current) => !current);
-    setGesture("wave");
+    const nextOpen = !open;
+    setOpen(nextOpen);
+    setGesture(nextOpen ? "wave" : "cheer");
     setGreetingIndex((current) => (current + 1) % greetings.length);
   }
 
@@ -52,7 +133,17 @@ export default function AstronautCompanion({ variant = "assistant", onPrompt }) 
   }
 
   return (
-    <aside className={`astronaut-companion ${open ? "is-open" : ""} ${variant === "assistant" ? "is-assistant" : ""}`} aria-label="Aahana astronaut companion">
+    <aside
+      className={`astronaut-companion astronaut-companion--roaming ${open ? "is-open" : ""} astronaut-companion--${variant}`}
+      style={{
+        "--astronaut-left": `${placement.left}px`,
+        "--astronaut-top": `${placement.top}px`,
+        "--astronaut-width": `${placement.width}px`,
+        "--astronaut-panel-align": placement.align,
+        alignItems: placement.align,
+      }}
+      aria-label="Aahana astronaut companion"
+    >
       {open && (
         <div className="astronaut-panel">
           <div className="astronaut-panel-top">
@@ -70,9 +161,15 @@ export default function AstronautCompanion({ variant = "assistant", onPrompt }) 
       )}
       <div className="astronaut-stage">
         <div className="astronaut-speech" aria-live="polite">{open ? "Mission control is yours!" : greetings[greetingIndex]}</div>
-        <button className={`astronaut-character gesture-${gesture}`} type="button" onClick={greet} aria-expanded={open} aria-label={open ? "Close astronaut companion" : "Talk to your astronaut companion"}>
+        <button
+          className={`astronaut-character gesture-${gesture}`}
+          type="button"
+          onClick={greet}
+          aria-expanded={open}
+          aria-label={open ? "Close astronaut companion" : "Play with the astronaut companion"}
+        >
           <span className="astronaut-glow" aria-hidden="true" />
-          <img src="/astronaut.webp" alt="" draggable="false" />
+          <img src="/astronaut.webp" alt="" width="225" height="380" draggable="false" />
           <span className="astronaut-tap-hint" aria-hidden="true">TAP TO PLAY</span>
         </button>
         <button className="astronaut-hide" type="button" onClick={() => setDismissed(true)} aria-label="Hide astronaut companion">×</button>
