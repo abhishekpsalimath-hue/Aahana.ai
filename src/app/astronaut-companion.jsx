@@ -33,9 +33,9 @@ function samplePlacement(panelOpen = false) {
   const topMin = offsetTop + (mobile ? 76 : 86);
   const bottomReserve = mobile ? 138 : 168;
   const maxLeft = Math.max(offsetLeft + 10, offsetLeft + viewportWidth - width - 12);
-  // The panel opens above the astronaut; reserve its height as well so the
-  // expanded companion does not drift down over the message composer.
-  const panelReserve = panelOpen ? 188 : 0;
+  // The panel opens above the astronaut and contains three quick-start
+  // actions; reserve the full expanded stack so it stays clear of the composer.
+  const panelReserve = panelOpen ? 280 : 0;
   const maxTop = Math.max(topMin, offsetTop + viewportHeight - height - panelReserve - bottomReserve);
   const visible = viewportHeight - (topMin - offsetTop) - bottomReserve >= Math.min(height, 150);
   const left = Math.round(offsetLeft + 10 + Math.random() * Math.max(0, maxLeft - offsetLeft - 10));
