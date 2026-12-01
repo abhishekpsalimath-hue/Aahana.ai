@@ -955,3 +955,7 @@ h1,.brand,.composer-mode,.breadcrumb{font-family:"Space Grotesk","Manrope",sans-
 @keyframes astronaut-pop{from{opacity:0;transform:translateY(8px) scale(.97)}to{opacity:1;transform:translateY(0) scale(1)}}
 @media(max-width:760px){.astronaut-companion{right:5px;bottom:8px;width:clamp(112px,31vw,158px);gap:5px}.astronaut-speech{font-size:9px;padding:7px 9px;max-width:170px}.astronaut-panel{width:min(265px,calc(100vw - 24px));padding:12px}.astronaut-hide{opacity:1;top:10%}.astronaut-tap-hint{opacity:1;font-size:7px}}
 @media(prefers-reduced-motion:reduce){.astronaut-character,.astronaut-character.gesture-wave,.astronaut-character.gesture-cheer,.astronaut-speech,.astronaut-panel{animation:none!important}.astronaut-character{transform:none!important}}
+
+/* Keep the companion clear of the message composer, especially on narrow screens. */
+@media(min-width:761px){.astronaut-companion{width:clamp(132px,13vw,178px);right:18px;bottom:14px}}
+@media(max-width:760px){.astronaut-companion{top:66px;bottom:auto;right:7px;width:88px}.astronaut-speech{max-width:150px;font-size:8px;padding:6px 7px}.astronaut-tap-hint{font-size:6px;padding:4px 6px}.astronaut-hide{width:20px;height:20px;font-size:14px}}
