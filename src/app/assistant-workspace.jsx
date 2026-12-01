@@ -217,6 +217,7 @@ export default function Home({ userEmail = "", aiEnabled = false }) {
   const conversationEndRef = useRef(null);
   const activeChatControllerRef = useRef(null);
   const voiceRecognitionRef = useRef(null);
+  const speechSessionRef = useRef(0);
   const [mode, setMode] = useState("solve");
   const [prompt, setPrompt] = useState("");
   const [imageFile, setImageFile] = useState(null);
@@ -330,9 +331,16 @@ export default function Home({ userEmail = "", aiEnabled = false }) {
   useEffect(() => () => {
     const recognition = voiceRecognitionRef.current;
     voiceRecognitionRef.current = null;
+    speechSessionRef.current += 1;
     try { recognition?.abort?.(); } catch {}
     try { window.speechSynthesis?.cancel?.(); } catch {}
   }, []);
+
+  function cancelSpeechOutput() {
+    speechSessionRef.current += 1;
+    try { window.speechSynthesis?.cancel?.(); } catch {}
+    setSpeakingMessage(null);
+  }
 
   function stopVoiceInput() {
     const recognition = voiceRecognitionRef.current;
@@ -345,6 +353,7 @@ export default function Home({ userEmail = "", aiEnabled = false }) {
   }
 
   function startVoiceInput() {
+    cancelSpeechOutput();
     const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
     if (!SpeechRecognition) {
       setError("Voice input is not supported in this browser. Try a recent version of Chrome.");
@@ -405,14 +414,20 @@ export default function Home({ userEmail = "", aiEnabled = false }) {
       setError("Spoken responses are not supported in this browser.");
       return;
     }
-    window.speechSynthesis.cancel();
-    if (speakingMessage === index) { setSpeakingMessage(null); return; }
+    const wasAlreadySpeaking = speakingMessage === index;
+    cancelSpeechOutput();
+    if (wasAlreadySpeaking) return;
+    const session = speechSessionRef.current;
     const utterance = new SpeechSynthesisUtterance(String(text || ""));
     utterance.lang = inferSpeechLanguage(text, navigator.language || "en-IN");
     const matchingVoice = selectSpeechVoice(window.speechSynthesis.getVoices(), utterance.lang);
     if (matchingVoice) utterance.voice = matchingVoice;
-    utterance.onend = () => setSpeakingMessage(null);
-    utterance.onerror = () => setSpeakingMessage(null);
+    utterance.onend = () => {
+      if (speechSessionRef.current === session) setSpeakingMessage(null);
+    };
+    utterance.onerror = () => {
+      if (speechSessionRef.current === session) setSpeakingMessage(null);
+    };
     setSpeakingMessage(index);
     window.speechSynthesis.speak(utterance);
   }
