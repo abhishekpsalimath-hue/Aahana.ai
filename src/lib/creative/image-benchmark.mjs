@@ -168,6 +168,7 @@ export function evaluateImageBenchmarkReadiness(results, {
   minCases = IMAGE_BENCHMARK_MIN_CASES,
   targetAcceptanceRate = IMAGE_BENCHMARK_READINESS_TARGET,
   minCategoryCases = 5,
+  minDoubleScoredCases,
 } = {}) {
   if (!Number.isInteger(minCases) || minCases < 1 || minCases > IMAGE_BENCHMARK_CASES.length) {
     throw new RangeError("minCases must be between 1 and the benchmark catalog size.");
@@ -178,9 +179,36 @@ export function evaluateImageBenchmarkReadiness(results, {
   if (!Number.isInteger(minCategoryCases) || minCategoryCases < 1 || minCategoryCases > IMAGE_BENCHMARK_CASES.length) {
     throw new RangeError("minCategoryCases must be between 1 and the benchmark catalog size.");
   }
+  const requiredDoubleScores = minDoubleScoredCases ?? Math.ceil(minCases * 0.1);
+  if (!Number.isInteger(requiredDoubleScores) || requiredDoubleScores < 0 || requiredDoubleScores > IMAGE_BENCHMARK_CASES.length) {
+    throw new RangeError("minDoubleScoredCases must be a non-negative integer within the benchmark catalog size.");
+  }
   const summaries = summarizeImageBenchmark(results);
   return summaries.map((summary) => {
+    const modelResults = results.filter((entry) => entry.model.trim() === summary.model);
+    const evidence = modelResults.map((entry) => {
+      const item = entry.evidence;
+      if (!item || typeof item !== "object" || Array.isArray(item)) return null;
+      const validArtifactRef = typeof item.artifactRef === "string" &&
+        /^artifact:\/\/[A-Za-z0-9/_-]{1,180}$/.test(item.artifactRef);
+      const validHash = typeof item.artifactSha256 === "string" &&
+        /^[a-f0-9]{64}$/i.test(item.artifactSha256);
+      const validScorer = typeof item.scorerId === "string" &&
+        /^[A-Za-z0-9_-]{3,80}$/.test(item.scorerId);
+      const validProtocol = item.protocolVersion === "aahana-image-rubric-v1";
+      const validBlindScore = item.blindScored === true;
+      const validReviewers = Number.isInteger(item.independentReviewerCount) &&
+        item.independentReviewerCount >= 1 && item.independentReviewerCount <= 3;
+      return validArtifactRef && validHash && validScorer && validProtocol &&
+        validBlindScore && validReviewers ? item : null;
+    });
+    const evidenceCases = evidence.filter(Boolean).length;
+    const blindScoredCases = evidence.filter((item) => item?.blindScored === true).length;
+    const doubleScoredCases = evidence.filter((item) => item?.independentReviewerCount >= 2).length;
     const reasons = [];
+    if (evidenceCases < summary.cases) reasons.push("incomplete-artifact-or-scoring-evidence");
+    if (blindScoredCases < summary.cases) reasons.push("incomplete-blind-scoring");
+    if (doubleScoredCases < requiredDoubleScores) reasons.push("insufficient-independent-double-scoring");
     if (summary.cases < minCases) reasons.push("insufficient-total-cases");
     if (summary.caseAcceptanceRate < targetAcceptanceRate) reasons.push("overall-acceptance-below-target");
     for (const category of BENCHMARK_CATEGORIES) {
@@ -212,6 +240,10 @@ export function evaluateImageBenchmarkReadiness(results, {
       targetAcceptanceRate,
       minCases,
       minCategoryCases,
+      evidenceCases,
+      blindScoredCases,
+      doubleScoredCases,
+      minDoubleScoredCases: requiredDoubleScores,
       reasons: Object.freeze(reasons),
     });
   });
