@@ -39,12 +39,13 @@ function samplePlacement() {
   const maxLeft = Math.max(offsetLeft + 10, offsetLeft + viewportWidth - width - 12);
   const maxTop = Math.max(topMin, offsetTop + viewportHeight - height - bottomReserve);
   const visible = viewportHeight - (topMin - offsetTop) - bottomReserve >= Math.min(height, 150);
+  const left = Math.round(offsetLeft + 10 + Math.random() * Math.max(0, maxLeft - offsetLeft - 10));
   return {
-    left: Math.round(offsetLeft + 10 + Math.random() * Math.max(0, maxLeft - offsetLeft - 10)),
+    left,
     top: Math.round(topMin + Math.random() * Math.max(0, maxTop - topMin)),
     width: Math.round(width),
     visible,
-    align: Math.random() > 0.5 ? "left" : "right",
+    align: left < offsetLeft + viewportWidth / 2 ? "flex-start" : "flex-end",
   };
 }
 
@@ -140,6 +141,7 @@ export default function AstronautCompanion({ variant = "assistant", onPrompt }) 
         "--astronaut-top": `${placement.top}px`,
         "--astronaut-width": `${placement.width}px`,
         "--astronaut-panel-align": placement.align,
+        alignItems: placement.align,
       }}
       aria-label="Aahana astronaut companion"
     >
