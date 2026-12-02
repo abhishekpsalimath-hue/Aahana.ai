@@ -1345,7 +1345,7 @@ export default function UniverseScene() {
       const source = i * 3;
       const target = i * 6;
       const color = [nearStarColors[source], nearStarColors[source + 1], nearStarColors[source + 2]];
-      streakColors.set(color, target);
+      streakColors.set(color.map((channel) => channel * 0.08), target);
       streakColors.set(color, target + 3);
     }
     const streakGeometry = new THREE.BufferGeometry();
@@ -1358,6 +1358,8 @@ export default function UniverseScene() {
       blending: THREE.AdditiveBlending,
       depthWrite: false,
     }));
+    // Positions are populated every frame; disable stale zero-position bounds.
+    starStreaks.frustumCulled = false;
     scene.add(starStreaks);
 
     // The universe itself travels forward even when the visitor is completely
