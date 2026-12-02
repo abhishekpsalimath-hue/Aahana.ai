@@ -27,7 +27,7 @@ function samplePlacement(panelOpen = false) {
   const offsetTop = visual?.offsetTop || 0;
   const mobile = viewportWidth <= 760;
   const width = mobile
-    ? Math.min(112, Math.max(76, viewportWidth * 0.23))
+    ? Math.min(104, Math.max(88, viewportWidth * 0.25))
     : Math.min(158, Math.max(116, viewportWidth * 0.105));
   const height = width * (380 / 225);
   const topMin = offsetTop + (mobile ? 76 : 86);
@@ -38,10 +38,17 @@ function samplePlacement(panelOpen = false) {
   const panelReserve = panelOpen ? 280 : 0;
   const maxTop = Math.max(topMin, offsetTop + viewportHeight - height - panelReserve - bottomReserve);
   const visible = viewportHeight - (topMin - offsetTop) - bottomReserve >= Math.min(height, 150);
-  const left = Math.round(offsetLeft + 10 + Math.random() * Math.max(0, maxLeft - offsetLeft - 10));
+  // On phones, keep the companion in a predictable lower-right safe area.
+  // Random roaming on a narrow viewport can place it over the welcome copy or composer.
+  const left = mobile
+    ? Math.round(maxLeft)
+    : Math.round(offsetLeft + 10 + Math.random() * Math.max(0, maxLeft - offsetLeft - 10));
+  const top = mobile
+    ? Math.round(Math.max(topMin, offsetTop + viewportHeight - height - panelReserve - bottomReserve))
+    : Math.round(topMin + Math.random() * Math.max(0, maxTop - topMin));
   return {
     left,
-    top: Math.round(topMin + Math.random() * Math.max(0, maxTop - topMin)),
+    top,
     width: Math.round(width),
     visible,
     align: left < offsetLeft + viewportWidth / 2 ? "flex-start" : "flex-end",

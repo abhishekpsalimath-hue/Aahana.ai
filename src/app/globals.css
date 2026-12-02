@@ -1018,3 +1018,37 @@ h1,.brand,.composer-mode,.breadcrumb{font-family:"Space Grotesk","Manrope",sans-
 /* Cinematic universe visibility pass: let the live volumetric scene read clearly behind the workspace. */
 .space-background .universe-webgl{opacity:1!important;}
 @media(max-width:760px){.space-background .universe-webgl{opacity:.9!important;}}
+
+
+/* Mobile companion correction: let the white matte multiply against the page,
+   keep the astronaut out of the centre of the welcome content, and avoid a
+   full-screen visual veil from the companion stacking context. */
+.astronaut-companion.astronaut-companion--roaming{
+  isolation:auto!important;
+}
+.astronaut-companion--roaming .astronaut-character img{
+  mix-blend-mode:multiply!important;
+}
+@media(max-width:760px){
+  .astronaut-companion.astronaut-companion--roaming{
+    max-width:30vw!important;
+    z-index:40!important;
+  }
+  .astronaut-companion--roaming .astronaut-stage{
+    width:100%;
+  }
+  .astronaut-companion--roaming .astronaut-speech{
+    max-width:148px;
+    font-size:8px;
+    line-height:1.35;
+    padding:6px 8px;
+  }
+  .astronaut-companion--roaming .astronaut-panel{
+    width:min(258px,calc(100vw - 24px));
+    max-height:min(52vh,390px);
+    overflow:auto;
+  }
+  .astronaut-companion--roaming .astronaut-character{
+    filter:drop-shadow(0 5px 14px rgba(0,0,0,.32));
+  }
+}
