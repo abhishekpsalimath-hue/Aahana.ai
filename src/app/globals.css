@@ -1293,3 +1293,137 @@ html, body {
     animation: none !important;
   }
 }
+
+
+/* The companion now creates a real alpha PNG from edge-connected matte pixels. */
+.astronaut-character img { mix-blend-mode: normal !important; }
+
+
+/* Mobile assistant composition: compact the welcome hierarchy and protect the composer. */
+@media (max-width: 760px) {
+  .shell > .main-panel { min-height: 0; }
+  .shell .topbar {
+    min-height: 48px;
+    height: auto;
+    padding: 7px 12px;
+    gap: 8px;
+    align-items: center;
+  }
+  .shell .breadcrumb {
+    flex: 0 1 auto;
+    min-width: 0;
+    font-size: 12px;
+  }
+  .shell .top-actions {
+    display: flex;
+    flex: 0 1 auto;
+    min-width: 0;
+    max-width: 62vw;
+    gap: 5px;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .shell .top-actions::-webkit-scrollbar { display: none; }
+  .shell .top-actions .mobile-history-toggle {
+    flex: 0 0 auto;
+    min-height: 34px;
+    padding: 6px 10px;
+    font-size: 12px;
+    white-space: nowrap;
+  }
+  .shell .top-actions > span { display: none; }
+  .shell .welcome {
+    width: calc(100% - 36px);
+    margin: 24px auto 22px;
+  }
+  .shell .welcome .eyebrow {
+    margin-bottom: 17px;
+    font-size: 10px;
+    letter-spacing: .18em;
+  }
+  .shell .welcome h1 {
+    max-width: 100%;
+    margin: 0 0 15px;
+    font-size: clamp(42px, 9.5vw, 62px);
+    line-height: .98;
+    letter-spacing: -.065em;
+    text-wrap: balance;
+  }
+  .shell .welcome > p {
+    max-width: 34ch;
+    margin: 0 0 22px;
+    font-size: 15px;
+    line-height: 1.45;
+  }
+  .shell .assistance-context {
+    gap: 9px;
+    align-items: flex-start;
+  }
+  .shell .assistance-context-note {
+    max-width: 100%;
+    font-size: 13px;
+    line-height: 1.4;
+  }
+  .shell .assistance-tool-launchers {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin: 15px 0 18px;
+  }
+  .shell .assistance-tool-launchers button {
+    min-height: 42px;
+    padding: 9px 13px;
+    font-size: 13px;
+  }
+  .shell .composer {
+    padding: 15px 15px 12px;
+    border-radius: 22px;
+  }
+  .shell .composer textarea,
+  .shell #prompt {
+    min-height: 104px;
+    max-height: 190px;
+    padding: 12px 2px;
+    font-size: 16px;
+    line-height: 1.5;
+  }
+  .shell .composer-footer {
+    align-items: center;
+    gap: 8px;
+    padding-top: 8px;
+  }
+  .shell .composer-mode {
+    flex: 1 1 100%;
+    font-size: 10px;
+    line-height: 1.35;
+    letter-spacing: .08em;
+  }
+  .shell .notice {
+    margin-top: 13px;
+    font-size: 12px;
+    line-height: 1.4;
+  }
+  .shell .starter-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 9px;
+    margin-top: 15px;
+  }
+  .shell .starter {
+    min-height: 64px;
+    padding: 13px 14px;
+    font-size: 13px;
+    line-height: 1.35;
+  }
+  .shell .footer { padding: 22px 18px 28px; }
+}
+
+/* Keep the founder astronaut visible without covering the mobile workspace. */
+@media (max-width: 760px) {
+  .astronaut-companion--roaming .astronaut-speech { display: none !important; }
+  .astronaut-companion--roaming .astronaut-hide { display: none !important; }
+  .astronaut-companion--roaming .astronaut-character {
+    filter: drop-shadow(0 5px 12px rgba(0,0,0,.38));
+  }
+  .astronaut-companion--roaming .astronaut-stage { pointer-events: auto; }
+}
