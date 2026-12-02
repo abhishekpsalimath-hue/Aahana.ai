@@ -27,15 +27,15 @@ function samplePlacement(panelOpen = false) {
   const offsetTop = visual?.offsetTop || 0;
   const mobile = viewportWidth <= 760;
   const width = mobile
-    ? Math.min(104, Math.max(88, viewportWidth * 0.25))
-    : Math.min(158, Math.max(116, viewportWidth * 0.105));
+    ? Math.min(88, Math.max(72, viewportWidth * 0.19))
+    : Math.min(148, Math.max(112, viewportWidth * 0.095));
   const height = width * (380 / 225);
   const topMin = offsetTop + (mobile ? 76 : 86);
-  const bottomReserve = mobile ? 138 : 168;
+  const bottomReserve = mobile ? 112 : 144;
   const maxLeft = Math.max(offsetLeft + 10, offsetLeft + viewportWidth - width - 12);
   // The panel opens above the astronaut and contains three quick-start
   // actions; reserve the full expanded stack so it stays clear of the composer.
-  const panelReserve = panelOpen ? 280 : 0;
+  const panelReserve = panelOpen ? (mobile ? 210 : 250) : 0;
   const maxTop = Math.max(topMin, offsetTop + viewportHeight - height - panelReserve - bottomReserve);
   const visible = viewportHeight - (topMin - offsetTop) - bottomReserve >= Math.min(height, 150);
   // On phones, keep the companion in a predictable lower-right safe area.
