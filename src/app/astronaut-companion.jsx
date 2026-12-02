@@ -27,11 +27,11 @@ function samplePlacement(panelOpen = false) {
   const offsetTop = visual?.offsetTop || 0;
   const mobile = viewportWidth <= 760;
   const width = mobile
-    ? Math.min(88, Math.max(72, viewportWidth * 0.19))
+    ? Math.min(64, Math.max(52, viewportWidth * 0.14))
     : Math.min(148, Math.max(112, viewportWidth * 0.095));
   const height = width * (380 / 225);
   const topMin = offsetTop + (mobile ? 76 : 86);
-  const bottomReserve = mobile ? 112 : 144;
+  const bottomReserve = mobile ? 24 : 144;
   const maxLeft = Math.max(offsetLeft + 10, offsetLeft + viewportWidth - width - 12);
   // The panel opens above the astronaut and contains three quick-start
   // actions; reserve the full expanded stack so it stays clear of the composer.
@@ -44,7 +44,7 @@ function samplePlacement(panelOpen = false) {
     ? Math.round(maxLeft)
     : Math.round(offsetLeft + 10 + Math.random() * Math.max(0, maxLeft - offsetLeft - 10));
   const top = mobile
-    ? Math.round(Math.max(topMin, offsetTop + viewportHeight - height - panelReserve - bottomReserve))
+    ? Math.round(topMin + 4)
     : Math.round(topMin + Math.random() * Math.max(0, maxTop - topMin));
   return {
     left,
