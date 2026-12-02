@@ -1052,3 +1052,194 @@ h1,.brand,.composer-mode,.breadcrumb{font-family:"Space Grotesk","Manrope",sans-
     filter:drop-shadow(0 5px 14px rgba(0,0,0,.32));
   }
 }
+
+
+/* 2026-12 mobile universe + astronaut correction.
+   These final rules intentionally supersede the historical overlapping overrides. */
+html, body {
+  width: 100%;
+  max-width: 100%;
+  overflow-x: clip;
+}
+.shell {
+  width: 100%;
+  max-width: 100vw;
+  min-width: 0;
+  overflow-x: clip;
+}
+.shell > .space-background {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100dvh;
+  pointer-events: none;
+  z-index: 0;
+}
+.shell > .sidebar,
+.shell > .main-panel {
+  min-width: 0;
+}
+.shell > .main-panel {
+  width: 100%;
+  max-width: 100%;
+}
+.space-background .universe-webgl {
+  opacity: .92 !important;
+}
+.space-background .universe-nebula {
+  opacity: .32 !important;
+}
+.space-background .universe-flight {
+  opacity: .78 !important;
+}
+@media (max-width: 760px) {
+  .shell {
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    min-height: 100dvh;
+    overflow-x: clip;
+  }
+  .shell > .sidebar {
+    position: relative;
+    inset: auto;
+    width: 100%;
+    max-width: 100%;
+    min-height: 56px;
+    height: auto;
+    flex: 0 0 auto;
+  }
+  .shell > .main-panel {
+    display: flex;
+    width: 100%;
+    min-width: 0;
+    max-width: 100%;
+    flex: 1 1 auto;
+  }
+  .shell .topbar {
+    width: 100%;
+    max-width: 100%;
+    padding-inline: 12px;
+  }
+  .shell .welcome {
+    width: calc(100% - 28px);
+    max-width: 780px;
+    margin: 34px auto 30px;
+  }
+  .shell .composer,
+  .shell .conversation,
+  .shell .starter-grid,
+  .shell .notice {
+    width: 100%;
+    max-width: 100%;
+  }
+  .shell .composer {
+    margin-inline: 0;
+  }
+  .space-background .universe-webgl {
+    opacity: .86 !important;
+  }
+  .space-background .universe-nebula {
+    opacity: .24 !important;
+  }
+}
+
+/* One authoritative companion layout. It uses the viewport coordinates supplied
+   by AstronautCompanion and removes the isolated blend group that exposed the
+   white matte in the supplied opaque artwork. */
+.astronaut-companion {
+  position: fixed !important;
+  z-index: 40 !important;
+  left: var(--astronaut-left, auto) !important;
+  top: var(--astronaut-top, auto) !important;
+  right: auto !important;
+  bottom: auto !important;
+  width: var(--astronaut-width, 104px) !important;
+  max-width: min(26vw, 148px);
+  padding: 0 !important;
+  margin: 0 !important;
+  gap: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  isolation: auto !important;
+  pointer-events: none;
+  transition: left 8s cubic-bezier(.22,.68,.25,1), top 8s cubic-bezier(.22,.68,.25,1);
+}
+.astronaut-stage {
+  width: 100%;
+  background: transparent !important;
+  filter: none !important;
+  pointer-events: none;
+}
+.astronaut-character {
+  width: 100%;
+  aspect-ratio: 225 / 380;
+  height: auto;
+  overflow: visible;
+  padding: 0;
+  border: 0;
+  background: transparent !important;
+  box-shadow: none !important;
+  filter: none !important;
+  pointer-events: auto;
+  animation: astronaut-float 6.4s ease-in-out infinite;
+}
+.astronaut-character img {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  background: transparent !important;
+  mix-blend-mode: multiply;
+  filter: drop-shadow(0 7px 14px rgba(170,145,220,.24));
+}
+.astronaut-glow,
+.astronaut-tap-hint,
+.astronaut-speech,
+.astronaut-hide {
+  display: none !important;
+}
+.astronaut-companion.is-open .astronaut-panel {
+  display: block;
+  width: min(270px, calc(100vw - 32px));
+  margin: 0 0 8px;
+  pointer-events: auto;
+}
+.astronaut-panel {
+  background: rgba(16,13,24,.96);
+  box-shadow: 0 12px 36px rgba(0,0,0,.42);
+}
+.astronaut-companion .astronaut-quickstarts button {
+  pointer-events: auto;
+}
+.astronaut-companion .astronaut-dismiss {
+  pointer-events: auto;
+}
+.astronaut-reopen {
+  z-index: 40;
+}
+@media (max-width: 760px) {
+  .astronaut-companion {
+    width: min(var(--astronaut-width, 88px), 23vw) !important;
+    max-width: 92px;
+    transition: left 7s ease, top 7s ease;
+  }
+  .astronaut-companion.is-open {
+    width: min(92px, 23vw) !important;
+  }
+  .astronaut-companion.is-open .astronaut-panel {
+    width: min(250px, calc(100vw - 24px));
+    max-height: min(42dvh, 300px);
+    overflow-y: auto;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .astronaut-companion,
+  .astronaut-character,
+  .astronaut-character img {
+    transition: none !important;
+    animation: none !important;
+  }
+}
