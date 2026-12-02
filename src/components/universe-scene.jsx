@@ -92,11 +92,12 @@ export default function UniverseScene() {
     const nebulaMaterial = new THREE.ShaderMaterial({
       transparent: true,
       depthWrite: false,
-      uniforms: { uTime: { value: 0 } },
+      uniforms: { uTime: { value: 0 }, uQuality: { value: lowPower ? 2 : compact ? 3 : 4 } },
       vertexShader: `varying vec2 vUv; void main(){ vUv=uv; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0); }`,
       fragmentShader: `
         varying vec2 vUv;
         uniform float uTime;
+        uniform float uQuality;
         float hash(vec2 p){ return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453); }
         float noise(vec2 p){
           vec2 i=floor(p), f=fract(p);
@@ -105,7 +106,7 @@ export default function UniverseScene() {
         }
         float fbm(vec2 p){
           float value=0.0, amplitude=0.5;
-          for(int i=0;i<4;i++){ value+=noise(p)*amplitude; p=p*2.03+vec2(17.2,9.4); amplitude*=0.5; }
+          for(int i=0;i<4;i++){ if(float(i)>=uQuality) break; value+=noise(p)*amplitude; p=p*2.03+vec2(17.2,9.4); amplitude*=0.5; }
           return value;
         }
         void main(){
