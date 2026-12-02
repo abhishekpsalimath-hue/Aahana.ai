@@ -236,3 +236,20 @@
 | Authenticated browser/mobile QA | Not completed |
 | Production deployment | Not performed |
 | Student Mode completion | **Not 100% — remains in progress** |
+
+
+## Engineering work log — 2 December 2026
+
+### Privacy response hardening
+- Updated `src/app/api/learning-journey/route.js` so authenticated learning-history, quiz-progress, save, delete, and error responses use the shared `privateNoStoreHeaders` policy.
+- This prevents account-specific Student Mode progress from being stored by browser or intermediary caches.
+- Implementation commit: `af2a3a0d3e63db94b67826cb2f76521c1c92a8a2`.
+- Automated verification for this exact commit: pending; do not mark the Student Mode release gate complete.
+- This is a narrow privacy hardening change; it does not establish end-to-end Student Mode completion.
+
+### Current candidate status
+- Student Mode recovery PR: [PR #307](https://github.com/abhishekpsalimath-hue/Aahana.ai/pull/307).
+- Current candidate head: `af2a3a0d3e63db94b67826cb2f76521c1c92a8a2`.
+- The prior candidate head `d9c06e094fd91f14317d1644a44163a29a72b092` passed the repository's interactive-experience workflow (run 1471, verify job successful) and Vercel reported success for its preview.
+- The latest privacy-hardening commit has not yet produced a completed CI or Vercel preview result.
+- Authenticated desktop/mobile end-to-end QA, six-mode acceptance, accessibility, performance, and security review remain outstanding.
