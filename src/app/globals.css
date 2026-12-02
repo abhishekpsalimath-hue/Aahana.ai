@@ -1427,3 +1427,108 @@ html, body {
   }
   .astronaut-companion--roaming .astronaut-stage { pointer-events: auto; }
 }
+
+
+/* Workspace ergonomics pass — scoped to Core Assistance; Student Mode is untouched. */
+.shell{min-height:100svh}
+.shell .main-panel{min-width:0;min-height:100svh}
+.shell .topbar{min-width:0;gap:14px}
+.shell .breadcrumb{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.shell .top-actions{flex-shrink:0}
+.shell .conversation{width:min(900px,calc(100% - 48px));margin:30px auto 24px;gap:18px}
+.shell .chat-message{width:fit-content;max-width:min(88%,760px);padding:16px 18px;border-radius:16px}
+.shell .user-message{margin-left:auto}
+.shell .assistant-message{margin-right:auto}
+.shell .message-content{font-size:14px;line-height:1.8}
+.shell .message-content p{line-height:1.8}
+.shell .composer{width:100%;border-radius:18px}
+.shell .composer textarea{min-height:84px;max-height:36svh;line-height:1.7}
+.shell :is(.mobile-history-toggle,.mobile-project-panel button,.file-upload,.image-attach,.stop-generation){min-height:40px}
+.shell :is(button,a,input,textarea,[tabindex]):focus-visible{outline:2px solid #cbb5ff;outline-offset:3px}
+.shell button:disabled{cursor:not-allowed}
+@media(max-width:760px){
+  .shell{min-height:100svh}
+  .shell .main-panel{min-height:calc(100svh - 58px)}
+  .shell .topbar{padding:0 16px;gap:8px}
+  .shell .breadcrumb{font-size:11px}
+  .shell .top-actions{gap:6px}
+  .shell .conversation{width:calc(100% - 28px);margin:20px auto 16px;gap:13px}
+  .shell .chat-message{width:100%;max-width:100%;padding:13px 14px;border-radius:14px}
+  .shell .message-content,.shell .message-content p{font-size:13px;line-height:1.75}
+  .shell .composer{padding:12px;border-radius:16px}
+  .shell .composer textarea{min-height:76px;max-height:30svh;font-size:14px}
+  .shell .notice{margin-bottom:18px}
+  .shell .footer{padding-bottom:calc(15px + env(safe-area-inset-bottom))}
+}
+@media(max-width:380px){
+  .shell .topbar{padding:0 12px}
+  .shell .conversation{width:calc(100% - 24px)}
+  .shell .composer{padding:10px}
+}
+@media(prefers-reduced-motion:reduce){
+  .shell :is(button,a){scroll-behavior:auto;transition:none!important}
+}
+
+
+/* Composer control rail: keep creation tools discoverable without crowding the prompt. */
+.shell .image-attach-row{
+  display:flex;align-items:center;flex-wrap:wrap;gap:8px;
+  padding:10px 0 12px;border-bottom:1px solid rgba(190,169,226,.12);
+}
+.shell .image-attach-row>.copy-message,
+.shell .image-attach-row>.image-attach,
+.shell .image-attach-row>.image-attach-name{
+  min-height:36px;display:inline-flex;align-items:center;gap:7px;
+  padding:7px 11px;border:1px solid rgba(188,165,232,.24);
+  border-radius:999px;background:#1a1722;color:#e9e1f5;
+  font-size:12px;line-height:1.25;
+}
+.shell .image-attach-row .video-advanced-settings{
+  flex:1 1 100%;min-width:0;margin:2px 0 0;
+  border:1px solid rgba(188,165,232,.18);border-radius:12px;
+  background:rgba(17,15,23,.72);color:#e9e1f5;
+}
+.shell .video-advanced-settings>summary{
+  min-height:40px;display:flex;align-items:center;
+  padding:8px 12px;cursor:pointer;font-size:12px;font-weight:650;
+  color:#d8c8f3;list-style-position:inside;
+}
+.shell .video-advanced-settings[open]{padding-bottom:10px}
+.shell .video-advanced-settings[open]>:not(summary){margin-inline:10px}
+.shell .video-advanced-settings select,
+.shell .video-advanced-settings input:not([type=checkbox]){
+  min-width:0;max-width:100%;
+}
+.shell .video-advanced-settings .video-storyboard-editor{
+  display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;
+}
+.shell .video-advanced-settings .video-storyboard-editor>p,
+.shell .video-advanced-settings .video-storyboard-editor>button,
+.shell .video-advanced-settings .video-storyboard-editor>input,
+.shell .video-advanced-settings .video-storyboard-shot{
+  grid-column:1/-1;min-width:0;
+}
+.shell .video-storyboard-shot{
+  display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;
+  border:1px solid rgba(188,165,232,.18);border-radius:12px;padding:12px;
+}
+.shell .video-storyboard-shot legend{padding:0 6px;color:#d9c9f5;font-size:12px}
+.shell .video-storyboard-shot input,
+.shell .video-storyboard-shot select{width:100%;min-width:0}
+.shell .image-attach-row button:disabled{opacity:.48}
+.shell .composer textarea{resize:vertical;overflow-y:auto}
+.shell .composer-footer .send{flex:0 0 auto}
+@media(max-width:760px){
+  .shell .image-attach-row{gap:7px;padding:8px 0 10px}
+  .shell .image-attach-row>.copy-message,
+  .shell .image-attach-row>.image-attach,
+  .shell .image-attach-row>.image-attach-name{
+    min-height:38px;padding:8px 10px;font-size:11px;
+  }
+  .shell .image-attach-row .video-advanced-settings{flex-basis:100%}
+  .shell .video-advanced-settings .video-storyboard-editor{grid-template-columns:minmax(0,1fr)}
+  .shell .video-storyboard-shot{grid-template-columns:minmax(0,1fr)}
+  .shell .composer-footer{display:flex;flex-wrap:wrap}
+  .shell .composer-footer .composer-mode{flex:1 1 calc(100% - 52px);min-width:0}
+  .shell .composer-footer .send{margin-left:auto}
+}
