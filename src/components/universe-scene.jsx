@@ -554,8 +554,18 @@ export default function UniverseScene() {
       const surface = document.createElement("canvas");
       surface.width = width;
       surface.height = height;
-      const context = surface.getContext("2d", { willReadFrequently: true });
-      if (!context) return { map: null, bumpMap: null };
+      let context;
+      try {
+        context = surface.getContext("2d", { willReadFrequently: true });
+      } catch {
+        return { map: null, bumpMap: null };
+      }
+      // Some embedded/webview canvas implementations expose a 2D context
+      // without the full ImageData API. A missing optional planet texture must
+      // never abort the entire workspace or prevent chat from becoming usable.
+      if (!context || typeof context.createImageData !== "function" || typeof context.putImageData !== "function") {
+        return { map: null, bumpMap: null };
+      }
       const image = context.createImageData(width, height);
       const bump = context.createImageData(width, height);
       const c0 = new THREE.Color(colors[0]);
@@ -647,8 +657,14 @@ export default function UniverseScene() {
       const bumpCanvas = document.createElement("canvas");
       bumpCanvas.width = width;
       bumpCanvas.height = height;
-      const bumpContext = bumpCanvas.getContext("2d");
-      bumpContext?.putImageData(bump, 0, 0);
+      let bumpContext = null;
+      try {
+        bumpContext = bumpCanvas.getContext("2d");
+        if (typeof bumpContext?.putImageData === "function") bumpContext.putImageData(bump, 0, 0);
+        else bumpContext = null;
+      } catch {
+        bumpContext = null;
+      }
       const map = new THREE.CanvasTexture(surface);
       map.colorSpace = THREE.SRGBColorSpace;
       map.wrapS = THREE.RepeatWrapping;
