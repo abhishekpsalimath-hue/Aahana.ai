@@ -1308,7 +1308,7 @@ export default function UniverseScene() {
     // A stream of near-field stars travels towards the viewer, creating
     // genuine forward movement rather than rotating a static star dome.
     // Preserve 20,000 forward-travelling stars on desktop, 10,000 on capable phones, and a bounded 6,000 on constrained devices.
-    const nearStarCount = lowPower ? 2500 : compact ? 5000 : 10000;
+    const nearStarCount = lowPower ? 6000 : compact ? 10000 : 20000;
     const nearStarPositions = new Float32Array(nearStarCount * 3);
     const nearStarColors = new Float32Array(nearStarCount * 3);
     const nearStarSpeeds = new Float32Array(nearStarCount);

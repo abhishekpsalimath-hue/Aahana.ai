@@ -1293,3 +1293,7 @@ html, body {
     animation: none !important;
   }
 }
+
+
+/* The companion now creates a real alpha PNG from edge-connected matte pixels. */
+.astronaut-character img { mix-blend-mode: normal !important; }
