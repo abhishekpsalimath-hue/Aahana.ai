@@ -1013,3 +1013,8 @@ h1,.brand,.composer-mode,.breadcrumb{font-family:"Space Grotesk","Manrope",sans-
   .shell > .sidebar{background:rgba(12,12,17,.88)!important}
   .shell > .main-panel{background:linear-gradient(145deg,rgba(9,9,14,.30),rgba(13,11,20,.22))!important}
 }
+
+
+/* Cinematic universe visibility pass: let the live volumetric scene read clearly behind the workspace. */
+.space-background .universe-webgl{opacity:1!important;}
+@media(max-width:760px){.space-background .universe-webgl{opacity:.9!important;}}
