@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { createClient } from "@/lib/supabase/server";
 import { createSseContentParser } from "@/lib/chat/sse-content-parser.mjs";
+import { finishAssistantStream } from "@/lib/chat/stream-completion.mjs";
 import { readBoundedJson } from "@/lib/chat/bounded-json.mjs";
 import { readBoundedMultipartFormData } from "@/lib/chat/bounded-multipart.mjs";
 import { readBoundedResponseJson } from "@/lib/http/bounded-request-body.mjs";
@@ -538,15 +539,25 @@ export async function POST(request) {
         if (clientCancelled || request.signal.aborted) return;
         finished = true;
 
-        if (fullReply.trim()) {
-          const { error: saveError } = await supabase.rpc("save_ai_reply", {
-            p_conversation_id: conversationId,
-            p_content: prepareAssistantReplyForPersistence(fullReply),
-          });
-          await supabase.from("conversations").update({ updated_at: new Date().toISOString() }).eq("id", conversationId);
-          if (saveError) console.error("Aahana reply persistence failed:", saveError.message);
-        }
-        controller.close();
+        await finishAssistantStream({
+          reply: fullReply,
+          persist: async () => {
+            const { error: saveError } = await supabase.rpc("save_ai_reply", {
+              p_conversation_id: conversationId,
+              p_content: prepareAssistantReplyForPersistence(fullReply),
+            });
+            if (saveError) throw saveError;
+            const { error: updateError } = await supabase
+              .from("conversations")
+              .update({ updated_at: new Date().toISOString() })
+              .eq("id", conversationId);
+            if (updateError) throw updateError;
+          },
+          onPersistenceError: (error) => {
+            console.error("Aahana reply persistence failed:", error?.message || "unknown error");
+          },
+          close: () => controller.close(),
+        });
       } catch (error) {
         if (!clientCancelled && !request.signal.aborted) {
           console.error("Aahana stream failed:", error?.message || "unknown error");
