@@ -1195,11 +1195,46 @@ html, body {
   mix-blend-mode: multiply;
   filter: drop-shadow(0 7px 14px rgba(170,145,220,.24));
 }
-.astronaut-glow,
-.astronaut-tap-hint,
-.astronaut-speech,
-.astronaut-hide {
+.astronaut-glow {
   display: none !important;
+}
+.astronaut-tap-hint {
+  display: none !important;
+}
+.astronaut-speech {
+  display: block !important;
+  width: max-content;
+  max-width: min(220px, calc(100vw - 28px));
+  margin: 0 0 6px;
+  padding: 8px 11px;
+  border: 1px solid rgba(183, 153, 232, .32);
+  border-radius: 14px 14px 14px 4px;
+  background: rgba(17, 14, 25, .88);
+  color: #eee5ff;
+  font-size: 10px;
+  line-height: 1.4;
+  text-align: center;
+  box-shadow: 0 8px 24px rgba(0,0,0,.28);
+  backdrop-filter: blur(8px);
+  pointer-events: none;
+  animation: astronaut-pop .3s ease both;
+}
+.astronaut-hide {
+  display: block !important;
+  opacity: .72;
+  top: 4%;
+  right: 4%;
+  width: 22px;
+  height: 22px;
+  border: 1px solid rgba(255,255,255,.22);
+  border-radius: 50%;
+  background: rgba(14,11,20,.82);
+  color: #f1eaff;
+  pointer-events: auto;
+}
+.astronaut-stage:hover .astronaut-hide,
+.astronaut-hide:focus-visible {
+  opacity: 1;
 }
 .astronaut-companion.is-open .astronaut-panel {
   display: block;
@@ -1228,6 +1263,21 @@ html, body {
   }
   .astronaut-companion.is-open {
     width: min(92px, 23vw) !important;
+  }
+  .astronaut-companion--roaming .astronaut-speech {
+    max-width: min(164px, calc(100vw - 28px));
+    margin-bottom: 4px;
+    padding: 6px 8px;
+    font-size: 8px;
+  }
+  .astronaut-companion--roaming .astronaut-hide {
+    opacity: .82;
+    width: 20px;
+    height: 20px;
+    font-size: 13px;
+  }
+  .astronaut-companion.is-open .astronaut-speech {
+    display: none !important;
   }
   .astronaut-companion.is-open .astronaut-panel {
     width: min(250px, calc(100vw - 24px));
