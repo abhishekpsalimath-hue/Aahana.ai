@@ -1336,6 +1336,32 @@ export default function UniverseScene() {
     const nearStars = new THREE.Points(nearStarGeometry, new THREE.PointsMaterial({ color: 0xffffff, size: lowPower ? 0.045 : 0.06, vertexColors: true, transparent: true, opacity: 0.72, blending: THREE.AdditiveBlending, depthWrite: false }));
     scene.add(nearStars);
 
+    // A restrained subset of forward stars receives depth-aligned streaks.
+    // This clarifies forward travel without a costly post-processing pass.
+    const streakCount = lowPower ? 260 : compact ? 620 : 1500;
+    const streakPositions = new Float32Array(streakCount * 6);
+    const streakColors = new Float32Array(streakCount * 6);
+    for (let i = 0; i < streakCount; i++) {
+      const source = i * 3;
+      const target = i * 6;
+      const color = [nearStarColors[source], nearStarColors[source + 1], nearStarColors[source + 2]];
+      streakColors.set(color.map((channel) => channel * 0.08), target);
+      streakColors.set(color, target + 3);
+    }
+    const streakGeometry = new THREE.BufferGeometry();
+    streakGeometry.setAttribute("position", new THREE.BufferAttribute(streakPositions, 3));
+    streakGeometry.setAttribute("color", new THREE.BufferAttribute(streakColors, 3));
+    const starStreaks = new THREE.LineSegments(streakGeometry, new THREE.LineBasicMaterial({
+      vertexColors: true,
+      transparent: true,
+      opacity: lowPower ? 0.12 : 0.18,
+      blending: THREE.AdditiveBlending,
+      depthWrite: false,
+    }));
+    // Positions are populated every frame; disable stale zero-position bounds.
+    starStreaks.frustumCulled = false;
+    scene.add(starStreaks);
+
     // The universe itself travels forward even when the visitor is completely
     // idle. Large landmarks occupy independent depth lanes: they approach,
     // pass the camera plane, and are recycled far behind the viewer. Each
@@ -1616,6 +1642,19 @@ export default function UniverseScene() {
           }
         }
         nearStarGeometry.attributes.position.needsUpdate = true;
+        const streakArray = streakGeometry.attributes.position.array;
+        for (let i = 0; i < streakCount; i++) {
+          const source = i * 3;
+          const target = i * 6;
+          const tail = Math.min(0.72, nearStarSpeeds[i] * 8.5);
+          streakArray[target] = nearPositions[source];
+          streakArray[target + 1] = nearPositions[source + 1];
+          streakArray[target + 2] = nearPositions[source + 2];
+          streakArray[target + 3] = nearPositions[source];
+          streakArray[target + 4] = nearPositions[source + 1];
+          streakArray[target + 5] = nearPositions[source + 2] - tail;
+        }
+        streakGeometry.attributes.position.needsUpdate = true;
         updatePlanetLightDirections();
         const easing = 1 - Math.pow(1 - 0.012, delta);
         const flight = time * 0.000085;
