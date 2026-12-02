@@ -1002,3 +1002,8 @@ h1,.brand,.composer-mode,.breadcrumb{font-family:"Space Grotesk","Manrope",sans-
   .astronaut-companion--roaming .astronaut-character.gesture-bank,
   .astronaut-companion--roaming .astronaut-character.gesture-spin{animation:none!important;transform:none!important}
 }
+
+
+/* Cinematic universe visibility pass: let the live volumetric scene read clearly behind the workspace. */
+.space-background .universe-webgl{opacity:1!important;}
+@media(max-width:760px){.space-background .universe-webgl{opacity:.9!important;}}
