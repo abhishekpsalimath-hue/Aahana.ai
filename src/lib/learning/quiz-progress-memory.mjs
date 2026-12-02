@@ -3,6 +3,12 @@ import { validateLearningOutcomes } from "./learner-progress-policy.mjs";
 
 export const LEARNING_QUIZ_PREFIX = "learning_quiz:";
 
+function isCanonicalTimestamp(value) {
+  if (typeof value !== "string" || value.length > 30) return false;
+  const milliseconds = Date.parse(value);
+  return Number.isFinite(milliseconds) && new Date(milliseconds).toISOString() === value;
+}
+
 export function validateLearningQuizProgress(input) {
   if (!input || typeof input !== "object" || Array.isArray(input)) return null;
   const title = typeof input.title === "string" ? input.title.normalize("NFKC").trim().slice(0, 100) : "";
@@ -32,7 +38,7 @@ export function parseLearningQuizProgress(content) {
   try {
     const value = JSON.parse(content.slice(LEARNING_QUIZ_PREFIX.length));
     const validated = validateLearningQuizProgress(value);
-    return validated && typeof value.completedAt === "string"
+    return validated && isCanonicalTimestamp(value.completedAt)
       ? { ...validated, completedAt: value.completedAt }
       : null;
   } catch {
