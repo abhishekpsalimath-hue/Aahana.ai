@@ -1427,3 +1427,44 @@ html, body {
   }
   .astronaut-companion--roaming .astronaut-stage { pointer-events: auto; }
 }
+
+
+/* Workspace ergonomics pass — scoped to Core Assistance; Student Mode is untouched. */
+.shell{min-height:100svh}
+.shell .main-panel{min-width:0;min-height:100svh}
+.shell .topbar{min-width:0;gap:14px}
+.shell .breadcrumb{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.shell .top-actions{flex-shrink:0}
+.shell .conversation{width:min(900px,calc(100% - 48px));margin:30px auto 24px;gap:18px}
+.shell .chat-message{width:fit-content;max-width:min(88%,760px);padding:16px 18px;border-radius:16px}
+.shell .user-message{margin-left:auto}
+.shell .assistant-message{margin-right:auto}
+.shell .message-content{font-size:14px;line-height:1.8}
+.shell .message-content p{line-height:1.8}
+.shell .composer{width:100%;border-radius:18px}
+.shell .composer textarea{min-height:84px;max-height:36svh;line-height:1.7}
+.shell :is(.mobile-history-toggle,.mobile-project-panel button,.file-upload,.image-attach,.stop-generation){min-height:40px}
+.shell :is(button,a,input,textarea,[tabindex]):focus-visible{outline:2px solid #cbb5ff;outline-offset:3px}
+.shell button:disabled{cursor:not-allowed}
+@media(max-width:760px){
+  .shell{min-height:100svh}
+  .shell .main-panel{min-height:calc(100svh - 58px)}
+  .shell .topbar{padding:0 16px;gap:8px}
+  .shell .breadcrumb{font-size:11px}
+  .shell .top-actions{gap:6px}
+  .shell .conversation{width:calc(100% - 28px);margin:20px auto 16px;gap:13px}
+  .shell .chat-message{width:100%;max-width:100%;padding:13px 14px;border-radius:14px}
+  .shell .message-content,.shell .message-content p{font-size:13px;line-height:1.75}
+  .shell .composer{padding:12px;border-radius:16px}
+  .shell .composer textarea{min-height:76px;max-height:30svh;font-size:14px}
+  .shell .notice{margin-bottom:18px}
+  .shell .footer{padding-bottom:calc(15px + env(safe-area-inset-bottom))}
+}
+@media(max-width:380px){
+  .shell .topbar{padding:0 12px}
+  .shell .conversation{width:calc(100% - 24px)}
+  .shell .composer{padding:10px}
+}
+@media(prefers-reduced-motion:reduce){
+  .shell :is(button,a){scroll-behavior:auto;transition:none!important}
+}
