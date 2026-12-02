@@ -85,7 +85,7 @@ export default function UniverseScene() {
     renderer.setClearColor(0x05040a, 0);
     renderer.outputColorSpace = THREE.SRGBColorSpace;
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
-    renderer.toneMappingExposure = 1.18;
+    renderer.toneMappingExposure = 1.32;
 
     // A distant, animated volumetric-style nebula gives the scene real depth
     // instead of relying entirely on flat CSS gradients and glowing particle dots.
@@ -117,16 +117,20 @@ export default function UniverseScene() {
           float filaments=fbm(q*9.0+clouds*1.8);
           float mask=smoothstep(0.47,0.79,clouds*0.72+filaments*0.38);
           float wisps=smoothstep(0.54,0.82,filaments)*mask;
-          vec3 violet=vec3(0.075,0.045,0.16);
-          vec3 lilac=vec3(0.30,0.20,0.48);
-          vec3 blue=vec3(0.12,0.19,0.36);
-          vec3 rose=vec3(0.42,0.20,0.34);
-          vec3 color=mix(violet,lilac,smoothstep(0.38,0.72,clouds));
-          color=mix(color,blue,smoothstep(0.48,0.82,fbm(q*2.1+8.0))*0.56);
-          color=mix(color,rose,smoothstep(0.58,0.86,filaments)*0.24);
-          color+=vec3(0.58,0.42,0.76)*wisps*0.22;
-          float edge=1.0-smoothstep(0.38,0.88,length(p*vec2(0.82,1.12)));
-          float alpha=mask*edge*0.34+wisps*edge*0.12;
+          vec3 deepBlue=vec3(0.018,0.045,0.13);
+          vec3 teal=vec3(0.025,0.30,0.29);
+          vec3 emerald=vec3(0.035,0.25,0.16);
+          vec3 cyan=vec3(0.075,0.24,0.48);
+          vec3 violet=vec3(0.19,0.105,0.36);
+          vec3 rose=vec3(0.36,0.13,0.25);
+          vec3 color=mix(deepBlue,teal,smoothstep(0.34,0.68,clouds));
+          color=mix(color,emerald,smoothstep(0.46,0.76,fbm(q*2.1+8.0))*0.62);
+          color=mix(color,cyan,smoothstep(0.52,0.82,fbm(q*2.8+13.0))*0.52);
+          color=mix(color,violet,smoothstep(0.58,0.86,filaments)*0.44);
+          color=mix(color,rose,smoothstep(0.68,0.91,fbm(q*5.2-6.0))*0.20);
+          color+=vec3(0.42,0.82,0.76)*wisps*0.34;
+          float edge=1.0-smoothstep(0.32,0.94,length(p*vec2(0.82,1.12)));
+          float alpha=mask*edge*0.52+wisps*edge*0.19;
           gl_FragColor=vec4(color,alpha);
         }`,
     });
@@ -138,11 +142,11 @@ export default function UniverseScene() {
     const world = new THREE.Group();
     world.position.z = -2.5;
     scene.add(world);
-    scene.add(new THREE.AmbientLight(0x9d8bbd, 0.48));
+    scene.add(new THREE.AmbientLight(0x9dc9d0, 0.62));
     const keyLight = new THREE.PointLight(0xffe8cf, 48, 42, 1.8);
     keyLight.position.set(-4, 5, 7);
     scene.add(keyLight);
-    const rimLight = new THREE.PointLight(0x9c8bea, 30, 38, 1.7);
+    const rimLight = new THREE.PointLight(0x42c9c0, 36, 42, 1.7);
     rimLight.position.set(7, -2, -3);
     scene.add(rimLight);
 
@@ -150,7 +154,7 @@ export default function UniverseScene() {
     const starCount = lowPower ? 1800 : compact ? 3600 : 20000;
     const starPositions = new Float32Array(starCount * 3);
     const starColors = new Float32Array(starCount * 3);
-    const palette = [new THREE.Color(0xffffff), new THREE.Color(0xffdfbd), new THREE.Color(0xcbb5ff), new THREE.Color(0x9caef0)];
+    const palette = [new THREE.Color(0xffffff), new THREE.Color(0xffdfbd), new THREE.Color(0x8fe9dc), new THREE.Color(0x70bfe8), new THREE.Color(0xcbb5ff), new THREE.Color(0x9caef0)];
     for (let i = 0; i < starCount; i++) {
       const r = 18 + Math.random() * 48, theta = Math.random() * Math.PI * 2, phi = Math.acos(2 * Math.random() - 1);
       starPositions.set([r * Math.sin(phi) * Math.cos(theta), r * Math.sin(phi) * Math.sin(theta), r * Math.cos(phi) - 8], i * 3);
@@ -174,9 +178,9 @@ export default function UniverseScene() {
     const galaxyColors = new Float32Array(galaxyCount * 3);
     const galaxyPalette = [
       new THREE.Color(0xffead2),
-      new THREE.Color(0xd9a9a2),
-      new THREE.Color(0xb8a2ed),
-      new THREE.Color(0x758ac6),
+      new THREE.Color(0x9bd7c9),
+      new THREE.Color(0x91c8e4),
+      new THREE.Color(0x8c78c8),
     ];
     for (let i = 0; i < galaxyCount; i++) {
       const arm = i % 4;
@@ -354,7 +358,7 @@ export default function UniverseScene() {
     const webNodes = [[-17,10,-7],[-9,3,2],[-2,13,-5],[8,8,3],[17,12,-8],[-14,-5,4],[-4,-11,-6],[7,-7,2],[16,-3,-5],[1,1,8],[-21,0,-12],[21,4,-13],[-7,17,-15],[12,-14,-11]];
     const webEdges = [[0,1],[1,2],[2,3],[3,4],[0,5],[5,6],[6,7],[7,8],[2,9],[9,6],[1,9],[9,3],[3,7],[4,8],[0,10],[10,5],[2,12],[12,0],[4,11],[11,8],[6,13],[13,7],[9,12],[9,13],[1,5],[3,8]];
     const webPositions = [], webColors = [];
-    const webPalette = [new THREE.Color(0x8ea9d6),new THREE.Color(0xb8a0df),new THREE.Color(0xd6b8a0)];
+    const webPalette = [new THREE.Color(0x55bdb4),new THREE.Color(0x8ea9d6),new THREE.Color(0xb8a0df),new THREE.Color(0xd6b8a0)];
     for (let edgeIndex=0; edgeIndex<webEdges.length; edgeIndex++) {
       const [ai,bi]=webEdges[edgeIndex], a=new THREE.Vector3(...webNodes[ai]), b=new THREE.Vector3(...webNodes[bi]);
       const mid=a.clone().add(b).multiplyScalar(0.5); mid.z+=((edgeIndex%3)-1)*2.2;
@@ -462,9 +466,10 @@ export default function UniverseScene() {
     const dustSizes = new Float32Array(dustCount);
     const dustPhases = new Float32Array(dustCount);
     const dustPalette = [
+      new THREE.Color(0x28b9a5),
+      new THREE.Color(0x58d5c2),
+      new THREE.Color(0x4d8fca),
       new THREE.Color(0x9d7bc8),
-      new THREE.Color(0xc5a3df),
-      new THREE.Color(0x7d8fbe),
       new THREE.Color(0xd6a98d),
       new THREE.Color(0xeee0ff),
     ];
@@ -549,8 +554,18 @@ export default function UniverseScene() {
       const surface = document.createElement("canvas");
       surface.width = width;
       surface.height = height;
-      const context = surface.getContext("2d", { willReadFrequently: true });
-      if (!context) return { map: null, bumpMap: null };
+      let context;
+      try {
+        context = surface.getContext("2d", { willReadFrequently: true });
+      } catch {
+        return { map: null, bumpMap: null };
+      }
+      // Some embedded/webview canvas implementations expose a 2D context
+      // without the full ImageData API. A missing optional planet texture must
+      // never abort the entire workspace or prevent chat from becoming usable.
+      if (!context || typeof context.createImageData !== "function" || typeof context.putImageData !== "function") {
+        return { map: null, bumpMap: null };
+      }
       const image = context.createImageData(width, height);
       const bump = context.createImageData(width, height);
       const c0 = new THREE.Color(colors[0]);
@@ -642,8 +657,14 @@ export default function UniverseScene() {
       const bumpCanvas = document.createElement("canvas");
       bumpCanvas.width = width;
       bumpCanvas.height = height;
-      const bumpContext = bumpCanvas.getContext("2d");
-      bumpContext?.putImageData(bump, 0, 0);
+      let bumpContext = null;
+      try {
+        bumpContext = bumpCanvas.getContext("2d");
+        if (typeof bumpContext?.putImageData === "function") bumpContext.putImageData(bump, 0, 0);
+        else bumpContext = null;
+      } catch {
+        bumpContext = null;
+      }
       const map = new THREE.CanvasTexture(surface);
       map.colorSpace = THREE.SRGBColorSpace;
       map.wrapS = THREE.RepeatWrapping;
