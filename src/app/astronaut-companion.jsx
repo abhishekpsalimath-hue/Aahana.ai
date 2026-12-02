@@ -175,8 +175,35 @@ export default function AstronautCompanion({ variant = "assistant", onPrompt }) 
           if (y > 0) seed(index - width);
           if (y + 1 < height) seed(index + width);
         }
+        // Remove the pale fringe left by anti-aliased pixels blended against
+        // the original white matte. Only edge-connected pixels are transparent;
+        // this softens the one-pixel contour without whitening or cutting suit panels.
+        const touchesBackground = (index) => {
+          const x = index % width;
+          const y = (index / width) | 0;
+          return (x > 0 && background[index - 1]) ||
+            (x + 1 < width && background[index + 1]) ||
+            (y > 0 && background[index - width]) ||
+            (y + 1 < height && background[index + width]);
+        };
         for (let index = 0; index < total; index++) {
-          if (background[index]) pixels[index * 4 + 3] = 0;
+          const offset = index * 4;
+          if (background[index]) {
+            pixels[offset + 3] = 0;
+            continue;
+          }
+          if (!touchesBackground(index)) continue;
+          const red = pixels[offset];
+          const green = pixels[offset + 1];
+          const blue = pixels[offset + 2];
+          const brightest = Math.max(red, green, blue);
+          const darkest = Math.min(red, green, blue);
+          const chroma = brightest - darkest;
+          const luminance = (red + green + blue) / 3;
+          if (luminance > 190 && chroma < 38) {
+            const matteCoverage = Math.max(0, Math.min(1, (luminance - 190) / 65));
+            pixels[offset + 3] = Math.round(pixels[offset + 3] * (1 - matteCoverage));
+          }
         }
         context.putImageData(frame, 0, 0);
         const transparentPng = canvas.toDataURL("image/png");
