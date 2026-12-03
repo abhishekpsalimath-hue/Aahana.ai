@@ -1462,9 +1462,20 @@ html, body {
     padding: 9px 11px;
   }
   .shell > .sidebar .side-label,
-  .shell > .sidebar .side-item,
+  .shell > .sidebar .history-toggle,
+  .shell > .sidebar .project-toggle,
+  .shell > .sidebar .history-list,
   .shell > .sidebar .sidebar-bottom {
     display: none !important;
+  }
+  .shell > .sidebar .assistant-nav,
+  .shell > .sidebar a.side-item[href="/learn"] {
+    display: inline-flex !important;
+    flex: 0 0 auto;
+    width: auto;
+    margin: 0;
+    padding: 9px 10px;
+    white-space: nowrap;
   }
   .shell > .main-panel {
     width: 100%;
