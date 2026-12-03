@@ -122,7 +122,12 @@ export default function CosmicHorizonExplorer() {
               <div><span>Emitted</span><i className="cosmic-spectrum-line cosmic-spectrum-emitted" /></div>
               <div><span>Observed</span><i className="cosmic-spectrum-line cosmic-spectrum-observed" style={{ width: Math.min(100, 22 * (redshift + 1)) + "%" }} /></div>
             </div>
-            <p>At z = {redshift}, the observed wavelength is {redshift + 1}× the emitted wavelength. As light travels through expanding space, its wavelength stretches; distant sources can also appear fainter.</p>
+            <div className="cosmic-fading-stage" aria-label="Illustrative distant galaxy fading">
+              <span>Illustrative source appearance</span>
+              <div className="cosmic-galaxy-glow" style={{ opacity: Math.max(0.18, 1 - redshift * 0.12), filter: `blur(${redshift * 0.25}px)` }}>✦</div>
+              <small>Fainter light can become harder to observe as it is stretched and spread over time</small>
+            </div>
+            <p>At z = {redshift}, the observed wavelength is {redshift + 1}× the emitted wavelength. The source graphic is an artistic illustration only: actual brightness also depends on intrinsic luminosity, distance, dust, and the observing instrument.</p>
           </div>
           <p className="cosmic-horizon-footnote">
             Distances are approximate present-day comoving distances. Values depend on cosmological parameters and definitions. The sketch is conceptual, not to scale. Space does not end at these boundaries.
