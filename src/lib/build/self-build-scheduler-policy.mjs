@@ -1,5 +1,4 @@
 import { AAHANA_WORKSTREAM_IDS, isAahanaWorkstreamActionAllowed } from "./workstream-registry.mjs";
-
 const WORKSTREAMS = new Set(AAHANA_WORKSTREAM_IDS);
 const SOURCES = new Set(["health-check", "test-failure", "backlog", "evaluation"]);
 const DEFAULT_MIN_INTERVAL_MS = 30 * 60 * 1000;
@@ -22,7 +21,9 @@ function validateSignal(signal) {
   const workstream = boundedText(signal.workstream, "signal.workstream", 40);
   const title = boundedText(signal.title, "signal.title", 160);
   const description = boundedText(signal.description, "signal.description", 1200);
+  const actionScope = signal.actionScope === undefined ? "read-only" : boundedText(signal.actionScope, "signal.actionScope", 30);
   if (!WORKSTREAMS.has(workstream)) throw new Error("Signal workstream is outside the approved autonomous scope.");
+  if (!isAahanaWorkstreamActionAllowed(workstream, actionScope)) throw new Error("Signal action scope is not approved for this workstream.");
   if (!SOURCES.has(signal.source)) throw new Error("Signal source is not approved for autonomous scheduling.");
   if (!Number.isInteger(signal.priority) || signal.priority < 0 || signal.priority > 100) {
     throw new RangeError("Signal priority must be an integer from 0 to 100.");
@@ -30,7 +31,7 @@ function validateSignal(signal) {
   if (!Number.isFinite(signal.createdAt) || signal.createdAt < 0) {
     throw new TypeError("Signal creation time must be a non-negative timestamp.");
   }
-  return Object.freeze({ id, idempotencyKey, workstream, title, description,
+  return Object.freeze({ id, idempotencyKey, workstream, title, description, actionScope,
     source: signal.source, priority: signal.priority, createdAt: signal.createdAt });
 }
 
