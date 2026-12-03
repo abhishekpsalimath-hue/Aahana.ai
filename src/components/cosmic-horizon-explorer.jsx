@@ -1,6 +1,7 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { getIllustrativeSourceOpacity, getWavelengthStretchFactor } from "@/lib/cosmology/cosmic-redshift.mjs";
 
 const horizons = [
   {
@@ -62,6 +63,17 @@ export default function CosmicHorizonExplorer() {
   const [multipleObservers, setMultipleObservers] = useState(false);
   const [redshift, setRedshift] = useState(3);
   const active = horizons.find((item) => item.id === activeId) || horizons[0];
+  const wavelengthStretch = getWavelengthStretchFactor(redshift);
+  const sourceOpacity = getIllustrativeSourceOpacity(redshift);
+
+  useEffect(() => {
+    if (!open) return undefined;
+    const onKeyDown = (event) => {
+      if (event.key === "Escape") setOpen(false);
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [open]);
 
   return (
     <div className="cosmic-explorer">
@@ -124,10 +136,10 @@ export default function CosmicHorizonExplorer() {
             </div>
             <div className="cosmic-fading-stage" aria-label="Illustrative distant galaxy fading">
               <span>Illustrative source appearance</span>
-              <div className="cosmic-galaxy-glow" style={{ opacity: Math.max(0.18, 1 - redshift * 0.12), filter: `blur(${redshift * 0.25}px)` }}>✦</div>
+              <div className="cosmic-galaxy-glow" style={{ opacity: sourceOpacity, filter: `blur(${redshift * 0.25}px)` }}>✦</div>
               <small>Fainter light can become harder to observe as it is stretched and spread over time</small>
             </div>
-            <p>At z = {redshift}, the observed wavelength is {redshift + 1}× the emitted wavelength. The source graphic is an artistic illustration only: actual brightness also depends on intrinsic luminosity, distance, dust, and the observing instrument.</p>
+            <p>At z = {redshift}, the observed wavelength is {wavelengthStretch}× the emitted wavelength. The source graphic is an artistic illustration only: actual brightness also depends on intrinsic luminosity, distance, dust, and the observing instrument.</p>
           </div>
           <p className="cosmic-horizon-footnote">
             Distances are approximate present-day comoving distances. Values depend on cosmological parameters and definitions. The sketch is conceptual, not to scale. Space does not end at these boundaries.
