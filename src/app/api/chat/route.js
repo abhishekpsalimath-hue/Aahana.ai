@@ -502,8 +502,21 @@ export async function POST(request) {
       p_conversation_id: conversationId,
       p_content: prepareAssistantReplyForPersistence(verifiedResearchReply),
     });
-    await supabase.from("conversations").update({ updated_at: new Date().toISOString() }).eq("id", conversationId);
-    if (saveError) console.error("Aahana research reply persistence failed:", saveError.message);
+    if (saveError) {
+      console.error("Aahana research reply persistence failed:", saveError.message);
+      return NextResponse.json({
+        error: "Aahana verified the research but could not save it to this conversation. Please retry.",
+        code: "RESEARCH_REPLY_PERSISTENCE_FAILED",
+      }, { status: 503 });
+    }
+    const { error: timestampError } = await supabase
+      .from("conversations")
+      .update({ updated_at: new Date().toISOString() })
+      .eq("id", conversationId);
+    if (timestampError) {
+      // The reply itself is already saved; timestamp maintenance must not hide it.
+      console.error("Aahana research conversation timestamp update failed:", timestampError.message);
+    }
     return new Response(verifiedResearchReply, {
       headers: {
         "Content-Type": "text/plain; charset=utf-8",
