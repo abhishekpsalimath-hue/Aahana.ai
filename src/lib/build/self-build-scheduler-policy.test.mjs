@@ -61,7 +61,8 @@ test("returns an explicit empty result when all signals are already known", () =
 });
 
 test("fails closed on unsupported workstreams, sources, priority and oversized signal batches", () => {
-  assert.doesNotThrow(() => selectAutonomousWork({ signals: [signal({ workstream: "student-mode" })], now: 50_000 }));\n  assert.throws(() => selectAutonomousWork({ signals: [signal({ workstream: "student-mode", actionScope: "draft-change" })] }), /not approved/);
+  assert.doesNotThrow(() => selectAutonomousWork({ signals: [signal({ workstream: "student-mode" })], now: 50_000 }));
+  assert.throws(() => selectAutonomousWork({ signals: [signal({ workstream: "student-mode", actionScope: "draft-change" })] }), /not approved/);
   assert.throws(() => selectAutonomousWork({ signals: [signal({ source: "external-command" })] }), /not approved/);
   assert.throws(() => selectAutonomousWork({ signals: [signal({ priority: 101 })] }), /priority/);
   assert.throws(() => selectAutonomousWork({ signals: Array(101).fill(signal()) }), /at most 100/);
