@@ -127,3 +127,21 @@ test("enforces the runtime deadline without releasing a lease while stale execut
   }), /timeout|deadline|budget|aborted/i);
   assert.equal(store.calls.filter(([name]) => name === "release").length, 0);
 });
+test("rejects a committed heartbeat that returns an expired or out-of-bounds lease", async () => {
+  const store = makeStore();
+  store.renewLease = async (args) => ({
+    committed: true,
+    version: args.expectedVersion + 1,
+    leaseExpiresAt: args.now - 1,
+  });
+  let clock = 10_000;
+  await assert.rejects(runSelfBuildWorkerCycle({
+    store, workerId: "worker-a", now: () => clock, leaseMs: 4000,
+    execute: async ({ heartbeat }) => {
+      clock = 11_001;
+      await heartbeat();
+      return { status: "blocked", reason: "should not finish" };
+    },
+  }), /lease was lost|invalid renewal/i);
+  assert.equal(store.calls.filter(([name]) => name === "finish").length, 0);
+});
