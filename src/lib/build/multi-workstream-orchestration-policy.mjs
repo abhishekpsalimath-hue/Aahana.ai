@@ -38,7 +38,7 @@ export function selectParallelWorkstreamCandidates({
     throw new TypeError("Active workstreams and idempotency collections must be arrays.");
   }
   if (!Number.isInteger(maxWorkstreams) || maxWorkstreams < 1 || maxWorkstreams > WORKSTREAMS.length) {
-    throw new RangeError("maxWorkstreams must be between 1 and 3.");
+    throw new RangeError(`maxWorkstreams must be between 1 and ${WORKSTREAMS.length}.`);
   }
   timestamp(now, "now");
   if (afterWorkstream !== null && !WORKSTREAM_SET.has(afterWorkstream)) throw new Error("afterWorkstream is not an approved Aahana workstream.");
