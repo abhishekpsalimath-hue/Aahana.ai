@@ -1,0 +1,45 @@
+/**
+ * Aahana's explicit autonomous workstream registry.
+ *
+ * Registry membership is not execution authority. Workers must still pass
+ * owner, task, path, approval, sandbox and quality-gate checks.
+ * Student Mode is health-check/read-only only until separately authorised.
+ */
+const entries = [
+  { id: "core-assistant", label: "Core Assistant", allowedActionScopes: ["read-only", "draft-change"], writablePathPrefixes: ["src/app/api/chat/", "src/lib/chat/", "src/app/assistant-workspace.jsx"] },
+  { id: "creative-intelligence", label: "Creative Intelligence", allowedActionScopes: ["read-only", "draft-change"], writablePathPrefixes: ["src/lib/creative/", "src/app/api/images/", "src/app/api/videos/"] },
+  { id: "autonomous-agent", label: "Autonomous Agent", allowedActionScopes: ["read-only", "draft-change"], writablePathPrefixes: ["src/lib/build/"] },
+  { id: "flow", label: "Flow", allowedActionScopes: ["read-only", "draft-change"], writablePathPrefixes: ["src/lib/flow/", "src/app/api/flow/"] },
+  { id: "shield", label: "Shield", allowedActionScopes: ["read-only", "draft-change"], writablePathPrefixes: ["src/lib/shield/", "src/app/api/shield/"] },
+  { id: "student-mode", label: "Student Mode", allowedActionScopes: ["read-only"], writablePathPrefixes: [] },
+  { id: "graphicx", label: "Graphicx", allowedActionScopes: ["read-only", "draft-change"], writablePathPrefixes: ["src/lib/graphicx/", "src/app/api/graphicx/"] },
+  { id: "learning-videos", label: "Learning Videos", allowedActionScopes: ["read-only", "draft-change"], writablePathPrefixes: ["src/lib/learning-videos/", "src/app/api/learning-videos/"] },
+  { id: "games", label: "Games", allowedActionScopes: ["read-only", "draft-change"], writablePathPrefixes: ["src/lib/games/", "src/app/api/games/"] },
+];
+
+const freeze = (value) => Object.freeze(value);
+export const AAHANA_WORKSTREAM_REGISTRY = freeze(entries.map((entry) => freeze({
+  ...entry,
+  allowedActionScopes: freeze([...entry.allowedActionScopes]),
+  writablePathPrefixes: freeze([...entry.writablePathPrefixes]),
+})));
+const byId = new Map(AAHANA_WORKSTREAM_REGISTRY.map((entry) => [entry.id, entry]));
+
+export const AAHANA_WORKSTREAM_IDS = freeze(AAHANA_WORKSTREAM_REGISTRY.map((entry) => entry.id));
+
+export function getAahanaWorkstream(workstreamId) {
+  return byId.get(workstreamId) || null;
+}
+
+export function isAahanaWorkstreamActionAllowed(workstreamId, actionScope) {
+  const entry = getAahanaWorkstream(workstreamId);
+  return Boolean(entry && entry.allowedActionScopes.includes(actionScope));
+}
+
+export function isAahanaWorkstreamPathAllowed(workstreamId, filePath) {
+  const entry = getAahanaWorkstream(workstreamId);
+  if (!entry || typeof filePath !== "string" || !filePath || filePath.startsWith("/") || filePath.includes("\\") || filePath.split("/").some((part) => !part || part === "." || part === "..")) return false;
+  return entry.writablePathPrefixes.some((prefix) =>
+    prefix.endsWith("/") ? filePath.startsWith(prefix) : filePath === prefix
+  );
+}
