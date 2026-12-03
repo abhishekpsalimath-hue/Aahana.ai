@@ -60,6 +60,7 @@ export default function CosmicHorizonExplorer() {
   const [open, setOpen] = useState(false);
   const [activeId, setActiveId] = useState("observable");
   const [multipleObservers, setMultipleObservers] = useState(false);
+  const [redshift, setRedshift] = useState(3);
   const active = horizons.find((item) => item.id === activeId) || horizons[0];
 
   return (
@@ -109,6 +110,20 @@ export default function CosmicHorizonExplorer() {
             </div>
           </div>
           <HorizonSketch multiple={multipleObservers} />
+
+          <div className="cosmic-redshift-demo">
+            <div className="cosmic-redshift-heading">
+              <span>LIGHT STRETCHING WITH EXPANSION</span>
+              <strong>Redshift z = {redshift}</strong>
+            </div>
+            <label htmlFor="cosmic-redshift-range">Illustrative redshift</label>
+            <input id="cosmic-redshift-range" type="range" min="1" max="6" step="1" value={redshift} onChange={(event) => setRedshift(Number(event.target.value))} />
+            <div className="cosmic-spectrum">
+              <div><span>Emitted</span><i className="cosmic-spectrum-line cosmic-spectrum-emitted" /></div>
+              <div><span>Observed</span><i className="cosmic-spectrum-line cosmic-spectrum-observed" style={{ width: Math.min(100, 22 * (redshift + 1)) + "%" }} /></div>
+            </div>
+            <p>At z = {redshift}, the observed wavelength is {redshift + 1}× the emitted wavelength. As light travels through expanding space, its wavelength stretches; distant sources can also appear fainter.</p>
+          </div>
           <p className="cosmic-horizon-footnote">
             Distances are approximate present-day comoving distances. Values depend on cosmological parameters and definitions. The sketch is conceptual, not to scale. Space does not end at these boundaries.
           </p>
