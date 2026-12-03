@@ -194,6 +194,10 @@ export default function UniverseScene() {
     starGeometry.setAttribute("aSize", new THREE.Float32BufferAttribute(starSizes, 1));
     starGeometry.setAttribute("aPhase", new THREE.Float32BufferAttribute(starPhases, 1));
     const starMaterial = new THREE.ShaderMaterial({
+      // ShaderMaterial does not expose the built-in color attribute unless
+      // vertexColors is enabled. Without it the star shader can compile without
+      // the per-star temperature/brightness data and the field loses its detail.
+      vertexColors: true,
       transparent: true,
       depthWrite: false,
       blending: THREE.AdditiveBlending,
@@ -201,26 +205,35 @@ export default function UniverseScene() {
       vertexShader: `
         attribute float aSize;
         attribute float aPhase;
+        attribute vec3 color;
         varying vec3 vColor;
         varying float vTwinkle;
+        varying float vStellarSize;
         uniform float uTime;
         void main() {
           vColor = color;
-          vTwinkle = 0.84 + 0.16 * sin(uTime * 0.0007 + aPhase);
+          vStellarSize = aSize;
+          vTwinkle = 0.91 + 0.09 * sin(uTime * 0.00043 + aPhase);
           vec4 viewPosition = modelViewMatrix * vec4(position, 1.0);
           gl_Position = projectionMatrix * viewPosition;
-          gl_PointSize = clamp(aSize * (92.0 / max(1.0, -viewPosition.z)), 0.65, 3.2);
+          gl_PointSize = clamp(aSize * (108.0 / max(1.0, -viewPosition.z)), 0.7, 4.8);
         }
       `,
       fragmentShader: `
         varying vec3 vColor;
         varying float vTwinkle;
+        varying float vStellarSize;
         void main() {
-          float radius = length(gl_PointCoord - 0.5);
-          float core = 1.0 - smoothstep(0.025, 0.19, radius);
-          float halo = 1.0 - smoothstep(0.12, 0.5, radius);
-          float alpha = (core * 0.88 + halo * 0.12) * vTwinkle;
-          if (alpha < 0.015) discard;
+          vec2 point = gl_PointCoord - 0.5;
+          float radius = length(point);
+          float core = 1.0 - smoothstep(0.012, 0.13, radius);
+          float halo = 1.0 - smoothstep(0.08, 0.48, radius);
+          float brightStar = smoothstep(1.85, 2.65, vStellarSize);
+          float horizontalRay = exp(-abs(point.y) * 76.0) * (1.0 - smoothstep(0.0, 0.49, abs(point.x)));
+          float verticalRay = exp(-abs(point.x) * 76.0) * (1.0 - smoothstep(0.0, 0.49, abs(point.y)));
+          float diffraction = (horizontalRay + verticalRay) * brightStar * 0.16;
+          float alpha = (core * 0.94 + halo * 0.075 + diffraction) * vTwinkle;
+          if (alpha < 0.012) discard;
           gl_FragColor = vec4(vColor, alpha);
         }
       `,
