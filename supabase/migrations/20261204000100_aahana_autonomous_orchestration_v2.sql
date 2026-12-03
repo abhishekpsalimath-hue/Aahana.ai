@@ -63,6 +63,8 @@ begin
      or length(p_idempotency_key) not between 1 and 180
      or jsonb_typeof(p_record) is distinct from 'object'
      or jsonb_typeof(v_task) is distinct from 'object'
+     or jsonb_typeof(coalesce(p_audit_event,'{}'::jsonb)) is distinct from 'object'
+     or pg_column_size(coalesce(p_audit_event,'{}'::jsonb)) > 16384
      or (p_record ->> 'revision') is distinct from '1'
      or v_task ->> 'ownerId' is distinct from p_owner_user_id::text
      or v_task ->> 'idempotencyKey' is distinct from p_idempotency_key
@@ -144,6 +146,8 @@ declare
 begin
   if p_owner_user_id is null or p_worker_id is null or length(p_worker_id) not between 1 and 100
      or p_now is null or p_lease_expires_at is null
+     or jsonb_typeof(coalesce(p_audit_event,'{}'::jsonb)) is distinct from 'object'
+     or pg_column_size(coalesce(p_audit_event,'{}'::jsonb)) > 16384
      or not coalesce(p_workstream in (
        'core-assistant','creative-intelligence','autonomous-agent','flow','shield',
        'student-mode','graphicx','learning-videos','games'
@@ -216,7 +220,9 @@ declare
   v_out jsonb := '[]'::jsonb;
   v_state text;
 begin
-  if p_owner_user_id is null or p_now is null or p_limit is null or p_limit not between 1 and 100 then
+  if p_owner_user_id is null or p_now is null or p_limit is null or p_limit not between 1 and 100
+     or jsonb_typeof(coalesce(p_audit_event,'{}'::jsonb)) is distinct from 'object'
+     or pg_column_size(coalesce(p_audit_event,'{}'::jsonb)) > 16384 then
     raise exception 'Invalid lease recovery request' using errcode = '22023';
   end if;
   for v_row in
@@ -276,6 +282,8 @@ begin
   if p_owner_user_id is null or p_task_id is null or p_expected_revision is null or p_expected_revision < 1
      or jsonb_typeof(p_next_record) is distinct from 'object'
      or jsonb_typeof(v_task) is distinct from 'object'
+     or jsonb_typeof(coalesce(p_audit_event,'{}'::jsonb)) is distinct from 'object'
+     or pg_column_size(coalesce(p_audit_event,'{}'::jsonb)) > 16384
      or v_task ->> 'ownerId' is distinct from p_owner_user_id::text
      or (p_next_record ->> 'revision') is distinct from (p_expected_revision+1)::text
      or not coalesce(v_task ->> 'workstream' in (
