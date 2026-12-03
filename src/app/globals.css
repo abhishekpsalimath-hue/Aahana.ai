@@ -1427,3 +1427,56 @@ html, body {
   }
   .astronaut-companion--roaming .astronaut-stage { pointer-events: auto; }
 }
+
+/* Fallback tablet/mobile workspace layout for browsers that initially use
+   a desktop-sized layout viewport. The viewport declaration remains the
+   primary fix; this breakpoint prevents a permanently narrow canvas if a
+   browser delays applying it. */
+@media (max-width: 1024px) {
+  .shell {
+    grid-template-columns: minmax(0, 1fr) !important;
+    width: 100%;
+    max-width: 100%;
+  }
+  .shell > .sidebar {
+    position: relative;
+    inset: auto;
+    width: 100%;
+    height: auto;
+    min-height: 56px;
+    max-height: none;
+    padding: 10px 14px;
+    border-right: 0;
+    border-bottom: 1px solid var(--line);
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    overflow: visible;
+  }
+  .shell > .sidebar .brand { flex: 0 0 auto; }
+  .shell > .sidebar .new-chat {
+    flex: 0 0 auto;
+    margin: 0;
+    padding: 9px 11px;
+  }
+  .shell > .sidebar .side-label,
+  .shell > .sidebar .side-item,
+  .shell > .sidebar .sidebar-bottom {
+    display: none !important;
+  }
+  .shell > .main-panel {
+    width: 100%;
+    min-width: 0;
+    max-width: 100%;
+  }
+  .shell .welcome {
+    width: calc(100% - 36px);
+    max-width: 780px;
+    margin: 34px auto 30px;
+  }
+  .shell .starter-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
