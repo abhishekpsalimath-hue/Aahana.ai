@@ -162,7 +162,8 @@ export function validateOrchestrationTaskRecord(record) {
   const title = boundedText(record.title, "title", 160);
   const actionScope = boundedText(record.actionScope, "actionScope", 30);
   if (!WORKSTREAM_SET.has(workstream)) throw new Error("Task workstream is outside the approved Aahana scope.");
-  if (actionScope !== "read-only" && actionScope !== "draft-change") throw new Error("Task action scope is protected.");\n  if (!isAahanaWorkstreamActionAllowed(workstream, actionScope)) throw new Error("Task action scope is not approved for this workstream.");
+  if (actionScope !== "read-only" && actionScope !== "draft-change") throw new Error("Task action scope is protected.");
+  if (!isAahanaWorkstreamActionAllowed(workstream, actionScope)) throw new Error("Task action scope is not approved for this workstream.");
   if (!TASK_STATES.has(record.state)) throw new Error("Task state is not recognised.");
   if (!Number.isInteger(record.priority) || record.priority < 0 || record.priority > 100) throw new RangeError("Task priority must be an integer from 0 to 100.");
   if (!Number.isInteger(record.attempt) || record.attempt < 0 || record.attempt > 20) throw new RangeError("Task attempt must be an integer from 0 to 20.");
