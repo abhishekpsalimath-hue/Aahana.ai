@@ -1,0 +1,53 @@
+# Aahana Autonomous Self-Development — Activation Runbook
+
+Status: implementation draft; production activation blocked pending migration review and owner approval.
+
+## Current verified state
+
+- The production project already has `public.aahana_agent_tasks`, `public.aahana_agent_task_events`, and `public.aahana_system_events`.
+- The queue was empty when inspected: 0 tasks and 0 task events.
+- The legacy claim RPC is global: it has no owner or workstream argument. It must not be used by a multi-owner worker.
+- The app already contains an owner-scoped orchestration repository and a v2 adapter contract.
+- The adapter expects five v2 RPCs: enqueue, owner read, atomic claim, expired-lease recovery, and revision compare-and-swap.
+- Student Mode is read-only in the workstream registry and must remain so.
+- Worker concurrency remains 1 until atomicity, fencing, idempotency, and recovery are verified.
+
+## Security review correction
+
+Do not revoke authenticated execution from every SECURITY DEFINER function simply because an advisor reports it. Several flagged application RPCs explicitly derive the caller using `auth.uid()` and constrain every task mutation by `user_id = auth.uid()`. These are user-facing, owner-scoped operations; removing their grants without first tracing all callers would break product behavior.
+
+The five new v2 worker RPCs in the draft migration are different: they accept an owner ID from a trusted server-side service-role caller, so their EXECUTE grants are restricted to `service_role`. The service-role key must never be exposed to a browser. The app adapter must verify the authenticated owner before calling them.
+
+## Draft migration contents
+
+`20261204000100_aahana_autonomous_orchestration_v2.sql` adds:
+- workstream, canonical versioned orchestration record, revision, and worker identity fields;
+- owner-scoped idempotency (replacing the old globally unique idempotency index);
+- owner/workstream-scoped queue index;
+- v2 RPCs for idempotent enqueue, owner read, atomic owner/workstream claim, expired lease recovery, and revision CAS;
+- immutable task event appends and service-role-only RPC execution.
+
+The migration is deliberately not applied to production. It needs SQL review and a staging test first. In particular, verify that the production table's existing constraints/triggers and the application's timestamp/lease conventions match the new record mapping before applying it.
+
+## Required verification before activation
+
+1. Apply the migration only to a staging database cloned from the current schema.
+2. Run database tests for two owners, duplicate idempotency keys across owners, same-owner idempotency retries, concurrent claims, stale lease fencing, expired lease recovery, revision conflicts, and owner isolation.
+3. Run the repository unit suite and production build.
+4. Add an authenticated server route that verifies the session owner and calls the repository; never accept owner identity from an untrusted browser payload.
+5. Add a worker entrypoint with bounded concurrency (1), heartbeat, timeout, retry budget, and a strict workstream/path allowlist.
+6. Verify draft-only Git changes in an isolated branch and run quality gates before requesting owner review.
+7. Keep Student Mode read-only; do not change its UI or writable paths.
+8. Deploy only after owner approval; observe queue and worker health before increasing concurrency.
+
+## Not yet complete
+
+- No v2 migration has been applied.
+- No Edge Function/worker is deployed.
+- No production task has been enqueued or executed.
+- No automated self-modification has been merged or deployed.
+- The daily founder report is reporting evidence, not proof that a worker is executing.
+
+## Rollback
+
+The migration is additive except for replacing the global idempotency index. Do not run a down migration that drops the new columns or functions after tasks have been enqueued. Before activation, rollback may restore the original global index only if idempotency values remain globally unique. After activation, preserve task records and use a forward corrective migration instead.
