@@ -37,9 +37,29 @@ const horizons = [
   },
 ];
 
+function HorizonSketch({ multiple }) {
+  const centers = multiple ? [104, 216] : [160];
+  return (
+    <div className="cosmic-horizon-sketch">
+      <svg viewBox="0 0 320 160" role="img" aria-label={multiple ? "Two observers with separate overlapping observable regions" : "One observer at the centre of an observer-centred horizon"}>
+        {centers.map((cx, index) => (
+          <g key={cx}>
+            <circle cx={cx} cy="76" r="62" className="cosmic-horizon-ring" />
+            <circle cx={cx} cy="76" r="4.5" className="cosmic-observer-dot" />
+            <text x={cx} y="151" textAnchor="middle" className="cosmic-observer-label">Observer {index + 1}</text>
+          </g>
+        ))}
+        {multiple && <text x="160" y="17" textAnchor="middle" className="cosmic-overlap-label">Overlapping regions</text>}
+      </svg>
+      <p>{multiple ? "Each observer has a horizon centred on their own location. The regions can overlap, but neither observer sits at the centre of a universal boundary." : "The horizon is centred on the observer. A distant observer would have a different observable region."}</p>
+    </div>
+  );
+}
+
 export default function CosmicHorizonExplorer() {
   const [open, setOpen] = useState(false);
   const [activeId, setActiveId] = useState("observable");
+  const [multipleObservers, setMultipleObservers] = useState(false);
   const active = horizons.find((item) => item.id === activeId) || horizons[0];
 
   return (
@@ -81,8 +101,16 @@ export default function CosmicHorizonExplorer() {
             <p>{active.explanation}</p>
             <span className="cosmic-horizon-note">{active.note}</span>
           </div>
+          <div className="cosmic-observer-control">
+            <span>Observer perspective</span>
+            <div role="group" aria-label="Select observer perspective">
+              <button type="button" className={!multipleObservers ? "is-active" : ""} aria-pressed={!multipleObservers} onClick={() => setMultipleObservers(false)}>One observer</button>
+              <button type="button" className={multipleObservers ? "is-active" : ""} aria-pressed={multipleObservers} onClick={() => setMultipleObservers(true)}>Two observers</button>
+            </div>
+          </div>
+          <HorizonSketch multiple={multipleObservers} />
           <p className="cosmic-horizon-footnote">
-            Distances are approximate present-day comoving distances. Values depend on cosmological parameters and definitions. Every observer has their own horizons; space does not end at these boundaries.
+            Distances are approximate present-day comoving distances. Values depend on cosmological parameters and definitions. The sketch is conceptual, not to scale. Space does not end at these boundaries.
           </p>
         </section>
       )}
