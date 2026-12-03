@@ -205,7 +205,6 @@ export default function UniverseScene() {
       vertexShader: `
         attribute float aSize;
         attribute float aPhase;
-        attribute vec3 color;
         varying vec3 vColor;
         varying float vTwinkle;
         varying float vStellarSize;
