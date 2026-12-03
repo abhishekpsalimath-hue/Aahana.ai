@@ -1,5 +1,12 @@
 import "./globals.css";
 
+export const viewport = {
+  width: "device-width",
+  initialScale: 1,
+  viewportFit: "cover",
+  themeColor: "#09090d",
+};
+
 export const metadata = {
   metadataBase: new URL("https://aahana-ai.vercel.app"),
   title: "Aahana — Think beyond",
