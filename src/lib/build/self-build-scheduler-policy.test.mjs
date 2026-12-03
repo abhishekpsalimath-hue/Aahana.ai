@@ -60,8 +60,16 @@ test("returns an explicit empty result when all signals are already known", () =
   assert.deepEqual(result, { selected: null, reason: "no-eligible-work" });
 });
 
-test("fails closed on unsupported workstreams, sources, priority and oversized signal batches", () => {
+test("accepts every writable registered workstream but keeps Student Mode read-only", () => {
+  const workstreams = ["core-assistant", "creative-intelligence", "autonomous-agent", "flow", "shield", "graphicx", "learning-videos", "games"];
+  for (const workstream of workstreams) {
+    const result = selectAutonomousWork({ signals: [signal({ workstream, id: workstream, idempotencyKey: workstream })], now: 50_000 });
+    assert.equal(result.selected.workstream, workstream);
+  }
   assert.throws(() => selectAutonomousWork({ signals: [signal({ workstream: "student-mode" })] }), /outside the approved/);
+});
+
+test("fails closed on unsupported workstreams, sources, priority and oversized signal batches", () => {
   assert.throws(() => selectAutonomousWork({ signals: [signal({ source: "external-command" })] }), /not approved/);
   assert.throws(() => selectAutonomousWork({ signals: [signal({ priority: 101 })] }), /priority/);
   assert.throws(() => selectAutonomousWork({ signals: Array(101).fill(signal()) }), /at most 100/);
