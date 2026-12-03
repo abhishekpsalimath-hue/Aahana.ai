@@ -1529,14 +1529,6 @@ export default function UniverseScene() {
               mesh.rotation.z = base + Math.sin(t * 1.3 + phase + side * 0.8) * 0.12;
             });
             motion.chestIndicator.material.color.setHSL(0.11 + Math.sin(t * 1.8) * 0.025, 0.72, 0.64);
-          } else if (motion?.kind === "alien") {
-            const blink = Math.pow(Math.max(0, Math.sin(t * 0.72 + phase)), 28);
-            motion.eyes.forEach(({ mesh, baseY }) => { mesh.scale.y = baseY * (1 - blink * 0.88); });
-            motion.arms.forEach(({ mesh, base, side }) => {
-              mesh.rotation.z = base + Math.sin(t * 1.35 + phase + side) * 0.2;
-            });
-            motion.antenna.rotation.z = Math.sin(t * 0.9 + phase) * 0.16;
-            motion.tip.material.color.setHSL(0.1 + Math.sin(t * 1.4 + phase) * 0.025, 0.72, 0.68);
           }
         });
         blackHole.rotation.z += 0.00018 * delta;
