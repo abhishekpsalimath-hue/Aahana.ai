@@ -5,6 +5,7 @@ import { inferSpeechLanguage } from "@/lib/chat/speech-language.mjs";
 import { selectSpeechVoice } from "@/lib/chat/speech-voice-selection.mjs";
 import { createSpeechSessionGate } from "@/lib/chat/speech-session-gate.mjs";
 import UniverseScene from "@/components/universe-scene";
+import CosmicHorizonExplorer from "@/components/cosmic-horizon-explorer";
 import AstronautCompanion from "./astronaut-companion";
 
 import { useEffect, useRef, useState } from "react";
@@ -1375,6 +1376,7 @@ export default function Home({ userEmail = "", aiEnabled = false }) {
           </div>
         </div>
       </div>
+      <CosmicHorizonExplorer />
       <AstronautCompanion variant="assistant" onPrompt={(value) => { setPrompt(value); document.getElementById("prompt")?.focus(); }} />
 
       <aside className="sidebar">
