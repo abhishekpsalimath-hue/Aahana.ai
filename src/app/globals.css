@@ -1540,3 +1540,8 @@ html, body {
 .cosmic-spectrum-emitted{width:22%;background:linear-gradient(90deg,#8de0ff,#d6f4ff)}
 .cosmic-spectrum-observed{background:linear-gradient(90deg,#d3b7ff,#b29aff,#f0a5c9);transition:width .18s ease}
 .cosmic-redshift-demo p{margin:6px 0 0;color:#aaa2b4;font-size:10px;line-height:1.6}
+
+.cosmic-fading-stage{display:grid;grid-template-columns:1fr auto;align-items:center;gap:5px 12px;margin-top:12px;padding:10px;border:1px solid #292331;border-radius:10px;background:#0d0c12}
+.cosmic-fading-stage>span{color:#aaa2b4;font-size:9px;letter-spacing:.3px}
+.cosmic-galaxy-glow{grid-column:2;grid-row:1 / span 2;display:grid;place-items:center;width:42px;height:42px;border-radius:50%;color:#e5cfff;font-size:25px;text-shadow:0 0 8px #c49bff,0 0 20px #8764d5;transition:opacity .2s ease,filter .2s ease}
+.cosmic-fading-stage small{color:#8f879a;font-size:9px;line-height:1.45}
