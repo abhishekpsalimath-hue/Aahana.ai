@@ -219,6 +219,7 @@ declare
   v_row record;
   v_out jsonb := '[]'::jsonb;
   v_state text;
+  v_recovered jsonb;
 begin
   if p_owner_user_id is null or p_now is null or p_limit is null or p_limit not between 1 and 100
      or jsonb_typeof(coalesce(p_audit_event,'{}'::jsonb)) is distinct from 'object'
@@ -234,7 +235,8 @@ begin
     for update skip locked limit p_limit
   loop
     v_state := case when v_row.attempt_count >= v_row.max_attempts then 'failed'
-      when jsonb_array_length(coalesce(v_row.orchestration_record #> '{task,checkpoints}','[]'::jsonb)) > 0 then 'checkpointed'
+      when jsonb_typeof(v_row.orchestration_record #> '{task,checkpoints}') = 'array'
+        and jsonb_array_length(v_row.orchestration_record #> '{task,checkpoints}') > 0 then 'checkpointed'
       else 'queued' end;
     update public.aahana_agent_tasks t
     set status=case when v_state='failed' then 'failed' else 'queued' end,
@@ -252,10 +254,10 @@ begin
           '{task,updatedAt}',to_jsonb((extract(epoch from p_now)*1000)::bigint)
         )
     where t.id=v_row.id
-    returning orchestration_record into v_row.orchestration_record;
+    returning orchestration_record into v_recovered;
     insert into public.aahana_agent_task_events(task_id,event_type,severity,actor_type,summary,details)
     values(v_row.id,'task.lease_expired','warning','scheduler','Expired worker lease recovered',coalesce(p_audit_event,'{}'::jsonb));
-    v_out := v_out || jsonb_build_array(v_row.orchestration_record);
+    v_out := v_out || jsonb_build_array(v_recovered);
   end loop;
   return v_out;
 end;
@@ -286,6 +288,8 @@ begin
      or pg_column_size(coalesce(p_audit_event,'{}'::jsonb)) > 16384
      or v_task ->> 'ownerId' is distinct from p_owner_user_id::text
      or v_task ->> 'taskId' is distinct from p_task_id
+     or not coalesce(v_task ->> 'state' in ('queued','claimed','checkpointed','awaiting-owner-review','blocked','failed','completed','cancelled'),false)
+     or not coalesce(v_task ->> 'actionScope' in ('read-only','draft-change'),false)
      or (p_next_record ->> 'revision') is distinct from (p_expected_revision+1)::text
      or not coalesce(v_task ->> 'workstream' in (
        'core-assistant','creative-intelligence','autonomous-agent','flow','shield',
