@@ -158,21 +158,74 @@ export default function UniverseScene() {
     rimLight.position.set(7, -2, -3);
     scene.add(rimLight);
 
-    // Mobile/low-power devices retain the layered sky but use bounded particle buffers.
-    const starCount = lowPower ? 1800 : compact ? 3600 : 20000;
+    // A natural stellar field: most stars sit in a faint galactic plane,
+    // with a sparse halo around it. Sizes, temperatures and brightness vary
+    // independently; point sprites have a crisp stellar core, not cartoon dots.
+    const starCount = lowPower ? 2200 : compact ? 5200 : 24000;
     const starPositions = new Float32Array(starCount * 3);
     const starColors = new Float32Array(starCount * 3);
-    const palette = [new THREE.Color(0xffffff), new THREE.Color(0xffdfbd), new THREE.Color(0x8fe9dc), new THREE.Color(0x70bfe8), new THREE.Color(0xcbb5ff), new THREE.Color(0x9caef0)];
+    const starSizes = new Float32Array(starCount);
+    const starPhases = new Float32Array(starCount);
+    const stellarPalette = [
+      new THREE.Color(0xf7f5ef),
+      new THREE.Color(0xffdfbd),
+      new THREE.Color(0xc8d9ff),
+      new THREE.Color(0xe8efff),
+      new THREE.Color(0xfff1d8),
+    ];
     for (let i = 0; i < starCount; i++) {
-      const r = 18 + Math.random() * 48, theta = Math.random() * Math.PI * 2, phi = Math.acos(2 * Math.random() - 1);
-      starPositions.set([r * Math.sin(phi) * Math.cos(theta), r * Math.sin(phi) * Math.sin(theta), r * Math.cos(phi) - 8], i * 3);
-      const c = palette[Math.floor(Math.random() * palette.length)];
-      starColors.set([c.r, c.g, c.b], i * 3);
+      const diskStar = Math.random() < 0.78;
+      const radius = 25 + Math.random() * 58;
+      const angle = Math.random() * Math.PI * 2;
+      const x = Math.cos(angle) * radius;
+      const z = Math.sin(angle) * radius - 10;
+      const haloY = (Math.random() - 0.5) * 28;
+      const diskY = x * 0.14 + (Math.random() + Math.random() + Math.random() - 1.5) * 1.55;
+      starPositions.set([x, diskStar ? diskY : haloY, z], i * 3);
+      const c = stellarPalette[Math.floor(Math.random() * stellarPalette.length)];
+      const brightness = 0.56 + Math.pow(Math.random(), 1.7) * 0.44;
+      starColors.set([c.r * brightness, c.g * brightness, c.b * brightness], i * 3);
+      starSizes[i] = 0.72 + Math.pow(Math.random(), 5) * 2.35;
+      starPhases[i] = Math.random() * Math.PI * 2;
     }
     const starGeometry = new THREE.BufferGeometry();
     starGeometry.setAttribute("position", new THREE.Float32BufferAttribute(starPositions, 3));
     starGeometry.setAttribute("color", new THREE.Float32BufferAttribute(starColors, 3));
-    const stars = new THREE.Points(starGeometry, new THREE.PointsMaterial({ size: lowPower ? 0.045 : 0.052, vertexColors: true, transparent: true, opacity: 0.78, sizeAttenuation: true, depthWrite: false, blending: THREE.AdditiveBlending }));
+    starGeometry.setAttribute("aSize", new THREE.Float32BufferAttribute(starSizes, 1));
+    starGeometry.setAttribute("aPhase", new THREE.Float32BufferAttribute(starPhases, 1));
+    const starMaterial = new THREE.ShaderMaterial({
+      transparent: true,
+      depthWrite: false,
+      blending: THREE.AdditiveBlending,
+      uniforms: { uTime: { value: 0 } },
+      vertexShader: `
+        attribute float aSize;
+        attribute float aPhase;
+        varying vec3 vColor;
+        varying float vTwinkle;
+        uniform float uTime;
+        void main() {
+          vColor = color;
+          vTwinkle = 0.84 + 0.16 * sin(uTime * 0.0007 + aPhase);
+          vec4 viewPosition = modelViewMatrix * vec4(position, 1.0);
+          gl_Position = projectionMatrix * viewPosition;
+          gl_PointSize = clamp(aSize * (92.0 / max(1.0, -viewPosition.z)), 0.65, 3.2);
+        }
+      `,
+      fragmentShader: `
+        varying vec3 vColor;
+        varying float vTwinkle;
+        void main() {
+          float radius = length(gl_PointCoord - 0.5);
+          float core = 1.0 - smoothstep(0.025, 0.19, radius);
+          float halo = 1.0 - smoothstep(0.12, 0.5, radius);
+          float alpha = (core * 0.88 + halo * 0.12) * vTwinkle;
+          if (alpha < 0.015) discard;
+          gl_FragColor = vec4(vColor, alpha);
+        }
+      `,
+    });
+    const stars = new THREE.Points(starGeometry, starMaterial);
     scene.add(stars);
 
     // A real volumetric spiral galaxy: a 3D star distribution with four
@@ -952,10 +1005,10 @@ export default function UniverseScene() {
       world.add(object);
       travellers.push({ object, ...config, phase: Math.random() * Math.PI * 2, speed: config.speed || 0.006 });
     };
-    addTraveller(createAstronaut(lowPower ? 0.62 : 0.82), { x: -3.6, y: -0.8, z: 1.6, speed: 0.0036, rangeX: 1.8, rangeY: 0.9, rangeZ: 12, rz: 0.22 });
-    addTraveller(createAstronaut(lowPower ? 0.48 : 0.64), { x: 4.3, y: 2.3, z: -7.5, speed: 0.0028, rangeX: 1.4, rangeY: 1.1, rangeZ: 15, rz: -0.35 });
-    addTraveller(createFriendlyAlien(lowPower ? 0.56 : 0.72), { x: 2.4, y: -1.5, z: -4.8, speed: 0.0024, rangeX: 1.2, rangeY: 0.8, rangeZ: 13, ry: -0.3 });
-    addTraveller(createFriendlyAlien(lowPower ? 0.46 : 0.58), { x: -4.8, y: 2.5, z: -12, speed: 0.0019, rangeX: 1.5, rangeY: 0.7, rangeZ: 16, ry: 0.5 });
+    // One carefully composed astronaut is the human focal point.
+    // Remove duplicate astronauts and toy-like humanoid aliens: distant visitors
+    // remain represented by the atmospheric fleet elsewhere in the scene.
+    addTraveller(createAstronaut(lowPower ? 0.68 : 0.9), { x: -3.6, y: -0.8, z: 1.6, speed: 0.0036, rangeX: 2.15, rangeY: 1.05, rangeZ: 12, rz: 0.22 });
 
     // A distant black hole with a luminous accretion disc adds a second
     // large-scale landmark; its core remains dark rather than a glowing ball.
@@ -1676,7 +1729,7 @@ export default function UniverseScene() {
         camera.position.z += (cameraDepth - camera.position.z) * easing;
         world.position.x = Math.sin(flight * 0.82) * 0.2;
         world.position.y = Math.cos(flight * 0.68) * 0.13;
-        stars.material.opacity = 0.72 + Math.sin(time * 0.00042) * 0.055;
+        starMaterial.uniforms.uTime.value = time;
         galaxyStars.material.opacity = 0.76 + Math.sin(time * 0.00031 + 1.4) * 0.07;
         camera.lookAt(0, 0, -2.6);
       }
