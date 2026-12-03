@@ -144,8 +144,9 @@ export async function runSelfBuildWorkerCycle({
         expectedVersion: claimVersion, now: at, leaseMs,
       }), workerSignal);
       if (!renewed || renewed.committed !== true || !Number.isSafeInteger(renewed.version) ||
-          renewed.version <= claimVersion) {
-        abortController.abort(new Error("Task lease was lost or its version changed."));
+          renewed.version <= claimVersion || !Number.isFinite(renewed.leaseExpiresAt) ||
+          renewed.leaseExpiresAt <= at || renewed.leaseExpiresAt > at + leaseMs) {
+        abortController.abort(new Error("Task lease was lost, expired, or returned an invalid renewal."));
         throw workerSignal.reason;
       }
       claimVersion = renewed.version;
