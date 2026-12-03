@@ -38,6 +38,8 @@ export function isAahanaWorkstreamActionAllowed(workstreamId, actionScope) {
 
 export function isAahanaWorkstreamPathAllowed(workstreamId, filePath) {
   const entry = getAahanaWorkstream(workstreamId);
-  if (!entry || typeof filePath !== "string" || !filePath || filePath.startsWith("/") || filePath.split("/").includes("..")) return false;
-  return entry.writablePathPrefixes.some((prefix) => filePath.startsWith(prefix));
+  if (!entry || typeof filePath !== "string" || !filePath || filePath.startsWith("/") || filePath.includes("\\") || filePath.split("/").some((part) => !part || part === "." || part === "..")) return false;
+  return entry.writablePathPrefixes.some((prefix) =>
+    prefix.endsWith("/") ? filePath.startsWith(prefix) : filePath === prefix
+  );
 }
