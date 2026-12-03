@@ -62,6 +62,8 @@ begin
        'core-assistant','creative-intelligence','autonomous-agent','flow','shield',
        'student-mode','graphicx','learning-videos','games'
      ),false)
+     or not coalesce(v_task ->> 'state' in ('queued','claimed','checkpointed','awaiting-owner-review','blocked','failed','completed','cancelled'),false)
+     or not coalesce(v_task ->> 'actionScope' in ('read-only','draft-change'),false)
      or (v_task ->> 'workstream' = 'student-mode' and v_task ->> 'actionScope' is distinct from 'read-only') then
     raise exception 'Invalid owner-scoped orchestration task' using errcode = '22023';
   end if;
@@ -205,7 +207,7 @@ declare
   v_out jsonb := '[]'::jsonb;
   v_state text;
 begin
-  if p_owner_user_id is null or p_limit not between 1 and 100 then
+  if p_owner_user_id is null or p_now is null or p_limit is null or p_limit not between 1 and 100 then
     raise exception 'Invalid lease recovery request' using errcode = '22023';
   end if;
   for v_row in
@@ -220,7 +222,7 @@ begin
       when jsonb_array_length(coalesce(v_row.orchestration_record #> '{task,checkpoints}','[]'::jsonb)) > 0 then 'checkpointed'
       else 'queued' end;
     update public.aahana_agent_tasks t
-    set status=case when v_state='queued' then 'queued' else 'failed' end,
+    set status=case when v_state='failed' then 'failed' else 'queued' end,
         lease_token=null,lease_expires_at=null,worker_id=null,
         scheduled_at=case when v_state='queued' then p_now else t.scheduled_at end,
         finished_at=case when v_state='failed' then p_now else null end,
@@ -314,10 +316,10 @@ revoke all on function public.aahana_claim_agent_task_v2(uuid,text,text,timestam
 revoke all on function public.aahana_recover_expired_agent_tasks_v2(uuid,timestamptz,integer,jsonb) from public,anon,authenticated;
 revoke all on function public.aahana_compare_and_swap_agent_task_v2(uuid,text,bigint,jsonb,jsonb) from public,anon,authenticated;
 grant execute on function public.aahana_enqueue_agent_task_v2(uuid,text,jsonb,jsonb) to service_role;
-grant execute on function public.aahana_get_owned_agent_task_v2(uuid,uuid) to service_role;
+grant execute on function public.aahana_get_owned_agent_task_v2(uuid,text) to service_role;
 grant execute on function public.aahana_claim_agent_task_v2(uuid,text,text,timestamptz,timestamptz,jsonb) to service_role;
 grant execute on function public.aahana_recover_expired_agent_tasks_v2(uuid,timestamptz,integer,jsonb) to service_role;
-grant execute on function public.aahana_compare_and_swap_agent_task_v2(uuid,uuid,bigint,jsonb,jsonb) to service_role;
+grant execute on function public.aahana_compare_and_swap_agent_task_v2(uuid,text,bigint,jsonb,jsonb) to service_role;
  then (p_audit_event->>'actorId')::uuid else null end,
       'Task state updated',coalesce(p_audit_event,'{}'::jsonb));
   else
