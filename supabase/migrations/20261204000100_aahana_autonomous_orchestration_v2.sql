@@ -57,7 +57,7 @@ begin
        'core-assistant','creative-intelligence','autonomous-agent','flow','shield',
        'student-mode','graphicx','learning-videos','games'
      ),false)
-     or (v_task ->> 'workstream' = 'student-mode' and v_task ->> 'actionScope' <> 'read-only') then
+     or (v_task ->> 'workstream' = 'student-mode' and v_task ->> 'actionScope' is distinct from 'read-only') then
     raise exception 'Invalid owner-scoped orchestration task' using errcode = '22023';
   end if;
 
@@ -163,8 +163,10 @@ begin
       updated_at=p_now,
       revision=t.revision+1,
       orchestration_record=jsonb_set(
+      jsonb_set(
         jsonb_set(
-          jsonb_set(t.orchestration_record,'{task,state}','"claimed"'::jsonb),
+          jsonb_set(t.orchestration_record,'{revision}',to_jsonb(t.revision+1)),
+          '{task,state}','"claimed"'::jsonb),
           '{task,attempt}',to_jsonb(t.attempt_count+1)
         ),
         '{task,lease}',jsonb_build_object(
@@ -214,7 +216,9 @@ begin
         updated_at=p_now,revision=t.revision+1,
         orchestration_record=jsonb_set(
           jsonb_set(
-            jsonb_set(t.orchestration_record,'{task,state}',to_jsonb(v_state)),
+            jsonb_set(
+              jsonb_set(t.orchestration_record,'{revision}',to_jsonb(t.revision+1)),
+              '{task,state}',to_jsonb(v_state)),
             '{task,lease}','null'::jsonb
           ),
           '{task,updatedAt}',to_jsonb((extract(epoch from p_now)*1000)::bigint)
@@ -255,7 +259,7 @@ begin
        'core-assistant','creative-intelligence','autonomous-agent','flow','shield',
        'student-mode','graphicx','learning-videos','games'
      ),false)
-     or (v_task ->> 'workstream' = 'student-mode' and v_task ->> 'actionScope' <> 'read-only') then
+     or (v_task ->> 'workstream' = 'student-mode' and v_task ->> 'actionScope' is distinct from 'read-only') then
     raise exception 'Invalid compare-and-swap task record' using errcode = '22023';
   end if;
   v_state := v_task ->> 'state';
