@@ -21,7 +21,17 @@ alter table public.aahana_agent_tasks
 
 -- The legacy global unique key would incorrectly collide across owners.
 -- Existing live queue was verified empty before drafting this migration.
-drop index if exists public.aahana_agent_tasks_idempotency_key_key;
+alter table public.aahana_agent_tasks drop constraint if exists aahana_agent_tasks_idempotency_key_key;
+
+-- Align existing database bounds with the orchestration policy (0-100 priority, up to 20 attempts).
+alter table public.aahana_agent_tasks drop constraint if exists aahana_agent_tasks_priority_check;
+alter table public.aahana_agent_tasks add constraint aahana_agent_tasks_priority_check check (priority between 0 and 100);
+alter table public.aahana_agent_tasks drop constraint if exists aahana_agent_tasks_attempt_count_check;
+alter table public.aahana_agent_tasks add constraint aahana_agent_tasks_attempt_count_check check (attempt_count between 0 and 20);
+alter table public.aahana_agent_tasks drop constraint if exists aahana_agent_tasks_max_attempts_check;
+alter table public.aahana_agent_tasks add constraint aahana_agent_tasks_max_attempts_check check (max_attempts between 1 and 20);
+alter table public.aahana_agent_tasks drop constraint if exists aahana_agent_tasks_idempotency_key_check;
+alter table public.aahana_agent_tasks add constraint aahana_agent_tasks_idempotency_key_check check (idempotency_key is null or char_length(idempotency_key) <= 180);
 create unique index if not exists aahana_agent_tasks_owner_idempotency_key
   on public.aahana_agent_tasks(owner_user_id, idempotency_key)
   where idempotency_key is not null;
@@ -57,7 +67,6 @@ begin
      or v_task ->> 'ownerId' is distinct from p_owner_user_id::text
      or v_task ->> 'idempotencyKey' is distinct from p_idempotency_key
      or v_task ->> 'state' is distinct from 'queued'
-     or not coalesce(v_task ->> 'actionScope' in ('read-only','draft-change'),false)
      or not coalesce(v_task ->> 'workstream' in (
        'core-assistant','creative-intelligence','autonomous-agent','flow','shield',
        'student-mode','graphicx','learning-videos','games'
@@ -76,7 +85,7 @@ begin
     p_owner_user_id,
     left(v_task ->> 'title',160),
     left(v_task ->> 'title',1000),
-    'queued','orchestration',
+    'queued','owner_request',
     greatest(0,least(100,coalesce((v_task ->> 'priority')::integer,50))),
     false,
     0,
@@ -154,7 +163,7 @@ begin
       (t.status = 'queued' and (not t.approval_required or t.approved_at is not null))
       or (t.status = 'running' and t.lease_expires_at < p_now)
     )
-  order by t.priority asc,t.scheduled_at asc,t.created_at asc
+  order by t.priority desc,t.scheduled_at asc,t.created_at asc
   for update skip locked limit 1;
 
   if v_id is null then return null; end if;
@@ -239,7 +248,7 @@ begin
     where t.id=v_row.id
     returning orchestration_record into v_row.orchestration_record;
     insert into public.aahana_agent_task_events(task_id,event_type,severity,actor_type,summary,details)
-    values(v_row.id,'task.lease_expired','warning','system','Expired worker lease recovered',coalesce(p_audit_event,'{}'::jsonb));
+    values(v_row.id,'task.lease_expired','warning','scheduler','Expired worker lease recovered',coalesce(p_audit_event,'{}'::jsonb));
     v_out := v_out || jsonb_build_array(v_row.orchestration_record);
   end loop;
   return v_out;
@@ -285,6 +294,7 @@ begin
         when 'completed' then 'succeeded'
         when 'failed' then 'failed'
         when 'blocked' then 'blocked'
+        when 'awaiting-owner-review' then 'blocked'
         when 'cancelled' then 'cancelled'
         else 'queued'
       end,
@@ -320,23 +330,3 @@ grant execute on function public.aahana_get_owned_agent_task_v2(uuid,text) to se
 grant execute on function public.aahana_claim_agent_task_v2(uuid,text,text,timestamptz,timestamptz,jsonb) to service_role;
 grant execute on function public.aahana_recover_expired_agent_tasks_v2(uuid,timestamptz,integer,jsonb) to service_role;
 grant execute on function public.aahana_compare_and_swap_agent_task_v2(uuid,text,bigint,jsonb,jsonb) to service_role;
- then (p_audit_event->>'actorId')::uuid else null end,
-      'Task state updated',coalesce(p_audit_event,'{}'::jsonb));
-  else
-    select t.orchestration_record into v_record
-    from public.aahana_agent_tasks t where t.id=p_task_id and t.owner_user_id=p_owner_user_id;
-  end if;
-  return jsonb_build_object('updated',v_updated,'record',v_record);
-end;
-$$;
-
-revoke all on function public.aahana_enqueue_agent_task_v2(uuid,text,jsonb,jsonb) from public,anon,authenticated;
-revoke all on function public.aahana_get_owned_agent_task_v2(uuid,uuid) from public,anon,authenticated;
-revoke all on function public.aahana_claim_agent_task_v2(uuid,text,text,timestamptz,timestamptz,jsonb) from public,anon,authenticated;
-revoke all on function public.aahana_recover_expired_agent_tasks_v2(uuid,timestamptz,integer,jsonb) from public,anon,authenticated;
-revoke all on function public.aahana_compare_and_swap_agent_task_v2(uuid,uuid,bigint,jsonb,jsonb) from public,anon,authenticated;
-grant execute on function public.aahana_enqueue_agent_task_v2(uuid,text,jsonb,jsonb) to service_role;
-grant execute on function public.aahana_get_owned_agent_task_v2(uuid,uuid) to service_role;
-grant execute on function public.aahana_claim_agent_task_v2(uuid,text,text,timestamptz,timestamptz,jsonb) to service_role;
-grant execute on function public.aahana_recover_expired_agent_tasks_v2(uuid,timestamptz,integer,jsonb) to service_role;
-grant execute on function public.aahana_compare_and_swap_agent_task_v2(uuid,uuid,bigint,jsonb,jsonb) to service_role;
