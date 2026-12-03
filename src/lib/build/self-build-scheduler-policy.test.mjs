@@ -61,7 +61,7 @@ test("returns an explicit empty result when all signals are already known", () =
 });
 
 test("fails closed on unsupported workstreams, sources, priority and oversized signal batches", () => {
-  assert.throws(() => selectAutonomousWork({ signals: [signal({ workstream: "student-mode" })] }), /outside the approved/);
+  assert.doesNotThrow(() => selectAutonomousWork({ signals: [signal({ workstream: "student-mode" })], now: 50_000 }));\n  assert.throws(() => selectAutonomousWork({ signals: [signal({ workstream: "student-mode", actionScope: "draft-change" })] }), /not approved/);
   assert.throws(() => selectAutonomousWork({ signals: [signal({ source: "external-command" })] }), /not approved/);
   assert.throws(() => selectAutonomousWork({ signals: [signal({ priority: 101 })] }), /priority/);
   assert.throws(() => selectAutonomousWork({ signals: Array(101).fill(signal()) }), /at most 100/);
@@ -70,4 +70,15 @@ test("fails closed on unsupported workstreams, sources, priority and oversized s
 test("rejects duplicate active capacity and invalid cadence configuration", () => {
   assert.throws(() => selectAutonomousWork({ signals: [signal()], activeTaskCount: 2 }), /at most one/);
   assert.throws(() => selectAutonomousWork({ signals: [signal()], minIntervalMs: 1000 }), /cadence/);
+});
+
+test("scheduler defaults to read-only and rejects unapproved Student Mode edits", () => {
+  const result = selectAutonomousWork({
+    signals: [signal({ workstream: "student-mode" })], now: 50_000,
+  });
+  assert.equal(result.selected.actionScope, "read-only");
+  assert.throws(() => selectAutonomousWork({
+    signals: [signal({ workstream: "student-mode", actionScope: "draft-change" })],
+    now: 50_000,
+  }), /not approved/);
 });
