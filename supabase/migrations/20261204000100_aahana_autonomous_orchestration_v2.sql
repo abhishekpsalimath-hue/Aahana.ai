@@ -163,16 +163,20 @@ begin
       updated_at=p_now,
       revision=t.revision+1,
       orchestration_record=jsonb_set(
-      jsonb_set(
         jsonb_set(
-          jsonb_set(t.orchestration_record,'{revision}',to_jsonb(t.revision+1)),
-          '{task,state}','"claimed"'::jsonb),
-          '{task,attempt}',to_jsonb(t.attempt_count+1)
+          jsonb_set(
+            jsonb_set(
+              jsonb_set(t.orchestration_record,'{revision}',to_jsonb(t.revision+1)),
+              '{task,state}','"claimed"'::jsonb
+            ),
+            '{task,attempt}',to_jsonb(t.attempt_count+1)
+          ),
+          '{task,lease}',jsonb_build_object(
+            'workerId',p_worker_id,'claimToken',v_token::text,'expiresAt',
+            (extract(epoch from p_lease_expires_at)*1000)::bigint
+          )
         ),
-        '{task,lease}',jsonb_build_object(
-          'workerId',p_worker_id,'claimToken',v_token::text,'expiresAt',
-          (extract(epoch from p_lease_expires_at)*1000)::bigint
-        )
+        '{task,updatedAt}',to_jsonb((extract(epoch from p_now)*1000)::bigint)
       )
   where t.id=v_id
   returning t.orchestration_record into v_record;
@@ -285,7 +289,8 @@ begin
     insert into public.aahana_agent_task_events(task_id,event_type,severity,actor_type,actor_id,summary,details)
     values(p_task_id,coalesce(p_audit_event->>'event','task.updated'),'info',
       coalesce(p_audit_event->>'actorType','system'),
-      case when p_audit_event->>'actorId' ~* '^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}
+      case when p_audit_event->>'actorId' ~* '^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$'
+        then (p_audit_event->>'actorId')::uuid else null end,
       'Task state updated',coalesce(p_audit_event,'{}'::jsonb));
   else
     select t.orchestration_record into v_record
