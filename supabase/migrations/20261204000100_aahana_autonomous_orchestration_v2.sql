@@ -46,17 +46,17 @@ declare
 begin
   if p_owner_user_id is null or p_idempotency_key is null
      or length(p_idempotency_key) not between 1 and 180
-     or jsonb_typeof(p_record) <> 'object'
-     or jsonb_typeof(v_task) <> 'object'
-     or (p_record ->> 'revision')::bigint <> 1
-     or v_task ->> 'ownerId' <> p_owner_user_id::text
-     or v_task ->> 'idempotencyKey' <> p_idempotency_key
-     or v_task ->> 'state' <> 'queued'
-     or v_task ->> 'actionScope' not in ('read-only','draft-change')
-     or v_task ->> 'workstream' not in (
+     or jsonb_typeof(p_record) is distinct from 'object'
+     or jsonb_typeof(v_task) is distinct from 'object'
+     or (p_record ->> 'revision') is distinct from '1'
+     or v_task ->> 'ownerId' is distinct from p_owner_user_id::text
+     or v_task ->> 'idempotencyKey' is distinct from p_idempotency_key
+     or v_task ->> 'state' is distinct from 'queued'
+     or not coalesce(v_task ->> 'actionScope' in ('read-only','draft-change'),false)
+     or not coalesce(v_task ->> 'workstream' in (
        'core-assistant','creative-intelligence','autonomous-agent','flow','shield',
        'student-mode','graphicx','learning-videos','games'
-     )
+     ),false)
      or (v_task ->> 'workstream' = 'student-mode' and v_task ->> 'actionScope' <> 'read-only') then
     raise exception 'Invalid owner-scoped orchestration task' using errcode = '22023';
   end if;
@@ -127,10 +127,11 @@ declare
   v_task jsonb;
 begin
   if p_owner_user_id is null or p_worker_id is null or length(p_worker_id) not between 1 and 100
-     or p_workstream not in (
+     or p_now is null or p_lease_expires_at is null
+     or not coalesce(p_workstream in (
        'core-assistant','creative-intelligence','autonomous-agent','flow','shield',
        'student-mode','graphicx','learning-videos','games'
-     )
+     ),false)
      or p_lease_expires_at <= p_now
      or p_lease_expires_at > p_now + interval '15 minutes' then
     raise exception 'Invalid claim scope or lease' using errcode = '22023';
@@ -245,15 +246,15 @@ declare
   v_task jsonb := p_next_record -> 'task';
   v_state text;
 begin
-  if p_owner_user_id is null or p_task_id is null or p_expected_revision < 1
-     or jsonb_typeof(p_next_record) <> 'object'
-     or jsonb_typeof(v_task) <> 'object'
-     or v_task ->> 'ownerId' <> p_owner_user_id::text
-     or (p_next_record ->> 'revision')::bigint <> p_expected_revision+1
-     or v_task ->> 'workstream' not in (
+  if p_owner_user_id is null or p_task_id is null or p_expected_revision is null or p_expected_revision < 1
+     or jsonb_typeof(p_next_record) is distinct from 'object'
+     or jsonb_typeof(v_task) is distinct from 'object'
+     or v_task ->> 'ownerId' is distinct from p_owner_user_id::text
+     or (p_next_record ->> 'revision') is distinct from (p_expected_revision+1)::text
+     or not coalesce(v_task ->> 'workstream' in (
        'core-assistant','creative-intelligence','autonomous-agent','flow','shield',
        'student-mode','graphicx','learning-videos','games'
-     )
+     ),false)
      or (v_task ->> 'workstream' = 'student-mode' and v_task ->> 'actionScope' <> 'read-only') then
     raise exception 'Invalid compare-and-swap task record' using errcode = '22023';
   end if;
@@ -280,7 +281,27 @@ begin
     insert into public.aahana_agent_task_events(task_id,event_type,severity,actor_type,actor_id,summary,details)
     values(p_task_id,coalesce(p_audit_event->>'event','task.updated'),'info',
       coalesce(p_audit_event->>'actorType','system'),
-      nullif(p_audit_event->>'actorId','')::uuid,
+      case when p_audit_event->>'actorId' ~* '^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}
+      'Task state updated',coalesce(p_audit_event,'{}'::jsonb));
+  else
+    select t.orchestration_record into v_record
+    from public.aahana_agent_tasks t where t.id=p_task_id and t.owner_user_id=p_owner_user_id;
+  end if;
+  return jsonb_build_object('updated',v_updated,'record',v_record);
+end;
+$$;
+
+revoke all on function public.aahana_enqueue_agent_task_v2(uuid,text,jsonb,jsonb) from public,anon,authenticated;
+revoke all on function public.aahana_get_owned_agent_task_v2(uuid,uuid) from public,anon,authenticated;
+revoke all on function public.aahana_claim_agent_task_v2(uuid,text,text,timestamptz,timestamptz,jsonb) from public,anon,authenticated;
+revoke all on function public.aahana_recover_expired_agent_tasks_v2(uuid,timestamptz,integer,jsonb) from public,anon,authenticated;
+revoke all on function public.aahana_compare_and_swap_agent_task_v2(uuid,uuid,bigint,jsonb,jsonb) from public,anon,authenticated;
+grant execute on function public.aahana_enqueue_agent_task_v2(uuid,text,jsonb,jsonb) to service_role;
+grant execute on function public.aahana_get_owned_agent_task_v2(uuid,uuid) to service_role;
+grant execute on function public.aahana_claim_agent_task_v2(uuid,text,text,timestamptz,timestamptz,jsonb) to service_role;
+grant execute on function public.aahana_recover_expired_agent_tasks_v2(uuid,timestamptz,integer,jsonb) to service_role;
+grant execute on function public.aahana_compare_and_swap_agent_task_v2(uuid,uuid,bigint,jsonb,jsonb) to service_role;
+ then (p_audit_event->>'actorId')::uuid else null end,
       'Task state updated',coalesce(p_audit_event,'{}'::jsonb));
   else
     select t.orchestration_record into v_record
