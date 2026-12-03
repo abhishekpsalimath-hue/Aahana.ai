@@ -138,8 +138,10 @@ export default function UniverseScene() {
           color+=vec3(0.34,0.82,0.82)*wisps*0.48;
           color+=vec3(0.66,0.76,1.0)*dustLanes*0.12;
           float edge=1.0-smoothstep(0.40,1.08,length(p*vec2(0.78,1.08)));
-          float alpha=mask*edge*0.72+wisps*edge*0.24+dustLanes*edge*0.08;
-          gl_FragColor=vec4(color,clamp(alpha,0.0,0.82));
+          // Nebulae should sit behind the stars as translucent gas, not read
+          // as a bright opaque wallpaper layer across the whole viewport.
+          float alpha=mask*edge*0.34+wisps*edge*0.16+dustLanes*edge*0.045;
+          gl_FragColor=vec4(color,clamp(alpha,0.0,0.46));
         }`,
     });
     const nebula = new THREE.Mesh(new THREE.PlaneGeometry(100, 66), nebulaMaterial);
@@ -983,34 +985,8 @@ export default function UniverseScene() {
       g.scale.setScalar(scale);
       return g;
     };
-    const createFriendlyAlien = (scale = 1) => {
-      const g = new THREE.Group();
-      const skin = new THREE.MeshStandardMaterial({ color: 0x91b7a5, roughness: 0.48, metalness: 0.04, emissive: 0x243b2c, emissiveIntensity: 0.12 });
-      const dark = new THREE.MeshPhysicalMaterial({ color: 0x10182b, roughness: 0.12, metalness: 0.22, clearcoat: 1 });
-      const motionEyes = [];
-      const motionArms = [];
-      const body = new THREE.Mesh(new THREE.SphereGeometry(0.15, 20, 16), skin);
-      body.scale.set(0.82, 1.2, 0.72); body.position.y = -0.12; g.add(body);
-      const head = new THREE.Mesh(new THREE.SphereGeometry(0.23, 24, 18), skin);
-      head.scale.set(0.92, 1.18, 0.78); head.position.y = 0.18; g.add(head);
-      for (const side of [-1, 1]) {
-        const eye = new THREE.Mesh(new THREE.SphereGeometry(0.055, 16, 12), dark);
-        eye.scale.set(0.78, 1.15, 0.42); eye.position.set(side * 0.085, 0.2, 0.174); g.add(eye);
-        motionEyes.push({ mesh: eye, baseY: eye.scale.y });
-        const glint = new THREE.Mesh(new THREE.SphereGeometry(0.012, 8, 8), new THREE.MeshBasicMaterial({ color: 0xd9f5ff }));
-        glint.position.set(side * 0.085 - 0.012, 0.22, 0.197); g.add(glint);
-        const arm = new THREE.Mesh(new THREE.CapsuleGeometry(0.035, 0.15, 4, 8), skin);
-        arm.position.set(side * 0.17, -0.1, 0); arm.rotation.z = side * -0.55; g.add(arm);
-        motionArms.push({ mesh: arm, base: arm.rotation.z, side });
-      }
-      const antenna = new THREE.Mesh(new THREE.CylinderGeometry(0.009, 0.012, 0.12, 8), skin);
-      antenna.position.set(0, 0.46, 0); g.add(antenna);
-      const tip = new THREE.Mesh(new THREE.SphereGeometry(0.035, 12, 10), new THREE.MeshBasicMaterial({ color: 0xffd39b }));
-      tip.position.set(0, 0.53, 0); g.add(tip);
-      g.userData.motionParts = { kind: "alien", eyes: motionEyes, arms: motionArms, antenna, tip };
-      g.scale.setScalar(scale);
-      return g;
-    };
+    // Register only the astronaut focal point; no alien characters are
+    // instantiated in this environment.
     const addTraveller = (object, config) => {
       object.position.set(config.x, config.y, config.z);
       object.rotation.set(config.rx || 0, config.ry || 0, config.rz || 0);
@@ -1018,8 +994,8 @@ export default function UniverseScene() {
       travellers.push({ object, ...config, phase: Math.random() * Math.PI * 2, speed: config.speed || 0.006 });
     };
     // One carefully composed astronaut is the human focal point.
-    // Remove duplicate astronauts and toy-like humanoid aliens: distant visitors
-    // remain represented by the atmospheric fleet elsewhere in the scene.
+    // No duplicate astronauts or alien mascots: keep the scene astronomical
+    // and let planets, galaxies, dust and light carry the sense of scale.
     addTraveller(createAstronaut(lowPower ? 0.68 : 0.9), { x: -3.6, y: -0.8, z: 1.6, speed: 0.0036, rangeX: 2.15, rangeY: 1.05, rangeZ: 12, rz: 0.22 });
 
     // A distant black hole with a luminous accretion disc adds a second
