@@ -408,10 +408,10 @@ export default function UniverseScene() {
     });
     const constellationGeometry = new THREE.BufferGeometry();
     constellationGeometry.setAttribute("position", new THREE.Float32BufferAttribute(constellationPositions, 3));
-    constellationGroup.add(new THREE.LineSegments(constellationGeometry, new THREE.LineBasicMaterial({ color: 0xb9d8e8, transparent: true, opacity: 0.2, depthWrite: false, blending: THREE.AdditiveBlending })));
+    constellationGroup.add(new THREE.LineSegments(constellationGeometry, new THREE.LineBasicMaterial({ color: 0xb9d8e8, transparent: true, opacity: 0.085, depthWrite: false, blending: THREE.AdditiveBlending })));
     const constellationStarGeometry = new THREE.BufferGeometry();
     constellationStarGeometry.setAttribute("position", new THREE.Float32BufferAttribute(constellationPoints, 3));
-    constellationGroup.add(new THREE.Points(constellationStarGeometry, new THREE.PointsMaterial({ color: 0xf4e5c8, size: lowPower ? 0.055 : 0.075, transparent: true, opacity: 0.52, sizeAttenuation: true, depthWrite: false, blending: THREE.AdditiveBlending })));
+    constellationGroup.add(new THREE.Points(constellationStarGeometry, new THREE.PointsMaterial({ color: 0xf4e5c8, size: lowPower ? 0.055 : 0.075, transparent: true, opacity: 0.38, sizeAttenuation: true, depthWrite: false, blending: THREE.AdditiveBlending })));
     scene.add(constellationGroup);
 
     // Dark matter is represented as a faint, inferred filament scaffold around
@@ -443,7 +443,7 @@ export default function UniverseScene() {
       transparent: true, depthWrite: false, blending: THREE.AdditiveBlending,
       uniforms: { uTime: { value: 0 } },
       vertexShader: "varying vec2 vUv; void main(){ vUv=uv; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0); }",
-      fragmentShader: "varying vec2 vUv; uniform float uTime; void main(){ float t=uTime*0.00008; float wave=sin(vUv.x*10.0+t)*0.055+sin(vUv.x*21.0-t*0.72)*0.025; float crest=0.53+wave+sin(vUv.x*4.2+t*0.5)*0.045; float curtain=exp(-pow((vUv.y-crest)*10.0,2.0))*0.52+exp(-pow((vUv.y-(crest-0.13))*15.0,2.0))*0.22; float edge=smoothstep(0.0,0.18,vUv.x)*(1.0-smoothstep(0.78,1.0,vUv.x)); vec3 teal=vec3(0.12,0.82,0.68); vec3 cyan=vec3(0.18,0.62,0.94); vec3 green=vec3(0.34,0.78,0.43); vec3 violet=vec3(0.48,0.34,0.78); vec3 color=mix(teal,green,smoothstep(0.05,0.45,vUv.x)); color=mix(color,cyan,smoothstep(0.42,0.72,vUv.x)); color=mix(color,violet,smoothstep(0.76,0.98,vUv.x)*0.58); float alpha=curtain*edge*(0.12+0.12*sin(vUv.x*17.0+t)); gl_FragColor=vec4(color,alpha); }"
+      fragmentShader: "varying vec2 vUv; uniform float uTime; void main(){ float t=uTime*0.00008; float wave=sin(vUv.x*10.0+t)*0.055+sin(vUv.x*21.0-t*0.72)*0.025; float crest=0.53+wave+sin(vUv.x*4.2+t*0.5)*0.045; float curtain=exp(-pow((vUv.y-crest)*10.0,2.0))*0.52+exp(-pow((vUv.y-(crest-0.13))*15.0,2.0))*0.22; float edge=smoothstep(0.0,0.18,vUv.x)*(1.0-smoothstep(0.78,1.0,vUv.x)); vec3 teal=vec3(0.12,0.82,0.68); vec3 cyan=vec3(0.18,0.62,0.94); vec3 green=vec3(0.34,0.78,0.43); vec3 violet=vec3(0.48,0.34,0.78); vec3 color=mix(teal,green,smoothstep(0.05,0.45,vUv.x)); color=mix(color,cyan,smoothstep(0.42,0.72,vUv.x)); color=mix(color,violet,smoothstep(0.76,0.98,vUv.x)*0.58); float alpha=curtain*edge*(0.07+0.06*sin(vUv.x*17.0+t)); gl_FragColor=vec4(color,alpha); }"
     });
     const aurora = new THREE.Mesh(new THREE.PlaneGeometry(54, 19), auroraMaterial);
     aurora.position.set(0, 5.6, -26);
@@ -458,7 +458,7 @@ export default function UniverseScene() {
     [5.5, 9.2, 13.8, 19.4].forEach((radius, index) => {
       const ring = new THREE.Mesh(
         new THREE.TorusGeometry(radius, index % 2 ? 0.012 : 0.018, 5, 112),
-        new THREE.MeshBasicMaterial({ color: [0x6e9ec5, 0x8c7bc2, 0x6daaa4, 0xb58a72][index], transparent: true, opacity: 0.11 - index * 0.012, blending: THREE.AdditiveBlending, depthWrite: false })
+        new THREE.MeshBasicMaterial({ color: [0x6e9ec5, 0x8c7bc2, 0x6daaa4, 0xb58a72][index], transparent: true, opacity: 0.052 - index * 0.006, blending: THREE.AdditiveBlending, depthWrite: false })
       );
       expansionField.add(ring);
       expansionRings.push({ ring, phase: index * 1.3, base: 0.92 + index * 0.035 });
