@@ -23,8 +23,12 @@ test("Student Mode is read-only and has no writable path prefixes", () => {
 
 test("path checks fail closed and require an explicit registered prefix", () => {
   assert.equal(isAahanaWorkstreamPathAllowed("core-assistant", "src/lib/chat/route.mjs"), true);
+  assert.equal(isAahanaWorkstreamPathAllowed("core-assistant", "src/app/assistant-workspace.jsx"), true);
+  assert.equal(isAahanaWorkstreamPathAllowed("core-assistant", "src/app/assistant-workspace.jsx.bak"), false);
   assert.equal(isAahanaWorkstreamPathAllowed("student-mode", "src/app/student/page.jsx"), false);
   assert.equal(isAahanaWorkstreamPathAllowed("unknown", "src/lib/chat/route.mjs"), false);
   assert.equal(isAahanaWorkstreamPathAllowed("core-assistant", "../secrets.env"), false);
   assert.equal(isAahanaWorkstreamPathAllowed("core-assistant", "/src/lib/chat/route.mjs"), false);
+  assert.equal(isAahanaWorkstreamPathAllowed("core-assistant", "src\\lib\\chat\\route.mjs"), false);
+  assert.equal(isAahanaWorkstreamPathAllowed("core-assistant", "src//lib/chat/route.mjs"), false);
 });
