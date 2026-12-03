@@ -383,10 +383,10 @@ export default function UniverseScene() {
     const webGeometry=new THREE.BufferGeometry();
     webGeometry.setAttribute("position",new THREE.Float32BufferAttribute(webPositions,3));
     webGeometry.setAttribute("color",new THREE.Float32BufferAttribute(webColors,3));
-    cosmicWeb.add(new THREE.LineSegments(webGeometry,new THREE.LineBasicMaterial({vertexColors:true,transparent:true,opacity:0.18,depthWrite:false,blending:THREE.AdditiveBlending})));
+    cosmicWeb.add(new THREE.LineSegments(webGeometry,new THREE.LineBasicMaterial({vertexColors:true,transparent:true,opacity:0.095,depthWrite:false,blending:THREE.AdditiveBlending})));
     const webNodeGeometry=new THREE.BufferGeometry();
     webNodeGeometry.setAttribute("position",new THREE.Float32BufferAttribute(webNodes.flat(),3));
-    cosmicWeb.add(new THREE.Points(webNodeGeometry,new THREE.PointsMaterial({color:0xc4b5e8,size:0.19,transparent:true,opacity:0.34,sizeAttenuation:true,depthWrite:false,blending:THREE.AdditiveBlending})));
+    cosmicWeb.add(new THREE.Points(webNodeGeometry,new THREE.PointsMaterial({color:0xc4b5e8,size:0.19,transparent:true,opacity:0.065,sizeAttenuation:true,depthWrite:false,blending:THREE.AdditiveBlending})));
     scene.add(cosmicWeb);
 
 
