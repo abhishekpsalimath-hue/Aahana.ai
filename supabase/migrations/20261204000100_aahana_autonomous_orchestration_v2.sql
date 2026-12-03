@@ -285,6 +285,7 @@ begin
      or jsonb_typeof(coalesce(p_audit_event,'{}'::jsonb)) is distinct from 'object'
      or pg_column_size(coalesce(p_audit_event,'{}'::jsonb)) > 16384
      or v_task ->> 'ownerId' is distinct from p_owner_user_id::text
+     or v_task ->> 'taskId' is distinct from p_task_id
      or (p_next_record ->> 'revision') is distinct from (p_expected_revision+1)::text
      or not coalesce(v_task ->> 'workstream' in (
        'core-assistant','creative-intelligence','autonomous-agent','flow','shield',
@@ -311,6 +312,9 @@ begin
       worker_id=case when v_state='claimed' then v_task #>> '{lease,workerId}' else null end,
       updated_at=now()
   where t.orchestration_task_id=p_task_id and t.owner_user_id=p_owner_user_id and t.revision=p_expected_revision
+    and t.workstream=v_task ->> 'workstream'
+    and t.orchestration_record #>> '{task,actionScope}' = v_task ->> 'actionScope'
+    and t.orchestration_record #>> '{task,idempotencyKey}' = v_task ->> 'idempotencyKey'
   returning t.id,t.orchestration_record into v_id,v_record;
   v_updated := found;
   if v_updated then
