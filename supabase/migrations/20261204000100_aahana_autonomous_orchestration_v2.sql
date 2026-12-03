@@ -4,6 +4,7 @@
 
 alter table public.aahana_agent_tasks
   add column if not exists workstream text,
+  add column if not exists orchestration_task_id text,
   add column if not exists orchestration_record jsonb,
   add column if not exists revision bigint not null default 1,
   add column if not exists worker_id text;
@@ -24,6 +25,10 @@ drop index if exists public.aahana_agent_tasks_idempotency_key_key;
 create unique index if not exists aahana_agent_tasks_owner_idempotency_key
   on public.aahana_agent_tasks(owner_user_id, idempotency_key)
   where idempotency_key is not null;
+
+create unique index if not exists aahana_agent_tasks_owner_orchestration_task_id
+  on public.aahana_agent_tasks(owner_user_id, orchestration_task_id)
+  where orchestration_task_id is not null;
 
 create index if not exists aahana_agent_tasks_owner_workstream_queue_idx
   on public.aahana_agent_tasks(owner_user_id, workstream, priority, scheduled_at, created_at)
@@ -63,7 +68,7 @@ begin
 
   insert into public.aahana_agent_tasks(
     owner_user_id,title,task,status,source,priority,approval_required,
-    attempt_count,max_attempts,scheduled_at,idempotency_key,workstream,
+    attempt_count,max_attempts,scheduled_at,idempotency_key,workstream,orchestration_task_id,
     orchestration_record,revision,created_at,updated_at
   ) values (
     p_owner_user_id,
@@ -71,10 +76,10 @@ begin
     left(v_task ->> 'title',1000),
     'queued','orchestration',
     greatest(0,least(100,coalesce((v_task ->> 'priority')::integer,50))),
-    (v_task ->> 'actionScope' = 'draft-change'),
+    false,
     0,
     greatest(1,least(20,coalesce((v_task ->> 'maxAttempts')::integer,3))),
-    now(),p_idempotency_key,v_task ->> 'workstream',
+    now(),p_idempotency_key,v_task ->> 'workstream',v_task ->> 'taskId',
     p_record,1,now(),now()
   )
   on conflict (owner_user_id,idempotency_key) where idempotency_key is not null
@@ -95,7 +100,7 @@ end;
 $$;
 
 create or replace function public.aahana_get_owned_agent_task_v2(
-  p_owner_user_id uuid, p_task_id uuid
+  p_owner_user_id uuid, p_task_id text
 ) returns jsonb
 language sql
 security definer
@@ -103,7 +108,7 @@ set search_path = ''
 as $$
   select t.orchestration_record
   from public.aahana_agent_tasks t
-  where t.owner_user_id = p_owner_user_id and t.id = p_task_id
+  where t.owner_user_id = p_owner_user_id and t.orchestration_task_id = p_task_id
     and t.orchestration_record is not null
   limit 1;
 $$;
@@ -211,7 +216,9 @@ begin
     order by t.lease_expires_at
     for update skip locked limit p_limit
   loop
-    v_state := case when v_row.attempt_count < v_row.max_attempts then 'queued' else 'failed' end;
+    v_state := case when v_row.attempt_count >= v_row.max_attempts then 'failed'
+      when jsonb_array_length(coalesce(v_row.orchestration_record #> '{task,checkpoints}','[]'::jsonb)) > 0 then 'checkpointed'
+      else 'queued' end;
     update public.aahana_agent_tasks t
     set status=case when v_state='queued' then 'queued' else 'failed' end,
         lease_token=null,lease_expires_at=null,worker_id=null,
@@ -239,7 +246,7 @@ $$;
 
 create or replace function public.aahana_compare_and_swap_agent_task_v2(
   p_owner_user_id uuid,
-  p_task_id uuid,
+  p_task_id text,
   p_expected_revision bigint,
   p_next_record jsonb,
   p_audit_event jsonb
@@ -250,6 +257,7 @@ set search_path = ''
 as $$
 declare
   v_record jsonb;
+  v_id uuid;
   v_updated boolean := false;
   v_task jsonb := p_next_record -> 'task';
   v_state text;
@@ -282,29 +290,29 @@ begin
       lease_expires_at=case when v_state='claimed' then to_timestamp(((v_task #>> '{lease,expiresAt}')::numeric)/1000) else null end,
       worker_id=case when v_state='claimed' then v_task #>> '{lease,workerId}' else null end,
       updated_at=now()
-  where t.id=p_task_id and t.owner_user_id=p_owner_user_id and t.revision=p_expected_revision
-  returning t.orchestration_record into v_record;
+  where t.orchestration_task_id=p_task_id and t.owner_user_id=p_owner_user_id and t.revision=p_expected_revision
+  returning t.id,t.orchestration_record into v_id,v_record;
   v_updated := found;
   if v_updated then
     insert into public.aahana_agent_task_events(task_id,event_type,severity,actor_type,actor_id,summary,details)
-    values(p_task_id,coalesce(p_audit_event->>'event','task.updated'),'info',
+    values(v_id,coalesce(p_audit_event->>'event','task.updated'),'info',
       coalesce(p_audit_event->>'actorType','system'),
       case when p_audit_event->>'actorId' ~* '^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$'
         then (p_audit_event->>'actorId')::uuid else null end,
       'Task state updated',coalesce(p_audit_event,'{}'::jsonb));
   else
-    select t.orchestration_record into v_record
-    from public.aahana_agent_tasks t where t.id=p_task_id and t.owner_user_id=p_owner_user_id;
+    select t.id,t.orchestration_record into v_id,v_record
+    from public.aahana_agent_tasks t where t.orchestration_task_id=p_task_id and t.owner_user_id=p_owner_user_id;
   end if;
   return jsonb_build_object('updated',v_updated,'record',v_record);
 end;
 $$;
 
 revoke all on function public.aahana_enqueue_agent_task_v2(uuid,text,jsonb,jsonb) from public,anon,authenticated;
-revoke all on function public.aahana_get_owned_agent_task_v2(uuid,uuid) from public,anon,authenticated;
+revoke all on function public.aahana_get_owned_agent_task_v2(uuid,text) from public,anon,authenticated;
 revoke all on function public.aahana_claim_agent_task_v2(uuid,text,text,timestamptz,timestamptz,jsonb) from public,anon,authenticated;
 revoke all on function public.aahana_recover_expired_agent_tasks_v2(uuid,timestamptz,integer,jsonb) from public,anon,authenticated;
-revoke all on function public.aahana_compare_and_swap_agent_task_v2(uuid,uuid,bigint,jsonb,jsonb) from public,anon,authenticated;
+revoke all on function public.aahana_compare_and_swap_agent_task_v2(uuid,text,bigint,jsonb,jsonb) from public,anon,authenticated;
 grant execute on function public.aahana_enqueue_agent_task_v2(uuid,text,jsonb,jsonb) to service_role;
 grant execute on function public.aahana_get_owned_agent_task_v2(uuid,uuid) to service_role;
 grant execute on function public.aahana_claim_agent_task_v2(uuid,text,text,timestamptz,timestamptz,jsonb) to service_role;
