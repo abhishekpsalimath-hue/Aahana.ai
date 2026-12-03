@@ -1,4 +1,6 @@
-const WORKSTREAMS = new Set(["core-assistant", "creative-intelligence", "autonomous-agent"]);
+import { AAHANA_WORKSTREAM_IDS, isAahanaWorkstreamActionAllowed } from "./workstream-registry.mjs";
+
+const WORKSTREAMS = new Set(AAHANA_WORKSTREAM_IDS);
 const SOURCES = new Set(["health-check", "test-failure", "backlog", "evaluation"]);
 const DEFAULT_MIN_INTERVAL_MS = 30 * 60 * 1000;
 const MAX_SIGNALS = 100;
