@@ -32,7 +32,7 @@ test("prepares up to 25 daily tasks while keeping execution disabled and serial"
 
 test("respects the remaining daily quota and deduplicates open and completed tasks", () => {
   const result = createDailyAutonomousWorkBatch({
-    signals: Array.from({ length: 25 }, (_, index) => signal(index + 1)),
+    signals: [signal(21), signal(22), signal(23), signal(24), signal(25)],
     completedToday: 20,
     openIdempotencyKeys: ["daily-25"],
     completedIdempotencyKeys: ["daily-24"],
