@@ -1,4 +1,4 @@
-import { AAHANA_WORKSTREAM_REGISTRY, getAahanaWorkstream, isAahanaWorkstreamActionAllowed } from "./workstream-registry.mjs";
+import { getAahanaWorkstream, isAahanaWorkstreamActionAllowed } from "./workstream-registry.mjs";
 
 export const AAHANA_DAILY_AUTONOMOUS_TASK_TARGET = 25;
 export const AAHANA_MAX_CONCURRENT_WORKERS = 1;
