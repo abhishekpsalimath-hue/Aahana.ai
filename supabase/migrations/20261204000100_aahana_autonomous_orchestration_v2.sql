@@ -168,7 +168,7 @@ begin
       or (t.status = 'running' and t.lease_expires_at < p_now)
     )
   order by t.priority desc,t.scheduled_at asc,t.created_at asc
-  for update skip locked limit 1;
+  limit 1 for update skip locked;
 
   if v_id is null then return null; end if;
 
