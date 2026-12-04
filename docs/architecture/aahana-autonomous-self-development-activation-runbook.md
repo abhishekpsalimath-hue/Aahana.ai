@@ -78,3 +78,11 @@ This library is **not an active worker endpoint**. It must not be called from a 
 - The worker route's owner-decision verifier always denies approval; the worker cannot approve draft changes. Route configuration and this boundary have static regression coverage.
 - The route remains disabled unless both flags and credentials are explicitly configured. Do not configure or invoke it until the v2 migration and disposable-database tests pass.
 - Added `POST /api/agent/tasks/[taskId]/decision` for owner-authenticated approve/reject decisions. It derives the approver from the verified session, checks same-origin, bounds the payload, enforces the expected revision, and cannot be used by the worker. No task decision has been submitted.
+
+
+## Disposable PostgreSQL migration gate — 2026-12-04
+
+- CI now starts an isolated PostgreSQL 16 service, builds a minimal disposable baseline schema, applies the v2 migration with `ON_ERROR_STOP=1`, and runs SQL lifecycle assertions.
+- The current lifecycle suite checks idempotent enqueue, owner-scoped reads, read-only/due-time claim filtering, owner isolation during claim, and expired-lease recovery.
+- This is a real PostgreSQL execution test, not a production migration and not a clone of the production schema. It does not yet prove simultaneous competing claims, stale-token CAS rejection, revision-conflict behavior, or compatibility with every production trigger/constraint.
+- Production migration, worker activation, deployment and merge remain blocked until the remaining database cases and production-schema compatibility review are complete.
