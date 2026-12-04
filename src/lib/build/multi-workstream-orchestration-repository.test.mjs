@@ -150,7 +150,8 @@ test("claims a single task atomically with owner, worker, attempt and lease chec
 });
 
 test("records checkpoints, requests owner review, verifies owner and completes draft work", async () => {
-  const repository = createOrchestrationTaskRepository(makeAdapter());
+  const adapter = makeAdapter();
+  const repository = createOrchestrationTaskRepository(adapter);
   await repository.enqueue(makeTask());
   const claimed = await repository.claimNext({
     ownerId: "owner-1", workerId: "worker-1", workstream: "core-assistant",
