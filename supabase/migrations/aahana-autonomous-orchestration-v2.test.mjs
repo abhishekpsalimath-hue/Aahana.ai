@@ -28,6 +28,14 @@ describe("Aahana orchestration v2 migration safety contract", () => {
     assert.ok(migration.includes("coalesce(p_audit_event,'{}'::jsonb) - 'claimToken'"));
   });
 
+  it("requires owner review evidence before draft-change completion at the database boundary", () => {
+    assert.ok(migration.includes("t.orchestration_record #>> '{task,state}' = 'awaiting-owner-review'"));
+    assert.ok(migration.includes("v_task #>> '{ownerApproval,approved}' = 'true'"));
+    assert.ok(migration.includes("v_task #>> '{ownerApproval,approverId}' = p_owner_user_id::text"));
+    assert.ok(migration.includes("v_task #>> '{ownerApproval,evidenceRef}'"));
+    assert.ok(migration.includes("v_task #>> '{ownerApproval,approvedAt}'"));
+  });
+
   it("keeps Student Mode read-only and RPC execution service-role-only", () => {
     assert.ok(migration.includes("v_task ->> 'workstream' = 'student-mode' and v_task ->> 'actionScope' is distinct from 'read-only'"));
     assert.ok(migration.includes("from public,anon,authenticated;"));
