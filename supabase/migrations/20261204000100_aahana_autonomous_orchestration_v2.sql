@@ -164,6 +164,7 @@ begin
     and t.orchestration_record is not null
     -- This worker executes only allowlisted read-only work; draft changes remain queued for owner review.
     and t.orchestration_record #>> '{task,actionScope}' = 'read-only'
+    and t.scheduled_at <= p_now
     and t.attempt_count < t.max_attempts
     and (
       (t.status = 'queued' and (not t.approval_required or t.approved_at is not null))
