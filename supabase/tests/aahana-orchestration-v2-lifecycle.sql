@@ -163,9 +163,9 @@ begin
     raise exception 'draft-change task completed without owner approval';
   end if;
   rec := jsonb_set(
-    jsonb_set(rec,'{ownerApproval}',jsonb_build_object(
+    jsonb_set(rec,'{task,ownerApproval}',jsonb_build_object(
       'approved',true,'approverId',owner_a::text,
-      'evidenceRef','test:ci-draft-review',
+      'evidenceRef','test://ci-draft-review',
       'approvedAt',(extract(epoch from now_at)*1000)::bigint
     )),
     '{revision}','3'::jsonb
