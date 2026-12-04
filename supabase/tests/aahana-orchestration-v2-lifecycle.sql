@@ -85,6 +85,22 @@ begin
     raise exception 'second owner could not enqueue an independently scoped idempotency key';
   end if;
 
+  -- Use a fresh running task for CAS tests; the first task above was deliberately recovered.
+  rec := jsonb_build_object('revision',1,'task',jsonb_build_object(
+    'taskId','ci-cas-1','ownerId',owner_a::text,'idempotencyKey','ci-cas-idem',
+    'title','CAS lease test','state','queued','workstream','core-assistant',
+    'actionScope','read-only','priority',95,'maxAttempts',3,'attempt',0
+  ));
+  perform public.aahana_enqueue_agent_task_v2(owner_a,'ci-cas-idem',rec,'{}'::jsonb);
+  claimed := public.aahana_claim_agent_task_v2(
+    owner_a,'ci-worker-cas','core-assistant',now_at,now_at + interval '30 seconds','{}'::jsonb
+  );
+  if claimed #>> '{task,taskId}' <> 'ci-cas-1' then
+    raise exception 'could not claim isolated CAS test task';
+  end if;
+  task_id := claimed #>> '{task,taskId}';
+  token := claimed #>> '{task,lease,claimToken}';
+
   -- A stale token cannot mutate a running task; the current token can.
   rec := jsonb_set(
     jsonb_set(
