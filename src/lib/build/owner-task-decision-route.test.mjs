@@ -27,3 +27,11 @@ test("owner decisions require same-origin requests and private no-store response
   assert.ok(route.includes("new URL(origin).origin === new URL(request.url).origin"));
   assert.ok(route.includes('"Cache-Control": "private, no-store"'));
 });
+
+test("decision evidence references are opaque, bounded and scheme-allowlisted at the API boundary", () => {
+  assert.ok(route.includes("function isBoundedEvidenceRef(value)"));
+  assert.ok(route.includes('["ci", "pr", "commit", "artifact", "test", "report", "approval", "run"].includes(scheme)'));
+  assert.ok(route.includes("!isBoundedEvidenceRef(body.evidenceRef)"));
+  assert.ok(route.includes("resource"));
+  assert.ok(!route.includes("body.evidenceRef.startsWith(\"https://\")"));
+});
