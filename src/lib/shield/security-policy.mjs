@@ -1,10 +1,10 @@
 const SAFE_METHODS = new Set(["GET", "HEAD", "OPTIONS"]);
 const MAX_PATH_LENGTH = 300;
 const SECRET_PATTERNS = [
-  /\\bBearer\\s+[A-Za-z0-9._~+\\/-]+=*/gi,
-  /\\b(?:sk|rk|pk)_[A-Za-z0-9_-]{12,}\\b/g,
-  /\\beyJ[A-Za-z0-9_-]{20,}\\.[A-Za-z0-9_-]{10,}\\.[A-Za-z0-9_-]{10,}\\b/g,
-  /((?:api[_-]?key|secret|token|password)\\s*[:=]\\s*)["']?[^\\s"',;]+/gi,
+  /\bBearer\s+[A-Za-z0-9._~+/-]+=*/gi,
+  /\b(?:sk|rk|pk)_[A-Za-z0-9_-]{12,}\b/g,
+  /\beyJ[A-Za-z0-9_-]{20,}\.[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]{10,}\b/g,
+  /((?:api[_-]?key|secret|token|password)\s*[:=]\s*)["']?[^\s"',;]+/gi,
 ];
 const freeze = (value) => Object.freeze(value);
 
@@ -27,7 +27,8 @@ export function evaluateShieldRequest({ request, policy } = {}) {
   }
   const method = boundedText(request.method, "method", 12).toUpperCase();
   const path = boundedText(request.path, "path", MAX_PATH_LENGTH);
-  if (!/^\\/[A-Za-z0-9._~!$&'()*+,;=:@%/-]*$/.test(path) || path.includes("..") || path.includes("\\\\")) {
+  if (!path.startsWith("/") || path.includes("..") ||
+      path.includes(String.fromCharCode(92)) || /[\s?#]/.test(path)) {
     return freeze({ allowed: false, status: 400, reason: "invalid-path" });
   }
   const allowedMethods = Array.isArray(policy.allowedMethods) ? policy.allowedMethods.map((item) => String(item).toUpperCase()) : [];
