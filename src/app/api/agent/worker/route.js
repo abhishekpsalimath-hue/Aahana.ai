@@ -26,7 +26,7 @@ function workerRepository() {
   });
   const adapter = createSupabaseAgentTaskAdapter({
     client,
-    verifyOwnerDecision: async ({ ownerId, approverId }) => ownerId === approverId,
+    verifyOwnerDecision: async () => false,
   });
   return createOrchestrationTaskRepository(adapter);
 }
