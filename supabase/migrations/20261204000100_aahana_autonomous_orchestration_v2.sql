@@ -329,7 +329,7 @@ begin
         and v_task #>> '{ownerApproval,approved}' = 'true'
         and v_task #>> '{ownerApproval,approverId}' = p_owner_user_id::text
         and coalesce(length(v_task #>> '{ownerApproval,evidenceRef}'),0) between 1 and 300
-        and coalesce(v_task #>> '{ownerApproval,approvedAt}','') ~ '^[0-9]+    and case
+        and coalesce(v_task #>> '{ownerApproval,approvedAt}','') ~ '^[0-9]+
       when t.status <> 'running' then true
       else
         coalesce(p_audit_event ->> 'claimToken' ~* '^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$', false)
@@ -364,31 +364,3 @@ grant execute on function public.aahana_get_owned_agent_task_v2(uuid,text) to se
 grant execute on function public.aahana_claim_agent_task_v2(uuid,text,text,timestamptz,timestamptz,jsonb) to service_role;
 grant execute on function public.aahana_recover_expired_agent_tasks_v2(uuid,timestamptz,integer,jsonb) to service_role;
 grant execute on function public.aahana_compare_and_swap_agent_task_v2(uuid,text,bigint,jsonb,jsonb) to service_role;
-
-      )
-    )
-    and case
-      when t.status <> 'running' then true
-      else
-        coalesce(p_audit_event ->> 'claimToken' ~* '^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$', false)
-        and coalesce(p_audit_event ->> 'occurredAt' ~ '^[0-9]+$', false)
-        and t.lease_token = (p_audit_event ->> 'claimToken')::uuid
-        and t.lease_expires_at > to_timestamp(((p_audit_event ->> 'occurredAt')::numeric) / 1000)
-    end
-  returning t.id,t.orchestration_record into v_id,v_record;
-  v_updated := found;
-  if v_updated then
-    insert into public.aahana_agent_task_events(task_id,event_type,severity,actor_type,actor_id,summary,details)
-    values(v_id,coalesce(p_audit_event->>'event','task.updated'),'info',
-      coalesce(p_audit_event->>'actorType','system'),
-      case when p_audit_event->>'actorId' ~* '^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$'
-        then (p_audit_event->>'actorId')::uuid else null end,
-      'Task state updated',coalesce(p_audit_event,'{}'::jsonb) - 'claimToken');
-  else
-    select t.id,t.orchestration_record into v_id,v_record
-    from public.aahana_agent_tasks t where t.orchestration_task_id=p_task_id and t.owner_user_id=p_owner_user_id;
-  end if;
-  return jsonb_build_object('updated',v_updated,'record',v_record);
-end;
-$$;
-
