@@ -4,7 +4,7 @@ do $$
 declare
   owner_a uuid := 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa';
   owner_b uuid := 'bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb';
-  now_at timestamptz := '2026-12-04T08:00:00Z';
+  now_at timestamptz := '2099-12-04T08:00:00Z';
   rec jsonb;
   duplicate_result jsonb;
   claimed jsonb;
