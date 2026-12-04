@@ -81,6 +81,8 @@ export async function runAahanaWorkerCycle({
     });
   }
 
+  let failureRevision = claimed.revision;
+  let failureAt = now + 1;
   try {
     const handlerInput = handlerId === "agent.daily-backlog.prepare"
       ? { date: new Date(now).toISOString().slice(0, 10), now }
@@ -96,6 +98,8 @@ export async function runAahanaWorkerCycle({
       event: "checkpoint", checkpoint, now: now + 1,
     });
     if (checkpointed.status !== "updated") throw new Error("Worker checkpoint revision conflict.");
+    failureRevision = checkpointed.record.revision;
+    failureAt = now + 3;
     const completed = await repository.transition({
       ownerId, taskId: task.taskId, expectedRevision: checkpointed.record.revision,
       event: "complete", now: now + 2,
@@ -112,8 +116,8 @@ export async function runAahanaWorkerCycle({
     });
   } catch (error) {
     await repository.transition({
-      ownerId, taskId: task.taskId, expectedRevision: claimed.revision,
-      event: "fail", now: now + 1,
+      ownerId, taskId: task.taskId, expectedRevision: failureRevision,
+      event: "fail", now: failureAt,
     }).catch(() => null);
     throw error;
   }
