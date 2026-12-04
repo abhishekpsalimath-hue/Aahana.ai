@@ -392,13 +392,3 @@ grant execute on function public.aahana_compare_and_swap_agent_task_v2(uuid,text
 end;
 $$;
 
-revoke all on function public.aahana_enqueue_agent_task_v2(uuid,text,jsonb,jsonb) from public,anon,authenticated;
-revoke all on function public.aahana_get_owned_agent_task_v2(uuid,text) from public,anon,authenticated;
-revoke all on function public.aahana_claim_agent_task_v2(uuid,text,text,timestamptz,timestamptz,jsonb) from public,anon,authenticated;
-revoke all on function public.aahana_recover_expired_agent_tasks_v2(uuid,timestamptz,integer,jsonb) from public,anon,authenticated;
-revoke all on function public.aahana_compare_and_swap_agent_task_v2(uuid,text,bigint,jsonb,jsonb) from public,anon,authenticated;
-grant execute on function public.aahana_enqueue_agent_task_v2(uuid,text,jsonb,jsonb) to service_role;
-grant execute on function public.aahana_get_owned_agent_task_v2(uuid,text) to service_role;
-grant execute on function public.aahana_claim_agent_task_v2(uuid,text,text,timestamptz,timestamptz,jsonb) to service_role;
-grant execute on function public.aahana_recover_expired_agent_tasks_v2(uuid,timestamptz,integer,jsonb) to service_role;
-grant execute on function public.aahana_compare_and_swap_agent_task_v2(uuid,text,bigint,jsonb,jsonb) to service_role;
