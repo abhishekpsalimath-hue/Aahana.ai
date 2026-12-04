@@ -54,6 +54,10 @@ export async function POST(request) {
   if (process.env.AAHANA_AUTONOMOUS_ORCHESTRATION_ENABLED !== "true") {
     return NextResponse.json({ error: "Autonomous task queue is not enabled in this environment." }, { status: 503 });
   }
+  const origin = request.headers.get("origin");
+  let sameOrigin = false;
+  try { sameOrigin = Boolean(origin) && new URL(origin).origin === new URL(request.url).origin; } catch {}
+  if (!sameOrigin) return NextResponse.json({ error: "Cross-origin task requests are not allowed." }, { status: 403 });
   const user = await authenticatedOwner();
   if (!user) return NextResponse.json({ error: "Please sign in to create an Aahana task." }, { status: 401 });
   let body;
