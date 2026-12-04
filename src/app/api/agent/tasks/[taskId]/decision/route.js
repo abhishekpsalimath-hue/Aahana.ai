@@ -19,6 +19,16 @@ async function authenticatedOwner() {
   return error || !user ? null : user;
 }
 
+function isBoundedEvidenceRef(value) {
+  if (typeof value !== "string" || value.length < 1 || value.length > 300) return false;
+  const separator = value.indexOf("://");
+  if (separator < 1) return false;
+  const scheme = value.slice(0, separator);
+  const resource = value.slice(separator + 3);
+  return ["ci", "pr", "commit", "artifact", "test", "report", "approval", "run"].includes(scheme) &&
+    /^[A-Za-z0-9._~:/-]{1,280}$/.test(resource);
+}
+
 function serviceRepository(ownerId) {
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
   const secret = process.env.SUPABASE_SECRET_KEY;
@@ -73,7 +83,7 @@ export async function POST(request, context) {
       Object.keys(body).some((key) => !allowedKeys.has(key)) ||
       !["approve", "reject"].includes(body.decision) ||
       !Number.isSafeInteger(body.expectedRevision) || body.expectedRevision < 1 ||
-      typeof body.evidenceRef !== "string" || body.evidenceRef.length < 1 || body.evidenceRef.length > 300) {
+      !isBoundedEvidenceRef(body.evidenceRef)) {
     return privateJson({ error: "Provide an approve/reject decision, expected revision and evidence reference." }, 400);
   }
 
