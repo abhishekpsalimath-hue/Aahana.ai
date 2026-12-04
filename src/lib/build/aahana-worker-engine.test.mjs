@@ -85,3 +85,19 @@ test("worker enforces lease bounds and requires repository methods", async () =>
   await assert.rejects(() => runAahanaWorkerCycle({ repository: {}, ownerId, workerId }));
   await assert.rejects(() => runAahanaWorkerCycle({ repository: fakeRepository(), ownerId, workerId, leaseDurationMs: 1 }));
 });
+
+test("worker failure after checkpoint uses the checkpoint revision when releasing the lease", async () => {
+  const repository = fakeRepository();
+  const originalTransition = repository.transition.bind(repository);
+  repository.transition = async (input) => {
+    if (input.event === "complete") throw new Error("simulated completion failure");
+    return originalTransition(input);
+  };
+  await assert.rejects(
+    () => runAahanaWorkerCycle({ repository, ownerId, workerId, now: 100 }),
+    /simulated completion failure/,
+  );
+  const failure = repository.transitions.find((item) => item.event === "fail");
+  assert.equal(failure.expectedRevision, 2);
+  assert.equal(failure.now, 103);
+});
