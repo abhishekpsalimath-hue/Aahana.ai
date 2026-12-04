@@ -70,4 +70,94 @@ begin
     raise exception 'lease token was not cleared during recovery';
   end if;
   if token is null then raise exception 'claim did not issue a lease token'; end if;
+
+  -- Idempotency keys are unique per owner, not globally.
+  rec := jsonb_build_object('revision',1,'task',jsonb_build_object(
+    'taskId','ci-owner-b-task','ownerId',owner_b::text,'idempotencyKey','ci-idem-1',
+    'title','Owner B task','state','queued','workstream','core-assistant',
+    'actionScope','read-only','priority',50,'maxAttempts',3,'attempt',0
+  ));
+  duplicate_result := public.aahana_enqueue_agent_task_v2(owner_b,'ci-idem-1',rec,'{}'::jsonb);
+  if coalesce((duplicate_result->>'inserted')::boolean,false) is not true then
+    raise exception 'idempotency key incorrectly collided across owners';
+  end if;
+  if public.aahana_get_owned_agent_task_v2(owner_b,'ci-owner-b-task') is null then
+    raise exception 'second owner could not enqueue an independently scoped idempotency key';
+  end if;
+
+  -- A stale token cannot mutate a running task; the current token can.
+  rec := jsonb_set(
+    jsonb_set(
+      jsonb_set(claimed,'{revision}','3'::jsonb),
+      '{task,state}','"checkpointed"'::jsonb
+    ),
+    '{task,lease}','null'::jsonb
+  );
+  duplicate_result := public.aahana_compare_and_swap_agent_task_v2(
+    owner_a,task_id,2,rec,
+    jsonb_build_object('claimToken','cccccccc-cccc-4ccc-8ccc-cccccccccccc',
+      'occurredAt',(extract(epoch from now_at + interval '1 second')*1000)::bigint)
+  );
+  if coalesce((duplicate_result->>'updated')::boolean,true) then
+    raise exception 'stale claim token changed a running task';
+  end if;
+  duplicate_result := public.aahana_compare_and_swap_agent_task_v2(
+    owner_a,task_id,2,rec,
+    jsonb_build_object('claimToken',token,
+      'occurredAt',(extract(epoch from now_at + interval '1 second')*1000)::bigint)
+  );
+  if coalesce((duplicate_result->>'updated')::boolean,false) is not true then
+    raise exception 'valid unexpired claim token could not checkpoint task';
+  end if;
+
+  -- Revision CAS rejects a stale revision and returns the current record.
+  duplicate_result := public.aahana_compare_and_swap_agent_task_v2(
+    owner_a,task_id,2,rec,'{}'::jsonb
+  );
+  if coalesce((duplicate_result->>'updated')::boolean,true)
+     or duplicate_result #>> '{record,revision}' <> '3' then
+    raise exception 'revision conflict did not return the current record';
+  end if;
+
+  -- Draft-change work cannot complete until the owner approves that exact review.
+  rec := jsonb_build_object('revision',1,'task',jsonb_build_object(
+    'taskId','ci-draft-approval','ownerId',owner_a::text,'idempotencyKey','ci-draft-approval-idem',
+    'title','Owner reviewed draft','state','queued','workstream','creative-intelligence',
+    'actionScope','draft-change','priority',60,'maxAttempts',3,'attempt',0
+  ));
+  perform public.aahana_enqueue_agent_task_v2(owner_a,'ci-draft-approval-idem',rec,'{}'::jsonb);
+  rec := jsonb_set(
+    jsonb_set(rec,'{revision}','2'::jsonb),
+    '{task,state}','"awaiting-owner-review"'::jsonb
+  );
+  duplicate_result := public.aahana_compare_and_swap_agent_task_v2(
+    owner_a,'ci-draft-approval',1,rec,'{}'::jsonb
+  );
+  if coalesce((duplicate_result->>'updated')::boolean,false) is not true then
+    raise exception 'draft-change task could not enter owner review';
+  end if;
+  rec := jsonb_set(
+    jsonb_set(rec,'{revision}','3'::jsonb),
+    '{task,state}','"completed"'::jsonb
+  );
+  duplicate_result := public.aahana_compare_and_swap_agent_task_v2(
+    owner_a,'ci-draft-approval',2,rec,'{}'::jsonb
+  );
+  if coalesce((duplicate_result->>'updated')::boolean,true) then
+    raise exception 'draft-change task completed without owner approval';
+  end if;
+  rec := jsonb_set(
+    jsonb_set(rec,'{ownerApproval}',jsonb_build_object(
+      'approved',true,'approverId',owner_a::text,
+      'evidenceRef','test:ci-draft-review',
+      'approvedAt',(extract(epoch from now_at)*1000)::bigint
+    )),
+    '{revision}','3'::jsonb
+  );
+  duplicate_result := public.aahana_compare_and_swap_agent_task_v2(
+    owner_a,'ci-draft-approval',2,rec,'{}'::jsonb
+  );
+  if coalesce((duplicate_result->>'updated')::boolean,false) is not true then
+    raise exception 'owner-approved draft-change task did not complete';
+  end if;
 end $$;
