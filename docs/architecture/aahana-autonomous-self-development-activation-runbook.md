@@ -60,3 +60,15 @@ The migration is additive except for replacing the global idempotency index. Do 
 - Student Mode is excluded from this daily batch entirely, including read-only proposals, until the owner separately authorizes work there.
 - The daily batch policy is currently a pure planning component. It does not persist the proposals or start a worker. The v2 database migration and authenticated worker rollout gates above remain mandatory.
 - Worker concurrency stays at **one active task** until concurrency, lease-fencing, recovery and integration tests pass. A daily target of 25 does not mean 25 simultaneous code executions.
+
+
+## Guarded worker engine — implementation draft
+
+- Added a server-side worker-cycle library with a single-task claim limit and a bounded lease duration (5 seconds to 5 minutes).
+- Worker authorization uses a dedicated bearer secret with constant-time comparison; it returns false unless the explicit worker feature flag is `true` and the configured secret is at least 32 characters.
+- The engine dispatches only two exact read-only handler titles: `Prepare daily backlog proposal` and `List approved autonomous workstreams`. It does not accept a handler ID, command, path, provider request, or code from the task body.
+- Draft-change tasks and unknown read-only task titles are released without execution. Draft-change work remains subject to a separate owner-review and approval path.
+- Successful read-only work must write a checkpoint before completion. The repository and database CAS layer remain responsible for revision checks and lease fencing.
+- Unit tests cover worker authentication, one-task dispatch, draft-change release, unknown-handler release and lease bounds.
+
+This library is **not an active worker endpoint**. It must not be called from a public route or scheduled job until the v2 migration has passed disposable-database integration tests, the server-only secret and owner identity are configured under owner control, and a dedicated authenticated route has been reviewed. No production migration, worker activation or production deployment has occurred.
