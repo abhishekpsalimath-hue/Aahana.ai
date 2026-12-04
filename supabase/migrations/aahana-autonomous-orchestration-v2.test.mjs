@@ -25,6 +25,7 @@ describe("Aahana orchestration v2 migration safety contract", () => {
 
   it("only claims read-only work so draft changes cannot starve the worker", () => {
     assert.ok(migration.includes("and t.orchestration_record #>> '{task,actionScope}' = 'read-only'"));
+    assert.ok(migration.includes('and t.scheduled_at <= p_now'));
     assert.ok(migration.includes("-- This worker executes only allowlisted read-only work; draft changes remain queued for owner review."));
   });
 
