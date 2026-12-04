@@ -68,6 +68,7 @@ The migration is additive except for replacing the global idempotency index. Do 
 - Worker authorization uses a dedicated bearer secret with constant-time comparison; it returns false unless the explicit worker feature flag is `true` and the configured secret is at least 32 characters.
 - The engine dispatches only two exact read-only handler titles: `Prepare daily backlog proposal` and `List approved autonomous workstreams`. It does not accept a handler ID, command, path, provider request, or code from the task body.
 - Draft-change tasks and unknown read-only task titles are released without execution. Draft-change work remains subject to a separate owner-review and approval path.
+- The v2 claim query filters to `actionScope=read-only` and `scheduled_at <= p_now`, preventing draft-change queue starvation and early execution of future-scheduled tasks.
 - Successful read-only work must write a checkpoint before completion. The repository and database CAS layer remain responsible for revision checks and lease fencing.
 - Unit tests cover worker authentication, one-task dispatch, draft-change release, unknown-handler release and lease bounds.
 
