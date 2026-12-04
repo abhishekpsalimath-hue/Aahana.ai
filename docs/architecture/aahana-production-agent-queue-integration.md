@@ -52,3 +52,12 @@ The adapter accepts an injected server-side Supabase client and a separate verif
 - Do not copy or retarget the Preview secret into Production as a convenience. Production activation requires an explicit owner-controlled secret configuration and a separately reviewed worker authentication mechanism.
 - No Supabase Edge Functions are currently deployed. No worker endpoint is active, and no queue task has been executed.
 - The v2 migration has a static regression test for CAS lease fencing, PostgreSQL `LIMIT ... FOR UPDATE SKIP LOCKED` ordering, Student Mode read-only scope, and service-role-only RPC grants. This test does not replace executing the migration against a disposable PostgreSQL/Supabase database.
+
+## Owner-authenticated task intake — 2026-12-04
+
+- Added `POST /api/agent/tasks` for one owner-authenticated task request at a time and `GET /api/agent/tasks?taskId=...` for owner-scoped retrieval.
+- The API derives `ownerId` from the Supabase server session. The request cannot supply owner ID, task state, attempt count, lease, checkpoints, approval evidence, or arbitrary payload fields.
+- Task creation requires same-origin browser requests, a bounded JSON body, an explicit idempotency key, a registered workstream and an allowed action scope. Student Mode draft changes are rejected by the shared task validator.
+- The API is disabled unless `AAHANA_AUTONOMOUS_ORCHESTRATION_ENABLED=true`; that flag is not configured in Production. It also requires `SUPABASE_SECRET_KEY` on the server and the v2 RPC migration. Do not enable it before the migration and integration gates pass.
+- The API only accepts and reads tasks. It does not claim, execute, merge, deploy, or approve task changes. No worker endpoint is active.
+- Added unit tests for owner-derived identity, bounded task defaults, unsupported client fields, and Student Mode read-only enforcement.
