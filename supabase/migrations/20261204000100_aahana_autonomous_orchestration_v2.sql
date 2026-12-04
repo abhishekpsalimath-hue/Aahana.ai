@@ -348,7 +348,7 @@ begin
   if v_updated then
     insert into public.aahana_agent_task_events(task_id,event_type,severity,actor_type,actor_id,summary,details)
     values(v_id,coalesce(p_audit_event->>'event','task.updated'),'info',
-      coalesce(p_audit_event->>'actorType','system'),
+      coalesce(p_audit_event->>'actorType','owner'),
       case when p_audit_event->>'actorId' ~* '^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$'
         then (p_audit_event->>'actorId')::uuid else null end,
       'Task state updated',coalesce(p_audit_event,'{}'::jsonb) - 'claimToken');
