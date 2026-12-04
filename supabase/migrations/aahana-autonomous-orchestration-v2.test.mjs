@@ -11,8 +11,16 @@ describe("Aahana orchestration v2 migration safety contract", () => {
   it("contains one complete CAS function and one grants block", () => {
     assert.equal(migration.split("create or replace function public.aahana_compare_and_swap_agent_task_v2").length - 1, 1);
     assert.equal(migration.split("grant execute on function public.aahana_compare_and_swap_agent_task_v2").length - 1, 1);
-    assert.ok(migration.includes("return jsonb_build_object('updated',v_updated,'record',v_record);"));
-    assert.ok(!migration.includes("then true\n  v_updated := found"));
+    assert.equal(migration.split("return jsonb_build_object('updated',v_updated,'record',v_record);").length - 1, 1);
+    assert.ok(migration.trimEnd().endsWith("to service_role;"));
+  });
+
+  it("keeps the draft-change approval predicate syntactically complete", () => {
+    assert.ok(migration.includes(
+      "and coalesce(v_task #>> '{ownerApproval,approvedAt}','') ~ '^[0-9]+$'\n      )\n    )\n    and case",
+    ));
+    assert.equal(migration.split("and case\n      when t.status <> 'running' then true").length - 1, 1);
+    assert.ok(!migration.includes("~ '^[0-9]+    and case"));
   });
 
   it("uses LIMIT before FOR UPDATE SKIP LOCKED", () => {
