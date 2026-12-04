@@ -1,6 +1,6 @@
 const STEP_TYPES = new Set(["assistant", "approval", "delay", "internal"]);
 const ACTION_SCOPES = new Set(["read-only", "draft-change"]);
-const TERMINAL_STATES = new Set(["succeeded", "failed", "blocked", "cancelled"]);
+const TERMINAL_STATES = new Set(["succeeded", "blocked", "cancelled"]);
 const MAX_STEPS = 20;
 const freeze = (value) => Object.freeze(value);
 
