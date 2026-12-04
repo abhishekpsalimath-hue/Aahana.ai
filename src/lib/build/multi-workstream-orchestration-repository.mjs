@@ -243,6 +243,8 @@ export function createOrchestrationTaskRepository(adapter) {
         taskId,
         actorId: auditActorId,
         actorType: decisionRequired || auditActorId === ownerId ? "owner" : "worker",
+        // Carry the active lease token to the database CAS check, but strip it from persisted audit details.
+        claimToken: current.task.lease?.claimToken ?? null,
         fromState: current.task.state,
         toState: validatedNext.state,
         occurredAt: now,
