@@ -81,6 +81,11 @@ export async function POST(request, context) {
   if (!repository) return privateJson({ error: "The secure task service is not configured." }, 503);
 
   try {
+    const current = await repository.getOwned(user.id, taskId);
+    if (!current) return privateJson({ error: "Task not found." }, 404);
+    if (current.task.actionScope !== "draft-change" || current.task.state !== "awaiting-owner-review") {
+      return privateJson({ error: "Only draft changes awaiting owner review can be approved or rejected." }, 409);
+    }
     const result = await repository.transition({
       ownerId: user.id,
       taskId,
