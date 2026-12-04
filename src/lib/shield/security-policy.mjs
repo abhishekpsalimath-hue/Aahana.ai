@@ -53,7 +53,7 @@ export function evaluateShieldRequest({ request, policy } = {}) {
   }
   if (bodyBytes > maxBodyBytes) return freeze({ allowed: false, status: 413, reason: "body-too-large" });
   if (request.rateLimitRemaining !== undefined &&
-      (!Number.isSafeInteger(request.rateLimitRemaining) || request.rateLimitRemaining < 0)) {
+      (!Number.isSafeInteger(request.rateLimitRemaining) || request.rateLimitRemaining <= 0)) {
     return freeze({ allowed: false, status: 429, reason: "rate-limit-exhausted" });
   }
   return freeze({
