@@ -23,6 +23,11 @@ describe("Aahana orchestration v2 migration safety contract", () => {
     assert.ok(!migration.includes("~ '^[0-9]+    and case"));
   });
 
+  it("only claims read-only work so draft changes cannot starve the worker", () => {
+    assert.ok(migration.includes("and t.orchestration_record #>> '{task,actionScope}' = 'read-only'"));
+    assert.ok(migration.includes("-- This worker executes only allowlisted read-only work; draft changes remain queued for owner review."));
+  });
+
   it("uses LIMIT before FOR UPDATE SKIP LOCKED", () => {
     assert.ok(migration.includes("order by t.priority desc,t.scheduled_at asc,t.created_at asc\n  limit 1 for update skip locked;"));
     assert.ok(migration.includes("order by t.lease_expires_at\n    limit p_limit for update skip locked"));
