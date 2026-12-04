@@ -232,7 +232,7 @@ begin
     where t.owner_user_id=p_owner_user_id and t.status='running'
       and t.lease_expires_at < p_now and t.orchestration_record is not null
     order by t.lease_expires_at
-    for update skip locked limit p_limit
+    limit p_limit for update skip locked
   loop
     v_state := case when v_row.attempt_count >= v_row.max_attempts then 'failed'
       when jsonb_typeof(v_row.orchestration_record #> '{task,checkpoints}') = 'array'
