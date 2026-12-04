@@ -162,6 +162,7 @@ test("records checkpoints, requests owner review, verifies owner and completes d
     checkpoint: { checkpointId: "cp-1", summary: "Unit tests passed", evidenceRef: "ci://run/123" },
   });
   assert.equal(checkpointed.record.task.state, "checkpointed");
+  assert.equal(adapter.events.at(-1).claimToken, claimed.task.lease.claimToken);
   const review = await repository.transition({
     ownerId: "owner-1", taskId: "task-1", expectedRevision: checkpointed.record.revision,
     event: "request-owner-review", now: 130,
