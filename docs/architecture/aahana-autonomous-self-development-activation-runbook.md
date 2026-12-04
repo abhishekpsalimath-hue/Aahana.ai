@@ -51,3 +51,12 @@ The migration is deliberately not applied to production. It needs SQL review and
 ## Rollback
 
 The migration is additive except for replacing the global idempotency index. Do not run a down migration that drops the new columns or functions after tasks have been enqueued. Before activation, rollback may restore the original global index only if idempotency values remain globally unique. After activation, preserve task records and use a forward corrective migration instead.
+
+
+## Daily 25-task planning target — 2026-12-04
+
+- The daily autonomous planning policy targets up to **25 evidence-backed tasks per day**. It applies idempotency filtering, deterministic priority ordering, bounded signal counts and the remaining daily quota.
+- Draft-change proposals explicitly require owner review. No task is automatically approved, accepted, merged or deployed.
+- Student Mode is excluded from this daily batch entirely, including read-only proposals, until the owner separately authorizes work there.
+- The daily batch policy is currently a pure planning component. It does not persist the proposals or start a worker. The v2 database migration and authenticated worker rollout gates above remain mandatory.
+- Worker concurrency stays at **one active task** until concurrency, lease-fencing, recovery and integration tests pass. A daily target of 25 does not mean 25 simultaneous code executions.
