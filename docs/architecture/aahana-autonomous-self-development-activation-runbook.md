@@ -72,3 +72,7 @@ The migration is additive except for replacing the global idempotency index. Do 
 - Unit tests cover worker authentication, one-task dispatch, draft-change release, unknown-handler release and lease bounds.
 
 This library is **not an active worker endpoint**. It must not be called from a public route or scheduled job until the v2 migration has passed disposable-database integration tests, the server-only secret and owner identity are configured under owner control, and a dedicated authenticated route has been reviewed. No production migration, worker activation or production deployment has occurred.
+
+- Added a private `POST /api/agent/worker` entrypoint. It accepts no task payload; owner ID and worker ID are server-configured, and it requires both `AAHANA_AUTONOMOUS_ORCHESTRATION_ENABLED=true` and `AAHANA_WORKER_ENABLED=true`, plus a dedicated bearer secret.
+- The worker route's owner-decision verifier always denies approval; the worker cannot approve draft changes. Route configuration and this boundary have static regression coverage.
+- The route remains disabled unless both flags and credentials are explicitly configured. Do not configure or invoke it until the v2 migration and disposable-database tests pass.
