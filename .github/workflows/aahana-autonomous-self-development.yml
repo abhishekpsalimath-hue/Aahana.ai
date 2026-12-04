@@ -1,0 +1,73 @@
+name: Aahana Autonomous Self-Development Checks
+
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - "src/lib/build/**"
+      - "supabase/migrations/**"
+      - "supabase/tests/**"
+      - "docs/architecture/aahana-autonomous-self-development-activation-runbook.md"
+      - "package.json"
+      - ".github/workflows/aahana-autonomous-self-development.yml"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: aahana-autonomous-self-development-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  unit-tests:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install dependencies without lifecycle scripts
+        run: npm install --ignore-scripts --no-package-lock --no-audit --no-fund
+      - name: Run complete unit test suite
+        run: npm test
+
+  postgres-lifecycle:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: aahana_ci
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres -d aahana_ci"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Install PostgreSQL client
+        run: sudo apt-get update && sudo apt-get install -y postgresql-client
+      - name: Build disposable baseline schema
+        env:
+          PGPASSWORD: postgres
+        run: psql -v ON_ERROR_STOP=1 -h localhost -U postgres -d aahana_ci -f supabase/tests/aahana-orchestration-v2-fixture.sql
+      - name: Apply orchestration migration to disposable PostgreSQL
+        env:
+          PGPASSWORD: postgres
+        run: psql -v ON_ERROR_STOP=1 -h localhost -U postgres -d aahana_ci -f supabase/migrations/20261204000100_aahana_autonomous_orchestration_v2.sql
+      - name: Exercise enqueue, idempotency, owner isolation, claims and lease recovery
+        env:
+          PGPASSWORD: postgres
+        run: psql -v ON_ERROR_STOP=1 -h localhost -U postgres -d aahana_ci -f supabase/tests/aahana-orchestration-v2-lifecycle.sql
+      - name: Verify concurrent claims use SKIP LOCKED
+        env:
+          DATABASE_URL: postgresql://postgres:postgres@localhost:5432/aahana_ci
+        run: bash supabase/tests/aahana-orchestration-v2-concurrency.sh

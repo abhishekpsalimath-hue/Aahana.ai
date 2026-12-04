@@ -150,7 +150,8 @@ test("claims a single task atomically with owner, worker, attempt and lease chec
 });
 
 test("records checkpoints, requests owner review, verifies owner and completes draft work", async () => {
-  const repository = createOrchestrationTaskRepository(makeAdapter());
+  const adapter = makeAdapter();
+  const repository = createOrchestrationTaskRepository(adapter);
   await repository.enqueue(makeTask());
   const claimed = await repository.claimNext({
     ownerId: "owner-1", workerId: "worker-1", workstream: "core-assistant",
@@ -162,6 +163,7 @@ test("records checkpoints, requests owner review, verifies owner and completes d
     checkpoint: { checkpointId: "cp-1", summary: "Unit tests passed", evidenceRef: "ci://run/123" },
   });
   assert.equal(checkpointed.record.task.state, "checkpointed");
+  assert.equal(adapter.events.at(-1).claimToken, claimed.task.lease.claimToken);
   const review = await repository.transition({
     ownerId: "owner-1", taskId: "task-1", expectedRevision: checkpointed.record.revision,
     event: "request-owner-review", now: 130,

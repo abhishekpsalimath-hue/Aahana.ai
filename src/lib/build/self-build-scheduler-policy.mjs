@@ -1,4 +1,12 @@
-const WORKSTREAMS = new Set(["core-assistant", "creative-intelligence", "autonomous-agent"]);
+import { AAHANA_WORKSTREAM_REGISTRY } from "./workstream-registry.mjs";
+
+// Draft-changing autonomous work may target every registered stream except
+// Student Mode, which remains strictly read-only.
+const WORKSTREAMS = new Set(
+  AAHANA_WORKSTREAM_REGISTRY
+    .filter((entry) => entry.allowedActionScopes.includes("draft-change"))
+    .map((entry) => entry.id)
+);
 const SOURCES = new Set(["health-check", "test-failure", "backlog", "evaluation"]);
 const DEFAULT_MIN_INTERVAL_MS = 30 * 60 * 1000;
 const MAX_SIGNALS = 100;

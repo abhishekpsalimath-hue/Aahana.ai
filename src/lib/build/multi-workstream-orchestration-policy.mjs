@@ -1,8 +1,6 @@
-// Current owner-approved autonomous scope: Core Assistant, Creative Intelligence, Autonomous Agent.
-// Student Mode and all other workstreams remain excluded until explicitly re-authorised.
-const WORKSTREAMS = Object.freeze([
-  "core-assistant", "creative-intelligence", "autonomous-agent",
-]);
+import { AAHANA_WORKSTREAM_IDS, isAahanaWorkstreamActionAllowed } from "./workstream-registry.mjs";
+
+const WORKSTREAMS = AAHANA_WORKSTREAM_IDS;
 const WORKSTREAM_SET = new Set(WORKSTREAMS);
 const MAX_TASKS = 500;
 
@@ -40,7 +38,7 @@ export function selectParallelWorkstreamCandidates({
     throw new TypeError("Active workstreams and idempotency collections must be arrays.");
   }
   if (!Number.isInteger(maxWorkstreams) || maxWorkstreams < 1 || maxWorkstreams > WORKSTREAMS.length) {
-    throw new RangeError("maxWorkstreams must be between 1 and 3.");
+    throw new RangeError(`maxWorkstreams must be between 1 and ${WORKSTREAMS.length}.`);
   }
   timestamp(now, "now");
   if (afterWorkstream !== null && !WORKSTREAM_SET.has(afterWorkstream)) throw new Error("afterWorkstream is not an approved Aahana workstream.");
@@ -165,6 +163,7 @@ export function validateOrchestrationTaskRecord(record) {
   const actionScope = boundedText(record.actionScope, "actionScope", 30);
   if (!WORKSTREAM_SET.has(workstream)) throw new Error("Task workstream is outside the approved Aahana scope.");
   if (actionScope !== "read-only" && actionScope !== "draft-change") throw new Error("Task action scope is protected.");
+  if (!isAahanaWorkstreamActionAllowed(workstream, actionScope)) throw new Error("Task action scope is not approved for this workstream.");
   if (!TASK_STATES.has(record.state)) throw new Error("Task state is not recognised.");
   if (!Number.isInteger(record.priority) || record.priority < 0 || record.priority > 100) throw new RangeError("Task priority must be an integer from 0 to 100.");
   if (!Number.isInteger(record.attempt) || record.attempt < 0 || record.attempt > 20) throw new RangeError("Task attempt must be an integer from 0 to 20.");
