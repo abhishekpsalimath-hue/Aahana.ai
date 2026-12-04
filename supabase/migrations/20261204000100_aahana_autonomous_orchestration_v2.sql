@@ -329,7 +329,10 @@ begin
         and v_task #>> '{ownerApproval,approved}' = 'true'
         and v_task #>> '{ownerApproval,approverId}' = p_owner_user_id::text
         and coalesce(length(v_task #>> '{ownerApproval,evidenceRef}'),0) between 1 and 300
-        and coalesce(v_task #>> '{ownerApproval,approvedAt}','') ~ '^[0-9]+
+        and coalesce(v_task #>> '{ownerApproval,approvedAt}','') ~ '^[0-9]+$'
+      )
+    )
+    and case
       when t.status <> 'running' then true
       else
         coalesce(p_audit_event ->> 'claimToken' ~* '^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$', false)
