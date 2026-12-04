@@ -11,6 +11,7 @@ test("owner decision route is disabled unless orchestration is enabled", () => {
 test("owner identity is taken from the authenticated server session, never the request body", () => {
   assert.ok(route.includes("sessionClient.auth.getUser()"));
   assert.ok(route.includes("approverId: user.id"));
+  assert.ok(route.includes('current.task.actionScope !== "draft-change" || current.task.state !== "awaiting-owner-review"'));
   assert.ok(!route.includes("approverId: body."));
   assert.ok(route.includes("taskOwnerId === ownerId && approverId === ownerId"));
 });
