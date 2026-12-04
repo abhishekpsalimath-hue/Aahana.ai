@@ -222,7 +222,7 @@ export function getDailyAutonomousBacklogSignals({ date, now = Date.now() } = {}
     actionScope: task.actionScope,
     source: "backlog",
     priority: task.priority,
-    createdAt: now + index,
+    createdAt: now,
   })));
 }
 
