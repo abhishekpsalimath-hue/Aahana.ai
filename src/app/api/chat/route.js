@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { createClient } from "@/lib/supabase/server";
 import { createSseContentParser } from "@/lib/chat/sse-content-parser.mjs";
+import { finishAssistantStream } from "@/lib/chat/stream-completion.mjs";
 import { readBoundedJson } from "@/lib/chat/bounded-json.mjs";
 import { readBoundedMultipartFormData } from "@/lib/chat/bounded-multipart.mjs";
 import { readBoundedResponseJson } from "@/lib/http/bounded-request-body.mjs";
@@ -501,8 +502,21 @@ export async function POST(request) {
       p_conversation_id: conversationId,
       p_content: prepareAssistantReplyForPersistence(verifiedResearchReply),
     });
-    await supabase.from("conversations").update({ updated_at: new Date().toISOString() }).eq("id", conversationId);
-    if (saveError) console.error("Aahana research reply persistence failed:", saveError.message);
+    if (saveError) {
+      console.error("Aahana research reply persistence failed:", saveError.message);
+      return NextResponse.json({
+        error: "Aahana verified the research but could not save it to this conversation. Please retry.",
+        code: "RESEARCH_REPLY_PERSISTENCE_FAILED",
+      }, { status: 503 });
+    }
+    const { error: timestampError } = await supabase
+      .from("conversations")
+      .update({ updated_at: new Date().toISOString() })
+      .eq("id", conversationId);
+    if (timestampError) {
+      // The reply itself is already saved; timestamp maintenance must not hide it.
+      console.error("Aahana research conversation timestamp update failed:", timestampError.message);
+    }
     return new Response(verifiedResearchReply, {
       headers: {
         "Content-Type": "text/plain; charset=utf-8",
@@ -538,15 +552,25 @@ export async function POST(request) {
         if (clientCancelled || request.signal.aborted) return;
         finished = true;
 
-        if (fullReply.trim()) {
-          const { error: saveError } = await supabase.rpc("save_ai_reply", {
-            p_conversation_id: conversationId,
-            p_content: prepareAssistantReplyForPersistence(fullReply),
-          });
-          await supabase.from("conversations").update({ updated_at: new Date().toISOString() }).eq("id", conversationId);
-          if (saveError) console.error("Aahana reply persistence failed:", saveError.message);
-        }
-        controller.close();
+        await finishAssistantStream({
+          reply: fullReply,
+          persist: async () => {
+            const { error: saveError } = await supabase.rpc("save_ai_reply", {
+              p_conversation_id: conversationId,
+              p_content: prepareAssistantReplyForPersistence(fullReply),
+            });
+            if (saveError) throw saveError;
+            const { error: updateError } = await supabase
+              .from("conversations")
+              .update({ updated_at: new Date().toISOString() })
+              .eq("id", conversationId);
+            if (updateError) throw updateError;
+          },
+          onPersistenceError: (error) => {
+            console.error("Aahana reply persistence failed:", error?.message || "unknown error");
+          },
+          close: () => controller.close(),
+        });
       } catch (error) {
         if (!clientCancelled && !request.signal.aborted) {
           console.error("Aahana stream failed:", error?.message || "unknown error");
