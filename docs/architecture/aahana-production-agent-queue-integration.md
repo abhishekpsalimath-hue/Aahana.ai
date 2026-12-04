@@ -44,3 +44,11 @@ The adapter accepts an injected server-side Supabase client and a separate verif
 3. Wire the adapter into the existing repository facade behind a disabled-by-default feature flag.
 4. Run integration tests with a single worker and synthetic tasks; Student Mode remains read-only.
 5. Only after explicit owner approval, apply the migration and deploy the worker. Do not activate paid providers or auto-merge/deploy generated code.
+
+## Environment and activation audit — 2026-12-04
+
+- The Vercel project currently has `SUPABASE_SECRET_KEY` configured for **Preview only**. No production-targeted Supabase secret/service-role key or dedicated worker invocation secret was present in the environment-variable inventory.
+- The production environment has the Supabase URL and publishable key only; those credentials are not sufficient for the service-role-only v2 RPCs.
+- Do not copy or retarget the Preview secret into Production as a convenience. Production activation requires an explicit owner-controlled secret configuration and a separately reviewed worker authentication mechanism.
+- No Supabase Edge Functions are currently deployed. No worker endpoint is active, and no queue task has been executed.
+- The v2 migration has a static regression test for CAS lease fencing, PostgreSQL `LIMIT ... FOR UPDATE SKIP LOCKED` ordering, Student Mode read-only scope, and service-role-only RPC grants. This test does not replace executing the migration against a disposable PostgreSQL/Supabase database.
