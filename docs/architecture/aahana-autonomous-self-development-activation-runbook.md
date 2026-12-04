@@ -86,3 +86,13 @@ This library is **not an active worker endpoint**. It must not be called from a 
 - The current lifecycle suite checks idempotent enqueue, owner-scoped reads, read-only/due-time claim filtering, owner isolation during claim, and expired-lease recovery.
 - This is a real PostgreSQL execution test, not a production migration and not a clone of the production schema. It does not yet prove simultaneous competing claims, stale-token CAS rejection, revision-conflict behavior, or compatibility with every production trigger/constraint.
 - Production migration, worker activation, deployment and merge remain blocked until the remaining database cases and production-schema compatibility review are complete.
+
+
+## Expanded database verification — 2026-12-04
+
+- The disposable PostgreSQL lifecycle fixture now mirrors the live queue's status, source, priority, approval, lease, retry, title/task length, idempotency, and audit-event constraints.
+- The migration and lifecycle suite passed on PostgreSQL 16 after adding regression checks for same idempotency key across distinct owners, stale claim-token rejection, valid lease checkpointing, revision conflict handling, and owner approval before draft-change completion.
+- A separate two-session test now exercises `FOR UPDATE SKIP LOCKED`: while a higher-priority task row is locked by one transaction, a competing worker must claim the next eligible task; after lock release, the first task must become claimable.
+- The latest verified application commit also passed the full unit suite and Experience Lab production build. The preview deployment reached READY.
+- These checks are not production activation. The migration remains unapplied in Supabase Production; the production-only service key and worker credentials/owner identity are not configured. The owner-review API also has no integrated review UI yet.
+- Do not merge or promote this batch as an active autonomous worker release until the concurrency test passes, production secrets are configured directly in the Vercel Production environment, and the owner-review workflow is operational. Student Mode remains untouched.
