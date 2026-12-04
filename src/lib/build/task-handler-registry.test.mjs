@@ -1,0 +1,61 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import {
+  AAHANA_TASK_HANDLER_IDS,
+  getAahanaTaskHandler,
+  runAahanaTaskHandler,
+} from "./task-handler-registry.mjs";
+
+test("exposes only explicit read-only handler identifiers", () => {
+  assert.deepEqual(AAHANA_TASK_HANDLER_IDS, [
+    "agent.daily-backlog.prepare",
+    "agent.workstream.inventory",
+  ]);
+  assert.equal(getAahanaTaskHandler("arbitrary.shell"), null);
+  assert.equal(getAahanaTaskHandler("agent.daily-backlog.prepare").actionScope, "read-only");
+});
+
+test("prepares the bounded 25-task proposal without persistence or execution", () => {
+  const result = runAahanaTaskHandler({
+    handlerId: "agent.daily-backlog.prepare",
+    input: { date: "2026-12-04", now: 1000 },
+  });
+  assert.equal(result.result.batch.proposedToday, 25);
+  assert.equal(result.result.batch.tasks.length, 25);
+  assert.equal(result.result.executionStarted, false);
+  assert.equal(result.result.persistencePerformed, false);
+  assert.equal(result.result.ownerApprovalRequired, true);
+  assert.equal(result.sideEffectsPerformed, false);
+  assert.equal(result.outputBytes <= 64 * 1024, true);
+});
+
+test("inventory excludes Student Mode entirely", () => {
+  const result = runAahanaTaskHandler({ handlerId: "agent.workstream.inventory" });
+  assert.equal(result.result.workstreams.some((item) => item.id === "student-mode"), false);
+  assert.deepEqual(result.result.excludedWorkstreams, ["student-mode"]);
+  assert.equal(result.sideEffectsPerformed, false);
+});
+
+test("fails closed for unknown handlers, extra input fields and invalid dates", () => {
+  assert.throws(() => runAahanaTaskHandler({ handlerId: "unknown" }), /not registered/);
+  assert.throws(() => runAahanaTaskHandler({
+    handlerId: "agent.workstream.inventory", input: { command: "run arbitrary code" },
+  }), /unsupported fields/);
+  assert.throws(() => runAahanaTaskHandler({
+    handlerId: "agent.daily-backlog.prepare", input: { date: "2026-02-30", now: 1 },
+  }), /valid calendar date/);
+  assert.throws(() => runAahanaTaskHandler({
+    handlerId: "agent.daily-backlog.prepare", input: { date: "2026-12-04", now: -1 },
+  }), /non-negative/);
+  assert.throws(() => runAahanaTaskHandler({
+    handlerId: "agent.daily-backlog.prepare",
+    input: { date: "2026-12-04", now: 1, payload: "not accepted" },
+  }), /unsupported fields/);
+});
+
+test("does not accept task records or user-controlled handler implementations", () => {
+  assert.throws(() => runAahanaTaskHandler({
+    handlerId: "agent.daily-backlog.prepare",
+    input: { date: "2026-12-04", now: 1, run: () => "unsafe" },
+  }), /unsupported fields/);
+});
