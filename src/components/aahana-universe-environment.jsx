@@ -253,7 +253,7 @@ export default function AahanaUniverseEnvironment() {
 
     // Real mission vignettes live in the Core Assistant universe scene only.
     // Their positions are explanatory, not live spacecraft ephemerides.
-    const missionLayer = buildRealMissionLayer({ scene, universe, planetA, planetB, moon, blackHole, compact });
+    const missionLayer = buildRealMissionLayer({ scene, universe, planetA, planetB, moon, blackHole, cosmicWeb, compact });
     selectableObjects.push(...missionLayer.selectables);
 
     // Dense, multi-scale stars with individual colour, size and subtle twinkle.
