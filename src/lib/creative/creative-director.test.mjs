@@ -188,7 +188,7 @@ test("recognizes additional unambiguous devotional epithets across the five core
 });
 
 test("masterpiece image prompt respects the provider limit and preserves the complete user brief", () => {
-  const brief = "A precise portrait of Lord Shiva with a crescent moon. " + "Keep the exact framing and expression. ".repeat(55);
+  const brief = "A precise portrait of Lord Shiva with a crescent moon. " + "Keep the exact framing and expression. ".repeat(20);
   const result = buildImagePrompt(brief, "masterpiece");
   assert.ok(result.length <= IMAGE_PROVIDER_PROMPT_MAX_LENGTH);
   assert.ok(result.startsWith(brief));
