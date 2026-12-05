@@ -71,10 +71,15 @@ function makeCraft(kind, palette) {
 }
 
 function addLabelAnchor(object, id, name, fact, selectables) {
-  object.userData.universeName = name;
-  object.userData.universeFact = fact;
-  object.userData.universeId = id;
-  selectables.push(object);
+  const assign = (target) => {
+    target.userData.universeName = name;
+    target.userData.universeFact = fact;
+    target.userData.universeId = id;
+    if (target.isMesh || target.isPoints) selectables.push(target);
+  };
+  assign(object);
+  object.traverse?.((child) => { if (child !== object && (child.isMesh || child.isPoints)) assign(child); });
+  if (!object.isMesh && !object.isPoints && !object.children?.some((child) => child.isMesh || child.isPoints)) selectables.push(object);
 }
 
 export function buildRealMissionLayer({ scene, universe, planetA, planetB, moon, blackHole, compact = false }) {
