@@ -205,11 +205,16 @@ if(uSurfaceStyle<.5){
       return shell;
     };
     const atmosphereA=makeAtmosphere(planetA,0x9e83ff,1.085);
-    const atmosphereB=makeAtmosphere(planetB,0x69c8df,1.075);\n    const atmosphereC=makeAtmosphere(planetC,0x75c7e8,1.065);\n    const atmosphereD=makeAtmosphere(planetD,0xc4a0ef,1.055);
+    const atmosphereB=makeAtmosphere(planetB,0x69c8df,1.075);
+    const atmosphereC=makeAtmosphere(planetC,0x75c7e8,1.065);\n    const atmosphereD=makeAtmosphere(planetD,0xc4a0ef,1.055);
     const selectableObjects = [planetA, planetB, moon, planetC, planetD, moonC, moonD, galaxy];
     planetA.userData.universeName = "Violet planet";
     planetB.userData.universeName = "Ocean planet";
-    moon.userData.universeName = "Moon";\n    planetC.userData.universeName = "Azure gas giant";\n    planetD.userData.universeName = "Violet terrestrial world";\n    moonC.userData.universeName = "Outer moon";\n    moonD.userData.universeName = "Ice moon";
+    moon.userData.universeName = "Moon";
+    planetC.userData.universeName = "Azure gas giant";
+    planetD.userData.universeName = "Violet terrestrial world";
+    moonC.userData.universeName = "Outer moon";
+    moonD.userData.universeName = "Ice moon";
     galaxy.userData.universeName = "Spiral galaxy";
 
     // Dense, multi-scale stars with individual colour, size and subtle twinkle.
@@ -477,10 +482,21 @@ if(uSurfaceStyle<.5){
         planetA.rotation.y = elapsed * 0.025;
         planetB.rotation.y = -elapsed * 0.018;
         atmosphereA.rotation.y = elapsed * 0.025;
-        atmosphereB.rotation.y = -elapsed * 0.018;\n        planetC.rotation.y = elapsed * 0.012;\n        planetD.rotation.y = -elapsed * 0.009;\n        moonC.rotation.y = elapsed * 0.04;\n        moonD.rotation.y = -elapsed * 0.03;\n        atmosphereC.rotation.y = elapsed * 0.012;\n        atmosphereD.rotation.y = -elapsed * 0.009;\n        ringsC.rotation.y = Math.sin(elapsed * 0.025) * 0.025;\n        ringsD.rotation.y = Math.cos(elapsed * 0.018) * 0.02;
+        atmosphereB.rotation.y = -elapsed * 0.018;
+        planetC.rotation.y = elapsed * 0.012;
+        planetD.rotation.y = -elapsed * 0.009;
+        moonC.rotation.y = elapsed * 0.04;
+        moonD.rotation.y = -elapsed * 0.03;
+        atmosphereC.rotation.y = elapsed * 0.012;
+        atmosphereD.rotation.y = -elapsed * 0.009;
+        ringsC.rotation.y = Math.sin(elapsed * 0.025) * 0.025;
+        ringsD.rotation.y = Math.cos(elapsed * 0.018) * 0.02;
         planetRing.rotation.z = -0.32 + Math.sin(elapsed * 0.08) * 0.025;
         clusters.rotation.y = Math.sin(elapsed * 0.06) * 0.025;
-        cosmicWeb.rotation.y = Math.sin(elapsed * 0.018) * 0.012;\n        disk.rotation.z = -.2 + elapsed * .018;\n        innerDisk.rotation.z = -.2 - elapsed * .026;\n        asteroidField.rotation.y = elapsed * .012;
+        cosmicWeb.rotation.y = Math.sin(elapsed * 0.018) * 0.012;
+        disk.rotation.z = -.2 + elapsed * .018;
+        innerDisk.rotation.z = -.2 - elapsed * .026;
+        asteroidField.rotation.y = elapsed * .012;
       }
       renderer.render(scene, camera);
     };
