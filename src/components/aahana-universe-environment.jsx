@@ -108,6 +108,58 @@ export default function AahanaUniverseEnvironment() {
     const clusters=new THREE.Points(clusterGeometry,new THREE.PointsMaterial({color:0xd9c7ff,size:compact?.035:.045,transparent:true,opacity:.58,depthWrite:false}));
     universe.add(clusters);
 
+
+    // Large-scale cosmic web: faint filaments connect distant galaxy-cluster nodes.
+    // This is an artistic visualization of observed large-scale structure, not a literal map.
+    const cosmicWeb = new THREE.Group();
+    universe.add(cosmicWeb);
+    const filamentMaterial = new THREE.MeshBasicMaterial({
+      color: 0x9a82d8, transparent: true, opacity: compact ? 0.12 : 0.17,
+      blending: THREE.AdditiveBlending, depthWrite: false,
+    });
+    const filamentPaths = [
+      [[-18,7,-58],[-12,5,-54],[-7,3,-52],[0,1,-50],[8,4,-53],[15,7,-58],[21,8,-62]],
+      [[-18,7,-58],[-16,1,-55],[-12,-5,-56],[-7,-9,-60]],
+      [[-7,3,-52],[-5,-2,-57],[-2,-7,-62],[4,-10,-66]],
+      [[0,1,-50],[4,0,-55],[9,-2,-60],[14,-5,-65],[19,-8,-70]],
+      [[8,4,-53],[9,9,-59],[13,12,-65],[18,13,-72]],
+      [[-12,-5,-56],[-6,-4,-63],[0,-3,-68],[7,-1,-73]],
+      [[-2,-7,-62],[2,-3,-68],[6,2,-73],[10,7,-78]],
+    ];
+    filamentPaths.forEach((path) => {
+      const curve = new THREE.CatmullRomCurve3(path.map(([x,y,z]) => new THREE.Vector3(x,y,z)));
+      const filament = new THREE.Mesh(new THREE.TubeGeometry(curve, 36, compact ? 0.025 : 0.032, 5, false), filamentMaterial);
+      cosmicWeb.add(filament);
+    });
+    const clusterNodePositions = [
+      [-18,7,-58],[-7,3,-52],[0,1,-50],[8,4,-53],[15,7,-58],
+      [-12,-5,-56],[-2,-7,-62],[7,-1,-73],[18,13,-72],[19,-8,-70],
+    ];
+    const nodeGeometry = new THREE.BufferGeometry();
+    nodeGeometry.setAttribute("position", new THREE.Float32BufferAttribute(clusterNodePositions.flat(), 3));
+    const nodeMaterial = new THREE.PointsMaterial({
+      color: 0xd7c5ff, size: compact ? 0.16 : 0.22, transparent: true,
+      opacity: 0.78, sizeAttenuation: true, depthWrite: false,
+    });
+    const clusterNodes = new THREE.Points(nodeGeometry, nodeMaterial);
+    cosmicWeb.add(clusterNodes);
+
+    // Small, flattened galaxy forms sit at selected nodes to give the web scale.
+    const distantGalaxies = new THREE.Group();
+    clusterNodePositions.slice(0, 7).forEach(([x,y,z], index) => {
+      const disk = new THREE.Mesh(
+        new THREE.CircleGeometry(index % 2 ? 0.52 : 0.34, 28),
+        new THREE.MeshBasicMaterial({
+          color: index % 2 ? 0x8e78bd : 0x6e9db8,
+          transparent: true, opacity: 0.2, side: THREE.DoubleSide, depthWrite: false,
+        })
+      );
+      disk.position.set(x + (index % 2 ? 0.5 : -0.35), y + 0.28, z - 0.8);
+      disk.rotation.set(0.45 + index * 0.12, 0.2, index * 0.37);
+      distantGalaxies.add(disk);
+    });
+    cosmicWeb.add(distantGalaxies);
+
     const pointer = { x: 0, y: 0, tx: 0, ty: 0 };
     const onPointerMove = (event) => {
       const rect = host.getBoundingClientRect();
