@@ -158,17 +158,19 @@ export default function AahanaUniverseEnvironment() {
       camera.position.y = 2.3 - pointer.y * 1.2;
       camera.lookAt(pointer.x * 0.5, 1.3 - pointer.y * 0.25, -5.5);
       if (!reducedMotion) {
-        // The universe approaches the person in the Assistant workspace.
-        // The camera stays observer-centred; the environment itself advances.
-        const approach = 0.5 - 0.5 * Math.cos(elapsed * 0.115);
-        universeFlow.position.z = approach * 3.8;
-        universeFlow.scale.setScalar(1 + approach * 0.075);
-        gateway.rotation.y = Math.sin(elapsed * 0.12) * 0.035 + approach * 0.018;
-        inner.material.uniforms.uTime.value = elapsed;
-        pylons.children.forEach((item, index) => {
-          if (index % 2 === 1) item.material.opacity = 0.52 + Math.sin(elapsed * 0.7 + index) * 0.12;
-        });
-        floor.position.z = (elapsed * 0.16) % 2.2;
+        // The cosmos moves around the observer: slow parallax, drifting clouds and stellar light.
+        const approach = 0.5 - 0.5 * Math.cos(elapsed * 0.075);
+        universeFlow.position.z = approach * 1.15;
+        universeFlow.scale.setScalar(1 + approach * 0.018);
+        universe.rotation.y = Math.sin(elapsed * 0.035) * 0.018 + pointer.x * 0.035;
+        universe.rotation.x = Math.sin(elapsed * 0.025) * 0.009 - pointer.y * 0.025;
+        nebulaMaterials.forEach((material, index) => { material.uniforms.uTime.value = elapsed + index * 7.0; });
+        galaxyMaterial.uniforms.uTime.value = elapsed;
+        starLayers.forEach(({material, depth}) => { material.uniforms.uTime.value = elapsed + Math.abs(depth) * 0.04; });
+        planetA.rotation.y = elapsed * 0.025;
+        planetB.rotation.y = -elapsed * 0.018;
+        planetRing.rotation.z = -0.32 + Math.sin(elapsed * 0.08) * 0.025;
+        clusters.rotation.y = Math.sin(elapsed * 0.06) * 0.025;
       }
       renderer.render(scene, camera);
     };
