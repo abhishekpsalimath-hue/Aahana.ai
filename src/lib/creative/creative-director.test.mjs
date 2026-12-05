@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { buildImagePrompt, buildImageEditPrompt, buildVideoPrompt, getCreativeProviderStatus } from "./creative-director.mjs";
+import { buildImagePrompt, buildImageEditPrompt, buildVideoPrompt, getCreativeProviderStatus, IMAGE_PROVIDER_PROMPT_MAX_LENGTH } from "./creative-director.mjs";
 
 test("masterpiece image direction adds composition, lighting, and detail guidance", () => {
   const prompt = buildImagePrompt("A glass perfume bottle on black marble", "masterpiece");
@@ -188,7 +188,6 @@ test("recognizes additional unambiguous devotional epithets across the five core
 });
 
 test("masterpiece image prompt respects the provider limit and preserves the complete user brief", () => {
-  const { IMAGE_PROVIDER_PROMPT_MAX_LENGTH } = await import("./creative-director.mjs");
   const brief = "A precise portrait of Lord Shiva with a crescent moon. " + "Keep the exact framing and expression. ".repeat(55);
   const result = buildImagePrompt(brief, "masterpiece");
   assert.ok(result.length <= IMAGE_PROVIDER_PROMPT_MAX_LENGTH);
