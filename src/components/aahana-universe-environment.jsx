@@ -3,6 +3,7 @@
 import { useEffect, useRef } from "react";
 import * as THREE from "three";
 import { getUniverseRenderProfile } from "@/lib/universe/render-quality.mjs";
+import { buildRealMissionLayer } from "@/lib/universe/real-mission-layer.mjs";
 
 export default function AahanaUniverseEnvironment() {
   const hostRef = useRef(null);
@@ -250,6 +251,11 @@ export default function AahanaUniverseEnvironment() {
     moon.userData.universeName = "Moon";
     galaxy.userData.universeName = "Spiral galaxy";
 
+    // Real mission vignettes live in the Core Assistant universe scene only.
+    // Their positions are explanatory, not live spacecraft ephemerides.
+    const missionLayer = buildRealMissionLayer({ scene, universe, planetA, planetB, moon, blackHole, compact });
+    selectableObjects.push(...missionLayer.selectables);
+
     // Dense, multi-scale stars with individual colour, size and subtle twinkle.
     const starLayers=[];
     const starColors=[new THREE.Color(0xffffff),new THREE.Color(0xc9b4ff),new THREE.Color(0x8ed9ed),new THREE.Color(0xffd8ed)];
@@ -447,7 +453,9 @@ export default function AahanaUniverseEnvironment() {
       frame = requestAnimationFrame(draw);
       if (time - last < renderProfile().frameIntervalMs) return;
       last = time;
-      const elapsed = clock.getElapsedTime();
+      const delta = Math.min(clock.getDelta(), 0.05);
+      const elapsed = clock.elapsedTime;
+      missionLayer.update(delta, reducedMotion);
       pointer.x += (pointer.tx - pointer.x) * 0.035;
       pointer.y += (pointer.ty - pointer.y) * 0.035;
       cameraTarget.lerp(cameraTargetGoal, 0.045);
@@ -524,6 +532,7 @@ export default function AahanaUniverseEnvironment() {
       window.removeEventListener("pointercancel", onPointerUp, true);
       window.removeEventListener("wheel", onWheel, true);
       window.removeEventListener("aahana-universe-control", onUniverseControl);
+      missionLayer.dispose();
       scene.traverse((object) => {
         object.geometry?.dispose?.();
         const materials = Array.isArray(object.material) ? object.material : object.material ? [object.material] : [];
