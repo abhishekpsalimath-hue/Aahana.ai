@@ -168,7 +168,7 @@ export function buildRealMissionLayer({ scene, universe, planetA, planetB, moon,
   addLabelAnchor(l5, "trojans-l5", "Jupiter Trojan swarm L5", "Jupiter's L5 Trojan asteroids trail the planet by about 60 degrees in its orbit.", selectables);
   const lucy = addCraft("lucy", "Lucy", "lucy", v(planetA.position.x - 3.7, planetA.position.y + 1.3, planetA.position.z + 2.4), compact ? 0.2 : 0.27,
     "NASA's Lucy spacecraft explores primitive asteroids in Jupiter's Trojan swarms, fossils of the Solar System's formation.");
-  motion.push({ object: trojanGroup, phase: 0.6, spin: 0.025 });
+  motion.push({ object: trojanGroup, phase: 0.6, spin: 0.025, baseY: planetA.position.y });
   disposable.push(trojanGroup);
 
   // Sagittarius A* vignette is anchored to the already-rendered galactic black hole.
@@ -196,7 +196,7 @@ export function buildRealMissionLayer({ scene, universe, planetA, planetB, moon,
     update(dt, reducedMotion) {
       if (reducedMotion) return;
       elapsed += dt;
-      motion.forEach(({ object, phase, spin, orbital, binary: isBinary, dart: dartCraft }) => {
+      motion.forEach(({ object, phase, spin, orbital, binary: isBinary, dart: dartCraft, baseY = 0 }) => {
         if (orbital) object.rotation.y = elapsed * spin + phase;
         else if (isBinary) {
           object.rotation.y = Math.sin(elapsed * 0.22) * 0.08;
@@ -208,7 +208,7 @@ export function buildRealMissionLayer({ scene, universe, planetA, planetB, moon,
           if (replay >= 0.78) { dartCraft.visible = false; object.children[1].position.x = 1.1; }
         } else {
           object.rotation.y += dt * spin;
-          object.position.y = Math.sin(elapsed * 0.38 + phase) * 0.06 + (object.userData.baseY || 0);
+          object.position.y = Math.sin(elapsed * 0.38 + phase) * 0.06 + baseY;
         }
       });
       wind.rotation.z = elapsed * 0.025;
