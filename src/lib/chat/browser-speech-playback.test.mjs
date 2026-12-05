@@ -1,0 +1,50 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { playBrowserSpeech } from "./browser-speech-playback.mjs";
+
+class FakeUtterance {
+  constructor(text) { this.text = text; }
+}
+
+test("reports unavailable browser speech APIs instead of claiming playback", async () => {
+  assert.deepEqual(await playBrowserSpeech({ text: "Hello" }), { ok: false, reason: "speech-unavailable" });
+  assert.deepEqual(await playBrowserSpeech({ text: " " }), { ok: false, reason: "empty-text" });
+});
+
+test("uses the installed locale-matched voice and resolves on actual end event", async () => {
+  let spoken;
+  const events = [];
+  const voice = { name: "English US", lang: "en-US", localService: true };
+  const resultPromise = playBrowserSpeech({
+    text: "Hello explorer", language: "en-US", Utterance: FakeUtterance,
+    speechSynthesis: {
+      getVoices: () => [voice],
+      speak: (utterance) => { spoken = utterance; queueMicrotask(() => utterance.onend()); },
+    },
+    onEvent: (event) => events.push(event),
+  });
+  spoken.onstart();
+  assert.equal(spoken.voice, voice);
+  assert.equal(spoken.text, "Hello explorer");
+  assert.deepEqual(events, [{ type: "start", voice: "English US" }]);
+  assert.deepEqual(await resultPromise, { ok: true, reason: "ended", voice: "English US" });
+});
+
+test("surfaces browser playback errors", async () => {
+  const result = await playBrowserSpeech({
+    text: "Hello", Utterance: FakeUtterance,
+    speechSynthesis: {
+      getVoices: () => [],
+      speak: (utterance) => queueMicrotask(() => utterance.onerror({ error: "not-allowed" })),
+    },
+  });
+  assert.deepEqual(result, { ok: false, reason: "not-allowed", voice: null });
+});
+
+test("catches synchronous speech engine failures", async () => {
+  const result = await playBrowserSpeech({
+    text: "Hello", Utterance: FakeUtterance,
+    speechSynthesis: { getVoices: () => [], speak: () => { throw new Error("blocked"); } },
+  });
+  assert.deepEqual(result, { ok: false, reason: "speak-threw", voice: null });
+});
