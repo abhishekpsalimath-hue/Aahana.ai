@@ -438,7 +438,9 @@ export async function POST(request) {
     return NextResponse.json({ error: "Aahana could not connect to the AI service. Please try again." }, { status: 502 });
   }
 
-  if (request.signal.aborted) return new Response(null, { status: 499 });
+  // The provider request is intentionally detached from the browser signal. If the
+  // browser disconnected while the provider was opening the stream, still consume and
+  // persist the completed answer below.
   if (!upstream.ok || !upstream.body) {
     const gatewayRequestId = upstream.headers.get("x-request-id") || upstream.headers.get("x-vercel-id") || null;
     // Provider error bodies are untrusted and may echo request or account details.
