@@ -5,6 +5,15 @@ on:
     branches: [main]
     paths:
       - "src/lib/build/**"
+      - "src/lib/flow/**"
+      - "src/lib/shield/**"
+      - "src/lib/security/**"
+      - "src/lib/agent/**"
+      - "src/lib/products/**"
+      - "tests/**"
+      - "docs/architecture/aahana-flow-shield-persistence-design.md"
+      - "docs/product/aahana-flow-shield-foundation.md"
+      - "docs/security/**"
       - "supabase/migrations/**"
       - "supabase/tests/**"
       - "docs/architecture/aahana-autonomous-self-development-activation-runbook.md"
