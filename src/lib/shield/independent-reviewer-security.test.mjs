@@ -4,6 +4,7 @@ import { readFile } from "node:fs/promises";
 
 const migrationUrl = new URL("../../../supabase/migrations/20261206000200_shield_independent_reviewer_authorization.sql", import.meta.url);
 const migration = await readFile(migrationUrl, "utf8");
+const ownershipGuard = await readFile(new URL("../../../supabase/migrations/20261206000300_shield_verification_parent_owner_guard.sql", import.meta.url), "utf8");
 
 test("reviewer grants are owner-authorized, scoped, and revocable", () => {
   assert.match(migration, /p_reviewer_id\s*=\s*v_owner_id/);
@@ -15,6 +16,7 @@ test("reviewer grants are owner-authorized, scoped, and revocable", () => {
 
 test("independent verification requires a live grant and rejects self-verification", () => {
   assert.match(migration, /g\.reviewer_id\s*=\s*v_reviewer_id/);
+  assert.match(ownershipGuard, /r\.user_id\s*=\s*a\.user_id/);
   assert.match(migration, /g\.revoked_at\s+is\s+null/);
   assert.match(migration, /v_review\.user_id\s*=\s*v_reviewer_id/);
   assert.match(migration, /evidence_classification\s*=\s*'independently_verified'/);
