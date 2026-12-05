@@ -124,6 +124,9 @@ export default function ShieldReviewerPanel({ assessmentId }) {
       const evidenceResponse = await fetch("/api/shield/evidence?assessmentId=" + encodeURIComponent(selectedAssessment));
       const evidenceData = await evidenceResponse.json();
       if (evidenceResponse.ok) setEvidence(evidenceData.reviews || []);
+      const historyResponse = await fetch("/api/shield/history?assessmentId=" + encodeURIComponent(selectedAssessment));
+      const historyData = await historyResponse.json();
+      if (historyResponse.ok) setVerificationHistory(historyData.events || []);
       setMessage("Independent verification recorded in the immutable audit history.");
     } catch (error) { setMessage(error.message || "Could not record verification."); }
     finally { setBusy(false); }
