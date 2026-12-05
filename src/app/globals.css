@@ -677,12 +677,6 @@ h1,.brand,.composer-mode,.breadcrumb{font-family:"Space Grotesk","Manrope",sans-
 .auth-universe:has(.aahana-universe-canvas) .auth-galaxy,
 .auth-universe:has(.aahana-universe-canvas) .auth-orbit,
 .auth-universe:has(.aahana-universe-canvas) .auth-planet{opacity:0}
-.auth-universe:has([data-universe-fallback="true"]) .auth-nebula,
-.auth-universe:has([data-universe-fallback="true"]) .auth-galaxy,
-.auth-universe:has([data-universe-fallback="true"]) .auth-orbit,
-.auth-universe:has([data-universe-fallback="true"]) .auth-planet{opacity:initial}
-.auth-universe:has([data-universe-fallback="true"])::before,
-.auth-universe:has([data-universe-fallback="true"])::after{opacity:initial}
 
 /* Accessible stop control for active Core Assistance generation. */
 .stop-generation{min-height:40px;padding:0 15px;border:1px solid #a9bac455;border-radius:999px;background:#111923;color:#d8e3e8;font-size:12px;font-weight:650;letter-spacing:.02em;transition:background .18s ease,border-color .18s ease,transform .18s ease}
