@@ -11,6 +11,29 @@
 - A passing unit test or successful build alone never proves a user-facing capability is complete.
 - Do not infer provider availability from UI or route presence. Verify signed-in end-to-end behaviour.
 
+## Latest verified engineering status — 2026-12-06
+
+This snapshot records verified implementation boundaries. It does not mark any workstream as complete.
+
+| Workstream | Verified progress | Still open / release gate |
+|---|---|---|
+| 1. Core Assistant | Conversation history and file APIs exist; assistant reply persistence now uses a 64,000-character limit in both application code and the applied database RPC. | Retry idempotency, interrupted-generation recovery, and complete file lifecycle E2E tests remain open. |
+| 2. Creative Intelligence | Image prompt composition now enforces the provider's 2,048-character ceiling after subject, series, style, and quality directions. Image edit and video continuity validation have test coverage. | Real provider smoke tests and human-reviewed image/video quality checks remain open; paid video inference stays disabled until explicitly approved. |
+| 3. Voice | Browser speech input/output, interruption invalidation, locale detection, and voice selection have unit coverage across multiple languages. | Real-browser/device playback, microphone permission, interruption, and multilingual E2E checks remain open. |
+| 4. Build Intelligence | Disposable Vercel sandboxes, deny-by-default networking, registry-only dependency installation, and project file ownership controls exist. Missing Vercel project identity now fails closed instead of using a hard-coded project ID. | End-to-end project persistence, preview resume/expiry, export, and deployment-boundary tests remain open. |
+| 5. Flow | Approval decisions are now RPC-only and atomic. Dry-run records are parent-owner scoped at the database layer. | The current run API persists dry-run history only; a durable Flow execution worker and approved integration adapters remain open. |
+| 6. Shield | Evidence writes are assessment-owner scoped. Self-attested evidence cannot be promoted to independently verified by the ordinary authenticated write path. | Independent reviewer authorization, revocation, and a verifiable reviewer history workflow remain open. |
+| 7. Autonomous Agent | The v2 durable queue, idempotent enqueue, atomic claims, lease recovery, owner approval decisions, and audit events have PostgreSQL lifecycle/concurrency coverage. | Current worker handlers are limited to registered read-only tasks; owner-approved change execution and broader recovery/E2E coverage remain open. |
+| 8. Shared Platform | Applied Flow/Shield RLS hardening and optimized the affected auth.uid() predicates. Supabase no longer reports the seven Flow/Shield RLS init-plan performance warnings. | Auth leaked-password protection still needs a dashboard Auth-setting change. Eight SECURITY DEFINER RPC warnings remain under function-by-function authorization review. Full production release verification remains open. |
+
+### Latest evidence and release boundary
+
+- Commit 8f8e1d8: fail-closed Build sandbox project identity.
+- Commit ea154988: Core Assistant persistence-limit regression test.
+- Latest CI: complete Node unit suite and Flow/Shield PostgreSQL approval/lifecycle checks passed on the latest tested commit; image-upscale and interactive-experience build workflows are still running.
+- Supabase migrations applied: flow_approval_audit_rpc_only, flow_shield_child_owner_policies, and align_assistant_reply_persistence_limit.
+- Latest preview currently available is for an earlier branch commit; no preview for 8f8e1d8 has been confirmed.
+- Production deployment has not been changed. Student Mode has not been edited.
 ## Parallel workstreams
 | Workstream | Scope | Current status |
 |---|---|---|
