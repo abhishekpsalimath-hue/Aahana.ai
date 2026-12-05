@@ -7,11 +7,22 @@ export async function GET() {
   const supabase = await createClient();
   const { data: { user }, error: authError } = await supabase.auth.getUser();
   if (authError || !user) return NextResponse.json({ error: "Please sign in." }, { status: 401 });
-  const { data, error } = await supabase.from("shield_assessments")
-    .select("id,title,scope,authorization_note,authorization_expires_at,status,created_at,updated_at")
-    .eq("user_id", user.id).order("updated_at", { ascending: false }).limit(100);
-  if (error) return NextResponse.json({ error: "Could not load assessment history." }, { status: 500 });
-  return NextResponse.json({ assessments: data || [] });
+  const fields = "id,title,scope,authorization_note,authorization_expires_at,status,created_at,updated_at,user_id";
+  const { data: owned, error: ownedError } = await supabase.from("shield_assessments")
+    .select(fields).eq("user_id", user.id).order("updated_at", { ascending: false }).limit(100);
+  if (ownedError) return NextResponse.json({ error: "Could not load assessment history." }, { status: 500 });
+  const { data: grants, error: grantError } = await supabase.from("shield_reviewer_authorizations")
+    .select("assessment_id,owner_id,authorization_note,authorized_at,revoked_at")
+    .eq("reviewer_id", user.id).is("revoked_at", null).order("authorized_at", { ascending: false }).limit(100);
+  if (grantError) return NextResponse.json({ error: "Could not load reviewer assignments." }, { status: 500 });
+  const assignedIds = [...new Set((grants || []).map((grant) => grant.assessment_id))];
+  let assigned = [];
+  if (assignedIds.length) {
+    const { data, error } = await supabase.from("shield_assessments").select(fields).in("id", assignedIds);
+    if (error) return NextResponse.json({ error: "Could not load assigned assessments." }, { status: 500 });
+    assigned = data || [];
+  }
+  return NextResponse.json({ assessments: owned || [], reviewerAssignments: assigned });
 }
 
 export async function POST(request) {
