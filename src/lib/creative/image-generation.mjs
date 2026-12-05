@@ -72,8 +72,8 @@ export function parseImageGenerationInput(body) {
   const providerPrompt = fitImageProviderPrompt(prompt, [
     directions.subjectDirection,
     seriesDirection,
-    directions.qualityDirection,
     styleDirection,
+    directions.qualityDirection,
   ]);
   if (providerPrompt.length > MAX_IMAGE_PROMPT_LENGTH) {
     return { ok: false, error: "This prompt exceeds the image provider limit. Shorten the main description and try again." };
