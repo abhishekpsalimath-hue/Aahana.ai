@@ -261,7 +261,6 @@ export default function AstronautCompanion({ variant = "assistant", onPrompt }) 
         </div>
       )}
       <div className="astronaut-stage">
-        <div className="astronaut-speech" aria-live="polite">{open ? "Mission control is yours!" : greetings[greetingIndex]}</div>
         <button
           className={`astronaut-character gesture-${gesture}`}
           type="button"
@@ -271,7 +270,6 @@ export default function AstronautCompanion({ variant = "assistant", onPrompt }) 
         >
           <span className="astronaut-glow" aria-hidden="true" />
           <img src={astronautImageSrc} alt="" width="225" height="380" draggable="false" />
-          <span className="astronaut-tap-hint" aria-hidden="true">TAP TO PLAY</span>
         </button>
       </div>
     </aside>
