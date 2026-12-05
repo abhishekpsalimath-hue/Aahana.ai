@@ -23,7 +23,7 @@ export async function POST(request) {
   if (typeof title !== "string" || !title.trim() || title.length > 160 ||
       !scope || typeof scope !== "object" || Array.isArray(scope) ||
       typeof authorizationNote !== "string" || authorizationNote.length > 2000 ||
-      (authorizationExpiresAt !== null && !/^\d{4}-\d{2}-\d{2}$/.test(authorizationExpiresAt))) {
+      (authorizationExpiresAt !== null && !isValidDateOnly(authorizationExpiresAt))) {
     return NextResponse.json({ error: "Invalid assessment payload." }, { status: 400 });
   }
   const { data, error } = await supabase.from("shield_assessments").insert({
