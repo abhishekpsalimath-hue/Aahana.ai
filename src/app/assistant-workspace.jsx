@@ -5,7 +5,6 @@ import { inferSpeechLanguage } from "@/lib/chat/speech-language.mjs";
 import { selectSpeechVoice } from "@/lib/chat/speech-voice-selection.mjs";
 import { createSpeechSessionGate } from "@/lib/chat/speech-session-gate.mjs";
 import AahanaUniverseEnvironment from "@/components/aahana-universe-environment";
-import CosmicHorizonExplorer from "@/components/cosmic-horizon-explorer";
 import AstronautCompanion from "./astronaut-companion";
 
 import { useEffect, useRef, useState } from "react";
@@ -222,11 +221,17 @@ export default function Home({ userEmail = "", aiEnabled = false }) {
   const speechSessionRef = useRef(null);
   if (!speechSessionRef.current) speechSessionRef.current = createSpeechSessionGate();
   const speechSessionGate = speechSessionRef.current;
+  const [universeSelection, setUniverseSelection] = useState("");
   const [mode, setMode] = useState("solve");
   const [prompt, setPrompt] = useState("");
   const [imageFile, setImageFile] = useState(null);
   const [messages, setMessages] = useState([]);
   const shouldAutoScrollRef = useRef(true);
+  useEffect(() => {
+    const onUniverseSelection = (event) => setUniverseSelection(String(event.detail || ""));
+    window.addEventListener("aahana-universe-selection", onUniverseSelection);
+    return () => window.removeEventListener("aahana-universe-selection", onUniverseSelection);
+  }, []);
   useEffect(() => {
     const updateScrollIntent = () => {
       const root = document.documentElement;
@@ -1363,7 +1368,12 @@ export default function Home({ userEmail = "", aiEnabled = false }) {
       <div className="space-background" aria-hidden="true">
         <AahanaUniverseEnvironment />
       </div>
-      <CosmicHorizonExplorer />
+      <div className="aahana-universe-controls" aria-label="Universe camera controls">
+        <span className="aahana-universe-selection" aria-live="polite">{universeSelection || "Drag to explore · Scroll to travel"}</span>
+        <button type="button" aria-label="Zoom out" onClick={() => window.dispatchEvent(new CustomEvent("aahana-universe-control", { detail: "zoomOut" }))}>−</button>
+        <button type="button" aria-label="Zoom in" onClick={() => window.dispatchEvent(new CustomEvent("aahana-universe-control", { detail: "zoomIn" }))}>+</button>
+        <button type="button" onClick={() => window.dispatchEvent(new CustomEvent("aahana-universe-control", { detail: "reset" }))}>Reset view</button>
+      </div>
       <AstronautCompanion variant="assistant" onPrompt={(value) => { setPrompt(value); document.getElementById("prompt")?.focus(); }} />
       <button className="feedback-launcher" type="button" onClick={() => { setFeedbackOpen(true); setFeedbackNotice(""); }}>Share feedback</button>
       {feedbackOpen && (
