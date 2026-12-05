@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 
 const root = new URL("../../../", import.meta.url);
-const [runRoute, workflowRoute, model] = await Promise.all([
+const [runRoute, workflowRoute, model, idempotencyMigration, flowWorkspace] = await Promise.all([
   readFile(new URL("src/app/api/flow/runs/route.js", root), "utf8"),
   readFile(new URL("src/app/api/flow/workflows/route.js", root), "utf8"),
   readFile(new URL("src/lib/flow/workflow-model.mjs", root), "utf8"),
@@ -21,4 +21,12 @@ test("Flow workflow persistence validates the exact definition and identity", ()
   assert.match(workflowRoute, /definition\.id !== workflowKey/);
   assert.match(workflowRoute, /definition\.name !== name\.trim\(\)/);
   assert.match(model, /export function validateWorkflow/);
+});
+
+test("Flow dry-run retries reuse a unique account-scoped request identity", () => {
+  assert.match(idempotencyMigration, /unique index if not exists flow_execution_runs_user_idempotency_key/);
+  assert.match(runRoute, /\.eq\("idempotency_key", idempotencyKey\)/);
+  assert.match(runRoute, /replayed:\s*true/);
+  assert.match(flowWorkspace, /pendingRunKey\.current/);
+  assert.match(flowWorkspace, /idempotencyKey:requestIdentity\.key/);
 });
