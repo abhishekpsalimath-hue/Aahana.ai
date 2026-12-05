@@ -39,6 +39,8 @@ export default function AahanaUniverseEnvironment() {
     host.appendChild(renderer.domElement);
 
     const scene = new THREE.Scene();
+    const universeFlow = new THREE.Group();
+    scene.add(universeFlow);
     scene.fog = new THREE.FogExp2(0x090713, 0.022);
     const camera = new THREE.PerspectiveCamera(43, 1, 0.1, 100);
     camera.position.set(0, 2.3, 14.5);
@@ -81,7 +83,7 @@ export default function AahanaUniverseEnvironment() {
     );
     threshold.position.set(0, -3.25, 0.18);
     gateway.add(threshold);
-    scene.add(gateway);
+    universeFlow.add(gateway);
 
     // Tall dimensional pylons establish scale and depth around the gateway.
     const pylons = new THREE.Group();
@@ -103,7 +105,7 @@ export default function AahanaUniverseEnvironment() {
       seam.position.set(pylon.position.x - side * width * 0.22, pylon.position.y, depth + 0.27);
       pylons.add(seam);
     }
-    scene.add(pylons);
+    universeFlow.add(pylons);
 
     // A perspective floor grid and floating terraces make the world navigable.
     const floor = new THREE.Group();
@@ -118,7 +120,7 @@ export default function AahanaUniverseEnvironment() {
       const width = 12 - j * 0.68;
       floor.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(-width, -1.25, z), new THREE.Vector3(width, -1.25, z)]), floorMat));
     }
-    scene.add(floor);
+    universeFlow.add(floor);
 
     const terraces = new THREE.Group();
     for (let i = 0; i < 4; i++) {
@@ -133,7 +135,7 @@ export default function AahanaUniverseEnvironment() {
       edge.position.set(platform.position.x, platform.position.y + 0.1, platform.position.z + 0.58);
       terraces.add(edge);
     }
-    scene.add(terraces);
+    universeFlow.add(terraces);
 
     // Sparse distant stars provide scale without wallpaper-like particle noise.
     const count = compact ? 260 : 520;
@@ -146,7 +148,7 @@ export default function AahanaUniverseEnvironment() {
     const starGeometry = new THREE.BufferGeometry();
     starGeometry.setAttribute("position", new THREE.BufferAttribute(positions, 3));
     const stars = new THREE.Points(starGeometry, new THREE.PointsMaterial({ color: 0xc9b8ed, size: compact ? 0.025 : 0.032, transparent: true, opacity: 0.42, depthWrite: false }));
-    scene.add(stars);
+    universeFlow.add(stars);
 
     const pointer = { x: 0, y: 0, tx: 0, ty: 0 };
     const onPointerMove = (event) => {
@@ -180,11 +182,17 @@ export default function AahanaUniverseEnvironment() {
       camera.position.y = 2.3 - pointer.y * 1.2;
       camera.lookAt(pointer.x * 0.5, 1.3 - pointer.y * 0.25, -5.5);
       if (!reducedMotion) {
-        gateway.rotation.y = Math.sin(elapsed * 0.12) * 0.035;
+        // The universe approaches the person in the Assistant workspace.
+        // The camera stays observer-centred; the environment itself advances.
+        const approach = 0.5 - 0.5 * Math.cos(elapsed * 0.115);
+        universeFlow.position.z = approach * 3.8;
+        universeFlow.scale.setScalar(1 + approach * 0.075);
+        gateway.rotation.y = Math.sin(elapsed * 0.12) * 0.035 + approach * 0.018;
         inner.material.uniforms.uTime.value = elapsed;
         pylons.children.forEach((item, index) => {
           if (index % 2 === 1) item.material.opacity = 0.52 + Math.sin(elapsed * 0.7 + index) * 0.12;
         });
+        floor.position.z = (elapsed * 0.16) % 2.2;
       }
       renderer.render(scene, camera);
     };
