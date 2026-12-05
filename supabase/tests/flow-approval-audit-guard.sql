@@ -21,6 +21,9 @@ grant execute on function auth.uid() to authenticated;
 
 grant select, insert, update on public.flow_workflows to authenticated;
 grant select, insert on public.flow_approval_events to authenticated;
+grant select, insert on public.flow_execution_runs to authenticated;
+grant select, insert on public.shield_assessments to authenticated;
+grant select, insert, update on public.shield_evidence_reviews to authenticated;
 
 insert into auth.users(id) values
   ('00000000-0000-4000-8000-000000000001'),
@@ -28,15 +31,23 @@ insert into auth.users(id) values
 
 insert into public.flow_workflows(
   id, user_id, workflow_key, name, definition, status, revision
-) values (
-  '10000000-0000-4000-8000-000000000001',
-  '00000000-0000-4000-8000-000000000001',
-  'audit-guard-test',
-  'Audit guard test',
-  '{"id":"audit-guard-test","name":"Audit guard test","steps":[]}'::jsonb,
-  'draft',
-  1
-);
+) values
+  ('10000000-0000-4000-8000-000000000001',
+   '00000000-0000-4000-8000-000000000001',
+   'audit-guard-test', 'Audit guard test',
+   '{"id":"audit-guard-test","name":"Audit guard test","steps":[]}'::jsonb, 'draft', 1),
+  ('10000000-0000-4000-8000-000000000002',
+   '00000000-0000-4000-8000-000000000002',
+   'other-owner-workflow', 'Other owner workflow',
+   '{"id":"other-owner-workflow","name":"Other owner workflow","steps":[]}'::jsonb, 'draft', 1);
+
+insert into public.shield_assessments(
+  id, user_id, title, scope, authorization_note, authorization_expires_at
+) values
+  ('20000000-0000-4000-8000-000000000001',
+   '00000000-0000-4000-8000-000000000001', 'Owner one assessment', '{}'::jsonb, 'Owner one', current_date + 7),
+  ('20000000-0000-4000-8000-000000000002',
+   '00000000-0000-4000-8000-000000000002', 'Owner two assessment', '{}'::jsonb, 'Owner two', current_date + 7);
 
 set role authenticated;
 select set_config('request.jwt.claim.sub', '00000000-0000-4000-8000-000000000001', false);
@@ -46,6 +57,7 @@ declare
   v_blocked boolean := false;
   v_result jsonb;
   v_count integer;
+  v_blocked_child boolean := false;
 begin
   begin
     insert into public.flow_approval_events(
@@ -84,8 +96,50 @@ begin
   if v_count <> 1 then
     raise exception 'Approval RPC did not persist exactly one owner-scoped event';
   end if;
+
+  begin
+    insert into public.flow_execution_runs(
+      workflow_id, user_id, workflow_revision, execution_mode, status
+    ) values (
+      '10000000-0000-4000-8000-000000000002',
+      auth.uid(), 1, 'dry_run', 'succeeded'
+    );
+  exception when insufficient_privilege then
+    v_blocked_child := true;
+  end;
+  if not v_blocked_child then
+    raise exception 'A user inserted a dry run against another owner workflow';
+  end if;
+
+  v_blocked_child := false;
+  begin
+    insert into public.shield_evidence_reviews(
+      assessment_id, user_id, control_id, review_status, evidence_classification
+    ) values (
+      '20000000-0000-4000-8000-000000000002',
+      auth.uid(), 'mfa', 'evidence_present', 'self_attested'
+    );
+  exception when insufficient_privilege then
+    v_blocked_child := true;
+  end;
+  if not v_blocked_child then
+    raise exception 'A user inserted evidence against another owner assessment';
+  end if;
+
+  insert into public.flow_execution_runs(
+    workflow_id, user_id, workflow_revision, execution_mode, status
+  ) values (
+    '10000000-0000-4000-8000-000000000001',
+    auth.uid(), 1, 'dry_run', 'succeeded'
+  );
+  insert into public.shield_evidence_reviews(
+    assessment_id, user_id, control_id, review_status, evidence_classification
+  ) values (
+    '20000000-0000-4000-8000-000000000001',
+    auth.uid(), 'mfa', 'evidence_present', 'self_attested'
+  );
 end;
-$$;
+$;
 
 select set_config('request.jwt.claim.sub', '00000000-0000-4000-8000-000000000002', false);
 
