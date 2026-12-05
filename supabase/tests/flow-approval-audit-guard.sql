@@ -140,7 +140,7 @@ begin
     auth.uid(), 'mfa', 'evidence_present', 'self_attested'
   );
 end;
-$;
+$$;
 
 select set_config('request.jwt.claim.sub', '00000000-0000-4000-8000-000000000002', false);
 
