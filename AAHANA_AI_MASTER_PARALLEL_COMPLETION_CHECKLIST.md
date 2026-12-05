@@ -243,3 +243,10 @@ This snapshot records verified implementation boundaries. It does not mark any w
 | 2026-12-01 | Build Intelligence | Draft PR #299 adds trusted signed-URL streaming with a 1 MiB cap; run 1420 passed 445 tests and production build | Candidate only; authenticated Build Mode QA and sandbox provider readiness remain outstanding |
 | 2026-12-01 | Shared platform / memory API | Draft PR #293 exact head ebcf1caad60ddd79a978030597f5c530e97a225f; run 1448 passed 440 tests/build; 8 KiB bounded request parsing | Candidate only; consent race remains approval-gated DB work |
 | 2026-12-01 | Shared platform / projects API | Draft PR #294 exact head 44f5e0e643653376e6a1e8a3988b4508fe3b471e; run 1422 passed 438 tests/build; 8 KiB bounded request parsing | Candidate only; no production activation |
+
+## Latest verified engineering update — 6 December 2026 (continued)
+- [x] Core Assistant streaming recovery: provider generation is no longer tied to the browser request-abort signal for the streaming path. If the browser disconnects after the provider request starts, the server continues consuming the bounded 45-second provider stream, suppresses further writes to the closed client stream, and attempts to persist the completed assistant reply through the existing owner-checked RPC.
+- [x] Added a focused regression test asserting the detached provider timeout, client-delta suppression, persistence callback, and non-cancellation of the upstream reader.
+- [~] This is best-effort recovery within the serverless request lifetime, not a durable background job. A hard process termination, provider timeout, persistence failure, or non-streaming research request can still leave an incomplete turn. Durable request idempotency and explicit retry/replay remain open.
+- [ ] Exact-head CI and deployment preview for commit `f346ea041e53269e075f3a227353c7ce55d0459d` have not yet been confirmed. Do not merge or deploy based on this source change alone.
+- [~] Production remains untouched. Student Mode source and layout remain untouched.
