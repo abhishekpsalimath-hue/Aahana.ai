@@ -27,7 +27,7 @@ const VIDEO_DIRECTIONS = Object.freeze({
 });
 
 const ARDHANARISHVARA_DIRECTION = [
-  "SUBJECT IDENTITY — Ardhanarishvara: depict one unified divine being, the combined form of Shiva and Parvati, not two people standing together, not two faces, and not a generic feminine portrait.",
+  "SUBJECT IDENTITY — Ardhanarishvara: depict one unified divine being, the combined form of Shiva and Parvati, not two people standing together, not two faces, and not a generic feminine portrait. Preserve realistic skin pores; avoid plastic skin; no duplicate features.",
   "COMPOSITION — a single human-like body shown front-facing, centered and symmetrical, with one continuous head, one neck, one torso and one pair of shoulders. A precise, unmistakable vertical division runs from the crown through the center of the forehead, nose, lips, chin, throat, chest and waist. The two halves must join naturally along the exact centerline; do not blend their defining traits into one averaged appearance.",
   "VIEWER-LEFT HALF — Parvati: warm natural golden-brown skin, soft feminine facial structure on this half only, graceful eye and cheek, long dark braided hair decorated with restrained fresh jasmine and a few marigold and lotus flowers. Rich crimson-saffron silk drape over this half of the torso, with believable woven fabric, fine embroidery and elegant traditional gold jewelry. Keep ornamentation physically plausible and not excessive.",
   "VIEWER-RIGHT HALF — Shiva: cool ash-grey to muted blue-grey skin on this half only, subtly masculine facial structure, calm half-closed eye, matted jata gathered naturally with a small crescent moon at the crown, rudraksha beads and a restrained ascetic detail. A trident may appear beside the figure, not intersecting the body. Keep this half dignified and serene.",
@@ -117,8 +117,8 @@ const SACRED_SUBJECT_DIRECTIONS = [
 export const IMAGE_PROVIDER_PROMPT_MAX_LENGTH = 2048;
 
 function fitImageProviderPrompt(primaryPrompt, optionalDirections = []) {
-  const primary = typeof primaryPrompt === "string" ? primaryPrompt.trim() : "";
-  if (!primary) return "";
+  const primary = typeof primaryPrompt === "string" ? primaryPrompt : "";
+  if (!primary.trim()) return "";
   // Never silently cut the user's actual brief. Optional creative guidance is
   // admitted only when it fits inside the provider's documented prompt budget.
   if (primary.length >= IMAGE_PROVIDER_PROMPT_MAX_LENGTH) return primary;
