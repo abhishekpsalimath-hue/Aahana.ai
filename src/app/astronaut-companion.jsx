@@ -59,7 +59,6 @@ export default function AstronautCompanion({ variant = "assistant", onPrompt }) 
   const [open, setOpen] = useState(false);
   const [greetingIndex, setGreetingIndex] = useState(0);
   const [gesture, setGesture] = useState("float");
-  const [dismissed, setDismissed] = useState(false);
   const [placement, setPlacement] = useState({ left: 12, top: 100, width: 132, visible: true, align: "right" });
   const [astronautImageSrc, setAstronautImageSrc] = useState("/astronaut.webp");
 
@@ -77,7 +76,7 @@ export default function AstronautCompanion({ variant = "assistant", onPrompt }) 
     };
     const schedule = () => {
       stop();
-      if (!active || open || dismissed || document.hidden || motion?.matches) return;
+      if (!active || open || document.hidden || motion?.matches) return;
       timer = window.setTimeout(() => {
         updatePlacement();
         setGreetingIndex((current) => (current + 1) % greetings.length);
@@ -117,7 +116,7 @@ export default function AstronautCompanion({ variant = "assistant", onPrompt }) 
       document.removeEventListener("visibilitychange", onVisibility);
       motion?.removeEventListener?.("change", onMotionChange);
     };
-  }, [open, dismissed]);
+  }, [open]);
 
   // The supplied WebP has an opaque white matte. Build a genuine alpha cutout
   // in-browser by flood-filling only near-white pixels connected to the image edge.
@@ -221,13 +220,6 @@ export default function AstronautCompanion({ variant = "assistant", onPrompt }) 
     };
   }, []);
 
-  if (dismissed || !placement.visible) {
-    return dismissed ? (
-      <button className="astronaut-reopen" type="button" onClick={() => setDismissed(false)} aria-label="Bring back your astronaut companion">
-        <span aria-hidden="true">✦</span><span>Need a hand?</span>
-      </button>
-    ) : null;
-  }
 
   function greet() {
     const nextOpen = !open;
@@ -258,7 +250,6 @@ export default function AstronautCompanion({ variant = "assistant", onPrompt }) 
         <div className="astronaut-panel">
           <div className="astronaut-panel-top">
             <span className="astronaut-online"><i /> YOUR SPACE BUDDY</span>
-            <button type="button" className="astronaut-dismiss" onClick={() => setOpen(false)} aria-label="Close astronaut panel">×</button>
           </div>
           <p className="astronaut-message">I'm orbiting right here. What shall we explore?</p>
           <div className="astronaut-quickstarts">
@@ -282,7 +273,6 @@ export default function AstronautCompanion({ variant = "assistant", onPrompt }) 
           <img src={astronautImageSrc} alt="" width="225" height="380" draggable="false" />
           <span className="astronaut-tap-hint" aria-hidden="true">TAP TO PLAY</span>
         </button>
-        <button className="astronaut-hide" type="button" onClick={() => setDismissed(true)} aria-label="Hide astronaut companion">×</button>
       </div>
     </aside>
   );
