@@ -137,13 +137,65 @@ export default function AahanaUniverseEnvironment() {
     universe.add(comet);
 
 
-    // Distant planets and a ringed world add scale without filling the screen with a ball.
-    const makePlanet=(radius,color)=>new THREE.Mesh(new THREE.SphereGeometry(radius,compact?28:48,compact?20:36),new THREE.MeshStandardMaterial({color,roughness:.82,metalness:.08,emissive:color,emissiveIntensity:.12}));
-    const planetA=makePlanet(1.18,0x65518e); planetA.position.set(8.0,3.5,-21); universe.add(planetA);
+    // Procedural surface maps add cloud bands, mineral variation and crater detail
+    // without external image dependencies or large downloaded texture assets.
+    const makeSurfaceTexture=(baseHex,seed,style)=>{
+      const canvas=document.createElement("canvas");
+      canvas.width=compact?256:512; canvas.height=compact?128:256;
+      const context=canvas.getContext("2d");
+      if(!context) return null;
+      const image=context.createImageData(canvas.width,canvas.height);
+      const base=new THREE.Color(baseHex);
+      const baseR=Math.round(base.r*255),baseG=Math.round(base.g*255),baseB=Math.round(base.b*255);
+      for(let y=0;y<canvas.height;y++){
+        const v=y/canvas.height;
+        for(let x=0;x<canvas.width;x++){
+          const u=x/canvas.width;
+          const broad=Math.sin(x*.018+Math.sin(y*.021+seed)*2.1+seed)*.48;
+          const medium=Math.sin(y*.073+Math.sin(x*.014+seed)*1.5)*.28;
+          const fine=Math.sin((x+y)*.19+seed)*.12+Math.cos((x-y)*.11-seed)*.1;
+          const clouds=style==="gas"?Math.sin(v*Math.PI*36+Math.sin(u*Math.PI*7+seed)*1.65)*.15:0;
+          const terrain=style==="rocky"?(broad+medium+fine)*.34:(broad+medium+fine)*.18+clouds;
+          const offset=terrain*255;
+          const index=(y*canvas.width+x)*4;
+          image.data[index]=Math.max(0,Math.min(255,baseR+offset));
+          image.data[index+1]=Math.max(0,Math.min(255,baseG+offset*.82));
+          image.data[index+2]=Math.max(0,Math.min(255,baseB+offset*1.08));
+          image.data[index+3]=255;
+        }
+      }
+      context.putImageData(image,0,0);
+      if(style==="rocky"){
+        const random=(n)=>{const value=Math.sin((n+1)*(seed*91.73+17.31))*43758.5453;return value-Math.floor(value);};
+        for(let i=0;i<(compact?18:42);i++){
+          const x=random(i*3+1)*canvas.width,y=random(i*3+2)*canvas.height,r=1.2+random(i*3+3)*(compact?5:9);
+          const crater=context.createRadialGradient(x-r*.22,y-r*.22,r*.12,x,y,r);
+          crater.addColorStop(0,"rgba(8,7,18,.34)");
+          crater.addColorStop(.58,"rgba(16,13,25,.17)");
+          crater.addColorStop(.82,"rgba(222,208,232,.12)");
+          crater.addColorStop(1,"rgba(5,5,12,0)");
+          context.fillStyle=crater;context.beginPath();context.arc(x,y,r,0,Math.PI*2);context.fill();
+        }
+      }
+      const texture=new THREE.CanvasTexture(canvas);
+      texture.colorSpace=THREE.SRGBColorSpace;
+      texture.wrapS=THREE.RepeatWrapping;
+      texture.anisotropy=Math.min(4,renderer.capabilities.getMaxAnisotropy());
+      return texture;
+    };
+    const makePlanet=(radius,color,seed,style="rocky")=>{
+      const texture=makeSurfaceTexture(color,seed,style);
+      const material=new THREE.MeshStandardMaterial({
+        color:0xffffff,map:texture,bumpMap:texture,bumpScale:style==="gas"?.018:.065,
+        roughness:style==="gas"?.94:.86,metalness:.025
+      });
+      return new THREE.Mesh(new THREE.SphereGeometry(radius,compact?28:48,compact?20:36),material);
+    };
+    const planetA=makePlanet(1.18,0x65518e,4.1,"gas"); planetA.position.set(8.0,3.5,-21); universe.add(planetA);
     const planetRing=new THREE.Mesh(new THREE.RingGeometry(1.48,2.05,96),new THREE.MeshBasicMaterial({color:0xb69bdf,transparent:true,opacity:.36,side:THREE.DoubleSide,depthWrite:false}));
     planetRing.position.copy(planetA.position); planetRing.rotation.set(1.12,.18,-.32); universe.add(planetRing);
-    const planetB=makePlanet(1.7,0x285d70); planetB.position.set(-10,-2.8,-34); universe.add(planetB);
-    const moon=makePlanet(.34,0xc0a8d9); moon.position.set(-7.8,-1.5,-28); universe.add(moon);
+    const planetB=makePlanet(1.7,0x285d70,9.2,"rocky"); planetB.position.set(-10,-2.8,-34); universe.add(planetB);
+    const moon=makePlanet(.34,0xc0a8d9,17.3,"rocky"); moon.position.set(-7.8,-1.5,-28); universe.add(moon);
 
     // A sparse, tilted asteroid belt: hundreds of individually scaled fragments,
     // deliberately tiny against the planet so the scene retains believable scale.
