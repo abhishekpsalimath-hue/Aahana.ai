@@ -67,7 +67,7 @@ test("Core Assistant universe integrates real space mission vignettes", () => {
   assert.match(scene, /buildRealMissionLayer/);
   assert.match(scene, /missionLayer\.update\(delta, reducedMotion\)/);
   assert.match(scene, /missionLayer\.dispose\(\)/);
-  for (const mission of ["jwst", "euclid", "spherex", "orion", "juice", "parker", "didymos", "dimorphos", "dart", "lucy", "s2"]) {
+  for (const mission of ["jwst", "euclid", "spherex", "orion", "juice", "parker", "didymos", "dimorphos", "dart", "lucy", "s2", "m87", "sgr-a"]) {
     assert.match(missions, new RegExp(`"${mission}"`));
   }
 });
