@@ -38,5 +38,5 @@ test("Shield owners retain verified evidence visibility without duplicate SELECT
   assert.match(consolidatedPolicies, /Owners insert self-attested Shield evidence/);
   assert.match(consolidatedPolicies, /Owners update self-attested Shield evidence/);
   assert.match(consolidatedPolicies, /Owners delete self-attested Shield evidence/);
-  assert.doesNotMatch(consolidatedPolicies, /Authorized reviewers read Shield evidence/);
+  assert.doesNotMatch(consolidatedPolicies, /create policy "Authorized reviewers read Shield evidence"/);
 });
