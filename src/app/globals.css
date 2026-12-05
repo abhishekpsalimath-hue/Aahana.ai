@@ -671,12 +671,12 @@ h1,.brand,.composer-mode,.breadcrumb{font-family:"Space Grotesk","Manrope",sans-
 /* Login shares the same live Three.js universe as the authenticated workspace.
    Keep the layered CSS starfield/nebula as a no-WebGL fallback only. */
 .auth-universe .aahana-universe-environment{position:absolute;inset:0;z-index:1;pointer-events:none}
-.auth-universe:has(.aahana-universe-canvas)::before,
-.auth-universe:has(.aahana-universe-canvas)::after{opacity:0}
-.auth-universe:has(.aahana-universe-canvas) .auth-nebula,
-.auth-universe:has(.aahana-universe-canvas) .auth-galaxy,
-.auth-universe:has(.aahana-universe-canvas) .auth-orbit,
-.auth-universe:has(.aahana-universe-canvas) .auth-planet{opacity:0}
+.auth-universe.universe-webgl-active::before,
+.auth-universe.universe-webgl-active::after{opacity:0}
+.auth-universe.universe-webgl-active .auth-nebula,
+.auth-universe.universe-webgl-active .auth-galaxy,
+.auth-universe.universe-webgl-active .auth-orbit,
+.auth-universe.universe-webgl-active .auth-planet{opacity:0}
 
 /* Accessible stop control for active Core Assistance generation. */
 .stop-generation{min-height:40px;padding:0 15px;border:1px solid #a9bac455;border-radius:999px;background:#111923;color:#d8e3e8;font-size:12px;font-weight:650;letter-spacing:.02em;transition:background .18s ease,border-color .18s ease,transform .18s ease}
