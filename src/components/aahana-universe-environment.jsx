@@ -196,6 +196,10 @@ export default function AahanaUniverseEnvironment() {
     const shell = host.closest(".shell");
     const isBackgroundTarget = (target) => target === shell || target?.classList?.contains("space-background") || Boolean(target?.closest?.(".main-panel"));
     const onPointerDown = (event) => {
+      // Touch input must remain available for normal page scrolling. Camera orbit
+      // is intentionally a mouse/pen interaction; the visible +/- controls work
+      // across touch, keyboard and pointer devices.
+      if (event.pointerType === "touch" || (event.pointerType === "mouse" && event.button !== 0)) return;
       if (!isBackgroundTarget(event.target) || event.target?.closest?.("button,a,input,textarea,select,[contenteditable=true]")) return;
       const rect = host.getBoundingClientRect();
       if (event.clientX < rect.left || event.clientX > rect.right || event.clientY < rect.top || event.clientY > rect.bottom) return;
@@ -213,7 +217,6 @@ export default function AahanaUniverseEnvironment() {
       dragging = true;
       dragX = event.clientX;
       dragY = event.clientY;
-      if (event.pointerType === "touch") event.preventDefault();
     };
     const onPointerMove = (event) => {
       if (dragging) {
@@ -227,8 +230,10 @@ export default function AahanaUniverseEnvironment() {
         return;
       }
       const rect = host.getBoundingClientRect();
-      pointer.tx = ((event.clientX - rect.left) / Math.max(1, rect.width) - 0.5) * 0.42;
-      pointer.ty = ((event.clientY - rect.top) / Math.max(1, rect.height) - 0.5) * 0.16;
+      const inside = event.clientX >= rect.left && event.clientX <= rect.right
+        && event.clientY >= rect.top && event.clientY <= rect.bottom;
+      pointer.tx = inside ? ((event.clientX - rect.left) / Math.max(1, rect.width) - 0.5) * 0.42 : 0;
+      pointer.ty = inside ? ((event.clientY - rect.top) / Math.max(1, rect.height) - 0.5) * 0.16 : 0;
     };
     const onPointerUp = () => { dragging = false; };
     // Preserve normal document scrolling; use the conventional Ctrl/trackpad-pinch gesture to zoom.
