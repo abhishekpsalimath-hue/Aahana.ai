@@ -290,3 +290,15 @@ This snapshot records verified implementation boundaries. It does not mark any w
 - [!] Vercel has no deployment record for the latest candidate and continues to report api-deployments-free-per-day / build-rate-limit. No exact-head preview is available for visual review.
 - [~] Real-mission layer source and regression coverage are committed; exact-head CI for the new mission candidate is pending. Real browser/mobile visual QA (including low-power GPU and WebGL-fallback paths) remains outstanding.
 - Production remains untouched; no merge or deployment. Student Mode remains untouched.
+
+
+## Core Assistant universe field guide — implementation candidate
+- [x] Add the interactive universe field guide as a portal above workspace stacking layers.
+- [x] Add accessible Dark Matter and Dark Energy focus toggles wired to the existing mission-layer event.
+- [x] Render the shared 5% / 27% / 68% cosmic composition data as a labelled bar and legend.
+- [x] Render selected celestial-object facts from the existing selection-detail event and provide a clear-selection action.
+- [x] Restrict the overlay to the authenticated Core Assistant `.space-background`; sign-in and Student Mode remain unchanged.
+- [x] Add regression assertions for portal placement, toggles, budget rendering and styling.
+- [ ] Run exact-head GitHub Actions after these UI commits and review the resulting logs.
+- [ ] Obtain an exact-head Vercel preview and complete desktop/mobile browser QA. Vercel currently reports `api-deployments-free-per-day`; no preview is available.
+- [ ] Recheck focus order, keyboard operation, small-screen overlap and WebGL context-loss behaviour in a live browser.
