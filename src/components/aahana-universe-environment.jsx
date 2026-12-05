@@ -378,10 +378,16 @@ export default function AahanaUniverseEnvironment() {
         const worldPosition = hit.object.getWorldPosition(new THREE.Vector3());
         cameraTargetGoal.copy(worldPosition);
         window.dispatchEvent(new CustomEvent("aahana-universe-selection", { detail: hit.object.userData.universeName || "Celestial object" }));
+        window.dispatchEvent(new CustomEvent("aahana-universe-selection-detail", { detail: {
+          id: hit.object.userData.universeId || "",
+          name: hit.object.userData.universeName || "Celestial object",
+          fact: hit.object.userData.universeFact || "",
+        } }));
         dragging = false;
         return;
       }
       window.dispatchEvent(new CustomEvent("aahana-universe-selection", { detail: "" }));
+      window.dispatchEvent(new CustomEvent("aahana-universe-selection-detail", { detail: null }));
       dragging = true;
       dragX = event.clientX;
       dragY = event.clientY;
