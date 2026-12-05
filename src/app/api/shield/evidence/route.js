@@ -8,9 +8,11 @@ export async function GET(request) {
   if (authError || !user) return NextResponse.json({ error: "Please sign in." }, { status: 401 });
   const assessmentId = new URL(request.url).searchParams.get("assessmentId");
   if (!assessmentId) return NextResponse.json({ error: "Assessment ID required." }, { status: 400 });
+  // RLS permits the owner and explicitly authorized reviewers to read evidence.
+  // Do not add a client-supplied owner filter here: reviewer accounts differ from owners.
   const { data, error } = await supabase.from("shield_evidence_reviews")
     .select("id,assessment_id,control_id,review_status,evidence_reference,evidence_classification,verification_note,remediation_owner,due_date,created_at,updated_at")
-    .eq("assessment_id", assessmentId).eq("user_id", user.id).order("control_id");
+    .eq("assessment_id", assessmentId).order("control_id");
   if (error) return NextResponse.json({ error: "Could not load evidence reviews." }, { status: 500 });
   return NextResponse.json({ reviews: data || [] });
 }
