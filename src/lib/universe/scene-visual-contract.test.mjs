@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 
 const scene = await readFile(new URL("../../components/aahana-universe-environment.jsx", import.meta.url), "utf8");
+const missions = await readFile(new URL("./real-mission-layer.mjs", import.meta.url), "utf8");
 const login = await readFile(new URL("../../app/login/page.jsx", import.meta.url), "utf8");
 const styles = await readFile(new URL("../../app/globals.css", import.meta.url), "utf8");
 
@@ -59,4 +60,30 @@ test("sign-in uses the same live universe scene with a CSS fallback", () => {
   assert.match(login, /import AahanaUniverseEnvironment from/);
   assert.match(login, /<AahanaUniverseEnvironment \/>/);
   assert.match(styles, /auth-universe\.universe-webgl-active/);
+});
+
+
+test("Core Assistant universe integrates real space mission vignettes", () => {
+  assert.match(scene, /buildRealMissionLayer/);
+  assert.match(scene, /missionLayer\.update\(delta, reducedMotion\)/);
+  assert.match(scene, /missionLayer\.dispose\(\)/);
+  for (const mission of ["jwst", "euclid", "spherex", "orion", "juice", "parker", "didymos", "dimorphos", "dart", "lucy", "s2"]) {
+    assert.match(missions, new RegExp(`"${mission}"`));
+  }
+});
+
+test("mission facts distinguish scientific observations from schematic placement", () => {
+  assert.match(missions, /not live ephemerides/);
+  assert.match(missions, /planned to enter orbit around Ganymede/);
+  assert.match(missions, /not a claim that Orion is currently orbiting the Moon/);
+  assert.match(missions, /first image of M87\* in 2019/);
+  assert.match(missions, /first image of Sagittarius A\* in 2022/);
+});
+
+test("cosmic composition and dark-sector layers are represented without overstating certainty", () => {
+  assert.match(missions, /pct: 5/);
+  assert.match(missions, /pct: 27/);
+  assert.match(missions, /pct: 68/);
+  assert.match(missions, /physical nature remains unknown/);
+  assert.match(missions, /aahana-universe-layer/);
 });
