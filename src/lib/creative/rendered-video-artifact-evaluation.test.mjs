@@ -47,7 +47,7 @@ test("rejects metadata-only plans, malformed frames and unordered timestamps", a
   await assert.rejects(() => evaluateRenderedVideoArtifact({ shots: [], inspectTransition }), /extracted frames/);
   await assert.rejects(() => evaluateRenderedVideoArtifact({
     frames: [{ timestampMs: 0, mimeType: "image/png" }, frame(100, 2)], inspectTransition,
-  }), /extracted frame/);
+  }), /Rendered frame/);
   await assert.rejects(() => evaluateRenderedVideoArtifact({
     frames: [frame(100, 1), frame(100, 2)], inspectTransition,
   }), /strictly increasing/);
