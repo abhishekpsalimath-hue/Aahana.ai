@@ -2,8 +2,8 @@
 
 import { createReferenceImageFile } from "@/lib/creative/reference-image-file.mjs";
 import { inferSpeechLanguage } from "@/lib/chat/speech-language.mjs";
-import { selectSpeechVoice } from "@/lib/chat/speech-voice-selection.mjs";
 import { createSpeechSessionGate } from "@/lib/chat/speech-session-gate.mjs";
+import { playBrowserSpeech } from "@/lib/chat/browser-speech-playback.mjs";
 import AahanaUniverseEnvironment from "@/components/aahana-universe-environment";
 import AstronautCompanion from "./astronaut-companion";
 
@@ -425,26 +425,30 @@ export default function Home({ userEmail = "", aiEnabled = false }) {
 
   function speakResponse(text, index) {
     stopVoiceInput();
-    if (!("speechSynthesis" in window)) {
-      setError("Spoken responses are not supported in this browser.");
-      return;
-    }
     const wasAlreadySpeaking = speakingMessage === index;
     cancelSpeechOutput();
     if (wasAlreadySpeaking) return;
+    const language = inferSpeechLanguage(text, navigator.language || "en-IN");
     const session = speechSessionGate.begin();
-    const utterance = new SpeechSynthesisUtterance(String(text || ""));
-    utterance.lang = inferSpeechLanguage(text, navigator.language || "en-IN");
-    const matchingVoice = selectSpeechVoice(window.speechSynthesis.getVoices(), utterance.lang);
-    if (matchingVoice) utterance.voice = matchingVoice;
-    utterance.onend = () => {
-      if (speechSessionGate.isCurrent(session)) setSpeakingMessage(null);
-    };
-    utterance.onerror = () => {
-      if (speechSessionGate.isCurrent(session)) setSpeakingMessage(null);
-    };
     setSpeakingMessage(index);
-    window.speechSynthesis.speak(utterance);
+    void playBrowserSpeech({
+      text: String(text || ""),
+      language,
+      speechSynthesis: window.speechSynthesis,
+      Utterance: window.SpeechSynthesisUtterance,
+    }).then((result) => {
+      if (!speechSessionGate.isCurrent(session)) return;
+      setSpeakingMessage(null);
+      if (!result.ok) {
+        setError(result.reason === "speech-unavailable"
+          ? "Spoken responses are not supported in this browser."
+          : "Aahana could not play this spoken response. Please try again.");
+      }
+    }).catch(() => {
+      if (!speechSessionGate.isCurrent(session)) return;
+      setSpeakingMessage(null);
+      setError("Aahana could not play this spoken response. Please try again.");
+    });
   }
 
   async function toggleMemoryPanel() {
