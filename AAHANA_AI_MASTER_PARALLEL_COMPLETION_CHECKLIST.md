@@ -250,3 +250,8 @@ This snapshot records verified implementation boundaries. It does not mark any w
 - [~] This is best-effort recovery within the serverless request lifetime, not a durable background job. A hard process termination, provider timeout, persistence failure, or non-streaming research request can still leave an incomplete turn. Durable request idempotency and explicit retry/replay remain open.
 - [ ] Exact-head CI and deployment preview for commit `f346ea041e53269e075f3a227353c7ce55d0459d` have not yet been confirmed. Do not merge or deploy based on this source change alone.
 - [~] Production remains untouched. Student Mode source and layout remain untouched.
+
+- [x] Shield independent-reviewer backend: applied `shield_independent_reviewer_authorization` migration; assessment-scoped owner grants and revocation; different-account reviewer enforcement; expiry and revocation checks; independent-verification RPC; append-only verification event snapshots; authenticated clients are SELECT-only on reviewer grants/history.
+- [x] Added Shield reviewer grant/revoke/list, independent verification, and audit-history API routes plus security regression tests.
+- [~] Shield UI for reviewer onboarding, two-account end-to-end verification, and full application CI remain outstanding; do not mark independent verification production-ready until those pass.
+- [~] Core Assistant detached-stream recovery remains best-effort within the serverless request lifetime; durable idempotency/replay and non-streaming research recovery remain open.
