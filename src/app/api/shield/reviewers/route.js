@@ -16,7 +16,7 @@ export async function GET(request) {
   if (assessmentId) query = query.eq("assessment_id", assessmentId);
   const { data, error } = await query;
   if (error) return NextResponse.json({ error: "Could not load reviewer authorizations." }, { status: 500 });
-  return NextResponse.json({ authorizations: data || [] });
+  return NextResponse.json({ viewerId: user.id, authorizations: data || [] });
 }
 
 export async function POST(request) {
