@@ -148,11 +148,19 @@ export function fitImageProviderPrompt(primaryPrompt, optionalDirections = []) {
   return result;
 }
 
-export function buildImagePrompt(prompt, quality = "masterpiece") {
+export function getImagePromptDirections(prompt, quality = "masterpiece") {
   if (quality !== "standard" && quality !== "masterpiece") return null;
   const subject = SACRED_SUBJECT_DIRECTIONS.find(({ pattern }) => pattern.test(prompt));
-  const direction = quality === "masterpiece" ? IMAGE_MASTERPIECE_DIRECTION : "";
-  return fitImageProviderPrompt(prompt, [subject?.direction, direction]);
+  return Object.freeze({
+    subjectDirection: subject?.direction || "",
+    qualityDirection: quality === "masterpiece" ? IMAGE_MASTERPIECE_DIRECTION : "",
+  });
+}
+
+export function buildImagePrompt(prompt, quality = "masterpiece") {
+  const directions = getImagePromptDirections(prompt, quality);
+  if (!directions) return null;
+  return fitImageProviderPrompt(prompt, [directions.subjectDirection, directions.qualityDirection]);
 }
 
 export function buildImageEditPrompt(referencePrompt, editPrompt) {
