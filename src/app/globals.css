@@ -1545,3 +1545,125 @@ html, body {
 .cosmic-fading-stage>span{color:#aaa2b4;font-size:9px;letter-spacing:.3px}
 .cosmic-galaxy-glow{grid-column:2;grid-row:1 / span 2;display:grid;place-items:center;width:42px;height:42px;border-radius:50%;color:#e5cfff;font-size:25px;text-shadow:0 0 8px #c49bff,0 0 20px #8764d5;transition:opacity .2s ease,filter .2s ease}
 .cosmic-fading-stage small{color:#8f879a;font-size:9px;line-height:1.45}
+
+
+/* Aahana portal environment: architectural depth replaces the old planet/galaxy wallpaper. */
+.aahana-portal-scene {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  isolation: isolate;
+  background:
+    radial-gradient(ellipse at 76% 42%, rgba(119, 64, 190, .18), transparent 34%),
+    radial-gradient(ellipse at 50% 72%, rgba(69, 39, 119, .16), transparent 42%),
+    linear-gradient(180deg, #08060f 0%, #100a1c 48%, #08070d 100%);
+}
+.aahana-portal-scene::before {
+  content: "";
+  position: absolute;
+  inset: 34% -8% -18%;
+  background:
+    linear-gradient(180deg, transparent, rgba(142, 91, 224, .12) 40%, rgba(8, 6, 15, .92)),
+    repeating-linear-gradient(90deg, transparent 0 8.2%, rgba(192, 157, 255, .08) 8.25% 8.34%, transparent 8.4% 16.6%);
+  transform: perspective(620px) rotateX(64deg);
+  transform-origin: 50% 0;
+  opacity: .72;
+}
+.aahana-portal-horizon {
+  position: absolute;
+  left: -12%;
+  right: -12%;
+  top: 59%;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(184, 137, 255, .3), rgba(226, 204, 255, .9), rgba(184, 137, 255, .3), transparent);
+  box-shadow: 0 0 24px 5px rgba(154, 95, 255, .22);
+}
+.aahana-portal-architecture {
+  position: absolute;
+  bottom: 13%;
+  width: clamp(44px, 8vw, 128px);
+  height: 42%;
+  border: 1px solid rgba(180, 139, 255, .34);
+  background: linear-gradient(90deg, rgba(87, 57, 132, .04), rgba(175, 135, 244, .13), rgba(87, 57, 132, .025));
+  box-shadow: inset 0 0 30px rgba(169, 120, 255, .08), 0 0 24px rgba(140, 91, 219, .08);
+  clip-path: polygon(0 12%, 100% 0, 100% 100%, 0 88%);
+}
+.aahana-portal-architecture--left { left: 7%; transform: skewY(-10deg); }
+.aahana-portal-architecture--right { right: 7%; transform: skewY(10deg); }
+.aahana-portal-gate {
+  position: absolute;
+  top: 15%;
+  right: clamp(8%, 15vw, 22%);
+  width: clamp(190px, 31vw, 460px);
+  aspect-ratio: 1 / 1.08;
+  display: grid;
+  place-items: center;
+  filter: drop-shadow(0 0 32px rgba(164, 104, 255, .3));
+}
+.aahana-portal-gate__outer,
+.aahana-portal-gate__inner {
+  position: absolute;
+  inset: 0;
+  border: 2px solid rgba(192, 153, 255, .7);
+  border-radius: 48% 48% 12% 12% / 40% 40% 10% 10%;
+  transform: perspective(700px) rotateY(-13deg);
+  box-shadow: inset 0 0 26px rgba(175, 126, 255, .2), 0 0 28px rgba(158, 99, 255, .28);
+}
+.aahana-portal-gate__inner {
+  inset: 7%;
+  border-width: 1px;
+  border-color: rgba(232, 213, 255, .86);
+  box-shadow: inset 0 0 22px rgba(175, 126, 255, .18), 0 0 18px rgba(158, 99, 255, .22);
+}
+.aahana-portal-gate__core {
+  display: grid;
+  place-items: center;
+  width: 38%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  color: #f1e6ff;
+  font: 300 clamp(48px, 8vw, 112px)/1 Manrope, sans-serif;
+  text-shadow: 0 0 18px #b78aff, 0 0 46px #9253ff;
+  background: radial-gradient(circle, rgba(156, 99, 255, .22), rgba(20, 11, 36, .12) 68%, transparent 70%);
+}
+.aahana-portal-runway {
+  position: absolute;
+  left: 13%;
+  right: 13%;
+  bottom: 8%;
+  height: 26%;
+  border-top: 1px solid rgba(195, 157, 255, .62);
+  border-radius: 50% 50% 0 0;
+  transform: perspective(460px) rotateX(58deg);
+  box-shadow: 0 -9px 28px rgba(165, 109, 255, .18);
+}
+.aahana-portal-runway span {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  width: 1px;
+  height: 100%;
+  background: linear-gradient(rgba(225, 201, 255, .65), transparent);
+  transform-origin: top;
+}
+.aahana-portal-runway span:nth-child(2) { transform: rotate(18deg); }
+.aahana-portal-runway span:nth-child(3) { transform: rotate(-18deg); }
+.aahana-portal-reflection {
+  position: absolute;
+  left: 32%;
+  right: 8%;
+  bottom: 4%;
+  height: 13%;
+  background: radial-gradient(ellipse, rgba(151, 91, 255, .2), transparent 70%);
+  filter: blur(18px);
+}
+@media (max-width: 760px) {
+  .aahana-portal-scene { background:
+    radial-gradient(ellipse at 79% 37%, rgba(119, 64, 190, .2), transparent 38%),
+    linear-gradient(180deg, #08060f 0%, #100a1c 52%, #08070d 100%); }
+  .aahana-portal-gate { top: 17%; right: -2%; width: min(60vw, 300px); }
+  .aahana-portal-architecture { bottom: 18%; height: 31%; width: 12vw; }
+  .aahana-portal-architecture--left { left: 1%; }
+  .aahana-portal-architecture--right { right: 1%; }
+  .aahana-portal-runway { left: -8%; right: -8%; bottom: 10%; height: 19%; }
+}
