@@ -1,0 +1,80 @@
+const FRAME_TYPES = new Set(["image/png", "image/jpeg", "image/webp"]);
+const MAX_FRAME_BYTES = 8 * 1024 * 1024;
+const MAX_FRAMES = 120;
+const DIMENSIONS = ["subjectIdentity", "wardrobeContinuity", "propContinuity", "actionProgression", "cameraAxis", "screenDirection"];
+
+function validateFrame(frame, index) {
+  if (!frame || typeof frame !== "object" || !(frame.bytes instanceof Uint8Array) ||
+      frame.bytes.byteLength < 1 || frame.bytes.byteLength > MAX_FRAME_BYTES ||
+      !FRAME_TYPES.has(frame.mimeType) || !Number.isFinite(frame.timestampMs) || frame.timestampMs < 0) {
+    throw new TypeError(`Rendered frame ${index + 1} must include timestamp, supported image type, and bounded bytes.`);
+  }
+}
+
+function validateAssessment(value, index) {
+  if (!value || typeof value !== "object" || Array.isArray(value)) {
+    throw new TypeError(`Transition ${index + 1} needs a structured visual assessment.`);
+  }
+  for (const key of DIMENSIONS) {
+    if (!Number.isInteger(value[key]) || value[key] < 1 || value[key] > 5) {
+      throw new RangeError(`Transition ${index + 1} has invalid ${key} score (expected 1–5).`);
+    }
+  }
+  const tags = value.hardFailureTags ?? [];
+  if (!Array.isArray(tags) || tags.some((tag) => typeof tag !== "string" || !/^[a-z0-9][a-z0-9-]{0,79}$/.test(tag)) ||
+      new Set(tags).size !== tags.length) {
+    throw new TypeError(`Transition ${index + 1} has invalid hardFailureTags.`);
+  }
+  return tags;
+}
+
+/**
+ * Inspect extracted frames from a rendered video, not the planned shot metadata.
+ * inspectTransition receives the actual adjacent frame bytes and must assess their visual continuity.
+ */
+export async function evaluateRenderedVideoArtifact({ frames, inspectTransition } = {}) {
+  if (!Array.isArray(frames) || frames.length < 2 || frames.length > MAX_FRAMES) {
+    throw new RangeError("Provide 2–120 extracted frames from the rendered video.");
+  }
+  if (typeof inspectTransition !== "function") throw new TypeError("A rendered-frame visual inspector is required.");
+  frames.forEach(validateFrame);
+  for (let index = 1; index < frames.length; index++) {
+    if (frames[index].timestampMs <= frames[index - 1].timestampMs) {
+      throw new RangeError("Rendered frame timestamps must be strictly increasing.");
+    }
+  }
+
+  const transitions = [];
+  for (let index = 1; index < frames.length; index++) {
+    const previous = frames[index - 1];
+    const current = frames[index];
+    const assessment = await inspectTransition({ previous, current, transitionIndex: index - 1 });
+    const hardFailureTags = validateAssessment(assessment, index);
+    transitions.push(Object.freeze({
+      fromMs: previous.timestampMs,
+      toMs: current.timestampMs,
+      scores: Object.fromEntries(DIMENSIONS.map((key) => [key, assessment[key]])),
+      hardFailureTags: [...hardFailureTags],
+    }));
+  }
+
+  const hardFailureTags = [...new Set(transitions.flatMap((item) => item.hardFailureTags))].sort();
+  const average = Number((transitions.reduce((sum, item) =>
+    sum + DIMENSIONS.reduce((total, key) => total + item.scores[key], 0) / DIMENSIONS.length, 0
+  ) / transitions.length).toFixed(2));
+  const accepted = hardFailureTags.length === 0 && transitions.every((item) =>
+    DIMENSIONS.every((key) => item.scores[key] >= 4));
+  return Object.freeze({
+    accepted,
+    verdict: accepted ? "pass" : "revise",
+    averageScore: average,
+    transitions: Object.freeze(transitions),
+    hardFailureTags,
+    evidence: Object.freeze({
+      inspectedFrameCount: frames.length,
+      inspectedTransitionCount: transitions.length,
+      inspectedFrameBytes: frames.reduce((sum, frame) => sum + frame.bytes.byteLength, 0),
+    }),
+    scope: "rendered-frame visual assessment; does not infer continuity from shot metadata",
+  });
+}
