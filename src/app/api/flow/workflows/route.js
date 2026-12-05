@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { createClient } from "@/lib/supabase/server";
+import { validateWorkflow } from "@/lib/flow/workflow-model.mjs";
 
 export async function GET() {
   const supabase = await createClient();
@@ -19,11 +20,15 @@ export async function POST(request) {
   let body;
   try { body = await request.json(); } catch { return NextResponse.json({ error: "Invalid JSON." }, { status: 400 }); }
   const { workflowKey, name, definition } = body || {};
-  if (typeof workflowKey !== "string" || !/^[a-zA-Z0-9_-]{1,100}$/.test(workflowKey) ||
+  if (typeof workflowKey !== "string" || !/^[a-zA-Z0-9_-]{1,64}$/.test(workflowKey) ||
       typeof name !== "string" || !name.trim() || name.length > 120 ||
       !definition || typeof definition !== "object" || Array.isArray(definition) ||
       Buffer.byteLength(JSON.stringify(definition)) > 65536) {
     return NextResponse.json({ error: "Invalid workflow payload." }, { status: 400 });
+  }
+  const validation = validateWorkflow(definition);
+  if (!validation.valid || definition.id !== workflowKey || definition.name !== name.trim()) {
+    return NextResponse.json({ error: "Workflow definition failed server-side validation.", details: validation.errors }, { status: 400 });
   }
 
   const { data: existing, error: lookupError } = await supabase.from("flow_workflows")
