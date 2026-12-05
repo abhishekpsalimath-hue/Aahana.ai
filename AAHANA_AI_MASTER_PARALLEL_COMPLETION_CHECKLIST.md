@@ -280,7 +280,7 @@ This snapshot records verified implementation boundaries. It does not mark any w
 - [x] Mounted the same live Three.js universe on the sign-in screen; the existing CSS universe remains the fallback when WebGL is unavailable.
 - [x] Preserved adaptive render quality, reduced-motion behavior and hidden-tab pause; added WebGL context-loss recovery to the CSS fallback and explicit disposal of generated textures, materials and geometry.
 - [x] Added src/lib/universe/scene-visual-contract.test.mjs to guard the scene's small-scale star/dust populations, black-hole structure, asteroid/comet detail, resource lifecycle, and shared sign-in environment.
-- [~] Latest universe source/test candidate is 08d4e8325129dda8c2fe8d3bc8bfe671f17f0f36. Exact-head GitHub Actions results are not yet visible; run the full test suite and production build before treating this visual pass as verified.
+- [x] Latest branch head 85e6d77127b1af33582e8dc02f2c861c8438cb5e passed all three exact-head GitHub Actions workflows: Interactive Experience Lab run 47569552173 (full tests and production build), private image-upscale run 47569552178 (isolated image checks plus app tests/build), and Autonomous Self-Development run 47569552159 (full unit suite, PostgreSQL lifecycle and Flow approval audit).
 - [!] Vercel has no deployment record for the latest candidate and continues to report api-deployments-free-per-day / build-rate-limit. No exact-head preview is available for visual review.
-- [~] Visual implementation is source-complete for this pass, but real browser/mobile visual QA (including low-power GPU and WebGL-fallback paths) remains outstanding.
+- [~] Visual implementation and exact-head automated checks are complete for this pass, but real browser/mobile visual QA (including low-power GPU and WebGL-fallback paths) remains outstanding.
 - Production remains untouched; no merge or deployment. Student Mode remains untouched.
