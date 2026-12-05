@@ -18,6 +18,7 @@ export default function AahanaUniverseEnvironment() {
     } catch (error) {
       console.error("Aahana Universe WebGL initialization failed", error);
       host.dataset.universeFallback = "true";
+      host.closest(".space-background")?.classList.add("universe-webgl-fallback");
       return undefined;
     }
     renderer.setPixelRatio(renderProfile().pixelRatio);
@@ -498,8 +499,13 @@ export default function AahanaUniverseEnvironment() {
       window.removeEventListener("aahana-universe-control", onUniverseControl);
       scene.traverse((object) => {
         object.geometry?.dispose?.();
-        if (Array.isArray(object.material)) object.material.forEach((material) => material.dispose());
-        else object.material?.dispose?.();
+        const materials = Array.isArray(object.material) ? object.material : object.material ? [object.material] : [];
+        materials.forEach((material) => {
+          const textures = new Set();
+          Object.values(material).forEach((value) => { if (value?.isTexture) textures.add(value); });
+          textures.forEach((texture) => texture.dispose());
+          material.dispose();
+        });
       });
       renderer.dispose();
       renderer.domElement.remove();
