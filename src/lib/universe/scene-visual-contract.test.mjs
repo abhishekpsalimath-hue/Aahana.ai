@@ -27,6 +27,13 @@ test("black hole includes an event horizon, photon ring and animated accretion d
   assert.match(scene, /eventHorizon\.userData\.universeName="Black hole"/);
 });
 
+test("planet surfaces use procedural cloud, terrain and crater textures", () => {
+  assert.match(scene, /const makeSurfaceTexture=/);
+  assert.match(scene, /new THREE\.CanvasTexture\(canvas\)/);
+  assert.match(scene, /crater\.addColorStop/);
+  assert.match(scene, /bumpMap:texture/);
+});
+
 test("planetary detail includes an instanced asteroid belt and a moving comet", () => {
   assert.match(scene, /new THREE\.InstancedMesh/);
   assert.match(scene, /const asteroidCount = compact \? 110 : 260/);
