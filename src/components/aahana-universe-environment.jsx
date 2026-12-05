@@ -112,7 +112,7 @@ export default function AahanaUniverseEnvironment() {
         transparent:true,depthWrite:false,vertexColors:true,
         uniforms:{uTime:{value:0},uOpacity:{value:opacity},uPixelRatio:{value:renderer.getPixelRatio()}},
         vertexShader:"attribute float aSize; varying vec3 vColor; varying float vTwinkle; uniform float uTime; uniform float uPixelRatio; void main(){vColor=color;vec4 mv=modelViewMatrix*vec4(position,1.0);gl_Position=projectionMatrix*mv;gl_PointSize=clamp(aSize*uPixelRatio*(180.0/max(1.0,-mv.z)),1.0,7.0);vTwinkle=.58+.42*sin(uTime*1.4+position.x*3.7+position.y*5.1);}",
-        fragmentShader:"varying vec3 vColor; varying float vTwinkle; uniform float uOpacity; void main(){vec2 p=gl_PointCoord-.5;float d=length(p);float core=1.0-smoothstep(.02,.5,d);float halo=1.0-smoothstep(.12,.5,d);gl_FragColor=vec4(vColor,core*uOpacity*(.62+.38*vTwinkle)+halo*.12*uOpacity);}"
+        fragmentShader:"varying vec3 vColor; varying float vTwinkle; uniform float uOpacity; void main(){vec2 p=gl_PointCoord-.5;float d=length(p);float core=1.0-smoothstep(.015,.19,d);float rayX=1.0-smoothstep(.0,.055,abs(p.x))*smoothstep(.0,.46,abs(p.y));float rayY=1.0-smoothstep(.0,.055,abs(p.y))*smoothstep(.0,.46,abs(p.x));float sparkle=max(core,max(rayX,rayY)*.28);gl_FragColor=vec4(vColor,sparkle*uOpacity*(.62+.38*vTwinkle));}"
       });
       const points=new THREE.Points(geometry,material); universe.add(points); starLayers.push({points,material,depth});
     };
@@ -156,28 +156,13 @@ export default function AahanaUniverseEnvironment() {
     ];
     const nodeGeometry = new THREE.BufferGeometry();
     nodeGeometry.setAttribute("position", new THREE.Float32BufferAttribute(clusterNodePositions.flat(), 3));
+    // Cluster centres are pin-point stars, not large glowing beads.
     const nodeMaterial = new THREE.PointsMaterial({
-      color: 0xd7c5ff, size: compact ? 0.16 : 0.22, transparent: true,
-      opacity: 0.78, sizeAttenuation: true, depthWrite: false,
+      color: 0xe9ddff, size: compact ? 0.025 : 0.035, transparent: true,
+      opacity: 0.62, sizeAttenuation: true, depthWrite: false,
     });
     const clusterNodes = new THREE.Points(nodeGeometry, nodeMaterial);
     cosmicWeb.add(clusterNodes);
-
-    // Small, flattened galaxy forms sit at selected nodes to give the web scale.
-    const distantGalaxies = new THREE.Group();
-    clusterNodePositions.slice(0, 7).forEach(([x,y,z], index) => {
-      const disk = new THREE.Mesh(
-        new THREE.CircleGeometry(index % 2 ? 0.52 : 0.34, 28),
-        new THREE.MeshBasicMaterial({
-          color: index % 2 ? 0x8e78bd : 0x6e9db8,
-          transparent: true, opacity: 0.2, side: THREE.DoubleSide, depthWrite: false,
-        })
-      );
-      disk.position.set(x + (index % 2 ? 0.5 : -0.35), y + 0.28, z - 0.8);
-      disk.rotation.set(0.45 + index * 0.12, 0.2, index * 0.37);
-      distantGalaxies.add(disk);
-    });
-    cosmicWeb.add(distantGalaxies);
 
     const motionQuery = window.matchMedia?.("(prefers-reduced-motion: reduce)");
     const compactQuery = window.matchMedia?.("(max-width: 760px)");
