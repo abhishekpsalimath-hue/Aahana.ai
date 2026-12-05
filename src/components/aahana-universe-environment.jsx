@@ -191,7 +191,6 @@ export default function AahanaUniverseEnvironment() {
     let dragY = 0;
     const shell = host.closest(".shell");
     const isBackgroundTarget = (target) => target === shell || target?.classList?.contains("space-background") || Boolean(target?.closest?.(".main-panel"));
-    const isZoomTarget = (target) => target === shell || target?.classList?.contains("space-background") || target?.classList?.contains("main-panel");
     const onPointerDown = (event) => {
       if (!isBackgroundTarget(event.target) || event.target?.closest?.("button,a,input,textarea,select,[contenteditable=true]")) return;
       const rect = host.getBoundingClientRect();
@@ -228,8 +227,9 @@ export default function AahanaUniverseEnvironment() {
       pointer.ty = ((event.clientY - rect.top) / Math.max(1, rect.height) - 0.5) * 0.16;
     };
     const onPointerUp = () => { dragging = false; };
+    // Preserve normal document scrolling; use the conventional Ctrl/trackpad-pinch gesture to zoom.
     const onWheel = (event) => {
-      if (!isZoomTarget(event.target)) return;
+      if (!event.ctrlKey || event.target?.closest?.("input,textarea,select,[contenteditable=true]")) return;
       cameraDistance = THREE.MathUtils.clamp(cameraDistance + Math.sign(event.deltaY) * 1.4, 9, 32);
       if (event.cancelable) event.preventDefault();
     };
