@@ -144,6 +144,50 @@ if(uSurfaceStyle<.5){
     const planetB=makePlanet(1.7,0x285d70,1,8.1); planetB.position.set(-10,-2.8,-34); universe.add(planetB);
     const moon=makePlanet(.34,0xc0a8d9,0,13.6); moon.position.set(-7.8,-1.5,-28); universe.add(moon);
 
+    // Two monumental foreground worlds establish scale and make the scene read as a
+    // navigable planetary system rather than a sparse star wallpaper.
+    const planetC = makePlanet(2.15, 0x315b70, 1, 21.4);
+    planetC.position.set(-7.2, 3.7, -23.5);
+    universe.add(planetC);
+    const planetD = makePlanet(2.75, 0x74558e, 0, 34.8);
+    planetD.position.set(9.4, -4.1, -31.5);
+    universe.add(planetD);
+
+    // Multi-band ice-and-dust rings, tilted away from the viewer for visible depth.
+    const makeRingSystem = (planet, inner, outer, tint, opacity, tilt) => {
+      const group = new THREE.Group();
+      const ring = new THREE.Mesh(
+        new THREE.RingGeometry(inner, outer, compact ? 96 : 160, 4),
+        new THREE.MeshStandardMaterial({
+          color: tint, roughness: 1, metalness: .08, side: THREE.DoubleSide,
+          transparent: true, opacity, depthWrite: false,
+          emissive: tint, emissiveIntensity: .12,
+        })
+      );
+      ring.rotation.x = Math.PI / 2;
+      group.add(ring);
+      const fineBand = new THREE.Mesh(
+        new THREE.RingGeometry(inner + (outer-inner)*.22, inner + (outer-inner)*.31, compact ? 96 : 160),
+        new THREE.MeshBasicMaterial({ color: 0xe0d2f5, transparent: true, opacity: opacity*.48, side: THREE.DoubleSide, depthWrite: false })
+      );
+      fineBand.rotation.x = Math.PI / 2;
+      group.add(fineBand);
+      group.position.copy(planet.position);
+      group.rotation.set(tilt, .18, -.28);
+      universe.add(group);
+      return group;
+    };
+    const ringsC = makeRingSystem(planetC, 2.55, 4.05, 0x9ab5c7, .27, 1.18);
+    const ringsD = makeRingSystem(planetD, 3.15, 5.1, 0xb99bcb, .2, .94);
+
+    // Small moons sit at distinct depths and follow quiet orbital paths.
+    const moonC = makePlanet(.42, 0xc8c0d8, 0, 42.1);
+    moonC.position.set(-3.7, 4.9, -21.8);
+    universe.add(moonC);
+    const moonD = makePlanet(.58, 0x6c8d9c, 1, 51.7);
+    moonD.position.set(6.1, -2.2, -28.2);
+    universe.add(moonD);
+
     // Thin Fresnel-lit atmospheric rims give the worlds a planetary horizon,
     // rather than the flat, uniformly glowing appearance of coloured bubbles.
     const atmosphereVertex = "varying vec3 vNormal; varying vec3 vView; void main(){vec4 mv=modelViewMatrix*vec4(position,1.0);vNormal=normalize(normalMatrix*normal);vView=normalize(-mv.xyz);gl_Position=projectionMatrix*mv;}";
@@ -161,11 +205,11 @@ if(uSurfaceStyle<.5){
       return shell;
     };
     const atmosphereA=makeAtmosphere(planetA,0x9e83ff,1.085);
-    const atmosphereB=makeAtmosphere(planetB,0x69c8df,1.075);
-    const selectableObjects = [planetA, planetB, moon, galaxy];
+    const atmosphereB=makeAtmosphere(planetB,0x69c8df,1.075);\n    const atmosphereC=makeAtmosphere(planetC,0x75c7e8,1.065);\n    const atmosphereD=makeAtmosphere(planetD,0xc4a0ef,1.055);
+    const selectableObjects = [planetA, planetB, moon, planetC, planetD, moonC, moonD, galaxy];
     planetA.userData.universeName = "Violet planet";
     planetB.userData.universeName = "Ocean planet";
-    moon.userData.universeName = "Moon";
+    moon.userData.universeName = "Moon";\n    planetC.userData.universeName = "Azure gas giant";\n    planetD.userData.universeName = "Violet terrestrial world";\n    moonC.userData.universeName = "Outer moon";\n    moonD.userData.universeName = "Ice moon";
     galaxy.userData.universeName = "Spiral galaxy";
 
     // Dense, multi-scale stars with individual colour, size and subtle twinkle.
@@ -377,14 +421,14 @@ if(uSurfaceStyle<.5){
         nebulaMaterials.forEach((material, index) => { material.uniforms.uTime.value = elapsed + index * 7.0; });
         galaxyMaterial.uniforms.uTime.value = elapsed;
         starLayers.forEach(({material, depth}) => { material.uniforms.uTime.value = elapsed + Math.abs(depth) * 0.04; });
-        [planetA,planetB,moon].forEach((body)=>{
+        [planetA,planetB,moon,planetC,planetD,moonC,moonD].forEach((body)=>{
           const shader=body.material.userData.surfaceShader;
           if(shader) shader.uniforms.uSurfaceTime.value=elapsed;
         });
         planetA.rotation.y = elapsed * 0.025;
         planetB.rotation.y = -elapsed * 0.018;
         atmosphereA.rotation.y = elapsed * 0.025;
-        atmosphereB.rotation.y = -elapsed * 0.018;
+        atmosphereB.rotation.y = -elapsed * 0.018;\n        planetC.rotation.y = elapsed * 0.012;\n        planetD.rotation.y = -elapsed * 0.009;\n        moonC.rotation.y = elapsed * 0.04;\n        moonD.rotation.y = -elapsed * 0.03;\n        atmosphereC.rotation.y = elapsed * 0.012;\n        atmosphereD.rotation.y = -elapsed * 0.009;\n        ringsC.rotation.y = Math.sin(elapsed * 0.025) * 0.025;\n        ringsD.rotation.y = Math.cos(elapsed * 0.018) * 0.02;
         planetRing.rotation.z = -0.32 + Math.sin(elapsed * 0.08) * 0.025;
         clusters.rotation.y = Math.sin(elapsed * 0.06) * 0.025;
         cosmicWeb.rotation.y = Math.sin(elapsed * 0.018) * 0.012;
