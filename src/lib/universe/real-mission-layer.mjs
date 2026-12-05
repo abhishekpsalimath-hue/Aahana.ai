@@ -172,6 +172,17 @@ export function buildRealMissionLayer({ scene, universe, planetA, planetB, moon,
   motion.push({ object: trojanGroup, phase: 0.6, spin: 0.025, baseY: planetA.position.y });
   disposable.push(trojanGroup);
 
+  // EHT targets: keep M87* and Sagittarius A* distinct in the scene.
+  addLabelAnchor(blackHole, "sgr-a", "Sagittarius A*", LAYER_FACTS.eht, selectables);
+  const m87 = new THREE.Group(); m87.position.set(-13.2, 5.1, -46); universe.add(m87);
+  const m87Horizon = new THREE.Mesh(new THREE.SphereGeometry(0.42, 24, 16), new THREE.MeshBasicMaterial({ color: 0x010107 }));
+  const m87Ring = new THREE.Mesh(new THREE.TorusGeometry(0.52, 0.035, 7, 72), new THREE.MeshBasicMaterial({ color: 0xe5b98e, transparent: true, opacity: 0.8, blending: THREE.AdditiveBlending, depthWrite: false }));
+  m87Ring.rotation.x = 1.08; m87.add(m87Horizon, m87Ring);
+  const m87Disk = new THREE.Mesh(new THREE.RingGeometry(0.6, 1.0, 80), new THREE.MeshBasicMaterial({ color: 0x9b77d8, transparent: true, opacity: 0.28, side: THREE.DoubleSide, depthWrite: false }));
+  m87Disk.rotation.set(1.08, 0.12, -0.1); m87.add(m87Disk);
+  addLabelAnchor(m87, "m87", "M87*", "The Event Horizon Telescope collaboration published the first image of the shadow of the supermassive black hole M87* in 2019.", selectables);
+  disposable.push(m87);
+
   // Sagittarius A* vignette is anchored to the already-rendered galactic black hole.
   const s2Orbit = new THREE.Mesh(new THREE.TorusGeometry(1.7, 0.012, 5, 100), new THREE.MeshBasicMaterial({ color: 0x9dc7ff, transparent: true, opacity: 0.42 }));
   s2Orbit.position.copy(blackHole.position); s2Orbit.rotation.set(0.85, 0.25, 0.18); universe.add(s2Orbit);
