@@ -1359,7 +1359,7 @@ export default function Home({ userEmail = "", aiEnabled = false }) {
 
   return (
     <main className="shell">
-      <div className="space-background" aria-hidden="true">
+      <div className="space-background">
         <AahanaUniverseEnvironment />
       </div>
       <AstronautCompanion variant="assistant" onPrompt={(value) => { setPrompt(value); document.getElementById("prompt")?.focus(); }} />
