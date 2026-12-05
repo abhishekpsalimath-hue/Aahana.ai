@@ -1639,3 +1639,7 @@ html, body {
 .aahana-universe-controls button:hover{background:rgba(143,92,255,.28)}
 .aahana-universe-selection{max-width:190px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding:0 5px}
 @media(max-width:760px){.aahana-universe-controls{top:auto;right:12px;bottom:104px;gap:5px;padding:5px 7px}.aahana-universe-selection{max-width:132px;font-size:11px}.aahana-universe-controls button{min-width:28px;height:28px}}
+
+.workspace-launcher-link{display:inline-flex;align-items:center;gap:9px;border:1px solid #302a3b;border-radius:999px;background:#17151e;color:#d8d1e5;padding:8px 12px;font-size:12px;text-decoration:none;transition:border-color .18s ease,background .18s ease,color .18s ease}
+.workspace-launcher-link:hover{border-color:#8069a8;background:#211b2d;color:#fff}
+.workspace-launcher-link:focus-visible{outline:2px solid #bda5e8;outline-offset:2px}
