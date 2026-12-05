@@ -1,4 +1,5 @@
 name: Aahana interactive experience lab checks
+# Revalidate against the per-domain Core Intelligence evaluation report.
 
 on:
   pull_request:
