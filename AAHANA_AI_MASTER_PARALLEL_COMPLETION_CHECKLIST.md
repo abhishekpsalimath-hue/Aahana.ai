@@ -270,3 +270,16 @@ This snapshot records verified implementation boundaries. It does not mark any w
 - [!] Vercel still reports a build-rate-limit failure for the current head; the READY preview available is for older commit `24325dc`, not the current branch head.
 - [ ] Remaining release gates: durable Core Assistant request-ledger/idempotency (beyond best-effort detached work), real provider and browser/device E2E, durable Flow live execution worker with explicitly approved integrations, full Build Intelligence persistence/preview tests, Autonomous Agent approved write operations, and production security/performance review.
 - Production deployment and merge remain blocked pending these gates. Student Mode remains untouched.
+
+## Universe realism implementation update — 6 December 2026
+- [x] Extended the existing Aahana Three.js environment with a dedicated fine interstellar-dust layer: thousands of tiny, individually varied motes distributed across depth, with restrained colour and temporal variation.
+- [x] Added a distant black-hole visual with a dark event horizon, photon ring and animated accretion-disk shader; the event horizon is selectable in the existing universe interaction.
+- [x] Added a sparse, tilted, instanced asteroid belt with individually scaled fragments and a slow orbit around the distant planet.
+- [x] Added a small comet nucleus with a curved tail and slow drift, preserving the scene's scale and negative space.
+- [x] Mounted the same live Three.js universe on the sign-in screen; the existing CSS universe remains the fallback when WebGL is unavailable.
+- [x] Preserved adaptive render quality, reduced-motion behavior, hidden-tab pause, and explicit GPU geometry/material disposal.
+- [x] Added src/lib/universe/scene-visual-contract.test.mjs to guard the scene's small-scale star/dust populations, black-hole structure, asteroid/comet detail, resource lifecycle, and shared sign-in environment.
+- [~] Latest universe candidate is 39d0dc10fd67f8fcc1563f5e2fb4b87ddb5cb517. Exact-head GitHub Actions results are not yet visible; run the full test suite and production build before treating this visual pass as verified.
+- [!] Vercel has no deployment record for the latest candidate and continues to report api-deployments-free-per-day / build-rate-limit. No exact-head preview is available for visual review.
+- [~] Visual implementation is source-complete for this pass, but real browser/mobile visual QA (including low-power GPU and WebGL-fallback paths) remains outstanding.
+- Production remains untouched; no merge or deployment. Student Mode remains untouched.
