@@ -238,7 +238,10 @@ export default function AahanaUniverseEnvironment() {
     const onPointerUp = () => { dragging = false; };
     // Preserve normal document scrolling; use the conventional Ctrl/trackpad-pinch gesture to zoom.
     const onWheel = (event) => {
-      if (!event.ctrlKey || event.target?.closest?.("input,textarea,select,[contenteditable=true]")) return;
+      // The listener is attached at window capture so pinch-to-zoom is observed
+      // consistently, but it must never intercept gestures outside this canvas.
+      if (!host.contains(event.target) || !event.ctrlKey
+        || event.target?.closest?.("input,textarea,select,[contenteditable=true]")) return;
       cameraDistance = THREE.MathUtils.clamp(cameraDistance + Math.sign(event.deltaY) * 1.4, 9, 32);
       if (event.cancelable) event.preventDefault();
     };
