@@ -57,98 +57,74 @@ export default function AahanaUniverseEnvironment() {
     warm.position.set(8, 1, -8);
     scene.add(warm);
 
-    // A monumental dimensional gateway: an architectural threshold, not a planet.
-    const gateway = new THREE.Group();
-    gateway.position.set(0, 2.55, -13);
-    gateway.scale.setScalar(compact ? 0.82 : 1);
-    const arch = new THREE.Mesh(
-      makeArchGeometry(),
-      new THREE.MeshStandardMaterial({ color: 0x9f78e9, metalness: 0.72, roughness: 0.24, emissive: 0x542a92, emissiveIntensity: 0.72 })
-    );
-    gateway.add(arch);
-    const inner = new THREE.Mesh(
-      new THREE.PlaneGeometry(3.65, 5.25),
-      new THREE.ShaderMaterial({
-        transparent: true, depthWrite: false, side: THREE.DoubleSide,
-        uniforms: { uTime: { value: 0 } },
-        vertexShader: "varying vec2 vUv; void main(){vUv=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0);}",
-        fragmentShader: "varying vec2 vUv;uniform float uTime;void main(){vec2 p=vUv-0.5;float bands=0.5+0.5*sin(p.y*9.0+sin(p.x*7.0+uTime*0.18)*1.5);float glow=exp(-abs(p.x)*4.0)*0.22+bands*0.08;vec3 a=vec3(0.12,0.07,0.25);vec3 b=vec3(0.38,0.22,0.68);vec3 c=vec3(0.08,0.42,0.48);vec3 col=mix(a,b,smoothstep(0.0,0.8,vUv.y));col=mix(col,c,smoothstep(0.45,1.0,vUv.x)*0.32);gl_FragColor=vec4(col,0.32+glow);}"
-      })
-    );
-    inner.position.set(0, 0.08, -0.12);
-    gateway.add(inner);
-    const threshold = new THREE.Mesh(
-      new THREE.BoxGeometry(4.9, 0.1, 0.9),
-      new THREE.MeshStandardMaterial({ color: 0xc7a9ff, emissive: 0x7e4bc5, emissiveIntensity: 1.5, metalness: 0.5, roughness: 0.3 })
-    );
-    threshold.position.set(0, -3.25, 0.18);
-    gateway.add(threshold);
-    universeFlow.add(gateway);
 
-    // Tall dimensional pylons establish scale and depth around the gateway.
-    const pylons = new THREE.Group();
-    for (let i = 0; i < 8; i++) {
-      const side = i % 2 === 0 ? -1 : 1;
-      const depth = -4 - Math.floor(i / 2) * 3.1;
-      const height = 2.8 + (i % 3) * 1.25;
-      const width = 0.32 + (i % 2) * 0.16;
-      const pylon = new THREE.Mesh(
-        new THREE.BoxGeometry(width, height, 0.5),
-        new THREE.MeshStandardMaterial({ color: i % 3 === 0 ? 0x5d4b7e : 0x282039, metalness: 0.76, roughness: 0.32, emissive: 0x26143d, emissiveIntensity: 0.55 })
-      );
-      pylon.position.set(side * (4.0 + Math.floor(i / 2) * 0.9), height / 2 - 0.2, depth);
-      pylons.add(pylon);
-      const seam = new THREE.Mesh(
-        new THREE.BoxGeometry(0.035, height * 0.72, 0.53),
-        new THREE.MeshBasicMaterial({ color: i % 2 ? 0x8fe2dc : 0xb998ff, transparent: true, opacity: 0.72 })
-      );
-      seam.position.set(pylon.position.x - side * width * 0.22, pylon.position.y, depth + 0.27);
-      pylons.add(seam);
-    }
-    universeFlow.add(pylons);
+    // A vast layered cosmos surrounds the observer; architecture is no longer the focal point.
+    const universe = new THREE.Group();
+    universeFlow.add(universe);
 
-    // A perspective floor grid and floating terraces make the world navigable.
-    const floor = new THREE.Group();
-    const floorMat = new THREE.LineBasicMaterial({ color: 0x9275c8, transparent: true, opacity: 0.22 });
-    for (let i = -12; i <= 12; i++) {
-      const x = i * 0.8;
-      const points = [new THREE.Vector3(x, -1.25, 5), new THREE.Vector3(x * 0.22, -1.25, -25)];
-      floor.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(points), floorMat));
-    }
-    for (let j = 0; j < 13; j++) {
-      const z = 4 - j * 2.2;
-      const width = 12 - j * 0.68;
-      floor.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(-width, -1.25, z), new THREE.Vector3(width, -1.25, z)]), floorMat));
-    }
-    universeFlow.add(floor);
+    const nebulaVertex = "varying vec2 vUv; void main(){vUv=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0);}";
+    const nebulaFragment = "varying vec2 vUv; uniform float uTime; uniform vec3 uTint; uniform float uSeed; float hash(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7))+uSeed)*43758.5453);} float noise(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.0-2.0*f);return mix(mix(hash(i),hash(i+vec2(1.,0.)),f.x),mix(hash(i+vec2(0.,1.)),hash(i+vec2(1.,1.)),f.x),f.y);} float fbm(vec2 p){float v=0.,a=.52;for(int i=0;i<5;i++){v+=a*noise(p);p*=2.03;a*=.5;}return v;} void main(){vec2 p=(vUv-.5)*vec2(2.0,1.2);float n=fbm(p*3.2+vec2(uTime*.008,-uTime*.004));float cloud=smoothstep(.43,.82,n)*smoothstep(.82,.12,length(p));float wisps=pow(max(0.,fbm(p*6.0+4.0)-.48),2.0);float alpha=cloud*.42+wisps*.16;vec3 col=uTint*(.55+n*.9);gl_FragColor=vec4(col,alpha);}";
+    const nebulaMaterials = [];
+    [
+      [-5.8,2.1,-16,19,11,0x6032a0,2.1],
+      [5.4,1.2,-22,21,12,0x245c83,8.4],
+      [-1.0,-2.8,-28,24,13,0x48265f,14.2],
+      [8.0,5.2,-34,19,10,0x75406d,21.7],
+      [-9.0,4.5,-40,22,12,0x304c87,28.1],
+    ].forEach(([x,y,z,w,h,tint,seed]) => {
+      const material = new THREE.ShaderMaterial({transparent:true,depthWrite:false,side:THREE.DoubleSide,blending:THREE.AdditiveBlending,uniforms:{uTime:{value:0},uTint:{value:new THREE.Color(tint)},uSeed:{value:seed}},vertexShader:nebulaVertex,fragmentShader:nebulaFragment});
+      const cloud = new THREE.Mesh(new THREE.PlaneGeometry(w,h),material);
+      cloud.position.set(x,y,z); cloud.rotation.z=seed*.13; universe.add(cloud); nebulaMaterials.push(material);
+    });
 
-    const terraces = new THREE.Group();
-    for (let i = 0; i < 4; i++) {
-      const side = i % 2 ? 1 : -1;
-      const platform = new THREE.Mesh(
-        new THREE.BoxGeometry(2.2 - i * 0.22, 0.16, 1.15),
-        new THREE.MeshStandardMaterial({ color: 0x29213b, metalness: 0.68, roughness: 0.36, emissive: 0x2e1c48, emissiveIntensity: 0.5 })
-      );
-      platform.position.set(side * (4.2 + i * 0.55), -0.45 + i * 0.34, -3 - i * 3.2);
-      terraces.add(platform);
-      const edge = new THREE.Mesh(new THREE.BoxGeometry(1.8 - i * 0.18, 0.035, 0.035), new THREE.MeshBasicMaterial({ color: 0xa98aff }));
-      edge.position.set(platform.position.x, platform.position.y + 0.1, platform.position.z + 0.58);
-      terraces.add(edge);
-    }
-    universeFlow.add(terraces);
+    // A distant spiral galaxy gives the starfield a recognizable cosmic landmark.
+    const galaxyMaterial = new THREE.ShaderMaterial({
+      transparent:true,depthWrite:false,side:THREE.DoubleSide,
+      uniforms:{uTime:{value:0}},
+      vertexShader:nebulaVertex,
+      fragmentShader:"varying vec2 vUv; uniform float uTime; void main(){vec2 p=(vUv-.5)*2.0;float r=length(p);float a=atan(p.y,p.x);float arms=cos(a*3.0-r*13.0+sin(r*8.0)*.7-uTime*.025);float disk=exp(-r*3.1)*smoothstep(1.0,.08,r);float core=exp(-r*r*38.0);float dust=smoothstep(.28,.9,arms)*disk;float alpha=clamp(dust*.42+core*.7,0.,.68);vec3 col=mix(vec3(.18,.34,.58),vec3(.72,.48,1.0),dust);col=mix(col,vec3(1.0,.78,.92),core*.85);gl_FragColor=vec4(col,alpha);}"
+    });
+    const galaxy = new THREE.Mesh(new THREE.PlaneGeometry(19,12),galaxyMaterial);
+    galaxy.position.set(-5.2,3.0,-38); galaxy.rotation.z=-.32; universe.add(galaxy);
 
-    // Sparse distant stars provide scale without wallpaper-like particle noise.
-    const count = compact ? 260 : 520;
-    const positions = new Float32Array(count * 3);
-    for (let i = 0; i < count; i++) {
-      positions[i * 3] = (Math.random() - 0.5) * 46;
-      positions[i * 3 + 1] = Math.random() * 19 - 1;
-      positions[i * 3 + 2] = -8 - Math.random() * 38;
-    }
-    const starGeometry = new THREE.BufferGeometry();
-    starGeometry.setAttribute("position", new THREE.BufferAttribute(positions, 3));
-    const stars = new THREE.Points(starGeometry, new THREE.PointsMaterial({ color: 0xc9b8ed, size: compact ? 0.025 : 0.032, transparent: true, opacity: 0.42, depthWrite: false }));
-    universeFlow.add(stars);
+    // Distant planets and a ringed world add scale without filling the screen with a ball.
+    const makePlanet=(radius,color)=>new THREE.Mesh(new THREE.SphereGeometry(radius,compact?28:48,compact?20:36),new THREE.MeshStandardMaterial({color,roughness:.82,metalness:.08,emissive:color,emissiveIntensity:.12}));
+    const planetA=makePlanet(1.18,0x65518e); planetA.position.set(8.0,3.5,-21); universe.add(planetA);
+    const planetRing=new THREE.Mesh(new THREE.RingGeometry(1.48,2.05,96),new THREE.MeshBasicMaterial({color:0xb69bdf,transparent:true,opacity:.36,side:THREE.DoubleSide,depthWrite:false}));
+    planetRing.position.copy(planetA.position); planetRing.rotation.set(1.12,.18,-.32); universe.add(planetRing);
+    const planetB=makePlanet(1.7,0x285d70); planetB.position.set(-10,-2.8,-34); universe.add(planetB);
+    const moon=makePlanet(.34,0xc0a8d9); moon.position.set(-7.8,-1.5,-28); universe.add(moon);
+
+    // Dense, multi-scale stars with individual colour, size and subtle twinkle.
+    const starLayers=[];
+    const starColors=[new THREE.Color(0xffffff),new THREE.Color(0xc9b4ff),new THREE.Color(0x8ed9ed),new THREE.Color(0xffd8ed)];
+    const addStarLayer=(count,depth,spread,size,opacity)=>{
+      const positions=new Float32Array(count*3), colors=new Float32Array(count*3), sizes=new Float32Array(count);
+      for(let i=0;i<count;i++){
+        const seed=i+depth*137,rand=(n)=>{const v=Math.sin(seed*(n*127.1+311.7))*43758.5453;return v-Math.floor(v);};
+        positions[i*3]=(rand(1)-.5)*spread; positions[i*3+1]=(rand(2)-.5)*spread*.62; positions[i*3+2]=depth-rand(3)*25;
+        const c=starColors[Math.floor(rand(4)*starColors.length)]; colors.set([c.r,c.g,c.b],i*3); sizes[i]=size*(.55+rand(5)*1.8);
+      }
+      const geometry=new THREE.BufferGeometry();
+      geometry.setAttribute("position",new THREE.BufferAttribute(positions,3)); geometry.setAttribute("color",new THREE.BufferAttribute(colors,3)); geometry.setAttribute("aSize",new THREE.BufferAttribute(sizes,1));
+      const material=new THREE.ShaderMaterial({
+        transparent:true,depthWrite:false,vertexColors:true,
+        uniforms:{uTime:{value:0},uOpacity:{value:opacity},uPixelRatio:{value:renderer.getPixelRatio()}},
+        vertexShader:"attribute float aSize; varying vec3 vColor; varying float vTwinkle; uniform float uTime; uniform float uPixelRatio; void main(){vColor=color;vec4 mv=modelViewMatrix*vec4(position,1.0);gl_Position=projectionMatrix*mv;gl_PointSize=clamp(aSize*uPixelRatio*(180.0/max(1.0,-mv.z)),1.0,7.0);vTwinkle=.58+.42*sin(uTime*1.4+position.x*3.7+position.y*5.1);}",
+        fragmentShader:"varying vec3 vColor; varying float vTwinkle; uniform float uOpacity; void main(){vec2 p=gl_PointCoord-.5;float d=length(p);float core=1.0-smoothstep(.02,.5,d);float halo=1.0-smoothstep(.12,.5,d);gl_FragColor=vec4(vColor,core*uOpacity*(.62+.38*vTwinkle)+halo*.12*uOpacity);}"
+      });
+      const points=new THREE.Points(geometry,material); universe.add(points); starLayers.push({points,material,depth});
+    };
+    addStarLayer(compact?1050:2300,-9,58,compact?1.5:1.8,.92);
+    addStarLayer(compact?650:1450,-25,76,compact?1.1:1.35,.72);
+    addStarLayer(compact?300:750,-48,100,compact?.9:1.1,.52);
+
+    // Compact star clusters create visible constellations and depth cues.
+    const clusterPositions=[];
+    for(let c=0;c<5;c++){const cx=(c-2)*5.1,cy=Math.sin(c*2.1)*3.2,cz=-18-c*5;for(let i=0;i<95;i++){const a=i*2.39996,r=Math.sqrt(i/95)*(1.1+(c%2)*.5);clusterPositions.push(cx+Math.cos(a)*r,cy+Math.sin(a)*r*.7,cz+(i%7)*.09);}}
+    const clusterGeometry=new THREE.BufferGeometry(); clusterGeometry.setAttribute("position",new THREE.Float32BufferAttribute(clusterPositions,3));
+    const clusters=new THREE.Points(clusterGeometry,new THREE.PointsMaterial({color:0xd9c7ff,size:compact?.035:.045,transparent:true,opacity:.58,depthWrite:false}));
+    universe.add(clusters);
 
     const pointer = { x: 0, y: 0, tx: 0, ty: 0 };
     const onPointerMove = (event) => {
