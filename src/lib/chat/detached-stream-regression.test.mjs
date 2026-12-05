@@ -7,7 +7,8 @@ const routeSource = await readFile(routeUrl, "utf8");
 
 test("chat provider generation is not cancelled with the browser request", () => {
   assert.match(routeSource, /signal:\s*AbortSignal\.timeout\(45000\)/);
-  assert.doesNotMatch(routeSource, /signal:\s*AbortSignal\.any\(\[request\.signal,\s*AbortSignal\.timeout/);
+  assert.doesNotMatch(routeSource, /request\.signal/);
+  assert.match(routeSource, /signal:\s*AbortSignal\.timeout\(10000\)/);
 });
 
 test("a disconnected client stops receiving deltas without cancelling persistence", () => {
