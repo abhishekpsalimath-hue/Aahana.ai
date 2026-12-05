@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { createClient } from "@/lib/supabase/server";
+import { isValidDateOnly } from "@/lib/validation/date-only";
 
 export async function GET(request) {
   const supabase = await createClient();
