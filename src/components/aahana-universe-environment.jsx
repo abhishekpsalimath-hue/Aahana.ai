@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import * as THREE from "three";
 import { getUniverseRenderProfile } from "@/lib/universe/render-quality.mjs";
 import { buildRealMissionLayer, COSMIC_BUDGET } from "@/lib/universe/real-mission-layer.mjs";
@@ -10,6 +11,11 @@ export default function AahanaUniverseEnvironment() {
   const [selectedFact, setSelectedFact] = useState(null);
   const [darkMatterEnabled, setDarkMatterEnabled] = useState(false);
   const [darkEnergyEnabled, setDarkEnergyEnabled] = useState(false);
+  const [overlayRoot, setOverlayRoot] = useState(null);
+
+  useEffect(() => {
+    if (hostRef.current?.closest(".space-background")) setOverlayRoot(document.body);
+  }, []);
 
   useEffect(() => {
     const onSelection = (event) => setSelectedFact(event.detail || null);
@@ -572,9 +578,10 @@ export default function AahanaUniverseEnvironment() {
   return (
     <>
       <div ref={hostRef} className="aahana-universe-environment" aria-hidden="true" />
-      <section className="aahana-universe-controls" aria-label="Universe exploration controls">
+      {overlayRoot ? createPortal(
+      <section className="aahana-universe-controls aahana-universe-controls--assistant" aria-label="Universe exploration controls">
         <div className="aahana-universe-controls__topline">
-          <span className="aahana-universe-controls__eyebrow">AHANA · COSMIC FIELD GUIDE</span>
+          <span className="aahana-universe-controls__eyebrow">AAHANA · COSMIC FIELD GUIDE</span>
           <span className="aahana-universe-controls__hint">Select a landmark in the universe</span>
         </div>
         <div className="aahana-universe-controls__layers">
@@ -615,7 +622,7 @@ export default function AahanaUniverseEnvironment() {
         ) : (
           <p className="aahana-universe-controls__empty">Tap a spacecraft, planet, asteroid or black hole to open its science note.</p>
         )}
-      </section>
+      </section>, overlayRoot) : null}
     </>
   );
 }
