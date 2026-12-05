@@ -1369,7 +1369,7 @@ export default function Home({ userEmail = "", aiEnabled = false }) {
         <AahanaUniverseEnvironment />
       </div>
       <div className="aahana-universe-controls" aria-label="Universe camera controls">
-        <span className="aahana-universe-selection" aria-live="polite">{universeSelection || "Drag to explore · Scroll to travel"}</span>
+        <span className="aahana-universe-selection" aria-live="polite">{universeSelection || "Drag to explore · Use +/− to zoom"}</span>
         <button type="button" aria-label="Zoom out" onClick={() => window.dispatchEvent(new CustomEvent("aahana-universe-control", { detail: "zoomOut" }))}>−</button>
         <button type="button" aria-label="Zoom in" onClick={() => window.dispatchEvent(new CustomEvent("aahana-universe-control", { detail: "zoomIn" }))}>+</button>
         <button type="button" onClick={() => window.dispatchEvent(new CustomEvent("aahana-universe-control", { detail: "reset" }))}>Reset view</button>
