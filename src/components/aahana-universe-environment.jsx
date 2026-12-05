@@ -90,6 +90,25 @@ export default function AahanaUniverseEnvironment() {
     planetRing.position.copy(planetA.position); planetRing.rotation.set(1.12,.18,-.32); universe.add(planetRing);
     const planetB=makePlanet(1.7,0x285d70); planetB.position.set(-10,-2.8,-34); universe.add(planetB);
     const moon=makePlanet(.34,0xc0a8d9); moon.position.set(-7.8,-1.5,-28); universe.add(moon);
+
+    // Thin Fresnel-lit atmospheric rims give the worlds a planetary horizon,
+    // rather than the flat, uniformly glowing appearance of coloured bubbles.
+    const atmosphereVertex = "varying vec3 vNormal; varying vec3 vView; void main(){vec4 mv=modelViewMatrix*vec4(position,1.0);vNormal=normalize(normalMatrix*normal);vView=normalize(-mv.xyz);gl_Position=projectionMatrix*mv;}";
+    const makeAtmosphere = (planet, tint, scale) => {
+      const material = new THREE.ShaderMaterial({
+        transparent:true, side:THREE.BackSide, blending:THREE.AdditiveBlending,
+        depthWrite:false,
+        uniforms:{uTint:{value:new THREE.Color(tint)}},
+        vertexShader:atmosphereVertex,
+        fragmentShader:"varying vec3 vNormal; varying vec3 vView; uniform vec3 uTint; void main(){float rim=pow(1.0-max(dot(normalize(vNormal),normalize(vView)),0.0),3.2);float glow=smoothstep(.12,.92,rim);gl_FragColor=vec4(uTint,glow*.42);}"
+      });
+      const shell = new THREE.Mesh(new THREE.SphereGeometry(planet.geometry.parameters.radius*scale,compact?24:40,compact?18:30),material);
+      shell.position.copy(planet.position);
+      universe.add(shell);
+      return shell;
+    };
+    const atmosphereA=makeAtmosphere(planetA,0x9e83ff,1.085);
+    const atmosphereB=makeAtmosphere(planetB,0x69c8df,1.075);
     const selectableObjects = [planetA, planetB, moon, galaxy];
     planetA.userData.universeName = "Violet planet";
     planetB.userData.universeName = "Ocean planet";
@@ -284,6 +303,8 @@ export default function AahanaUniverseEnvironment() {
         starLayers.forEach(({material, depth}) => { material.uniforms.uTime.value = elapsed + Math.abs(depth) * 0.04; });
         planetA.rotation.y = elapsed * 0.025;
         planetB.rotation.y = -elapsed * 0.018;
+        atmosphereA.rotation.y = elapsed * 0.025;
+        atmosphereB.rotation.y = -elapsed * 0.018;
         planetRing.rotation.z = -0.32 + Math.sin(elapsed * 0.08) * 0.025;
         clusters.rotation.y = Math.sin(elapsed * 0.06) * 0.025;
         cosmicWeb.rotation.y = Math.sin(elapsed * 0.018) * 0.012;
