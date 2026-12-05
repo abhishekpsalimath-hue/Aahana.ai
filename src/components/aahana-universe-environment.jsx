@@ -314,11 +314,13 @@ if(uSurfaceStyle<.5){
     let frame = 0;
     let last = 0;
     let disposed = false;
+    let inView = true;
+    let visibilityObserver = null;
     const onVisibilityChange = () => {
       if (document.hidden) {
         if (frame) cancelAnimationFrame(frame);
         frame = 0;
-      } else if (!disposed && !frame) {
+      } else if (!disposed && inView && !frame) {
         last = 0;
         frame = requestAnimationFrame(draw);
       }
@@ -335,10 +337,23 @@ if(uSurfaceStyle<.5){
     };
     const observer = new ResizeObserver(resize);
     observer.observe(host);
+    if (typeof IntersectionObserver !== "undefined") {
+      visibilityObserver = new IntersectionObserver(([entry]) => {
+        inView = Boolean(entry?.isIntersecting);
+        if (!inView) {
+          if (frame) cancelAnimationFrame(frame);
+          frame = 0;
+        } else if (!disposed && !document.hidden && !frame) {
+          last = 0;
+          frame = requestAnimationFrame(draw);
+        }
+      }, { threshold: 0.01 });
+      visibilityObserver.observe(host);
+    }
     resize();
     const clock = new THREE.Clock();
     const draw = (time) => {
-      if (disposed || document.hidden) return;
+      if (disposed || document.hidden || !inView) { frame = 0; return; }
       frame = requestAnimationFrame(draw);
       if (time - last < (compact ? 34 : 24)) return;
       last = time;
@@ -376,7 +391,7 @@ if(uSurfaceStyle<.5){
       }
       renderer.render(scene, camera);
     };
-    frame = requestAnimationFrame(draw);
+    if (inView && !document.hidden) frame = requestAnimationFrame(draw);
 
     return () => {
       disposed = true;
@@ -385,6 +400,7 @@ if(uSurfaceStyle<.5){
       motionQuery?.removeEventListener?.("change", onMotionChange);
       compactQuery?.removeEventListener?.("change", onCompactChange);
       observer.disconnect();
+      visibilityObserver?.disconnect();
       window.removeEventListener("pointerdown", onPointerDown, true);
       window.removeEventListener("pointermove", onPointerMove, true);
       window.removeEventListener("pointerup", onPointerUp, true);
