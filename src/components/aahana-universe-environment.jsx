@@ -1,12 +1,27 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import * as THREE from "three";
 import { getUniverseRenderProfile } from "@/lib/universe/render-quality.mjs";
-import { buildRealMissionLayer } from "@/lib/universe/real-mission-layer.mjs";
+import { buildRealMissionLayer, COSMIC_BUDGET } from "@/lib/universe/real-mission-layer.mjs";
 
 export default function AahanaUniverseEnvironment() {
   const hostRef = useRef(null);
+  const [selectedFact, setSelectedFact] = useState(null);
+  const [darkMatterEnabled, setDarkMatterEnabled] = useState(false);
+  const [darkEnergyEnabled, setDarkEnergyEnabled] = useState(false);
+
+  useEffect(() => {
+    const onSelection = (event) => setSelectedFact(event.detail || null);
+    window.addEventListener("aahana-universe-selection-detail", onSelection);
+    return () => window.removeEventListener("aahana-universe-selection-detail", onSelection);
+  }, []);
+
+  const setLayer = (layer, enabled) => {
+    if (layer === "darkMatter") setDarkMatterEnabled(enabled);
+    if (layer === "darkEnergy") setDarkEnergyEnabled(enabled);
+    window.dispatchEvent(new CustomEvent("aahana-universe-layer", { detail: { layer, enabled } }));
+  };
   useEffect(() => {
     const host = hostRef.current;
     if (!host) return undefined;
@@ -554,5 +569,53 @@ export default function AahanaUniverseEnvironment() {
     };
   }, []);
 
-  return <div ref={hostRef} className="aahana-universe-environment" aria-hidden="true" />;
+  return (
+    <>
+      <div ref={hostRef} className="aahana-universe-environment" aria-hidden="true" />
+      <section className="aahana-universe-controls" aria-label="Universe exploration controls">
+        <div className="aahana-universe-controls__topline">
+          <span className="aahana-universe-controls__eyebrow">AHANA · COSMIC FIELD GUIDE</span>
+          <span className="aahana-universe-controls__hint">Select a landmark in the universe</span>
+        </div>
+        <div className="aahana-universe-controls__layers">
+          <button type="button" aria-pressed={darkMatterEnabled} onClick={() => setLayer("darkMatter", !darkMatterEnabled)}>
+            {darkMatterEnabled ? "Dark matter · ON" : "Dark matter"}
+          </button>
+          <button type="button" aria-pressed={darkEnergyEnabled} onClick={() => setLayer("darkEnergy", !darkEnergyEnabled)}>
+            {darkEnergyEnabled ? "Dark energy · ON" : "Dark energy"}
+          </button>
+        </div>
+        <div className="aahana-universe-controls__budget" aria-label="Estimated composition of the universe">
+          <div className="aahana-universe-controls__budget-title">The cosmic budget <span>approximate</span></div>
+          <div className="aahana-universe-controls__budget-bar" aria-hidden="true">
+            <i className="aahana-budget-normal" /><i className="aahana-budget-dark-matter" /><i className="aahana-budget-dark-energy" />
+          </div>
+          <div className="aahana-universe-controls__budget-items">
+            {COSMIC_BUDGET.map((item) => (
+              <div className="aahana-universe-controls__budget-item" key={item.id}>
+                <span><i className={`aahana-budget-dot aahana-budget-dot--${item.id}`} />{item.label}</span>
+                <strong>{item.pct}%</strong>
+              </div>
+            ))}
+          </div>
+        </div>
+        {selectedFact ? (
+          <div className="aahana-universe-controls__fact" role="status" aria-live="polite">
+            <div className="aahana-universe-controls__fact-heading">
+              <span>FIELD NOTE</span>
+              <button type="button" className="aahana-universe-controls__close" onClick={() => {
+                setSelectedFact(null);
+                window.dispatchEvent(new CustomEvent("aahana-universe-selection", { detail: "" }));
+                window.dispatchEvent(new CustomEvent("aahana-universe-selection-detail", { detail: null }));
+              }} aria-label="Close field note">×</button>
+            </div>
+            <strong>{selectedFact.name}</strong>
+            <p>{selectedFact.fact || "Explore this celestial object to learn more."}</p>
+          </div>
+        ) : (
+          <p className="aahana-universe-controls__empty">Tap a spacecraft, planet, asteroid or black hole to open its science note.</p>
+        )}
+      </section>
+    </>
+  );
 }
