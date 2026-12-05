@@ -82,7 +82,7 @@ function addLabelAnchor(object, id, name, fact, selectables) {
   if (!object.isMesh && !object.isPoints && !object.children?.some((child) => child.isMesh || child.isPoints)) selectables.push(object);
 }
 
-export function buildRealMissionLayer({ scene, universe, planetA, planetB, moon, blackHole, compact = false }) {
+export function buildRealMissionLayer({ scene, universe, planetA, planetB, moon, blackHole, cosmicWeb, compact = false }) {
   const selectables = [];
   const motion = [];
   const disposable = [];
@@ -221,6 +221,11 @@ export function buildRealMissionLayer({ scene, universe, planetA, planetB, moon,
       expansion.scale.setScalar(darkEnergy ? 1 + Math.min(elapsed * 0.002, 0.28) : 1);
       shellMaterial.opacity = darkEnergy ? 0.13 : 0.035;
       trojans.material.opacity = darkMatter ? 0.98 : 0.64;
+      cosmicWeb?.traverse((child) => {
+        if (!child.material) return;
+        child.material.transparent = true;
+        child.material.opacity = darkMatter ? (child.isPoints ? 0.9 : 0.42) : (child.isPoints ? 0.62 : compact ? 0.12 : 0.17);
+      });
     },
     dispose() {
       window.removeEventListener("aahana-universe-layer", onLayer);
