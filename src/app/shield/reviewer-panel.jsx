@@ -8,6 +8,7 @@ export default function ShieldReviewerPanel({ assessmentId }) {
   const [assignedAssessments, setAssignedAssessments] = useState([]);
   const [selectedAssessment, setSelectedAssessment] = useState("");
   const [evidence, setEvidence] = useState([]);
+  const [verificationHistory, setVerificationHistory] = useState([]);
   const [reviewerId, setReviewerId] = useState("");
   const [authorizationNote, setAuthorizationNote] = useState("");
   const [verificationNotes, setVerificationNotes] = useState({});
@@ -45,6 +46,19 @@ export default function ShieldReviewerPanel({ assessmentId }) {
       }).catch(error => { if (active) setMessage(error.message || "Reviewer access unavailable."); });
     return () => { active = false; };
   }, []);
+
+  useEffect(() => {
+    const historyAssessmentId = selectedAssessment || assessmentId;
+    if (!historyAssessmentId) { setVerificationHistory([]); return; }
+    let active = true;
+    fetch("/api/shield/history?assessmentId=" + encodeURIComponent(historyAssessmentId))
+      .then(async response => {
+        const data = await response.json();
+        if (!response.ok) throw new Error(data.error || "Could not load verification history.");
+        if (active) setVerificationHistory(data.events || []);
+      }).catch(error => { if (active) setMessage(error.message || "Could not load verification history."); });
+    return () => { active = false; };
+  }, [selectedAssessment, assessmentId]);
 
   useEffect(() => {
     if (!selectedAssessment) { setEvidence([]); return; }
@@ -141,6 +155,13 @@ export default function ShieldReviewerPanel({ assessmentId }) {
           {review.evidence_classification === "independently_verified" && <span className={styles.reviewerVerified}>Independently verified</span>}
         </article>) : <p>No evidence reviews are available for this assessment yet.</p>}
       </> : <p>No active reviewer assignments are linked to this account.</p>}
+    </div>
+    <div className={styles.reviewerHistory}>
+      <b>Verification audit history</b>
+      {verificationHistory.length ? verificationHistory.slice(0, 12).map(event => <article key={event.id}>
+        <span><b>{event.action.replaceAll("_", " ")}</b><small>{new Date(event.created_at).toLocaleString()} · verifier {event.verifier_id}</small></span>
+        <p>{event.verification_note}</p>
+      </article>) : <p>No independent verification events recorded for this assessment.</p>}
     </div>
     <p className={styles.reviewerMessage} role="status" aria-live="polite">{message}</p>
     <small className={styles.reviewerDisclaimer}>Independent verification records reviewer attestation and its evidence snapshot. It does not constitute an automated scan or guarantee of system security.</small>
