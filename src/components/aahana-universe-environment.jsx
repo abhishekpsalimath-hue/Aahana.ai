@@ -83,13 +83,66 @@ export default function AahanaUniverseEnvironment() {
     const galaxy = new THREE.Mesh(new THREE.PlaneGeometry(19,12),galaxyMaterial);
     galaxy.position.set(-5.2,3.0,-38); galaxy.rotation.z=-.32; universe.add(galaxy);
 
-    // Distant planets and a ringed world add scale without filling the screen with a ball.
-    const makePlanet=(radius,color)=>new THREE.Mesh(new THREE.SphereGeometry(radius,compact?28:48,compact?20:36),new THREE.MeshStandardMaterial({color,roughness:.82,metalness:.08,emissive:color,emissiveIntensity:.12}));
-    const planetA=makePlanet(1.18,0x65518e); planetA.position.set(8.0,3.5,-21); universe.add(planetA);
+    // Procedural planetary materials add moving surface structure without external textures.
+    // The shader extends MeshStandardMaterial so Three.js keeps its normal lighting pipeline.
+    const makePlanet=(radius,color,style=0,seed=1)=> {
+      const material=new THREE.MeshStandardMaterial({
+        color, roughness:style===1?.72:.88, metalness:.04,
+        emissive:color, emissiveIntensity:.075,
+      });
+      material.onBeforeCompile=(shader)=>{
+        shader.uniforms.uSurfaceTime={value:0};
+        shader.uniforms.uSurfaceSeed={value:seed};
+        shader.uniforms.uSurfaceStyle={value:style};
+        shader.vertexShader=shader.vertexShader
+          .replace("#include <common>","#include <common>\nvarying vec3 vPlanetPosition;")
+          .replace("#include <begin_vertex>","#include <begin_vertex>\nvPlanetPosition=position;");
+        shader.fragmentShader=shader.fragmentShader
+          .replace("#include <common>",`#include <common>
+varying vec3 vPlanetPosition;
+uniform float uSurfaceTime;
+uniform float uSurfaceSeed;
+uniform float uSurfaceStyle;
+float planetHash(vec3 p){p=fract(p*.3183099+.1);p*=17.0;return fract(p.x*p.y*p.z*(p.x+p.y+p.z));}
+float planetNoise(vec3 p){
+  vec3 i=floor(p),f=fract(p);f=f*f*(3.0-2.0*f);
+  return mix(mix(mix(planetHash(i),planetHash(i+vec3(1,0,0)),f.x),mix(planetHash(i+vec3(0,1,0)),planetHash(i+vec3(1,1,0)),f.x),f.y),
+    mix(mix(planetHash(i+vec3(0,0,1)),planetHash(i+vec3(1,0,1)),f.x),mix(planetHash(i+vec3(0,1,1)),planetHash(i+vec3(1,1,1)),f.x),f.y),f.z);
+}
+float planetFbm(vec3 p){float v=0.0,a=.5;for(int i=0;i<4;i++){v+=planetNoise(p)*a;p*=2.03;a*=.5;}return v;}`)
+          .replace("#include <color_fragment>",`#include <color_fragment>
+vec3 sphereDir=normalize(vPlanetPosition);
+float surfaceNoise=planetFbm(sphereDir*8.0+vec3(uSurfaceSeed+uSurfaceTime*.018));
+float fineNoise=planetFbm(sphereDir*27.0+uSurfaceSeed*2.7);
+float latitude=abs(sphereDir.y);
+if(uSurfaceStyle<.5){
+  float continents=smoothstep(.43,.61,surfaceNoise+fineNoise*.18);
+  float ridges=smoothstep(.48,.76,planetFbm(sphereDir*19.0+uSurfaceSeed*4.0));
+  vec3 lowland=mix(vec3(.12,.075,.22),vec3(.27,.16,.39),surfaceNoise);
+  vec3 highland=mix(vec3(.48,.35,.62),vec3(.78,.61,.82),ridges);
+  diffuseColor.rgb=mix(lowland,highland,continents);
+  diffuseColor.rgb*=.82+fineNoise*.32;
+}else{
+  float bands=sin((sphereDir.y*17.0+surfaceNoise*2.7+uSurfaceTime*.012)*3.14159);
+  float storm=planetFbm(sphereDir*vec3(12.0,5.0,12.0)+uSurfaceSeed);
+  vec3 bandA=vec3(.035,.19,.23);
+  vec3 bandB=vec3(.11,.39,.43);
+  vec3 bandC=vec3(.43,.69,.68);
+  vec3 gas=mix(bandA,bandB,smoothstep(-.25,.55,bands));
+  gas=mix(gas,bandC,smoothstep(.72,.9,storm)*.55);
+  diffuseColor.rgb=gas*(.88+fineNoise*.2);
+}
+`);
+        material.userData.surfaceShader=shader;
+      };
+      material.customProgramCacheKey=()=>`aahana-procedural-planet-${style}-v1`;
+      return new THREE.Mesh(new THREE.SphereGeometry(radius,compact?32:64,compact?24:48),material);
+    };
+    const planetA=makePlanet(1.18,0x65518e,0,2.4); planetA.position.set(8.0,3.5,-21); universe.add(planetA);
     const planetRing=new THREE.Mesh(new THREE.RingGeometry(1.48,2.05,96),new THREE.MeshBasicMaterial({color:0xb69bdf,transparent:true,opacity:.36,side:THREE.DoubleSide,depthWrite:false}));
     planetRing.position.copy(planetA.position); planetRing.rotation.set(1.12,.18,-.32); universe.add(planetRing);
-    const planetB=makePlanet(1.7,0x285d70); planetB.position.set(-10,-2.8,-34); universe.add(planetB);
-    const moon=makePlanet(.34,0xc0a8d9); moon.position.set(-7.8,-1.5,-28); universe.add(moon);
+    const planetB=makePlanet(1.7,0x285d70,1,8.1); planetB.position.set(-10,-2.8,-34); universe.add(planetB);
+    const moon=makePlanet(.34,0xc0a8d9,0,13.6); moon.position.set(-7.8,-1.5,-28); universe.add(moon);
 
     // Thin Fresnel-lit atmospheric rims give the worlds a planetary horizon,
     // rather than the flat, uniformly glowing appearance of coloured bubbles.
@@ -309,6 +362,10 @@ export default function AahanaUniverseEnvironment() {
         nebulaMaterials.forEach((material, index) => { material.uniforms.uTime.value = elapsed + index * 7.0; });
         galaxyMaterial.uniforms.uTime.value = elapsed;
         starLayers.forEach(({material, depth}) => { material.uniforms.uTime.value = elapsed + Math.abs(depth) * 0.04; });
+        [planetA,planetB,moon].forEach((body)=>{
+          const shader=body.material.userData.surfaceShader;
+          if(shader) shader.uniforms.uSurfaceTime.value=elapsed;
+        });
         planetA.rotation.y = elapsed * 0.025;
         planetB.rotation.y = -elapsed * 0.018;
         atmosphereA.rotation.y = elapsed * 0.025;
