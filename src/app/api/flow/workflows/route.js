@@ -25,15 +25,36 @@ export async function POST(request) {
       Buffer.byteLength(JSON.stringify(definition)) > 65536) {
     return NextResponse.json({ error: "Invalid workflow payload." }, { status: 400 });
   }
-  const { data: existing } = await supabase.from("flow_workflows").select("id, revision, status")
-    .eq("user_id", user.id).eq("workflow_key", workflowKey).maybeSingle();
-  const nextRevision = (existing?.revision || 0) + 1;
-  const nextStatus = existing?.status === "approved" ? "draft" : (existing?.status || "draft");
-  const { data, error } = await supabase.from("flow_workflows").upsert({
-    user_id: user.id, workflow_key: workflowKey, name: name.trim(),
-    definition, revision: nextRevision, status: nextStatus, updated_at: new Date().toISOString()
-  }, { onConflict: "user_id,workflow_key" })
-    .select("id, workflow_key, name, definition, status, revision, created_at, updated_at").single();
+
+  const { data: existing, error: lookupError } = await supabase.from("flow_workflows")
+    .select("id, revision, status").eq("user_id", user.id)
+    .eq("workflow_key", workflowKey).maybeSingle();
+  if (lookupError) return NextResponse.json({ error: "Could not check workflow revision." }, { status: 500 });
+
+  const now = new Date().toISOString();
+  const values = {
+    name: name.trim(), definition,
+    revision: (existing?.revision || 0) + 1,
+    status: existing?.status === "approved" ? "draft" : (existing?.status || "draft"),
+    updated_at: now
+  };
+  let data, error;
+  if (existing) {
+    // Compare-and-swap prevents concurrent edits from silently overwriting each other.
+    ({ data, error } = await supabase.from("flow_workflows").update(values)
+      .eq("id", existing.id).eq("user_id", user.id).eq("revision", existing.revision)
+      .select("id, workflow_key, name, definition, status, revision, created_at, updated_at").maybeSingle());
+    if (!error && !data) {
+      return NextResponse.json({ error: "This workflow changed while you were editing it. Reload the latest revision and try again." }, { status: 409 });
+    }
+  } else {
+    ({ data, error } = await supabase.from("flow_workflows").insert({
+      ...values, user_id: user.id, workflow_key: workflowKey
+    }).select("id, workflow_key, name, definition, status, revision, created_at, updated_at").single());
+    if (error?.code === "23505") {
+      return NextResponse.json({ error: "This workflow was created in another session. Reload your workflows and try again." }, { status: 409 });
+    }
+  }
   if (error || !data) return NextResponse.json({ error: "Could not persist workflow." }, { status: 500 });
   return NextResponse.json({ workflow: data }, { status: existing ? 200 : 201 });
 }
