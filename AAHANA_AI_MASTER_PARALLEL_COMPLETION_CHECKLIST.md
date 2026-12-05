@@ -277,10 +277,16 @@ This snapshot records verified implementation boundaries. It does not mark any w
 - [x] Added a sparse, tilted, instanced asteroid belt with individually scaled fragments and a slow orbit around the distant planet.
 - [x] Added a small comet nucleus with a curved tail and slow drift, preserving the scene's scale and negative space.
 - [x] Added procedural planetary surface maps with cloud-band variation, terrain noise, and individually seeded crater detail for rocky worlds and the moon.
+- [x] Added a Core Assistant-only real-mission scene layer: JWST, Euclid, SPHEREx, Orion/Artemis, JUICE, Parker Solar Probe, DART/Didymos/Dimorphos, Lucy and the Jupiter Trojan swarms.
+- [x] Added selectable Event Horizon Telescope landmarks for M87* and Sagittarius A*, including S2's orbit; selected mission objects emit a separate fact-detail event while preserving the existing selection event.
+- [x] Added a Parker-spiral solar-wind visual, DART impact replay, schematic mission orbits, dark-matter cosmic-web focus and dark-energy expansion metaphor.
+- [x] Added the 5/27/68 cosmic composition reference and guarded science copy against claiming that schematic craft positions are live ephemerides or that Orion/JUICE are currently in the depicted mission phases.
+- [x] Added adaptive mobile particle budgets, reduced-motion handling, and explicit disposal for the mission meshes, geometries and materials.
+
 - [x] Mounted the same live Three.js universe on the sign-in screen; the existing CSS universe remains the fallback when WebGL is unavailable.
 - [x] Preserved adaptive render quality, reduced-motion behavior and hidden-tab pause; added WebGL context-loss recovery to the CSS fallback and explicit disposal of generated textures, materials and geometry.
 - [x] Added src/lib/universe/scene-visual-contract.test.mjs to guard the scene's small-scale star/dust populations, black-hole structure, asteroid/comet detail, resource lifecycle, and shared sign-in environment.
 - [x] Latest branch head 85e6d77127b1af33582e8dc02f2c861c8438cb5e passed all three exact-head GitHub Actions workflows: Interactive Experience Lab run 47569552173 (full tests and production build), private image-upscale run 47569552178 (isolated image checks plus app tests/build), and Autonomous Self-Development run 47569552159 (full unit suite, PostgreSQL lifecycle and Flow approval audit).
 - [!] Vercel has no deployment record for the latest candidate and continues to report api-deployments-free-per-day / build-rate-limit. No exact-head preview is available for visual review.
-- [~] Visual implementation and exact-head automated checks are complete for this pass, but real browser/mobile visual QA (including low-power GPU and WebGL-fallback paths) remains outstanding.
+- [~] Real-mission layer source and regression coverage are committed; exact-head CI for the new mission candidate is pending. Real browser/mobile visual QA (including low-power GPU and WebGL-fallback paths) remains outstanding.
 - Production remains untouched; no merge or deployment. Student Mode remains untouched.
