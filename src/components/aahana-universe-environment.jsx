@@ -1,12 +1,10 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef } from "react";
 import * as THREE from "three";
 
 export default function AahanaUniverseEnvironment() {
   const hostRef = useRef(null);
-  const controlsRef = useRef(null);
-  const [selectedObject, setSelectedObject] = useState("");
   useEffect(() => {
     const host = hostRef.current;
     if (!host) return undefined;
@@ -203,11 +201,11 @@ export default function AahanaUniverseEnvironment() {
       if (hit) {
         const worldPosition = hit.object.getWorldPosition(new THREE.Vector3());
         cameraTargetGoal.copy(worldPosition);
-        setSelectedObject(hit.object.userData.universeName || "Celestial object");
+        window.dispatchEvent(new CustomEvent("aahana-universe-selection", { detail: hit.object.userData.universeName || "Celestial object" }));
         dragging = false;
         return;
       }
-      setSelectedObject("");
+      window.dispatchEvent(new CustomEvent("aahana-universe-selection", { detail: "" }));
       dragging = true;
       dragX = event.clientX;
       dragY = event.clientY;
@@ -239,11 +237,14 @@ export default function AahanaUniverseEnvironment() {
     window.addEventListener("pointerup", onPointerUp, true);
     window.addEventListener("pointercancel", onPointerUp, true);
     window.addEventListener("wheel", onWheel, { capture: true, passive: false });
-    controlsRef.current = {
-      reset: () => { cameraYaw = 0; cameraPitch = 0; cameraDistance = 20; cameraTargetGoal.set(0, 1.3, -5.5); setSelectedObject(""); },
-      zoomIn: () => { cameraDistance = Math.max(9, cameraDistance - 2); },
-      zoomOut: () => { cameraDistance = Math.min(32, cameraDistance + 2); },
+    const onUniverseControl = (event) => {
+      if (event.detail === "reset") {
+        cameraYaw = 0; cameraPitch = 0; cameraDistance = 20; cameraTargetGoal.set(0, 1.3, -5.5);
+        window.dispatchEvent(new CustomEvent("aahana-universe-selection", { detail: "" }));
+      } else if (event.detail === "zoomIn") cameraDistance = Math.max(9, cameraDistance - 2);
+      else if (event.detail === "zoomOut") cameraDistance = Math.min(32, cameraDistance + 2);
     };
+    window.addEventListener("aahana-universe-control", onUniverseControl);
     let frame = 0;
     let last = 0;
     let disposed = false;
@@ -317,7 +318,7 @@ export default function AahanaUniverseEnvironment() {
       window.removeEventListener("pointerup", onPointerUp, true);
       window.removeEventListener("pointercancel", onPointerUp, true);
       window.removeEventListener("wheel", onWheel, true);
-      controlsRef.current = null;
+      window.removeEventListener("aahana-universe-control", onUniverseControl);
       scene.traverse((object) => {
         object.geometry?.dispose?.();
         if (Array.isArray(object.material)) object.material.forEach((material) => material.dispose());
@@ -328,15 +329,5 @@ export default function AahanaUniverseEnvironment() {
     };
   }, []);
 
-  return (
-    <>
-      <div ref={hostRef} className="aahana-universe-environment" aria-hidden="true" />
-      <div className="aahana-universe-controls" aria-label="Universe camera controls">
-        <span className="aahana-universe-selection" aria-live="polite">{selectedObject || "Drag to explore · Scroll to travel"}</span>
-        <button type="button" aria-label="Zoom out" onClick={() => controlsRef.current?.zoomOut?.()}>−</button>
-        <button type="button" aria-label="Zoom in" onClick={() => controlsRef.current?.zoomIn?.()}>+</button>
-        <button type="button" onClick={() => controlsRef.current?.reset?.()}>Reset view</button>
-      </div>
-    </>
-  );
+  return <div ref={hostRef} className="aahana-universe-environment" aria-hidden="true" />;
 }
