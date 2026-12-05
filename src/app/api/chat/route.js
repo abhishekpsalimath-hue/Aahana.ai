@@ -323,11 +323,11 @@ export async function POST(request) {
             include_raw_content: false,
             topic: getResearchTopic(prompt),
           }),
-          signal: AbortSignal.any([request.signal, AbortSignal.timeout(10000)]),
+          signal: AbortSignal.timeout(10000),
         });
         if (searchResponse.ok) {
           const parsedSearchResponse = await readBoundedResponseJson(searchResponse, 512 * 1024);
-          if (request.signal.aborted) return new Response(null, { status: 499 });
+          
           const searchData = parsedSearchResponse.ok ? parsedSearchResponse.value : null;
           if (searchData) {
           const rankedResults = (Array.isArray(searchData.results) ? searchData.results : [])
@@ -377,12 +377,10 @@ export async function POST(request) {
           console.error("Aahana live research provider returned:", searchResponse.status);
         }
       } catch (researchError) {
-        if (!request.signal.aborted) {
-          console.error("Aahana live research failed:", researchError?.message || "unknown error");
-        }
+        console.error("Aahana live research failed:", researchError?.message || "unknown error");
       }
     }
-    if (request.signal.aborted) return new Response(null, { status: 499 });
+    
     if (!researchMessage) {
       researchMessage = {
         role: "system",
@@ -434,7 +432,7 @@ export async function POST(request) {
       signal: AbortSignal.timeout(45000),
     });
   } catch {
-    if (request.signal.aborted) return new Response(null, { status: 499 });
+    
     return NextResponse.json({ error: "Aahana could not connect to the AI service. Please try again." }, { status: 502 });
   }
 
@@ -466,7 +464,7 @@ export async function POST(request) {
   // retrieved for this request before any answer is shown to the user.
   if (requiresLiveResearch) {
     const parsedResearchResponse = await readBoundedResponseJson(upstream, 512 * 1024);
-    if (request.signal.aborted) return new Response(null, { status: 499 });
+    
     if (!parsedResearchResponse.ok) {
       return NextResponse.json({ error: "The research provider returned an unreadable or oversized response.", code: "RESEARCH_RESPONSE_INVALID" }, { status: 502 });
     }
@@ -505,8 +503,8 @@ export async function POST(request) {
       });
       return NextResponse.json({ error: "Aahana retrieved sources but could not produce a verifiable citation. Please retry your research question.", code: "RESEARCH_CITATION_VALIDATION_FAILED" }, { status: 502 });
     }
-    // A stopped request must never persist a buffered research answer.
-    if (request.signal.aborted) return new Response(null, { status: 499 });
+    // Persist the validated research answer even if the browser disconnected.
+    
     const { error: saveError } = await supabase.rpc("save_ai_reply", {
       p_conversation_id: conversationId,
       p_content: prepareAssistantReplyForPersistence(verifiedResearchReply),
