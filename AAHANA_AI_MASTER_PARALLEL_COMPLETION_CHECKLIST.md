@@ -278,9 +278,9 @@ This snapshot records verified implementation boundaries. It does not mark any w
 - [x] Added a small comet nucleus with a curved tail and slow drift, preserving the scene's scale and negative space.
 - [x] Added procedural planetary surface maps with cloud-band variation, terrain noise, and individually seeded crater detail for rocky worlds and the moon.
 - [x] Mounted the same live Three.js universe on the sign-in screen; the existing CSS universe remains the fallback when WebGL is unavailable.
-- [x] Preserved adaptive render quality, reduced-motion behavior, hidden-tab pause, and explicit GPU geometry/material disposal.
+- [x] Preserved adaptive render quality, reduced-motion behavior and hidden-tab pause; added WebGL context-loss recovery to the CSS fallback and explicit disposal of generated textures, materials and geometry.
 - [x] Added src/lib/universe/scene-visual-contract.test.mjs to guard the scene's small-scale star/dust populations, black-hole structure, asteroid/comet detail, resource lifecycle, and shared sign-in environment.
-- [~] Latest universe source/test candidate is 5a60a69bb3a17a32dc4cd96e14b7a43a765bda17. Exact-head GitHub Actions results are not yet visible; run the full test suite and production build before treating this visual pass as verified.
+- [~] Latest universe source/test candidate is 08d4e8325129dda8c2fe8d3bc8bfe671f17f0f36. Exact-head GitHub Actions results are not yet visible; run the full test suite and production build before treating this visual pass as verified.
 - [!] Vercel has no deployment record for the latest candidate and continues to report api-deployments-free-per-day / build-rate-limit. No exact-head preview is available for visual review.
 - [~] Visual implementation is source-complete for this pass, but real browser/mobile visual QA (including low-power GPU and WebGL-fallback paths) remains outstanding.
 - Production remains untouched; no merge or deployment. Student Mode remains untouched.
