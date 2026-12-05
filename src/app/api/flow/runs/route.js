@@ -19,10 +19,20 @@ export async function POST(request) {
   if (authError || !user) return NextResponse.json({ error: "Please sign in." }, { status: 401 });
   let body;
   try { body = await request.json(); } catch { return NextResponse.json({ error: "Invalid JSON." }, { status: 400 }); }
-  const { workflowId } = body || {};
-  if (typeof workflowId !== "string" || workflowId.length > 64) {
+  const { workflowId, idempotencyKey } = body || {};
+  if (typeof workflowId !== "string" || workflowId.length > 64 ||
+      typeof idempotencyKey !== "string" || !/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(idempotencyKey)) {
     return NextResponse.json({ error: "Invalid workflow identifier." }, { status: 400 });
   }
+  const { data: existingRun, error: idempotencyLookupError } = await supabase.from("flow_execution_runs")
+    .select("id,workflow_id,workflow_revision,execution_mode,status,result_snapshot,created_at")
+    .eq("user_id", user.id).eq("idempotency_key", idempotencyKey).maybeSingle();
+  if (idempotencyLookupError) return NextResponse.json({ error: "Could not check dry-run request identity." }, { status: 500 });
+  if (existingRun) {
+    if (existingRun.workflow_id !== workflowId) return NextResponse.json({ error: "This idempotency key was already used for another workflow." }, { status: 409 });
+    return NextResponse.json({ run: existingRun, replayed: true }, { status: 200 });
+  }
+
   const { data: workflow, error: lookupError } = await supabase.from("flow_workflows")
     .select("id,revision,definition").eq("id", workflowId).eq("user_id", user.id).maybeSingle();
   if (lookupError || !workflow) return NextResponse.json({ error: "Workflow not found." }, { status: 404 });
@@ -33,10 +43,17 @@ export async function POST(request) {
   const now = new Date().toISOString();
   const { data, error } = await supabase.from("flow_execution_runs").insert({
     workflow_id: workflow.id, user_id: user.id, workflow_revision: workflow.revision,
-    execution_mode: "dry_run", status, input_snapshot: workflow.definition,
+    idempotency_key: idempotencyKey, execution_mode: "dry_run", status, input_snapshot: workflow.definition,
     result_snapshot: plan, error_summary: plan.ok ? null : (plan.errors || []).join(" ").slice(0, 2000),
     started_at: now, finished_at: now
   }).select("id,workflow_id,workflow_revision,execution_mode,status,result_snapshot,created_at").single();
+  if (error?.code === "23505") {
+    const { data: replay } = await supabase.from("flow_execution_runs")
+      .select("id,workflow_id,workflow_revision,execution_mode,status,result_snapshot,created_at")
+      .eq("user_id", user.id).eq("idempotency_key", idempotencyKey).maybeSingle();
+    if (replay?.workflow_id === workflowId) return NextResponse.json({ run: replay, replayed: true }, { status: 200 });
+    return NextResponse.json({ error: "This dry-run request was already recorded." }, { status: 409 });
+  }
   if (error) return NextResponse.json({ error: "Could not save dry-run history." }, { status: 500 });
-  return NextResponse.json({ run: data }, { status: 201 });
+  return NextResponse.json({ run: data, replayed: false }, { status: 201 });
 }
