@@ -323,6 +323,7 @@ export async function POST(request) {
             include_raw_content: false,
             topic: getResearchTopic(prompt),
           }),
+          // Continue bounded research after browser disconnect so the final answer can be saved.
           signal: AbortSignal.timeout(10000),
         });
         if (searchResponse.ok) {
