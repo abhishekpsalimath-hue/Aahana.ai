@@ -429,7 +429,9 @@ export async function POST(request) {
           ...context,
         ],
       }),
-      signal: AbortSignal.any([request.signal, AbortSignal.timeout(45000)]),
+      // Keep the provider stream alive after a browser disconnect so the completed reply can still be saved.
+      // The hard 45-second provider timeout remains the upper bound.
+      signal: AbortSignal.timeout(45000),
     });
   } catch {
     if (request.signal.aborted) return new Response(null, { status: 499 });
@@ -544,7 +546,9 @@ export async function POST(request) {
       let finished = false;
       const parser = createSseContentParser((delta) => {
         fullReply += delta;
-        controller.enqueue(encoder.encode(delta));
+        // A disconnected browser cannot receive more bytes, but generation continues
+        // so the final answer can be persisted and recovered from conversation history.
+        if (!clientCancelled) controller.enqueue(encoder.encode(delta));
       });
 
       try {
@@ -555,7 +559,6 @@ export async function POST(request) {
         }
         parser.push(decoder.decode());
         parser.finish();
-        if (clientCancelled || request.signal.aborted) return;
         finished = true;
 
         await finishAssistantStream({
@@ -576,20 +579,25 @@ export async function POST(request) {
           onPersistenceError: (error) => {
             console.error("Aahana reply persistence failed:", error?.message || "unknown error");
           },
-          close: () => controller.close(),
+          close: () => {
+            if (!clientCancelled) controller.close();
+          },
         });
       } catch (error) {
-        if (!clientCancelled && !request.signal.aborted) {
+        if (!clientCancelled) {
           console.error("Aahana stream failed:", error?.message || "unknown error");
           if (!finished) controller.error(error);
+        } else {
+          console.error("Aahana detached stream failed before persistence:", error?.message || "unknown error");
         }
       } finally {
         reader.releaseLock();
       }
     },
-    async cancel() {
+    cancel() {
+      // Do not cancel the upstream provider reader: finish generation and persist
+      // the answer even when the browser closes or the user navigates away.
       clientCancelled = true;
-      await reader.cancel().catch(() => {});
     },
   });
 
