@@ -71,3 +71,15 @@
 .reviewerMessage{font-size:10px;color:#c7ceff;margin-top:14px}
 .reviewerDisclaimer{display:block;font-size:8px;color:#77758a;line-height:1.6;margin-top:8px}
 @media(max-width:760px){.reviewerPanel{padding:16px}.reviewerOwner form{grid-template-columns:1fr}.reviewerHeading{flex-direction:column}}
+
+
+.reviewerHistory{margin-top:18px;padding-top:15px;border-top:1px solid #343247}
+.reviewerHistory>b{font-size:11px}
+.reviewerHistory>p{font-size:9px;color:#9693a6}
+.reviewerHistory article{display:flex;justify-content:space-between;gap:14px;align-items:flex-start;margin-top:8px;padding:10px;border:1px solid #343448;border-radius:8px}
+.reviewerHistory article span{min-width:0}
+.reviewerHistory article b,.reviewerHistory article small{display:block}
+.reviewerHistory article b{font-size:9px;color:#dce0ff}
+.reviewerHistory article small{font-size:8px;color:#89869a;margin-top:4px;overflow-wrap:anywhere}
+.reviewerHistory article p{font-size:9px;line-height:1.5;color:#b5b0c2;max-width:55%;margin:0;overflow-wrap:anywhere}
+@media(max-width:760px){.reviewerHistory article{flex-direction:column}.reviewerHistory article p{max-width:100%}}
