@@ -3,24 +3,6 @@
 import { useEffect, useRef } from "react";
 import * as THREE from "three";
 
-function makeArchGeometry() {
-  const shape = new THREE.Shape();
-  shape.moveTo(-2.7, -3.6);
-  shape.lineTo(-2.7, 1.05);
-  shape.quadraticCurveTo(-2.7, 3.35, 0, 3.35);
-  shape.quadraticCurveTo(2.7, 3.35, 2.7, 1.05);
-  shape.lineTo(2.7, -3.6);
-  shape.lineTo(1.95, -3.6);
-  shape.lineTo(1.95, 1.0);
-  shape.quadraticCurveTo(1.95, 2.58, 0, 2.58);
-  shape.quadraticCurveTo(-1.95, 2.58, -1.95, 1.0);
-  shape.lineTo(-1.95, -3.6);
-  shape.closePath();
-  const geometry = new THREE.ExtrudeGeometry(shape, { depth: 0.42, bevelEnabled: true, bevelSegments: 3, steps: 1, bevelSize: 0.09, bevelThickness: 0.08, curveSegments: 18 });
-  geometry.center();
-  return geometry;
-}
-
 export default function AahanaUniverseEnvironment() {
   const hostRef = useRef(null);
   useEffect(() => {
@@ -82,7 +64,7 @@ export default function AahanaUniverseEnvironment() {
       transparent:true,depthWrite:false,side:THREE.DoubleSide,
       uniforms:{uTime:{value:0}},
       vertexShader:nebulaVertex,
-      fragmentShader:"varying vec2 vUv; uniform float uTime; void main(){vec2 p=(vUv-.5)*2.0;float r=length(p);float a=atan(p.y,p.x);float arms=cos(a*3.0-r*13.0+sin(r*8.0)*.7-uTime*.025);float disk=exp(-r*3.1)*smoothstep(1.0,.08,r);float core=exp(-r*r*38.0);float dust=smoothstep(.28,.9,arms)*disk;float alpha=clamp(dust*.42+core*.7,0.,.68);vec3 col=mix(vec3(.18,.34,.58),vec3(.72,.48,1.0),dust);col=mix(col,vec3(1.0,.78,.92),core*.85);gl_FragColor=vec4(col,alpha);}"
+      fragmentShader:"varying vec2 vUv; uniform float uTime; void main(){vec2 p=(vUv-.5)*2.0;float r=length(p);float a=atan(p.y,p.x);float arms=cos(a*3.0-r*13.0+sin(r*8.0)*.7-uTime*.025);float disk=exp(-r*3.1)*(1.0-smoothstep(.08,1.0,r));float core=exp(-r*r*38.0);float dust=smoothstep(.28,.9,arms)*disk;float alpha=clamp(dust*.42+core*.7,0.,.68);vec3 col=mix(vec3(.18,.34,.58),vec3(.72,.48,1.0),dust);col=mix(col,vec3(1.0,.78,.92),core*.85);gl_FragColor=vec4(col,alpha);}"
     });
     const galaxy = new THREE.Mesh(new THREE.PlaneGeometry(19,12),galaxyMaterial);
     galaxy.position.set(-5.2,3.0,-38); galaxy.rotation.z=-.32; universe.add(galaxy);
