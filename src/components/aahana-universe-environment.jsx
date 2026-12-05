@@ -190,7 +190,7 @@ export default function AahanaUniverseEnvironment() {
     let dragX = 0;
     let dragY = 0;
     const shell = host.closest(".shell");
-    const isBackgroundTarget = (target) => target === shell || target?.classList?.contains("space-background");
+    const isBackgroundTarget = (target) => target === shell || target?.classList?.contains("space-background") || target?.classList?.contains("main-panel");
     const onPointerDown = (event) => {
       if (!isBackgroundTarget(event.target) || event.target?.closest?.("button,a,input,textarea,select,[contenteditable=true]")) return;
       const rect = host.getBoundingClientRect();
