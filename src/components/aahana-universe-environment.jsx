@@ -29,6 +29,8 @@ export default function AahanaUniverseEnvironment() {
     renderer.domElement.className = "aahana-universe-canvas";
     renderer.domElement.setAttribute("aria-hidden", "true");
     host.appendChild(renderer.domElement);
+    const authUniverse = host.closest(".auth-universe");
+    authUniverse?.classList.add("universe-webgl-active");
 
     const scene = new THREE.Scene();
     const universeFlow = new THREE.Group();
@@ -483,9 +485,34 @@ export default function AahanaUniverseEnvironment() {
       renderer.render(scene, camera);
     };
     frame = requestAnimationFrame(draw);
+    const fallbackRoot = host.closest(".space-background");
+    const onContextLost = (event) => {
+      event.preventDefault();
+      host.dataset.universeFallback = "true";
+      authUniverse?.classList.remove("universe-webgl-active");
+      fallbackRoot?.classList.add("universe-webgl-fallback");
+      if (frame) cancelAnimationFrame(frame);
+      frame = 0;
+    };
+    const onContextRestored = () => {
+      delete host.dataset.universeFallback;
+      authUniverse?.classList.add("universe-webgl-active");
+      fallbackRoot?.classList.remove("universe-webgl-fallback");
+      resize();
+      if (!disposed && !document.hidden && !frame) {
+        last = 0;
+        frame = requestAnimationFrame(draw);
+      }
+    };
+    renderer.domElement.addEventListener("webglcontextlost", onContextLost, false);
+    renderer.domElement.addEventListener("webglcontextrestored", onContextRestored, false);
 
     return () => {
       disposed = true;
+      renderer.domElement.removeEventListener("webglcontextlost", onContextLost, false);
+      renderer.domElement.removeEventListener("webglcontextrestored", onContextRestored, false);
+      authUniverse?.classList.remove("universe-webgl-active");
+      fallbackRoot?.classList.remove("universe-webgl-fallback");
       cancelAnimationFrame(frame);
       document.removeEventListener("visibilitychange", onVisibilityChange);
       motionQuery?.removeEventListener?.("change", onMotionChange);
