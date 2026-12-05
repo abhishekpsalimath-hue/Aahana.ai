@@ -87,3 +87,18 @@ test("cosmic composition and dark-sector layers are represented without overstat
   assert.match(missions, /physical nature remains unknown/);
   assert.match(missions, /aahana-universe-layer/);
 });
+
+test("mission selection exposes a factual detail event without breaking existing selection listeners", () => {
+  assert.match(scene, /aahana-universe-selection-detail/);
+  assert.match(missions, /universeFact/);
+  assert.match(missions, /universeId/);
+  assert.match(scene, /missionLayer\.selectables/);
+});
+
+test("dark matter and dark energy have explicit focus-layer hooks", () => {
+  assert.match(scene, /cosmicWeb, compact/);
+  assert.match(missions, /darkMatter \? \(child\.isPoints \? 0\.9 : 0\.42\)/);
+  assert.match(missions, /shellMaterial\.opacity = darkEnergy \? 0\.13 : 0\.035/);
+  assert.match(missions, /Parker Solar Probe/);
+  assert.match(missions, /DART impact replay/);
+});
