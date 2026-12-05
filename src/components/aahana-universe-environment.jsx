@@ -8,9 +8,16 @@ export default function AahanaUniverseEnvironment() {
   useEffect(() => {
     const host = hostRef.current;
     if (!host) return undefined;
-    const reducedMotion = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches === true;
-    const compact = window.matchMedia?.("(max-width: 760px)").matches === true;
-    const renderer = new THREE.WebGLRenderer({ alpha: true, antialias: !compact, powerPreference: "low-power" });
+    let reducedMotion = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches === true;
+    let compact = window.matchMedia?.("(max-width: 760px)").matches === true;
+    let renderer;
+    try {
+      renderer = new THREE.WebGLRenderer({ alpha: true, antialias: !compact, powerPreference: "high-performance" });
+    } catch (error) {
+      console.error("Aahana Universe WebGL initialization failed", error);
+      host.dataset.universeFallback = "true";
+      return undefined;
+    }
     renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, compact ? 1 : 1.35));
     renderer.setClearColor(0x07050d, 0);
     renderer.outputColorSpace = THREE.SRGBColorSpace;
@@ -160,6 +167,12 @@ export default function AahanaUniverseEnvironment() {
     });
     cosmicWeb.add(distantGalaxies);
 
+    const motionQuery = window.matchMedia?.("(prefers-reduced-motion: reduce)");
+    const compactQuery = window.matchMedia?.("(max-width: 760px)");
+    const onMotionChange = (event) => { reducedMotion = event.matches; };
+    const onCompactChange = (event) => { compact = event.matches; resize(); };
+    motionQuery?.addEventListener?.("change", onMotionChange);
+    compactQuery?.addEventListener?.("change", onCompactChange);
     const pointer = { x: 0, y: 0, tx: 0, ty: 0 };
     const onPointerMove = (event) => {
       const rect = host.getBoundingClientRect();
@@ -169,9 +182,21 @@ export default function AahanaUniverseEnvironment() {
     host.addEventListener("pointermove", onPointerMove, { passive: true });
     let frame = 0;
     let last = 0;
+    let disposed = false;
+    const onVisibilityChange = () => {
+      if (document.hidden) {
+        if (frame) cancelAnimationFrame(frame);
+        frame = 0;
+      } else if (!disposed && !frame) {
+        last = 0;
+        frame = requestAnimationFrame(draw);
+      }
+    };
+    document.addEventListener("visibilitychange", onVisibilityChange);
     const resize = () => {
       const width = Math.max(1, host.clientWidth);
       const height = Math.max(1, host.clientHeight);
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, compact ? 1 : 1.35));
       renderer.setSize(width, height, false);
       camera.aspect = width / height;
       camera.fov = compact ? 48 : 43;
@@ -182,6 +207,7 @@ export default function AahanaUniverseEnvironment() {
     resize();
     const clock = new THREE.Clock();
     const draw = (time) => {
+      if (disposed || document.hidden) return;
       frame = requestAnimationFrame(draw);
       if (time - last < (compact ? 34 : 24)) return;
       last = time;
@@ -194,8 +220,10 @@ export default function AahanaUniverseEnvironment() {
       if (!reducedMotion) {
         // The cosmos moves around the observer: slow parallax, drifting clouds and stellar light.
         const approach = 0.5 - 0.5 * Math.cos(elapsed * 0.075);
-        universeFlow.position.z = approach * 1.15;
-        universeFlow.scale.setScalar(1 + approach * 0.018);
+        // A real, legible forward arrival: the complete spatial field advances toward
+        // the observer, then eases back before the next approach cycle.
+        universeFlow.position.z = 1.4 + approach * 3.8;
+        universeFlow.scale.setScalar(1.025 + approach * 0.045);
         universe.rotation.y = Math.sin(elapsed * 0.035) * 0.018 + pointer.x * 0.035;
         universe.rotation.x = Math.sin(elapsed * 0.025) * 0.009 - pointer.y * 0.025;
         nebulaMaterials.forEach((material, index) => { material.uniforms.uTime.value = elapsed + index * 7.0; });
@@ -209,10 +237,14 @@ export default function AahanaUniverseEnvironment() {
       }
       renderer.render(scene, camera);
     };
-    draw(0);
+    frame = requestAnimationFrame(draw);
 
     return () => {
+      disposed = true;
       cancelAnimationFrame(frame);
+      document.removeEventListener("visibilitychange", onVisibilityChange);
+      motionQuery?.removeEventListener?.("change", onMotionChange);
+      compactQuery?.removeEventListener?.("change", onCompactChange);
       observer.disconnect();
       host.removeEventListener("pointermove", onPointerMove);
       scene.traverse((object) => {
