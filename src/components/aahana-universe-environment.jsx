@@ -198,6 +198,10 @@ export default function AahanaUniverseEnvironment() {
     const shell = host.closest(".shell");
     const isBackgroundTarget = (target) => target === shell || target?.classList?.contains("space-background") || Boolean(target?.closest?.(".main-panel"));
     const onPointerDown = (event) => {
+      // Orbit is a mouse/pen gesture. Touch remains native so the page can scroll;
+      // taps can still select a celestial object and the on-screen zoom controls
+      // remain available to touch and keyboard users.
+      if (event.pointerType === "mouse" && event.button !== 0) return;
       if (!isBackgroundTarget(event.target) || event.target?.closest?.("button,a,input,textarea,select,[contenteditable=true]")) return;
       const rect = host.getBoundingClientRect();
       if (event.clientX < rect.left || event.clientX > rect.right || event.clientY < rect.top || event.clientY > rect.bottom) return;
@@ -212,10 +216,10 @@ export default function AahanaUniverseEnvironment() {
         return;
       }
       window.dispatchEvent(new CustomEvent("aahana-universe-selection", { detail: "" }));
+      if (event.pointerType === "touch") return;
       dragging = true;
       dragX = event.clientX;
       dragY = event.clientY;
-      if (event.pointerType === "touch") event.preventDefault();
     };
     const onPointerMove = (event) => {
       if (dragging) {
@@ -225,12 +229,13 @@ export default function AahanaUniverseEnvironment() {
         dragY = event.clientY;
         cameraYaw -= dx * 0.004;
         cameraPitch = THREE.MathUtils.clamp(cameraPitch + dy * 0.003, -0.7, 0.7);
-        if (event.cancelable) event.preventDefault();
         return;
       }
       const rect = host.getBoundingClientRect();
-      pointer.tx = ((event.clientX - rect.left) / Math.max(1, rect.width) - 0.5) * 0.42;
-      pointer.ty = ((event.clientY - rect.top) / Math.max(1, rect.height) - 0.5) * 0.16;
+      const inside = event.clientX >= rect.left && event.clientX <= rect.right
+        && event.clientY >= rect.top && event.clientY <= rect.bottom;
+      pointer.tx = inside ? ((event.clientX - rect.left) / Math.max(1, rect.width) - 0.5) * 0.42 : 0;
+      pointer.ty = inside ? ((event.clientY - rect.top) / Math.max(1, rect.height) - 0.5) * 0.16 : 0;
     };
     const onPointerUp = () => { dragging = false; };
     // Preserve normal document scrolling; use the conventional Ctrl/trackpad-pinch gesture to zoom.
@@ -268,7 +273,14 @@ export default function AahanaUniverseEnvironment() {
     const resize = () => {
       const width = Math.max(1, host.clientWidth);
       const height = Math.max(1, host.clientHeight);
-      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, compact ? 1 : 1.35));
+      // Keep the tested adaptive quality budget authoritative on every resize
+      // and breakpoint change; do not silently restore a higher mobile DPR.
+      const profile = renderProfile();
+      renderer.setPixelRatio(profile.pixelRatio);
+      const pixelRatio = renderer.getPixelRatio();
+      starLayers.forEach(({ material }) => {
+        if (material.uniforms.uPixelRatio) material.uniforms.uPixelRatio.value = pixelRatio;
+      });
       renderer.setSize(width, height, false);
       camera.aspect = width / height;
       camera.fov = compact ? 48 : 43;
