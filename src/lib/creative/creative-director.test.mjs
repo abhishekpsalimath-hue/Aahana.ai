@@ -186,3 +186,18 @@ test("recognizes additional unambiguous devotional epithets across the five core
     assert.match(buildImagePrompt("A devotional portrait of " + name, "masterpiece"), /traditional divine iconography/i, name);
   }
 });
+
+test("masterpiece image prompt respects the provider limit and preserves the complete user brief", () => {
+  const { IMAGE_PROVIDER_PROMPT_MAX_LENGTH } = await import("./creative-director.mjs");
+  const brief = "A precise portrait of Lord Shiva with a crescent moon. " + "Keep the exact framing and expression. ".repeat(55);
+  const result = buildImagePrompt(brief, "masterpiece");
+  assert.ok(result.length <= IMAGE_PROVIDER_PROMPT_MAX_LENGTH);
+  assert.ok(result.startsWith(brief));
+});
+
+test("standard image prompt does not append optional creative direction", () => {
+  const { IMAGE_PROVIDER_PROMPT_MAX_LENGTH } = await import("./creative-director.mjs");
+  const brief = "A quiet mountain lake at dawn";
+  assert.equal(buildImagePrompt(brief, "standard"), brief);
+  assert.ok(IMAGE_PROVIDER_PROMPT_MAX_LENGTH >= 2048);
+});
