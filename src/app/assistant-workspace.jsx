@@ -1602,6 +1602,8 @@ export default function Home({ userEmail = "", aiEnabled = false }) {
           <div className="assistance-tool-launchers" role="group" aria-label="Assistance tools">
             <button type="button" onClick={() => { setMode("build"); setError(""); }}>Build workspace <span aria-hidden="true">↗</span></button>
             <button type="button" onClick={() => { setMode("create"); setError(""); }}>Creative tools <span aria-hidden="true">✧</span></button>
+            <a className="workspace-launcher-link" href="/flow">Aahana Flow <span aria-hidden="true">↗</span></a>
+            <a className="workspace-launcher-link" href="/shield">Aahana Shield <span aria-hidden="true">↗</span></a>
             <button type="button" onClick={() => { setPrompt("Research this topic thoroughly, compare reliable sources and summarize the evidence: "); setError(""); }}>Research <span aria-hidden="true">⌕</span></button>
             <button type="button" onClick={listening ? stopVoiceInput : startVoiceInput} disabled={busy} aria-pressed={listening}>{listening ? "Stop listening" : "Voice"} <span aria-hidden="true">◖</span></button>
           </div>
