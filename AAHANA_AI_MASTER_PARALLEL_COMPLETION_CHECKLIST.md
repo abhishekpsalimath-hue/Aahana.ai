@@ -255,3 +255,18 @@ This snapshot records verified implementation boundaries. It does not mark any w
 - [x] Added Shield reviewer grant/revoke/list, independent verification, and audit-history API routes plus security regression tests.
 - [~] Shield UI for reviewer onboarding, two-account end-to-end verification, and full application CI remain outstanding; do not mark independent verification production-ready until those pass.
 - [~] Core Assistant detached-stream recovery remains best-effort within the serverless request lifetime; durable idempotency/replay and non-streaming research recovery remain open.
+
+## Continued implementation update — 6 December 2026
+- [x] Shield reviewer workspace now supports owner-issued assessment-specific reviewer grants, revocation, assigned-assessment discovery, evidence reading through reviewer-scoped RLS, independent verification, and visible verification audit history.
+- [x] Shield reviewer SELECT policies are constrained to an active reviewer grant, an unarchived assessment, and an unexpired authorization. Reviewers do not receive evidence write permissions.
+- [x] Shield verification now locks both the evidence row and reviewer grant during certification, serializing concurrent verification against revocation.
+- [x] Applied Supabase migration `shield_authorized_reviewer_read_scope` and `shield_verification_revocation_lock`; verified the reviewer policies are installed and the verification function keeps an empty `search_path`.
+- [x] Flow now validates saved workflow definitions server-side and recomputes dry-run plans from the exact persisted workflow revision. Browser-supplied status/result claims are ignored.
+- [x] Flow dry-run history now has an account-scoped unique idempotency key. The UI reuses a pending key after interrupted saves; the API returns the prior run on replay and rejects cross-workflow key reuse.
+- [x] Applied Supabase migration `flow_dry_run_idempotency`.
+- [x] Core Assistant's Tavily research request, research-model request and normal streaming generation are no longer tied to the browser AbortSignal; they retain bounded 10-second research and 45-second model timeouts and can finish persistence after a browser disconnect.
+- [x] Added regression coverage for detached research/generation, Flow server validation and Flow retry idempotency.
+- [!] The last executed application CI on earlier candidate `a7f7083` found two test defects (an overly broad chat AbortSignal assertion and missing Flow test fixtures); both test defects have been corrected on the later branch commits. Exact latest-head CI is not yet available and must pass before merge.
+- [!] Vercel still reports a build-rate-limit failure for the current head; the READY preview available is for older commit `24325dc`, not the current branch head.
+- [ ] Remaining release gates: durable Core Assistant request-ledger/idempotency (beyond best-effort detached work), real provider and browser/device E2E, durable Flow live execution worker with explicitly approved integrations, full Build Intelligence persistence/preview tests, Autonomous Agent approved write operations, and production security/performance review.
+- Production deployment and merge remain blocked pending these gates. Student Mode remains untouched.
