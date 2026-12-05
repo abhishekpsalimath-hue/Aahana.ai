@@ -85,6 +85,57 @@ export default function AahanaUniverseEnvironment() {
     const galaxy = new THREE.Mesh(new THREE.PlaneGeometry(19,12),galaxyMaterial);
     galaxy.position.set(-5.2,3.0,-38); galaxy.rotation.z=-.32; universe.add(galaxy);
 
+    // A distant black hole: dark event horizon, narrow photon ring and a turbulent,
+    // inclined accretion disk. This is a cinematic scientific visualization, not a simulation.
+    const blackHole = new THREE.Group();
+    blackHole.position.set(13.2,-3.6,-49);
+    universe.add(blackHole);
+    const eventHorizon = new THREE.Mesh(
+      new THREE.SphereGeometry(1.06,compact?32:56,compact?24:40),
+      new THREE.MeshBasicMaterial({color:0x010107})
+    );
+    blackHole.add(eventHorizon);
+    const photonRing = new THREE.Mesh(
+      new THREE.TorusGeometry(1.17,.045,8,128),
+      new THREE.MeshBasicMaterial({color:0xe6caff,transparent:true,opacity:.78,blending:THREE.AdditiveBlending,depthWrite:false})
+    );
+    photonRing.rotation.x=1.16;
+    blackHole.add(photonRing);
+    const diskMaterial = new THREE.ShaderMaterial({
+      transparent:true,depthWrite:false,side:THREE.DoubleSide,blending:THREE.AdditiveBlending,
+      uniforms:{uTime:{value:0}},
+      vertexShader:nebulaVertex,
+      fragmentShader:"varying vec2 vUv; uniform float uTime; void main(){vec2 p=(vUv-.5)*2.0;float r=length(p);float a=atan(p.y,p.x);float turbulence=sin(a*17.0+r*48.0-uTime*2.1)*cos(a*7.0-r*26.0+uTime*.7);float inner=smoothstep(.20,.34,r);float outer=1.0-smoothstep(.78,1.0,r);float bands=.58+.42*turbulence;float hot=exp(-pow((r-.38)*8.0,2.0));float alpha=inner*outer*(.16+.27*max(0.0,bands)+hot*.32);vec3 cool=vec3(.34,.46,.92);vec3 violet=vec3(.68,.39,1.0);vec3 hotColor=vec3(1.0,.72,.48);vec3 color=mix(cool,violet,smoothstep(.2,.8,r));color=mix(color,hotColor,hot*.72);gl_FragColor=vec4(color,alpha);}"
+    });
+    const accretionDisk = new THREE.Mesh(new THREE.RingGeometry(1.28,3.18,160,8),diskMaterial);
+    accretionDisk.rotation.set(1.18,.12,-.16);
+    blackHole.add(accretionDisk);
+    blackHole.userData.universeName="Black hole";
+    const lensArcMaterial = new THREE.MeshBasicMaterial({color:0x9c86df,transparent:true,opacity:.18,blending:THREE.AdditiveBlending,depthWrite:false});
+    const lensArc = new THREE.Mesh(new THREE.TorusGeometry(2.92,.012,5,144),lensArcMaterial);
+    lensArc.rotation.set(1.18,.12,-.16);
+    blackHole.add(lensArc);
+
+    // A faint comet with a compact nucleus and a curved ion/dust tail.
+    const comet = new THREE.Group();
+    const cometNucleus = new THREE.Mesh(
+      new THREE.SphereGeometry(.075,16,12),
+      new THREE.MeshStandardMaterial({color:0xe8ddf7,emissive:0x9b7bd8,emissiveIntensity:.7,roughness:.8})
+    );
+    comet.add(cometNucleus);
+    const cometCurve = new THREE.CatmullRomCurve3([
+      new THREE.Vector3(-2.5,.56,0),new THREE.Vector3(-1.65,.31,.05),
+      new THREE.Vector3(-.82,.13,.02),new THREE.Vector3(-.12,0,0)
+    ]);
+    const cometTail = new THREE.Mesh(
+      new THREE.TubeGeometry(cometCurve,36,.018,5,false),
+      new THREE.MeshBasicMaterial({color:0x9c9be8,transparent:true,opacity:.48,blending:THREE.AdditiveBlending,depthWrite:false})
+    );
+    comet.add(cometTail);
+    comet.position.set(-7.5,5.4,-23);
+    universe.add(comet);
+
+
     // Distant planets and a ringed world add scale without filling the screen with a ball.
     const makePlanet=(radius,color)=>new THREE.Mesh(new THREE.SphereGeometry(radius,compact?28:48,compact?20:36),new THREE.MeshStandardMaterial({color,roughness:.82,metalness:.08,emissive:color,emissiveIntensity:.12}));
     const planetA=makePlanet(1.18,0x65518e); planetA.position.set(8.0,3.5,-21); universe.add(planetA);
@@ -92,6 +143,32 @@ export default function AahanaUniverseEnvironment() {
     planetRing.position.copy(planetA.position); planetRing.rotation.set(1.12,.18,-.32); universe.add(planetRing);
     const planetB=makePlanet(1.7,0x285d70); planetB.position.set(-10,-2.8,-34); universe.add(planetB);
     const moon=makePlanet(.34,0xc0a8d9); moon.position.set(-7.8,-1.5,-28); universe.add(moon);
+
+    // A sparse, tilted asteroid belt: hundreds of individually scaled fragments,
+    // deliberately tiny against the planet so the scene retains believable scale.
+    const asteroidBelt = new THREE.Group();
+    asteroidBelt.position.copy(planetA.position);
+    asteroidBelt.rotation.set(.22,.08,-.17);
+    universe.add(asteroidBelt);
+    const asteroidCount = compact ? 110 : 260;
+    const asteroidGeometry = new THREE.DodecahedronGeometry(.055,0);
+    const asteroidMaterial = new THREE.MeshStandardMaterial({color:0x8c819a,roughness:1,metalness:.04});
+    const asteroids = new THREE.InstancedMesh(asteroidGeometry,asteroidMaterial,asteroidCount);
+    const asteroidDummy = new THREE.Object3D();
+    for(let i=0;i<asteroidCount;i++){
+      const seed=i+1;
+      const random=(n)=>{const v=Math.sin(seed*(n*91.73+17.31))*43758.5453;return v-Math.floor(v);};
+      const angle=random(1)*Math.PI*2;
+      const radius=2.65+random(2)*.9;
+      asteroidDummy.position.set(Math.cos(angle)*radius,(random(3)-.5)*.24,Math.sin(angle)*radius);
+      asteroidDummy.rotation.set(random(4)*Math.PI,random(5)*Math.PI,random(6)*Math.PI);
+      const scale=.28+random(7)*1.35;
+      asteroidDummy.scale.set(scale,scale*(.55+random(8)*.6),scale);
+      asteroidDummy.updateMatrix();
+      asteroids.setMatrixAt(i,asteroidDummy.matrix);
+    }
+    asteroids.instanceMatrix.needsUpdate=true;
+    asteroidBelt.add(asteroids);
 
     // Thin Fresnel-lit atmospheric rims give the worlds a planetary horizon,
     // rather than the flat, uniformly glowing appearance of coloured bubbles.
@@ -140,6 +217,36 @@ export default function AahanaUniverseEnvironment() {
     addStarLayer(compact?1050:2300,-9,58,compact?1.5:1.8,.92);
     addStarLayer(compact?650:1450,-25,76,compact?1.1:1.35,.72);
     addStarLayer(compact?300:750,-48,100,compact?.9:1.1,.52);
+
+    // Fine interstellar dust: sub-pixel motes with varied temperature and depth,
+    // kept separate from stars so the background reads as a medium, not confetti.
+    const dustCount = compact ? 1250 : 3400;
+    const dustPositions = new Float32Array(dustCount*3);
+    const dustColors = new Float32Array(dustCount*3);
+    const dustSizes = new Float32Array(dustCount);
+    const dustPalette = [new THREE.Color(0x8f83b9),new THREE.Color(0x879db8),new THREE.Color(0xb8a1c9),new THREE.Color(0x8babb2)];
+    for(let i=0;i<dustCount;i++){
+      const seed=i+31;
+      const random=(n)=>{const v=Math.sin(seed*(n*73.19+11.7))*43758.5453;return v-Math.floor(v);};
+      dustPositions[i*3]=(random(1)-.5)*74;
+      dustPositions[i*3+1]=(random(2)-.5)*43;
+      dustPositions[i*3+2]=-8-random(3)*66;
+      const color=dustPalette[Math.floor(random(4)*dustPalette.length)];
+      dustColors.set([color.r,color.g,color.b],i*3);
+      dustSizes[i]=.35+random(5)*.8;
+    }
+    const dustGeometry=new THREE.BufferGeometry();
+    dustGeometry.setAttribute("position",new THREE.BufferAttribute(dustPositions,3));
+    dustGeometry.setAttribute("color",new THREE.BufferAttribute(dustColors,3));
+    dustGeometry.setAttribute("aSize",new THREE.BufferAttribute(dustSizes,1));
+    const dustMaterial=new THREE.ShaderMaterial({
+      transparent:true,depthWrite:false,vertexColors:true,
+      uniforms:{uTime:{value:0},uPixelRatio:{value:renderer.getPixelRatio()}},
+      vertexShader:"attribute float aSize;varying vec3 vColor;varying float vPulse;uniform float uTime;uniform float uPixelRatio;void main(){vColor=color;vec4 mv=modelViewMatrix*vec4(position,1.0);gl_Position=projectionMatrix*mv;gl_PointSize=clamp(aSize*uPixelRatio*(120.0/max(1.0,-mv.z)),.45,2.2);vPulse=.72+.28*sin(uTime*.36+position.x*2.1+position.y*3.3);}",
+      fragmentShader:"varying vec3 vColor;varying float vPulse;void main(){vec2 p=gl_PointCoord-.5;float d=length(p);float alpha=(1.0-smoothstep(.08,.48,d))*.23*vPulse;gl_FragColor=vec4(vColor,alpha);}"
+    });
+    const interstellarDust=new THREE.Points(dustGeometry,dustMaterial);
+    universe.add(interstellarDust);
 
     // Compact star clusters create visible constellations and depth cues.
     const clusterPositions=[];
@@ -310,6 +417,13 @@ export default function AahanaUniverseEnvironment() {
         planetRing.rotation.z = -0.32 + Math.sin(elapsed * 0.08) * 0.025;
         clusters.rotation.y = Math.sin(elapsed * 0.06) * 0.025;
         cosmicWeb.rotation.y = Math.sin(elapsed * 0.018) * 0.012;
+        asteroidBelt.rotation.y = elapsed * 0.018;
+        dustMaterial.uniforms.uTime.value = elapsed;
+        diskMaterial.uniforms.uTime.value = elapsed;
+        photonRing.rotation.z = elapsed * 0.012;
+        accretionDisk.rotation.z = -.16 + Math.sin(elapsed * .09) * .012;
+        comet.position.set(-7.5 + Math.sin(elapsed * .055) * 2.6,5.4 + Math.cos(elapsed * .07) * .8,-23 - (Math.sin(elapsed * .055) + 1) * 1.8);
+        comet.rotation.z = Math.sin(elapsed * .055) * .13;
       }
       renderer.render(scene, camera);
     };
