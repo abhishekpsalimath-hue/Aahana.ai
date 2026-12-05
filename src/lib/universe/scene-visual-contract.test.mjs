@@ -58,5 +58,5 @@ test("WebGL context loss restores the CSS universe and GPU textures are disposed
 test("sign-in uses the same live universe scene with a CSS fallback", () => {
   assert.match(login, /import AahanaUniverseEnvironment from/);
   assert.match(login, /<AahanaUniverseEnvironment \/>/);
-  assert.match(styles, /auth-universe:has\(\.aahana-universe-canvas\)/);
+  assert.match(styles, /auth-universe\\.universe-webgl-active/);
 });
