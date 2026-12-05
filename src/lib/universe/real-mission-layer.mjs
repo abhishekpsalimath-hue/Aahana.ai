@@ -118,9 +118,10 @@ export function buildRealMissionLayer({ scene, universe, planetA, planetB, moon,
   orbit("juice", "JUICE", "juice", planetA.position, 2.8, compact ? 0.19 : 0.25,
     "ESA's Jupiter Icy Moons Explorer studies Jupiter and its icy moons. It performs flybys of Europa and Callisto and is planned to enter orbit around Ganymede later in its mission.", 0.24, 2.1);
 
-  addCraft("parker", "Parker Solar Probe", "parker", v(-2.2, 1.8, -10.5), compact ? 0.22 : 0.29,
+  const parkerCraft = addCraft("parker", "Parker Solar Probe", "parker", v(-2.2, 5, -5), compact ? 0.22 : 0.29,
     "NASA spacecraft repeatedly passes through the Sun's corona to study coronal heating and how the solar wind is accelerated.");
-  const parkerOrbit = new THREE.Group(); parkerOrbit.position.set(0, 0, -5.2); universe.add(parkerOrbit);
+  motion[motion.length - 1].parkerOrbit = true;
+  const parkerOrbit = new THREE.Group(); parkerOrbit.position.set(0, 5, -5); universe.add(parkerOrbit);
   const orbitCurve = new THREE.EllipseCurve(0, 0, 2.7, 1.65, 0, Math.PI * 2, false, 0.22);
   const orbitPoints = orbitCurve.getPoints(96).map((p) => v(p.x, p.y, 0));
   const orbitLine = new THREE.Line(new THREE.BufferGeometry().setFromPoints(orbitPoints), new THREE.LineBasicMaterial({ color: 0xf3b77d, transparent: true, opacity: 0.24 }));
@@ -196,9 +197,13 @@ export function buildRealMissionLayer({ scene, universe, planetA, planetB, moon,
     update(dt, reducedMotion) {
       if (reducedMotion) return;
       elapsed += dt;
-      motion.forEach(({ object, phase, spin, orbital, binary: isBinary, dart: dartCraft, baseY = 0 }) => {
+      motion.forEach(({ object, phase, spin, orbital, parkerOrbit: isParkerOrbit, binary: isBinary, dart: dartCraft, baseY = 0 }) => {
         if (orbital) object.rotation.y = elapsed * spin + phase;
-        else if (isBinary) {
+        else if (isParkerOrbit) {
+          const angle = elapsed * spin + phase;
+          object.position.set(Math.cos(angle) * 2.7, baseY + Math.sin(angle) * 1.65, -5);
+          object.rotation.z = -angle * 0.3;
+        } else if (isBinary) {
           object.rotation.y = Math.sin(elapsed * 0.22) * 0.08;
           const angle = elapsed * 0.7;
           object.children[1].position.set(Math.cos(angle) * 1.35, Math.sin(angle) * 0.42, Math.sin(angle) * 0.2);
