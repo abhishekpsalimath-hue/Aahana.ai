@@ -329,6 +329,12 @@ export default function Home({ userEmail = "", aiEnabled = false }) {
   const [memoryLoading, setMemoryLoading] = useState(false);
   const [memoryBusy, setMemoryBusy] = useState(false);
   const [memoryError, setMemoryError] = useState("");
+  const [feedbackOpen, setFeedbackOpen] = useState(false);
+  const [feedbackCategory, setFeedbackCategory] = useState("suggestion");
+  const [feedbackArea, setFeedbackArea] = useState("assistant");
+  const [feedbackMessage, setFeedbackMessage] = useState("");
+  const [feedbackBusy, setFeedbackBusy] = useState(false);
+  const [feedbackNotice, setFeedbackNotice] = useState("");
   const [listening, setListening] = useState(false);
   const [speakingMessage, setSpeakingMessage] = useState(null);
 
@@ -1326,6 +1332,28 @@ export default function Home({ userEmail = "", aiEnabled = false }) {
     }
   }
 
+  async function submitFeedback(event) {
+    event.preventDefault();
+    if (feedbackBusy || feedbackMessage.trim().length < 10) return;
+    setFeedbackBusy(true);
+    setFeedbackNotice("");
+    try {
+      const response = await fetch("/api/feedback", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ category: feedbackCategory, area: feedbackArea, message: feedbackMessage.trim() }),
+      });
+      const result = await response.json().catch(() => ({}));
+      if (!response.ok) throw new Error(result.error || "Could not submit feedback.");
+      setFeedbackMessage("");
+      setFeedbackNotice("Thank you. Your feedback has been sent to the Aahana team.");
+    } catch (error) {
+      setFeedbackNotice(error.message || "Could not submit feedback. Please try again.");
+    } finally {
+      setFeedbackBusy(false);
+    }
+  }
+
   function stopGeneration() {
     activeChatControllerRef.current?.abort();
   }
@@ -1378,6 +1406,40 @@ export default function Home({ userEmail = "", aiEnabled = false }) {
       </div>
       <CosmicHorizonExplorer />
       <AstronautCompanion variant="assistant" onPrompt={(value) => { setPrompt(value); document.getElementById("prompt")?.focus(); }} />
+      <button className="feedback-launcher" type="button" onClick={() => { setFeedbackOpen(true); setFeedbackNotice(""); }}>Share feedback</button>
+      {feedbackOpen && (
+        <div className="feedback-overlay" role="presentation" onMouseDown={(event) => { if (event.target === event.currentTarget) setFeedbackOpen(false); }}>
+          <section className="feedback-dialog" role="dialog" aria-modal="true" aria-labelledby="feedback-title">
+            <div className="feedback-dialog-head">
+              <div><span className="feedback-eyebrow">HELP US IMPROVE</span><h2 id="feedback-title">Your voice shapes Aahana</h2><p>Report a problem or share an idea. Your feedback goes to the product team.</p></div>
+              <button type="button" className="feedback-close" aria-label="Close feedback" onClick={() => setFeedbackOpen(false)}>×</button>
+            </div>
+            <form onSubmit={submitFeedback}>
+              <label>What is this about?
+                <select value={feedbackCategory} onChange={(event) => setFeedbackCategory(event.target.value)}>
+                  <option value="suggestion">Suggestion</option><option value="bug">Something isn't working</option>
+                  <option value="design">UI / design feedback</option><option value="performance">Speed / performance</option><option value="other">Other</option>
+                </select>
+              </label>
+              <label>Which area?
+                <select value={feedbackArea} onChange={(event) => setFeedbackArea(event.target.value)}>
+                  <option value="assistant">Assistant</option><option value="creative-tools">Creative tools</option>
+                  <option value="projects">Projects</option><option value="files">Files</option><option value="voice">Voice</option>
+                  <option value="mobile-ui">Mobile experience</option><option value="other">Other</option>
+                </select>
+              </label>
+              <label>Your feedback
+                <textarea value={feedbackMessage} onChange={(event) => setFeedbackMessage(event.target.value)} minLength={10} maxLength={3000} rows={5} required placeholder="Tell us what happened, what you expected, or what would make Aahana better…" />
+              </label>
+              <div className="feedback-dialog-foot">
+                <span>{feedbackMessage.length}/3000</span>
+                <button type="submit" disabled={feedbackBusy || feedbackMessage.trim().length < 10}>{feedbackBusy ? "Sending…" : "Send feedback"}</button>
+              </div>
+              {feedbackNotice && <p className="feedback-notice" role="status">{feedbackNotice}</p>}
+            </form>
+          </section>
+        </div>
+      )}
 
       <aside className="sidebar">
         <a className="brand" href="/" aria-label="Aahana AI home">
@@ -1389,6 +1451,7 @@ export default function Home({ userEmail = "", aiEnabled = false }) {
         <div className="side-label">WORKSPACE</div>
         <button className={selectedProjectId ? "side-item assistant-nav" : "side-item active assistant-nav"} type="button" onClick={() => selectProject(null)}>✳ <span>Assistant</span></button>
         <a className="side-item muted" href="/learn">✧ <span>Student Mode</span></a>
+        <button className="side-item muted" type="button" onClick={() => { setFeedbackOpen(true); setFeedbackNotice(""); }}>✎ <span>Share feedback</span></button>
         <button className={historyOpen ? "side-item active history-toggle" : "side-item muted history-toggle"} type="button" onClick={toggleHistory}>◷ <span>History</span></button>
         {historyOpen && (
           <div className="history-list">
