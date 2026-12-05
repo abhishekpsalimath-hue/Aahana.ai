@@ -8,11 +8,13 @@ export async function GET(request) {
   const { data: { user }, error: authError } = await supabase.auth.getUser();
   if (authError || !user) return NextResponse.json({ error: "Please sign in." }, { status: 401 });
   const assessmentId = new URL(request.url).searchParams.get("assessmentId");
-  if (!assessmentId || !UUID.test(assessmentId)) return NextResponse.json({ error: "A valid assessment ID is required." }, { status: 400 });
-  const { data, error } = await supabase.from("shield_reviewer_authorizations")
-    .select("id,assessment_id,reviewer_id,authorization_note,authorized_at,revoked_at")
-    .eq("assessment_id", assessmentId).eq("owner_id", user.id)
-    .order("authorized_at", { ascending: false }).limit(100);
+  if (assessmentId && !UUID.test(assessmentId)) return NextResponse.json({ error: "A valid assessment ID is required." }, { status: 400 });
+  let query = supabase.from("shield_reviewer_authorizations")
+    .select("id,assessment_id,owner_id,reviewer_id,authorization_note,authorized_at,revoked_at")
+    .or(`owner_id.eq.${user.id},reviewer_id.eq.${user.id}`)
+    .order("authorized_at", { ascending: false }).limit(200);
+  if (assessmentId) query = query.eq("assessment_id", assessmentId);
+  const { data, error } = await query;
   if (error) return NextResponse.json({ error: "Could not load reviewer authorizations." }, { status: 500 });
   return NextResponse.json({ authorizations: data || [] });
 }
