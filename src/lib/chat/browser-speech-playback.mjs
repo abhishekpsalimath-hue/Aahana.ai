@@ -1,0 +1,43 @@
+import { selectSpeechVoice } from "./speech-voice-selection.mjs";
+
+/**
+ * Start real browser speech playback and settle only on playback events.
+ * This is a browser adapter; callers inject the native APIs for testability.
+ */
+export function playBrowserSpeech({ text, language = "en-US", speechSynthesis, Utterance, onEvent } = {}) {
+  const content = typeof text === "string" ? text.trim() : "";
+  if (!content) return Promise.resolve({ ok: false, reason: "empty-text" });
+  if (!speechSynthesis || typeof speechSynthesis.speak !== "function" ||
+      typeof speechSynthesis.getVoices !== "function" || typeof Utterance !== "function") {
+    return Promise.resolve({ ok: false, reason: "speech-unavailable" });
+  }
+
+  const voices = speechSynthesis.getVoices();
+  const voice = selectSpeechVoice(voices, language);
+  const utterance = new Utterance(content);
+  if (voice) utterance.voice = voice;
+  if (language) utterance.lang = language;
+  if (typeof onEvent === "function") {
+    utterance.onstart = () => onEvent({ type: "start", voice: voice?.name ?? null });
+  }
+
+  return new Promise((resolve) => {
+    let settled = false;
+    const finish = (result) => {
+      if (settled) return;
+      settled = true;
+      resolve(result);
+    };
+    utterance.onend = () => finish({ ok: true, reason: "ended", voice: voice?.name ?? null });
+    utterance.onerror = (event) => finish({
+      ok: false,
+      reason: typeof event?.error === "string" ? event.error : "playback-error",
+      voice: voice?.name ?? null,
+    });
+    try {
+      speechSynthesis.speak(utterance);
+    } catch {
+      finish({ ok: false, reason: "speak-threw", voice: voice?.name ?? null });
+    }
+  });
+}
