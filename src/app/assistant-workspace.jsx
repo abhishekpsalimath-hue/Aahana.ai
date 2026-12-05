@@ -2,7 +2,6 @@
 
 import { createReferenceImageFile } from "@/lib/creative/reference-image-file.mjs";
 import { inferSpeechLanguage } from "@/lib/chat/speech-language.mjs";
-import { selectSpeechVoice } from "@/lib/chat/speech-voice-selection.mjs";
 import { createSpeechSessionGate } from "@/lib/chat/speech-session-gate.mjs";
 import { playBrowserSpeech } from "@/lib/chat/browser-speech-playback.mjs";
 import AahanaUniverseEnvironment from "@/components/aahana-universe-environment";
