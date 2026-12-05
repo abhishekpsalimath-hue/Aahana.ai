@@ -105,7 +105,9 @@ test("dark matter and dark energy have explicit focus-layer hooks", () => {
 
 
 test("Core Assistant universe exposes accessible dark-sector controls and cosmic composition", () => {
-  assert.match(scene, /aahana-universe-controls/);
+  assert.match(scene, /aahana-universe-controls--assistant/);
+  assert.match(scene, /createPortal\(/);
+  assert.match(scene, /closest\("\.space-background"\)/);
   assert.match(scene, /aria-pressed=\{darkMatterEnabled\}/);
   assert.match(scene, /aria-pressed=\{darkEnergyEnabled\}/);
   assert.match(scene, /COSMIC_BUDGET\.map/);
