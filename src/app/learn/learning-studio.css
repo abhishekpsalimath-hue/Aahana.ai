@@ -849,3 +849,24 @@
 .learning-revision-steps span{display:grid;gap:5px;padding:10px;border:1px solid #403650;border-radius:10px;background:#171321;color:#bdb1ce;font-size:10px;line-height:1.5}
 .learning-revision-steps b{color:#d8c2ff;font-size:10px}
 @media(max-width:640px){.learning-revision-steps{grid-template-columns:1fr}}
+
+
+/* Student Mode visual-only enhancement: cosmic depth, soft volumetric light,
+   and restrained interaction glows. Existing structure and layout are unchanged. */
+.learning-page{isolation:isolate;position:relative}
+.learning-page::before{content:"";position:fixed;inset:0;z-index:0;pointer-events:none;opacity:.42;background-image:radial-gradient(1px 1px at 8% 13%,#fff 98%,transparent),radial-gradient(1px 1px at 22% 71%,#d9c5ff 98%,transparent),radial-gradient(1.5px 1.5px at 43% 28%,#fff 98%,transparent),radial-gradient(1px 1px at 67% 82%,#d9c5ff 98%,transparent),radial-gradient(1px 1px at 82% 19%,#fff 98%,transparent),radial-gradient(1px 1px at 93% 57%,#d9c5ff 98%,transparent),radial-gradient(1px 1px at 54% 92%,#fff 98%,transparent);background-size:390px 310px,510px 420px,620px 480px,440px 370px,570px 430px,680px 520px,730px 590px}
+.learning-page::after{content:"";position:fixed;inset:-20%;z-index:0;pointer-events:none;background:radial-gradient(ellipse at 18% 18%,#8b68d31a,transparent 38%),radial-gradient(ellipse at 82% 66%,#4f72bb14,transparent 42%);filter:blur(28px)}
+.learning-page>*{position:relative;z-index:1}
+.learning-mode-card{position:relative;overflow:hidden;box-shadow:0 10px 34px #05030c55,inset 0 1px #ffffff08}
+.learning-mode-card::before{content:"";position:absolute;inset:0;pointer-events:none;opacity:0;background:radial-gradient(ellipse at 0% 0%,#c7a8ff22,transparent 58%);transition:opacity .25s ease}
+.learning-mode-card:hover::before,.learning-mode-card.selected::before{opacity:1}
+.learning-mode-card.selected{box-shadow:0 0 0 1px #c7a8ff22,0 14px 38px #09061188,inset 0 1px #ffffff12}
+.motion-stage{position:relative;isolation:isolate;box-shadow:inset 0 0 44px #a98bfa12,0 14px 40px #05030b55}
+.motion-stage::after{content:"";position:absolute;inset:0;pointer-events:none;border-radius:inherit;background:linear-gradient(125deg,#ffffff08,transparent 34%,transparent 72%,#a98bfa0b)}
+.learning-quiz{box-shadow:0 16px 44px #05030c66,inset 0 1px #ffffff0a}
+.learning-quiz-visual-box{position:relative;overflow:hidden;border:1px solid #57466f;border-radius:12px;background:radial-gradient(ellipse at 50% 35%,#392a55 0%,#1b1728 58%,#12101a 100%);box-shadow:inset 0 0 36px #b99ae91a}
+.learning-quiz-visual-box::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(145deg,#ffffff0a,transparent 42%,#b99ae90a)}
+.learning-quiz-progress span{box-shadow:0 0 13px #c6a8ff77}
+.learning-mode-card:focus-visible,.learning-quiz-options button:focus-visible,.motion-controls button:focus-visible{outline:2px solid #d5c0ff;outline-offset:3px}
+@media(prefers-reduced-motion:reduce){.learning-mode-card::before{transition:none}}
+@media(forced-colors:active){.learning-page::before,.learning-page::after,.learning-mode-card::before,.motion-stage::after,.learning-quiz-visual-box::after{display:none}}
