@@ -1,4 +1,4 @@
-import { buildImagePrompt, buildImageSeriesPrompt, IMAGE_QUALITY_PRESETS } from "./creative-director.mjs";
+import { buildImagePrompt, buildImageSeriesPrompt, fitImageProviderPrompt, IMAGE_QUALITY_PRESETS } from "./creative-director.mjs";
 export const MAX_IMAGE_PROMPT_LENGTH = 2048;
 export const SUPPORTED_IMAGE_STEPS = Object.freeze([4, 8]);
 export const IMAGE_ASPECT_RATIOS = Object.freeze({
@@ -60,12 +60,25 @@ export function parseImageGenerationInput(body) {
   const qualityPrompt = buildImagePrompt(prompt, quality);
   const seriesPrompt = buildImageSeriesPrompt(qualityPrompt, body?.series);
   if (seriesPrompt === null) return { ok: false, error: "Check the image-series fields: use text up to 180 characters and a scene number from 1 to 12." };
-  const styledPrompt = style === "none" ? seriesPrompt : `${seriesPrompt}\n\nArt direction: ${IMAGE_STYLE_PROMPTS[style]}`;
-  if (styledPrompt.length > MAX_IMAGE_PROMPT_LENGTH + 4600) {
-    return { ok: false, error: "This prompt is too long for the selected style. Shorten it and try again." };
+
+  // The provider limit applies to the final composed prompt, not only the base
+  // creative direction. Keep the user's complete brief first, then fit optional
+  // subject, quality, series and style guidance into the remaining budget.
+  const qualityDirection = qualityPrompt.slice(prompt.length).trim();
+  const seriesDirection = seriesPrompt === qualityPrompt
+    ? ""
+    : seriesPrompt.slice(0, seriesPrompt.length - qualityPrompt.length).trim();
+  const styleDirection = style === "none" ? "" : `Art direction: ${IMAGE_STYLE_PROMPTS[style]}`;
+  const providerPrompt = fitImageProviderPrompt(prompt, [
+    qualityDirection,
+    seriesDirection,
+    styleDirection,
+  ]);
+  if (providerPrompt.length > MAX_IMAGE_PROMPT_LENGTH) {
+    return { ok: false, error: "This prompt exceeds the image provider limit. Shorten the main description and try again." };
   }
 
-  return { ok: true, prompt: styledPrompt, steps, style, quality, aspectRatio, width, height };
+  return { ok: true, prompt: providerPrompt, steps, style, quality, aspectRatio, width, height };
 }
 
 
