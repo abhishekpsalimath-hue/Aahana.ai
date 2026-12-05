@@ -116,7 +116,7 @@ const SACRED_SUBJECT_DIRECTIONS = [
 
 export const IMAGE_PROVIDER_PROMPT_MAX_LENGTH = 2048;
 
-function fitImageProviderPrompt(primaryPrompt, optionalDirections = []) {
+export function fitImageProviderPrompt(primaryPrompt, optionalDirections = []) {
   const primary = typeof primaryPrompt === "string" ? primaryPrompt : "";
   if (!primary.trim()) return "";
   // Never silently cut the user's actual brief. Optional creative guidance is
