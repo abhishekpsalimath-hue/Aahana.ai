@@ -102,3 +102,15 @@ test("dark matter and dark energy have explicit focus-layer hooks", () => {
   assert.match(missions, /Parker Solar Probe/);
   assert.match(missions, /DART impact replay/);
 });
+
+
+test("Core Assistant universe exposes accessible dark-sector controls and cosmic composition", () => {
+  assert.match(scene, /aahana-universe-controls/);
+  assert.match(scene, /aria-pressed=\{darkMatterEnabled\}/);
+  assert.match(scene, /aria-pressed=\{darkEnergyEnabled\}/);
+  assert.match(scene, /COSMIC_BUDGET\.map/);
+  assert.match(scene, /aahana-universe-selection-detail/);
+  assert.match(styles, /\.space-background \.aahana-universe-controls/);
+  assert.match(styles, /aahana-budget-dark-matter/);
+  assert.match(styles, /aahana-budget-dark-energy/);
+});
