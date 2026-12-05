@@ -26,7 +26,7 @@ export async function POST(request) {
       !["not_reviewed","evidence_present","gap_found"].includes(reviewStatus) ||
       typeof evidenceReference !== "string" || evidenceReference.length > 2000 ||
       typeof remediationOwner !== "string" || remediationOwner.length > 120 ||
-      (dueDate !== null && !/^\d{4}-\d{2}-\d{2}$/.test(dueDate))) {
+      (dueDate !== null && !isValidDateOnly(dueDate))) {
     return NextResponse.json({ error: "Invalid evidence review." }, { status: 400 });
   }
   const { data: assessment } = await supabase.from("shield_assessments").select("id")
