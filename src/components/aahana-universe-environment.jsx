@@ -111,6 +111,7 @@ export default function AahanaUniverseEnvironment() {
     accretionDisk.rotation.set(1.18,.12,-.16);
     blackHole.add(accretionDisk);
     blackHole.userData.universeName="Black hole";
+    eventHorizon.userData.universeName="Black hole";
     const lensArcMaterial = new THREE.MeshBasicMaterial({color:0x9c86df,transparent:true,opacity:.18,blending:THREE.AdditiveBlending,depthWrite:false});
     const lensArc = new THREE.Mesh(new THREE.TorusGeometry(2.92,.012,5,144),lensArcMaterial);
     lensArc.rotation.set(1.18,.12,-.16);
@@ -188,7 +189,7 @@ export default function AahanaUniverseEnvironment() {
     };
     const atmosphereA=makeAtmosphere(planetA,0x9e83ff,1.085);
     const atmosphereB=makeAtmosphere(planetB,0x69c8df,1.075);
-    const selectableObjects = [planetA, planetB, moon, galaxy];
+    const selectableObjects = [planetA, planetB, moon, galaxy, eventHorizon];
     planetA.userData.universeName = "Violet planet";
     planetB.userData.universeName = "Ocean planet";
     moon.userData.universeName = "Moon";
@@ -303,7 +304,8 @@ export default function AahanaUniverseEnvironment() {
     let dragX = 0;
     let dragY = 0;
     const shell = host.closest(".shell");
-    const isBackgroundTarget = (target) => target === shell || target?.classList?.contains("space-background") || Boolean(target?.closest?.(".main-panel"));
+    const authShell = host.closest(".auth-shell");
+    const isBackgroundTarget = (target) => target === shell || target === authShell || target?.classList?.contains("space-background") || Boolean(target?.closest?.(".main-panel"));
     const onPointerDown = (event) => {
       if (!isBackgroundTarget(event.target) || event.target?.closest?.("button,a,input,textarea,select,[contenteditable=true]")) return;
       const rect = host.getBoundingClientRect();
