@@ -305,5 +305,5 @@ test("fits optional series and style directions into remaining space without tru
   });
   assert.equal(result.ok, true);
   assert.ok(result.prompt.length <= 2048);
-  assert.ok(result.prompt.startsWith(brief));
+  assert.ok(result.prompt.startsWith(brief.trim()));
 });
