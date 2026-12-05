@@ -1,0 +1,39 @@
+import { NextResponse } from "next/server";
+import { createClient } from "@/lib/supabase/server";
+
+export async function GET() {
+  const supabase = await createClient();
+  const { data: { user }, error: authError } = await supabase.auth.getUser();
+  if (authError || !user) return NextResponse.json({ error: "Please sign in." }, { status: 401 });
+  const { data, error } = await supabase.from("flow_workflows")
+    .select("id, workflow_key, name, definition, status, revision, created_at, updated_at")
+    .eq("user_id", user.id).order("updated_at", { ascending: false }).limit(100);
+  if (error) return NextResponse.json({ error: "Could not load saved workflows." }, { status: 500 });
+  return NextResponse.json({ workflows: data || [] });
+}
+
+export async function POST(request) {
+  const supabase = await createClient();
+  const { data: { user }, error: authError } = await supabase.auth.getUser();
+  if (authError || !user) return NextResponse.json({ error: "Please sign in." }, { status: 401 });
+  let body;
+  try { body = await request.json(); } catch { return NextResponse.json({ error: "Invalid JSON." }, { status: 400 }); }
+  const { workflowKey, name, definition } = body || {};
+  if (typeof workflowKey !== "string" || !/^[a-zA-Z0-9_-]{1,100}$/.test(workflowKey) ||
+      typeof name !== "string" || !name.trim() || name.length > 120 ||
+      !definition || typeof definition !== "object" || Array.isArray(definition) ||
+      Buffer.byteLength(JSON.stringify(definition)) > 65536) {
+    return NextResponse.json({ error: "Invalid workflow payload." }, { status: 400 });
+  }
+  const { data: existing } = await supabase.from("flow_workflows").select("id, revision, status")
+    .eq("user_id", user.id).eq("workflow_key", workflowKey).maybeSingle();
+  const nextRevision = (existing?.revision || 0) + 1;
+  const nextStatus = existing?.status === "approved" ? "draft" : (existing?.status || "draft");
+  const { data, error } = await supabase.from("flow_workflows").upsert({
+    user_id: user.id, workflow_key: workflowKey, name: name.trim(),
+    definition, revision: nextRevision, status: nextStatus, updated_at: new Date().toISOString()
+  }, { onConflict: "user_id,workflow_key" })
+    .select("id, workflow_key, name, definition, status, revision, created_at, updated_at").single();
+  if (error || !data) return NextResponse.json({ error: "Could not persist workflow." }, { status: 500 });
+  return NextResponse.json({ workflow: data }, { status: existing ? 200 : 201 });
+}
