@@ -206,7 +206,8 @@ if(uSurfaceStyle<.5){
     };
     const atmosphereA=makeAtmosphere(planetA,0x9e83ff,1.085);
     const atmosphereB=makeAtmosphere(planetB,0x69c8df,1.075);
-    const atmosphereC=makeAtmosphere(planetC,0x75c7e8,1.065);\n    const atmosphereD=makeAtmosphere(planetD,0xc4a0ef,1.055);
+    const atmosphereC=makeAtmosphere(planetC,0x75c7e8,1.065);
+    const atmosphereD=makeAtmosphere(planetD,0xc4a0ef,1.055);
     const selectableObjects = [planetA, planetB, moon, planetC, planetD, moonC, moonD, galaxy];
     planetA.userData.universeName = "Violet planet";
     planetB.userData.universeName = "Ocean planet";
