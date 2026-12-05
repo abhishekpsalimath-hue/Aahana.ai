@@ -280,6 +280,55 @@ if(uSurfaceStyle<.5){
     const clusterNodes = new THREE.Points(nodeGeometry, nodeMaterial);
     cosmicWeb.add(clusterNodes);
 
+    // A distant black hole with a hot, tilted accretion disk anchors the far field.
+    const blackHole = new THREE.Group();
+    blackHole.position.set(1.8, -5.8, -49);
+    universe.add(blackHole);
+    const eventHorizon = new THREE.Mesh(
+      new THREE.SphereGeometry(1.28, compact ? 32 : 56, compact ? 24 : 40),
+      new THREE.MeshBasicMaterial({ color: 0x020107 })
+    );
+    blackHole.add(eventHorizon);
+    const diskMaterial = new THREE.MeshBasicMaterial({
+      color: 0xb58aff, transparent: true, opacity: .72,
+      side: THREE.DoubleSide, blending: THREE.AdditiveBlending, depthWrite: false,
+    });
+    const disk = new THREE.Mesh(new THREE.TorusGeometry(2.05, .34, 12, compact ? 80 : 144), diskMaterial);
+    disk.rotation.set(1.18, .12, -.2);
+    blackHole.add(disk);
+    const innerDisk = new THREE.Mesh(
+      new THREE.TorusGeometry(1.62, .12, 10, compact ? 72 : 120),
+      new THREE.MeshBasicMaterial({ color: 0xf0c4ff, transparent: true, opacity: .58, blending: THREE.AdditiveBlending, depthWrite: false })
+    );
+    innerDisk.rotation.copy(disk.rotation);
+    blackHole.add(innerDisk);
+    const lensHalo = new THREE.Mesh(
+      new THREE.SphereGeometry(1.48, compact ? 24 : 40, compact ? 18 : 28),
+      new THREE.MeshBasicMaterial({ color: 0x5b3b91, transparent: true, opacity: .16, side: THREE.BackSide, blending: THREE.AdditiveBlending, depthWrite: false })
+    );
+    blackHole.add(lensHalo);
+
+    // A restrained asteroid belt gives the ringed system a physical scale cue.
+    const asteroidField = new THREE.Group();
+    asteroidField.position.copy(planetC.position);
+    universe.add(asteroidField);
+    const asteroidGeometry = new THREE.DodecahedronGeometry(.055, 0);
+    const asteroidMaterial = new THREE.MeshStandardMaterial({ color: 0x93879f, roughness: 1, metalness: .12 });
+    const asteroidCount = compact ? 90 : 170;
+    const asteroids = new THREE.InstancedMesh(asteroidGeometry, asteroidMaterial, asteroidCount);
+    const asteroidDummy = new THREE.Object3D();
+    for (let i = 0; i < asteroidCount; i++) {
+      const angle = i / asteroidCount * Math.PI * 2;
+      const radius = 4.55 + Math.sin(i * 12.71) * .42;
+      asteroidDummy.position.set(Math.cos(angle) * radius, Math.sin(i * 4.17) * .22, Math.sin(angle) * radius * .72);
+      const scale = .45 + ((i * 17) % 11) / 12;
+      asteroidDummy.scale.set(scale, scale * (.55 + (i % 3) * .18), scale);
+      asteroidDummy.rotation.set(i * .7, i * 1.13, i * .31);
+      asteroidDummy.updateMatrix();
+      asteroids.setMatrixAt(i, asteroidDummy.matrix);
+    }
+    asteroidField.add(asteroids);
+
     const motionQuery = window.matchMedia?.("(prefers-reduced-motion: reduce)");
     const compactQuery = window.matchMedia?.("(max-width: 760px)");
     const onMotionChange = (event) => { reducedMotion = event.matches; };
@@ -431,7 +480,7 @@ if(uSurfaceStyle<.5){
         atmosphereB.rotation.y = -elapsed * 0.018;\n        planetC.rotation.y = elapsed * 0.012;\n        planetD.rotation.y = -elapsed * 0.009;\n        moonC.rotation.y = elapsed * 0.04;\n        moonD.rotation.y = -elapsed * 0.03;\n        atmosphereC.rotation.y = elapsed * 0.012;\n        atmosphereD.rotation.y = -elapsed * 0.009;\n        ringsC.rotation.y = Math.sin(elapsed * 0.025) * 0.025;\n        ringsD.rotation.y = Math.cos(elapsed * 0.018) * 0.02;
         planetRing.rotation.z = -0.32 + Math.sin(elapsed * 0.08) * 0.025;
         clusters.rotation.y = Math.sin(elapsed * 0.06) * 0.025;
-        cosmicWeb.rotation.y = Math.sin(elapsed * 0.018) * 0.012;
+        cosmicWeb.rotation.y = Math.sin(elapsed * 0.018) * 0.012;\n        disk.rotation.z = -.2 + elapsed * .018;\n        innerDisk.rotation.z = -.2 - elapsed * .026;\n        asteroidField.rotation.y = elapsed * .012;
       }
       renderer.render(scene, camera);
     };
