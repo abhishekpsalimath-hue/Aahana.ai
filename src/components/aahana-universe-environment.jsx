@@ -1,10 +1,12 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import * as THREE from "three";
 
 export default function AahanaUniverseEnvironment() {
   const hostRef = useRef(null);
+  const controlsRef = useRef(null);
+  const [selectedObject, setSelectedObject] = useState("");
   useEffect(() => {
     const host = hostRef.current;
     if (!host) return undefined;
@@ -32,8 +34,15 @@ export default function AahanaUniverseEnvironment() {
     scene.add(universeFlow);
     scene.fog = new THREE.FogExp2(0x090713, 0.012);
     const camera = new THREE.PerspectiveCamera(43, 1, 0.1, 100);
+    let cameraYaw = 0;
+    let cameraPitch = 0;
+    let cameraDistance = 20;
+    const cameraTarget = new THREE.Vector3(0, 1.3, -5.5);
+    const cameraTargetGoal = cameraTarget.clone();
+    const raycaster = new THREE.Raycaster();
+    const pointerNdc = new THREE.Vector2();
     camera.position.set(0, 2.3, 14.5);
-    camera.lookAt(0, 1.3, -5.5);
+    camera.lookAt(cameraTarget);
 
     scene.add(new THREE.HemisphereLight(0xc9b4ff, 0x080710, 1.25));
     const key = new THREE.PointLight(0xb78aff, 85, 34, 1.8);
@@ -83,6 +92,11 @@ export default function AahanaUniverseEnvironment() {
     planetRing.position.copy(planetA.position); planetRing.rotation.set(1.12,.18,-.32); universe.add(planetRing);
     const planetB=makePlanet(1.7,0x285d70); planetB.position.set(-10,-2.8,-34); universe.add(planetB);
     const moon=makePlanet(.34,0xc0a8d9); moon.position.set(-7.8,-1.5,-28); universe.add(moon);
+    const selectableObjects = [planetA, planetB, moon, galaxy];
+    planetA.userData.universeName = "Violet planet";
+    planetB.userData.universeName = "Ocean planet";
+    moon.userData.universeName = "Moon";
+    galaxy.userData.universeName = "Spiral galaxy";
 
     // Dense, multi-scale stars with individual colour, size and subtle twinkle.
     const starLayers=[];
@@ -174,12 +188,62 @@ export default function AahanaUniverseEnvironment() {
     motionQuery?.addEventListener?.("change", onMotionChange);
     compactQuery?.addEventListener?.("change", onCompactChange);
     const pointer = { x: 0, y: 0, tx: 0, ty: 0 };
+    let dragging = false;
+    let dragX = 0;
+    let dragY = 0;
+    const shell = host.closest(".shell");
+    const isBackgroundTarget = (target) => target === shell || target?.classList?.contains("space-background");
+    const onPointerDown = (event) => {
+      if (!isBackgroundTarget(event.target) || event.target?.closest?.("button,a,input,textarea,select,[contenteditable=true]")) return;
+      const rect = host.getBoundingClientRect();
+      if (event.clientX < rect.left || event.clientX > rect.right || event.clientY < rect.top || event.clientY > rect.bottom) return;
+      pointerNdc.set(((event.clientX - rect.left) / Math.max(1, rect.width)) * 2 - 1, -((event.clientY - rect.top) / Math.max(1, rect.height)) * 2 + 1);
+      raycaster.setFromCamera(pointerNdc, camera);
+      const hit = raycaster.intersectObjects(selectableObjects, false)[0];
+      if (hit) {
+        const worldPosition = hit.object.getWorldPosition(new THREE.Vector3());
+        cameraTargetGoal.copy(worldPosition);
+        setSelectedObject(hit.object.userData.universeName || "Celestial object");
+        dragging = false;
+        return;
+      }
+      setSelectedObject("");
+      dragging = true;
+      dragX = event.clientX;
+      dragY = event.clientY;
+      if (event.pointerType === "touch") event.preventDefault();
+    };
     const onPointerMove = (event) => {
+      if (dragging) {
+        const dx = event.clientX - dragX;
+        const dy = event.clientY - dragY;
+        dragX = event.clientX;
+        dragY = event.clientY;
+        cameraYaw -= dx * 0.004;
+        cameraPitch = THREE.MathUtils.clamp(cameraPitch + dy * 0.003, -0.7, 0.7);
+        if (event.cancelable) event.preventDefault();
+        return;
+      }
       const rect = host.getBoundingClientRect();
       pointer.tx = ((event.clientX - rect.left) / Math.max(1, rect.width) - 0.5) * 0.42;
       pointer.ty = ((event.clientY - rect.top) / Math.max(1, rect.height) - 0.5) * 0.16;
     };
-    host.addEventListener("pointermove", onPointerMove, { passive: true });
+    const onPointerUp = () => { dragging = false; };
+    const onWheel = (event) => {
+      if (!isBackgroundTarget(event.target)) return;
+      cameraDistance = THREE.MathUtils.clamp(cameraDistance + Math.sign(event.deltaY) * 1.4, 9, 32);
+      if (event.cancelable) event.preventDefault();
+    };
+    window.addEventListener("pointerdown", onPointerDown, { capture: true, passive: false });
+    window.addEventListener("pointermove", onPointerMove, { capture: true, passive: false });
+    window.addEventListener("pointerup", onPointerUp, true);
+    window.addEventListener("pointercancel", onPointerUp, true);
+    window.addEventListener("wheel", onWheel, { capture: true, passive: false });
+    controlsRef.current = {
+      reset: () => { cameraYaw = 0; cameraPitch = 0; cameraDistance = 20; cameraTargetGoal.set(0, 1.3, -5.5); setSelectedObject(""); },
+      zoomIn: () => { cameraDistance = Math.max(9, cameraDistance - 2); },
+      zoomOut: () => { cameraDistance = Math.min(32, cameraDistance + 2); },
+    };
     let frame = 0;
     let last = 0;
     let disposed = false;
@@ -214,9 +278,11 @@ export default function AahanaUniverseEnvironment() {
       const elapsed = clock.getElapsedTime();
       pointer.x += (pointer.tx - pointer.x) * 0.035;
       pointer.y += (pointer.ty - pointer.y) * 0.035;
-      camera.position.x = pointer.x * 1.8;
-      camera.position.y = 2.3 - pointer.y * 1.2;
-      camera.lookAt(pointer.x * 0.5, 1.3 - pointer.y * 0.25, -5.5);
+      cameraTarget.lerp(cameraTargetGoal, 0.045);
+      camera.position.x = cameraTarget.x + Math.sin(cameraYaw) * cameraDistance;
+      camera.position.y = cameraTarget.y + 1 + Math.sin(cameraPitch) * cameraDistance * 0.35;
+      camera.position.z = cameraTarget.z + Math.cos(cameraYaw) * cameraDistance;
+      camera.lookAt(cameraTarget);
       if (!reducedMotion) {
         // The cosmos moves around the observer: slow parallax, drifting clouds and stellar light.
         const approach = 0.5 - 0.5 * Math.cos(elapsed * 0.075);
@@ -246,7 +312,12 @@ export default function AahanaUniverseEnvironment() {
       motionQuery?.removeEventListener?.("change", onMotionChange);
       compactQuery?.removeEventListener?.("change", onCompactChange);
       observer.disconnect();
-      host.removeEventListener("pointermove", onPointerMove);
+      window.removeEventListener("pointerdown", onPointerDown, true);
+      window.removeEventListener("pointermove", onPointerMove, true);
+      window.removeEventListener("pointerup", onPointerUp, true);
+      window.removeEventListener("pointercancel", onPointerUp, true);
+      window.removeEventListener("wheel", onWheel, true);
+      controlsRef.current = null;
       scene.traverse((object) => {
         object.geometry?.dispose?.();
         if (Array.isArray(object.material)) object.material.forEach((material) => material.dispose());
@@ -257,5 +328,15 @@ export default function AahanaUniverseEnvironment() {
     };
   }, []);
 
-  return <div ref={hostRef} className="aahana-universe-environment" aria-hidden="true" />;
+  return (
+    <>
+      <div ref={hostRef} className="aahana-universe-environment" aria-hidden="true" />
+      <div className="aahana-universe-controls" aria-label="Universe camera controls">
+        <span className="aahana-universe-selection" aria-live="polite">{selectedObject || "Drag to explore · Scroll to travel"}</span>
+        <button type="button" aria-label="Zoom out" onClick={() => controlsRef.current?.zoomOut?.()}>−</button>
+        <button type="button" aria-label="Zoom in" onClick={() => controlsRef.current?.zoomIn?.()}>+</button>
+        <button type="button" onClick={() => controlsRef.current?.reset?.()}>Reset view</button>
+      </div>
+    </>
+  );
 }
