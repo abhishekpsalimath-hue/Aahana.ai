@@ -195,7 +195,6 @@ test("masterpiece image prompt respects the provider limit and preserves the com
 });
 
 test("standard image prompt does not append optional creative direction", () => {
-  const { IMAGE_PROVIDER_PROMPT_MAX_LENGTH } = await import("./creative-director.mjs");
   const brief = "A quiet mountain lake at dawn";
   assert.equal(buildImagePrompt(brief, "standard"), brief);
   assert.ok(IMAGE_PROVIDER_PROMPT_MAX_LENGTH >= 2048);
