@@ -154,7 +154,12 @@ export async function POST(request) {
     const updates = { mode, updated_at: new Date().toISOString() };
     if (projectId) updates.project_id = projectId;
     else projectId = existing.project_id || null;
-    await supabase.from("conversations").update(updates).eq("id", conversationId).eq("user_id", user.id);
+    const { error: conversationUpdateError } = await supabase.from("conversations")
+      .update(updates).eq("id", conversationId).eq("user_id", user.id);
+    if (conversationUpdateError) {
+      console.error("Aahana conversation update failed:", conversationUpdateError.message);
+      return NextResponse.json({ error: "Could not update this conversation. Your message was not submitted." }, { status: 500 });
+    }
   } else {
     const { data: created, error } = await supabase
       .from("conversations")
@@ -512,7 +517,8 @@ export async function POST(request) {
     const { error: timestampError } = await supabase
       .from("conversations")
       .update({ updated_at: new Date().toISOString() })
-      .eq("id", conversationId);
+      .eq("id", conversationId)
+      .eq("user_id", user.id);
     if (timestampError) {
       // The reply itself is already saved; timestamp maintenance must not hide it.
       console.error("Aahana research conversation timestamp update failed:", timestampError.message);
@@ -563,7 +569,8 @@ export async function POST(request) {
             const { error: updateError } = await supabase
               .from("conversations")
               .update({ updated_at: new Date().toISOString() })
-              .eq("id", conversationId);
+              .eq("id", conversationId)
+              .eq("user_id", user.id);
             if (updateError) throw updateError;
           },
           onPersistenceError: (error) => {
