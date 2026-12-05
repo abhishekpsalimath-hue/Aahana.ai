@@ -1623,3 +1623,11 @@ html, body {
 @media (prefers-reduced-motion:reduce) {
   .aahana-universe-canvas { opacity:.78; }
 }
+
+/* Universe visibility pass: preserve full star and nebula luminance on mobile. */
+.aahana-universe-environment { z-index: 0; }
+.aahana-universe-canvas { opacity: 1 !important; }
+@media (max-width: 760px) {
+  .aahana-universe-canvas { opacity: 1 !important; }
+  .space-background { background: radial-gradient(ellipse at 52% 36%, #17102a 0%, #0b0815 58%, #07050d 100%); }
+}
