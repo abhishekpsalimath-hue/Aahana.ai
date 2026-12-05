@@ -23,7 +23,7 @@ export default function AahanaUniverseEnvironment() {
     const scene = new THREE.Scene();
     const universeFlow = new THREE.Group();
     scene.add(universeFlow);
-    scene.fog = new THREE.FogExp2(0x090713, 0.022);
+    scene.fog = new THREE.FogExp2(0x090713, 0.012);
     const camera = new THREE.PerspectiveCamera(43, 1, 0.1, 100);
     camera.position.set(0, 2.3, 14.5);
     camera.lookAt(0, 1.3, -5.5);
@@ -205,6 +205,7 @@ export default function AahanaUniverseEnvironment() {
         planetB.rotation.y = -elapsed * 0.018;
         planetRing.rotation.z = -0.32 + Math.sin(elapsed * 0.08) * 0.025;
         clusters.rotation.y = Math.sin(elapsed * 0.06) * 0.025;
+        cosmicWeb.rotation.y = Math.sin(elapsed * 0.018) * 0.012;
       }
       renderer.render(scene, camera);
     };
