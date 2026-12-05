@@ -48,6 +48,13 @@ test("scene respects reduced motion, pauses when hidden and disposes GPU resourc
   assert.match(scene, /renderer\.dispose\(\)/);
 });
 
+test("WebGL context loss restores the CSS universe and GPU textures are disposed", () => {
+  assert.match(scene, /webglcontextlost/);
+  assert.match(scene, /universe-webgl-fallback/);
+  assert.match(scene, /value\?\.isTexture/);
+  assert.match(scene, /textures\.forEach\(\(texture\) => texture\.dispose\(\)\)/);
+});
+
 test("sign-in uses the same live universe scene with a CSS fallback", () => {
   assert.match(login, /import AahanaUniverseEnvironment from/);
   assert.match(login, /<AahanaUniverseEnvironment \/>/);
