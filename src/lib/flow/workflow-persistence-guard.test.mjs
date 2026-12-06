@@ -29,6 +29,6 @@ test("Flow dry-run retries are bound to the exact saved workflow revision", asyn
   assert.match(source, /savedWorkflowRevision/);
   assert.match(source, /expectedRevision:savedWorkflowRevision/);
   const route = await readFile(new URL("../../app/api/flow/runs/route.js", import.meta.url), "utf8");
-  assert.match(route, /workflow\\.revision !== expectedRevision/);
-  assert.match(route, /existingRun\\.workflow_revision !== expectedRevision/);
+  assert.match(route, /workflow\.revision !== expectedRevision/);
+  assert.match(route, /existingRun\.workflow_revision !== expectedRevision/);
 });
