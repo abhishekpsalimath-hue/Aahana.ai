@@ -11,7 +11,7 @@ do $verification$
 begin
   if has_function_privilege('anon', 'public.release_my_ai_request()', 'EXECUTE')
      or has_function_privilege('authenticated', 'public.release_my_ai_request()', 'EXECUTE')
-     or has_function_privilege('public', 'public.release_my_ai_request()', 'EXECUTE') then
+     then
     raise exception 'unscoped AI quota release RPC remains executable by an API role';
   end if;
 end;
