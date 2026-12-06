@@ -18,7 +18,8 @@ const toWorkflowSteps = (template) => template.steps.map((label,index) =>
 
 export default function FlowWorkspace(){
  const [activeId,setActiveId]=useState("enquiries");
- const [savedWorkflowId,setSavedWorkflowId]=useState(null);\n const [savedWorkflowRevision,setSavedWorkflowRevision]=useState(null);
+ const [savedWorkflowId,setSavedWorkflowId]=useState(null);
+ const [savedWorkflowRevision,setSavedWorkflowRevision]=useState(null);
  const [savedWorkflowFingerprint,setSavedWorkflowFingerprint]=useState(null);
  const [persistenceMessage,setPersistenceMessage]=useState("Not saved to your account yet.");
  const [busy,setBusy]=useState(false);
