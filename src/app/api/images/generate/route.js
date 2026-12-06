@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { createClient } from "@/lib/supabase/server";
-import { parseImageGenerationInput } from "@/lib/creative/image-generation.mjs";
+import { parseImageGenerationInput, getReferenceImageDimensions, isGeneratedImageFrameValid } from "@/lib/creative/image-generation.mjs";
 import { readBoundedImageGenerationJson, readBoundedImageProviderJson } from "@/lib/creative/bounded-image-generation-json.mjs";
 import { resolveImageModel, DEFAULT_IMAGE_MODEL, ACCURACY_IMAGE_MODEL, ENHANCED_IMAGE_MODEL, buildImageProviderRequest, detectImageMimeTypeFromBase64, supportsImageAspectRatio } from "@/lib/creative/image-provider.mjs";
 
@@ -63,10 +63,12 @@ export async function POST(request) {
     const result = parsedProviderResponse.ok ? parsedProviderResponse.value : null;
     const image = result?.result?.image;
     const imageMimeType = detectImageMimeTypeFromBase64(image);
-    if (!response.ok || !imageMimeType) {
+    const imageDimensions = imageMimeType ? getReferenceImageDimensions(Buffer.from(image, "base64"), imageMimeType) : null;
+    const imageFrameValid = isGeneratedImageFrameValid(imageDimensions, { width, height });
+    if (!response.ok || !imageMimeType || !imageFrameValid) {
       const providerStatus = response.status;
       const status = providerStatus === 429 ? 429 : providerStatus >= 500 ? 503 : 502;
-      console.error("Aahana image provider request failed:", { status: providerStatus, providerError: result?.errors?.[0]?.message || "No valid image returned" });
+      console.error("Aahana image provider request failed:", { status: providerStatus, providerError: result?.errors?.[0]?.message || (!imageMimeType ? "No valid image returned" : `Unexpected output dimensions: ${imageDimensions?.width || "unknown"}x${imageDimensions?.height || "unknown"}; expected ${width}x${height}`) });
       let message = "Aahana could not generate that image. Please try again.";
       if (providerStatus === 401) message = "Cloudflare rejected the image-generation API token. Check the CLOUDFLARE_API_TOKEN setting in Vercel.";
       else if (providerStatus === 403) message = "The Cloudflare token does not have permission to use Workers AI. Update its Workers AI permissions.";
