@@ -34,6 +34,6 @@ test("rejects declared and streamed oversized payloads", async () => {
 
 test("rejects malformed UTF-8", async () => {
   const body = new ReadableStream({ start(controller) { controller.enqueue(new Uint8Array([0xc3, 0x28])); controller.close(); } });
-  const request = new Request("https://aahana.test/api", { method: "POST", headers: { "content-type": "application/json" }, body });
+  const request = new Request("https://aahana.test/api", { method: "POST", headers: { "content-type": "application/json" }, body, duplex: "half" });
   assert.equal((await readBoundedJsonRequest(request)).status, 400);
 });
