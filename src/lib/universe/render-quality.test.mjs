@@ -27,3 +27,11 @@ test("handles missing and invalid device hints", () => {
   const profile = getUniverseRenderProfile({ compact: true, devicePixelRatio: Number.NaN, deviceMemory: null, hardwareConcurrency: -1 });
   assert.equal(profile.pixelRatio, 0.9);
 });
+
+
+test("universe resize keeps the adaptive GPU pixel-ratio ceiling", async () => {
+  const { readFile } = await import("node:fs/promises");
+  const source = await readFile(new URL("../../components/aahana-universe-environment.jsx", import.meta.url), "utf8");
+  assert.match(source, /renderer\\.setPixelRatio\\(renderProfile\\(\\)\\.pixelRatio\\)/);
+  assert.doesNotMatch(source, /renderer\\.setPixelRatio\\(Math\\.min\\(window\\.devicePixelRatio/);
+});
