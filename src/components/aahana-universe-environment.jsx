@@ -465,7 +465,7 @@ export default function AahanaUniverseEnvironment() {
     const resize = () => {
       const width = Math.max(1, host.clientWidth);
       const height = Math.max(1, host.clientHeight);
-      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, compact ? 1 : 1.35));
+      renderer.setPixelRatio(renderProfile().pixelRatio);
       renderer.setSize(width, height, false);
       camera.aspect = width / height;
       camera.fov = compact ? 48 : 43;
