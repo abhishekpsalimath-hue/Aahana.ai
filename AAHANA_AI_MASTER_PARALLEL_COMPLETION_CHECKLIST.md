@@ -315,3 +315,10 @@ This snapshot records verified implementation boundaries. It does not mark any w
 - [ ] Supabase Auth leaked-password protection remains disabled. The available project connector cannot change Auth dashboard settings; enable it under Authentication → Settings / Password Security when the Supabase plan supports the feature.
 - [ ] Durable Core Assistant request idempotency/replay, hard-process termination recovery, live Flow worker/integrations, real provider/device E2E, and full release gates remain open.
 - [x] The additive FK-index migration was applied to the connected Supabase database and committed to `main` before being mirrored into this candidate branch. This automatically triggered Vercel production deployment `dpl_9SkWEMRS3fp98xLqp3xweriPBNni`, which reached READY. The main commit changed only the SQL migration file; no application source files changed in that deployment. PR #347 remains unmerged.
+
+
+## Security follow-up — AI daily quota release RPC — 6 December 2026
+- [x] Live database ACL audit found `public.release_my_ai_request()` was executable by the `authenticated` role. The zero-argument function decremented the caller's daily usage counter without proving that a specific reservation was pending or had failed; this allowed an authenticated client to repeatedly reduce its own quota count.
+- [x] Source audit of `src/app/api/chat/route.js` found no caller of this RPC. Repository code search also returned no application references.
+- [x] Added candidate migration `20261206001000_revoke_unscoped_ai_quota_release.sql` to revoke EXECUTE from `PUBLIC`, `anon`, and `authenticated`, with a post-migration assertion that all three privileges are absent.
+- [~] Candidate-only change on `work/aahana-flow-shield-current-main`; not applied to production. Exact-head CI and Vercel preview still need verification. If a future quota rollback is needed, replace this RPC with a reservation-ID/lease-bound release operation rather than a user-callable counter decrement.
