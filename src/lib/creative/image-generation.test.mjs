@@ -316,3 +316,11 @@ test("generated image frame validation requires the exact requested dimensions",
   assert.equal(isGeneratedImageFrameValid({ width: 12001, height: 576 }, { width: 12001, height: 576 }), false);
   assert.equal(isGeneratedImageFrameValid(null, { width: 1024, height: 576 }), false);
 });
+
+
+test("edited image output must match the provider's requested 1024px square frame", () => {
+  assert.equal(isGeneratedImageFrameValid({ width: 1024, height: 1024 }, { width: 1024, height: 1024 }), true);
+  assert.equal(isGeneratedImageFrameValid({ width: 768, height: 1024 }, { width: 1024, height: 1024 }), false);
+  assert.equal(isGeneratedImageFrameValid({ width: 1024, height: 576 }, { width: 1024, height: 1024 }), false);
+  assert.equal(isGeneratedImageFrameValid({ width: 1024, height: 1024 }, { width: 1024, height: 576 }), false);
+});
