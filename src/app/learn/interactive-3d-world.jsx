@@ -863,15 +863,45 @@ function drawScene(canvas, modelId, yaw, pitch, zoom, ecosystem = {}, time = 0, 
 function animateScene(canvas, render) {
   let frame = 0;
   let active = true;
+  let visible = !document.hidden;
+  const motionQuery = window.matchMedia?.("(prefers-reduced-motion: reduce)");
+  let reducedMotion = motionQuery?.matches === true;
+  const stopFrame = () => {
+    if (frame) window.cancelAnimationFrame(frame);
+    frame = 0;
+  };
   const tick = (time) => {
-    if (!active) return;
+    frame = 0;
+    if (!active || !visible || reducedMotion) return;
     render(time);
     frame = window.requestAnimationFrame(tick);
   };
-  frame = window.requestAnimationFrame(tick);
+  const start = () => {
+    if (!active || !visible) return;
+    if (reducedMotion) {
+      render(0);
+      return;
+    }
+    if (!frame) frame = window.requestAnimationFrame(tick);
+  };
+  const onVisibilityChange = () => {
+    visible = !document.hidden;
+    if (!visible) stopFrame();
+    else start();
+  };
+  const onMotionChange = (event) => {
+    reducedMotion = event.matches;
+    stopFrame();
+    start();
+  };
+  document.addEventListener("visibilitychange", onVisibilityChange);
+  motionQuery?.addEventListener?.("change", onMotionChange);
+  start();
   return () => {
     active = false;
-    if (frame) window.cancelAnimationFrame(frame);
+    stopFrame();
+    document.removeEventListener("visibilitychange", onVisibilityChange);
+    motionQuery?.removeEventListener?.("change", onMotionChange);
   };
 }
 
@@ -880,15 +910,30 @@ export function Mini3DModel({ modelId = "planet" }) {
   const [zoom, setZoom] = useState(1);
   const canvasRef = useRef(null);
   const dragRef = useRef(null);
+  const viewRef = useRef({ rotation, zoom });
+  const renderRef = useRef(null);
+  useEffect(() => {
+    viewRef.current = { rotation, zoom };
+    if (window.matchMedia?.("(prefers-reduced-motion: reduce)").matches) renderRef.current?.(0);
+  }, [rotation, zoom]);
   useEffect(() => {
     const canvas = canvasRef.current;
     if (!canvas) return;
-    const render = (time = 0) => drawScene(canvas, modelId, rotation.yaw, rotation.pitch, zoom, {}, time);
+    const render = (time = 0) => {
+      const view = viewRef.current;
+      drawScene(canvas, modelId, view.rotation.yaw, view.rotation.pitch, view.zoom, {}, time);
+    };
+    renderRef.current = render;
     const stopAnimation = animateScene(canvas, render);
     const observer = typeof ResizeObserver !== "undefined" ? new ResizeObserver(() => render()) : null;
     observer?.observe(canvas);
-    return () => { stopAnimation(); observer?.disconnect(); disposeThreeScene(canvas); };
-  }, [modelId, rotation, zoom]);
+    return () => {
+      renderRef.current = null;
+      stopAnimation();
+      observer?.disconnect();
+      disposeThreeScene(canvas);
+    };
+  }, [modelId]);
   function pointerDown(event) {
     dragRef.current = { x: event.clientX, y: event.clientY, yaw: rotation.yaw, pitch: rotation.pitch };
     event.currentTarget.setPointerCapture(event.pointerId);
