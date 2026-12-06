@@ -587,7 +587,7 @@ export async function POST(request) {
               // A plain-text stream cannot change response headers after it starts.
               // Send a private terminal marker so the client can distinguish a
               // generated-but-unsaved answer from a durable conversation reply.
-              if (persistenceFailed) controller.enqueue(encoder.encode("\\n\\n[[AAHANA_PERSISTENCE_FAILED]]"));
+              if (persistenceFailed) controller.enqueue(encoder.encode("\n\n[[AAHANA_PERSISTENCE_FAILED]]"));
               controller.close();
             }
           },
