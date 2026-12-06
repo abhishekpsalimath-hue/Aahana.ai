@@ -322,3 +322,11 @@ This snapshot records verified implementation boundaries. It does not mark any w
 - [x] Source audit of `src/app/api/chat/route.js` found no caller of this RPC. Repository code search also returned no application references.
 - [x] Added candidate migration `20261206001000_revoke_unscoped_ai_quota_release.sql` to revoke EXECUTE from `PUBLIC`, `anon`, and `authenticated`, with a post-migration assertion that all three privileges are absent.
 - [~] Candidate-only change on `work/aahana-flow-shield-current-main`; not applied to production. Exact-head CI and Vercel preview still need verification. If a future quota rollback is needed, replace this RPC with a reservation-ID/lease-bound release operation rather than a user-callable counter decrement.
+
+
+## Shield verification concurrency follow-up — 6 December 2026
+- [x] Audited the installed independent-verification RPC after reviewing the owner/reviewer RLS policies.
+- [x] Found a race in which the verifier locked the evidence row and reviewer grant, but did not lock the parent assessment row while checking its archived/expiry state. An owner update to archive or expire the assessment could therefore race with certification.
+- [x] Added candidate migration `20261206001100_shield_verification_assessment_lock.sql`; verification now locks the assessment, evidence row, and reviewer grant together before certification and audit-event insertion.
+- [x] Added a migration postcondition that inspects the installed function definition and fails unless all three rows are included in the lock clause.
+- [~] Candidate-only migration; not applied to production. Exact-head CI, preview build, and a two-account concurrent archive/verification test remain required.
