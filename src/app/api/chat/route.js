@@ -545,6 +545,7 @@ export async function POST(request) {
   const stream = new ReadableStream({
     async start(controller) {
       let finished = false;
+      let persistenceFailed = false;
       const parser = createSseContentParser((delta) => {
         fullReply += delta;
         // A disconnected browser cannot receive more bytes, but generation continues
@@ -578,10 +579,17 @@ export async function POST(request) {
             if (updateError) throw updateError;
           },
           onPersistenceError: (error) => {
+            persistenceFailed = true;
             console.error("Aahana reply persistence failed:", error?.message || "unknown error");
           },
           close: () => {
-            if (!clientCancelled) controller.close();
+            if (!clientCancelled) {
+              // A plain-text stream cannot change response headers after it starts.
+              // Send a private terminal marker so the client can distinguish a
+              // generated-but-unsaved answer from a durable conversation reply.
+              if (persistenceFailed) controller.enqueue(encoder.encode("\\n\\n[[AAHANA_PERSISTENCE_FAILED]]"));
+              controller.close();
+            }
           },
         });
       } catch (error) {
