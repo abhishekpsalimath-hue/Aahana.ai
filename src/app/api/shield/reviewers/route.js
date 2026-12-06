@@ -47,8 +47,9 @@ export async function DELETE(request) {
   const supabase = await createClient();
   const { data: { user }, error: authError } = await supabase.auth.getUser();
   if (authError || !user) return NextResponse.json({ error: "Please sign in." }, { status: 401 });
-  let body;
-  try { body = await request.json(); } catch { return NextResponse.json({ error: "Invalid JSON." }, { status: 400 }); }
+  const parsedBody = await readBoundedJsonRequest(request, 16 * 1024);
+  if (!parsedBody.ok) return NextResponse.json({ error: parsedBody.error }, { status: parsedBody.status });
+  const body = parsedBody.value;
   const { assessmentId, reviewerId } = body || {};
   if (!UUID.test(assessmentId || "") || !UUID.test(reviewerId || "") || reviewerId === user.id) {
     return NextResponse.json({ error: "A valid assessment and reviewer are required." }, { status: 400 });
