@@ -330,3 +330,24 @@ This snapshot records verified implementation boundaries. It does not mark any w
 - [x] Added candidate migration `20261206001100_shield_verification_assessment_lock.sql`; verification now locks the assessment, evidence row, and reviewer grant together before certification and audit-event insertion.
 - [x] Added a migration postcondition that inspects the installed function definition and fails unless all three rows are included in the lock clause.
 - [~] Candidate-only migration; not applied to production. Exact-head CI, preview build, and a two-account concurrent archive/verification test remain required.
+
+
+## Core Assistant stream recovery follow-up — 6 December 2026
+- [x] Found a user-visible reliability gap: the server completed provider generation but swallowed a failed `save_ai_reply` operation and closed the plain-text stream normally. The UI then treated the response as saved, cleared history state, and discarded the selected image attachment.
+- [x] The chat route now emits a private terminal persistence-failure marker only when the browser is still connected and reply persistence fails.
+- [x] The Assistant workspace strips the marker, displays the generated answer with an explicit not-saved warning, retains conversation history and the selected attachment, and does not clear history as if the write had succeeded.
+- [x] Updated detached-stream regression coverage for the new close path and persistence failure signal.
+- [~] Exact-head Vercel build/test is running for the current branch commit; earlier candidate builds failed because the old regression test expected the previous one-line close expression. That test has now been updated. Do not treat the failed intermediate builds as passing.
+- [ ] Durable request-ID idempotency/replay is still not implemented. This change makes save failure visible and preserves retry context; it does not prevent duplicate provider calls on a user retry.
+
+## Eight-workstream release gates — current evidence
+1. **Core Assistant:** stream persistence failure is now visible and context is retained; durable request ledger/replay and end-to-end reconnect recovery remain open.
+2. **Creative Intelligence:** provider request validation, image/video prompt and continuity preflights exist; real provider response/e2e tests and rendered-output evaluation remain open. No paid provider test was initiated.
+3. **Voice:** browser speech input/output, language selection, interruption invalidation and unit tests exist; device/browser/multilingual end-to-end verification remains open.
+4. **Build Intelligence:** bounded private source loading, fail-closed sandbox identity and per-project build lock exist; durable build session persistence/resume/export/deployment boundary tests remain open.
+5. **Flow:** persisted workflow/approval history, revision-bound approval and idempotent dry-run exist; a durable live worker and approved integration adapters are not implemented.
+6. **Shield:** owner-scoped reviewer grant/revoke and auditable independent verification exist; the new assessment-row concurrency lock is candidate-only and two-account concurrent archive/revoke verification remains open.
+7. **Autonomous Agent:** v2 queue, idempotent enqueue, atomic claim, lease recovery and audit events exist; current worker executes only two explicitly registered read-only handlers. Owner-approved write execution is not enabled or implemented.
+8. **Shared platform/release:** additive FK indexes applied; security advisor review is documented; leaked-password protection still requires dashboard action where plan supports it. Full runtime monitoring, cost/performance budgets, and exact-head release checks remain open.
+
+Student Mode was not changed by this follow-up. No PR merge or production deployment was performed.
