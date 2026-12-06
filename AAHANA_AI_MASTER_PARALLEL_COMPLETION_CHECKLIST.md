@@ -351,3 +351,9 @@ This snapshot records verified implementation boundaries. It does not mark any w
 8. **Shared platform/release:** additive FK indexes applied; security advisor review is documented; leaked-password protection still requires dashboard action where plan supports it. Full runtime monitoring, cost/performance budgets, and exact-head release checks remain open.
 
 Student Mode was not changed by this follow-up. No PR merge or production deployment was performed.
+
+
+## Migration integration coverage added — 6 December 2026
+- [x] Added `supabase/tests/ai-quota-shield-security-migrations.sql`, a disposable PostgreSQL fixture that applies both candidate security migrations, verifies the quota-release RPC is not executable by API roles, verifies an authorized independent reviewer can record one auditable verification, and verifies archived assessments fail closed.
+- [x] Added a dedicated `shield-security-migrations` CI job to `.github/workflows/aahana-autonomous-self-development.yml`. It runs against a fresh PostgreSQL 16 service and does not touch the connected production Supabase project.
+- [~] Workflow runs for commit `4fbcb1ca217b00749774b70055678bfe145b8443` have been created and are pending runner start. Migration integration test has not yet passed.
