@@ -302,3 +302,16 @@ This snapshot records verified implementation boundaries. It does not mark any w
 - [ ] Run exact-head GitHub Actions after these UI commits and review the resulting logs.
 - [ ] Obtain an exact-head Vercel preview and complete desktop/mobile browser QA. Vercel currently reports `api-deployments-free-per-day`; no preview is available.
 - [ ] Recheck focus order, keyboard operation, small-screen overlap and WebGL context-loss behaviour in a live browser.
+
+## Continued implementation update — 6 December 2026
+- [x] Flow now binds approval and server-persisted dry-run controls to the exact current saved workflow snapshot. Unsaved edits cannot approve or record a server dry run; saving a new revision clears the prior retry identity.
+- [x] Flow restores persisted approval and dry-run history on workspace load and displays the most recent account-scoped records.
+- [x] Added regression coverage for saved-snapshot gating, retry-key invalidation, history restoration, and visible history.
+- [x] Shield reviewer onboarding is integrated into the Shield workspace: owner grant/revoke, reviewer assignments, read-only evidence review, independent verification, and audit-history display.
+- [x] Fixed the universe portal visual-contract test to assert the body-mounted assistant controls after portal rendering; the previous selector assertion was stale.
+- [x] Added and applied foreign-key indexes for Flow approval/run joins and Shield evidence/reviewer joins. Supabase no longer reports the five unindexed-FK findings.
+- [x] Exact candidate preview `c4bcf74635aebf8a3b86c3a934313180cdacc29c` reached Vercel READY after the configured `npm test && next build` command.
+- [~] Supabase still reports 11 authenticated-callable SECURITY DEFINER functions. Function-by-function review confirms empty search_path, no anonymous EXECUTE, and authenticated ownership/auth checks; these are intentional owner-scoped RPCs and should not be blindly revoked.
+- [ ] Supabase Auth leaked-password protection remains disabled. The available project connector cannot change Auth dashboard settings; enable it under Authentication → Settings / Password Security when the Supabase plan supports the feature.
+- [ ] Durable Core Assistant request idempotency/replay, hard-process termination recovery, live Flow worker/integrations, real provider/device E2E, and full release gates remain open.
+- [ ] Production remains unchanged; no PR merge or production deployment.
