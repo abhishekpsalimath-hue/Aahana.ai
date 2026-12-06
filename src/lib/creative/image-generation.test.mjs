@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { isImageWithinPixelBounds, MAX_CHAT_IMAGE_EDGE, MAX_CHAT_IMAGE_PIXELS } from "./image-generation.mjs";
+import { isImageWithinPixelBounds, isGeneratedImageFrameValid, MAX_CHAT_IMAGE_EDGE, MAX_CHAT_IMAGE_PIXELS } from "./image-generation.mjs";
 import { parseImageGenerationInput, parseImageEditInput, MAX_IMAGE_EDIT_BYTES, MAX_IMAGE_EDIT_PROMPT_LENGTH, getReferenceImageDimensions, isReferenceImageWithinProviderBounds, inferImageAspectRatio, getGeneratedImageFileMetadata } from "./image-generation.mjs";
 import { buildImageEditPrompt, buildImageSeriesPrompt } from "./creative-director.mjs";
 
@@ -306,4 +306,13 @@ test("fits optional series and style directions into remaining space without tru
   assert.equal(result.ok, true);
   assert.ok(result.prompt.length <= 2048);
   assert.ok(result.prompt.startsWith(brief.trim()));
+});
+
+
+test("generated image frame validation requires the exact requested dimensions", () => {
+  assert.equal(isGeneratedImageFrameValid({ width: 1024, height: 576 }, { width: 1024, height: 576 }), true);
+  assert.equal(isGeneratedImageFrameValid({ width: 1024, height: 1024 }, { width: 1024, height: 576 }), false);
+  assert.equal(isGeneratedImageFrameValid({ width: 1024, height: 576 }, { width: 768, height: 1024 }), false);
+  assert.equal(isGeneratedImageFrameValid({ width: 12001, height: 576 }, { width: 12001, height: 576 }), false);
+  assert.equal(isGeneratedImageFrameValid(null, { width: 1024, height: 576 }), false);
 });
