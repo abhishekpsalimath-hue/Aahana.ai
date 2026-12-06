@@ -160,6 +160,13 @@ export default function FlowWorkspace(){
     {logs&&<div className={styles.logs}><b>Dry-run result</b>{dryRun?.ok?<><p>{dryRun.steps.length-1} steps simulated. The final human approval remains pending; nothing was sent or changed.</p><ul>{dryRun.steps.map(step=><li key={step.stepId}>{step.sequence}. {step.label} — {step.status}</li>)}</ul></>:<><p>The workflow did not pass its safety checks.</p><ul>{(dryRun?.errors||["Run the validation again."]).map(error=><li key={error}>{error}</li>)}</ul></>}<small>Validated locally · External side effects: none · Approval and run events are account-scoped records.</small></div>}
    </div>
   </section>
+  <section className={styles.historyPanel} aria-label="Saved Flow execution history">
+   <div><small>ACCOUNT HISTORY</small><h2>Approvals & dry runs</h2><p>Previously saved activity is restored from your authenticated account.</p></div>
+   <div className={styles.historyColumns}>
+    <div><b>Approval decisions</b>{history.approvals.length?history.approvals.slice(0,8).map(item=><article key={item.id}><span>{item.decision.toUpperCase()}</span><small>Revision {item.definition_revision} · {new Date(item.created_at).toLocaleString()}</small><p>{item.note||"No note supplied."}</p></article>):<p>No approval decisions recorded yet.</p>}</div>
+    <div><b>Dry-run executions</b>{history.runs.length?history.runs.slice(0,8).map(item=><article key={item.id}><span>{item.status.toUpperCase()}</span><small>Revision {item.workflow_revision} · {new Date(item.created_at).toLocaleString()}</small><p>{item.execution_mode.replaceAll("_"," ")} · {item.error_summary||"No external actions were executed."}</p></article>):<p>No saved dry runs yet.</p>}</div>
+   </div>
+  </section>
   <footer className={styles.foot}><b>AAHANA FLOW</b><span>Think less about repetitive work. Keep control of what matters.</span></footer>
  </main>;
 }
