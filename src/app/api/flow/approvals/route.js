@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { createClient } from "@/lib/supabase/server";
+import { readBoundedJsonRequest } from "@/lib/http/bounded-json-request.mjs";
 
 export async function GET() {
   const supabase = await createClient();
@@ -16,8 +17,9 @@ export async function POST(request) {
   const supabase = await createClient();
   const { data: { user }, error: authError } = await supabase.auth.getUser();
   if (authError || !user) return NextResponse.json({ error: "Please sign in." }, { status: 401 });
-  let body;
-  try { body = await request.json(); } catch { return NextResponse.json({ error: "Invalid JSON." }, { status: 400 }); }
+  const parsedBody = await readBoundedJsonRequest(request, 16 * 1024);
+  if (!parsedBody.ok) return NextResponse.json({ error: parsedBody.error }, { status: parsedBody.status });
+  const body = parsedBody.value;
   const { workflowId, decision, note = "" } = body || {};
   if (typeof workflowId !== "string" || !["submitted","approved","rejected","revoked"].includes(decision) ||
       typeof note !== "string" || note.length > 2000) {
