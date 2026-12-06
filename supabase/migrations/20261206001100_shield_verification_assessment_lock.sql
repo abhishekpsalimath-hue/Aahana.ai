@@ -77,7 +77,7 @@ declare
 begin
   select pg_get_functiondef('public.record_shield_independent_verification(uuid, text)'::regprocedure)
     into v_definition;
-  if position('FOR UPDATE OF a, r, g' in upper(v_definition)) = 0 then
+  if position('FOR UPDATE OF A, R, G' in upper(v_definition)) = 0 then
     raise exception 'Shield verification must lock the assessment, evidence, and reviewer grant';
   end if;
 end;
