@@ -184,6 +184,14 @@ export function getGeneratedImageFileMetadata(dataUrl, blobType) {
 }
 
 
+/** Validate that a provider returned the requested frame, not just a decodable image. */
+export function isGeneratedImageFrameValid(dimensions, expected) {
+  return isImageWithinPixelBounds(dimensions) &&
+    Number.isInteger(expected?.width) && Number.isInteger(expected?.height) &&
+    expected.width > 0 && expected.height > 0 &&
+    dimensions.width === expected.width && dimensions.height === expected.height;
+}
+
 export const MAX_CHAT_IMAGE_EDGE = 12000;
 export const MAX_CHAT_IMAGE_PIXELS = 40_000_000;
 
