@@ -357,3 +357,13 @@ Student Mode was not changed by this follow-up. No PR merge or production deploy
 - [x] Added `supabase/tests/ai-quota-shield-security-migrations.sql`, a disposable PostgreSQL fixture that applies both candidate security migrations, verifies the quota-release RPC is not executable by API roles, verifies an authorized independent reviewer can record one auditable verification, and verifies archived assessments fail closed.
 - [x] Added a dedicated `shield-security-migrations` CI job to `.github/workflows/aahana-autonomous-self-development.yml`. It runs against a fresh PostgreSQL 16 service and does not touch the connected production Supabase project.
 - [~] Workflow runs for commit `4fbcb1ca217b00749774b70055678bfe145b8443` have been created and are pending runner start. Migration integration test has not yet passed.
+
+
+## Parallel reliability and visual-quality update — 6 December 2026
+- [x] Universe resize now reapplies the adaptive render profile instead of overriding its constrained-device pixel-ratio cap with a looser hard-coded value. Added a regression test for the resize contract.
+- [x] Flow dry-run requests now carry the exact saved workflow revision. The API rejects stale revisions and prevents a prior idempotency key from replaying a run for another revision. The workspace sends and tracks the persisted revision.
+- [x] Image generation now inspects the decoded provider output dimensions and rejects an image whose actual frame differs from the requested width/height. It no longer reports requested dimensions as if they were verified output dimensions. Added exact-frame and out-of-bounds regression tests.
+- [~] Exact-head GitHub Actions for the latest candidate are running: interactive experience tests/build, private image-upscale tests/application build, and autonomous self-development unit + PostgreSQL lifecycle/security checks. No pass is claimed until all complete.
+- [!] No Vercel deployment record exists for the latest candidate SHA; the latest available READY preview is still an older commit. Exact-head visual browser QA remains blocked by preview availability.
+- [~] Image/video real-provider quality evaluation, browser/device voice testing, Flow live worker/adapters, Shield two-account concurrency E2E, and Student Mode visual/game QA remain open. Student Mode layout and source were not changed in this update.
+- Production migrations, production deployment, and PR merge remain approval-gated.
