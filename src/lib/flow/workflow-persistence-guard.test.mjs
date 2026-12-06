@@ -15,3 +15,11 @@ test("approval and persisted dry-run actions require the exact saved workflow sn
 test("saving a new workflow revision invalidates the previous dry-run retry key", () => {
   assert.match(source, /setSavedWorkflowFingerprint\(JSON\.stringify\(\{id:data\.workflow\.workflow_key,name:data\.workflow\.name,steps:data\.workflow\.definition\.steps\|\|\[\]\}\)\);pendingRunKey\.current=null/);
 });
+
+test("Flow restores and displays persisted approvals and dry-run history", () => {
+  assert.match(source, /fetch\("\/api\/flow\/runs"\)/);
+  assert.match(source, /fetch\("\/api\/flow\/approvals"\)/);
+  assert.match(source, /Saved Flow execution history/);
+  assert.match(source, /history\.approvals\.slice\(0,8\)/);
+  assert.match(source, /history\.runs\.slice\(0,8\)/);
+});
