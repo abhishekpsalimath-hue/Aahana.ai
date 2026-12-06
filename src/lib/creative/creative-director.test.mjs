@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { buildImagePrompt, buildImageEditPrompt, buildVideoPrompt, getCreativeProviderStatus } from "./creative-director.mjs";
+import { buildImagePrompt, buildImageEditPrompt, buildVideoPrompt, getCreativeProviderStatus, IMAGE_PROVIDER_PROMPT_MAX_LENGTH } from "./creative-director.mjs";
 
 test("masterpiece image direction adds composition, lighting, and detail guidance", () => {
   const prompt = buildImagePrompt("A glass perfume bottle on black marble", "masterpiece");
@@ -185,4 +185,17 @@ test("recognizes additional unambiguous devotional epithets across the five core
   for (const name of ["Maryada Purushottam", "Dasharath Nandan"]) {
     assert.match(buildImagePrompt("A devotional portrait of " + name, "masterpiece"), /traditional divine iconography/i, name);
   }
+});
+
+test("masterpiece image prompt respects the provider limit and preserves the complete user brief", () => {
+  const brief = "A precise portrait of Lord Shiva with a crescent moon. " + "Keep the exact framing and expression. ".repeat(20);
+  const result = buildImagePrompt(brief, "masterpiece");
+  assert.ok(result.length <= IMAGE_PROVIDER_PROMPT_MAX_LENGTH);
+  assert.ok(result.startsWith(brief));
+});
+
+test("standard image prompt does not append optional creative direction", () => {
+  const brief = "A quiet mountain lake at dawn";
+  assert.equal(buildImagePrompt(brief, "standard"), brief);
+  assert.ok(IMAGE_PROVIDER_PROMPT_MAX_LENGTH >= 2048);
 });

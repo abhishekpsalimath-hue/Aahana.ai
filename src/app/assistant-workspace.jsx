@@ -1305,10 +1305,20 @@ export default function Home({ userEmail = "", aiEnabled = false }) {
         queueAnswerUpdate();
       }
       answer += decoder.decode();
+      const persistenceMarker = "\n\n[[AAHANA_PERSISTENCE_FAILED]]";
+      const persistenceFailed = answer.endsWith(persistenceMarker);
+      if (persistenceFailed) answer = answer.slice(0, -persistenceMarker.length);
       if (answerUpdateTimer !== null) { window.clearTimeout(answerUpdateTimer); answerUpdateTimer = null; }
       setMessages((current) => current.map((item, index) =>
-        index === current.length - 1 ? { ...item, content: answer || "I couldn't generate a response. Please try again." } : item
+        index === current.length - 1
+          ? { ...item, content: (answer || "I couldn't generate a response. Please try again.") +
+              (persistenceFailed ? "\n\n[This response was generated but could not be saved to your conversation. Copy it before leaving this page.]" : "") }
+          : item
       ));
+      if (persistenceFailed) {
+        setError("Aahana generated the response, but saving it failed. Your conversation history and attachment have been kept so you can retry after checking the connection.");
+        return;
+      }
       setHistory([]);
       // Keep the selected upload available for retry until the response succeeds.
       setImageFile(null);
@@ -1369,7 +1379,7 @@ export default function Home({ userEmail = "", aiEnabled = false }) {
         <AahanaUniverseEnvironment />
       </div>
       <div className="aahana-universe-controls" aria-label="Universe camera controls">
-        <span className="aahana-universe-selection" aria-live="polite">{universeSelection || "Drag to explore · Scroll to travel"}</span>
+        <span className="aahana-universe-selection" aria-live="polite">{universeSelection || "Drag to explore · Use +/− to zoom"}</span>
         <button type="button" aria-label="Zoom out" onClick={() => window.dispatchEvent(new CustomEvent("aahana-universe-control", { detail: "zoomOut" }))}>−</button>
         <button type="button" aria-label="Zoom in" onClick={() => window.dispatchEvent(new CustomEvent("aahana-universe-control", { detail: "zoomIn" }))}>+</button>
         <button type="button" onClick={() => window.dispatchEvent(new CustomEvent("aahana-universe-control", { detail: "reset" }))}>Reset view</button>
@@ -1602,6 +1612,8 @@ export default function Home({ userEmail = "", aiEnabled = false }) {
           <div className="assistance-tool-launchers" role="group" aria-label="Assistance tools">
             <button type="button" onClick={() => { setMode("build"); setError(""); }}>Build workspace <span aria-hidden="true">↗</span></button>
             <button type="button" onClick={() => { setMode("create"); setError(""); }}>Creative tools <span aria-hidden="true">✧</span></button>
+            <a className="workspace-launcher-link" href="/flow">Aahana Flow <span aria-hidden="true">↗</span></a>
+            <a className="workspace-launcher-link" href="/shield">Aahana Shield <span aria-hidden="true">↗</span></a>
             <button type="button" onClick={() => { setPrompt("Research this topic thoroughly, compare reliable sources and summarize the evidence: "); setError(""); }}>Research <span aria-hidden="true">⌕</span></button>
             <button type="button" onClick={listening ? stopVoiceInput : startVoiceInput} disabled={busy} aria-pressed={listening}>{listening ? "Stop listening" : "Voice"} <span aria-hidden="true">◖</span></button>
           </div>

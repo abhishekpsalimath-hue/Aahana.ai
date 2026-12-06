@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { isImageWithinPixelBounds, MAX_CHAT_IMAGE_EDGE, MAX_CHAT_IMAGE_PIXELS } from "./image-generation.mjs";
+import { isImageWithinPixelBounds, isGeneratedImageFrameValid, MAX_CHAT_IMAGE_EDGE, MAX_CHAT_IMAGE_PIXELS } from "./image-generation.mjs";
 import { parseImageGenerationInput, parseImageEditInput, MAX_IMAGE_EDIT_BYTES, MAX_IMAGE_EDIT_PROMPT_LENGTH, getReferenceImageDimensions, isReferenceImageWithinProviderBounds, inferImageAspectRatio, getGeneratedImageFileMetadata } from "./image-generation.mjs";
 import { buildImageEditPrompt, buildImageSeriesPrompt } from "./creative-director.mjs";
 
@@ -251,4 +251,76 @@ test("bounds assistant image dimensions by edge and total pixel count", () => {
   assert.equal(isImageWithinPixelBounds(null), false);
   assert.equal(MAX_CHAT_IMAGE_EDGE, 12000);
   assert.equal(MAX_CHAT_IMAGE_PIXELS, 40_000_000);
+});
+
+test("keeps the final provider prompt within 2,048 characters after series and style composition", () => {
+  const brief = "Create one cinematic image of Mira at an observatory. Preserve her identity and the telescope. ".repeat(5);
+  const result = parseImageGenerationInput({
+    prompt: brief,
+    quality: "standard",
+    style: "product-studio",
+    series: {
+      subject: "Mira, short silver hair, green eyes",
+      wardrobe: "Same navy flight jacket with copper fasteners",
+      palette: "Midnight navy, copper, muted teal",
+      style: "Painterly cinematic 3D",
+      scene: "Mira enters the observatory",
+      sceneNumber: 3,
+    },
+  });
+  assert.equal(result.ok, true);
+  assert.ok(result.prompt.length <= 2048);
+  assert.ok(result.prompt.startsWith(brief.trim()));
+  assert.match(result.prompt, /IMAGE SERIES CONTINUITY/);
+});
+
+test("preserves a maximum-length user brief and omits optional directions instead of exceeding provider limits", () => {
+  const brief = "x".repeat(2048);
+  const result = parseImageGenerationInput({
+    prompt: brief,
+    quality: "masterpiece",
+    style: "cinematic",
+    series: {
+      subject: "Mira, silver hair",
+      scene: "Mira enters the observatory",
+      sceneNumber: 2,
+    },
+  });
+  assert.equal(result.ok, true);
+  assert.equal(result.prompt, brief);
+  assert.equal(result.prompt.length, 2048);
+});
+
+test("fits optional series and style directions into remaining space without truncating the primary brief", () => {
+  const brief = "A detailed landscape with a single red lighthouse. " + "Keep the exact horizon and lighting. ".repeat(35);
+  const result = parseImageGenerationInput({
+    prompt: brief,
+    quality: "standard",
+    style: "editorial",
+    series: {
+      subject: "The same red lighthouse",
+      scene: "Storm clouds gather offshore",
+      sceneNumber: 5,
+    },
+  });
+  assert.equal(result.ok, true);
+  assert.ok(result.prompt.length <= 2048);
+  assert.ok(result.prompt.startsWith(brief.trim()));
+});
+
+
+test("generated image frame validation requires the exact requested dimensions", () => {
+  assert.equal(isGeneratedImageFrameValid({ width: 1024, height: 576 }, { width: 1024, height: 576 }), true);
+  assert.equal(isGeneratedImageFrameValid({ width: 1024, height: 1024 }, { width: 1024, height: 576 }), false);
+  assert.equal(isGeneratedImageFrameValid({ width: 1024, height: 576 }, { width: 768, height: 1024 }), false);
+  assert.equal(isGeneratedImageFrameValid({ width: 12001, height: 576 }, { width: 12001, height: 576 }), false);
+  assert.equal(isGeneratedImageFrameValid(null, { width: 1024, height: 576 }), false);
+});
+
+
+test("edited image output must match the provider's requested 1024px square frame", () => {
+  assert.equal(isGeneratedImageFrameValid({ width: 1024, height: 1024 }, { width: 1024, height: 1024 }), true);
+  assert.equal(isGeneratedImageFrameValid({ width: 768, height: 1024 }, { width: 1024, height: 1024 }), false);
+  assert.equal(isGeneratedImageFrameValid({ width: 1024, height: 576 }, { width: 1024, height: 1024 }), false);
+  assert.equal(isGeneratedImageFrameValid({ width: 1024, height: 1024 }, { width: 1024, height: 576 }), false);
 });

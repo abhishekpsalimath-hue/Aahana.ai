@@ -107,7 +107,11 @@ export async function POST(request) {
     }
     const files = validateWorkspaceFiles(workspace);
     if (!files.some((file) => file.path === "package.json")) return NextResponse.json({ error: "This project needs a package.json file before Aahana can run its build or tests." }, { status: 400 });
-    const result = await executeBuildTask({ files, operation, projectId: process.env.VERCEL_PROJECT_ID || "prj_Ts4f4dcI3IPvBOw5IWPdsfmumbHK", sandboxName: "aahana-project-" + randomUUID().replace(/-/g, "").slice(0, 20), signal: request.signal });
+    const sandboxProjectId = process.env.VERCEL_PROJECT_ID;
+    if (!sandboxProjectId || !/^prj_[A-Za-z0-9]+$/.test(sandboxProjectId)) {
+      return NextResponse.json({ error: "The isolated build sandbox identity is not configured for this deployment." }, { status: 503 });
+    }
+    const result = await executeBuildTask({ files, operation, projectId: sandboxProjectId, sandboxName: "aahana-project-" + randomUUID().replace(/-/g, "").slice(0, 20), signal: request.signal });
     return NextResponse.json({ ...result, sourceFileCount: files.length, sourceBytes: totalBytes }, { status: result.status === "passed" ? 200 : 422 });
   } catch (error) {
     if (request.signal.aborted) return NextResponse.json({ error: "Build cancelled." }, { status: 499 });

@@ -27,7 +27,7 @@ const VIDEO_DIRECTIONS = Object.freeze({
 });
 
 const ARDHANARISHVARA_DIRECTION = [
-  "SUBJECT IDENTITY — Ardhanarishvara: depict one unified divine being, the combined form of Shiva and Parvati, not two people standing together, not two faces, and not a generic feminine portrait.",
+  "SUBJECT IDENTITY — Ardhanarishvara: depict one unified divine being, the combined form of Shiva and Parvati, not two people standing together, not two faces, and not a generic feminine portrait. Preserve realistic skin pores; avoid plastic skin; no duplicate features. Respect explicitly requested orientation, aspect ratio and framing; never force a portrait crop when landscape or widescreen was requested; favor a balanced vertical devotional portrait only when framing is unspecified.",
   "COMPOSITION — a single human-like body shown front-facing, centered and symmetrical, with one continuous head, one neck, one torso and one pair of shoulders. A precise, unmistakable vertical division runs from the crown through the center of the forehead, nose, lips, chin, throat, chest and waist. The two halves must join naturally along the exact centerline; do not blend their defining traits into one averaged appearance.",
   "VIEWER-LEFT HALF — Parvati: warm natural golden-brown skin, soft feminine facial structure on this half only, graceful eye and cheek, long dark braided hair decorated with restrained fresh jasmine and a few marigold and lotus flowers. Rich crimson-saffron silk drape over this half of the torso, with believable woven fabric, fine embroidery and elegant traditional gold jewelry. Keep ornamentation physically plausible and not excessive.",
   "VIEWER-RIGHT HALF — Shiva: cool ash-grey to muted blue-grey skin on this half only, subtly masculine facial structure, calm half-closed eye, matted jata gathered naturally with a small crescent moon at the crown, rudraksha beads and a restrained ascetic detail. A trident may appear beside the figure, not intersecting the body. Keep this half dignified and serene.",
@@ -114,11 +114,53 @@ const SACRED_SUBJECT_DIRECTIONS = [
   }
 ];
 
-export function buildImagePrompt(prompt, quality = "masterpiece") {
+export const IMAGE_PROVIDER_PROMPT_MAX_LENGTH = 2048;
+
+export function fitImageProviderPrompt(primaryPrompt, optionalDirections = []) {
+  const primary = typeof primaryPrompt === "string" ? primaryPrompt : "";
+  if (!primary.trim()) return "";
+  // Never silently cut the user's actual brief. Optional creative guidance is
+  // admitted only when it fits inside the provider's documented prompt budget.
+  if (primary.length >= IMAGE_PROVIDER_PROMPT_MAX_LENGTH) return primary;
+  let result = primary;
+  for (const direction of optionalDirections) {
+    if (typeof direction !== "string" || !direction.trim()) continue;
+    const separator = "\n\n";
+    const remaining = IMAGE_PROVIDER_PROMPT_MAX_LENGTH - result.length - separator.length;
+    if (remaining <= 0) break;
+    const normalized = direction.trim();
+    if (normalized.length <= remaining) {
+      result += separator + normalized;
+      continue;
+    }
+    // Keep only complete leading sentences from optional guidance; if none fit,
+    // omit that guidance rather than sending a malformed fragment.
+    const sentences = normalized.match(/[^.!?]+[.!?]+|[^.!?]+$/g) || [];
+    let compact = "";
+    for (const sentence of sentences) {
+      const candidate = compact ? compact + " " + sentence.trim() : sentence.trim();
+      if (candidate.length > remaining) break;
+      compact = candidate;
+    }
+    if (compact) result += separator + compact;
+    break;
+  }
+  return result;
+}
+
+export function getImagePromptDirections(prompt, quality = "masterpiece") {
   if (quality !== "standard" && quality !== "masterpiece") return null;
   const subject = SACRED_SUBJECT_DIRECTIONS.find(({ pattern }) => pattern.test(prompt));
-  const direction = quality === "masterpiece" ? IMAGE_MASTERPIECE_DIRECTION : "";
-  return [prompt, subject?.direction, direction].filter(Boolean).join("\n\n");
+  return Object.freeze({
+    subjectDirection: subject?.direction || "",
+    qualityDirection: quality === "masterpiece" ? IMAGE_MASTERPIECE_DIRECTION : "",
+  });
+}
+
+export function buildImagePrompt(prompt, quality = "masterpiece") {
+  const directions = getImagePromptDirections(prompt, quality);
+  if (!directions) return null;
+  return fitImageProviderPrompt(prompt, [directions.subjectDirection, directions.qualityDirection]);
 }
 
 export function buildImageEditPrompt(referencePrompt, editPrompt) {
