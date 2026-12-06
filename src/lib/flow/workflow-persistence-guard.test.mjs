@@ -1,0 +1,17 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { readFile } from "node:fs/promises";
+
+const source = await readFile(new URL("../../app/flow/flow-workspace.jsx", import.meta.url), "utf8");
+
+test("approval and persisted dry-run actions require the exact saved workflow snapshot", () => {
+  assert.match(source, /workflowFingerprint=JSON\.stringify\(\{id:workflowId,name:workflowName,steps:workflowSteps\}\)/);
+  assert.match(source, /savedWorkflowIsCurrent=Boolean\(savedWorkflowId&&savedWorkflowFingerprint===workflowFingerprint\)/);
+  assert.match(source, /if\(!savedWorkflowIsCurrent\)\{setPersistenceMessage\("Save the exact current workflow revision/);
+  assert.match(source, /disabled=\{busy\|\|!savedWorkflowIsCurrent\} onClick=\{\(\)=>submitApproval\("submitted"\)\}/);
+  assert.match(source, /disabled=\{busy\|\|!savedWorkflowIsCurrent\} onClick=\{\(\)=>persistDryRun/);
+});
+
+test("saving a new workflow revision invalidates the previous dry-run retry key", () => {
+  assert.match(source, /setSavedWorkflowFingerprint\(JSON\.stringify\(\{id:data\.workflow\.workflow_key,name:data\.workflow\.name,steps:data\.workflow\.definition\.steps\|\|\[\]\}\)\);pendingRunKey\.current=null/);
+});
