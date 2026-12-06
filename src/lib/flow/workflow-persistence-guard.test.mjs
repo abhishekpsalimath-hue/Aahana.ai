@@ -32,3 +32,19 @@ test("Flow dry-run retries are bound to the exact saved workflow revision", asyn
   assert.match(route, /workflow\.revision !== expectedRevision/);
   assert.match(route, /existingRun\.workflow_revision !== expectedRevision/);
 });
+
+
+test("Flow and Shield mutation endpoints bound JSON bodies before parsing", async () => {
+  const routes = [
+    "../../app/api/flow/runs/route.js",
+    "../../app/api/flow/approvals/route.js",
+    "../../app/api/shield/reviewers/route.js",
+    "../../app/api/shield/verify/route.js",
+  ];
+  for (const routePath of routes) {
+    const route = await readFile(new URL(routePath, import.meta.url), "utf8");
+    assert.match(route, /readBoundedJsonRequest\(request, 16 \* 1024\)/, routePath);
+    assert.match(route, /if \(!parsedBody\.ok\)/, routePath);
+    assert.doesNotMatch(route, /request\.json\(\)/, routePath);
+  }
+});
