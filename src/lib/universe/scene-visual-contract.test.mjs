@@ -112,7 +112,7 @@ test("Core Assistant universe exposes accessible dark-sector controls and cosmic
   assert.match(scene, /aria-pressed=\{darkEnergyEnabled\}/);
   assert.match(scene, /COSMIC_BUDGET\.map/);
   assert.match(scene, /aahana-universe-selection-detail/);
-  assert.match(styles, /\.aahana-universe-controls--assistant\\{position:fixed/);
+  assert.match(styles, /\.aahana-universe-controls--assistant\{position:fixed/);
   assert.match(styles, /aahana-budget-dark-matter/);
   assert.match(styles, /aahana-budget-dark-energy/);
 });
