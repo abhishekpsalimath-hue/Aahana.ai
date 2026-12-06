@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { createClient } from "@/lib/supabase/server";
 import { buildImageEditPrompt } from "@/lib/creative/creative-director.mjs";
 import { detectImageMimeTypeFromBase64 } from "@/lib/creative/image-provider.mjs";
+import { getReferenceImageDimensions, isGeneratedImageFrameValid } from "@/lib/creative/image-generation.mjs";
 import { readBoundedImageEditRequest } from "@/lib/creative/bounded-image-edit-request.mjs";
 import { readBoundedImageProviderJson } from "@/lib/creative/bounded-image-generation-json.mjs";
 
@@ -38,8 +39,9 @@ export async function POST(request) {
   const providerForm = new FormData();
   providerForm.set("prompt", prompt);
   providerForm.set("input_image_0", new Blob([imageBytes], { type: image.type }), "reference-image");
-  providerForm.set("width", "1024");
-  providerForm.set("height", "1024");
+  const expectedOutputFrame = { width: 1024, height: 1024 };
+  providerForm.set("width", String(expectedOutputFrame.width));
+  providerForm.set("height", String(expectedOutputFrame.height));
 
   try {
     const response = await fetch(
@@ -59,12 +61,14 @@ export async function POST(request) {
     if (request.signal.aborted) return NextResponse.json({ error: "Image editing cancelled." }, { status: 499 });
     const imageBase64 = result?.result?.image;
     const imageMimeType = detectImageMimeTypeFromBase64(imageBase64);
-    if (!response.ok || !imageMimeType) {
+    const imageDimensions = imageMimeType ? getReferenceImageDimensions(Buffer.from(imageBase64, "base64"), imageMimeType) : null;
+    const imageFrameValid = isGeneratedImageFrameValid(imageDimensions, expectedOutputFrame);
+    if (!response.ok || !imageMimeType || !imageFrameValid) {
       const providerStatus = response.status;
       const status = providerStatus === 429 ? 429 : providerStatus >= 500 ? 503 : 502;
       console.error("Aahana reference image edit failed:", {
         status: providerStatus,
-        providerError: result?.errors?.[0]?.message || "No valid edited image returned",
+        providerError: result?.errors?.[0]?.message || (!imageMimeType ? "No valid edited image returned" : `Unexpected edited image dimensions: ${imageDimensions?.width || "unknown"}x${imageDimensions?.height || "unknown"}; expected ${expectedOutputFrame.width}x${expectedOutputFrame.height}`),
       });
       const message = providerStatus === 429
         ? "The image-editing service has reached its current usage limit. Please try again later."
