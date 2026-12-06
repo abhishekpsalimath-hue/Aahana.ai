@@ -1305,14 +1305,14 @@ export default function Home({ userEmail = "", aiEnabled = false }) {
         queueAnswerUpdate();
       }
       answer += decoder.decode();
-      const persistenceMarker = "\\n\\n[[AAHANA_PERSISTENCE_FAILED]]";
+      const persistenceMarker = "\n\n[[AAHANA_PERSISTENCE_FAILED]]";
       const persistenceFailed = answer.endsWith(persistenceMarker);
       if (persistenceFailed) answer = answer.slice(0, -persistenceMarker.length);
       if (answerUpdateTimer !== null) { window.clearTimeout(answerUpdateTimer); answerUpdateTimer = null; }
       setMessages((current) => current.map((item, index) =>
         index === current.length - 1
           ? { ...item, content: (answer || "I couldn't generate a response. Please try again.") +
-              (persistenceFailed ? "\\n\\n[This response was generated but could not be saved to your conversation. Copy it before leaving this page.]" : "") }
+              (persistenceFailed ? "\n\n[This response was generated but could not be saved to your conversation. Copy it before leaving this page.]" : "") }
           : item
       ));
       if (persistenceFailed) {
