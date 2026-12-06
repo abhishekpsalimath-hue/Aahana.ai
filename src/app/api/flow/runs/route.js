@@ -21,6 +21,7 @@ export async function POST(request) {
   try { body = await request.json(); } catch { return NextResponse.json({ error: "Invalid JSON." }, { status: 400 }); }
   const { workflowId, expectedRevision, idempotencyKey } = body || {};
   if (typeof workflowId !== "string" || workflowId.length > 64 ||
+      !Number.isSafeInteger(expectedRevision) || expectedRevision < 1 ||
       typeof idempotencyKey !== "string" || !/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(idempotencyKey)) {
     return NextResponse.json({ error: "Invalid workflow identifier." }, { status: 400 });
   }
@@ -56,7 +57,7 @@ export async function POST(request) {
     const { data: replay } = await supabase.from("flow_execution_runs")
       .select("id,workflow_id,workflow_revision,execution_mode,status,result_snapshot,created_at")
       .eq("user_id", user.id).eq("idempotency_key", idempotencyKey).maybeSingle();
-    if (replay?.workflow_id === workflowId) return NextResponse.json({ run: replay, replayed: true }, { status: 200 });
+    if (replay?.workflow_id === workflowId && replay?.workflow_revision === expectedRevision) return NextResponse.json({ run: replay, replayed: true }, { status: 200 });
     return NextResponse.json({ error: "This dry-run request was already recorded." }, { status: 409 });
   }
   if (error) return NextResponse.json({ error: "Could not save dry-run history." }, { status: 500 });
