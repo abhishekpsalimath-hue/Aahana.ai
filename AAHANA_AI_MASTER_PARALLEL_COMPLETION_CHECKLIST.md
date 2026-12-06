@@ -367,3 +367,13 @@ Student Mode was not changed by this follow-up. No PR merge or production deploy
 - [!] No Vercel deployment record exists for the latest candidate SHA; the latest available READY preview is still an older commit. Exact-head visual browser QA remains blocked by preview availability.
 - [~] Image/video real-provider quality evaluation, browser/device voice testing, Flow live worker/adapters, Shield two-account concurrency E2E, and Student Mode visual/game QA remain open. Student Mode layout and source were not changed in this update.
 - Production migrations, production deployment, and PR merge remain approval-gated.
+
+
+## Further parallel hardening — 6 December 2026
+- [x] Reference-based image editing now validates the decoded provider output's actual dimensions against the requested 1024×1024 frame before returning it. Mismatched aspect/frame outputs are rejected rather than silently accepted.
+- [x] Flow run, Flow approval, Shield reviewer grant/revoke, and Shield independent-verification mutation endpoints now parse JSON through a 16 KiB streaming body limit, reject non-JSON bodies, malformed UTF-8, oversized payloads, arrays, and primitives before business logic.
+- [x] Added reusable bounded JSON request parser and tests for declared/streamed oversize, malformed JSON/UTF-8, and invalid content types.
+- [x] Added route regression coverage for bounded Flow/Shield payload handling and image-edit frame validation.
+- [~] Exact-head CI and Vercel preview verification for this latest batch are pending. No pass is claimed until the updated commit finishes all workflows.
+- [~] Core Assistant durable request-id idempotency/replay, real provider image/video quality, device voice tests, Flow live worker/adapters, Shield two-account concurrency E2E, and remaining browser/device visual QA remain open.
+- [!] No production deployment, migration application, or PR merge is authorized by this work. Student Mode layout/content remains untouched.
