@@ -28,7 +28,7 @@ test("rejects declared and streamed oversized payloads", async () => {
   const body = new ReadableStream({
     start(controller) { controller.enqueue(new TextEncoder().encode("{\"long\":\"")); controller.enqueue(new Uint8Array(64).fill(120)); controller.enqueue(new TextEncoder().encode("\"}")); controller.close(); },
   });
-  const request = new Request("https://aahana.test/api", { method: "POST", headers: { "content-type": "application/json" }, body });
+  const request = new Request("https://aahana.test/api", { method: "POST", headers: { "content-type": "application/json" }, body, duplex: "half" });
   assert.equal((await readBoundedJsonRequest(request, 32)).status, 413);
 });
 
