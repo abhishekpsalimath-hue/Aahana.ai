@@ -7,7 +7,7 @@ const [runRoute, workflowRoute, model, idempotencyMigration, flowWorkspace] = aw
   readFile(new URL("src/app/api/flow/runs/route.js", root), "utf8"),
   readFile(new URL("src/app/api/flow/workflows/route.js", root), "utf8"),
   readFile(new URL("src/lib/flow/workflow-model.mjs", root), "utf8"),
-  readFile(new URL("supabase/migrations/20261206000600_flow_dry_run_idempotency.sql", root), "utf8"),
+  readFile(new URL("supabase/migrations/20261205203741_flow_dry_run_idempotency.sql", root), "utf8"),
   readFile(new URL("src/app/flow/flow-workspace.jsx", root), "utf8"),
 ]);
 
