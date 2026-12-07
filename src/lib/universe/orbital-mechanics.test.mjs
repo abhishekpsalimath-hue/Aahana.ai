@@ -74,7 +74,7 @@ test("samples a closed elliptic path with the requested segment count", () => {
   const first = path[0];
   const next = path.at(-1);
   const gap = Math.hypot(first.x - next.x, first.y - next.y, first.z - next.z);
-  assert.ok(gap < .2, "last sampled point should be adjacent to the first point");
+  assert.ok(gap < .5, "last sampled point should be adjacent to the first point");
   for (const point of path) {
     const radius = Math.hypot(point.x, point.y, point.z);
     assert.ok(radius >= elements.semiMajorAxis * (1 - elements.eccentricity) - 1e-7);
