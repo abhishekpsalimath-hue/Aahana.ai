@@ -2,6 +2,7 @@
 
 import { useEffect, useRef } from "react";
 import * as THREE from "three";
+import { getUniverseRenderProfile } from "@/lib/universe/render-quality.mjs";
 
 export default function AahanaUniverseEnvironment() {
   const hostRef = useRef(null);
@@ -10,6 +11,7 @@ export default function AahanaUniverseEnvironment() {
     if (!host) return undefined;
     let reducedMotion = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches === true;
     let compact = window.matchMedia?.("(max-width: 760px)").matches === true;
+    const renderProfile = () => getUniverseRenderProfile({ compact, devicePixelRatio: window.devicePixelRatio || 1, deviceMemory: navigator.deviceMemory, hardwareConcurrency: navigator.hardwareConcurrency });
     let renderer;
     try {
       renderer = new THREE.WebGLRenderer({ alpha: true, antialias: !compact, powerPreference: "high-performance" });
@@ -18,7 +20,7 @@ export default function AahanaUniverseEnvironment() {
       host.dataset.universeFallback = "true";
       return undefined;
     }
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, compact ? 1 : 1.35));
+    renderer.setPixelRatio(renderProfile().pixelRatio);
     renderer.setClearColor(0x07050d, 0);
     renderer.outputColorSpace = THREE.SRGBColorSpace;
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
@@ -454,7 +456,7 @@ if(uSurfaceStyle<.5){
     const draw = (time) => {
       if (disposed || document.hidden || !inView) { frame = 0; return; }
       frame = requestAnimationFrame(draw);
-      if (time - last < (compact ? 34 : 24)) return;
+      if (time - last < renderProfile().frameIntervalMs) return;
       last = time;
       const elapsed = clock.getElapsedTime();
       pointer.x += (pointer.tx - pointer.x) * 0.035;
