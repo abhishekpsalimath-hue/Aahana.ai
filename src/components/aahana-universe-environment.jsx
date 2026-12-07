@@ -4,6 +4,7 @@ import { useEffect, useRef } from "react";
 import * as THREE from "three";
 import { getUniverseRenderProfile } from "@/lib/universe/render-quality.mjs";
 import { createCosmicDustField } from "@/lib/universe/cosmic-dust-field.mjs";
+import { getKeplerianPosition } from "@/lib/universe/orbital-mechanics.mjs";
 
 export default function AahanaUniverseEnvironment() {
   const hostRef = useRef(null);
@@ -958,9 +959,23 @@ if(uSurfaceStyle<.5){
         barredGalaxy.userData.galaxyMaterial.uniforms.uTime.value = elapsed;
         irregularGalaxy.userData.galaxyMaterial.uniforms.uTime.value = elapsed;
         remoteSystem.rotation.y = elapsed * .008;
-        innerOrbit.rotation.y = elapsed * .34;
-        outerOrbit.rotation.y = -elapsed * .12;
-        planetGMoonOrbit.rotation.y = elapsed * .82;
+        const innerPosition = getKeplerianPosition({
+          semiMajorAxis: 3.1, eccentricity: .16, inclination: .12,
+          ascendingNode: .35, argumentOfPeriapsis: .42, meanAnomaly: elapsed * .34,
+        });
+        planetG.position.set(innerPosition.x, innerPosition.y, innerPosition.z);
+        planetGMoonOrbit.position.copy(planetG.position);
+        const moonPosition = getKeplerianPosition({
+          semiMajorAxis: .92, eccentricity: .08, inclination: .28,
+          ascendingNode: .7, argumentOfPeriapsis: .2, meanAnomaly: elapsed * .82,
+        });
+        moonF.position.set(moonPosition.x, moonPosition.y, moonPosition.z);
+        const outerPosition = getKeplerianPosition({
+          semiMajorAxis: 5.25, eccentricity: .31, inclination: .24,
+          ascendingNode: -.4, argumentOfPeriapsis: .9, meanAnomaly: -elapsed * .12,
+        });
+        planetH.position.set(outerPosition.x, outerPosition.y, outerPosition.z);
+        planetHAtmosphere.position.copy(planetH.position);
         planetG.rotation.y = elapsed * .035;
         planetH.rotation.y = -elapsed * .026;
         pulsar.rotation.set(elapsed * .08, elapsed * .62, elapsed * .13);
