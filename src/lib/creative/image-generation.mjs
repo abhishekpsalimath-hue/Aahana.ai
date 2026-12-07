@@ -1,4 +1,4 @@
-import { buildImagePrompt, buildImageSeriesPrompt, IMAGE_QUALITY_PRESETS } from "./creative-director.mjs";
+import { getImagePromptDirections, buildImageSeriesPrompt, fitImageProviderPrompt, IMAGE_QUALITY_PRESETS } from "./creative-director.mjs";
 export const MAX_IMAGE_PROMPT_LENGTH = 2048;
 export const SUPPORTED_IMAGE_STEPS = Object.freeze([4, 8]);
 export const IMAGE_ASPECT_RATIOS = Object.freeze({
@@ -57,15 +57,29 @@ export function parseImageGenerationInput(body) {
     return { ok: false, error: "Choose a supported visual style." };
   }
 
-  const qualityPrompt = buildImagePrompt(prompt, quality);
+  const directions = getImagePromptDirections(prompt, quality);
+  const qualityPrompt = fitImageProviderPrompt(prompt, [directions.subjectDirection, directions.qualityDirection]);
   const seriesPrompt = buildImageSeriesPrompt(qualityPrompt, body?.series);
   if (seriesPrompt === null) return { ok: false, error: "Check the image-series fields: use text up to 180 characters and a scene number from 1 to 12." };
-  const styledPrompt = style === "none" ? seriesPrompt : `${seriesPrompt}\n\nArt direction: ${IMAGE_STYLE_PROMPTS[style]}`;
-  if (styledPrompt.length > MAX_IMAGE_PROMPT_LENGTH + 4600) {
-    return { ok: false, error: "This prompt is too long for the selected style. Shorten it and try again." };
+
+  // The provider limit applies to the final composed prompt, not only the base
+  // creative direction. Keep the user's complete brief first, then fit optional
+  // subject, quality, series and style guidance into the remaining budget.
+  const seriesDirection = seriesPrompt === qualityPrompt
+    ? ""
+    : seriesPrompt.slice(0, seriesPrompt.length - qualityPrompt.length).trim();
+  const styleDirection = style === "none" ? "" : `Art direction: ${IMAGE_STYLE_PROMPTS[style]}`;
+  const providerPrompt = fitImageProviderPrompt(prompt, [
+    directions.subjectDirection,
+    seriesDirection,
+    styleDirection,
+    directions.qualityDirection,
+  ]);
+  if (providerPrompt.length > MAX_IMAGE_PROMPT_LENGTH) {
+    return { ok: false, error: "This prompt exceeds the image provider limit. Shorten the main description and try again." };
   }
 
-  return { ok: true, prompt: styledPrompt, steps, style, quality, aspectRatio, width, height };
+  return { ok: true, prompt: providerPrompt, steps, style, quality, aspectRatio, width, height };
 }
 
 
@@ -169,6 +183,14 @@ export function getGeneratedImageFileMetadata(dataUrl, blobType) {
   return { mimeType, extension };
 }
 
+
+/** Validate that a provider returned the requested frame, not just a decodable image. */
+export function isGeneratedImageFrameValid(dimensions, expected) {
+  return isImageWithinPixelBounds(dimensions) &&
+    Number.isInteger(expected?.width) && Number.isInteger(expected?.height) &&
+    expected.width > 0 && expected.height > 0 &&
+    dimensions.width === expected.width && dimensions.height === expected.height;
+}
 
 export const MAX_CHAT_IMAGE_EDGE = 12000;
 export const MAX_CHAT_IMAGE_PIXELS = 40_000_000;

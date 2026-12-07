@@ -5,8 +5,10 @@ import { MAX_PERSISTED_ASSISTANT_REPLY_CHARS, prepareAssistantReplyForPersistenc
 test("preserves complete ordinary and long assistant replies", () => {
   const short = "Aahana's answer.";
   const long = "x".repeat(32_000);
+  const databaseLimit = "z".repeat(64_000);
   assert.equal(prepareAssistantReplyForPersistence(short), short);
   assert.equal(prepareAssistantReplyForPersistence(long), long);
+  assert.equal(prepareAssistantReplyForPersistence(databaseLimit), databaseLimit);
 });
 
 test("bounds persisted replies and handles malformed values safely", () => {

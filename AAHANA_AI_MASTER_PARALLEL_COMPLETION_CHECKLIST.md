@@ -11,6 +11,29 @@
 - A passing unit test or successful build alone never proves a user-facing capability is complete.
 - Do not infer provider availability from UI or route presence. Verify signed-in end-to-end behaviour.
 
+## Latest verified engineering status — 2026-12-06
+
+This snapshot records verified implementation boundaries. It does not mark any workstream as complete.
+
+| Workstream | Verified progress | Still open / release gate |
+|---|---|---|
+| 1. Core Assistant | Conversation history and file APIs exist; assistant reply persistence now uses a 64,000-character limit in both application code and the applied database RPC. | Retry idempotency, interrupted-generation recovery, and complete file lifecycle E2E tests remain open. |
+| 2. Creative Intelligence | Image prompt composition now enforces the provider's 2,048-character ceiling after subject, series, style, and quality directions. Image edit and video continuity validation have test coverage. | Real provider smoke tests and human-reviewed image/video quality checks remain open; paid video inference stays disabled until explicitly approved. |
+| 3. Voice | Browser speech input/output, interruption invalidation, locale detection, and voice selection have unit coverage across multiple languages. | Real-browser/device playback, microphone permission, interruption, and multilingual E2E checks remain open. |
+| 4. Build Intelligence | Disposable Vercel sandboxes, deny-by-default networking, registry-only dependency installation, and project file ownership controls exist. Missing Vercel project identity now fails closed instead of using a hard-coded project ID. | End-to-end project persistence, preview resume/expiry, export, and deployment-boundary tests remain open. |
+| 5. Flow | Approval decisions are now RPC-only and atomic. Dry-run records are parent-owner scoped at the database layer. | The current run API persists dry-run history only; a durable Flow execution worker and approved integration adapters remain open. |
+| 6. Shield | Evidence writes are assessment-owner scoped. Self-attested evidence cannot be promoted to independently verified by the ordinary authenticated write path. | Independent reviewer authorization, revocation, and a verifiable reviewer history workflow remain open. |
+| 7. Autonomous Agent | The v2 durable queue, idempotent enqueue, atomic claims, lease recovery, owner approval decisions, and audit events have PostgreSQL lifecycle/concurrency coverage. | Current worker handlers are limited to registered read-only tasks; owner-approved change execution and broader recovery/E2E coverage remain open. |
+| 8. Shared Platform | Applied Flow/Shield RLS hardening and optimized the affected auth.uid() predicates. Supabase no longer reports the seven Flow/Shield RLS init-plan performance warnings. | Auth leaked-password protection still needs a dashboard Auth-setting change. Eight SECURITY DEFINER RPC warnings remain under function-by-function authorization review. Full production release verification remains open. |
+
+### Latest evidence and release boundary
+
+- Commit 8f8e1d8: fail-closed Build sandbox project identity.
+- Commit ea154988: Core Assistant persistence-limit regression test.
+- Latest CI: complete Node unit suite and Flow/Shield PostgreSQL approval/lifecycle checks passed on the latest tested commit; image-upscale and interactive-experience build workflows are still running.
+- Supabase migrations applied: flow_approval_audit_rpc_only, flow_shield_child_owner_policies, and align_assistant_reply_persistence_limit.
+- Latest preview currently available is for an earlier branch commit; no preview for 8f8e1d8 has been confirmed.
+- Production deployment has not been changed. Student Mode has not been edited.
 ## Parallel workstreams
 | Workstream | Scope | Current status |
 |---|---|---|
@@ -220,3 +243,148 @@
 | 2026-12-01 | Build Intelligence | Draft PR #299 adds trusted signed-URL streaming with a 1 MiB cap; run 1420 passed 445 tests and production build | Candidate only; authenticated Build Mode QA and sandbox provider readiness remain outstanding |
 | 2026-12-01 | Shared platform / memory API | Draft PR #293 exact head ebcf1caad60ddd79a978030597f5c530e97a225f; run 1448 passed 440 tests/build; 8 KiB bounded request parsing | Candidate only; consent race remains approval-gated DB work |
 | 2026-12-01 | Shared platform / projects API | Draft PR #294 exact head 44f5e0e643653376e6a1e8a3988b4508fe3b471e; run 1422 passed 438 tests/build; 8 KiB bounded request parsing | Candidate only; no production activation |
+
+## Latest verified engineering update — 6 December 2026 (continued)
+- [x] Core Assistant streaming recovery: provider generation is no longer tied to the browser request-abort signal for the streaming path. If the browser disconnects after the provider request starts, the server continues consuming the bounded 45-second provider stream, suppresses further writes to the closed client stream, and attempts to persist the completed assistant reply through the existing owner-checked RPC.
+- [x] Added a focused regression test asserting the detached provider timeout, client-delta suppression, persistence callback, and non-cancellation of the upstream reader.
+- [~] This is best-effort recovery within the serverless request lifetime, not a durable background job. A hard process termination, provider timeout, persistence failure, or non-streaming research request can still leave an incomplete turn. Durable request idempotency and explicit retry/replay remain open.
+- [ ] Exact-head CI and deployment preview for commit `f346ea041e53269e075f3a227353c7ce55d0459d` have not yet been confirmed. Do not merge or deploy based on this source change alone.
+- [~] Production remains untouched. Student Mode source and layout remain untouched.
+
+- [x] Shield independent-reviewer backend: applied `shield_independent_reviewer_authorization` migration; assessment-scoped owner grants and revocation; different-account reviewer enforcement; expiry and revocation checks; independent-verification RPC; append-only verification event snapshots; authenticated clients are SELECT-only on reviewer grants/history.
+- [x] Added Shield reviewer grant/revoke/list, independent verification, and audit-history API routes plus security regression tests.
+- [~] Shield UI for reviewer onboarding, two-account end-to-end verification, and full application CI remain outstanding; do not mark independent verification production-ready until those pass.
+- [~] Core Assistant detached-stream recovery remains best-effort within the serverless request lifetime; durable idempotency/replay and non-streaming research recovery remain open.
+
+## Continued implementation update — 6 December 2026
+- [x] Shield reviewer workspace now supports owner-issued assessment-specific reviewer grants, revocation, assigned-assessment discovery, evidence reading through reviewer-scoped RLS, independent verification, and visible verification audit history.
+- [x] Shield reviewer SELECT policies are constrained to an active reviewer grant, an unarchived assessment, and an unexpired authorization. Reviewers do not receive evidence write permissions.
+- [x] Shield verification now locks both the evidence row and reviewer grant during certification, serializing concurrent verification against revocation.
+- [x] Applied Supabase migration `shield_authorized_reviewer_read_scope` and `shield_verification_revocation_lock`; verified the reviewer policies are installed and the verification function keeps an empty `search_path`.
+- [x] Flow now validates saved workflow definitions server-side and recomputes dry-run plans from the exact persisted workflow revision. Browser-supplied status/result claims are ignored.
+- [x] Flow dry-run history now has an account-scoped unique idempotency key. The UI reuses a pending key after interrupted saves; the API returns the prior run on replay and rejects cross-workflow key reuse.
+- [x] Applied Supabase migration `flow_dry_run_idempotency`.
+- [x] Core Assistant's Tavily research request, research-model request and normal streaming generation are no longer tied to the browser AbortSignal; they retain bounded 10-second research and 45-second model timeouts and can finish persistence after a browser disconnect.
+- [x] Added regression coverage for detached research/generation, Flow server validation and Flow retry idempotency.
+- [!] The last executed application CI on earlier candidate `a7f7083` found two test defects (an overly broad chat AbortSignal assertion and missing Flow test fixtures); both test defects have been corrected on the later branch commits. Exact latest-head CI is not yet available and must pass before merge.
+- [!] Vercel still reports a build-rate-limit failure for the current head; the READY preview available is for older commit `24325dc`, not the current branch head.
+- [ ] Remaining release gates: durable Core Assistant request-ledger/idempotency (beyond best-effort detached work), real provider and browser/device E2E, durable Flow live execution worker with explicitly approved integrations, full Build Intelligence persistence/preview tests, Autonomous Agent approved write operations, and production security/performance review.
+- Production deployment and merge remain blocked pending these gates. Student Mode remains untouched.
+
+## Universe realism implementation update — 6 December 2026
+- [x] Extended the existing Aahana Three.js environment with a dedicated fine interstellar-dust layer: thousands of tiny, individually varied motes distributed across depth, with restrained colour and temporal variation.
+- [x] Added a distant black-hole visual with a dark event horizon, photon ring and animated accretion-disk shader; the event horizon is selectable in the existing universe interaction.
+- [x] Added a sparse, tilted, instanced asteroid belt with individually scaled fragments and a slow orbit around the distant planet.
+- [x] Added a small comet nucleus with a curved tail and slow drift, preserving the scene's scale and negative space.
+- [x] Added procedural planetary surface maps with cloud-band variation, terrain noise, and individually seeded crater detail for rocky worlds and the moon.
+- [x] Added a Core Assistant-only real-mission scene layer: JWST, Euclid, SPHEREx, Orion/Artemis, JUICE, Parker Solar Probe, DART/Didymos/Dimorphos, Lucy and the Jupiter Trojan swarms.
+- [x] Added selectable Event Horizon Telescope landmarks for M87* and Sagittarius A*, including S2's orbit; selected mission objects emit a separate fact-detail event while preserving the existing selection event.
+- [x] Added a Parker-spiral solar-wind visual, DART impact replay, schematic mission orbits, dark-matter cosmic-web focus and dark-energy expansion metaphor.
+- [x] Added the 5/27/68 cosmic composition reference and guarded science copy against claiming that schematic craft positions are live ephemerides or that Orion/JUICE are currently in the depicted mission phases.
+- [x] Added adaptive mobile particle budgets, reduced-motion handling, and explicit disposal for the mission meshes, geometries and materials.
+
+- [x] Mounted the same live Three.js universe on the sign-in screen; the existing CSS universe remains the fallback when WebGL is unavailable.
+- [x] Preserved adaptive render quality, reduced-motion behavior and hidden-tab pause; added WebGL context-loss recovery to the CSS fallback and explicit disposal of generated textures, materials and geometry.
+- [x] Added src/lib/universe/scene-visual-contract.test.mjs to guard the scene's small-scale star/dust populations, black-hole structure, asteroid/comet detail, resource lifecycle, and shared sign-in environment.
+- [x] Latest branch head 85e6d77127b1af33582e8dc02f2c861c8438cb5e passed all three exact-head GitHub Actions workflows: Interactive Experience Lab run 47569552173 (full tests and production build), private image-upscale run 47569552178 (isolated image checks plus app tests/build), and Autonomous Self-Development run 47569552159 (full unit suite, PostgreSQL lifecycle and Flow approval audit).
+- [!] Vercel has no deployment record for the latest candidate and continues to report api-deployments-free-per-day / build-rate-limit. No exact-head preview is available for visual review.
+- [~] Real-mission layer source and regression coverage are committed; exact-head CI for the new mission candidate is pending. Real browser/mobile visual QA (including low-power GPU and WebGL-fallback paths) remains outstanding.
+- Production remains untouched; no merge or deployment. Student Mode remains untouched.
+
+
+## Core Assistant universe field guide — implementation candidate
+- [x] Add the interactive universe field guide as a portal above workspace stacking layers.
+- [x] Add accessible Dark Matter and Dark Energy focus toggles wired to the existing mission-layer event.
+- [x] Render the shared 5% / 27% / 68% cosmic composition data as a labelled bar and legend.
+- [x] Render selected celestial-object facts from the existing selection-detail event and provide a clear-selection action.
+- [x] Restrict the overlay to the authenticated Core Assistant `.space-background`; sign-in and Student Mode remain unchanged.
+- [x] Add regression assertions for portal placement, toggles, budget rendering and styling.
+- [ ] Run exact-head GitHub Actions after these UI commits and review the resulting logs.
+- [ ] Obtain an exact-head Vercel preview and complete desktop/mobile browser QA. Vercel currently reports `api-deployments-free-per-day`; no preview is available.
+- [ ] Recheck focus order, keyboard operation, small-screen overlap and WebGL context-loss behaviour in a live browser.
+
+## Continued implementation update — 6 December 2026
+- [x] Flow now binds approval and server-persisted dry-run controls to the exact current saved workflow snapshot. Unsaved edits cannot approve or record a server dry run; saving a new revision clears the prior retry identity.
+- [x] Flow restores persisted approval and dry-run history on workspace load and displays the most recent account-scoped records.
+- [x] Added regression coverage for saved-snapshot gating, retry-key invalidation, history restoration, and visible history.
+- [x] Shield reviewer onboarding is integrated into the Shield workspace: owner grant/revoke, reviewer assignments, read-only evidence review, independent verification, and audit-history display.
+- [x] Fixed the universe portal visual-contract test to assert the body-mounted assistant controls after portal rendering; the previous selector assertion was stale.
+- [x] Added and applied foreign-key indexes for Flow approval/run joins and Shield evidence/reviewer joins. Supabase no longer reports the five unindexed-FK findings.
+- [x] Exact candidate preview `c4bcf74635aebf8a3b86c3a934313180cdacc29c` reached Vercel READY after the configured `npm test && next build` command.
+- [~] Supabase still reports 11 authenticated-callable SECURITY DEFINER functions. Function-by-function review confirms empty search_path, no anonymous EXECUTE, and authenticated ownership/auth checks; these are intentional owner-scoped RPCs and should not be blindly revoked.
+- [ ] Supabase Auth leaked-password protection remains disabled. The available project connector cannot change Auth dashboard settings; enable it under Authentication → Settings / Password Security when the Supabase plan supports the feature.
+- [ ] Durable Core Assistant request idempotency/replay, hard-process termination recovery, live Flow worker/integrations, real provider/device E2E, and full release gates remain open.
+- [x] The additive FK-index migration was applied to the connected Supabase database and committed to `main` before being mirrored into this candidate branch. This automatically triggered Vercel production deployment `dpl_9SkWEMRS3fp98xLqp3xweriPBNni`, which reached READY. The main commit changed only the SQL migration file; no application source files changed in that deployment. PR #347 remains unmerged.
+
+
+## Security follow-up — AI daily quota release RPC — 6 December 2026
+- [x] Live database ACL audit found `public.release_my_ai_request()` was executable by the `authenticated` role. The zero-argument function decremented the caller's daily usage counter without proving that a specific reservation was pending or had failed; this allowed an authenticated client to repeatedly reduce its own quota count.
+- [x] Source audit of `src/app/api/chat/route.js` found no caller of this RPC. Repository code search also returned no application references.
+- [x] Added candidate migration `20261206001000_revoke_unscoped_ai_quota_release.sql` to revoke EXECUTE from `PUBLIC`, `anon`, and `authenticated`, with a post-migration assertion that all three privileges are absent.
+- [~] Candidate-only change on `work/aahana-flow-shield-current-main`; not applied to production. Exact-head CI and Vercel preview still need verification. If a future quota rollback is needed, replace this RPC with a reservation-ID/lease-bound release operation rather than a user-callable counter decrement.
+
+
+## Shield verification concurrency follow-up — 6 December 2026
+- [x] Audited the installed independent-verification RPC after reviewing the owner/reviewer RLS policies.
+- [x] Found a race in which the verifier locked the evidence row and reviewer grant, but did not lock the parent assessment row while checking its archived/expiry state. An owner update to archive or expire the assessment could therefore race with certification.
+- [x] Added candidate migration `20261206001100_shield_verification_assessment_lock.sql`; verification now locks the assessment, evidence row, and reviewer grant together before certification and audit-event insertion.
+- [x] Added a migration postcondition that inspects the installed function definition and fails unless all three rows are included in the lock clause.
+- [~] Candidate-only migration; not applied to production. Exact-head CI, preview build, and a two-account concurrent archive/verification test remain required.
+
+
+## Core Assistant stream recovery follow-up — 6 December 2026
+- [x] Found a user-visible reliability gap: the server completed provider generation but swallowed a failed `save_ai_reply` operation and closed the plain-text stream normally. The UI then treated the response as saved, cleared history state, and discarded the selected image attachment.
+- [x] The chat route now emits a private terminal persistence-failure marker only when the browser is still connected and reply persistence fails.
+- [x] The Assistant workspace strips the marker, displays the generated answer with an explicit not-saved warning, retains conversation history and the selected attachment, and does not clear history as if the write had succeeded.
+- [x] Updated detached-stream regression coverage for the new close path and persistence failure signal.
+- [~] Exact-head Vercel build/test is running for the current branch commit; earlier candidate builds failed because the old regression test expected the previous one-line close expression. That test has now been updated. Do not treat the failed intermediate builds as passing.
+- [ ] Durable request-ID idempotency/replay is still not implemented. This change makes save failure visible and preserves retry context; it does not prevent duplicate provider calls on a user retry.
+
+## Eight-workstream release gates — current evidence
+1. **Core Assistant:** stream persistence failure is now visible and context is retained; durable request ledger/replay and end-to-end reconnect recovery remain open.
+2. **Creative Intelligence:** provider request validation, image/video prompt and continuity preflights exist; real provider response/e2e tests and rendered-output evaluation remain open. No paid provider test was initiated.
+3. **Voice:** browser speech input/output, language selection, interruption invalidation and unit tests exist; device/browser/multilingual end-to-end verification remains open.
+4. **Build Intelligence:** bounded private source loading, fail-closed sandbox identity and per-project build lock exist; durable build session persistence/resume/export/deployment boundary tests remain open.
+5. **Flow:** persisted workflow/approval history, revision-bound approval and idempotent dry-run exist; a durable live worker and approved integration adapters are not implemented.
+6. **Shield:** owner-scoped reviewer grant/revoke and auditable independent verification exist; the new assessment-row concurrency lock is candidate-only and two-account concurrent archive/revoke verification remains open.
+7. **Autonomous Agent:** v2 queue, idempotent enqueue, atomic claim, lease recovery and audit events exist; current worker executes only two explicitly registered read-only handlers. Owner-approved write execution is not enabled or implemented.
+8. **Shared platform/release:** additive FK indexes applied; security advisor review is documented; leaked-password protection still requires dashboard action where plan supports it. Full runtime monitoring, cost/performance budgets, and exact-head release checks remain open.
+
+Student Mode was not changed by this follow-up. No PR merge or production deployment was performed.
+
+
+## Migration integration coverage added — 6 December 2026
+- [x] Added `supabase/tests/ai-quota-shield-security-migrations.sql`, a disposable PostgreSQL fixture that applies both candidate security migrations, verifies the quota-release RPC is not executable by API roles, verifies an authorized independent reviewer can record one auditable verification, and verifies archived assessments fail closed.
+- [x] Added a dedicated `shield-security-migrations` CI job to `.github/workflows/aahana-autonomous-self-development.yml`. It runs against a fresh PostgreSQL 16 service and does not touch the connected production Supabase project.
+- [~] Workflow runs for commit `4fbcb1ca217b00749774b70055678bfe145b8443` have been created and are pending runner start. Migration integration test has not yet passed.
+
+
+## Parallel reliability and visual-quality update — 6 December 2026
+- [x] Universe resize now reapplies the adaptive render profile instead of overriding its constrained-device pixel-ratio cap with a looser hard-coded value. Added a regression test for the resize contract.
+- [x] Flow dry-run requests now carry the exact saved workflow revision. The API rejects stale revisions and prevents a prior idempotency key from replaying a run for another revision. The workspace sends and tracks the persisted revision.
+- [x] Image generation now inspects the decoded provider output dimensions and rejects an image whose actual frame differs from the requested width/height. It no longer reports requested dimensions as if they were verified output dimensions. Added exact-frame and out-of-bounds regression tests.
+- [~] Exact-head GitHub Actions for the latest candidate are running: interactive experience tests/build, private image-upscale tests/application build, and autonomous self-development unit + PostgreSQL lifecycle/security checks. No pass is claimed until all complete.
+- [!] No Vercel deployment record exists for the latest candidate SHA; the latest available READY preview is still an older commit. Exact-head visual browser QA remains blocked by preview availability.
+- [~] Image/video real-provider quality evaluation, browser/device voice testing, Flow live worker/adapters, Shield two-account concurrency E2E, and Student Mode visual/game QA remain open. Student Mode layout and source were not changed in this update.
+- Production migrations, production deployment, and PR merge remain approval-gated.
+
+
+## Further parallel hardening — 6 December 2026
+- [x] Reference-based image editing now validates the decoded provider output's actual dimensions against the requested 1024×1024 frame before returning it. Mismatched aspect/frame outputs are rejected rather than silently accepted.
+- [x] Flow run, Flow approval, Shield reviewer grant/revoke, and Shield independent-verification mutation endpoints now parse JSON through a 16 KiB streaming body limit, reject non-JSON bodies, malformed UTF-8, oversized payloads, arrays, and primitives before business logic.
+- [x] Added reusable bounded JSON request parser and tests for declared/streamed oversize, malformed JSON/UTF-8, and invalid content types.
+- [x] Added route regression coverage for bounded Flow/Shield payload handling and image-edit frame validation.
+- [~] Exact-head CI and Vercel preview verification for this latest batch are pending. No pass is claimed until the updated commit finishes all workflows.
+- [~] Core Assistant durable request-id idempotency/replay, real provider image/video quality, device voice tests, Flow live worker/adapters, Shield two-account concurrency E2E, and remaining browser/device visual QA remain open.
+- [!] No production deployment, migration application, or PR merge is authorized by this work. Student Mode layout/content remains untouched.
+
+
+### Verification result for candidate 93e6842352e467fff07a6e00816687010bf7e158
+- [x] All three GitHub Actions workflows passed.
+- [x] Complete Node suite: 630 tests passed, 0 failed.
+- [x] Both application workflows completed Next.js production builds successfully.
+- [x] Isolated image-upscale checks passed.
+- [x] Shield AI-quota ACL / verification migration PostgreSQL integration passed.
+- [x] Flow approval-audit SQL checks passed.
+- [x] Autonomous orchestration PostgreSQL lifecycle, lease recovery, and concurrent SKIP LOCKED claim checks passed.
+- [!] Exact-head Vercel preview could not be created: Vercel returned 402 payment_required (api-deployments-free-per-day; retry after 24 hours). The last READY preview remains the earlier ed6edab commit; browser/device QA for this candidate is therefore still open.

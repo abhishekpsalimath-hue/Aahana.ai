@@ -668,6 +668,16 @@ h1,.brand,.composer-mode,.breadcrumb{font-family:"Space Grotesk","Manrope",sans-
 @media(prefers-reduced-motion:reduce){.auth-universe::before,.auth-universe::after,.auth-nebula,.auth-orbit,.auth-planet{animation:none!important;transition:none!important}.auth-card{transition:none!important}}
 
 
+/* Login shares the same live Three.js universe as the authenticated workspace.
+   Keep the layered CSS starfield/nebula as a no-WebGL fallback only. */
+.auth-universe .aahana-universe-environment{position:absolute;inset:0;z-index:1;pointer-events:none}
+.auth-universe.universe-webgl-active::before,
+.auth-universe.universe-webgl-active::after{opacity:0}
+.auth-universe.universe-webgl-active .auth-nebula,
+.auth-universe.universe-webgl-active .auth-galaxy,
+.auth-universe.universe-webgl-active .auth-orbit,
+.auth-universe.universe-webgl-active .auth-planet{opacity:0}
+
 /* Accessible stop control for active Core Assistance generation. */
 .stop-generation{min-height:40px;padding:0 15px;border:1px solid #a9bac455;border-radius:999px;background:#111923;color:#d8e3e8;font-size:12px;font-weight:650;letter-spacing:.02em;transition:background .18s ease,border-color .18s ease,transform .18s ease}
 .stop-generation:hover{background:#1b2933;border-color:#c2d6df;transform:translateY(-1px)}
@@ -1639,3 +1649,39 @@ html, body {
 .aahana-universe-controls button:hover{background:rgba(143,92,255,.28)}
 .aahana-universe-selection{max-width:190px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding:0 5px}
 @media(max-width:760px){.aahana-universe-controls{top:auto;right:12px;bottom:104px;gap:5px;padding:5px 7px}.aahana-universe-selection{max-width:132px;font-size:11px}.aahana-universe-controls button{min-width:28px;height:28px}}
+
+.workspace-launcher-link{display:inline-flex;align-items:center;gap:9px;border:1px solid #302a3b;border-radius:999px;background:#17151e;color:#d8d1e5;padding:8px 12px;font-size:12px;text-decoration:none;transition:border-color .18s ease,background .18s ease,color .18s ease}
+.workspace-launcher-link:hover{border-color:#8069a8;background:#211b2d;color:#fff}
+.workspace-launcher-link:focus-visible{outline:2px solid #bda5e8;outline-offset:2px}
+
+
+/* Core Assistant cosmic field guide: visible, touch-friendly overlays above the WebGL canvas. */
+.aahana-universe-controls--assistant{position:fixed;right:20px;top:88px;z-index:35;width:min(310px,calc(100vw - 28px));max-height:min(70vh,620px);overflow:auto;display:flex;flex-direction:column;gap:11px;padding:14px;border:1px solid rgba(190,160,255,.24);border-radius:18px;background:linear-gradient(145deg,rgba(17,12,31,.9),rgba(8,7,17,.84));backdrop-filter:blur(18px);color:#eee7ff;font:500 11px/1.45 'Manrope',sans-serif;box-shadow:0 14px 44px rgba(0,0,0,.32);pointer-events:auto}
+.aahana-universe-controls__topline{display:flex;flex-direction:column;gap:3px}
+.aahana-universe-controls__eyebrow{color:#c8adff;font-size:9px;font-weight:800;letter-spacing:.16em}
+.aahana-universe-controls__hint,.aahana-universe-controls__empty{color:#aaa0bd;font-size:10px;margin:0}
+.aahana-universe-controls__layers{display:flex;gap:7px;flex-wrap:wrap}
+.aahana-universe-controls__layers button,.aahana-universe-controls__close{border:1px solid rgba(190,160,255,.25);border-radius:999px;background:rgba(143,92,255,.12);color:#f0e8ff;cursor:pointer;padding:7px 10px;font:600 10px 'Manrope',sans-serif}
+.aahana-universe-controls__layers button[aria-pressed="true"]{border-color:#b99aff;background:rgba(143,92,255,.3);box-shadow:0 0 16px rgba(143,92,255,.18)}
+.aahana-universe-controls__budget{display:grid;gap:7px;padding:10px;border:1px solid rgba(190,160,255,.14);border-radius:12px;background:rgba(255,255,255,.025)}
+.aahana-universe-controls__budget-title{display:flex;justify-content:space-between;color:#e8ddff;font-size:10px;font-weight:700}
+.aahana-universe-controls__budget-title span{color:#8f849f;font-size:9px;font-weight:500}
+.aahana-universe-controls__budget-bar{display:flex;height:7px;overflow:hidden;border-radius:99px;background:#292235}
+.aahana-universe-controls__budget-bar i{display:block;height:100%}
+.aahana-budget-normal{width:5%;background:#f2d4a0}.aahana-budget-dark-matter{width:27%;background:#a98aff}.aahana-budget-dark-energy{width:68%;background:#5675b8}
+.aahana-universe-controls__budget-items{display:grid;gap:5px}
+.aahana-universe-controls__budget-item,.aahana-universe-controls__budget-item span{display:flex;align-items:center;justify-content:space-between;gap:7px}
+.aahana-universe-controls__budget-item{color:#bdb3cf;font-size:9px}
+.aahana-universe-controls__budget-item strong{color:#f3edff;font-size:10px;font-variant-numeric:tabular-nums}
+.aahana-budget-dot{width:6px;height:6px;border-radius:50%;display:inline-block}.aahana-budget-dot--normal{background:#f2d4a0}.aahana-budget-dot--dark-matter{background:#a98aff}.aahana-budget-dot--dark-energy{background:#5675b8}
+.aahana-universe-controls__fact{padding:11px;border-left:2px solid #a98aff;border-radius:0 10px 10px 0;background:rgba(143,92,255,.09)}
+.aahana-universe-controls__fact-heading{display:flex;align-items:center;justify-content:space-between;color:#bda4ef;font-size:8px;font-weight:800;letter-spacing:.15em}
+.aahana-universe-controls__close{width:24px;height:24px;padding:0;font-size:16px;line-height:1}
+.aahana-universe-controls__fact>strong{display:block;margin-top:4px;color:#f5efff;font-size:12px}
+.aahana-universe-controls__fact p{margin:5px 0 0;color:#c7bed6;font-size:10px;line-height:1.55}
+@media(max-width:760px){.aahana-universe-controls--assistant{right:10px;top:76px;bottom:auto;width:min(286px,calc(100vw - 20px));max-height:42vh;padding:11px;gap:8px}.aahana-universe-controls__budget{padding:8px}.aahana-universe-controls__hint{font-size:9px}}
+@media(prefers-reduced-motion:reduce){.aahana-universe-controls *{scroll-behavior:auto!important;transition:none!important}}
+
+/* The interactive science overlay belongs to the authenticated Core Assistant workspace, not sign-in. */
+.aahana-universe-controls{display:none!important}
+.aahana-universe-controls--assistant{display:flex!important}
