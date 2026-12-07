@@ -31,3 +31,30 @@ test("independently verified evidence remains locked and save button requires a 
   assert.match(source, /unsaved edits remain local until explicitly saved/);
   assert.ok(source.includes("disabled={!assessmentId||savingEvidence"));
 });
+
+
+const evidenceRoute = await readFile(new URL("../../app/api/shield/evidence/route.js", import.meta.url), "utf8");
+
+test("Shield evidence writes are authenticated, bounded, and restricted to the assessment owner", () => {
+  assert.match(evidenceRoute, /await supabase\.auth\.getUser\(\)/);
+  assert.match(evidenceRoute, /readBoundedJsonRequest\(request, 8192\)/);
+  assert.match(evidenceRoute, /\.eq\("id", assessmentId\)\.eq\("user_id", user\.id\)/);
+  assert.match(evidenceRoute, /if \(!assessment\) return NextResponse\.json\(\{ error: "Assessment not found\." \}, \{ status: 404 \}\)/);
+});
+
+test("Shield owner evidence writes cannot set independent-verification fields", () => {
+  const writeStart = evidenceRoute.indexOf("upsert({");
+  const writeEnd = evidenceRoute.indexOf("}, { onConflict:", writeStart);
+  assert.ok(writeStart >= 0 && writeEnd > writeStart, "owner evidence upsert must exist");
+  const writePayload = evidenceRoute.slice(writeStart, writeEnd);
+  assert.match(writePayload, /evidence_classification: "self_attested"/);
+  assert.match(writePayload, /verifier_id: null/);
+  assert.match(writePayload, /verification_note: ""/);
+  assert.doesNotMatch(writePayload, /independently_verified/);
+});
+
+test("reviewer reads rely on RLS while reviewer accounts cannot use the owner-only write path", () => {
+  assert.match(evidenceRoute, /RLS permits the owner and explicitly authorized reviewers to read evidence/);
+  assert.doesNotMatch(evidenceRoute, /\.eq\("reviewer_id", user\.id\)/);
+  assert.match(evidenceRoute, /\.eq\("user_id", user\.id\)/);
+});
