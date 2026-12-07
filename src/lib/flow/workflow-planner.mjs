@@ -19,7 +19,7 @@ export function suggestWorkflowTemplate(request) {
   if (typeof request !== "string" || !request.trim()) {
     return { matched: false, templateId: null, confidence: "none", reason: "Describe the outcome you want first.", planner: "keyword-assisted-v2" };
   }
-  const normalized = request.toLowerCase().normalize("NFKC").replace(/[^\\p{L}\\p{N}\\s-]/gu, " ").replace(/\\s+/gu, " ").trim();
+  const normalized = request.toLowerCase().normalize("NFKC").replace(/[^\p{L}\p{N}\s-]/gu, " ").replace(/\s+/gu, " ").trim();
   const ranked = INTENTS.map((intent) => {
     const matches = intent.terms.filter((term) => containsPhrase(normalized, term)).length;
     return { ...intent, matches };
