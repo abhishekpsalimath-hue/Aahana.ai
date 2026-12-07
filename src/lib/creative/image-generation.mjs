@@ -61,8 +61,10 @@ export function parseImageGenerationInput(body) {
   const seriesPrompt = buildImageSeriesPrompt(qualityPrompt, body?.series);
   if (seriesPrompt === null) return { ok: false, error: "Check the image-series fields: use text up to 180 characters and a scene number from 1 to 12." };
   const styledPrompt = style === "none" ? seriesPrompt : `${seriesPrompt}\n\nArt direction: ${IMAGE_STYLE_PROMPTS[style]}`;
-  if (styledPrompt.length > MAX_IMAGE_PROMPT_LENGTH + 4600) {
-    return { ok: false, error: "This prompt is too long for the selected style. Shorten it and try again." };
+  // Enforce the provider's limit on the fully compiled prompt. The raw brief
+  // alone is not sufficient: quality, subject and series guidance are sent too.
+  if (styledPrompt.length > MAX_IMAGE_PROMPT_LENGTH) {
+    return { ok: false, error: "This description and its required image-quality or subject-preservation guidance exceed the image service's 2,048-character limit. Shorten the description and try again." };
   }
 
   return { ok: true, prompt: styledPrompt, steps, style, quality, aspectRatio, width, height };
