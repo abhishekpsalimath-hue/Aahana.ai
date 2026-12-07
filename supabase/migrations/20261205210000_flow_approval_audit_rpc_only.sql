@@ -39,7 +39,9 @@ begin
     raise exception 'Workflow not found' using errcode = 'P0002';
   end if;
 
-  if p_decision = 'approved' and v_workflow.status not in ('draft', 'pending_approval', 'rejected') then
+  if p_decision = 'submitted' and v_workflow.status not in ('draft', 'rejected') then
+    raise exception 'Workflow cannot be submitted from current state' using errcode = '22023';
+  elsif p_decision = 'approved' and v_workflow.status not in ('draft', 'pending_approval', 'rejected') then
     raise exception 'Workflow cannot be approved from current state' using errcode = '22023';
   elsif p_decision = 'rejected' and v_workflow.status not in ('draft', 'pending_approval') then
     raise exception 'Workflow cannot be rejected from current state' using errcode = '22023';
