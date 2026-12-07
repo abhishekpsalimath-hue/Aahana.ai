@@ -11,6 +11,7 @@ import { getLanguageGuidance } from "@/lib/chat/language-guidance.mjs";
 import { getKnowledgeDepthGuidance } from "@/lib/chat/knowledge-domain-guidance.mjs";
 import { prepareAssistantReplyForPersistence } from "@/lib/chat/reply-persistence.mjs";
 import { takeLastWithinUtf16Limit } from "@/lib/chat/safe-text-boundaries.mjs";
+import { getTrustedGatewayToken } from "@/lib/chat/gateway-auth.mjs";
 import { shouldSearchWeb, getResearchTopic } from "@/lib/chat/research-intent.mjs";
 
 export const runtime = "nodejs";
@@ -43,7 +44,7 @@ export async function POST(request) {
   const isGroq = provider === "groq";
   const providerKey = isGroq
     ? process.env.GROQ_API_KEY
-    : (request.headers.get("x-vercel-oidc-token") || process.env.VERCEL_OIDC_TOKEN);
+    : getTrustedGatewayToken(process.env.VERCEL_OIDC_TOKEN);
   const model = process.env.AAHANA_MODEL || (isGroq ? "openai/gpt-oss-120b" : "");
   if (!providerKey || !model) {
     const code = !providerKey ? (isGroq ? "MISSING_GROQ_API_KEY" : "MISSING_GATEWAY_AUTH") : "MISSING_MODEL";
