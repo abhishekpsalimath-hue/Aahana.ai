@@ -48,3 +48,36 @@ test("catches synchronous speech engine failures", async () => {
   });
   assert.deepEqual(result, { ok: false, reason: "speak-threw", voice: null });
 });
+
+
+test("reports a recoverable failure when voice enumeration throws", async () => {
+  const result = await playBrowserSpeech({
+    text: "Hello", Utterance: FakeUtterance,
+    speechSynthesis: { getVoices: () => { throw new Error("voice registry unavailable"); }, speak() {} },
+  });
+  assert.deepEqual(result, { ok: false, reason: "speech-initialization-failed" });
+});
+
+test("reports a recoverable failure when utterance construction throws", async () => {
+  class BrokenUtterance { constructor() { throw new Error("constructor unavailable"); } }
+  const result = await playBrowserSpeech({
+    text: "Hello", Utterance: BrokenUtterance,
+    speechSynthesis: { getVoices: () => [], speak() {} },
+  });
+  assert.deepEqual(result, { ok: false, reason: "speech-initialization-failed" });
+});
+
+test("does not allow an observer callback exception to escape a browser event", async () => {
+  let spoken;
+  const resultPromise = playBrowserSpeech({
+    text: "Hello", Utterance: FakeUtterance,
+    speechSynthesis: {
+      getVoices: () => [],
+      speak: (utterance) => { spoken = utterance; },
+    },
+    onEvent: () => { throw new Error("observer failed"); },
+  });
+  assert.doesNotThrow(() => spoken.onstart());
+  spoken.onend();
+  assert.deepEqual(await resultPromise, { ok: true, reason: "ended", voice: null });
+});
