@@ -1,0 +1,49 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { getVideoGenerationReadiness } from "./video-generation-readiness.mjs";
+
+test("keeps paid video inference disabled unless explicitly enabled", () => {
+  const status = getVideoGenerationReadiness({
+    CLOUDFLARE_ACCOUNT_ID: "configured",
+    CLOUDFLARE_API_TOKEN: "configured",
+  });
+  assert.equal(status.enabled, false);
+  assert.equal(status.code, "video_feature_disabled");
+  assert.match(status.message, /No generation was started/);
+});
+
+test("reports provider configuration as incomplete without revealing secret values", () => {
+  const status = getVideoGenerationReadiness({
+    AAHANA_VIDEO_GENERATION_ENABLED: "true",
+    CLOUDFLARE_ACCOUNT_ID: "configured",
+  });
+  assert.equal(status.enabled, false);
+  assert.equal(status.code, "video_provider_not_configured");
+  assert.doesNotMatch(JSON.stringify(status), /configured/);
+});
+
+test("enables readiness only when feature gate and both private credentials exist", () => {
+  const status = getVideoGenerationReadiness({
+    AAHANA_VIDEO_GENERATION_ENABLED: "true",
+    CLOUDFLARE_ACCOUNT_ID: "account",
+    CLOUDFLARE_API_TOKEN: "token",
+  });
+  assert.equal(status.enabled, true);
+  assert.equal(status.code, "video_ready");
+  assert.equal(status.message, "Video generation is ready.");
+});
+
+test("fails closed for malformed flag values and empty credentials", () => {
+  for (const flag of [undefined, false, "TRUE", "1", " true "]) {
+    assert.equal(getVideoGenerationReadiness({
+      AAHANA_VIDEO_GENERATION_ENABLED: flag,
+      CLOUDFLARE_ACCOUNT_ID: "account",
+      CLOUDFLARE_API_TOKEN: "token",
+    }).enabled, false);
+  }
+  assert.equal(getVideoGenerationReadiness({
+    AAHANA_VIDEO_GENERATION_ENABLED: "true",
+    CLOUDFLARE_ACCOUNT_ID: "",
+    CLOUDFLARE_API_TOKEN: "token",
+  }).enabled, false);
+});
