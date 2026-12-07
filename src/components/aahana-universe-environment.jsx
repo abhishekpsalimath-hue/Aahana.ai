@@ -3,6 +3,7 @@
 import { useEffect, useRef } from "react";
 import * as THREE from "three";
 import { getUniverseRenderProfile } from "@/lib/universe/render-quality.mjs";
+import { createCosmicDustField } from "@/lib/universe/cosmic-dust-field.mjs";
 
 export default function AahanaUniverseEnvironment() {
   const hostRef = useRef(null);
@@ -244,6 +245,54 @@ if(uSurfaceStyle<.5){
     addStarLayer(compact?650:1450,-25,76,compact?1.1:1.35,.72);
     addStarLayer(compact?300:750,-48,100,compact?.9:1.1,.52);
 
+    // A restrained volumetric dust field fills the gaps between star layers.
+    // One point-cloud draw call adds depth without creating hundreds of meshes.
+    const dustField = createCosmicDustField({
+      count: compact ? 360 : 920,
+      seed: 271828,
+      spread: 78,
+      depth: -31,
+    });
+    const dustGeometry = new THREE.BufferGeometry();
+    dustGeometry.setAttribute("position", new THREE.BufferAttribute(dustField.positions, 3));
+    dustGeometry.setAttribute("aSize", new THREE.BufferAttribute(dustField.sizes, 1));
+    dustGeometry.setAttribute("aTint", new THREE.BufferAttribute(dustField.colors, 3));
+    const dustMaterial = new THREE.ShaderMaterial({
+      transparent: true,
+      depthWrite: false,
+      blending: THREE.AdditiveBlending,
+      uniforms: { uTime: { value: 0 }, uPixelRatio: { value: renderer.getPixelRatio() } },
+      vertexShader: `attribute float aSize;
+        attribute vec3 aTint;
+        uniform float uTime;
+        uniform float uPixelRatio;
+        varying vec3 vTint;
+        varying float vPulse;
+        void main() {
+          vec3 drift = position;
+          drift.x += sin(uTime * .055 + position.y * .12) * .12;
+          drift.y += cos(uTime * .04 + position.x * .08) * .08;
+          vec4 mv = modelViewMatrix * vec4(drift, 1.0);
+          gl_Position = projectionMatrix * mv;
+          gl_PointSize = clamp(aSize * uPixelRatio * (128.0 / max(1.0, -mv.z)), 1.0, 10.0);
+          vTint = aTint;
+          vPulse = .72 + .28 * sin(uTime * .22 + position.x * .17 + position.z * .09);
+        }`,
+      fragmentShader: `varying vec3 vTint;
+        varying float vPulse;
+        void main() {
+          vec2 p = gl_PointCoord - .5;
+          float r = dot(p, p);
+          float haze = exp(-r * 18.0) * (1.0 - smoothstep(.16, .25, r));
+          float core = exp(-r * 72.0) * .22;
+          float alpha = (haze * .16 + core) * vPulse;
+          gl_FragColor = vec4(vTint, alpha);
+        }`,
+    });
+    const cosmicDust = new THREE.Points(dustGeometry, dustMaterial);
+    cosmicDust.frustumCulled = false;
+    universe.add(cosmicDust);
+
     // Compact star clusters create visible constellations and depth cues.
     const clusterPositions=[];
     for(let c=0;c<5;c++){const cx=(c-2)*5.1,cy=Math.sin(c*2.1)*3.2,cz=-18-c*5;for(let i=0;i<95;i++){const a=i*2.39996,r=Math.sqrt(i/95)*(1.1+(c%2)*.5);clusterPositions.push(cx+Math.cos(a)*r,cy+Math.sin(a)*r*.7,cz+(i%7)*.09);}}
@@ -417,11 +466,31 @@ if(uSurfaceStyle<.5){
     let disposed = false;
     let inView = true;
     let visibilityObserver = null;
+    let contextLost = false;
+    const onContextLost = (event) => {
+      event.preventDefault();
+      contextLost = true;
+      if (frame) cancelAnimationFrame(frame);
+      frame = 0;
+      host.dataset.universeContext = "lost";
+    };
+    const onContextRestored = () => {
+      if (disposed) return;
+      contextLost = false;
+      delete host.dataset.universeContext;
+      resize();
+      if (inView && !document.hidden && !frame) {
+        last = 0;
+        frame = requestAnimationFrame(draw);
+      }
+    };
+    renderer.domElement.addEventListener("webglcontextlost", onContextLost, false);
+    renderer.domElement.addEventListener("webglcontextrestored", onContextRestored, false);
     const onVisibilityChange = () => {
       if (document.hidden) {
         if (frame) cancelAnimationFrame(frame);
         frame = 0;
-      } else if (!disposed && inView && !frame) {
+      } else if (!disposed && !contextLost && inView && !frame) {
         last = 0;
         frame = requestAnimationFrame(draw);
       }
@@ -437,6 +506,7 @@ if(uSurfaceStyle<.5){
       starLayers.forEach(({ material }) => {
         if (material.uniforms.uPixelRatio) material.uniforms.uPixelRatio.value = pixelRatio;
       });
+      dustMaterial.uniforms.uPixelRatio.value = pixelRatio;
       renderer.setSize(width, height, false);
       camera.aspect = width / height;
       camera.fov = compact ? 48 : 43;
@@ -450,7 +520,7 @@ if(uSurfaceStyle<.5){
         if (!inView) {
           if (frame) cancelAnimationFrame(frame);
           frame = 0;
-        } else if (!disposed && !document.hidden && !frame) {
+        } else if (!disposed && !contextLost && !document.hidden && !frame) {
           last = 0;
           frame = requestAnimationFrame(draw);
         }
@@ -460,7 +530,7 @@ if(uSurfaceStyle<.5){
     resize();
     const clock = new THREE.Clock();
     const draw = (time) => {
-      if (disposed || document.hidden || !inView) { frame = 0; return; }
+      if (disposed || contextLost || document.hidden || !inView) { frame = 0; return; }
       frame = requestAnimationFrame(draw);
       if (time - last < renderProfile().frameIntervalMs) return;
       last = time;
@@ -483,6 +553,7 @@ if(uSurfaceStyle<.5){
         universe.rotation.x = Math.sin(elapsed * 0.025) * 0.009 - pointer.y * 0.025;
         nebulaMaterials.forEach((material, index) => { material.uniforms.uTime.value = elapsed + index * 7.0; });
         galaxyMaterial.uniforms.uTime.value = elapsed;
+        dustMaterial.uniforms.uTime.value = elapsed;
         starLayers.forEach(({material, depth}) => { material.uniforms.uTime.value = elapsed + Math.abs(depth) * 0.04; });
         [planetA,planetB,moon,planetC,planetD,moonC,moonD].forEach((body)=>{
           const shader=body.material.userData.surfaceShader;
@@ -515,6 +586,9 @@ if(uSurfaceStyle<.5){
       disposed = true;
       cancelAnimationFrame(frame);
       document.removeEventListener("visibilitychange", onVisibilityChange);
+      renderer.domElement.removeEventListener("webglcontextlost", onContextLost, false);
+      renderer.domElement.removeEventListener("webglcontextrestored", onContextRestored, false);
+      delete host.dataset.universeContext;
       motionQuery?.removeEventListener?.("change", onMotionChange);
       compactQuery?.removeEventListener?.("change", onCompactChange);
       observer.disconnect();
