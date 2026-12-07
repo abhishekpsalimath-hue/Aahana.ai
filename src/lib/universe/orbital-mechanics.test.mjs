@@ -25,13 +25,13 @@ test("inclination rotates the orbit out of its reference plane", () => {
   assert.ok(Math.abs(p.y) > 1);
 });
 
-test("ascending node and periapsis arguments preserve orbital radius", () => {
-  const p = getKeplerianPosition({
-    semiMajorAxis: 7, eccentricity: .22, inclination: .7,
-    ascendingNode: 1.2, argumentOfPeriapsis: .45, meanAnomaly: 2.1,
+test("ascending node and periapsis rotations preserve orbital radius", () => {
+  const common = { semiMajorAxis: 7, eccentricity: .22, meanAnomaly: 2.1 };
+  const reference = getKeplerianPosition(common);
+  const rotated = getKeplerianPosition({
+    ...common, inclination: .7, ascendingNode: 1.2, argumentOfPeriapsis: .45,
   });
-  const expectedRadius = 7 * (1 - .22 * .22) / (1 + .22 * Math.cos(2.1));
-  closeTo(Math.hypot(p.x, p.y, p.z), expectedRadius, 1e-6);
+  closeTo(Math.hypot(rotated.x, rotated.y, rotated.z), Math.hypot(reference.x, reference.y, reference.z), 1e-6);
 });
 
 test("mean anomaly wraps without changing the resulting position", () => {
