@@ -10,6 +10,7 @@ import { getReferenceImageDimensions, isImageWithinPixelBounds } from "@/lib/cre
 import { getLanguageGuidance } from "@/lib/chat/language-guidance.mjs";
 import { getKnowledgeDepthGuidance } from "@/lib/chat/knowledge-domain-guidance.mjs";
 import { prepareAssistantReplyForPersistence } from "@/lib/chat/reply-persistence.mjs";
+import { runConversationUpdate } from "@/lib/chat/conversation-update.mjs";
 import { takeLastWithinUtf16Limit } from "@/lib/chat/safe-text-boundaries.mjs";
 import { shouldSearchWeb, getResearchTopic } from "@/lib/chat/research-intent.mjs";
 
@@ -154,7 +155,15 @@ export async function POST(request) {
     const updates = { mode, updated_at: new Date().toISOString() };
     if (projectId) updates.project_id = projectId;
     else projectId = existing.project_id || null;
-    await supabase.from("conversations").update(updates).eq("id", conversationId).eq("user_id", user.id);
+    const updateResult = await runConversationUpdate(() => supabase
+      .from("conversations")
+      .update(updates)
+      .eq("id", conversationId)
+      .eq("user_id", user.id));
+    if (!updateResult.ok) {
+      console.error("Failed to update chat conversation:", updateResult.error);
+      return NextResponse.json({ error: "Could not update your conversation." }, { status: 500 });
+    }
   } else {
     const { data: created, error } = await supabase
       .from("conversations")
