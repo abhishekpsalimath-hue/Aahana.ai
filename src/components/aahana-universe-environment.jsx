@@ -466,6 +466,62 @@ if(uSurfaceStyle<.5){
     const blueGiant = makeStellarBody(.62, 0xb9dcff, 0x4d9dff, [-13.2, 5.4, -36]);
     const redGiant = makeStellarBody(.78, 0xffbd86, 0xff5b35, [14.4, -1.8, -40]);
 
+    // A pulsar: compact neutron-star-inspired core with opposed rotating beams.
+    const pulsar = new THREE.Group();
+    pulsar.position.set(-17.2, -3.4, -62);
+    universe.add(pulsar);
+    const pulsarCore = new THREE.Mesh(new THREE.SphereGeometry(.34, compact ? 20 : 32, compact ? 16 : 24),
+      new THREE.MeshBasicMaterial({ color: 0xc9f4ff, toneMapped: false }));
+    pulsar.add(pulsarCore);
+    const pulsarBeamMaterial = new THREE.MeshBasicMaterial({ color: 0x75dfff, transparent: true, opacity: .22, side: THREE.DoubleSide, blending: THREE.AdditiveBlending, depthWrite: false });
+    const pulsarBeamA = new THREE.Mesh(new THREE.ConeGeometry(.22, 7.5, compact ? 12 : 20, 1, true), pulsarBeamMaterial);
+    const pulsarBeamB = pulsarBeamA.clone();
+    pulsarBeamA.position.y = 3.9;
+    pulsarBeamB.position.y = -3.9;
+    pulsarBeamB.rotation.z = Math.PI;
+    pulsar.add(pulsarBeamA, pulsarBeamB);
+    pulsar.userData.universeName = "Pulsar";
+
+    // Quasar nucleus and bipolar jets, rendered as a distant active galactic nucleus.
+    const quasar = new THREE.Group();
+    quasar.position.set(16.2, 8.2, -82);
+    universe.add(quasar);
+    const quasarCore = new THREE.Mesh(new THREE.SphereGeometry(.52, compact ? 20 : 32, compact ? 16 : 24),
+      new THREE.MeshBasicMaterial({ color: 0xffe0b0, toneMapped: false }));
+    const quasarDisk = new THREE.Mesh(new THREE.TorusGeometry(1.05, .18, 10, compact ? 64 : 100),
+      new THREE.MeshBasicMaterial({ color: 0xffa45c, transparent: true, opacity: .62, side: THREE.DoubleSide, blending: THREE.AdditiveBlending, depthWrite: false }));
+    quasarDisk.rotation.x = 1.15;
+    const jetMaterial = new THREE.MeshBasicMaterial({ color: 0x8bc9ff, transparent: true, opacity: .2, side: THREE.DoubleSide, blending: THREE.AdditiveBlending, depthWrite: false });
+    const quasarJetA = new THREE.Mesh(new THREE.ConeGeometry(.3, 9, 16, 1, true), jetMaterial);
+    const quasarJetB = quasarJetA.clone();
+    quasarJetA.position.y = 4.8;
+    quasarJetB.position.y = -4.8;
+    quasarJetB.rotation.z = Math.PI;
+    quasar.add(quasarCore, quasarDisk, quasarJetA, quasarJetB);
+
+    // Expanding supernova remnant: layered shell and shock-front ring.
+    const supernova = new THREE.Group();
+    supernova.position.set(-18.2, 9.5, -78);
+    universe.add(supernova);
+    const supernovaCore = new THREE.Mesh(new THREE.SphereGeometry(.26, 18, 14),
+      new THREE.MeshBasicMaterial({ color: 0xffe5bd, toneMapped: false }));
+    const supernovaShellMaterial = new THREE.MeshBasicMaterial({ color: 0xff9867, transparent: true, opacity: .16, side: THREE.BackSide, blending: THREE.AdditiveBlending, depthWrite: false, wireframe: true });
+    const supernovaShell = new THREE.Mesh(new THREE.SphereGeometry(1.7, compact ? 18 : 28, compact ? 14 : 20), supernovaShellMaterial);
+    const supernovaShock = new THREE.Mesh(new THREE.TorusGeometry(1.65, .035, 6, compact ? 56 : 88),
+      new THREE.MeshBasicMaterial({ color: 0xffc28c, transparent: true, opacity: .36, blending: THREE.AdditiveBlending, depthWrite: false }));
+    supernovaShock.rotation.x = 1.05;
+    supernova.add(supernovaCore, supernovaShell, supernovaShock);
+
+    // Solar-flare arcs around the blue giant; these are visual coronal loops.
+    const solarFlareLoops = [];
+    [0, 1, 2].forEach((index) => {
+      const loop = new THREE.Mesh(new THREE.TorusGeometry(.92 + index * .16, .018 + index * .004, 5, compact ? 48 : 72, Math.PI * 1.38),
+        new THREE.MeshBasicMaterial({ color: index === 1 ? 0xffd18b : 0x9bcfff, transparent: true, opacity: .38 - index * .06, blending: THREE.AdditiveBlending, depthWrite: false }));
+      loop.rotation.set(.55 + index * .48, index * 1.1, index * .72);
+      blueGiant.group.add(loop);
+      solarFlareLoops.push(loop);
+    });
+
     // A second compact solar system with two planets and a satellite.
     const remoteSystem = new THREE.Group();
     remoteSystem.position.set(0, -8.5, -66);
@@ -505,11 +561,15 @@ if(uSurfaceStyle<.5){
       planetA, planetB, moon, planetC, planetD, moonC, moonD, planetE, planetF, moonE,
       planetG, moonF, planetH, galaxy, ellipticalGalaxy, barredGalaxy, irregularGalaxy,
       binaryStarA.core, binaryStarB.core, blueGiant.core, redGiant.core, remoteStar.core,
+      pulsarCore, quasarCore, supernovaCore,
     ];
     planetG.userData.universeName = "Amber desert planet";
     moonF.userData.universeName = "Remote system moon";
     planetH.userData.universeName = "Turquoise ocean world";
     remoteStar.core.userData.universeName = "Remote system star";
+    pulsarCore.userData.universeName = "Pulsar — rotating neutron star";
+    quasarCore.userData.universeName = "Quasar — active galactic nucleus";
+    supernovaCore.userData.universeName = "Supernova remnant";
 
     // Dense, multi-scale stars with individual colour, size and subtle twinkle.
     const starLayers=[];
@@ -898,6 +958,15 @@ if(uSurfaceStyle<.5){
         planetGMoonOrbit.rotation.y = elapsed * .82;
         planetG.rotation.y = elapsed * .035;
         planetH.rotation.y = -elapsed * .026;
+        pulsar.rotation.set(elapsed * .08, elapsed * .62, elapsed * .13);
+        pulsarCore.rotation.y = elapsed * .9;
+        quasarDisk.rotation.z = elapsed * .16;
+        quasar.rotation.y = Math.sin(elapsed * .12) * .08;
+        const remnantPulse = 1.0 + .12 * Math.sin(elapsed * .42);
+        supernovaShell.scale.setScalar(remnantPulse);
+        supernovaShock.scale.setScalar(1.0 + .08 * Math.sin(elapsed * .31 + .8));
+        supernovaShellMaterial.opacity = .12 + .045 * (0.5 + 0.5 * Math.sin(elapsed * .42));
+        solarFlareLoops.forEach((loop, index) => { loop.rotation.y += .0015 * (index + 1); loop.scale.setScalar(1 + Math.sin(elapsed * .7 + index) * .035); });
         binaryStarA.group.position.set(Math.cos(elapsed * .34) * .56, Math.sin(elapsed * .34) * .12, Math.sin(elapsed * .34) * .24);
         binaryStarB.group.position.set(-Math.cos(elapsed * .34) * .56, -Math.sin(elapsed * .34) * .12, -Math.sin(elapsed * .34) * .24);
         binaryStarA.corona.scale.setScalar(1 + Math.sin(elapsed * 1.7) * .035);
