@@ -240,6 +240,23 @@ export default function AahanaUniverseEnvironment() {
     const irregularGalaxy = makeDistantGalaxy(1, [17.5, -8.2, -69], 11.5, 9.3);
     irregularGalaxy.userData.universeName = "Irregular galaxy";
 
+    // A compact galaxy group: several independently shaped members share a
+    // common region, with varied scale, tilt and separation in 3D depth.
+    const galaxyClusterGroup = new THREE.Group();
+    galaxyClusterGroup.position.set(0, 0, -1);
+    universe.add(galaxyClusterGroup);
+    const clusterGalaxyA = makeDistantGalaxy(0, [-7.2, 1.8, -60], 4.8, 13.1);
+    const clusterGalaxyB = makeDistantGalaxy(1, [-2.4, 3.8, -64], 3.8, 17.4);
+    const clusterGalaxyC = makeDistantGalaxy(0, [2.3, .4, -61], 4.2, 21.8);
+    const clusterGalaxyD = makeDistantGalaxy(1, [-.5, -3.0, -67], 3.2, 26.2);
+    [clusterGalaxyA, clusterGalaxyB, clusterGalaxyC, clusterGalaxyD].forEach((member) => {
+      galaxyClusterGroup.attach(member);
+    });
+    clusterGalaxyA.userData.universeName = "Galaxy cluster — spiral member";
+    clusterGalaxyB.userData.universeName = "Galaxy cluster — irregular member";
+    clusterGalaxyC.userData.universeName = "Galaxy cluster — barred member";
+    clusterGalaxyD.userData.universeName = "Galaxy cluster — dwarf member";
+
     // Procedural planetary materials add moving surface structure without external textures.
     // The shader extends MeshStandardMaterial so Three.js keeps its normal lighting pipeline.
     const makePlanet=(radius,color,style=0,seed=1)=> {
@@ -562,6 +579,7 @@ if(uSurfaceStyle<.5){
     const selectableObjects = [
       planetA, planetB, moon, planetC, planetD, moonC, moonD, planetE, planetF, moonE,
       planetG, moonF, planetH, galaxy, ellipticalGalaxy, barredGalaxy, irregularGalaxy,
+      clusterGalaxyA, clusterGalaxyB, clusterGalaxyC, clusterGalaxyD,
       binaryStarA.core, binaryStarB.core, blueGiant.core, redGiant.core, remoteStar.core,
       pulsarCore, quasarCore, supernovaCore,
     ];
