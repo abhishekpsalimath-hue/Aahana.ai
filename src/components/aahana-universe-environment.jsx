@@ -346,7 +346,7 @@ if(uSurfaceStyle<.5){
     const atmosphereD=makeAtmosphere(planetD,0xc4a0ef,1.055);
     const atmosphereE=makeAtmosphere(planetE,0x9adff5,1.075);
     const atmosphereF=makeAtmosphere(planetF,0xff6b37,1.045);
-    const selectableObjects = [planetA, planetB, moon, planetC, planetD, moonC, moonD, planetE, planetF, moonE, galaxy, ellipticalGalaxy];
+    const selectableObjects = [planetA, planetB, moon, planetC, planetD, moonC, moonD, planetE, planetF, moonE, galaxy, ellipticalGalaxy, binaryStarA.core, binaryStarB.core, blueGiant.core, redGiant.core];
     planetA.userData.universeName = "Violet planet";
     planetB.userData.universeName = "Ocean planet";
     moon.userData.universeName = "Moon";
@@ -359,6 +359,48 @@ if(uSurfaceStyle<.5){
     moonE.userData.universeName = "Glacial moon";
     galaxy.userData.universeName = "Spiral galaxy";
     ellipticalGalaxy.userData.universeName = "Elliptical galaxy";
+    binaryStarA.core.userData.universeName = "Binary system — golden companion";
+    binaryStarB.core.userData.universeName = "Binary system — blue companion";
+    blueGiant.core.userData.universeName = "Blue giant star";
+    redGiant.core.userData.universeName = "Red giant star";
+
+    // Foreground stellar systems use actual 3D emissive cores and layered coronas,
+    // so important stars read differently from the distant point-star background.
+    const makeStellarBody = (radius, coreColor, haloColor, position) => {
+      const group = new THREE.Group();
+      group.position.set(...position);
+      const core = new THREE.Mesh(
+        new THREE.SphereGeometry(radius, compact ? 24 : 40, compact ? 18 : 32),
+        new THREE.MeshBasicMaterial({ color: coreColor, toneMapped: false })
+      );
+      const corona = new THREE.Mesh(
+        new THREE.SphereGeometry(radius * 1.8, compact ? 20 : 32, compact ? 16 : 24),
+        new THREE.MeshBasicMaterial({
+          color: haloColor, transparent: true, opacity: .16,
+          side: THREE.BackSide, blending: THREE.AdditiveBlending, depthWrite: false,
+          toneMapped: false,
+        })
+      );
+      const innerGlow = new THREE.Mesh(
+        new THREE.SphereGeometry(radius * 1.22, compact ? 20 : 32, compact ? 16 : 24),
+        new THREE.MeshBasicMaterial({
+          color: haloColor, transparent: true, opacity: .24,
+          side: THREE.BackSide, blending: THREE.AdditiveBlending, depthWrite: false,
+          toneMapped: false,
+        })
+      );
+      group.add(core, corona, innerGlow);
+      universe.add(group);
+      return { group, core, corona, innerGlow };
+    };
+    const binarySystem = new THREE.Group();
+    binarySystem.position.set(1.5, 7.2, -29);
+    universe.add(binarySystem);
+    const binaryStarA = makeStellarBody(.43, 0xffe5b5, 0xffb65c, [0, 0, 0]);
+    const binaryStarB = makeStellarBody(.31, 0xb9e5ff, 0x63bfff, [0, 0, 0]);
+    binarySystem.add(binaryStarA.group, binaryStarB.group);
+    const blueGiant = makeStellarBody(.62, 0xb9dcff, 0x4d9dff, [-13.2, 5.4, -36]);
+    const redGiant = makeStellarBody(.78, 0xffbd86, 0xff5b35, [14.4, -1.8, -40]);
 
     // Dense, multi-scale stars with individual colour, size and subtle twinkle.
     const starLayers=[];
@@ -739,6 +781,12 @@ if(uSurfaceStyle<.5){
         nebulaMaterials.forEach((material, index) => { material.uniforms.uTime.value = elapsed + index * 7.0; });
         galaxyMaterial.uniforms.uTime.value = elapsed;
         ellipticalGalaxyMaterial.uniforms.uTime.value = elapsed;
+        binaryStarA.group.position.set(Math.cos(elapsed * .34) * .56, Math.sin(elapsed * .34) * .12, Math.sin(elapsed * .34) * .24);
+        binaryStarB.group.position.set(-Math.cos(elapsed * .34) * .56, -Math.sin(elapsed * .34) * .12, -Math.sin(elapsed * .34) * .24);
+        binaryStarA.corona.scale.setScalar(1 + Math.sin(elapsed * 1.7) * .035);
+        binaryStarB.corona.scale.setScalar(1 + Math.sin(elapsed * 2.1 + 1.2) * .045);
+        blueGiant.corona.scale.setScalar(1 + Math.sin(elapsed * .8) * .025);
+        redGiant.corona.scale.setScalar(1 + Math.sin(elapsed * .62 + .8) * .03);
         dustMaterial.uniforms.uTime.value = elapsed;
         starLayers.forEach(({material, depth}) => { material.uniforms.uTime.value = elapsed + Math.abs(depth) * 0.04; });
         [planetA,planetB,moon,planetC,planetD,moonC,moonD,planetE,planetF,moonE].forEach((body)=>{
