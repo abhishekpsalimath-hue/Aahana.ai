@@ -1,5 +1,3 @@
-const DEFAULT_MESSAGE = "Video generation is not available in this environment yet.";
-
 export function getVideoGenerationReadiness(env = {}) {
   if (env.AAHANA_VIDEO_GENERATION_ENABLED !== "true") {
     return Object.freeze({
