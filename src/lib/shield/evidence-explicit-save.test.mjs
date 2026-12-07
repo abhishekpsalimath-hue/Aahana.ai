@@ -32,7 +32,6 @@ test("independently verified evidence remains locked and save button requires a 
   assert.ok(source.includes("disabled={!assessmentId||savingEvidence"));
 });
 
-
 const evidenceRoute = await readFile(new URL("../../app/api/shield/evidence/route.js", import.meta.url), "utf8");
 
 test("Shield evidence writes are authenticated, bounded, and restricted to the assessment owner", () => {
@@ -57,4 +56,20 @@ test("reviewer reads rely on RLS while reviewer accounts cannot use the owner-on
   assert.match(evidenceRoute, /RLS permits the owner and explicitly authorized reviewers to read evidence/);
   assert.doesNotMatch(evidenceRoute, /\.eq\("reviewer_id", user\.id\)/);
   assert.match(evidenceRoute, /\.eq\("user_id", user\.id\)/);
+});
+
+test("verified evidence returns an explicit conflict before the owner upsert", () => {
+  const lookup = evidenceRoute.indexOf('select("evidence_classification")');
+  const locked = evidenceRoute.indexOf('existingReview?.evidence_classification === "independently_verified"');
+  const conflict = evidenceRoute.indexOf("status: 409", locked);
+  const upsert = evidenceRoute.indexOf(".upsert({", locked);
+  assert.ok(lookup >= 0 && locked > lookup && conflict > locked && upsert > conflict);
+  assert.match(evidenceRoute, /existingReviewError/);
+  assert.match(evidenceRoute, /RLS remains the race-safe boundary/);
+});
+
+test("a concurrent verification race is translated from the RLS denial into a conflict", () => {
+  assert.match(evidenceRoute, /error\?\.code === "42501"/);
+  assert.match(evidenceRoute, /This evidence became locked while you were saving it/);
+  assert.match(evidenceRoute, /status: 409/);
 });
