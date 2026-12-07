@@ -618,6 +618,35 @@ if(uSurfaceStyle<.5){
     pulsarCore.userData.universeName = "Pulsar — rotating neutron star";
     quasarCore.userData.universeName = "Quasar — active galactic nucleus";
     supernovaCore.userData.universeName = "Supernova remnant";
+    // Give every raycast target a stable, meaningful name so selection never
+    // falls back to the unhelpful generic "Celestial object" label.
+    const selectableNames = [
+      [planetA, "Planet A — inner rocky world"],
+      [planetB, "Planet B — ringed gas giant"],
+      [moon, "Moon — inner system"],
+      [planetC, "Planet C — blue world"],
+      [planetD, "Planet D — outer rocky world"],
+      [moonC, "Moon C — outer system"],
+      [moonD, "Moon D — outer system"],
+      [planetE, "Planet E — ringed world"],
+      [planetF, "Planet F — distant world"],
+      [moonE, "Moon E — ringed planet satellite"],
+      [galaxy, "Spiral galaxy"],
+      [ellipticalGalaxy, "Elliptical galaxy"],
+      [barredGalaxy, "Barred spiral galaxy"],
+      [irregularGalaxy, "Irregular galaxy"],
+      [clusterGalaxyA, "Galaxy cluster — spiral member"],
+      [clusterGalaxyB, "Galaxy cluster — irregular member"],
+      [clusterGalaxyC, "Galaxy cluster — barred member"],
+      [clusterGalaxyD, "Galaxy cluster — dwarf member"],
+      [binaryStarA.core, "Binary system — blue star"],
+      [binaryStarB.core, "Binary system — red star"],
+      [blueGiant.core, "Blue giant star"],
+      [redGiant.core, "Red giant star"],
+    ];
+    selectableNames.forEach(([object, name]) => {
+      if (!object.userData.universeName) object.userData.universeName = name;
+    });
 
     // Dense, multi-scale stars with individual colour, size and subtle twinkle.
     const starLayers=[];
