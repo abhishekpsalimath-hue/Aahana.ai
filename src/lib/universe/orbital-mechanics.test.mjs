@@ -34,6 +34,28 @@ test("ascending node and periapsis rotations preserve orbital radius", () => {
   closeTo(Math.hypot(rotated.x, rotated.y, rotated.z), Math.hypot(reference.x, reference.y, reference.z), 1e-6);
 });
 
+test("near-parabolic eccentricity remains stable close to periapsis", () => {
+  const position = getKeplerianPosition({
+    semiMajorAxis: 1, eccentricity: .999999, meanAnomaly: 1e-9,
+  });
+  const radius = Math.hypot(position.x, position.y, position.z);
+  assert.ok(Number.isFinite(radius));
+  assert.ok(radius >= 1 - .999999 - 1e-12);
+  assert.ok(radius < 1e-5);
+});
+
+test("high-eccentricity orbit remains bounded over a full revolution", () => {
+  for (let index = 0; index <= 64; index += 1) {
+    const position = getKeplerianPosition({
+      semiMajorAxis: 3, eccentricity: .97, meanAnomaly: (index / 64) * Math.PI * 2,
+    });
+    const radius = Math.hypot(position.x, position.y, position.z);
+    assert.ok(Number.isFinite(radius));
+    assert.ok(radius >= 3 * (1 - .97) - 1e-8);
+    assert.ok(radius <= 3 * (1 + .97) + 1e-8);
+  }
+});
+
 test("mean anomaly wraps without changing the resulting position", () => {
   const a = getKeplerianPosition({ semiMajorAxis: 2, eccentricity: .6, meanAnomaly: .7 });
   const b = getKeplerianPosition({ semiMajorAxis: 2, eccentricity: .6, meanAnomaly: .7 + Math.PI * 8 });
