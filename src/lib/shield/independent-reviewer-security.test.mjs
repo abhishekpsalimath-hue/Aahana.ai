@@ -2,10 +2,10 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 
-const migrationUrl = new URL("../../../supabase/migrations/20261206000200_shield_independent_reviewer_authorization.sql", import.meta.url);
+const migrationUrl = new URL("../../../supabase/migrations/20261205203203_shield_independent_reviewer_authorization.sql", import.meta.url);
 const migration = await readFile(migrationUrl, "utf8");
-const ownershipGuard = await readFile(new URL("../../../supabase/migrations/20261206000300_shield_verification_parent_owner_guard.sql", import.meta.url), "utf8");
-const consolidatedPolicies = await readFile(new URL("../../../supabase/migrations/20261206000700_shield_consolidated_read_policies.sql", import.meta.url), "utf8");
+const ownershipGuard = await readFile(new URL("../../../supabase/migrations/20261205203310_shield_verification_parent_owner_guard.sql", import.meta.url), "utf8");
+const consolidatedPolicies = await readFile(new URL("../../../supabase/migrations/20261205204247_shield_consolidated_read_policies.sql", import.meta.url), "utf8");
 
 test("reviewer grants are owner-authorized, scoped, and revocable", () => {
   assert.match(migration, /p_reviewer_id\s*=\s*v_owner_id/);
