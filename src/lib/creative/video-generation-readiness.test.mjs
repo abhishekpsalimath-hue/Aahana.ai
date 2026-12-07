@@ -15,7 +15,8 @@ test("keeps paid video inference disabled unless explicitly enabled", () => {
 test("reports provider configuration as incomplete without revealing secret values", () => {
   const status = getVideoGenerationReadiness({
     AAHANA_VIDEO_GENERATION_ENABLED: "true",
-    CLOUDFLARE_ACCOUNT_ID: "configured",
+    CLOUDFLARE_ACCOUNT_ID: "private-account-value",
+    CLOUDFLARE_API_TOKEN: "private-token-value",
   });
   assert.equal(status.enabled, false);
   assert.equal(status.code, "video_provider_not_configured");
