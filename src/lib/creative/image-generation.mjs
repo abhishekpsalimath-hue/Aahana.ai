@@ -63,7 +63,7 @@ export function parseImageGenerationInput(body) {
 
   // A long locked series brief can crowd out the provider budget. Retain every
   // user-supplied series field and fall back to compact quality guidance first.
-  if (seriesPrompt.length > MAX_IMAGE_PROMPT_LENGTH) {
+  if (body?.series && seriesPrompt.length > MAX_IMAGE_PROMPT_LENGTH) {
     qualityPrompt = buildImagePrompt(prompt, "standard");
     seriesPrompt = buildImageSeriesPrompt(qualityPrompt, body?.series);
   }
