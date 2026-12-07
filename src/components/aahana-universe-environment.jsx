@@ -4,7 +4,7 @@ import { useEffect, useRef } from "react";
 import * as THREE from "three";
 import { getUniverseRenderProfile } from "@/lib/universe/render-quality.mjs";
 import { createCosmicDustField } from "@/lib/universe/cosmic-dust-field.mjs";
-import { getKeplerianOrbitPath, getKeplerianPosition } from "@/lib/universe/orbital-mechanics.mjs";
+import { getKeplerianMeanMotion, getKeplerianOrbitPath, getKeplerianPosition } from "@/lib/universe/orbital-mechanics.mjs";
 
 export default function AahanaUniverseEnvironment() {
   const hostRef = useRef(null);
@@ -576,6 +576,11 @@ if(uSurfaceStyle<.5){
       semiMajorAxis: 5.25, eccentricity: .31, inclination: .24,
       ascendingNode: -.4, argumentOfPeriapsis: .9,
     };
+    // Orbital periods now follow Kepler's third law instead of arbitrary
+    // animation speeds. The moon uses its planet's local gravitational scale.
+    const innerMeanMotion = getKeplerianMeanMotion(innerOrbitElements.semiMajorAxis, 1);
+    const moonMeanMotion = getKeplerianMeanMotion(moonOrbitElements.semiMajorAxis, .12);
+    const outerMeanMotion = getKeplerianMeanMotion(outerOrbitElements.semiMajorAxis, 1);
     makeOrbitGuide({ ...innerOrbitElements, tint: 0x8c83ba, opacity: .28 });
     makeOrbitGuide({ ...outerOrbitElements, tint: 0x6a8caa, opacity: .2 });
     const innerOrbit = new THREE.Group();
@@ -1001,16 +1006,16 @@ if(uSurfaceStyle<.5){
         irregularGalaxy.userData.galaxyMaterial.uniforms.uTime.value = elapsed;
         remoteSystem.rotation.y = elapsed * .008;
         const innerPosition = getKeplerianPosition({
-          ...innerOrbitElements, meanAnomaly: elapsed * .34,
+          ...innerOrbitElements, meanAnomaly: elapsed * innerMeanMotion,
         });
         planetG.position.set(innerPosition.x, innerPosition.y, innerPosition.z);
         planetGMoonOrbit.position.copy(planetG.position);
         const moonPosition = getKeplerianPosition({
-          ...moonOrbitElements, meanAnomaly: elapsed * .82,
+          ...moonOrbitElements, meanAnomaly: elapsed * moonMeanMotion,
         });
         moonF.position.set(moonPosition.x, moonPosition.y, moonPosition.z);
         const outerPosition = getKeplerianPosition({
-          ...outerOrbitElements, meanAnomaly: -elapsed * .12,
+          ...outerOrbitElements, meanAnomaly: -elapsed * outerMeanMotion,
         });
         planetH.position.set(outerPosition.x, outerPosition.y, outerPosition.z);
         planetHAtmosphere.position.copy(planetH.position);
