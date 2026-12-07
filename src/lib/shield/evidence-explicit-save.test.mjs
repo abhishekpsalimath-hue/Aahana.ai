@@ -22,7 +22,7 @@ test("explicit save persists the active assessment and preserves dirty state on 
   assert.match(saveHandler, /fetch\("\/api\/shield\/evidence"/);
   assert.match(saveHandler, /setDirtyEvidenceIds\(current=>current\.filter\(id=>id!==active\.id\)\)/);
   assert.match(saveHandler, /catch\(error\)/);
-  assert.match(saveHandler, /finally\{setSavingEvidence\(false\)\}/);
+  assert.match(saveHandler, /finally\s*\{\s*setSavingEvidence\(false\);\s*\}/);
 });
 
 test("independently verified evidence remains locked and save button requires a dirty saved assessment", () => {
