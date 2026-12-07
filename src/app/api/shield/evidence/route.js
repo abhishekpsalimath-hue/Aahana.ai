@@ -57,6 +57,11 @@ export async function POST(request) {
     remediation_owner: remediationOwner, due_date: dueDate, updated_at: new Date().toISOString()
   }, { onConflict: "assessment_id,control_id" })
     .select("id,assessment_id,control_id,review_status,evidence_reference,evidence_classification,remediation_owner,due_date,updated_at").single();
+  if (error?.code === "42501") {
+    return NextResponse.json({
+      error: "This evidence became locked while you were saving it. Reload the assessment before making further changes."
+    }, { status: 409 });
+  }
   if (error) return NextResponse.json({ error: "Could not persist evidence review." }, { status: 500 });
   return NextResponse.json({ review: data }, { status: 200 });
 }
