@@ -4,7 +4,7 @@ import { getVideoGenerationReadiness } from "./video-generation-readiness.mjs";
 
 test("keeps paid video inference disabled unless explicitly enabled", () => {
   const status = getVideoGenerationReadiness({
-    CLOUDFLARE_ACCOUNT_ID: "configured",
+    CLOUDFLARE_ACCOUNT_ID: "private-account-value",
     CLOUDFLARE_API_TOKEN: "configured",
   });
   assert.equal(status.enabled, false);
@@ -19,7 +19,7 @@ test("reports provider configuration as incomplete without revealing secret valu
   });
   assert.equal(status.enabled, false);
   assert.equal(status.code, "video_provider_not_configured");
-  assert.doesNotMatch(JSON.stringify(status), /configured/);
+  assert.doesNotMatch(JSON.stringify(status), /private-account-value|private-token-value/);
 });
 
 test("enables readiness only when feature gate and both private credentials exist", () => {
