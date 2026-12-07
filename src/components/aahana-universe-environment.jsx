@@ -300,6 +300,48 @@ if(uSurfaceStyle<.5){
     const clusters=new THREE.Points(clusterGeometry,new THREE.PointsMaterial({color:0xd9c7ff,size:compact?.035:.045,transparent:true,opacity:.58,depthWrite:false}));
     universe.add(clusters);
 
+    // Three restrained comet passes add scale and motion to the deep field.
+    // Each uses a tiny emissive head and a tapered, low-opacity trail.
+    const comets = Array.from({ length: 3 }, (_, index) => {
+      const comet = new THREE.Group();
+      comet.userData.orbit = {
+        radiusX: 9 + index * 3.2,
+        radiusY: 3.8 + index * 1.15,
+        depth: -17 - index * 9,
+        phase: index * 2.17,
+      };
+      const head = new THREE.Mesh(
+        new THREE.SphereGeometry(.055 + index * .012, 10, 8),
+        new THREE.MeshBasicMaterial({
+          color: index === 1 ? 0xa9e7f2 : 0xe5d8ff,
+          transparent: true,
+          opacity: .92,
+          blending: THREE.AdditiveBlending,
+          depthWrite: false,
+        })
+      );
+      const trailGeometry = new THREE.BufferGeometry().setFromPoints([
+        new THREE.Vector3(-3.8, 0, 0),
+        new THREE.Vector3(-2.7, 0, 0),
+        new THREE.Vector3(-1.6, 0, 0),
+        new THREE.Vector3(-.65, 0, 0),
+        new THREE.Vector3(-.12, 0, 0),
+      ]);
+      const trail = new THREE.Line(
+        trailGeometry,
+        new THREE.LineBasicMaterial({
+          color: index === 1 ? 0x6fbacb : 0x9f85d8,
+          transparent: true,
+          opacity: .32,
+          blending: THREE.AdditiveBlending,
+          depthWrite: false,
+        })
+      );
+      comet.add(trail, head);
+      universe.add(comet);
+      return comet;
+    });
+
 
     // Large-scale cosmic web: faint filaments connect distant galaxy-cluster nodes.
     // This is an artistic visualization of observed large-scale structure, not a literal map.
@@ -577,6 +619,18 @@ if(uSurfaceStyle<.5){
         disk.rotation.z = -.2 + elapsed * .018;
         innerDisk.rotation.z = -.2 - elapsed * .026;
         asteroidField.rotation.y = elapsed * .012;
+        comets.forEach((comet) => {
+          const { radiusX, radiusY, depth, phase } = comet.userData.orbit;
+          const angle = elapsed * .035 + phase;
+          comet.position.set(
+            Math.sin(angle) * radiusX,
+            Math.cos(angle * .74) * radiusY,
+            depth + Math.sin(angle * .5) * 2.5,
+          );
+          const tangentX = Math.cos(angle) * radiusX;
+          const tangentY = -Math.sin(angle * .74) * radiusY * .74;
+          comet.rotation.z = Math.atan2(tangentY, tangentX);
+        });
       }
       renderer.render(scene, camera);
     };
