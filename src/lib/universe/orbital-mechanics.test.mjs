@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { getKeplerianOrbitPath, getKeplerianPosition } from "./orbital-mechanics.mjs";
+import { getKeplerianMeanMotion, getKeplerianOrbitPath, getKeplerianPosition } from "./orbital-mechanics.mjs";
 
 const closeTo = (actual, expected, tolerance = 1e-8) => {
   assert.ok(Math.abs(actual - expected) <= tolerance, `expected ${actual} to be within ${tolerance} of ${expected}`);
@@ -92,4 +92,20 @@ test("rejects invalid orbital parameters", () => {
   assert.throws(() => getKeplerianPosition({ semiMajorAxis: 0 }), RangeError);
   assert.throws(() => getKeplerianPosition({ semiMajorAxis: 2, eccentricity: 1 }), RangeError);
   assert.throws(() => getKeplerianPosition({ semiMajorAxis: 2, inclination: Number.NaN }), TypeError);
+});
+
+test("Keplerian mean motion follows the third-law period relationship", () => {
+  const inner = getKeplerianMeanMotion(3);
+  const outer = getKeplerianMeanMotion(6);
+  closeTo(inner / outer, Math.sqrt(8));
+});
+
+test("mean motion scales with the central gravitational parameter", () => {
+  closeTo(getKeplerianMeanMotion(2, 4), 1);
+});
+
+test("mean motion rejects invalid physical parameters", () => {
+  assert.throws(() => getKeplerianMeanMotion(0), RangeError);
+  assert.throws(() => getKeplerianMeanMotion(2, -1), RangeError);
+  assert.throws(() => getKeplerianMeanMotion(Number.NaN), RangeError);
 });
