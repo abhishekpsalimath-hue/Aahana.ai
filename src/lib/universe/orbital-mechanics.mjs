@@ -58,3 +58,17 @@ export function getKeplerianPosition({
     z: -xPeri * sinNode + zInclined * cosNode,
   };
 }
+
+/**
+ * Sample an elliptic orbit with the same elements used by the animation.
+ * Returns plain positions so geometry/rendering remains a caller concern.
+ */
+export function getKeplerianOrbitPath(elements, segments = 128) {
+  if (!Number.isInteger(segments) || segments < 3 || segments > 4096) {
+    throw new RangeError("segments must be an integer between 3 and 4096");
+  }
+  return Array.from({ length: segments }, (_, index) => getKeplerianPosition({
+    ...elements,
+    meanAnomaly: (index / segments) * Math.PI * 2,
+  }));
+}
