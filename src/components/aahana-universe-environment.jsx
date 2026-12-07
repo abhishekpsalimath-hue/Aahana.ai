@@ -353,42 +353,6 @@ if(uSurfaceStyle<.5){
     moonE.position.set(14.5, 6.5, -43.8);
     universe.add(moonE);
 
-    // A second compact solar system with two planets and a satellite.
-    const remoteSystem = new THREE.Group();
-    remoteSystem.position.set(0, -8.5, -66);
-    universe.add(remoteSystem);
-    const remoteStar = makeStellarBody(.58, 0xffe0a0, 0xffa64d, [0, 0, 0]);
-    remoteSystem.add(remoteStar.group);
-    const makeOrbitGuide = (radius, tint, opacity) => {
-      const guide = new THREE.Mesh(new THREE.TorusGeometry(radius, .012, 4, compact ? 72 : 120),
-        new THREE.MeshBasicMaterial({ color: tint, transparent: true, opacity, depthWrite: false }));
-      guide.rotation.x = Math.PI / 2;
-      remoteSystem.add(guide);
-      return guide;
-    };
-    makeOrbitGuide(3.1, 0x8c83ba, .28);
-    makeOrbitGuide(5.25, 0x6a8caa, .2);
-    const innerOrbit = new THREE.Group();
-    remoteSystem.add(innerOrbit);
-    const planetG = makePlanet(.56, 0xd9a76b, 4, 92.7);
-    planetG.position.set(3.1, 0, 0);
-    innerOrbit.add(planetG);
-    const planetGMoonOrbit = new THREE.Group();
-    planetGMoonOrbit.position.copy(planetG.position);
-    innerOrbit.add(planetGMoonOrbit);
-    const moonF = makePlanet(.16, 0xb4cbd2, 2, 97.1);
-    moonF.position.set(.92, .08, 0);
-    planetGMoonOrbit.add(moonF);
-    const outerOrbit = new THREE.Group();
-    remoteSystem.add(outerOrbit);
-    const planetH = makePlanet(.82, 0x398b9a, 5, 103.4);
-    planetH.position.set(5.25, .12, 0);
-    outerOrbit.add(planetH);
-    const planetHAtmosphere = new THREE.Mesh(new THREE.SphereGeometry(.89, compact ? 20 : 32, compact ? 16 : 24),
-      new THREE.MeshBasicMaterial({ color: 0x58cbdc, transparent: true, opacity: .12, side: THREE.BackSide, depthWrite: false }));
-    planetHAtmosphere.position.copy(planetH.position);
-    outerOrbit.add(planetHAtmosphere);
-
     // Multi-band ice-and-dust rings, tilted away from the viewer for visible depth.
     const makeRingSystem = (planet, inner, outer, tint, opacity, tilt) => {
       const group = new THREE.Group();
@@ -501,6 +465,42 @@ if(uSurfaceStyle<.5){
     binarySystem.add(binaryStarA.group, binaryStarB.group);
     const blueGiant = makeStellarBody(.62, 0xb9dcff, 0x4d9dff, [-13.2, 5.4, -36]);
     const redGiant = makeStellarBody(.78, 0xffbd86, 0xff5b35, [14.4, -1.8, -40]);
+
+    // A second compact solar system with two planets and a satellite.
+    const remoteSystem = new THREE.Group();
+    remoteSystem.position.set(0, -8.5, -66);
+    universe.add(remoteSystem);
+    const remoteStar = makeStellarBody(.58, 0xffe0a0, 0xffa64d, [0, 0, 0]);
+    remoteSystem.add(remoteStar.group);
+    const makeOrbitGuide = (radius, tint, opacity) => {
+      const guide = new THREE.Mesh(new THREE.TorusGeometry(radius, .012, 4, compact ? 72 : 120),
+        new THREE.MeshBasicMaterial({ color: tint, transparent: true, opacity, depthWrite: false }));
+      guide.rotation.x = Math.PI / 2;
+      remoteSystem.add(guide);
+      return guide;
+    };
+    makeOrbitGuide(3.1, 0x8c83ba, .28);
+    makeOrbitGuide(5.25, 0x6a8caa, .2);
+    const innerOrbit = new THREE.Group();
+    remoteSystem.add(innerOrbit);
+    const planetG = makePlanet(.56, 0xd9a76b, 4, 92.7);
+    planetG.position.set(3.1, 0, 0);
+    innerOrbit.add(planetG);
+    const planetGMoonOrbit = new THREE.Group();
+    planetGMoonOrbit.position.copy(planetG.position);
+    innerOrbit.add(planetGMoonOrbit);
+    const moonF = makePlanet(.16, 0xb4cbd2, 2, 97.1);
+    moonF.position.set(.92, .08, 0);
+    planetGMoonOrbit.add(moonF);
+    const outerOrbit = new THREE.Group();
+    remoteSystem.add(outerOrbit);
+    const planetH = makePlanet(.82, 0x398b9a, 5, 103.4);
+    planetH.position.set(5.25, .12, 0);
+    outerOrbit.add(planetH);
+    const planetHAtmosphere = new THREE.Mesh(new THREE.SphereGeometry(.89, compact ? 20 : 32, compact ? 16 : 24),
+      new THREE.MeshBasicMaterial({ color: 0x58cbdc, transparent: true, opacity: .12, side: THREE.BackSide, depthWrite: false }));
+    planetHAtmosphere.position.copy(planetH.position);
+    outerOrbit.add(planetHAtmosphere);
     const selectableObjects = [
       planetA, planetB, moon, planetC, planetD, moonC, moonD, planetE, planetF, moonE,
       planetG, moonF, planetH, galaxy, ellipticalGalaxy, barredGalaxy, irregularGalaxy,
