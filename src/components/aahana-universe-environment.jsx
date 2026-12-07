@@ -76,15 +76,79 @@ export default function AahanaUniverseEnvironment() {
       cloud.position.set(x,y,z); cloud.rotation.z=seed*.13; universe.add(cloud); nebulaMaterials.push(material);
     });
 
-    // A distant spiral galaxy gives the starfield a recognizable cosmic landmark.
+    // A distant spiral galaxy: four logarithmic arms, a bright stellar bulge,
+    // turbulent star-forming knots and dark dust lanes give it a layered silhouette.
     const galaxyMaterial = new THREE.ShaderMaterial({
-      transparent:true,depthWrite:false,side:THREE.DoubleSide,
-      uniforms:{uTime:{value:0}},
-      vertexShader:nebulaVertex,
-      fragmentShader:"varying vec2 vUv; uniform float uTime; void main(){vec2 p=(vUv-.5)*2.0;float r=length(p);float a=atan(p.y,p.x);float arms=cos(a*3.0-r*13.0+sin(r*8.0)*.7-uTime*.025);float disk=exp(-r*3.1)*(1.0-smoothstep(.08,1.0,r));float core=exp(-r*r*38.0);float dust=smoothstep(.28,.9,arms)*disk;float alpha=clamp(dust*.42+core*.7,0.,.68);vec3 col=mix(vec3(.18,.34,.58),vec3(.72,.48,1.0),dust);col=mix(col,vec3(1.0,.78,.92),core*.85);gl_FragColor=vec4(col,alpha);}"
+      transparent: true,
+      depthWrite: false,
+      side: THREE.DoubleSide,
+      blending: THREE.AdditiveBlending,
+      uniforms: { uTime: { value: 0 } },
+      vertexShader: nebulaVertex,
+      fragmentShader: `varying vec2 vUv;
+        uniform float uTime;
+        float galaxyHash(vec2 p) {
+          return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453);
+        }
+        float galaxyNoise(vec2 p) {
+          vec2 i = floor(p);
+          vec2 f = fract(p);
+          f = f * f * (3.0 - 2.0 * f);
+          return mix(
+            mix(galaxyHash(i), galaxyHash(i + vec2(1.0, 0.0)), f.x),
+            mix(galaxyHash(i + vec2(0.0, 1.0)), galaxyHash(i + vec2(1.0, 1.0)), f.x),
+            f.y
+          );
+        }
+        float galaxyFbm(vec2 p) {
+          float value = 0.0;
+          float amplitude = 0.52;
+          for (int i = 0; i < 4; i++) {
+            value += galaxyNoise(p) * amplitude;
+            p *= 2.03;
+            amplitude *= 0.5;
+          }
+          return value;
+        }
+        void main() {
+          // Correct the plane's aspect ratio so the disk reads as a tilted galaxy,
+          // not a stretched circular gradient.
+          vec2 p = (vUv - 0.5) * vec2(2.0, 2.55);
+          float radius = length(p);
+          float angle = atan(p.y, p.x);
+          float safeRadius = max(radius, 0.035);
+          float spiralPhase = angle * 4.0 - log(safeRadius) * 4.65 - uTime * 0.012;
+          float armWave = cos(spiralPhase + sin(radius * 10.0) * 0.16);
+          float armCore = pow(max(armWave, 0.0), 10.0);
+          float armBody = smoothstep(-0.24, 0.82, armWave);
+          float disk = exp(-radius * 2.15) * (1.0 - smoothstep(0.78, 1.18, radius));
+          float bulge = exp(-radius * radius * 31.0);
+          float halo = exp(-radius * 4.2) * (1.0 - smoothstep(0.68, 1.0, radius));
+          float turbulence = galaxyFbm(p * vec2(13.0, 19.0) + vec2(uTime * 0.006, -uTime * 0.003));
+          float clumps = smoothstep(0.48, 0.82, turbulence) * armBody * disk;
+          float dustLane = smoothstep(0.58, 0.94, cos(spiralPhase - 0.42))
+            * smoothstep(0.16, 0.34, radius)
+            * (1.0 - smoothstep(0.68, 0.94, radius));
+          float fineStars = smoothstep(0.78, 0.96, galaxyNoise(p * 92.0 + turbulence * 7.0))
+            * disk * armBody;
+          vec3 outerColor = mix(vec3(0.10, 0.22, 0.42), vec3(0.30, 0.47, 0.78), turbulence);
+          vec3 armColor = mix(vec3(0.36, 0.31, 0.72), vec3(0.78, 0.58, 0.96), clamp(armCore + clumps, 0.0, 1.0));
+          vec3 color = mix(outerColor, armColor, clamp(armBody * 0.82, 0.0, 1.0));
+          color += vec3(0.20, 0.31, 0.48) * clumps;
+          color *= 1.0 - dustLane * 0.48;
+          color = mix(color, vec3(0.96, 0.78, 0.91), bulge * 0.92);
+          color += vec3(0.34, 0.25, 0.54) * halo * 0.42;
+          color += vec3(0.68, 0.78, 1.0) * fineStars * 0.38;
+          float alpha = clamp(disk * (0.10 + armBody * 0.26 + armCore * 0.23 + clumps * 0.22 + fineStars * 0.18)
+            + bulge * 0.64 + halo * 0.08, 0.0, 0.76);
+          alpha *= 1.0 - smoothstep(0.88, 1.12, radius);
+          gl_FragColor = vec4(color, alpha);
+        }`
     });
-    const galaxy = new THREE.Mesh(new THREE.PlaneGeometry(19,12),galaxyMaterial);
-    galaxy.position.set(-5.2,3.0,-38); galaxy.rotation.z=-.32; universe.add(galaxy);
+    const galaxy = new THREE.Mesh(new THREE.PlaneGeometry(19, 12), galaxyMaterial);
+    galaxy.position.set(-5.2, 3.0, -38);
+    galaxy.rotation.z = -0.32;
+    universe.add(galaxy);
 
     // Procedural planetary materials add moving surface structure without external textures.
     // The shader extends MeshStandardMaterial so Three.js keeps its normal lighting pipeline.
