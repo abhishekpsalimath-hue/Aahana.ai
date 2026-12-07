@@ -3,6 +3,7 @@
 import { useEffect, useRef } from "react";
 import * as THREE from "three";
 import { getUniverseRenderProfile } from "@/lib/universe/render-quality.mjs";
+import { createCosmicDustField } from "@/lib/universe/cosmic-dust-field.mjs";
 
 export default function AahanaUniverseEnvironment() {
   const hostRef = useRef(null);
@@ -11,7 +12,10 @@ export default function AahanaUniverseEnvironment() {
     if (!host) return undefined;
     let reducedMotion = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches === true;
     let compact = window.matchMedia?.("(max-width: 760px)").matches === true;
-    const renderProfile = () => getUniverseRenderProfile({ compact, devicePixelRatio: window.devicePixelRatio || 1, deviceMemory: navigator.deviceMemory, hardwareConcurrency: navigator.hardwareConcurrency });
+    const readRenderProfile = () => getUniverseRenderProfile({ compact, devicePixelRatio: window.devicePixelRatio || 1, deviceMemory: navigator.deviceMemory, hardwareConcurrency: navigator.hardwareConcurrency });
+    // Hardware capability hints are stable during a session. Recompute only when
+    // the viewport changes instead of querying them on every animation frame.
+    let activeRenderProfile = readRenderProfile();
     let renderer;
     try {
       renderer = new THREE.WebGLRenderer({ alpha: true, antialias: !compact, powerPreference: "high-performance" });
@@ -20,7 +24,7 @@ export default function AahanaUniverseEnvironment() {
       host.dataset.universeFallback = "true";
       return undefined;
     }
-    renderer.setPixelRatio(renderProfile().pixelRatio);
+    renderer.setPixelRatio(activeRenderProfile.pixelRatio);
     renderer.setClearColor(0x07050d, 0);
     renderer.outputColorSpace = THREE.SRGBColorSpace;
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
@@ -75,23 +79,184 @@ export default function AahanaUniverseEnvironment() {
       cloud.position.set(x,y,z); cloud.rotation.z=seed*.13; universe.add(cloud); nebulaMaterials.push(material);
     });
 
-    // A distant spiral galaxy gives the starfield a recognizable cosmic landmark.
+    // A distant spiral galaxy: four logarithmic arms, a bright stellar bulge,
+    // turbulent star-forming knots and dark dust lanes give it a layered silhouette.
     const galaxyMaterial = new THREE.ShaderMaterial({
-      transparent:true,depthWrite:false,side:THREE.DoubleSide,
-      uniforms:{uTime:{value:0}},
-      vertexShader:nebulaVertex,
-      fragmentShader:"varying vec2 vUv; uniform float uTime; void main(){vec2 p=(vUv-.5)*2.0;float r=length(p);float a=atan(p.y,p.x);float arms=cos(a*3.0-r*13.0+sin(r*8.0)*.7-uTime*.025);float disk=exp(-r*3.1)*(1.0-smoothstep(.08,1.0,r));float core=exp(-r*r*38.0);float dust=smoothstep(.28,.9,arms)*disk;float alpha=clamp(dust*.42+core*.7,0.,.68);vec3 col=mix(vec3(.18,.34,.58),vec3(.72,.48,1.0),dust);col=mix(col,vec3(1.0,.78,.92),core*.85);gl_FragColor=vec4(col,alpha);}"
+      transparent: true,
+      depthWrite: false,
+      side: THREE.DoubleSide,
+      blending: THREE.AdditiveBlending,
+      uniforms: { uTime: { value: 0 } },
+      vertexShader: nebulaVertex,
+      fragmentShader: `varying vec2 vUv;
+        uniform float uTime;
+        float galaxyHash(vec2 p) {
+          return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453);
+        }
+        float galaxyNoise(vec2 p) {
+          vec2 i = floor(p);
+          vec2 f = fract(p);
+          f = f * f * (3.0 - 2.0 * f);
+          return mix(
+            mix(galaxyHash(i), galaxyHash(i + vec2(1.0, 0.0)), f.x),
+            mix(galaxyHash(i + vec2(0.0, 1.0)), galaxyHash(i + vec2(1.0, 1.0)), f.x),
+            f.y
+          );
+        }
+        float galaxyFbm(vec2 p) {
+          float value = 0.0;
+          float amplitude = 0.52;
+          for (int i = 0; i < 4; i++) {
+            value += galaxyNoise(p) * amplitude;
+            p *= 2.03;
+            amplitude *= 0.5;
+          }
+          return value;
+        }
+        void main() {
+          // Correct the plane's aspect ratio so the disk reads as a tilted galaxy,
+          // not a stretched circular gradient.
+          vec2 p = (vUv - 0.5) * vec2(2.0, 2.55);
+          float radius = length(p);
+          float angle = atan(p.y, p.x);
+          float safeRadius = max(radius, 0.035);
+          float spiralPhase = angle * 4.0 - log(safeRadius) * 4.65 - uTime * 0.012;
+          float armWave = cos(spiralPhase + sin(radius * 10.0) * 0.16);
+          float armCore = pow(max(armWave, 0.0), 10.0);
+          float armBody = smoothstep(-0.24, 0.82, armWave);
+          float disk = exp(-radius * 2.15) * (1.0 - smoothstep(0.78, 1.18, radius));
+          float bulge = exp(-radius * radius * 31.0);
+          float halo = exp(-radius * 4.2) * (1.0 - smoothstep(0.68, 1.0, radius));
+          float turbulence = galaxyFbm(p * vec2(13.0, 19.0) + vec2(uTime * 0.006, -uTime * 0.003));
+          float clumps = smoothstep(0.48, 0.82, turbulence) * armBody * disk;
+          float dustLane = smoothstep(0.58, 0.94, cos(spiralPhase - 0.42))
+            * smoothstep(0.16, 0.34, radius)
+            * (1.0 - smoothstep(0.68, 0.94, radius));
+          float fineStars = smoothstep(0.78, 0.96, galaxyNoise(p * 92.0 + turbulence * 7.0))
+            * disk * armBody;
+          vec3 outerColor = mix(vec3(0.10, 0.22, 0.42), vec3(0.30, 0.47, 0.78), turbulence);
+          vec3 armColor = mix(vec3(0.36, 0.31, 0.72), vec3(0.78, 0.58, 0.96), clamp(armCore + clumps, 0.0, 1.0));
+          vec3 color = mix(outerColor, armColor, clamp(armBody * 0.82, 0.0, 1.0));
+          color += vec3(0.20, 0.31, 0.48) * clumps;
+          color *= 1.0 - dustLane * 0.48;
+          color = mix(color, vec3(0.96, 0.78, 0.91), bulge * 0.92);
+          color += vec3(0.34, 0.25, 0.54) * halo * 0.42;
+          color += vec3(0.68, 0.78, 1.0) * fineStars * 0.38;
+          float alpha = clamp(disk * (0.10 + armBody * 0.26 + armCore * 0.23 + clumps * 0.22 + fineStars * 0.18)
+            + bulge * 0.64 + halo * 0.08, 0.0, 0.76);
+          alpha *= 1.0 - smoothstep(0.88, 1.12, radius);
+          gl_FragColor = vec4(color, alpha);
+        }`
     });
-    const galaxy = new THREE.Mesh(new THREE.PlaneGeometry(19,12),galaxyMaterial);
-    galaxy.position.set(-5.2,3.0,-38); galaxy.rotation.z=-.32; universe.add(galaxy);
+    const galaxy = new THREE.Mesh(new THREE.PlaneGeometry(19, 12), galaxyMaterial);
+    galaxy.position.set(-5.2, 3.0, -38);
+    galaxy.rotation.z = -0.32;
+    universe.add(galaxy);
 
-    // Distant planets and a ringed world add scale without filling the screen with a ball.
-    const makePlanet=(radius,color)=>new THREE.Mesh(new THREE.SphereGeometry(radius,compact?28:48,compact?20:36),new THREE.MeshStandardMaterial({color,roughness:.82,metalness:.08,emissive:color,emissiveIntensity:.12}));
-    const planetA=makePlanet(1.18,0x65518e); planetA.position.set(8.0,3.5,-21); universe.add(planetA);
+    // Procedural planetary materials add moving surface structure without external textures.
+    // The shader extends MeshStandardMaterial so Three.js keeps its normal lighting pipeline.
+    const makePlanet=(radius,color,style=0,seed=1)=> {
+      const material=new THREE.MeshStandardMaterial({
+        color, roughness:style===1?.72:.88, metalness:.04,
+        emissive:color, emissiveIntensity:.075,
+      });
+      material.onBeforeCompile=(shader)=>{
+        shader.uniforms.uSurfaceTime={value:0};
+        shader.uniforms.uSurfaceSeed={value:seed};
+        shader.uniforms.uSurfaceStyle={value:style};
+        shader.vertexShader=shader.vertexShader
+          .replace("#include <common>","#include <common>\nvarying vec3 vPlanetPosition;")
+          .replace("#include <begin_vertex>","#include <begin_vertex>\nvPlanetPosition=position;");
+        shader.fragmentShader=shader.fragmentShader
+          .replace("#include <common>",`#include <common>
+varying vec3 vPlanetPosition;
+uniform float uSurfaceTime;
+uniform float uSurfaceSeed;
+uniform float uSurfaceStyle;
+float planetHash(vec3 p){p=fract(p*.3183099+.1);p*=17.0;return fract(p.x*p.y*p.z*(p.x+p.y+p.z));}
+float planetNoise(vec3 p){
+  vec3 i=floor(p),f=fract(p);f=f*f*(3.0-2.0*f);
+  return mix(mix(mix(planetHash(i),planetHash(i+vec3(1,0,0)),f.x),mix(planetHash(i+vec3(0,1,0)),planetHash(i+vec3(1,1,0)),f.x),f.y),
+    mix(mix(planetHash(i+vec3(0,0,1)),planetHash(i+vec3(1,0,1)),f.x),mix(planetHash(i+vec3(0,1,1)),planetHash(i+vec3(1,1,1)),f.x),f.y),f.z);
+}
+float planetFbm(vec3 p){float v=0.0,a=.5;for(int i=0;i<4;i++){v+=planetNoise(p)*a;p*=2.03;a*=.5;}return v;}`)
+          .replace("#include <color_fragment>",`#include <color_fragment>
+vec3 sphereDir=normalize(vPlanetPosition);
+float surfaceNoise=planetFbm(sphereDir*8.0+vec3(uSurfaceSeed+uSurfaceTime*.018));
+float fineNoise=planetFbm(sphereDir*27.0+uSurfaceSeed*2.7);
+float latitude=abs(sphereDir.y);
+if(uSurfaceStyle<.5){
+  float continents=smoothstep(.43,.61,surfaceNoise+fineNoise*.18);
+  float ridges=smoothstep(.48,.76,planetFbm(sphereDir*19.0+uSurfaceSeed*4.0));
+  vec3 lowland=mix(vec3(.12,.075,.22),vec3(.27,.16,.39),surfaceNoise);
+  vec3 highland=mix(vec3(.48,.35,.62),vec3(.78,.61,.82),ridges);
+  diffuseColor.rgb=mix(lowland,highland,continents);
+  diffuseColor.rgb*=.82+fineNoise*.32;
+}else{
+  float bands=sin((sphereDir.y*17.0+surfaceNoise*2.7+uSurfaceTime*.012)*3.14159);
+  float storm=planetFbm(sphereDir*vec3(12.0,5.0,12.0)+uSurfaceSeed);
+  vec3 bandA=vec3(.035,.19,.23);
+  vec3 bandB=vec3(.11,.39,.43);
+  vec3 bandC=vec3(.43,.69,.68);
+  vec3 gas=mix(bandA,bandB,smoothstep(-.25,.55,bands));
+  gas=mix(gas,bandC,smoothstep(.72,.9,storm)*.55);
+  diffuseColor.rgb=gas*(.88+fineNoise*.2);
+}
+`);
+        material.userData.surfaceShader=shader;
+      };
+      material.customProgramCacheKey=()=>`aahana-procedural-planet-${style}-v1`;
+      return new THREE.Mesh(new THREE.SphereGeometry(radius,compact?32:64,compact?24:48),material);
+    };
+    const planetA=makePlanet(1.18,0x65518e,0,2.4); planetA.position.set(8.0,3.5,-21); universe.add(planetA);
     const planetRing=new THREE.Mesh(new THREE.RingGeometry(1.48,2.05,96),new THREE.MeshBasicMaterial({color:0xb69bdf,transparent:true,opacity:.36,side:THREE.DoubleSide,depthWrite:false}));
     planetRing.position.copy(planetA.position); planetRing.rotation.set(1.12,.18,-.32); universe.add(planetRing);
-    const planetB=makePlanet(1.7,0x285d70); planetB.position.set(-10,-2.8,-34); universe.add(planetB);
-    const moon=makePlanet(.34,0xc0a8d9); moon.position.set(-7.8,-1.5,-28); universe.add(moon);
+    const planetB=makePlanet(1.7,0x285d70,1,8.1); planetB.position.set(-10,-2.8,-34); universe.add(planetB);
+    const moon=makePlanet(.34,0xc0a8d9,0,13.6); moon.position.set(-7.8,-1.5,-28); universe.add(moon);
+
+    // Two monumental foreground worlds establish scale and make the scene read as a
+    // navigable planetary system rather than a sparse star wallpaper.
+    const planetC = makePlanet(2.15, 0x315b70, 1, 21.4);
+    planetC.position.set(-7.2, 3.7, -23.5);
+    universe.add(planetC);
+    const planetD = makePlanet(2.75, 0x74558e, 0, 34.8);
+    planetD.position.set(9.4, -4.1, -31.5);
+    universe.add(planetD);
+
+    // Multi-band ice-and-dust rings, tilted away from the viewer for visible depth.
+    const makeRingSystem = (planet, inner, outer, tint, opacity, tilt) => {
+      const group = new THREE.Group();
+      const ring = new THREE.Mesh(
+        new THREE.RingGeometry(inner, outer, compact ? 96 : 160, 4),
+        new THREE.MeshStandardMaterial({
+          color: tint, roughness: 1, metalness: .08, side: THREE.DoubleSide,
+          transparent: true, opacity, depthWrite: false,
+          emissive: tint, emissiveIntensity: .12,
+        })
+      );
+      ring.rotation.x = Math.PI / 2;
+      group.add(ring);
+      const fineBand = new THREE.Mesh(
+        new THREE.RingGeometry(inner + (outer-inner)*.22, inner + (outer-inner)*.31, compact ? 96 : 160),
+        new THREE.MeshBasicMaterial({ color: 0xe0d2f5, transparent: true, opacity: opacity*.48, side: THREE.DoubleSide, depthWrite: false })
+      );
+      fineBand.rotation.x = Math.PI / 2;
+      group.add(fineBand);
+      group.position.copy(planet.position);
+      group.rotation.set(tilt, .18, -.28);
+      universe.add(group);
+      return group;
+    };
+    const ringsC = makeRingSystem(planetC, 2.55, 4.05, 0x9ab5c7, .27, 1.18);
+    const ringsD = makeRingSystem(planetD, 3.15, 5.1, 0xb99bcb, .2, .94);
+
+    // Small moons sit at distinct depths and follow quiet orbital paths.
+    const moonC = makePlanet(.42, 0xc8c0d8, 0, 42.1);
+    moonC.position.set(-3.7, 4.9, -21.8);
+    universe.add(moonC);
+    const moonD = makePlanet(.58, 0x6c8d9c, 1, 51.7);
+    moonD.position.set(6.1, -2.2, -28.2);
+    universe.add(moonD);
 
     // Thin Fresnel-lit atmospheric rims give the worlds a planetary horizon,
     // rather than the flat, uniformly glowing appearance of coloured bubbles.
@@ -111,10 +276,16 @@ export default function AahanaUniverseEnvironment() {
     };
     const atmosphereA=makeAtmosphere(planetA,0x9e83ff,1.085);
     const atmosphereB=makeAtmosphere(planetB,0x69c8df,1.075);
-    const selectableObjects = [planetA, planetB, moon, galaxy];
+    const atmosphereC=makeAtmosphere(planetC,0x75c7e8,1.065);
+    const atmosphereD=makeAtmosphere(planetD,0xc4a0ef,1.055);
+    const selectableObjects = [planetA, planetB, moon, planetC, planetD, moonC, moonD, galaxy];
     planetA.userData.universeName = "Violet planet";
     planetB.userData.universeName = "Ocean planet";
     moon.userData.universeName = "Moon";
+    planetC.userData.universeName = "Azure gas giant";
+    planetD.userData.universeName = "Violet terrestrial world";
+    moonC.userData.universeName = "Outer moon";
+    moonD.userData.universeName = "Ice moon";
     galaxy.userData.universeName = "Spiral galaxy";
 
     // Dense, multi-scale stars with individual colour, size and subtle twinkle.
@@ -141,12 +312,102 @@ export default function AahanaUniverseEnvironment() {
     addStarLayer(compact?650:1450,-25,76,compact?1.1:1.35,.72);
     addStarLayer(compact?300:750,-48,100,compact?.9:1.1,.52);
 
+    // A restrained volumetric dust field fills the gaps between star layers.
+    // One point-cloud draw call adds depth without creating hundreds of meshes.
+    const dustField = createCosmicDustField({
+      count: compact ? 360 : 920,
+      seed: 271828,
+      spread: 78,
+      depth: -31,
+    });
+    const dustGeometry = new THREE.BufferGeometry();
+    dustGeometry.setAttribute("position", new THREE.BufferAttribute(dustField.positions, 3));
+    dustGeometry.setAttribute("aSize", new THREE.BufferAttribute(dustField.sizes, 1));
+    dustGeometry.setAttribute("aTint", new THREE.BufferAttribute(dustField.colors, 3));
+    const dustMaterial = new THREE.ShaderMaterial({
+      transparent: true,
+      depthWrite: false,
+      blending: THREE.AdditiveBlending,
+      uniforms: { uTime: { value: 0 }, uPixelRatio: { value: renderer.getPixelRatio() } },
+      vertexShader: `attribute float aSize;
+        attribute vec3 aTint;
+        uniform float uTime;
+        uniform float uPixelRatio;
+        varying vec3 vTint;
+        varying float vPulse;
+        void main() {
+          vec3 drift = position;
+          drift.x += sin(uTime * .055 + position.y * .12) * .12;
+          drift.y += cos(uTime * .04 + position.x * .08) * .08;
+          vec4 mv = modelViewMatrix * vec4(drift, 1.0);
+          gl_Position = projectionMatrix * mv;
+          gl_PointSize = clamp(aSize * uPixelRatio * (128.0 / max(1.0, -mv.z)), 1.0, 10.0);
+          vTint = aTint;
+          vPulse = .72 + .28 * sin(uTime * .22 + position.x * .17 + position.z * .09);
+        }`,
+      fragmentShader: `varying vec3 vTint;
+        varying float vPulse;
+        void main() {
+          vec2 p = gl_PointCoord - .5;
+          float r = dot(p, p);
+          float haze = exp(-r * 18.0) * (1.0 - smoothstep(.16, .25, r));
+          float core = exp(-r * 72.0) * .22;
+          float alpha = (haze * .16 + core) * vPulse;
+          gl_FragColor = vec4(vTint, alpha);
+        }`,
+    });
+    const cosmicDust = new THREE.Points(dustGeometry, dustMaterial);
+    cosmicDust.frustumCulled = false;
+    universe.add(cosmicDust);
+
     // Compact star clusters create visible constellations and depth cues.
     const clusterPositions=[];
     for(let c=0;c<5;c++){const cx=(c-2)*5.1,cy=Math.sin(c*2.1)*3.2,cz=-18-c*5;for(let i=0;i<95;i++){const a=i*2.39996,r=Math.sqrt(i/95)*(1.1+(c%2)*.5);clusterPositions.push(cx+Math.cos(a)*r,cy+Math.sin(a)*r*.7,cz+(i%7)*.09);}}
     const clusterGeometry=new THREE.BufferGeometry(); clusterGeometry.setAttribute("position",new THREE.Float32BufferAttribute(clusterPositions,3));
     const clusters=new THREE.Points(clusterGeometry,new THREE.PointsMaterial({color:0xd9c7ff,size:compact?.035:.045,transparent:true,opacity:.58,depthWrite:false}));
     universe.add(clusters);
+
+    // Three restrained comet passes add scale and motion to the deep field.
+    // Each uses a tiny emissive head and a tapered, low-opacity trail.
+    const comets = Array.from({ length: 3 }, (_, index) => {
+      const comet = new THREE.Group();
+      comet.userData.orbit = {
+        radiusX: 9 + index * 3.2,
+        radiusY: 3.8 + index * 1.15,
+        depth: -17 - index * 9,
+        phase: index * 2.17,
+      };
+      const head = new THREE.Mesh(
+        new THREE.SphereGeometry(.055 + index * .012, 10, 8),
+        new THREE.MeshBasicMaterial({
+          color: index === 1 ? 0xa9e7f2 : 0xe5d8ff,
+          transparent: true,
+          opacity: .92,
+          blending: THREE.AdditiveBlending,
+          depthWrite: false,
+        })
+      );
+      const trailGeometry = new THREE.BufferGeometry().setFromPoints([
+        new THREE.Vector3(-3.8, 0, 0),
+        new THREE.Vector3(-2.7, 0, 0),
+        new THREE.Vector3(-1.6, 0, 0),
+        new THREE.Vector3(-.65, 0, 0),
+        new THREE.Vector3(-.12, 0, 0),
+      ]);
+      const trail = new THREE.Line(
+        trailGeometry,
+        new THREE.LineBasicMaterial({
+          color: index === 1 ? 0x6fbacb : 0x9f85d8,
+          transparent: true,
+          opacity: .32,
+          blending: THREE.AdditiveBlending,
+          depthWrite: false,
+        })
+      );
+      comet.add(trail, head);
+      universe.add(comet);
+      return comet;
+    });
 
 
     // Large-scale cosmic web: faint filaments connect distant galaxy-cluster nodes.
@@ -185,6 +446,55 @@ export default function AahanaUniverseEnvironment() {
     const clusterNodes = new THREE.Points(nodeGeometry, nodeMaterial);
     cosmicWeb.add(clusterNodes);
 
+    // A distant black hole with a hot, tilted accretion disk anchors the far field.
+    const blackHole = new THREE.Group();
+    blackHole.position.set(1.8, -5.8, -49);
+    universe.add(blackHole);
+    const eventHorizon = new THREE.Mesh(
+      new THREE.SphereGeometry(1.28, compact ? 32 : 56, compact ? 24 : 40),
+      new THREE.MeshBasicMaterial({ color: 0x020107 })
+    );
+    blackHole.add(eventHorizon);
+    const diskMaterial = new THREE.MeshBasicMaterial({
+      color: 0xb58aff, transparent: true, opacity: .72,
+      side: THREE.DoubleSide, blending: THREE.AdditiveBlending, depthWrite: false,
+    });
+    const disk = new THREE.Mesh(new THREE.TorusGeometry(2.05, .34, 12, compact ? 80 : 144), diskMaterial);
+    disk.rotation.set(1.18, .12, -.2);
+    blackHole.add(disk);
+    const innerDisk = new THREE.Mesh(
+      new THREE.TorusGeometry(1.62, .12, 10, compact ? 72 : 120),
+      new THREE.MeshBasicMaterial({ color: 0xf0c4ff, transparent: true, opacity: .58, blending: THREE.AdditiveBlending, depthWrite: false })
+    );
+    innerDisk.rotation.copy(disk.rotation);
+    blackHole.add(innerDisk);
+    const lensHalo = new THREE.Mesh(
+      new THREE.SphereGeometry(1.48, compact ? 24 : 40, compact ? 18 : 28),
+      new THREE.MeshBasicMaterial({ color: 0x5b3b91, transparent: true, opacity: .16, side: THREE.BackSide, blending: THREE.AdditiveBlending, depthWrite: false })
+    );
+    blackHole.add(lensHalo);
+
+    // A restrained asteroid belt gives the ringed system a physical scale cue.
+    const asteroidField = new THREE.Group();
+    asteroidField.position.copy(planetC.position);
+    universe.add(asteroidField);
+    const asteroidGeometry = new THREE.DodecahedronGeometry(.055, 0);
+    const asteroidMaterial = new THREE.MeshStandardMaterial({ color: 0x93879f, roughness: 1, metalness: .12 });
+    const asteroidCount = compact ? 90 : 170;
+    const asteroids = new THREE.InstancedMesh(asteroidGeometry, asteroidMaterial, asteroidCount);
+    const asteroidDummy = new THREE.Object3D();
+    for (let i = 0; i < asteroidCount; i++) {
+      const angle = i / asteroidCount * Math.PI * 2;
+      const radius = 4.55 + Math.sin(i * 12.71) * .42;
+      asteroidDummy.position.set(Math.cos(angle) * radius, Math.sin(i * 4.17) * .22, Math.sin(angle) * radius * .72);
+      const scale = .45 + ((i * 17) % 11) / 12;
+      asteroidDummy.scale.set(scale, scale * (.55 + (i % 3) * .18), scale);
+      asteroidDummy.rotation.set(i * .7, i * 1.13, i * .31);
+      asteroidDummy.updateMatrix();
+      asteroids.setMatrixAt(i, asteroidDummy.matrix);
+    }
+    asteroidField.add(asteroids);
+
     const motionQuery = window.matchMedia?.("(prefers-reduced-motion: reduce)");
     const compactQuery = window.matchMedia?.("(max-width: 760px)");
     const onMotionChange = (event) => { reducedMotion = event.matches; };
@@ -198,6 +508,10 @@ export default function AahanaUniverseEnvironment() {
     const shell = host.closest(".shell");
     const isBackgroundTarget = (target) => target === shell || target?.classList?.contains("space-background") || Boolean(target?.closest?.(".main-panel"));
     const onPointerDown = (event) => {
+      // Touch input must remain available for normal page scrolling. Camera orbit
+      // is intentionally a mouse/pen interaction; the visible +/- controls work
+      // across touch, keyboard and pointer devices.
+      if (event.pointerType === "touch" || (event.pointerType === "mouse" && event.button !== 0)) return;
       if (!isBackgroundTarget(event.target) || event.target?.closest?.("button,a,input,textarea,select,[contenteditable=true]")) return;
       const rect = host.getBoundingClientRect();
       if (event.clientX < rect.left || event.clientX > rect.right || event.clientY < rect.top || event.clientY > rect.bottom) return;
@@ -215,7 +529,6 @@ export default function AahanaUniverseEnvironment() {
       dragging = true;
       dragX = event.clientX;
       dragY = event.clientY;
-      if (event.pointerType === "touch") event.preventDefault();
     };
     const onPointerMove = (event) => {
       if (dragging) {
@@ -229,13 +542,18 @@ export default function AahanaUniverseEnvironment() {
         return;
       }
       const rect = host.getBoundingClientRect();
-      pointer.tx = ((event.clientX - rect.left) / Math.max(1, rect.width) - 0.5) * 0.42;
-      pointer.ty = ((event.clientY - rect.top) / Math.max(1, rect.height) - 0.5) * 0.16;
+      const inside = event.clientX >= rect.left && event.clientX <= rect.right
+        && event.clientY >= rect.top && event.clientY <= rect.bottom;
+      pointer.tx = inside ? ((event.clientX - rect.left) / Math.max(1, rect.width) - 0.5) * 0.42 : 0;
+      pointer.ty = inside ? ((event.clientY - rect.top) / Math.max(1, rect.height) - 0.5) * 0.16 : 0;
     };
     const onPointerUp = () => { dragging = false; };
     // Preserve normal document scrolling; use the conventional Ctrl/trackpad-pinch gesture to zoom.
     const onWheel = (event) => {
-      if (!event.ctrlKey || event.target?.closest?.("input,textarea,select,[contenteditable=true]")) return;
+      // The listener is attached at window capture so pinch-to-zoom is observed
+      // consistently, but it must never intercept gestures outside this canvas.
+      if (!host.contains(event.target) || !event.ctrlKey
+        || event.target?.closest?.("input,textarea,select,[contenteditable=true]")) return;
       cameraDistance = THREE.MathUtils.clamp(cameraDistance + Math.sign(event.deltaY) * 1.4, 9, 32);
       if (event.cancelable) event.preventDefault();
     };
@@ -255,11 +573,33 @@ export default function AahanaUniverseEnvironment() {
     let frame = 0;
     let last = 0;
     let disposed = false;
+    let inView = true;
+    let visibilityObserver = null;
+    let contextLost = false;
+    const onContextLost = (event) => {
+      event.preventDefault();
+      contextLost = true;
+      if (frame) cancelAnimationFrame(frame);
+      frame = 0;
+      host.dataset.universeContext = "lost";
+    };
+    const onContextRestored = () => {
+      if (disposed) return;
+      contextLost = false;
+      delete host.dataset.universeContext;
+      resize();
+      if (inView && !document.hidden && !frame) {
+        last = 0;
+        frame = requestAnimationFrame(draw);
+      }
+    };
+    renderer.domElement.addEventListener("webglcontextlost", onContextLost, false);
+    renderer.domElement.addEventListener("webglcontextrestored", onContextRestored, false);
     const onVisibilityChange = () => {
       if (document.hidden) {
         if (frame) cancelAnimationFrame(frame);
         frame = 0;
-      } else if (!disposed && !frame) {
+      } else if (!disposed && !contextLost && inView && !frame) {
         last = 0;
         frame = requestAnimationFrame(draw);
       }
@@ -268,7 +608,15 @@ export default function AahanaUniverseEnvironment() {
     const resize = () => {
       const width = Math.max(1, host.clientWidth);
       const height = Math.max(1, host.clientHeight);
-      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, compact ? 1 : 1.35));
+      activeRenderProfile = readRenderProfile();
+      renderer.setPixelRatio(activeRenderProfile.pixelRatio);
+      const pixelRatio = renderer.getPixelRatio();
+      // Star point sizes are expressed in physical pixels by the custom shader.
+      // Keep them synchronized when a compact breakpoint or display scale changes.
+      starLayers.forEach(({ material }) => {
+        if (material.uniforms.uPixelRatio) material.uniforms.uPixelRatio.value = pixelRatio;
+      });
+      dustMaterial.uniforms.uPixelRatio.value = pixelRatio;
       renderer.setSize(width, height, false);
       camera.aspect = width / height;
       camera.fov = compact ? 48 : 43;
@@ -276,12 +624,25 @@ export default function AahanaUniverseEnvironment() {
     };
     const observer = new ResizeObserver(resize);
     observer.observe(host);
+    if (typeof IntersectionObserver !== "undefined") {
+      visibilityObserver = new IntersectionObserver(([entry]) => {
+        inView = Boolean(entry?.isIntersecting);
+        if (!inView) {
+          if (frame) cancelAnimationFrame(frame);
+          frame = 0;
+        } else if (!disposed && !contextLost && !document.hidden && !frame) {
+          last = 0;
+          frame = requestAnimationFrame(draw);
+        }
+      }, { threshold: 0.01 });
+      visibilityObserver.observe(host);
+    }
     resize();
     const clock = new THREE.Clock();
     const draw = (time) => {
-      if (disposed || document.hidden) return;
+      if (disposed || contextLost || document.hidden || !inView) { frame = 0; return; }
       frame = requestAnimationFrame(draw);
-      if (time - last < renderProfile().frameIntervalMs) return;
+      if (time - last < activeRenderProfile.frameIntervalMs) return;
       last = time;
       const elapsed = clock.getElapsedTime();
       pointer.x += (pointer.tx - pointer.x) * 0.035;
@@ -302,26 +663,58 @@ export default function AahanaUniverseEnvironment() {
         universe.rotation.x = Math.sin(elapsed * 0.025) * 0.009 - pointer.y * 0.025;
         nebulaMaterials.forEach((material, index) => { material.uniforms.uTime.value = elapsed + index * 7.0; });
         galaxyMaterial.uniforms.uTime.value = elapsed;
+        dustMaterial.uniforms.uTime.value = elapsed;
         starLayers.forEach(({material, depth}) => { material.uniforms.uTime.value = elapsed + Math.abs(depth) * 0.04; });
+        [planetA,planetB,moon,planetC,planetD,moonC,moonD].forEach((body)=>{
+          const shader=body.material.userData.surfaceShader;
+          if(shader) shader.uniforms.uSurfaceTime.value=elapsed;
+        });
         planetA.rotation.y = elapsed * 0.025;
         planetB.rotation.y = -elapsed * 0.018;
         atmosphereA.rotation.y = elapsed * 0.025;
         atmosphereB.rotation.y = -elapsed * 0.018;
+        planetC.rotation.y = elapsed * 0.012;
+        planetD.rotation.y = -elapsed * 0.009;
+        moonC.rotation.y = elapsed * 0.04;
+        moonD.rotation.y = -elapsed * 0.03;
+        atmosphereC.rotation.y = elapsed * 0.012;
+        atmosphereD.rotation.y = -elapsed * 0.009;
+        ringsC.rotation.y = Math.sin(elapsed * 0.025) * 0.025;
+        ringsD.rotation.y = Math.cos(elapsed * 0.018) * 0.02;
         planetRing.rotation.z = -0.32 + Math.sin(elapsed * 0.08) * 0.025;
         clusters.rotation.y = Math.sin(elapsed * 0.06) * 0.025;
         cosmicWeb.rotation.y = Math.sin(elapsed * 0.018) * 0.012;
+        disk.rotation.z = -.2 + elapsed * .018;
+        innerDisk.rotation.z = -.2 - elapsed * .026;
+        asteroidField.rotation.y = elapsed * .012;
+        comets.forEach((comet) => {
+          const { radiusX, radiusY, depth, phase } = comet.userData.orbit;
+          const angle = elapsed * .035 + phase;
+          comet.position.set(
+            Math.sin(angle) * radiusX,
+            Math.cos(angle * .74) * radiusY,
+            depth + Math.sin(angle * .5) * 2.5,
+          );
+          const tangentX = Math.cos(angle) * radiusX;
+          const tangentY = -Math.sin(angle * .74) * radiusY * .74;
+          comet.rotation.z = Math.atan2(tangentY, tangentX);
+        });
       }
       renderer.render(scene, camera);
     };
-    frame = requestAnimationFrame(draw);
+    if (inView && !document.hidden) frame = requestAnimationFrame(draw);
 
     return () => {
       disposed = true;
       cancelAnimationFrame(frame);
       document.removeEventListener("visibilitychange", onVisibilityChange);
+      renderer.domElement.removeEventListener("webglcontextlost", onContextLost, false);
+      renderer.domElement.removeEventListener("webglcontextrestored", onContextRestored, false);
+      delete host.dataset.universeContext;
       motionQuery?.removeEventListener?.("change", onMotionChange);
       compactQuery?.removeEventListener?.("change", onCompactChange);
       observer.disconnect();
+      visibilityObserver?.disconnect();
       window.removeEventListener("pointerdown", onPointerDown, true);
       window.removeEventListener("pointermove", onPointerMove, true);
       window.removeEventListener("pointerup", onPointerUp, true);
