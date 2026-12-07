@@ -547,15 +547,41 @@ if(uSurfaceStyle<.5){
     universe.add(remoteSystem);
     const remoteStar = makeStellarBody(.58, 0xffe0a0, 0xffa64d, [0, 0, 0]);
     remoteSystem.add(remoteStar.group);
-    const makeOrbitGuide = (radius, tint, opacity) => {
-      const guide = new THREE.Mesh(new THREE.TorusGeometry(radius, .012, 4, compact ? 72 : 120),
-        new THREE.MeshBasicMaterial({ color: tint, transparent: true, opacity, depthWrite: false }));
-      guide.rotation.x = Math.PI / 2;
-      remoteSystem.add(guide);
+    const makeOrbitGuide = ({
+      semiMajorAxis, eccentricity = 0, inclination = 0, ascendingNode = 0,
+      argumentOfPeriapsis = 0, tint, opacity, parent = remoteSystem,
+    }) => {
+      // Draw the same Keplerian path used by the moving body, not a decorative
+      // circular torus that disagrees with the actual eccentric/inclined orbit.
+      const segments = compact ? 96 : 160;
+      const points = Array.from({ length: segments }, (_, index) => {
+        const position = getKeplerianPosition({
+          semiMajorAxis, eccentricity, inclination, ascendingNode,
+          argumentOfPeriapsis, meanAnomaly: (index / segments) * Math.PI * 2,
+        });
+        return new THREE.Vector3(position.x, position.y, position.z);
+      });
+      const geometry = new THREE.BufferGeometry().setFromPoints(points);
+      const guide = new THREE.LineLoop(geometry, new THREE.LineBasicMaterial({
+        color: tint, transparent: true, opacity, depthWrite: false,
+      }));
+      parent.add(guide);
       return guide;
     };
-    makeOrbitGuide(3.1, 0x8c83ba, .28);
-    makeOrbitGuide(5.25, 0x6a8caa, .2);
+    const innerOrbitElements = {
+      semiMajorAxis: 3.1, eccentricity: .16, inclination: .12,
+      ascendingNode: .35, argumentOfPeriapsis: .42,
+    };
+    const moonOrbitElements = {
+      semiMajorAxis: .92, eccentricity: .08, inclination: .28,
+      ascendingNode: .7, argumentOfPeriapsis: .2,
+    };
+    const outerOrbitElements = {
+      semiMajorAxis: 5.25, eccentricity: .31, inclination: .24,
+      ascendingNode: -.4, argumentOfPeriapsis: .9,
+    };
+    makeOrbitGuide({ ...innerOrbitElements, tint: 0x8c83ba, opacity: .28 });
+    makeOrbitGuide({ ...outerOrbitElements, tint: 0x6a8caa, opacity: .2 });
     const innerOrbit = new THREE.Group();
     remoteSystem.add(innerOrbit);
     const planetG = makePlanet(.56, 0xd9a76b, 4, 92.7);
@@ -567,6 +593,7 @@ if(uSurfaceStyle<.5){
     const moonF = makePlanet(.16, 0xb4cbd2, 2, 97.1);
     moonF.position.set(.92, .08, 0);
     planetGMoonOrbit.add(moonF);
+    makeOrbitGuide({ ...moonOrbitElements, tint: 0xa7d8e2, opacity: .24, parent: planetGMoonOrbit });
     const outerOrbit = new THREE.Group();
     remoteSystem.add(outerOrbit);
     const planetH = makePlanet(.82, 0x398b9a, 5, 103.4);
@@ -978,19 +1005,16 @@ if(uSurfaceStyle<.5){
         irregularGalaxy.userData.galaxyMaterial.uniforms.uTime.value = elapsed;
         remoteSystem.rotation.y = elapsed * .008;
         const innerPosition = getKeplerianPosition({
-          semiMajorAxis: 3.1, eccentricity: .16, inclination: .12,
-          ascendingNode: .35, argumentOfPeriapsis: .42, meanAnomaly: elapsed * .34,
+          ...innerOrbitElements, meanAnomaly: elapsed * .34,
         });
         planetG.position.set(innerPosition.x, innerPosition.y, innerPosition.z);
         planetGMoonOrbit.position.copy(planetG.position);
         const moonPosition = getKeplerianPosition({
-          semiMajorAxis: .92, eccentricity: .08, inclination: .28,
-          ascendingNode: .7, argumentOfPeriapsis: .2, meanAnomaly: elapsed * .82,
+          ...moonOrbitElements, meanAnomaly: elapsed * .82,
         });
         moonF.position.set(moonPosition.x, moonPosition.y, moonPosition.z);
         const outerPosition = getKeplerianPosition({
-          semiMajorAxis: 5.25, eccentricity: .31, inclination: .24,
-          ascendingNode: -.4, argumentOfPeriapsis: .9, meanAnomaly: -elapsed * .12,
+          ...outerOrbitElements, meanAnomaly: -elapsed * .12,
         });
         planetH.position.set(outerPosition.x, outerPosition.y, outerPosition.z);
         planetHAtmosphere.position.copy(planetH.position);
