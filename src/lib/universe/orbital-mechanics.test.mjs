@@ -101,7 +101,7 @@ test("Keplerian mean motion follows the third-law period relationship", () => {
 });
 
 test("mean motion scales with the central gravitational parameter", () => {
-  closeTo(getKeplerianMeanMotion(2, 4), 1);
+  closeTo(getKeplerianMeanMotion(2, 4), Math.sqrt(4 / 8));
 });
 
 test("mean motion rejects invalid physical parameters", () => {
