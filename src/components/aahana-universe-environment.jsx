@@ -641,7 +641,7 @@ if(uSurfaceStyle<.5){
       [clusterGalaxyD, "Galaxy cluster — dwarf member"],
       [binaryStarA.core, "Binary system — blue star"],
       [binaryStarB.core, "Binary system — red star"],
-      [blueGiant.core, "Blue giant star"],
+      [blueGiant.core, "Blue giant star with solar-flare loops"],
       [redGiant.core, "Red giant star"],
     ];
     selectableNames.forEach(([object, name]) => {
