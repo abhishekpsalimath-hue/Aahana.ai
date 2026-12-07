@@ -16,9 +16,9 @@ export async function resolveServerWorkspaceContext({
   supabase,
   requestedTenantId,
   permission,
-  mfaVerified = false,
-  humanApproval = false,
   resolveMembership,
+  verifyMfa,
+  verifyHumanApproval,
 } = {}) {
   if (!supabase?.auth || typeof supabase.auth.getUser !== "function" ||
       typeof resolveMembership !== "function" ||
@@ -52,13 +52,32 @@ export async function resolveServerWorkspaceContext({
     return { ok: false, status: 403, error: "An active workspace membership could not be verified.", context: null };
   }
 
+  // Step-up evidence must be derived by trusted server callbacks, never
+  // accepted as a boolean from a request body or an untrusted caller.
+  let mfaVerified = false;
+  let humanApproval = false;
+  try {
+    if (["members.manage", "integrations.manage", "security.manage", "data.export"].includes(permission)) {
+      mfaVerified = typeof verifyMfa === "function"
+        ? await verifyMfa({ supabase, userId: user.id, tenantId: requestedTenantId })
+        : false;
+    }
+    if (permission === "data.export") {
+      humanApproval = typeof verifyHumanApproval === "function"
+        ? await verifyHumanApproval({ userId: user.id, tenantId: requestedTenantId, permission })
+        : false;
+    }
+  } catch {
+    return { ok: false, status: 403, error: "Required step-up evidence could not be verified.", context: null };
+  }
+
   const decision = authorizeWorkspaceAction({
     actorTenantId: validated.membership.tenantId,
     resourceTenantId: requestedTenantId,
     role: validated.membership.role,
     permission,
-    mfaVerified,
-    humanApproval,
+    mfaVerified: mfaVerified === true,
+    humanApproval: humanApproval === true,
   });
   if (!decision.allowed) {
     return { ok: false, status: 403, error: decision.reason, context: null };
