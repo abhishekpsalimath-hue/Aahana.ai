@@ -4,6 +4,7 @@ import { createReferenceImageFile } from "@/lib/creative/reference-image-file.mj
 import { inferSpeechLanguage } from "@/lib/chat/speech-language.mjs";
 import { selectSpeechVoice } from "@/lib/chat/speech-voice-selection.mjs";
 import { createSpeechSessionGate } from "@/lib/chat/speech-session-gate.mjs";
+import { splitSpeechText } from "@/lib/chat/speech-utterance-chunks.mjs";
 import AahanaUniverseEnvironment from "@/components/aahana-universe-environment";
 import AstronautCompanion from "./astronaut-companion";
 
@@ -434,19 +435,33 @@ export default function Home({ userEmail = "", aiEnabled = false }) {
     const wasAlreadySpeaking = speakingMessage === index;
     cancelSpeechOutput();
     if (wasAlreadySpeaking) return;
+    const chunks = splitSpeechText(text);
+    if (!chunks.length) return;
     const session = speechSessionGate.begin();
-    const utterance = new SpeechSynthesisUtterance(String(text || ""));
-    utterance.lang = inferSpeechLanguage(text, navigator.language || "en-IN");
-    const matchingVoice = selectSpeechVoice(window.speechSynthesis.getVoices(), utterance.lang);
-    if (matchingVoice) utterance.voice = matchingVoice;
-    utterance.onend = () => {
-      if (speechSessionGate.isCurrent(session)) setSpeakingMessage(null);
-    };
-    utterance.onerror = () => {
-      if (speechSessionGate.isCurrent(session)) setSpeakingMessage(null);
+    const language = inferSpeechLanguage(text, navigator.language || "en-IN");
+    const matchingVoice = selectSpeechVoice(window.speechSynthesis.getVoices(), language);
+    let nextChunk = 0;
+    const speakNextChunk = () => {
+      if (!speechSessionGate.isCurrent(session)) return;
+      if (nextChunk >= chunks.length) {
+        setSpeakingMessage(null);
+        return;
+      }
+      const utterance = new SpeechSynthesisUtterance(chunks[nextChunk++]);
+      utterance.lang = language;
+      if (matchingVoice) utterance.voice = matchingVoice;
+      utterance.onend = speakNextChunk;
+      utterance.onerror = () => {
+        if (speechSessionGate.isCurrent(session)) {
+          window.speechSynthesis.cancel();
+          setSpeakingMessage(null);
+          setError("Spoken response stopped before it finished. Tap the speaker to try again.");
+        }
+      };
+      window.speechSynthesis.speak(utterance);
     };
     setSpeakingMessage(index);
-    window.speechSynthesis.speak(utterance);
+    speakNextChunk();
   }
 
   async function toggleMemoryPanel() {
