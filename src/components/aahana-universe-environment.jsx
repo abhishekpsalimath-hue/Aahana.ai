@@ -4,7 +4,7 @@ import { useEffect, useRef } from "react";
 import * as THREE from "three";
 import { getUniverseRenderProfile } from "@/lib/universe/render-quality.mjs";
 import { createCosmicDustField } from "@/lib/universe/cosmic-dust-field.mjs";
-import { getKeplerianPosition } from "@/lib/universe/orbital-mechanics.mjs";
+import { getKeplerianOrbitPath, getKeplerianPosition } from "@/lib/universe/orbital-mechanics.mjs";
 
 export default function AahanaUniverseEnvironment() {
   const hostRef = useRef(null);
@@ -554,13 +554,9 @@ if(uSurfaceStyle<.5){
       // Draw the same Keplerian path used by the moving body, not a decorative
       // circular torus that disagrees with the actual eccentric/inclined orbit.
       const segments = compact ? 96 : 160;
-      const points = Array.from({ length: segments }, (_, index) => {
-        const position = getKeplerianPosition({
-          semiMajorAxis, eccentricity, inclination, ascendingNode,
-          argumentOfPeriapsis, meanAnomaly: (index / segments) * Math.PI * 2,
-        });
-        return new THREE.Vector3(position.x, position.y, position.z);
-      });
+      const points = getKeplerianOrbitPath({
+        semiMajorAxis, eccentricity, inclination, ascendingNode, argumentOfPeriapsis,
+      }, segments).map(({ x, y, z }) => new THREE.Vector3(x, y, z));
       const geometry = new THREE.BufferGeometry().setFromPoints(points);
       const guide = new THREE.LineLoop(geometry, new THREE.LineBasicMaterial({
         color: tint, transparent: true, opacity, depthWrite: false,
