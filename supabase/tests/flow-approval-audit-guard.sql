@@ -40,7 +40,11 @@ insert into public.flow_workflows(
   ('10000000-0000-4000-8000-000000000002',
    '00000000-0000-4000-8000-000000000002',
    'other-owner-workflow', 'Other owner workflow',
-   '{"id":"other-owner-workflow","name":"Other owner workflow","steps":[]}'::jsonb, 'draft', 1);
+   '{"id":"other-owner-workflow","name":"Other owner workflow","steps":[]}'::jsonb, 'draft', 1),
+  ('10000000-0000-4000-8000-000000000003',
+   '00000000-0000-4000-8000-000000000001',
+   'archived-workflow', 'Archived workflow',
+   '{"id":"archived-workflow","name":"Archived workflow","steps":[]}'::jsonb, 'archived', 1);
 
 insert into public.shield_assessments(
   id, user_id, title, scope, authorization_note, authorization_expires_at
@@ -59,6 +63,8 @@ declare
   v_result jsonb;
   v_count integer;
   v_blocked_child boolean := false;
+  v_submit_blocked boolean := false;
+  v_archived_submit_blocked boolean := false;
 begin
   begin
     insert into public.flow_approval_events(
@@ -96,6 +102,32 @@ begin
 
   if v_count <> 1 then
     raise exception 'Approval RPC did not persist exactly one owner-scoped event';
+  end if;
+
+  begin
+    perform public.flow_record_approval(
+      '10000000-0000-4000-8000-000000000001',
+      'submitted',
+      'resubmission from approved state must be rejected'
+    );
+  exception when invalid_parameter_value then
+    v_submit_blocked := true;
+  end;
+  if not v_submit_blocked then
+    raise exception 'An approved workflow was allowed to return to pending approval';
+  end if;
+
+  begin
+    perform public.flow_record_approval(
+      '10000000-0000-4000-8000-000000000003',
+      'submitted',
+      'submission of archived workflow must be rejected'
+    );
+  exception when invalid_parameter_value then
+    v_archived_submit_blocked := true;
+  end;
+  if not v_archived_submit_blocked then
+    raise exception 'An archived workflow was allowed to be submitted';
   end if;
 
   begin
