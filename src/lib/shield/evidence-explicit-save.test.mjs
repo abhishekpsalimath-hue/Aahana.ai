@@ -68,3 +68,9 @@ test("verified evidence returns an explicit conflict before the owner upsert", (
   assert.match(evidenceRoute, /existingReviewError/);
   assert.match(evidenceRoute, /RLS remains the race-safe boundary/);
 });
+
+test("a concurrent verification race is translated from the RLS denial into a conflict", () => {
+  assert.match(evidenceRoute, /error\?\.code === "42501"/);
+  assert.match(evidenceRoute, /This evidence became locked while you were saving it/);
+  assert.match(evidenceRoute, /status: 409/);
+});
