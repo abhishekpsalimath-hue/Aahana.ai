@@ -157,7 +157,7 @@ export default function AahanaUniverseEnvironment() {
     // The shader extends MeshStandardMaterial so Three.js keeps its normal lighting pipeline.
     const makePlanet=(radius,color,style=0,seed=1)=> {
       const material=new THREE.MeshStandardMaterial({
-        color, roughness:style===1?.72:.88, metalness:.04,
+        color, roughness:style===1?.72:style===2?.96:style===3?.68:.88, metalness:style===3?.16:.04,
         emissive:color, emissiveIntensity:.075,
       });
       material.onBeforeCompile=(shader)=>{
@@ -192,7 +192,7 @@ if(uSurfaceStyle<.5){
   vec3 highland=mix(vec3(.48,.35,.62),vec3(.78,.61,.82),ridges);
   diffuseColor.rgb=mix(lowland,highland,continents);
   diffuseColor.rgb*=.82+fineNoise*.32;
-}else{
+ }else if(uSurfaceStyle<1.5){
   float bands=sin((sphereDir.y*17.0+surfaceNoise*2.7+uSurfaceTime*.012)*3.14159);
   float storm=planetFbm(sphereDir*vec3(12.0,5.0,12.0)+uSurfaceSeed);
   vec3 bandA=vec3(.035,.19,.23);
@@ -201,6 +201,25 @@ if(uSurfaceStyle<.5){
   vec3 gas=mix(bandA,bandB,smoothstep(-.25,.55,bands));
   gas=mix(gas,bandC,smoothstep(.72,.9,storm)*.55);
   diffuseColor.rgb=gas*(.88+fineNoise*.2);
+}else if(uSurfaceStyle<2.5){
+  float iceNoise=planetFbm(sphereDir*vec3(18.0,24.0,18.0)+uSurfaceSeed*3.0);
+  float fracture=pow(1.0-abs(planetNoise(sphereDir*42.0+uSurfaceSeed*5.0)-.5)*2.0,8.0);
+  float polar= smoothstep(.35,.92,latitude);
+  vec3 deepIce=vec3(.10,.31,.42);
+  vec3 brightIce=vec3(.66,.88,.96);
+  vec3 frost=vec3(.84,.93,.98);
+  vec3 ice=mix(deepIce,brightIce,smoothstep(.28,.72,iceNoise));
+  ice=mix(ice,frost,polar*.62);
+  diffuseColor.rgb=mix(ice,vec3(.025,.11,.19),fracture*.48);
+  diffuseColor.rgb*=.9+fineNoise*.18;
+}else{
+  float lavaNoise=planetFbm(sphereDir*vec3(13.0,19.0,13.0)+uSurfaceSeed*2.0);
+  float crackNoise=planetNoise(sphereDir*vec3(34.0,22.0,34.0)+uSurfaceSeed*7.0);
+  float fissures=pow(1.0-abs(crackNoise-.5)*2.0,10.0);
+  float glow=smoothstep(.72,.94,fissures+lavaNoise*.12);
+  vec3 basalt=mix(vec3(.025,.018,.028),vec3(.16,.055,.045),lavaNoise);
+  vec3 molten=mix(vec3(.95,.16,.025),vec3(1.0,.66,.12),lavaNoise);
+  diffuseColor.rgb=mix(basalt,molten,glow*.92);
 }
 `);
         material.userData.surfaceShader=shader;
@@ -222,6 +241,18 @@ if(uSurfaceStyle<.5){
     const planetD = makePlanet(2.75, 0x74558e, 0, 34.8);
     planetD.position.set(9.4, -4.1, -31.5);
     universe.add(planetD);
+
+    // Two distant worlds deliberately use different procedural surface families:
+    // fractured blue ice and a dark volcanic crust cut by glowing magma fissures.
+    const planetE = makePlanet(.96, 0x8bc7df, 2, 63.2);
+    planetE.position.set(13.2, 6.1, -44.5);
+    universe.add(planetE);
+    const planetF = makePlanet(1.08, 0x8e3825, 3, 74.9);
+    planetF.position.set(-14.2, -6.2, -45.5);
+    universe.add(planetF);
+    const moonE = makePlanet(.24, 0xc5e6ef, 2, 81.3);
+    moonE.position.set(14.5, 6.5, -43.8);
+    universe.add(moonE);
 
     // Multi-band ice-and-dust rings, tilted away from the viewer for visible depth.
     const makeRingSystem = (planet, inner, outer, tint, opacity, tilt) => {
@@ -249,6 +280,7 @@ if(uSurfaceStyle<.5){
     };
     const ringsC = makeRingSystem(planetC, 2.55, 4.05, 0x9ab5c7, .27, 1.18);
     const ringsD = makeRingSystem(planetD, 3.15, 5.1, 0xb99bcb, .2, .94);
+    const ringsE = makeRingSystem(planetE, 1.12, 1.68, 0x9fd9ec, .24, 1.32);
 
     // Small moons sit at distinct depths and follow quiet orbital paths.
     const moonC = makePlanet(.42, 0xc8c0d8, 0, 42.1);
@@ -278,7 +310,9 @@ if(uSurfaceStyle<.5){
     const atmosphereB=makeAtmosphere(planetB,0x69c8df,1.075);
     const atmosphereC=makeAtmosphere(planetC,0x75c7e8,1.065);
     const atmosphereD=makeAtmosphere(planetD,0xc4a0ef,1.055);
-    const selectableObjects = [planetA, planetB, moon, planetC, planetD, moonC, moonD, galaxy];
+    const atmosphereE=makeAtmosphere(planetE,0x9adff5,1.075);
+    const atmosphereF=makeAtmosphere(planetF,0xff6b37,1.045);
+    const selectableObjects = [planetA, planetB, moon, planetC, planetD, moonC, moonD, planetE, planetF, moonE, galaxy];
     planetA.userData.universeName = "Violet planet";
     planetB.userData.universeName = "Ocean planet";
     moon.userData.universeName = "Moon";
@@ -286,6 +320,9 @@ if(uSurfaceStyle<.5){
     planetD.userData.universeName = "Violet terrestrial world";
     moonC.userData.universeName = "Outer moon";
     moonD.userData.universeName = "Ice moon";
+    planetE.userData.universeName = "Glacial ring world";
+    planetF.userData.universeName = "Volcanic lava world";
+    moonE.userData.universeName = "Glacial moon";
     galaxy.userData.universeName = "Spiral galaxy";
 
     // Dense, multi-scale stars with individual colour, size and subtle twinkle.
@@ -668,7 +705,7 @@ if(uSurfaceStyle<.5){
         galaxyMaterial.uniforms.uTime.value = elapsed;
         dustMaterial.uniforms.uTime.value = elapsed;
         starLayers.forEach(({material, depth}) => { material.uniforms.uTime.value = elapsed + Math.abs(depth) * 0.04; });
-        [planetA,planetB,moon,planetC,planetD,moonC,moonD].forEach((body)=>{
+        [planetA,planetB,moon,planetC,planetD,moonC,moonD,planetE,planetF,moonE].forEach((body)=>{
           const shader=body.material.userData.surfaceShader;
           if(shader) shader.uniforms.uSurfaceTime.value=elapsed;
         });
@@ -678,12 +715,19 @@ if(uSurfaceStyle<.5){
         atmosphereB.rotation.y = -elapsed * 0.018;
         planetC.rotation.y = elapsed * 0.012;
         planetD.rotation.y = -elapsed * 0.009;
+        planetE.rotation.y = elapsed * 0.017;
+        planetF.rotation.y = -elapsed * 0.021;
+        moonE.rotation.y = elapsed * 0.055;
+        moonE.position.set(planetE.position.x + Math.cos(elapsed * .11) * 1.55, planetE.position.y + Math.sin(elapsed * .11) * .28, planetE.position.z + Math.sin(elapsed * .11) * .72);
         moonC.rotation.y = elapsed * 0.04;
         moonD.rotation.y = -elapsed * 0.03;
         atmosphereC.rotation.y = elapsed * 0.012;
         atmosphereD.rotation.y = -elapsed * 0.009;
+        atmosphereE.rotation.y = elapsed * 0.017;
+        atmosphereF.rotation.y = -elapsed * 0.021;
         ringsC.rotation.y = Math.sin(elapsed * 0.025) * 0.025;
         ringsD.rotation.y = Math.cos(elapsed * 0.018) * 0.02;
+        ringsE.rotation.y = Math.sin(elapsed * 0.021) * 0.018;
         planetRing.rotation.z = -0.32 + Math.sin(elapsed * 0.08) * 0.025;
         clusters.rotation.y = Math.sin(elapsed * 0.06) * 0.025;
         cosmicWeb.rotation.y = Math.sin(elapsed * 0.018) * 0.012;
