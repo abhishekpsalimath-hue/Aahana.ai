@@ -431,6 +431,12 @@ if(uSurfaceStyle<.5){
       const width = Math.max(1, host.clientWidth);
       const height = Math.max(1, host.clientHeight);
       renderer.setPixelRatio(renderProfile().pixelRatio);
+      const pixelRatio = renderer.getPixelRatio();
+      // Star point sizes are expressed in physical pixels by the custom shader.
+      // Keep them synchronized when a compact breakpoint or display scale changes.
+      starLayers.forEach(({ material }) => {
+        if (material.uniforms.uPixelRatio) material.uniforms.uPixelRatio.value = pixelRatio;
+      });
       renderer.setSize(width, height, false);
       camera.aspect = width / height;
       camera.fov = compact ? 48 : 43;
