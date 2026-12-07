@@ -12,13 +12,21 @@ export function playBrowserSpeech({ text, language = "en-US", speechSynthesis, U
     return Promise.resolve({ ok: false, reason: "speech-unavailable" });
   }
 
-  const voices = speechSynthesis.getVoices();
-  const voice = selectSpeechVoice(voices, language);
-  const utterance = new Utterance(content);
+  let voices;
+  let utterance;
+  try {
+    voices = speechSynthesis.getVoices();
+    utterance = new Utterance(content);
+  } catch {
+    return Promise.resolve({ ok: false, reason: "speech-initialization-failed" });
+  }
+  const voice = selectSpeechVoice(Array.isArray(voices) ? voices : [], language);
   if (voice) utterance.voice = voice;
   if (language) utterance.lang = language;
   if (typeof onEvent === "function") {
-    utterance.onstart = () => onEvent({ type: "start", voice: voice?.name ?? null });
+    utterance.onstart = () => {
+      try { onEvent({ type: "start", voice: voice?.name ?? null }); } catch { /* Observer callbacks cannot break playback. */ }
+    };
   }
 
   return new Promise((resolve) => {
