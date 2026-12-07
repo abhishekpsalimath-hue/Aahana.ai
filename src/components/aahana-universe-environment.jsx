@@ -153,6 +153,40 @@ export default function AahanaUniverseEnvironment() {
     galaxy.rotation.z = -0.32;
     universe.add(galaxy);
 
+    // A second, visibly different elliptical galaxy adds a compact stellar core,
+    // a soft elongated halo and granular globular-cluster structure.
+    const ellipticalGalaxyMaterial = new THREE.ShaderMaterial({
+      transparent: true,
+      depthWrite: false,
+      side: THREE.DoubleSide,
+      blending: THREE.AdditiveBlending,
+      uniforms: { uTime: { value: 0 } },
+      vertexShader: nebulaVertex,
+      fragmentShader: `varying vec2 vUv;
+        uniform float uTime;
+        float eHash(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
+        float eNoise(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.0-2.0*f);return mix(mix(eHash(i),eHash(i+vec2(1.,0.)),f.x),mix(eHash(i+vec2(0.,1.)),eHash(i+vec2(1.,1.)),f.x),f.y);}
+        void main(){
+          vec2 p=(vUv-.5)*vec2(2.0,2.8);
+          float r=length(p);
+          float halo=exp(-r*2.25)*(1.0-smoothstep(.72,1.12,r));
+          float core=exp(-r*r*24.0);
+          float grain=eNoise(p*vec2(48.0,72.0)+uTime*.001);
+          float clusters=smoothstep(.68,.94,grain)*halo;
+          float lanes=smoothstep(.76,.96,eNoise(p*17.0+2.4))*halo;
+          vec3 color=mix(vec3(.24,.34,.58),vec3(.72,.57,.84),grain);
+          color=mix(color,vec3(.96,.82,.67),core*.9);
+          color+=vec3(.62,.78,1.0)*clusters*.52;
+          color*=1.0-lanes*.16;
+          float alpha=clamp(halo*(.15+grain*.12)+core*.62+clusters*.14,0.0,.72);
+          gl_FragColor=vec4(color,alpha);
+        }`
+    });
+    const ellipticalGalaxy = new THREE.Mesh(new THREE.PlaneGeometry(10, 7), ellipticalGalaxyMaterial);
+    ellipticalGalaxy.position.set(13.5, 2.7, -61);
+    ellipticalGalaxy.rotation.z = .48;
+    universe.add(ellipticalGalaxy);
+
     // Procedural planetary materials add moving surface structure without external textures.
     // The shader extends MeshStandardMaterial so Three.js keeps its normal lighting pipeline.
     const makePlanet=(radius,color,style=0,seed=1)=> {
@@ -312,7 +346,7 @@ if(uSurfaceStyle<.5){
     const atmosphereD=makeAtmosphere(planetD,0xc4a0ef,1.055);
     const atmosphereE=makeAtmosphere(planetE,0x9adff5,1.075);
     const atmosphereF=makeAtmosphere(planetF,0xff6b37,1.045);
-    const selectableObjects = [planetA, planetB, moon, planetC, planetD, moonC, moonD, planetE, planetF, moonE, galaxy];
+    const selectableObjects = [planetA, planetB, moon, planetC, planetD, moonC, moonD, planetE, planetF, moonE, galaxy, ellipticalGalaxy];
     planetA.userData.universeName = "Violet planet";
     planetB.userData.universeName = "Ocean planet";
     moon.userData.universeName = "Moon";
@@ -324,6 +358,7 @@ if(uSurfaceStyle<.5){
     planetF.userData.universeName = "Volcanic lava world";
     moonE.userData.universeName = "Glacial moon";
     galaxy.userData.universeName = "Spiral galaxy";
+    ellipticalGalaxy.userData.universeName = "Elliptical galaxy";
 
     // Dense, multi-scale stars with individual colour, size and subtle twinkle.
     const starLayers=[];
@@ -703,6 +738,7 @@ if(uSurfaceStyle<.5){
         universe.rotation.x = Math.sin(elapsed * 0.025) * 0.009 - pointer.y * 0.025;
         nebulaMaterials.forEach((material, index) => { material.uniforms.uTime.value = elapsed + index * 7.0; });
         galaxyMaterial.uniforms.uTime.value = elapsed;
+        ellipticalGalaxyMaterial.uniforms.uTime.value = elapsed;
         dustMaterial.uniforms.uTime.value = elapsed;
         starLayers.forEach(({material, depth}) => { material.uniforms.uTime.value = elapsed + Math.abs(depth) * 0.04; });
         [planetA,planetB,moon,planetC,planetD,moonC,moonD,planetE,planetF,moonE].forEach((body)=>{
