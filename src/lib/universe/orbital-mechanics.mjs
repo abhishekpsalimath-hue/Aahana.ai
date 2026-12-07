@@ -72,3 +72,18 @@ export function getKeplerianOrbitPath(elements, segments = 128) {
     meanAnomaly: (index / segments) * Math.PI * 2,
   }));
 }
+
+/**
+ * Mean angular motion for a bound two-body orbit in normalized units.
+ * With gravitationalParameter = 1, period scales with a^(3/2), as required
+ * by Kepler's third law. Callers choose a consistent unit system.
+ */
+export function getKeplerianMeanMotion(semiMajorAxis, gravitationalParameter = 1) {
+  if (!Number.isFinite(semiMajorAxis) || semiMajorAxis <= 0) {
+    throw new RangeError("semiMajorAxis must be a positive finite number");
+  }
+  if (!Number.isFinite(gravitationalParameter) || gravitationalParameter <= 0) {
+    throw new RangeError("gravitationalParameter must be a positive finite number");
+  }
+  return Math.sqrt(gravitationalParameter / (semiMajorAxis ** 3));
+}
