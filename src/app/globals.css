@@ -1639,3 +1639,11 @@ html, body {
 .aahana-universe-controls button:hover{background:rgba(143,92,255,.28)}
 .aahana-universe-selection{max-width:190px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding:0 5px}
 @media(max-width:760px){.aahana-universe-controls{top:auto;right:12px;bottom:104px;gap:5px;padding:5px 7px}.aahana-universe-selection{max-width:132px;font-size:11px}.aahana-universe-controls button{min-width:28px;height:28px}}
+
+/* Account recovery actions: compact, visible and keyboard accessible. */
+.auth-inline-link{display:flex;justify-content:flex-end;margin-top:-5px;margin-bottom:2px;font-size:11px}
+.auth-inline-link a,.auth-text-action{color:#d4c1ff;text-decoration:none}
+.auth-inline-link a:hover{text-decoration:underline}
+.auth-inline-link a:focus-visible,.auth-text-action:focus-visible{outline:2px solid #c4a7ff;outline-offset:3px;border-radius:4px}
+.auth-text-action{align-self:flex-start;border:0;background:transparent;padding:7px 0;font:inherit;font-size:11px;cursor:pointer}
+.auth-text-action:disabled{opacity:.55;cursor:wait}
