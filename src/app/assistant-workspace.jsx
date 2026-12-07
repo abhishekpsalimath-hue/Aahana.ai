@@ -260,11 +260,12 @@ export default function Home({ userEmail = "", aiEnabled = false }) {
           setBuildEnabled(status?.enabled === true && status?.sandboxIdentityAvailable === true);
           setPreviewEnabled(status?.previewEnabled === true);
           setVideoEnabled(status?.videoEnabled === true);
+          setVideoAvailabilityMessage(typeof status?.videoStatus?.message === "string" ? status.videoStatus.message : "Video availability could not be confirmed.");
           setImageEditingEnabled(status?.imageEditingEnabled === true);
           setImageUpscaleEnabled(status?.imageUpscaleEnabled === true);
         }
       })
-      .catch(() => { if (active) { setBuildEnabled(false); setPreviewEnabled(false); setVideoEnabled(false); setImageEditingEnabled(false); setImageUpscaleEnabled(false); } })
+      .catch(() => { if (active) { setBuildEnabled(false); setPreviewEnabled(false); setVideoEnabled(false); setImageEditingEnabled(false); setImageUpscaleEnabled(false); setVideoAvailabilityMessage("Could not check video availability. Refresh and try again."); } })
       .finally(() => { if (active) setBuildStatusLoading(false); });
     return () => { active = false; };
   }, []);
@@ -307,6 +308,7 @@ export default function Home({ userEmail = "", aiEnabled = false }) {
   const [generatedImage, setGeneratedImage] = useState(null);
   const [imageEditingEnabled, setImageEditingEnabled] = useState(false);
   const [videoEnabled, setVideoEnabled] = useState(false);
+  const [videoAvailabilityMessage, setVideoAvailabilityMessage] = useState("");
   const [videoGenerating, setVideoGenerating] = useState(false);
   const [videoStoryboardEnabled, setVideoStoryboardEnabled] = useState(false);
   const [videoStoryboardStyle, setVideoStoryboardStyle] = useState("Photorealistic, coherent lighting, consistent color grade and natural motion");
@@ -1709,6 +1711,7 @@ export default function Home({ userEmail = "", aiEnabled = false }) {
               </div>
             )}
             <div className="image-attach-row">
+              {!buildStatusLoading && !videoEnabled && <div className="notice" role="status" aria-live="polite">{videoAvailabilityMessage || "Video generation is currently unavailable."}</div>}
               {videoEnabled && (
                 <>
                   <button className="copy-message" type="button" onClick={() => generateVideo()} disabled={!prompt.trim() || videoGenerating || busy || imageGenerating}>
