@@ -154,7 +154,17 @@ export async function POST(request) {
     const updates = { mode, updated_at: new Date().toISOString() };
     if (projectId) updates.project_id = projectId;
     else projectId = existing.project_id || null;
-    await supabase.from("conversations").update(updates).eq("id", conversationId).eq("user_id", user.id);
+    const { data: updatedConversation, error: updateError } = await supabase
+      .from("conversations")
+      .update(updates)
+      .eq("id", conversationId)
+      .eq("user_id", user.id)
+      .select("id")
+      .maybeSingle();
+    if (updateError || !updatedConversation) {
+      console.error("Aahana conversation update failed:", updateError?.message || "conversation unavailable");
+      return NextResponse.json({ error: "Could not update your conversation. Please try again." }, { status: 500 });
+    }
   } else {
     const { data: created, error } = await supabase
       .from("conversations")
@@ -176,7 +186,11 @@ export async function POST(request) {
   }).select("id").single();
 
   if (messageError || !savedUserMessage) {
-    if (createdConversation) await supabase.from("conversations").delete().eq("id", conversationId);
+    if (createdConversation) {
+      await supabase.from("conversations").delete()
+        .eq("id", conversationId)
+        .eq("user_id", user.id);
+    }
     return NextResponse.json({ error: "Could not save your message." }, { status: 500 });
   }
 
