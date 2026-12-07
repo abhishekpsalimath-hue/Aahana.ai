@@ -74,18 +74,50 @@ test("does not trust client-supplied role or tenant without resolver proof", asy
   assert.equal(result.status, 403);
 });
 
-test("enforces step-up MFA and permission policy after membership", async () => {
-  const result = await resolveServerWorkspaceContext({
-    supabase, requestedTenantId: "tenant_1", permission: "security.manage",
-    resolveMembership: resolver,
-  });
-  assert.equal(result.ok, false);
-  assert.match(result.error, /MFA/);
-  const approved = await resolveServerWorkspaceContext({
+test("does not accept caller-supplied MFA booleans as step-up proof", async () => {
+  const forged = await resolveServerWorkspaceContext({
     supabase, requestedTenantId: "tenant_1", permission: "security.manage",
     mfaVerified: true, resolveMembership: resolver,
   });
+  assert.equal(forged.ok, false);
+  assert.match(forged.error, /MFA/);
+
+  const verified = await resolveServerWorkspaceContext({
+    supabase, requestedTenantId: "tenant_1", permission: "security.manage",
+    resolveMembership: resolver,
+    verifyMfa: async ({ userId, tenantId }) => userId === user.id && tenantId === "tenant_1",
+  });
+  assert.equal(verified.ok, true);
+});
+
+test("requires persisted server-side approval for data export", async () => {
+  const noApproval = await resolveServerWorkspaceContext({
+    supabase, requestedTenantId: "tenant_1", permission: "data.export",
+    resolveMembership: resolver,
+    verifyMfa: async () => true,
+    verifyHumanApproval: async () => false,
+  });
+  assert.equal(noApproval.ok, false);
+  assert.match(noApproval.error, /Human approval/);
+
+  const approved = await resolveServerWorkspaceContext({
+    supabase, requestedTenantId: "tenant_1", permission: "data.export",
+    resolveMembership: resolver,
+    verifyMfa: async () => true,
+    verifyHumanApproval: async ({ userId, tenantId, permission }) =>
+      userId === user.id && tenantId === "tenant_1" && permission === "data.export",
+  });
   assert.equal(approved.ok, true);
+});
+
+test("fails closed when step-up evidence service errors", async () => {
+  const result = await resolveServerWorkspaceContext({
+    supabase, requestedTenantId: "tenant_1", permission: "security.manage",
+    resolveMembership: resolver,
+    verifyMfa: async () => { throw new Error("MFA service unavailable"); },
+  });
+  assert.equal(result.ok, false);
+  assert.equal(result.status, 403);
 });
 
 test("rejects malformed requests and catches auth or membership service failures", async () => {
