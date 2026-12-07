@@ -58,3 +58,13 @@ test("reviewer reads rely on RLS while reviewer accounts cannot use the owner-on
   assert.doesNotMatch(evidenceRoute, /\.eq\("reviewer_id", user\.id\)/);
   assert.match(evidenceRoute, /\.eq\("user_id", user\.id\)/);
 });
+
+test("verified evidence returns an explicit conflict before the owner upsert", () => {
+  const lookup = evidenceRoute.indexOf('select("evidence_classification")');
+  const locked = evidenceRoute.indexOf('existingReview?.evidence_classification === "independently_verified"');
+  const conflict = evidenceRoute.indexOf('status: 409', locked);
+  const upsert = evidenceRoute.indexOf('.upsert({', locked);
+  assert.ok(lookup >= 0 && locked > lookup && conflict > locked && upsert > conflict);
+  assert.match(evidenceRoute, /existingReviewError/);
+  assert.match(evidenceRoute, /RLS remains the race-safe boundary/);
+});
