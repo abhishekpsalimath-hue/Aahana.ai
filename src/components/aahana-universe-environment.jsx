@@ -41,6 +41,7 @@ export default function AahanaUniverseEnvironment() {
     let cameraYaw = 0;
     let cameraPitch = 0;
     let cameraDistance = 20;
+    let cameraDistanceGoal = 20;
     const cameraTarget = new THREE.Vector3(0, 1.3, -5.5);
     const cameraTargetGoal = cameraTarget.clone();
     const raycaster = new THREE.Raycaster();
@@ -804,7 +805,10 @@ if(uSurfaceStyle<.5){
       if (hit) {
         const worldPosition = hit.object.getWorldPosition(new THREE.Vector3());
         cameraTargetGoal.copy(worldPosition);
-        window.dispatchEvent(new CustomEvent("aahana-universe-selection", { detail: hit.object.userData.universeName || "Celestial object" }));
+        const objectName = hit.object.userData.universeName || "Celestial object";
+        cameraDistanceGoal = objectName.toLowerCase().includes("galaxy") ? 23
+          : THREE.MathUtils.clamp((hit.object.geometry?.parameters?.radius || .8) * 4.8 + 4, 9, 20);
+        window.dispatchEvent(new CustomEvent("aahana-universe-selection", { detail: objectName }));
         dragging = false;
         return;
       }
@@ -840,7 +844,7 @@ if(uSurfaceStyle<.5){
       // consistently, but it must never intercept gestures outside this canvas.
       if (!host.contains(event.target) || !event.ctrlKey
         || event.target?.closest?.("input,textarea,select,[contenteditable=true]")) return;
-      cameraDistance = THREE.MathUtils.clamp(cameraDistance + Math.sign(event.deltaY) * 1.4, 9, 32);
+      cameraDistanceGoal = THREE.MathUtils.clamp(cameraDistanceGoal + Math.sign(event.deltaY) * 1.4, 9, 32);
       if (event.cancelable) event.preventDefault();
     };
     window.addEventListener("pointerdown", onPointerDown, { capture: true, passive: false });
@@ -850,10 +854,10 @@ if(uSurfaceStyle<.5){
     window.addEventListener("wheel", onWheel, { capture: true, passive: false });
     const onUniverseControl = (event) => {
       if (event.detail === "reset") {
-        cameraYaw = 0; cameraPitch = 0; cameraDistance = 20; cameraTargetGoal.set(0, 1.3, -5.5);
+        cameraYaw = 0; cameraPitch = 0; cameraDistance = 20; cameraDistanceGoal = 20; cameraTargetGoal.set(0, 1.3, -5.5);
         window.dispatchEvent(new CustomEvent("aahana-universe-selection", { detail: "" }));
-      } else if (event.detail === "zoomIn") cameraDistance = Math.max(9, cameraDistance - 2);
-      else if (event.detail === "zoomOut") cameraDistance = Math.min(32, cameraDistance + 2);
+      } else if (event.detail === "zoomIn") cameraDistanceGoal = Math.max(9, cameraDistanceGoal - 2);
+      else if (event.detail === "zoomOut") cameraDistanceGoal = Math.min(32, cameraDistanceGoal + 2);
     };
     window.addEventListener("aahana-universe-control", onUniverseControl);
     let frame = 0;
@@ -934,6 +938,7 @@ if(uSurfaceStyle<.5){
       pointer.x += (pointer.tx - pointer.x) * 0.035;
       pointer.y += (pointer.ty - pointer.y) * 0.035;
       cameraTarget.lerp(cameraTargetGoal, 0.045);
+      cameraDistance += (cameraDistanceGoal - cameraDistance) * 0.075;
       camera.position.x = cameraTarget.x + Math.sin(cameraYaw) * cameraDistance;
       camera.position.y = cameraTarget.y + 1 + Math.sin(cameraPitch) * cameraDistance * 0.35;
       camera.position.z = cameraTarget.z + Math.cos(cameraYaw) * cameraDistance;
