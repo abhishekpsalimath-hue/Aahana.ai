@@ -36,6 +36,20 @@ export async function POST(request) {
   const { data: assessment } = await supabase.from("shield_assessments").select("id")
     .eq("id", assessmentId).eq("user_id", user.id).maybeSingle();
   if (!assessment) return NextResponse.json({ error: "Assessment not found." }, { status: 404 });
+  // Give the owner a clear conflict response instead of surfacing the RLS
+  // protection as a generic upsert failure. RLS remains the race-safe boundary:
+  // if a reviewer verifies after this read, the database still rejects the write.
+  const { data: existingReview, error: existingReviewError } = await supabase
+    .from("shield_evidence_reviews").select("evidence_classification")
+    .eq("assessment_id", assessmentId).eq("control_id", controlId).maybeSingle();
+  if (existingReviewError) {
+    return NextResponse.json({ error: "Could not check the evidence review state." }, { status: 500 });
+  }
+  if (existingReview?.evidence_classification === "independently_verified") {
+    return NextResponse.json({
+      error: "This evidence has been independently verified and is locked. Create a new assessment to submit replacement evidence."
+    }, { status: 409 });
+  }
   const { data, error } = await supabase.from("shield_evidence_reviews").upsert({
     assessment_id: assessmentId, user_id: user.id, control_id: controlId,
     review_status: reviewStatus, evidence_reference: evidenceReference,
@@ -43,6 +57,11 @@ export async function POST(request) {
     remediation_owner: remediationOwner, due_date: dueDate, updated_at: new Date().toISOString()
   }, { onConflict: "assessment_id,control_id" })
     .select("id,assessment_id,control_id,review_status,evidence_reference,evidence_classification,remediation_owner,due_date,updated_at").single();
+  if (error?.code === "42501") {
+    return NextResponse.json({
+      error: "This evidence became locked while you were saving it. Reload the assessment before making further changes."
+    }, { status: 409 });
+  }
   if (error) return NextResponse.json({ error: "Could not persist evidence review." }, { status: 500 });
   return NextResponse.json({ review: data }, { status: 200 });
 }
