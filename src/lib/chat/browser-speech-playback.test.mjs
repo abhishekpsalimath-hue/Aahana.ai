@@ -81,3 +81,29 @@ test("does not allow an observer callback exception to escape a browser event", 
   spoken.onend();
   assert.deepEqual(await resultPromise, { ok: true, reason: "ended", voice: null });
 });
+
+
+test("settles with cancelled when the active speech session is aborted", async () => {
+  let spoken;
+  const controller = new AbortController();
+  const resultPromise = playBrowserSpeech({
+    text: "Hello", Utterance: FakeUtterance, signal: controller.signal,
+    speechSynthesis: { getVoices: () => [], speak: (utterance) => { spoken = utterance; } },
+  });
+  controller.abort();
+  assert.deepEqual(await resultPromise, { ok: false, reason: "cancelled", voice: null });
+  assert.equal(spoken.onend, null);
+  assert.equal(spoken.onerror, null);
+});
+
+test("does not start speech when its signal was already aborted", async () => {
+  const controller = new AbortController();
+  controller.abort();
+  let speakCalled = false;
+  const result = await playBrowserSpeech({
+    text: "Hello", Utterance: FakeUtterance, signal: controller.signal,
+    speechSynthesis: { getVoices: () => [], speak: () => { speakCalled = true; } },
+  });
+  assert.deepEqual(result, { ok: false, reason: "cancelled" });
+  assert.equal(speakCalled, false);
+});
