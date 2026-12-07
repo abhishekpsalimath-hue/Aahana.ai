@@ -19,12 +19,24 @@ export function getKeplerianPosition({
   const angles = [inclination, ascendingNode, argumentOfPeriapsis, meanAnomaly];
   if (!angles.every(Number.isFinite)) throw new TypeError("orbital angles must be finite");
 
-  const mean = ((meanAnomaly % (Math.PI * 2)) + Math.PI * 2) % (Math.PI * 2);
-  let eccentricAnomaly = eccentricity < 0.8 ? mean : Math.PI;
-  for (let iteration = 0; iteration < 8; iteration += 1) {
+  const tau = Math.PI * 2;
+  const mean = ((meanAnomaly % tau) + tau) % tau;
+  // Kepler's equation is monotonic for elliptic orbits (0 <= e < 1).
+  // A bracketed Newton iteration converges quickly for ordinary orbits and
+  // safely falls back to bisection near periapsis at very high eccentricity.
+  let lower = 0;
+  let upper = tau;
+  let eccentricAnomaly = mean;
+  for (let iteration = 0; iteration < 48; iteration += 1) {
     const residual = eccentricAnomaly - eccentricity * Math.sin(eccentricAnomaly) - mean;
+    if (Math.abs(residual) <= 1e-13) break;
+    if (residual > 0) upper = eccentricAnomaly;
+    else lower = eccentricAnomaly;
     const derivative = 1 - eccentricity * Math.cos(eccentricAnomaly);
-    eccentricAnomaly -= residual / derivative;
+    const newton = eccentricAnomaly - residual / derivative;
+    eccentricAnomaly = Number.isFinite(newton) && newton > lower && newton < upper
+      ? newton
+      : (lower + upper) * 0.5;
   }
 
   const orbitalX = semiMajorAxis * (Math.cos(eccentricAnomaly) - eccentricity);
