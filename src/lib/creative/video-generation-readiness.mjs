@@ -1,9 +1,20 @@
+import { resolveVideoProvider } from "./video-provider-registry.mjs";
+
 export function getVideoGenerationReadiness(env = {}) {
   if (env.AAHANA_VIDEO_GENERATION_ENABLED !== "true") {
     return Object.freeze({
       enabled: false,
       code: "video_feature_disabled",
       message: "Video generation has not been enabled for this environment yet. No generation was started.",
+    });
+  }
+
+  const providerResolution = resolveVideoProvider(env.AAHANA_VIDEO_PROVIDER);
+  if (!providerResolution.ok) {
+    return Object.freeze({
+      enabled: false,
+      code: "video_provider_unavailable",
+      message: "The configured video provider is not available. No generation was started.",
     });
   }
 
