@@ -12,7 +12,10 @@ export default function AahanaUniverseEnvironment() {
     if (!host) return undefined;
     let reducedMotion = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches === true;
     let compact = window.matchMedia?.("(max-width: 760px)").matches === true;
-    const renderProfile = () => getUniverseRenderProfile({ compact, devicePixelRatio: window.devicePixelRatio || 1, deviceMemory: navigator.deviceMemory, hardwareConcurrency: navigator.hardwareConcurrency });
+    const readRenderProfile = () => getUniverseRenderProfile({ compact, devicePixelRatio: window.devicePixelRatio || 1, deviceMemory: navigator.deviceMemory, hardwareConcurrency: navigator.hardwareConcurrency });
+    // Hardware capability hints are stable during a session. Recompute only when
+    // the viewport changes instead of querying them on every animation frame.
+    let activeRenderProfile = readRenderProfile();
     let renderer;
     try {
       renderer = new THREE.WebGLRenderer({ alpha: true, antialias: !compact, powerPreference: "high-performance" });
@@ -21,7 +24,7 @@ export default function AahanaUniverseEnvironment() {
       host.dataset.universeFallback = "true";
       return undefined;
     }
-    renderer.setPixelRatio(renderProfile().pixelRatio);
+    renderer.setPixelRatio(activeRenderProfile.pixelRatio);
     renderer.setClearColor(0x07050d, 0);
     renderer.outputColorSpace = THREE.SRGBColorSpace;
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
@@ -605,7 +608,8 @@ if(uSurfaceStyle<.5){
     const resize = () => {
       const width = Math.max(1, host.clientWidth);
       const height = Math.max(1, host.clientHeight);
-      renderer.setPixelRatio(renderProfile().pixelRatio);
+      activeRenderProfile = readRenderProfile();
+      renderer.setPixelRatio(activeRenderProfile.pixelRatio);
       const pixelRatio = renderer.getPixelRatio();
       // Star point sizes are expressed in physical pixels by the custom shader.
       // Keep them synchronized when a compact breakpoint or display scale changes.
@@ -638,7 +642,7 @@ if(uSurfaceStyle<.5){
     const draw = (time) => {
       if (disposed || contextLost || document.hidden || !inView) { frame = 0; return; }
       frame = requestAnimationFrame(draw);
-      if (time - last < renderProfile().frameIntervalMs) return;
+      if (time - last < activeRenderProfile.frameIntervalMs) return;
       last = time;
       const elapsed = clock.getElapsedTime();
       pointer.x += (pointer.tx - pointer.x) * 0.035;
