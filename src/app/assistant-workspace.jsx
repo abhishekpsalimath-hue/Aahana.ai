@@ -218,6 +218,7 @@ export default function Home({ userEmail = "", aiEnabled = false }) {
   const conversationEndRef = useRef(null);
   const activeChatControllerRef = useRef(null);
   const voiceRecognitionRef = useRef(null);
+  const speechAbortControllerRef = useRef(null);
   const speechSessionRef = useRef(null);
   if (!speechSessionRef.current) speechSessionRef.current = createSpeechSessionGate();
   const speechSessionGate = speechSessionRef.current;
@@ -347,12 +348,16 @@ export default function Home({ userEmail = "", aiEnabled = false }) {
     const recognition = voiceRecognitionRef.current;
     voiceRecognitionRef.current = null;
     speechSessionGate.cancel();
+    speechAbortControllerRef.current?.abort();
+    speechAbortControllerRef.current = null;
     try { recognition?.abort?.(); } catch {}
     try { window.speechSynthesis?.cancel?.(); } catch {}
   }, []);
 
   function cancelSpeechOutput() {
     speechSessionGate.cancel();
+    speechAbortControllerRef.current?.abort();
+    speechAbortControllerRef.current = null;
     try { window.speechSynthesis?.cancel?.(); } catch {}
     setSpeakingMessage(null);
   }
@@ -430,16 +435,20 @@ export default function Home({ userEmail = "", aiEnabled = false }) {
     if (wasAlreadySpeaking) return;
     const language = inferSpeechLanguage(text, navigator.language || "en-IN");
     const session = speechSessionGate.begin();
+    const abortController = new AbortController();
+    speechAbortControllerRef.current = abortController;
     setSpeakingMessage(index);
     void playBrowserSpeech({
       text: String(text || ""),
       language,
       speechSynthesis: window.speechSynthesis,
       Utterance: window.SpeechSynthesisUtterance,
+      signal: abortController.signal,
     }).then((result) => {
       if (!speechSessionGate.isCurrent(session)) return;
+      speechAbortControllerRef.current = null;
       setSpeakingMessage(null);
-      if (!result.ok) {
+      if (!result.ok && result.reason !== "cancelled") {
         setError(result.reason === "speech-unavailable"
           ? "Spoken responses are not supported in this browser."
           : "Aahana could not play this spoken response. Please try again.");
