@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { getKeplerianPosition } from "./orbital-mechanics.mjs";
+import { getKeplerianOrbitPath, getKeplerianPosition } from "./orbital-mechanics.mjs";
 
 const closeTo = (actual, expected, tolerance = 1e-8) => {
   assert.ok(Math.abs(actual - expected) <= tolerance, `expected ${actual} to be within ${tolerance} of ${expected}`);
@@ -62,6 +62,30 @@ test("mean anomaly wraps without changing the resulting position", () => {
   closeTo(a.x, b.x);
   closeTo(a.y, b.y);
   closeTo(a.z, b.z);
+});
+
+test("samples a closed elliptic path with the requested segment count", () => {
+  const elements = {
+    semiMajorAxis: 4.5, eccentricity: .63, inclination: .4,
+    ascendingNode: 1.1, argumentOfPeriapsis: -.3,
+  };
+  const path = getKeplerianOrbitPath(elements, 180);
+  assert.equal(path.length, 180);
+  const first = path[0];
+  const next = path.at(-1);
+  const gap = Math.hypot(first.x - next.x, first.y - next.y, first.z - next.z);
+  assert.ok(gap < .2, "last sampled point should be adjacent to the first point");
+  for (const point of path) {
+    const radius = Math.hypot(point.x, point.y, point.z);
+    assert.ok(radius >= elements.semiMajorAxis * (1 - elements.eccentricity) - 1e-7);
+    assert.ok(radius <= elements.semiMajorAxis * (1 + elements.eccentricity) + 1e-7);
+  }
+});
+
+test("rejects invalid orbit path segment counts", () => {
+  assert.throws(() => getKeplerianOrbitPath({ semiMajorAxis: 2 }, 2), RangeError);
+  assert.throws(() => getKeplerianOrbitPath({ semiMajorAxis: 2 }, 4097), RangeError);
+  assert.throws(() => getKeplerianOrbitPath({ semiMajorAxis: 2 }, 3.5), RangeError);
 });
 
 test("rejects invalid orbital parameters", () => {
