@@ -28,6 +28,16 @@ test("recognizes international writing systems", () => {
   assert.match(getLanguageGuidance("مرحبا، ساعدني من فضلك"), /Arabic-derived script/);
 });
 
+test("recognizes additional African, Central Asian, and regional scripts", () => {
+  assert.match(getLanguageGuidance("ሰላም እንዴት ነህ"), /Ethiopic script/);
+  assert.match(getLanguageGuidance("བཀྲ་ཤིས་བདེ་ལེགས"), /Tibetan script/);
+  assert.match(getLanguageGuidance("ᠰᠠᠶᠢᠨ ᠪᠠᠢᠨᠠ"), /Mongolian script/);
+  assert.match(getLanguageGuidance("ܫܠܡܐ ܥܠܝܟ"), /Syriac script/);
+  assert.match(getLanguageGuidance("އައްސަލާމު ޢަލައިކުމް"), /Thaana script/);
+  assert.match(getLanguageGuidance("ߊ߬ߟߎ߫ ߣߌ߫ ߛߊ߲߬ߓߊ߬"), /Nko script/);
+  assert.match(getLanguageGuidance("ⴰⵣⵓⵍ ⴰⵎⴻⴽⵜⵉ"), /Tifinagh script/);
+});
+
 test("handles mixed-script text and avoids overclaiming language identity", () => {
   const guidance = getLanguageGuidance("ನನಗೆ help ಬೇಕು");
   assert.match(guidance, /Kannada script/);
