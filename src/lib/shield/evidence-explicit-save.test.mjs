@@ -29,4 +29,5 @@ test("independently verified evidence remains locked and save button requires a 
   assert.match(source, /activeReview\.classification==="independently_verified"/);
   assert.match(source, /!assessmentId\|\|!dirtyEvidenceIds\.includes\(active\.id\)/);
   assert.match(source, /unsaved edits remain local until explicitly saved/);
+  assert.match(source, /disabled=\\{!assessmentId\\|\\|savingEvidence/);
 });
