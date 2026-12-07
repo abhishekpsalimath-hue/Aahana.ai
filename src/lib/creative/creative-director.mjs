@@ -2,21 +2,11 @@ export const IMAGE_QUALITY_PRESETS = Object.freeze(["standard", "masterpiece"]);
 export const VIDEO_DIRECTOR_PRESETS = Object.freeze(["cinematic", "commercial", "documentary", "anime", "none"]);
 
 const IMAGE_MASTERPIECE_DIRECTION = [
-  "Creative direction: produce a premium, portfolio-worthy hero image with careful art direction and production-quality execution that follows the user's brief exactly. Do not optimize for a generic beautiful image at the expense of the requested result.",
-  "Establish one unmistakable focal subject and a deliberate visual hierarchy.",
-  "Use intentional composition, believable perspective, rich but controlled color, nuanced lighting, dimensional depth, tactile material detail, and crisp subject separation.",
-  "Treat the user prompt as a specification, not loose inspiration.",
-  "Preserve the exact requested subject identity, number of subjects and objects, defining attributes, left/right placement, pose, setting, materials, palette, and framing.",
-  "Interpret the request in the language it was written in; preserve proper names and any exact visible wording, and never invent text.",
-  "Before rendering, resolve the brief into a visual specification: primary subject, exact subject and object counts, defining attributes, action or pose, environment, foreground/midground/background, camera viewpoint, framing, orientation, spatial relationships, lighting, materials, palette, style and any exact visible text. Preserve every explicit constraint and their relationships.",
-  "Composition fidelity is mandatory. Respect requested left/right/top/bottom placement, relative scale, distance, orientation, crop, camera angle, negative space and aspect ratio. If the user specifies a count, show exactly that count. If the user specifies one subject, do not add background people or duplicate objects. Keep every important requested feature inside the frame unless an intentional crop is requested.",
-  "Subject fidelity is mandatory. Preserve named identities, species, product silhouettes, clothing, accessories, architecture, cultural or scientific attributes, and distinctive details. Never substitute a named subject with a generic lookalike, merge separate subjects, silently redesign a product, or add unrequested logos and branding.",
-  "Match the requested medium instead of forcing photorealism. For photography, use believable optics, exposure, skin and surface detail. For illustration, animation, anime, watercolor, vector art or stylized 3D, preserve the requested visual language consistently. Do not mix incompatible styles unless requested.",
-  "Use physically coherent perspective, scale, contact shadows, reflections, anatomy, object boundaries and light direction. Faces, hands, fingers, eyes, limbs, wheels, architectural lines, repeated patterns and mechanical parts must be structurally coherent. Avoid melted geometry, duplicated features, impossible intersections, floating objects and plastic-looking materials unless the style intentionally calls for them.",
-  "Treat text as exact data. Render only wording explicitly requested, preserve spelling, punctuation, capitalization and language, and do not invent labels, signatures, watermarks or decorative lettering. For diagrams, maps and educational visuals, keep labels attached to the correct objects and preserve factual relationships; if exact text cannot be rendered reliably, do not fabricate substitute words.",
-  "Use a clear visual hierarchy and one intentional focal point. Separate the subject from the background with motivated lighting, depth and contrast. Keep fine detail purposeful and legible; avoid clutter, random decorative objects, excessive glow, oversharpening, artificial skin smoothing and uncontrolled color casts.",
-  "Interpret multilingual prompts in their original language. Preserve proper names, regional clothing and cultural details without stereotyping or replacing them with generic imagery. Resolve ambiguity conservatively and prioritize explicit instructions over assumptions.",
-  "Do not add extra subjects, props, captions, logos, frames, borders, visual effects or text unless they serve an explicit request. If the brief is intentionally minimal, keep it minimal. If the requested scene is complex, maintain clear separation and readable relationships rather than omitting details."
+  "Creative direction: create a premium, portfolio-worthy hero image that follows the user's brief exactly; never substitute a generic beautiful image for the requested result.",
+  "Set one focal subject and visual hierarchy; use intentional composition, believable perspective, controlled color, nuanced lighting, depth, tactile material detail and crisp separation.",
+  "Treat the user prompt as a specification. Composition fidelity is mandatory: preserve exact requested subject identity and number of subjects and objects, plus attributes, pose, left/right placement, setting, materials, palette, camera angle, framing, orientation and spatial relationships. Subject fidelity is mandatory: never substitute, merge or duplicate named subjects.",
+  "Match the requested medium and style. Keep anatomy, perspective, scale, shadows, reflections, geometry and light direction coherent; avoid substitutions, duplicates, distortions and floating objects.",
+  "Interpret the request in the language it was written in. Treat visible wording as exact data: render only requested text, preserve spelling and language, and never invent text, labels, logos, signatures or watermarks. Preserve cultural and scientific details without stereotyping."
 ].join(" ");
 
 const VIDEO_DIRECTIONS = Object.freeze({
@@ -166,7 +156,7 @@ export function buildImageSeriesPrompt(prompt, series) {
   return [
     "IMAGE SERIES CONTINUITY: This image belongs to a connected visual series. Treat every LOCKED field as invariant across the series.",
     ...lines,
-    "Preserve the same recognizable subject identity, facial structure, age cues, proportions, wardrobe details, accessories, palette, and rendering style in every scene. Change only what the CURRENT SCENE and the user's main prompt explicitly require. Do not reinterpret, recast, redesign, age, duplicate, or silently replace the subject. Keep lighting and perspective physically coherent with the described scene.",
+    "Preserve identity, face, proportions, wardrobe, palette and style. Change only what the CURRENT SCENE explicitly requires; never recast, redesign, age, duplicate or replace the subject. Keep lighting and perspective coherent.",
     "CURRENT IMAGE REQUEST:",
     prompt,
   ].join("\n\n");
