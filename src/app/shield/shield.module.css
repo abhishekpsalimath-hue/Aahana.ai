@@ -83,3 +83,5 @@
 .reviewerHistory article small{font-size:8px;color:#89869a;margin-top:4px;overflow-wrap:anywhere}
 .reviewerHistory article p{font-size:9px;line-height:1.5;color:#b5b0c2;max-width:55%;margin:0;overflow-wrap:anywhere}
 @media(max-width:760px){.reviewerHistory article{flex-direction:column}.reviewerHistory article p{max-width:100%}}
+
+.evidenceSave{width:100%;min-height:36px;border:1px solid #59628f;border-radius:8px;background:#20243a;color:#dce0ff;padding:8px 12px;font-size:10px;font-weight:700;cursor:pointer}.evidenceSave:disabled{opacity:.58;cursor:not-allowed}.evidenceSave:not(:disabled){background:#aeb8ff;border-color:#aeb8ff;color:#17182a}
