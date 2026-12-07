@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { createClient } from "@/lib/supabase/server";
 import { parseVideoGenerationInput, validateVideoReferenceImage, hasCompletedVideoProviderResult } from "@/lib/creative/video-generation.mjs";
 import { resolveVideoProvider, validateVideoProviderRequest } from "@/lib/creative/video-provider-registry.mjs";
+import { getVideoGenerationReadiness } from "@/lib/creative/video-generation-readiness.mjs";
 import { readBoundedRequestBody, readBoundedResponseJson } from "@/lib/http/bounded-request-body.mjs";
 
 export const runtime = "nodejs";
@@ -18,16 +19,14 @@ export async function POST(request) {
     return NextResponse.json({ error: "Please sign in to generate a video." }, { status: 401 });
   }
 
-  // Paid video inference is owner-gated and disabled until explicitly approved.
-  if (process.env.AAHANA_VIDEO_GENERATION_ENABLED !== "true") {
-    return NextResponse.json({ error: "Video generation is not enabled yet. No generation was started." }, { status: 503 });
+  // Paid video inference stays fail-closed until explicitly enabled and fully configured.
+  const readiness = getVideoGenerationReadiness(process.env);
+  if (!readiness.enabled) {
+    return NextResponse.json({ error: readiness.message, code: readiness.code }, { status: 503 });
   }
 
   const accountId = process.env.CLOUDFLARE_ACCOUNT_ID;
   const apiToken = process.env.CLOUDFLARE_API_TOKEN;
-  if (!accountId || !apiToken) {
-    return NextResponse.json({ error: "The video provider is not configured in private server settings." }, { status: 503 });
-  }
 
   const contentType = request.headers.get("content-type") || "";
   if (!/^multipart\/form-data;\s*boundary=(?:"[^"]+"|[^;]+)$/i.test(contentType)) {
