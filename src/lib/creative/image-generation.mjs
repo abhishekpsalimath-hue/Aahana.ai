@@ -57,12 +57,21 @@ export function parseImageGenerationInput(body) {
     return { ok: false, error: "Choose a supported visual style." };
   }
 
-  const qualityPrompt = buildImagePrompt(prompt, quality);
-  const seriesPrompt = buildImageSeriesPrompt(qualityPrompt, body?.series);
+  let qualityPrompt = buildImagePrompt(prompt, quality);
+  let seriesPrompt = buildImageSeriesPrompt(qualityPrompt, body?.series);
   if (seriesPrompt === null) return { ok: false, error: "Check the image-series fields: use text up to 180 characters and a scene number from 1 to 12." };
+
+  // A long locked series brief can crowd out the provider budget. Retain every
+  // user-supplied series field and fall back to compact quality guidance first.
+  if (body?.series && seriesPrompt.length > MAX_IMAGE_PROMPT_LENGTH) {
+    qualityPrompt = buildImagePrompt(prompt, "standard");
+    seriesPrompt = buildImageSeriesPrompt(qualityPrompt, body?.series);
+  }
   const styledPrompt = style === "none" ? seriesPrompt : `${seriesPrompt}\n\nArt direction: ${IMAGE_STYLE_PROMPTS[style]}`;
-  if (styledPrompt.length > MAX_IMAGE_PROMPT_LENGTH + 4600) {
-    return { ok: false, error: "This prompt is too long for the selected style. Shorten it and try again." };
+  // Enforce the provider's limit on the fully compiled prompt. The raw brief
+  // alone is not sufficient: quality, subject and series guidance are sent too.
+  if (styledPrompt.length > MAX_IMAGE_PROMPT_LENGTH) {
+    return { ok: false, error: "This description and its required image-quality or subject-preservation guidance exceed the image service's 2,048-character limit. Shorten the description and try again." };
   }
 
   return { ok: true, prompt: styledPrompt, steps, style, quality, aspectRatio, width, height };

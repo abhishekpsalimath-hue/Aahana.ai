@@ -36,6 +36,20 @@ test("trims prompts and rejects empty or overlong prompts", () => {
   assert.match(trimmed.prompt, /^a portrait\n\nCreative direction:/);
 });
 
+test("rejects compiled image prompts that exceed the provider's 2,048-character limit", () => {
+  const result = parseImageGenerationInput({ prompt: "A detailed cinematic scene ".repeat(45) });
+  assert.equal(result.ok, false);
+  assert.match(result.error, /2,048-character limit/i);
+});
+
+test("never returns a compiled image prompt above the provider limit", () => {
+  for (const prompt of ["A moonlit forest", "Lord Shiva", "A perfume bottle"]) {
+    const result = parseImageGenerationInput({ prompt });
+    assert.equal(result.ok, true);
+    assert.ok(result.prompt.length <= 2048);
+  }
+});
+
 test("rejects unsupported step values instead of forwarding them to the provider", () => {
   for (const steps of [0, 1, 5, 9, "8", null]) {
     assert.equal(parseImageGenerationInput({ prompt: "A portrait", steps }).ok, false);
