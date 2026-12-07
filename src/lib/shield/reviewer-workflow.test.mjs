@@ -5,8 +5,8 @@ import { readFile } from "node:fs/promises";
 const root = new URL("../../../", import.meta.url);
 const read = (path) => readFile(new URL(path, root), "utf8");
 const [readScope, revokeLock, reviewerRoute, assessmentRoute, evidenceRoute, verifyRoute, panel] = await Promise.all([
-  read("supabase/migrations/20261206000400_shield_authorized_reviewer_read_scope.sql"),
-  read("supabase/migrations/20261206000500_shield_verification_revocation_lock.sql"),
+  read("supabase/migrations/20261205203525_shield_authorized_reviewer_read_scope.sql"),
+  read("supabase/migrations/20261205203636_shield_verification_revocation_lock.sql"),
   read("src/app/api/shield/reviewers/route.js"),
   read("src/app/api/shield/assessments/route.js"),
   read("src/app/api/shield/evidence/route.js"),
