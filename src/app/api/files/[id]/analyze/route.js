@@ -5,6 +5,7 @@ import mammoth from "mammoth";
 import ExcelJS from "exceljs";
 import { createBoundedTextCollector } from "@/lib/files/bounded-extraction.mjs";
 import { hasExpectedFileSignature } from "@/lib/files/file-signature.mjs";
+import { normalizeExtractedDocumentText, normalizeSpreadsheetCellText } from "@/lib/files/document-text-normalization.mjs";
 
 export const runtime = "nodejs";
 export const maxDuration = 30;
@@ -83,7 +84,7 @@ export async function POST(_request, { params }) {
           for (let columnNumber = 1; columnNumber <= columnLimit; columnNumber++) {
             const cell = row.getCell(columnNumber);
             const value = cell.text || (cell.value == null ? "" : String(cell.value));
-            values.push(value.replace(/[\\t\\r\\n]+/g, " ").trim());
+            values.push(normalizeSpreadsheetCellText(value));
           }
           if (values.some(Boolean) && !output.append(values.join(" | "))) break;
         }
@@ -99,7 +100,7 @@ export async function POST(_request, { params }) {
       extracted = buffer.toString("utf8");
     }
 
-    extracted = extracted.replace(/\u0000/g, "").trim();
+    extracted = normalizeExtractedDocumentText(extracted);
     if (!extracted) {
       return NextResponse.json({ error: "No readable text was found. This may be a scanned PDF; OCR is not enabled for stored documents yet." }, { status: 422 });
     }
