@@ -140,7 +140,6 @@ export async function POST(request) {
 
   let conversationId = requestedConversationId;
   let createdConversation = false;
-  let existingConversation = null;
 
   if (conversationId) {
     const { data: existing, error } = await supabase
@@ -152,7 +151,6 @@ export async function POST(request) {
     if (error || !existing) {
       return NextResponse.json({ error: "Conversation not found." }, { status: 404 });
     }
-    existingConversation = existing;
     if (!projectId) projectId = existing.project_id || null;
   }
 
