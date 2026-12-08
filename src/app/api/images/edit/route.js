@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { createClient } from "@/lib/supabase/server";
+import { reserveDailyAiRequest } from "@/lib/chat/ai-request-quota.mjs";
 import { buildImageEditPrompt } from "@/lib/creative/creative-director.mjs";
 import { detectImageMimeTypeFromBase64 } from "@/lib/creative/image-provider.mjs";
 import { readBoundedImageEditRequest } from "@/lib/creative/bounded-image-edit-request.mjs";
@@ -35,6 +36,15 @@ export async function POST(request) {
   if (request.signal.aborted) return NextResponse.json({ error: "Image editing cancelled." }, { status: 499 });
   const prompt = buildImageEditPrompt(referencePrompt, editInstruction);
   if (!prompt) return NextResponse.json({ error: "Describe the change you want to make." }, { status: 400 });
+  const quota = await reserveDailyAiRequest(supabase);
+  if (!quota.ok) {
+    if (quota.status === 503) console.error("Aahana image-edit quota reservation failed.");
+    return NextResponse.json({
+      error: quota.error,
+      code: quota.code,
+      ...(quota.status === 429 ? { requestsUsed: quota.requestsUsed, requestsLimit: quota.requestsLimit } : {}),
+    }, { status: quota.status });
+  }
   const providerForm = new FormData();
   providerForm.set("prompt", prompt);
   providerForm.set("input_image_0", new Blob([imageBytes], { type: image.type }), "reference-image");
