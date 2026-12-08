@@ -40,6 +40,7 @@ export default function AgentWorkspace() {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
+  const [serviceUnavailable, setServiceUnavailable] = useState(false);
 
   const loadTasks = useCallback(async () => {
     setLoading(true);
@@ -50,7 +51,11 @@ export default function AgentWorkspace() {
         headers: { Accept: "application/json" },
       });
       const data = await response.json().catch(() => ({}));
-      if (!response.ok) throw new Error(data.error || "Aahana could not load the task queue.");
+      if (!response.ok) {
+        setServiceUnavailable(response.status === 503);
+        throw new Error(data.error || "Aahana could not load the task queue.");
+      }
+      setServiceUnavailable(false);
       setRecords(Array.isArray(data.records) ? data.records : []);
     } catch (loadError) {
       setError(loadError.message || "Aahana's task queue is unavailable.");
@@ -79,7 +84,11 @@ export default function AgentWorkspace() {
         }),
       });
       const data = await response.json().catch(() => ({}));
-      if (!response.ok) throw new Error(data.error || "Aahana could not queue this task.");
+      if (!response.ok) {
+        setServiceUnavailable(response.status === 503);
+        throw new Error(data.error || "Aahana could not queue this task.");
+      }
+      setServiceUnavailable(false);
       setNotice(data.inserted === false ? "This request already exists in your queue." : "Task added to your private queue.");
       await loadTasks();
     } catch (createError) {
@@ -134,6 +143,7 @@ export default function AgentWorkspace() {
           <div><span>Execution policy</span><strong>Approval-gated</strong></div>
         </section>
 
+        {serviceUnavailable && <p className={styles.error} role="status">The Agent task service is not enabled in this environment yet. Your tasks are safe; queue actions will become available after the private service configuration is completed.</p>}
         {error && <p className={styles.error} role="alert">{error}</p>}
         {notice && <p className={styles.notice} role="status">{notice}</p>}
 
@@ -144,16 +154,16 @@ export default function AgentWorkspace() {
           </div>
           <form className={styles.form} onSubmit={createTask}>
             <label>Task title
-              <input value={title} onChange={(event) => setTitle(event.target.value)} maxLength={160} required />
+              <input value={title} onChange={(event) => setTitle(event.target.value)} maxLength={160} required disabled={serviceUnavailable || busy} />
             </label>
             <div className={styles.formRow}>
               <label>Workstream
-                <select value={workstream} onChange={(event) => setWorkstream(event.target.value)}>
+                <select value={workstream} onChange={(event) => setWorkstream(event.target.value)} disabled={serviceUnavailable || busy}>
                   {WORKSTREAMS.map(([value, label]) => <option key={value} value={value}>{label}</option>)}
                 </select>
               </label>
               <label>Action scope
-                <select value={actionScope} onChange={(event) => setActionScope(event.target.value)}>
+                <select value={actionScope} onChange={(event) => setActionScope(event.target.value)} disabled={serviceUnavailable || busy}>
                   <option value="read-only">Read-only analysis</option>
                   <option value="draft-change">Draft change · review required</option>
                 </select>
@@ -161,7 +171,7 @@ export default function AgentWorkspace() {
             </div>
             <div className={styles.formFooter}>
               <p>Draft changes are never auto-approved. Student Mode is excluded from this workspace.</p>
-              <button type="submit" disabled={busy || !title.trim()}>{busy ? "Saving…" : "Add to task queue"}</button>
+              <button type="submit" disabled={serviceUnavailable || busy || !title.trim()}>{busy ? "Saving…" : "Add to task queue"}</button>
             </div>
           </form>
         </section>
@@ -172,7 +182,7 @@ export default function AgentWorkspace() {
             <button className={styles.refresh} type="button" onClick={loadTasks} disabled={loading || busy}>{loading ? "Refreshing…" : "Refresh"}</button>
           </div>
           {loading ? <p className={styles.empty}>Loading your private task queue…</p> :
-            records.length === 0 ? <p className={styles.empty}>No tasks yet. Your queue will appear here after the orchestration service is enabled.</p> :
+            records.length === 0 ? <p className={styles.empty}>{serviceUnavailable ? "Task history is unavailable until the private Agent service is configured." : "No tasks yet. Your queue will appear here after the orchestration service is enabled."}</p> :
             <div className={styles.taskList}>
               {records.map((record) => {
                 const task = record.task;
