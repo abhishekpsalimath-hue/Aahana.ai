@@ -4,6 +4,7 @@ import pdfParse from "pdf-parse";
 import mammoth from "mammoth";
 import ExcelJS from "exceljs";
 import { createBoundedTextCollector } from "@/lib/files/bounded-extraction.mjs";
+import { hasExpectedFileSignature } from "@/lib/files/file-signature.mjs";
 
 export const runtime = "nodejs";
 export const maxDuration = 30;
@@ -48,6 +49,9 @@ export async function POST(_request, { params }) {
 
   try {
     const buffer = Buffer.from(await blob.arrayBuffer());
+    if (!hasExpectedFileSignature(buffer, file.mime_type)) {
+      return NextResponse.json({ error: "The stored file content does not match its declared file type." }, { status: 415 });
+    }
     if (IMAGE_TYPES.has(file.mime_type)) {
       return NextResponse.json({
         filename: file.original_filename,
