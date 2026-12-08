@@ -5,6 +5,7 @@ import { resolveVideoProvider, validateVideoProviderRequest } from "@/lib/creati
 import { getVideoGenerationReadiness } from "@/lib/creative/video-generation-readiness.mjs";
 import { readBoundedRequestBody, readBoundedResponseJson } from "@/lib/http/bounded-request-body.mjs";
 import { reserveDailyAiRequest } from "@/lib/chat/ai-request-quota.mjs";
+import { persistGeneratedVideoArtifact } from "@/lib/creative/video-artifact-persistence.mjs";
 
 export const runtime = "nodejs";
 export const maxDuration = 180;
@@ -179,8 +180,32 @@ export async function POST(request) {
       return NextResponse.json({ error: "The video provider returned an unsupported video address." }, { status: 502 });
     }
 
+    let playableVideoUrl = parsedUrl.toString();
+    let file = null;
+    let persisted = false;
+    if (process.env.AAHANA_VIDEO_PERSISTENCE_ENABLED === "true") {
+      const artifact = await persistGeneratedVideoArtifact({
+        supabase,
+        userId: user.id,
+        providerUrl: parsedUrl.toString(),
+        signal: request.signal,
+      });
+      if (!artifact.ok) {
+        console.error("Aahana generated video could not be persisted:", artifact.code);
+        return NextResponse.json({
+          error: "The video was generated but could not be saved to your private library.",
+          code: artifact.code,
+        }, { status: artifact.status });
+      }
+      playableVideoUrl = artifact.videoUrl;
+      file = artifact.file;
+      persisted = true;
+    }
+
     return NextResponse.json({
-      videoUrl: parsedUrl.toString(),
+      videoUrl: playableVideoUrl,
+      ...(file ? { file } : {}),
+      persisted,
       model: provider.model,
       duration: input.duration,
       aspectRatio: input.aspectRatio,
