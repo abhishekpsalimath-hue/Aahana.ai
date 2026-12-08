@@ -26,6 +26,8 @@ on:
       - "src/app/api/projects/**"
       - "src/app/api/videos/**"
       - "src/app/assistant-workspace.jsx"
+      - "src/app/astronaut-companion.jsx"
+      - "src/lib/ui/**"
       - "src/components/universe-scene.jsx"
       - "src/app/globals.css"
       - "src/lib/build/**"
