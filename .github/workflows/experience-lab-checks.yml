@@ -31,6 +31,8 @@ on:
       - "src/lib/build/**"
       - "src/lib/chat/**"
       - "src/lib/creative/**"
+      - "src/lib/security/**"
+      - "next.config.js"
       - ".github/workflows/experience-lab-checks.yml"
       - "package.json"
   push:
@@ -57,6 +59,8 @@ on:
       - "src/components/universe-scene.jsx"
       - "src/lib/build/**"
       - "src/lib/creative/**"
+      - "src/lib/security/**"
+      - "next.config.js"
       - ".github/workflows/experience-lab-checks.yml"
       - "package.json"
 
