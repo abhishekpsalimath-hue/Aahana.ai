@@ -4,6 +4,7 @@ export const SUPPORTED_IMAGE_STEPS = Object.freeze([4, 8]);
 export const IMAGE_ASPECT_RATIOS = Object.freeze({
   "1:1": Object.freeze({ width: 1024, height: 1024 }),
   "3:4": Object.freeze({ width: 768, height: 1024 }),
+  "9:16": Object.freeze({ width: 576, height: 1024 }),
   "4:3": Object.freeze({ width: 1024, height: 768 }),
   "16:9": Object.freeze({ width: 1024, height: 576 }),
 });
