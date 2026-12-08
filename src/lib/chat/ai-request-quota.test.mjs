@@ -90,3 +90,23 @@ test("Build preview reserves quota after project validation and before creating 
   assert.ok(reservation > validation);
   assert.ok(sandbox > reservation);
 });
+
+test("image edit reserves quota after validating the edit request and before inference", async () => {
+  const route = await readFile(new URL("../../app/api/images/edit/route.js", import.meta.url), "utf8");
+  const promptValidation = route.indexOf("if (!prompt)");
+  const reservation = route.indexOf("reserveDailyAiRequest(supabase)");
+  const providerFetch = route.indexOf("await fetch(");
+  assert.ok(promptValidation >= 0);
+  assert.ok(reservation > promptValidation);
+  assert.ok(providerFetch > reservation);
+});
+
+test("image upscale reserves quota after validating the uploaded image and before worker inference", async () => {
+  const route = await readFile(new URL("../../app/api/images/upscale/route.js", import.meta.url), "utf8");
+  const imageValidation = route.indexOf("validateImageUpscaleInput(imageBytes");
+  const reservation = route.indexOf("reserveDailyAiRequest(supabase)");
+  const workerFetch = route.indexOf("await fetch(workerUrl");
+  assert.ok(imageValidation >= 0);
+  assert.ok(reservation > imageValidation);
+  assert.ok(workerFetch > reservation);
+});
