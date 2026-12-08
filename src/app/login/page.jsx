@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { createClient } from "@/lib/supabase/client";
 import AstronautCompanion from "../astronaut-companion";
+import { resolveAuthSubmissionError } from "@/lib/auth/auth-submission-error.mjs";
 
 export default function LoginPage() {
   const [email, setEmail] = useState("");
@@ -53,25 +54,10 @@ export default function LoginPage() {
           });
 
       if (result.error) {
-        const rateLimited = result.error.status === 429 || result.error.code === "over_email_send_rate_limit";
-        if (mode === "signup" && rateLimited) {
-          setSignupCooldown(60);
-          setMessage("A confirmation email was requested recently. Please wait for the countdown, then try again. Check your inbox and spam folder first.");
-        } else if (mode === "signin") {
-          const text = (result.error.message || "").toLowerCase();
-          if (rateLimited) {
-            setMessage("Too many sign-in attempts. Please wait a moment before trying again.");
-          } else if (text.includes("invalid login credentials")) {
-            setMessage("Email or password is incorrect. Check both and try again.");
-          } else if (text.includes("email not confirmed")) {
-            setMessage("Your email still needs confirmation. You can request a fresh link below.");
-            setCanResendConfirmation(true);
-          } else {
-            setMessage("We couldn't sign you in. Please try again. If the problem continues, contact support.");
-          }
-        } else {
-          setMessage(result.error.message || "We couldn't create your account. Please try again.");
-        }
+        const authError = resolveAuthSubmissionError(mode, result.error);
+        if (authError?.cooldownSeconds) setSignupCooldown(authError.cooldownSeconds);
+        setMessage(authError?.message || "We couldn't complete that request. Please try again.");
+        setCanResendConfirmation(Boolean(authError?.canResendConfirmation));
       } else if (mode === "signup" && !result.data.session) {
         setSignupCooldown(60);
         setMessage("Your signup request was received. Check your inbox and spam folder for the confirmation email.");
