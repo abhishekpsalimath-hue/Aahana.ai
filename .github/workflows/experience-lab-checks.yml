@@ -72,7 +72,7 @@ on:
       - "package.json"
 
 permissions:
-  contents: write
+  contents: read
 
 concurrency:
   group: aahana-experience-lab-${{ github.event.pull_request.number || github.ref }}
@@ -87,25 +87,7 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-      - name: Generate dependency lockfile
-        run: npm install --package-lock-only --ignore-scripts --no-audit --no-fund
       - name: Install locked dependencies
         run: npm ci --no-audit --no-fund
       - name: Run tests and production build
         run: npm run build
-      - name: Commit verified lockfile to this pull request branch
-        if: github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository
-        env:
-          BRANCH_NAME: ${{ github.event.pull_request.head.ref }}
-        run: |
-          git fetch origin "${BRANCH_NAME}"
-          git checkout -B "${BRANCH_NAME}" "origin/${BRANCH_NAME}"
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add package-lock.json
-          if git diff --cached --quiet; then
-            echo "Lockfile is already current."
-            exit 0
-          fi
-          git commit -m "chore: commit verified npm lockfile"
-          git push origin "${BRANCH_NAME}"
