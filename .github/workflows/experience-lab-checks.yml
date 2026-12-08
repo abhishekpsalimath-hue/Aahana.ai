@@ -33,6 +33,7 @@ on:
       - "src/lib/build/**"
       - "src/lib/chat/**"
       - "src/lib/creative/**"
+      - "src/lib/universe/**"
       - "src/lib/security/**"
       - "next.config.js"
       - ".github/workflows/experience-lab-checks.yml"
