@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { createClient } from "@/lib/supabase/server";
-import { parseVideoGenerationInput, validateVideoReferenceImage, hasCompletedVideoProviderResult } from "@/lib/creative/video-generation.mjs";
+import { parseVideoGenerationInput, validateVideoReferenceImage, hasCompletedVideoProviderResult, parseTrustedVideoArtifactUrl } from "@/lib/creative/video-generation.mjs";
 import { resolveVideoProvider, validateVideoProviderRequest } from "@/lib/creative/video-provider-registry.mjs";
 import { getVideoGenerationReadiness } from "@/lib/creative/video-generation-readiness.mjs";
 import { readBoundedRequestBody, readBoundedResponseJson } from "@/lib/http/bounded-request-body.mjs";
@@ -157,12 +157,10 @@ export async function POST(request) {
       }, { status });
     }
 
-    let parsedUrl;
-    try { parsedUrl = new URL(videoUrl); } catch {
-      return NextResponse.json({ error: "The video provider returned an invalid video address." }, { status: 502 });
-    }
-    if (parsedUrl.protocol !== "https:") {
-      return NextResponse.json({ error: "The video provider returned an insecure video address." }, { status: 502 });
+    const parsedUrl = parseTrustedVideoArtifactUrl(videoUrl);
+    if (!parsedUrl) {
+      console.error("Aahana video provider returned an untrusted artifact address.");
+      return NextResponse.json({ error: "The video provider returned an unsupported video address." }, { status: 502 });
     }
 
     return NextResponse.json({
