@@ -508,10 +508,10 @@ if(uSurfaceStyle<.5){
     const shell = host.closest(".shell");
     const isBackgroundTarget = (target) => target === shell || target?.classList?.contains("space-background") || Boolean(target?.closest?.(".main-panel"));
     const onPointerDown = (event) => {
-      // Touch input must remain available for normal page scrolling. Camera orbit
-      // is intentionally a mouse/pen interaction; the visible +/- controls work
-      // across touch, keyboard and pointer devices.
-      if (event.pointerType === "touch" || (event.pointerType === "mouse" && event.button !== 0)) return;
+      // Touch taps can select celestial objects, but never start a drag or
+      // cancel the browser's normal page-scrolling gesture.
+      if ((event.pointerType === "touch" && !event.isPrimary)
+        || (event.pointerType === "mouse" && event.button !== 0)) return;
       if (!isBackgroundTarget(event.target) || event.target?.closest?.("button,a,input,textarea,select,[contenteditable=true]")) return;
       const rect = host.getBoundingClientRect();
       if (event.clientX < rect.left || event.clientX > rect.right || event.clientY < rect.top || event.clientY > rect.bottom) return;
@@ -525,6 +525,9 @@ if(uSurfaceStyle<.5){
         dragging = false;
         return;
       }
+      // A touch miss is intentionally inert: scrolling remains native and
+      // taps on empty space do not unexpectedly rotate the camera.
+      if (event.pointerType === "touch") return;
       window.dispatchEvent(new CustomEvent("aahana-universe-selection", { detail: "" }));
       dragging = true;
       dragX = event.clientX;
