@@ -4,6 +4,7 @@ import { useEffect, useRef } from "react";
 import * as THREE from "three";
 import { getUniverseRenderProfile } from "@/lib/universe/render-quality.mjs";
 import { createCosmicDustField } from "@/lib/universe/cosmic-dust-field.mjs";
+import { getKeplerianMeanMotion, getKeplerianOrbitPath, getKeplerianPosition } from "@/lib/universe/orbital-mechanics.mjs";
 
 export default function AahanaUniverseEnvironment() {
   const hostRef = useRef(null);
@@ -41,6 +42,7 @@ export default function AahanaUniverseEnvironment() {
     let cameraYaw = 0;
     let cameraPitch = 0;
     let cameraDistance = 20;
+    let cameraDistanceGoal = 20;
     const cameraTarget = new THREE.Vector3(0, 1.3, -5.5);
     const cameraTargetGoal = cameraTarget.clone();
     const raycaster = new THREE.Raycaster();
@@ -153,11 +155,113 @@ export default function AahanaUniverseEnvironment() {
     galaxy.rotation.z = -0.32;
     universe.add(galaxy);
 
+    // A second, visibly different elliptical galaxy adds a compact stellar core,
+    // a soft elongated halo and granular globular-cluster structure.
+    const ellipticalGalaxyMaterial = new THREE.ShaderMaterial({
+      transparent: true,
+      depthWrite: false,
+      side: THREE.DoubleSide,
+      blending: THREE.AdditiveBlending,
+      uniforms: { uTime: { value: 0 } },
+      vertexShader: nebulaVertex,
+      fragmentShader: `varying vec2 vUv;
+        uniform float uTime;
+        float eHash(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
+        float eNoise(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.0-2.0*f);return mix(mix(eHash(i),eHash(i+vec2(1.,0.)),f.x),mix(eHash(i+vec2(0.,1.)),eHash(i+vec2(1.,1.)),f.x),f.y);}
+        void main(){
+          vec2 p=(vUv-.5)*vec2(2.0,2.8);
+          float r=length(p);
+          float halo=exp(-r*2.25)*(1.0-smoothstep(.72,1.12,r));
+          float core=exp(-r*r*24.0);
+          float grain=eNoise(p*vec2(48.0,72.0)+uTime*.001);
+          float clusters=smoothstep(.68,.94,grain)*halo;
+          float lanes=smoothstep(.76,.96,eNoise(p*17.0+2.4))*halo;
+          vec3 color=mix(vec3(.24,.34,.58),vec3(.72,.57,.84),grain);
+          color=mix(color,vec3(.96,.82,.67),core*.9);
+          color+=vec3(.62,.78,1.0)*clusters*.52;
+          color*=1.0-lanes*.16;
+          float alpha=clamp(halo*(.15+grain*.12)+core*.62+clusters*.14,0.0,.72);
+          gl_FragColor=vec4(color,alpha);
+        }`
+    });
+    const ellipticalGalaxy = new THREE.Mesh(new THREE.PlaneGeometry(10, 7), ellipticalGalaxyMaterial);
+    ellipticalGalaxy.position.set(13.5, 2.7, -61);
+    ellipticalGalaxy.rotation.z = .48;
+    universe.add(ellipticalGalaxy);
+
+    // Barred spiral and irregular galaxies use distinct procedural structures.
+    const makeDistantGalaxy = (kind, position, size, seed) => {
+      const material = new THREE.ShaderMaterial({
+        transparent: true, depthWrite: false, side: THREE.DoubleSide,
+        blending: THREE.AdditiveBlending,
+        uniforms: { uTime: { value: 0 }, uSeed: { value: seed } },
+        vertexShader: nebulaVertex,
+        fragmentShader: `varying vec2 vUv; uniform float uTime; uniform float uSeed;
+          float h(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7))+uSeed)*43758.5453);}
+          float n(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.0-2.0*f);return mix(mix(h(i),h(i+vec2(1.,0.)),f.x),mix(h(i+vec2(0.,1.)),h(i+vec2(1.,1.)),f.x),f.y);}
+          void main(){
+            vec2 p=(vUv-.5)*vec2(2.0,2.45); float r=length(p); float a=atan(p.y,p.x);
+            float noise=n(p*31.0+uSeed+uTime*.002);
+            float core=exp(-r*r*26.0);
+            float disk=exp(-r*2.1)*(1.0-smoothstep(.72,1.12,r));
+            float structure=0.0; float dust=0.0; vec3 color;
+            if(${kind.toFixed(1)}<.5){
+              float bar=exp(-abs(p.y)*17.0)*exp(-abs(p.x)*1.9);
+              float arm=cos(a*2.0-log(max(r,.035))*3.9-uTime*.01);
+              structure=smoothstep(.12,.92,arm)*disk;
+              dust=smoothstep(.52,.88,cos(a*2.0-log(max(r,.035))*3.9+.55))*smoothstep(.12,.32,r)*disk;
+              color=mix(vec3(.16,.28,.54),vec3(.75,.62,.98),structure);
+              color=mix(color,vec3(1.0,.78,.55),max(core,bar*.78));
+              color*=1.0-dust*.5;
+              structure=max(structure,bar*.9);
+            }else{
+              float clouds=n(p*vec2(8.0,13.0)+uSeed*2.0);
+              float knots=smoothstep(.48,.78,clouds)*disk;
+              float filaments=smoothstep(.68,.91,n(p*vec2(23.0,17.0)-uSeed))*disk;
+              structure=knots*.8+filaments*.45;
+              color=mix(vec3(.12,.24,.46),vec3(.64,.38,.82),clouds);
+              color=mix(color,vec3(.98,.64,.48),knots*.72);
+              color+=vec3(.36,.72,.94)*filaments*.4;
+            }
+            float alpha=clamp(disk*(.12+structure*.36)+core*.55,0.0,.78);
+            alpha*=1.0-smoothstep(.9,1.18,r);
+            gl_FragColor=vec4(color,alpha);
+          }`
+      });
+      const mesh = new THREE.Mesh(new THREE.PlaneGeometry(size, size*.66), material);
+      mesh.position.set(...position);
+      mesh.rotation.z = seed*.13;
+      mesh.userData.galaxyMaterial = material;
+      universe.add(mesh);
+      return mesh;
+    };
+    const barredGalaxy = makeDistantGalaxy(0, [-17.5, 7.4, -70], 12.5, 4.8);
+    barredGalaxy.userData.universeName = "Barred spiral galaxy";
+    const irregularGalaxy = makeDistantGalaxy(1, [17.5, -8.2, -69], 11.5, 9.3);
+    irregularGalaxy.userData.universeName = "Irregular galaxy";
+
+    // A compact galaxy group: several independently shaped members share a
+    // common region, with varied scale, tilt and separation in 3D depth.
+    const galaxyClusterGroup = new THREE.Group();
+    galaxyClusterGroup.position.set(0, 0, -1);
+    universe.add(galaxyClusterGroup);
+    const clusterGalaxyA = makeDistantGalaxy(0, [-7.2, 1.8, -60], 4.8, 13.1);
+    const clusterGalaxyB = makeDistantGalaxy(1, [-2.4, 3.8, -64], 3.8, 17.4);
+    const clusterGalaxyC = makeDistantGalaxy(0, [2.3, .4, -61], 4.2, 21.8);
+    const clusterGalaxyD = makeDistantGalaxy(1, [-.5, -3.0, -67], 3.2, 26.2);
+    [clusterGalaxyA, clusterGalaxyB, clusterGalaxyC, clusterGalaxyD].forEach((member) => {
+      galaxyClusterGroup.attach(member);
+    });
+    clusterGalaxyA.userData.universeName = "Galaxy cluster — spiral member";
+    clusterGalaxyB.userData.universeName = "Galaxy cluster — irregular member";
+    clusterGalaxyC.userData.universeName = "Galaxy cluster — barred member";
+    clusterGalaxyD.userData.universeName = "Galaxy cluster — dwarf member";
+
     // Procedural planetary materials add moving surface structure without external textures.
     // The shader extends MeshStandardMaterial so Three.js keeps its normal lighting pipeline.
     const makePlanet=(radius,color,style=0,seed=1)=> {
       const material=new THREE.MeshStandardMaterial({
-        color, roughness:style===1?.72:.88, metalness:.04,
+        color, roughness:style===1?.72:style===2?.96:style===3?.68:.88, metalness:style===3?.16:.04,
         emissive:color, emissiveIntensity:.075,
       });
       material.onBeforeCompile=(shader)=>{
@@ -192,7 +296,7 @@ if(uSurfaceStyle<.5){
   vec3 highland=mix(vec3(.48,.35,.62),vec3(.78,.61,.82),ridges);
   diffuseColor.rgb=mix(lowland,highland,continents);
   diffuseColor.rgb*=.82+fineNoise*.32;
-}else{
+ }else if(uSurfaceStyle<1.5){
   float bands=sin((sphereDir.y*17.0+surfaceNoise*2.7+uSurfaceTime*.012)*3.14159);
   float storm=planetFbm(sphereDir*vec3(12.0,5.0,12.0)+uSurfaceSeed);
   vec3 bandA=vec3(.035,.19,.23);
@@ -201,6 +305,39 @@ if(uSurfaceStyle<.5){
   vec3 gas=mix(bandA,bandB,smoothstep(-.25,.55,bands));
   gas=mix(gas,bandC,smoothstep(.72,.9,storm)*.55);
   diffuseColor.rgb=gas*(.88+fineNoise*.2);
+}else if(uSurfaceStyle<2.5){
+  float iceNoise=planetFbm(sphereDir*vec3(18.0,24.0,18.0)+uSurfaceSeed*3.0);
+  float fracture=pow(1.0-abs(planetNoise(sphereDir*42.0+uSurfaceSeed*5.0)-.5)*2.0,8.0);
+  float polar= smoothstep(.35,.92,latitude);
+  vec3 deepIce=vec3(.10,.31,.42);
+  vec3 brightIce=vec3(.66,.88,.96);
+  vec3 frost=vec3(.84,.93,.98);
+  vec3 ice=mix(deepIce,brightIce,smoothstep(.28,.72,iceNoise));
+  ice=mix(ice,frost,polar*.62);
+  diffuseColor.rgb=mix(ice,vec3(.025,.11,.19),fracture*.48);
+  diffuseColor.rgb*=.9+fineNoise*.18;
+}else if(uSurfaceStyle<3.5){
+  float lavaNoise=planetFbm(sphereDir*vec3(13.0,19.0,13.0)+uSurfaceSeed*2.0);
+  float crackNoise=planetNoise(sphereDir*vec3(34.0,22.0,34.0)+uSurfaceSeed*7.0);
+  float fissures=pow(1.0-abs(crackNoise-.5)*2.0,10.0);
+  float glow=smoothstep(.72,.94,fissures+lavaNoise*.12);
+  vec3 basalt=mix(vec3(.025,.018,.028),vec3(.16,.055,.045),lavaNoise);
+  vec3 molten=mix(vec3(.95,.16,.025),vec3(1.0,.66,.12),lavaNoise);
+  diffuseColor.rgb=mix(basalt,molten,glow*.92);
+}else if(uSurfaceStyle<4.5){
+  float dune=planetFbm(sphereDir*vec3(22.0,7.0,22.0)+uSurfaceSeed*3.0);
+  float ridge=sin((sphereDir.y*24.0+dune*3.0)*3.14159);
+  vec3 sand=mix(vec3(.28,.12,.045),vec3(.88,.53,.22),smoothstep(.28,.76,dune));
+  vec3 brightDune=mix(vec3(.62,.31,.11),vec3(1.0,.77,.42),smoothstep(.1,.8,ridge));
+  diffuseColor.rgb=mix(sand,brightDune,smoothstep(.35,.78,ridge)*.52);
+  diffuseColor.rgb*=.9+fineNoise*.14;
+}else{
+  float ocean=planetFbm(sphereDir*vec3(9.0,15.0,9.0)+uSurfaceSeed*4.0);
+  float current=sin(sphereDir.y*31.0+uSurfaceTime*.04+ocean*5.0);
+  float shallows=smoothstep(.48,.7,ocean+current*.035);
+  vec3 abyss=mix(vec3(.008,.045,.13),vec3(.015,.19,.34),ocean);
+  vec3 shallowsColor=mix(vec3(.02,.31,.42),vec3(.22,.68,.72),fineNoise);
+  diffuseColor.rgb=mix(abyss,shallowsColor,shallows);
 }
 `);
         material.userData.surfaceShader=shader;
@@ -222,6 +359,18 @@ if(uSurfaceStyle<.5){
     const planetD = makePlanet(2.75, 0x74558e, 0, 34.8);
     planetD.position.set(9.4, -4.1, -31.5);
     universe.add(planetD);
+
+    // Two distant worlds deliberately use different procedural surface families:
+    // fractured blue ice and a dark volcanic crust cut by glowing magma fissures.
+    const planetE = makePlanet(.96, 0x8bc7df, 2, 63.2);
+    planetE.position.set(13.2, 6.1, -44.5);
+    universe.add(planetE);
+    const planetF = makePlanet(1.08, 0x8e3825, 3, 74.9);
+    planetF.position.set(-14.2, -6.2, -45.5);
+    universe.add(planetF);
+    const moonE = makePlanet(.24, 0xc5e6ef, 2, 81.3);
+    moonE.position.set(14.5, 6.5, -43.8);
+    universe.add(moonE);
 
     // Multi-band ice-and-dust rings, tilted away from the viewer for visible depth.
     const makeRingSystem = (planet, inner, outer, tint, opacity, tilt) => {
@@ -249,6 +398,7 @@ if(uSurfaceStyle<.5){
     };
     const ringsC = makeRingSystem(planetC, 2.55, 4.05, 0x9ab5c7, .27, 1.18);
     const ringsD = makeRingSystem(planetD, 3.15, 5.1, 0xb99bcb, .2, .94);
+    const ringsE = makeRingSystem(planetE, 1.12, 1.68, 0x9fd9ec, .24, 1.32);
 
     // Small moons sit at distinct depths and follow quiet orbital paths.
     const moonC = makePlanet(.42, 0xc8c0d8, 0, 42.1);
@@ -278,7 +428,8 @@ if(uSurfaceStyle<.5){
     const atmosphereB=makeAtmosphere(planetB,0x69c8df,1.075);
     const atmosphereC=makeAtmosphere(planetC,0x75c7e8,1.065);
     const atmosphereD=makeAtmosphere(planetD,0xc4a0ef,1.055);
-    const selectableObjects = [planetA, planetB, moon, planetC, planetD, moonC, moonD, galaxy];
+    const atmosphereE=makeAtmosphere(planetE,0x9adff5,1.075);
+    const atmosphereF=makeAtmosphere(planetF,0xff6b37,1.045);
     planetA.userData.universeName = "Violet planet";
     planetB.userData.universeName = "Ocean planet";
     moon.userData.universeName = "Moon";
@@ -286,7 +437,216 @@ if(uSurfaceStyle<.5){
     planetD.userData.universeName = "Violet terrestrial world";
     moonC.userData.universeName = "Outer moon";
     moonD.userData.universeName = "Ice moon";
+    planetE.userData.universeName = "Glacial ring world";
+    planetF.userData.universeName = "Volcanic lava world";
+    moonE.userData.universeName = "Glacial moon";
     galaxy.userData.universeName = "Spiral galaxy";
+    ellipticalGalaxy.userData.universeName = "Elliptical galaxy";
+    binaryStarA.core.userData.universeName = "Binary system — golden companion";
+    binaryStarB.core.userData.universeName = "Binary system — blue companion";
+    blueGiant.core.userData.universeName = "Blue giant star";
+    redGiant.core.userData.universeName = "Red giant star";
+
+    // Foreground stellar systems use actual 3D emissive cores and layered coronas,
+    // so important stars read differently from the distant point-star background.
+    const makeStellarBody = (radius, coreColor, haloColor, position) => {
+      const group = new THREE.Group();
+      group.position.set(...position);
+      const core = new THREE.Mesh(
+        new THREE.SphereGeometry(radius, compact ? 24 : 40, compact ? 18 : 32),
+        new THREE.MeshBasicMaterial({ color: coreColor, toneMapped: false })
+      );
+      const corona = new THREE.Mesh(
+        new THREE.SphereGeometry(radius * 1.8, compact ? 20 : 32, compact ? 16 : 24),
+        new THREE.MeshBasicMaterial({
+          color: haloColor, transparent: true, opacity: .16,
+          side: THREE.BackSide, blending: THREE.AdditiveBlending, depthWrite: false,
+          toneMapped: false,
+        })
+      );
+      const innerGlow = new THREE.Mesh(
+        new THREE.SphereGeometry(radius * 1.22, compact ? 20 : 32, compact ? 16 : 24),
+        new THREE.MeshBasicMaterial({
+          color: haloColor, transparent: true, opacity: .24,
+          side: THREE.BackSide, blending: THREE.AdditiveBlending, depthWrite: false,
+          toneMapped: false,
+        })
+      );
+      group.add(core, corona, innerGlow);
+      universe.add(group);
+      return { group, core, corona, innerGlow };
+    };
+    const binarySystem = new THREE.Group();
+    binarySystem.position.set(1.5, 7.2, -29);
+    universe.add(binarySystem);
+    const binaryStarA = makeStellarBody(.43, 0xffe5b5, 0xffb65c, [0, 0, 0]);
+    const binaryStarB = makeStellarBody(.31, 0xb9e5ff, 0x63bfff, [0, 0, 0]);
+    binarySystem.add(binaryStarA.group, binaryStarB.group);
+    const blueGiant = makeStellarBody(.62, 0xb9dcff, 0x4d9dff, [-13.2, 5.4, -36]);
+    const redGiant = makeStellarBody(.78, 0xffbd86, 0xff5b35, [14.4, -1.8, -40]);
+
+    // A pulsar: compact neutron-star-inspired core with opposed rotating beams.
+    const pulsar = new THREE.Group();
+    pulsar.position.set(-17.2, -3.4, -62);
+    universe.add(pulsar);
+    const pulsarCore = new THREE.Mesh(new THREE.SphereGeometry(.34, compact ? 20 : 32, compact ? 16 : 24),
+      new THREE.MeshBasicMaterial({ color: 0xc9f4ff, toneMapped: false }));
+    pulsar.add(pulsarCore);
+    const pulsarBeamMaterial = new THREE.MeshBasicMaterial({ color: 0x75dfff, transparent: true, opacity: .22, side: THREE.DoubleSide, blending: THREE.AdditiveBlending, depthWrite: false });
+    const pulsarBeamA = new THREE.Mesh(new THREE.ConeGeometry(.22, 7.5, compact ? 12 : 20, 1, true), pulsarBeamMaterial);
+    const pulsarBeamB = pulsarBeamA.clone();
+    pulsarBeamA.position.y = 3.9;
+    pulsarBeamB.position.y = -3.9;
+    pulsarBeamB.rotation.z = Math.PI;
+    pulsar.add(pulsarBeamA, pulsarBeamB);
+    pulsar.userData.universeName = "Pulsar";
+
+    // Quasar nucleus and bipolar jets, rendered as a distant active galactic nucleus.
+    const quasar = new THREE.Group();
+    quasar.position.set(16.2, 8.2, -82);
+    universe.add(quasar);
+    const quasarCore = new THREE.Mesh(new THREE.SphereGeometry(.52, compact ? 20 : 32, compact ? 16 : 24),
+      new THREE.MeshBasicMaterial({ color: 0xffe0b0, toneMapped: false }));
+    const quasarDisk = new THREE.Mesh(new THREE.TorusGeometry(1.05, .18, 10, compact ? 64 : 100),
+      new THREE.MeshBasicMaterial({ color: 0xffa45c, transparent: true, opacity: .62, side: THREE.DoubleSide, blending: THREE.AdditiveBlending, depthWrite: false }));
+    quasarDisk.rotation.x = 1.15;
+    const jetMaterial = new THREE.MeshBasicMaterial({ color: 0x8bc9ff, transparent: true, opacity: .2, side: THREE.DoubleSide, blending: THREE.AdditiveBlending, depthWrite: false });
+    const quasarJetA = new THREE.Mesh(new THREE.ConeGeometry(.3, 9, 16, 1, true), jetMaterial);
+    const quasarJetB = quasarJetA.clone();
+    quasarJetA.position.y = 4.8;
+    quasarJetB.position.y = -4.8;
+    quasarJetB.rotation.z = Math.PI;
+    quasar.add(quasarCore, quasarDisk, quasarJetA, quasarJetB);
+
+    // Expanding supernova remnant: layered shell and shock-front ring.
+    const supernova = new THREE.Group();
+    supernova.position.set(-18.2, 9.5, -78);
+    universe.add(supernova);
+    const supernovaCore = new THREE.Mesh(new THREE.SphereGeometry(.26, 18, 14),
+      new THREE.MeshBasicMaterial({ color: 0xffe5bd, toneMapped: false }));
+    const supernovaShellMaterial = new THREE.MeshBasicMaterial({ color: 0xff9867, transparent: true, opacity: .16, side: THREE.BackSide, blending: THREE.AdditiveBlending, depthWrite: false, wireframe: true });
+    const supernovaShell = new THREE.Mesh(new THREE.SphereGeometry(1.7, compact ? 18 : 28, compact ? 14 : 20), supernovaShellMaterial);
+    const supernovaShock = new THREE.Mesh(new THREE.TorusGeometry(1.65, .035, 6, compact ? 56 : 88),
+      new THREE.MeshBasicMaterial({ color: 0xffc28c, transparent: true, opacity: .36, blending: THREE.AdditiveBlending, depthWrite: false }));
+    supernovaShock.rotation.x = 1.05;
+    supernova.add(supernovaCore, supernovaShell, supernovaShock);
+
+    // Solar-flare arcs around the blue giant; these are visual coronal loops.
+    const solarFlareLoops = [];
+    [0, 1, 2].forEach((index) => {
+      const loop = new THREE.Mesh(new THREE.TorusGeometry(.92 + index * .16, .018 + index * .004, 5, compact ? 48 : 72, Math.PI * 1.38),
+        new THREE.MeshBasicMaterial({ color: index === 1 ? 0xffd18b : 0x9bcfff, transparent: true, opacity: .38 - index * .06, blending: THREE.AdditiveBlending, depthWrite: false }));
+      loop.rotation.set(.55 + index * .48, index * 1.1, index * .72);
+      blueGiant.group.add(loop);
+      solarFlareLoops.push(loop);
+    });
+
+    // A second compact solar system with two planets and a satellite.
+    const remoteSystem = new THREE.Group();
+    remoteSystem.position.set(0, -8.5, -66);
+    universe.add(remoteSystem);
+    const remoteStar = makeStellarBody(.58, 0xffe0a0, 0xffa64d, [0, 0, 0]);
+    remoteSystem.add(remoteStar.group);
+    const makeOrbitGuide = ({
+      semiMajorAxis, eccentricity = 0, inclination = 0, ascendingNode = 0,
+      argumentOfPeriapsis = 0, tint, opacity, parent = remoteSystem,
+    }) => {
+      // Draw the same Keplerian path used by the moving body, not a decorative
+      // circular torus that disagrees with the actual eccentric/inclined orbit.
+      const segments = compact ? 96 : 160;
+      const points = getKeplerianOrbitPath({
+        semiMajorAxis, eccentricity, inclination, ascendingNode, argumentOfPeriapsis,
+      }, segments).map(({ x, y, z }) => new THREE.Vector3(x, y, z));
+      const geometry = new THREE.BufferGeometry().setFromPoints(points);
+      const guide = new THREE.LineLoop(geometry, new THREE.LineBasicMaterial({
+        color: tint, transparent: true, opacity, depthWrite: false,
+      }));
+      parent.add(guide);
+      return guide;
+    };
+    const innerOrbitElements = {
+      semiMajorAxis: 3.1, eccentricity: .16, inclination: .12,
+      ascendingNode: .35, argumentOfPeriapsis: .42,
+    };
+    const moonOrbitElements = {
+      semiMajorAxis: .92, eccentricity: .08, inclination: .28,
+      ascendingNode: .7, argumentOfPeriapsis: .2,
+    };
+    const outerOrbitElements = {
+      semiMajorAxis: 5.25, eccentricity: .31, inclination: .24,
+      ascendingNode: -.4, argumentOfPeriapsis: .9,
+    };
+    // Orbital periods now follow Kepler's third law instead of arbitrary
+    // animation speeds. The moon uses its planet's local gravitational scale.
+    const innerMeanMotion = getKeplerianMeanMotion(innerOrbitElements.semiMajorAxis, 1);
+    const moonMeanMotion = getKeplerianMeanMotion(moonOrbitElements.semiMajorAxis, .12);
+    const outerMeanMotion = getKeplerianMeanMotion(outerOrbitElements.semiMajorAxis, 1);
+    makeOrbitGuide({ ...innerOrbitElements, tint: 0x8c83ba, opacity: .28 });
+    makeOrbitGuide({ ...outerOrbitElements, tint: 0x6a8caa, opacity: .2 });
+    const innerOrbit = new THREE.Group();
+    remoteSystem.add(innerOrbit);
+    const planetG = makePlanet(.56, 0xd9a76b, 4, 92.7);
+    planetG.position.set(3.1, 0, 0);
+    innerOrbit.add(planetG);
+    const planetGMoonOrbit = new THREE.Group();
+    planetGMoonOrbit.position.copy(planetG.position);
+    innerOrbit.add(planetGMoonOrbit);
+    const moonF = makePlanet(.16, 0xb4cbd2, 2, 97.1);
+    moonF.position.set(.92, .08, 0);
+    planetGMoonOrbit.add(moonF);
+    makeOrbitGuide({ ...moonOrbitElements, tint: 0xa7d8e2, opacity: .24, parent: planetGMoonOrbit });
+    const outerOrbit = new THREE.Group();
+    remoteSystem.add(outerOrbit);
+    const planetH = makePlanet(.82, 0x398b9a, 5, 103.4);
+    planetH.position.set(5.25, .12, 0);
+    outerOrbit.add(planetH);
+    const planetHAtmosphere = new THREE.Mesh(new THREE.SphereGeometry(.89, compact ? 20 : 32, compact ? 16 : 24),
+      new THREE.MeshBasicMaterial({ color: 0x58cbdc, transparent: true, opacity: .12, side: THREE.BackSide, depthWrite: false }));
+    planetHAtmosphere.position.copy(planetH.position);
+    outerOrbit.add(planetHAtmosphere);
+    const selectableObjects = [
+      planetA, planetB, moon, planetC, planetD, moonC, moonD, planetE, planetF, moonE,
+      planetG, moonF, planetH, galaxy, ellipticalGalaxy, barredGalaxy, irregularGalaxy,
+      clusterGalaxyA, clusterGalaxyB, clusterGalaxyC, clusterGalaxyD,
+      binaryStarA.core, binaryStarB.core, blueGiant.core, redGiant.core, remoteStar.core,
+      pulsarCore, quasarCore, supernovaCore,
+    ];
+    planetG.userData.universeName = "Amber desert planet";
+    moonF.userData.universeName = "Remote system moon";
+    planetH.userData.universeName = "Turquoise ocean world";
+    remoteStar.core.userData.universeName = "Remote system star";
+    pulsarCore.userData.universeName = "Pulsar — rotating neutron star";
+    quasarCore.userData.universeName = "Quasar — active galactic nucleus";
+    supernovaCore.userData.universeName = "Supernova remnant";
+    // Give every raycast target a stable, meaningful name so selection never
+    // falls back to the unhelpful generic "Celestial object" label.
+    const selectableNames = [
+      [planetA, "Planet A — inner rocky world"],
+      [planetB, "Planet B — ringed gas giant"],
+      [moon, "Moon — inner system"],
+      [planetC, "Planet C — blue world"],
+      [planetD, "Planet D — outer rocky world"],
+      [moonC, "Moon C — outer system"],
+      [moonD, "Moon D — outer system"],
+      [planetE, "Planet E — ringed world"],
+      [planetF, "Planet F — distant world"],
+      [moonE, "Moon E — ringed planet satellite"],
+      [galaxy, "Spiral galaxy"],
+      [ellipticalGalaxy, "Elliptical galaxy"],
+      [barredGalaxy, "Barred spiral galaxy"],
+      [irregularGalaxy, "Irregular galaxy"],
+      [clusterGalaxyA, "Galaxy cluster — spiral member"],
+      [clusterGalaxyB, "Galaxy cluster — irregular member"],
+      [clusterGalaxyC, "Galaxy cluster — barred member"],
+      [clusterGalaxyD, "Galaxy cluster — dwarf member"],
+      [binaryStarA.core, "Binary system — blue star"],
+      [binaryStarB.core, "Binary system — red star"],
+      [blueGiant.core, "Blue giant star with solar-flare loops"],
+      [redGiant.core, "Red giant star"],
+    ];
+    selectableNames.forEach(([object, name]) => {
+      if (!object.userData.universeName) object.userData.universeName = name;
+    });
 
     // Dense, multi-scale stars with individual colour, size and subtle twinkle.
     const starLayers=[];
@@ -521,7 +881,10 @@ if(uSurfaceStyle<.5){
       if (hit) {
         const worldPosition = hit.object.getWorldPosition(new THREE.Vector3());
         cameraTargetGoal.copy(worldPosition);
-        window.dispatchEvent(new CustomEvent("aahana-universe-selection", { detail: hit.object.userData.universeName || "Celestial object" }));
+        const objectName = hit.object.userData.universeName || "Celestial object";
+        cameraDistanceGoal = objectName.toLowerCase().includes("galaxy") ? 23
+          : THREE.MathUtils.clamp((hit.object.geometry?.parameters?.radius || .8) * 4.8 + 4, 9, 20);
+        window.dispatchEvent(new CustomEvent("aahana-universe-selection", { detail: objectName }));
         dragging = false;
         return;
       }
@@ -557,7 +920,7 @@ if(uSurfaceStyle<.5){
       // consistently, but it must never intercept gestures outside this canvas.
       if (!host.contains(event.target) || !event.ctrlKey
         || event.target?.closest?.("input,textarea,select,[contenteditable=true]")) return;
-      cameraDistance = THREE.MathUtils.clamp(cameraDistance + Math.sign(event.deltaY) * 1.4, 9, 32);
+      cameraDistanceGoal = THREE.MathUtils.clamp(cameraDistanceGoal + Math.sign(event.deltaY) * 1.4, 9, 32);
       if (event.cancelable) event.preventDefault();
     };
     window.addEventListener("pointerdown", onPointerDown, { capture: true, passive: false });
@@ -567,10 +930,10 @@ if(uSurfaceStyle<.5){
     window.addEventListener("wheel", onWheel, { capture: true, passive: false });
     const onUniverseControl = (event) => {
       if (event.detail === "reset") {
-        cameraYaw = 0; cameraPitch = 0; cameraDistance = 20; cameraTargetGoal.set(0, 1.3, -5.5);
+        cameraYaw = 0; cameraPitch = 0; cameraDistance = 20; cameraDistanceGoal = 20; cameraTargetGoal.set(0, 1.3, -5.5);
         window.dispatchEvent(new CustomEvent("aahana-universe-selection", { detail: "" }));
-      } else if (event.detail === "zoomIn") cameraDistance = Math.max(9, cameraDistance - 2);
-      else if (event.detail === "zoomOut") cameraDistance = Math.min(32, cameraDistance + 2);
+      } else if (event.detail === "zoomIn") cameraDistanceGoal = Math.max(9, cameraDistanceGoal - 2);
+      else if (event.detail === "zoomOut") cameraDistanceGoal = Math.min(32, cameraDistanceGoal + 2);
     };
     window.addEventListener("aahana-universe-control", onUniverseControl);
     let frame = 0;
@@ -651,6 +1014,7 @@ if(uSurfaceStyle<.5){
       pointer.x += (pointer.tx - pointer.x) * 0.035;
       pointer.y += (pointer.ty - pointer.y) * 0.035;
       cameraTarget.lerp(cameraTargetGoal, 0.045);
+      cameraDistance += (cameraDistanceGoal - cameraDistance) * 0.075;
       camera.position.x = cameraTarget.x + Math.sin(cameraYaw) * cameraDistance;
       camera.position.y = cameraTarget.y + 1 + Math.sin(cameraPitch) * cameraDistance * 0.35;
       camera.position.z = cameraTarget.z + Math.cos(cameraYaw) * cameraDistance;
@@ -666,9 +1030,44 @@ if(uSurfaceStyle<.5){
         universe.rotation.x = Math.sin(elapsed * 0.025) * 0.009 - pointer.y * 0.025;
         nebulaMaterials.forEach((material, index) => { material.uniforms.uTime.value = elapsed + index * 7.0; });
         galaxyMaterial.uniforms.uTime.value = elapsed;
+        ellipticalGalaxyMaterial.uniforms.uTime.value = elapsed;
+        barredGalaxy.userData.galaxyMaterial.uniforms.uTime.value = elapsed;
+        irregularGalaxy.userData.galaxyMaterial.uniforms.uTime.value = elapsed;
+        remoteSystem.rotation.y = elapsed * .008;
+        const innerPosition = getKeplerianPosition({
+          ...innerOrbitElements, meanAnomaly: elapsed * innerMeanMotion,
+        });
+        planetG.position.set(innerPosition.x, innerPosition.y, innerPosition.z);
+        planetGMoonOrbit.position.copy(planetG.position);
+        const moonPosition = getKeplerianPosition({
+          ...moonOrbitElements, meanAnomaly: elapsed * moonMeanMotion,
+        });
+        moonF.position.set(moonPosition.x, moonPosition.y, moonPosition.z);
+        const outerPosition = getKeplerianPosition({
+          ...outerOrbitElements, meanAnomaly: -elapsed * outerMeanMotion,
+        });
+        planetH.position.set(outerPosition.x, outerPosition.y, outerPosition.z);
+        planetHAtmosphere.position.copy(planetH.position);
+        planetG.rotation.y = elapsed * .035;
+        planetH.rotation.y = -elapsed * .026;
+        pulsar.rotation.set(elapsed * .08, elapsed * .62, elapsed * .13);
+        pulsarCore.rotation.y = elapsed * .9;
+        quasarDisk.rotation.z = elapsed * .16;
+        quasar.rotation.y = Math.sin(elapsed * .12) * .08;
+        const remnantPulse = 1.0 + .12 * Math.sin(elapsed * .42);
+        supernovaShell.scale.setScalar(remnantPulse);
+        supernovaShock.scale.setScalar(1.0 + .08 * Math.sin(elapsed * .31 + .8));
+        supernovaShellMaterial.opacity = .12 + .045 * (0.5 + 0.5 * Math.sin(elapsed * .42));
+        solarFlareLoops.forEach((loop, index) => { loop.rotation.y += .0015 * (index + 1); loop.scale.setScalar(1 + Math.sin(elapsed * .7 + index) * .035); });
+        binaryStarA.group.position.set(Math.cos(elapsed * .34) * .56, Math.sin(elapsed * .34) * .12, Math.sin(elapsed * .34) * .24);
+        binaryStarB.group.position.set(-Math.cos(elapsed * .34) * .56, -Math.sin(elapsed * .34) * .12, -Math.sin(elapsed * .34) * .24);
+        binaryStarA.corona.scale.setScalar(1 + Math.sin(elapsed * 1.7) * .035);
+        binaryStarB.corona.scale.setScalar(1 + Math.sin(elapsed * 2.1 + 1.2) * .045);
+        blueGiant.corona.scale.setScalar(1 + Math.sin(elapsed * .8) * .025);
+        redGiant.corona.scale.setScalar(1 + Math.sin(elapsed * .62 + .8) * .03);
         dustMaterial.uniforms.uTime.value = elapsed;
         starLayers.forEach(({material, depth}) => { material.uniforms.uTime.value = elapsed + Math.abs(depth) * 0.04; });
-        [planetA,planetB,moon,planetC,planetD,moonC,moonD].forEach((body)=>{
+        [planetA,planetB,moon,planetC,planetD,moonC,moonD,planetE,planetF,moonE,planetG,moonF,planetH].forEach((body)=>{
           const shader=body.material.userData.surfaceShader;
           if(shader) shader.uniforms.uSurfaceTime.value=elapsed;
         });
@@ -678,12 +1077,19 @@ if(uSurfaceStyle<.5){
         atmosphereB.rotation.y = -elapsed * 0.018;
         planetC.rotation.y = elapsed * 0.012;
         planetD.rotation.y = -elapsed * 0.009;
+        planetE.rotation.y = elapsed * 0.017;
+        planetF.rotation.y = -elapsed * 0.021;
+        moonE.rotation.y = elapsed * 0.055;
+        moonE.position.set(planetE.position.x + Math.cos(elapsed * .11) * 1.55, planetE.position.y + Math.sin(elapsed * .11) * .28, planetE.position.z + Math.sin(elapsed * .11) * .72);
         moonC.rotation.y = elapsed * 0.04;
         moonD.rotation.y = -elapsed * 0.03;
         atmosphereC.rotation.y = elapsed * 0.012;
         atmosphereD.rotation.y = -elapsed * 0.009;
+        atmosphereE.rotation.y = elapsed * 0.017;
+        atmosphereF.rotation.y = -elapsed * 0.021;
         ringsC.rotation.y = Math.sin(elapsed * 0.025) * 0.025;
         ringsD.rotation.y = Math.cos(elapsed * 0.018) * 0.02;
+        ringsE.rotation.y = Math.sin(elapsed * 0.021) * 0.018;
         planetRing.rotation.z = -0.32 + Math.sin(elapsed * 0.08) * 0.025;
         clusters.rotation.y = Math.sin(elapsed * 0.06) * 0.025;
         cosmicWeb.rotation.y = Math.sin(elapsed * 0.018) * 0.012;
