@@ -59,3 +59,15 @@ test("fails closed for malformed flag values and empty credentials", () => {
     CLOUDFLARE_API_TOKEN: "token",
   }).enabled, false);
 });
+
+test("fails closed when the configured provider identifier is not a string", () => {
+  const status = getVideoGenerationReadiness({
+    AAHANA_VIDEO_GENERATION_ENABLED: "true",
+    AAHANA_VIDEO_PROVIDER: { toString: () => "cloudflare-grok-imagine-video" },
+    CLOUDFLARE_ACCOUNT_ID: "account",
+    CLOUDFLARE_API_TOKEN: "token",
+  });
+  assert.equal(status.enabled, false);
+  assert.equal(status.code, "video_provider_unavailable");
+  assert.doesNotMatch(JSON.stringify(status), /token|account/);
+});
