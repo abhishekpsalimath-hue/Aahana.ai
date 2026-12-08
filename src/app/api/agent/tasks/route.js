@@ -10,6 +10,11 @@ import { createOwnerRequestedTask } from "@/lib/build/owner-requested-task.mjs";
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
+const privateJson = (body, status = 200) => NextResponse.json(body, {
+  status,
+  headers: { "Cache-Control": "private, no-store" },
+});
+
 function serviceRepository(ownerId) {
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
   const secret = process.env.SUPABASE_SECRET_KEY;
@@ -37,16 +42,28 @@ export async function GET(request) {
   }
   const user = await authenticatedOwner();
   if (!user) return NextResponse.json({ error: "Please sign in to view your Aahana tasks." }, { status: 401 });
-  const taskId = new URL(request.url).searchParams.get("taskId");
-  if (!taskId || taskId.length > 100) return NextResponse.json({ error: "A valid taskId is required." }, { status: 400 });
+  const params = new URL(request.url).searchParams;
+  const taskId = params.get("taskId");
+  const rawLimit = params.get("limit");
+  const limit = rawLimit === null ? 50 : Number(rawLimit);
+  if (!Number.isInteger(limit) || limit < 1 || limit > 100) {
+    return privateJson({ error: "Task list limit must be between 1 and 100." }, 400);
+  }
+  if (taskId !== null && (!taskId || taskId.length > 100)) {
+    return privateJson({ error: "A valid taskId is required." }, 400);
+  }
   const repository = serviceRepository(user.id);
-  if (!repository) return NextResponse.json({ error: "The secure task service is not configured." }, { status: 503 });
+  if (!repository) return privateJson({ error: "The secure task service is not configured." }, 503);
   try {
-    const record = await repository.getOwned(user.id, taskId);
-    return NextResponse.json({ record }, { headers: { "Cache-Control": "private, no-store" } });
+    if (taskId !== null) {
+      const record = await repository.getOwned(user.id, taskId);
+      return privateJson({ record });
+    }
+    const records = await repository.listOwned(user.id, limit);
+    return privateJson({ records });
   } catch (error) {
     console.error("Aahana task lookup failed:", error?.message || "unknown error");
-    return NextResponse.json({ error: "Aahana could not load this task." }, { status: 503 });
+    return privateJson({ error: "Aahana could not load your tasks." }, 503);
   }
 }
 
