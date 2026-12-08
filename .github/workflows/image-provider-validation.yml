@@ -3,6 +3,7 @@ name: Aahana image provider output validation
 on:
   pull_request:
     branches:
+      - main
       - fix/image-provider-output-validation
     paths:
       - "src/app/api/images/**"
