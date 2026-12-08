@@ -2,15 +2,6 @@
 
 import { useEffect, useState } from "react";
 
-const greetings = [
-  "Hey, explorer! Ready to make something amazing?",
-  "Got a big idea? Let's give it a launch.",
-  "Need a hand? I'm right here.",
-  "Curiosity looks good on you. What's next?",
-  "Wheee! Just passing through your galaxy.",
-  "Mission control says: your ideas have no limits.",
-];
-
 const quickStarts = [
   { label: "Let's brainstorm", prompt: "Help me brainstorm a few bold, original ideas for my next project." },
   { label: "Build something", prompt: "Help me turn my idea into a clear app or website plan, then build it step by step." },
@@ -57,7 +48,6 @@ function samplePlacement(panelOpen = false) {
 
 export default function AstronautCompanion({ variant = "assistant", onPrompt }) {
   const [open, setOpen] = useState(false);
-  const [greetingIndex, setGreetingIndex] = useState(0);
   const [gesture, setGesture] = useState("float");
   const [placement, setPlacement] = useState({ left: 12, top: 100, width: 132, visible: true, align: "right" });
   const [astronautImageSrc, setAstronautImageSrc] = useState("/astronaut.webp");
@@ -79,7 +69,6 @@ export default function AstronautCompanion({ variant = "assistant", onPrompt }) 
       if (!active || open || document.hidden || motion?.matches) return;
       timer = window.setTimeout(() => {
         updatePlacement();
-        setGreetingIndex((current) => (current + 1) % greetings.length);
         setGesture(gestures[1 + Math.floor(Math.random() * (gestures.length - 1))]);
         schedule();
       }, 8200 + Math.floor(Math.random() * 3200));
@@ -225,7 +214,6 @@ export default function AstronautCompanion({ variant = "assistant", onPrompt }) 
     const nextOpen = !open;
     setOpen(nextOpen);
     setGesture(nextOpen ? "wave" : "cheer");
-    setGreetingIndex((current) => (current + 1) % greetings.length);
   }
 
   function launchPrompt(value) {
@@ -261,7 +249,6 @@ export default function AstronautCompanion({ variant = "assistant", onPrompt }) 
         </div>
       )}
       <div className="astronaut-stage">
-        <div className="astronaut-speech" aria-live="polite">{open ? "Mission control is yours!" : greetings[greetingIndex]}</div>
         <button
           className={`astronaut-character gesture-${gesture}`}
           type="button"

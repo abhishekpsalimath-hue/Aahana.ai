@@ -1437,7 +1437,6 @@ export default function Home({ userEmail = "", aiEnabled = false }) {
         <div className="side-label">WORKSPACE</div>
         <button className={selectedProjectId ? "side-item assistant-nav" : "side-item active assistant-nav"} type="button" onClick={() => selectProject(null)}>✳ <span>Assistant</span></button>
         <a className="side-item muted" href="/learn">✧ <span>Student Mode</span></a>
-        <button className="side-item muted" type="button" onClick={() => { setFeedbackOpen(true); setFeedbackNotice(""); }}>✎ <span>Share feedback</span></button>
         <button className={historyOpen ? "side-item active history-toggle" : "side-item muted history-toggle"} type="button" onClick={toggleHistory}>◷ <span>History</span></button>
         {historyOpen && (
           <div className="history-list">
