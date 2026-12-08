@@ -35,6 +35,16 @@ test("enqueue passes owner-scoped idempotency and canonical task record to v2 RP
   assert.equal(client.calls[0].args.p_idempotency_key, "k1");
 });
 
+test("lists only the requested owner's bounded canonical task records", async () => {
+  const records = [{ revision: 2, task: { taskId: "t1", ownerId: "owner-1" } }];
+  const client = makeClient({ [AAHANA_AGENT_TASK_V2_RPC_NAMES.listOwned]: records });
+  const adapter = createSupabaseAgentTaskAdapter({ client, verifyOwnerDecision: async () => true });
+  assert.deepEqual(await adapter.listOwned("owner-1", 25), records);
+  assert.equal(client.calls[0].name, "aahana_list_owned_agent_tasks_v2");
+  assert.equal(client.calls[0].args.p_owner_user_id, "owner-1");
+  assert.equal(client.calls[0].args.p_limit, 25);
+});
+
 test("claim is explicitly owner- and workstream-scoped and returns no claim unchanged", async () => {
   const client = makeClient({ [AAHANA_AGENT_TASK_V2_RPC_NAMES.claim]: null });
   const adapter = createSupabaseAgentTaskAdapter({ client, verifyOwnerDecision: async () => true });
