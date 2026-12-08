@@ -3,6 +3,7 @@ name: Aahana image provider output validation
 on:
   pull_request:
     branches:
+      - main
       - fix/image-provider-output-validation
     paths:
       - "src/app/api/images/**"
@@ -42,6 +43,6 @@ jobs:
         with:
           node-version: 22
       - name: Install dependencies
-        run: npm install --no-audit --no-fund
+        run: npm ci --no-audit --no-fund
       - name: Run full tests and production build
         run: npm run build

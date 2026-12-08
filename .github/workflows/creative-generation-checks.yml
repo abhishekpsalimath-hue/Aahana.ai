@@ -3,6 +3,7 @@ name: Aahana creative generation checks
 on:
   pull_request:
     branches:
+      - main
       - feat/creative-director-multimodel-foundation
       - feat/aahana-natural-video-creation
     paths:
@@ -30,6 +31,6 @@ jobs:
         with:
           node-version: 22
       - name: Install dependencies
-        run: npm install --no-audit --no-fund
+        run: npm ci --no-audit --no-fund
       - name: Run full test suite and production build
         run: npm run build
