@@ -2,6 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import {
   DEFAULT_IMAGE_MODEL,
+  FAST_IMAGE_MODEL,
   ENHANCED_IMAGE_MODEL,
   ACCURACY_IMAGE_MODEL,
   MAX_IMAGE_PROVIDER_OUTPUT_BYTES,
@@ -12,10 +13,12 @@ import {
   buildImageProviderRequest,
 } from "./image-provider.mjs";
 
-test("keeps FLUX.1 Schnell as the safe default unless enhanced model is explicitly selected", () => {
-  assert.equal(resolveImageModel(undefined), DEFAULT_IMAGE_MODEL);
-  assert.equal(resolveImageModel(null), DEFAULT_IMAGE_MODEL);
-  assert.equal(resolveImageModel(""), DEFAULT_IMAGE_MODEL);
+test("defaults to FLUX.2 Dev for instruction fidelity and keeps faster models explicitly selectable", () => {
+  assert.equal(DEFAULT_IMAGE_MODEL, ACCURACY_IMAGE_MODEL);
+  assert.equal(resolveImageModel(undefined), ACCURACY_IMAGE_MODEL);
+  assert.equal(resolveImageModel(null), ACCURACY_IMAGE_MODEL);
+  assert.equal(resolveImageModel(""), ACCURACY_IMAGE_MODEL);
+  assert.equal(resolveImageModel("flux-1-schnell"), FAST_IMAGE_MODEL);
   assert.throws(() => resolveImageModel("unknown-model"), /Unsupported Aahana image model selection/);
   assert.throws(() => resolveImageModel("flux-2-klein-4b-typo"), /Unsupported Aahana image model selection/);
   assert.throws(() => resolveImageModel(" "), /Unsupported Aahana image model selection/);
@@ -23,10 +26,13 @@ test("keeps FLUX.1 Schnell as the safe default unless enhanced model is explicit
   assert.equal(resolveImageModel("flux-2-dev"), ACCURACY_IMAGE_MODEL);
 });
 
-test("accepts square output on Schnell and portrait or landscape output on FLUX.2", () => {
+test("accepts all supported framing on the default FLUX.2 Dev model and square-only framing on Schnell", () => {
   assert.equal(supportsImageAspectRatio(DEFAULT_IMAGE_MODEL, "1:1"), true);
-  assert.equal(supportsImageAspectRatio(DEFAULT_IMAGE_MODEL, "3:4"), false);
-  assert.equal(supportsImageAspectRatio(DEFAULT_IMAGE_MODEL, "16:9"), false);
+  assert.equal(supportsImageAspectRatio(DEFAULT_IMAGE_MODEL, "3:4"), true);
+  assert.equal(supportsImageAspectRatio(DEFAULT_IMAGE_MODEL, "16:9"), true);
+  assert.equal(supportsImageAspectRatio(FAST_IMAGE_MODEL, "1:1"), true);
+  assert.equal(supportsImageAspectRatio(FAST_IMAGE_MODEL, "3:4"), false);
+  assert.equal(supportsImageAspectRatio(FAST_IMAGE_MODEL, "16:9"), false);
   assert.equal(supportsImageAspectRatio(ENHANCED_IMAGE_MODEL, "3:4"), true);
   assert.equal(supportsImageAspectRatio(ACCURACY_IMAGE_MODEL, "16:9"), true);
 });
@@ -66,9 +72,9 @@ test("builds the required multipart request for FLUX.2 Klein 4B without unsuppor
   assert.equal(request.body.get("steps"), null);
 });
 
-test("preserves the JSON request contract for FLUX.1 Schnell without unsupported dimensions", async () => {
+test("preserves the JSON request contract for explicitly selected FLUX.1 Schnell without unsupported dimensions", async () => {
   const request = buildImageProviderRequest({
-    model: DEFAULT_IMAGE_MODEL,
+    model: FAST_IMAGE_MODEL,
     prompt: "A moonlit forest",
     steps: 8,
     width: 768,
