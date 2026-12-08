@@ -21,7 +21,7 @@ begin
   end if;
 
   select coalesce(
-    jsonb_agg(rows.orchestration_record order by rows.updated_at desc, rows.created_at desc),
+    jsonb_agg(task_rows.orchestration_record order by task_rows.updated_at desc, task_rows.created_at desc),
     '[]'::jsonb
   )
   into v_records
@@ -32,7 +32,7 @@ begin
       and t.orchestration_record is not null
     order by t.updated_at desc, t.created_at desc
     limit p_limit
-  ) rows;
+  ) task_rows;
 
   return v_records;
 end;
