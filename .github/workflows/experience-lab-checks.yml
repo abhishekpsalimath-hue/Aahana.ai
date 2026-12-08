@@ -20,6 +20,8 @@ on:
       - "src/app/universe-lab/**"
       - "src/app/api/build/**"
       - "src/app/api/chat/**"
+      - "src/app/api/auth/**"
+      - "src/app/auth/**"
       - "src/app/api/files/**"
       - "src/app/api/images/**"
       - "src/app/api/memories/**"
