@@ -44,7 +44,6 @@ export function buildAahanaReadinessStatus(env = process.env) {
   if (!orchestrationEnabled) blockers.push("orchestration-feature-flag-disabled");
   if (!workerEnabled) blockers.push("worker-feature-flag-disabled");
   blockers.push(
-    "owner-review-ui-not-integrated",
     "scheduled-worker-trigger-not-configured",
     "workstream-execution-handlers-incomplete"
   );
@@ -60,6 +59,7 @@ export function buildAahanaReadinessStatus(env = process.env) {
       secretsExposed: false,
     }),
     featureFlags: Object.freeze({ orchestrationEnabled, workerEnabled }),
+    ownerReviewUiIntegrated: true,
     registeredHandlerIds: Object.freeze(handlerIds),
     workstreams: Object.freeze(workstreams),
     blockers: Object.freeze([...new Set(blockers)]),
