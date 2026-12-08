@@ -37,7 +37,7 @@ export async function POST(request) {
   try {
     const model = resolveImageModel(process.env.AAHANA_IMAGE_MODEL);
     if (!supportsImageAspectRatio(model, aspectRatio)) {
-      return NextResponse.json({ error: "The current default image model supports square output only. Portrait and landscape ratios require a FLUX.2 image model." }, { status: 400 });
+      return NextResponse.json({ error: "The selected image model supports square output only. Choose a FLUX.2 model for portrait or landscape output." }, { status: 400 });
     }
     const quota = await reserveDailyAiRequest(supabase);
     if (!quota.ok) {
