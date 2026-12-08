@@ -41,6 +41,6 @@ jobs:
       - name: Run isolated image-upscale tests
         run: node --test workers/image-upscale/index.test.mjs src/lib/creative/image-upscale.test.mjs
       - name: Install application dependencies
-        run: npm install --no-audit --no-fund
+        run: npm ci --no-audit --no-fund
       - name: Run application tests and production build
         run: npm run build
