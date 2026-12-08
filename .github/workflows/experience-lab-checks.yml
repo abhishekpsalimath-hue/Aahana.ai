@@ -33,6 +33,7 @@ on:
       - "src/components/universe-scene.jsx"
       - "src/app/globals.css"
       - "src/lib/build/**"
+      - "src/lib/files/**"
       - "src/lib/chat/**"
       - "src/lib/creative/**"
       - "src/lib/universe/**"
