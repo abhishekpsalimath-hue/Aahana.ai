@@ -4,6 +4,7 @@ import { parseVideoGenerationInput, validateVideoReferenceImage, hasCompletedVid
 import { resolveVideoProvider, validateVideoProviderRequest } from "@/lib/creative/video-provider-registry.mjs";
 import { getVideoGenerationReadiness } from "@/lib/creative/video-generation-readiness.mjs";
 import { readBoundedRequestBody, readBoundedResponseJson } from "@/lib/http/bounded-request-body.mjs";
+import { reserveDailyAiRequest } from "@/lib/chat/ai-request-quota.mjs";
 
 export const runtime = "nodejs";
 export const maxDuration = 180;
@@ -87,6 +88,28 @@ export async function POST(request) {
     return NextResponse.json({ error: "Choose a PNG, JPEG or WebP image up to 2 MB." }, { status: 400 });
   }
 
+  let imageBytes = null;
+  if (imageFile) {
+    try {
+      imageBytes = new Uint8Array(await imageFile.arrayBuffer());
+    } catch {
+      return NextResponse.json({ error: "Could not read the reference image." }, { status: 400 });
+    }
+    if (request.signal.aborted) return NextResponse.json({ error: "Video generation cancelled." }, { status: 499 });
+    const validation = validateVideoReferenceImage({ bytes: imageBytes, imageType: imageFile.type, imageSize: imageFile.size });
+    if (!validation.ok) return NextResponse.json({ error: validation.error }, { status: 400 });
+  }
+
+  const quota = await reserveDailyAiRequest(supabase);
+  if (!quota.ok) {
+    if (quota.status === 503) console.error("Aahana video quota reservation failed.");
+    return NextResponse.json({
+      error: quota.error,
+      code: quota.code,
+      ...(quota.status === 429 ? { requestsUsed: quota.requestsUsed, requestsLimit: quota.requestsLimit } : {}),
+    }, { status: quota.status });
+  }
+
   let temporaryObjectPath = null;
   try {
     const providerInput = {
@@ -99,15 +122,8 @@ export async function POST(request) {
     if (imageFile) {
       const extension = imageFile.type === "image/png" ? "png" : imageFile.type === "image/webp" ? "webp" : "jpg";
       temporaryObjectPath = `${user.id}/personal/video-input-${crypto.randomUUID()}.${extension}`;
-      const bytes = new Uint8Array(await imageFile.arrayBuffer());
-      if (request.signal.aborted) return NextResponse.json({ error: "Video generation cancelled." }, { status: 499 });
-      const validation = validateVideoReferenceImage({ bytes, imageType: imageFile.type, imageSize: imageFile.size });
-      if (!validation.ok) {
-        temporaryObjectPath = null;
-        return NextResponse.json({ error: validation.error }, { status: 400 });
-      }
       const { error: uploadError } = await supabase.storage.from("aahana-private").upload(
-        temporaryObjectPath, bytes, { contentType: imageFile.type, upsert: false }
+        temporaryObjectPath, imageBytes, { contentType: imageFile.type, upsert: false }
       );
       if (request.signal.aborted) return NextResponse.json({ error: "Video generation cancelled." }, { status: 499 });
       if (uploadError) {
