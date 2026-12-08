@@ -45,6 +45,13 @@ function makeAdapter() {
     async getOwned(ownerId, taskId) {
       return rows.get(ownerId + "::" + taskId) ?? null;
     },
+    async listOwned(ownerId, limit) {
+      return [...rows.entries()]
+        .filter(([index]) => index.startsWith(ownerId + "::"))
+        .sort((left, right) => right[1].task.updatedAt - left[1].task.updatedAt)
+        .slice(0, limit)
+        .map(([, record]) => record);
+    },
     async recoverExpiredLeases({ ownerId, now, limit, auditEvent }) {
       const candidates = [...rows.entries()].filter(([index, record]) =>
         index.startsWith(ownerId + "::") &&
@@ -120,6 +127,18 @@ test("enqueues once per owner and idempotency key and keeps owner scopes separat
   assert.equal(await repository.getOwned("owner-2", "task-1"), null);
   assert.equal(first.record.task.taskId, "task-1");
   assert.deepEqual(adapter.events.map((event) => event.event), ["task.enqueued", "task.enqueued"]);
+});
+
+test("lists a bounded set of tasks only for the authenticated owner", async () => {
+  const repository = createOrchestrationTaskRepository(makeAdapter());
+  await repository.enqueue(makeTask({ taskId: "task-1", updatedAt: 100 }));
+  await repository.enqueue(makeTask({ taskId: "task-2", idempotencyKey: "idempotency-2", updatedAt: 200 }));
+  await repository.enqueue(makeTask({ ownerId: "owner-2", taskId: "other-owner-task" }));
+  const records = await repository.listOwned("owner-1", 1);
+  assert.equal(records.length, 1);
+  assert.equal(records[0].task.taskId, "task-2");
+  assert.equal((await repository.listOwned("owner-2", 10))[0].task.ownerId, "owner-2");
+  await assert.rejects(repository.listOwned("owner-1", 101), /between 1 and 100/);
 });
 
 test("rejects non-queued task records at the enqueue boundary", async () => {
