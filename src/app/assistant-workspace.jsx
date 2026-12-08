@@ -14,6 +14,7 @@ import { createClient } from "@/lib/supabase/client";
 import { getSourceFileMimeType, isSupportedSourceFile } from "@/lib/build/source-file-policy.mjs";
 import { isImageGenerationRequest, isImageEditRequest, isVideoGenerationRequest } from "@/lib/creative/creative-intent.mjs";
 import { getGeneratedImageFileMetadata } from "@/lib/creative/image-generation.mjs";
+import { getUniverseObjectInfo } from "@/lib/universe/object-info.mjs";
 import { readFileAsDataUrl } from "@/lib/creative/file-data-url.mjs";
 
 const modes = [
@@ -223,6 +224,7 @@ export default function Home({ userEmail = "", aiEnabled = false }) {
   if (!speechSessionRef.current) speechSessionRef.current = createSpeechSessionGate();
   const speechSessionGate = speechSessionRef.current;
   const [universeSelection, setUniverseSelection] = useState("");
+  const selectedUniverseInfo = getUniverseObjectInfo(universeSelection);
   const [mode, setMode] = useState("solve");
   const [prompt, setPrompt] = useState("");
   const [imageFile, setImageFile] = useState(null);
@@ -1391,6 +1393,24 @@ export default function Home({ userEmail = "", aiEnabled = false }) {
         <button type="button" aria-label="Zoom in" onClick={() => window.dispatchEvent(new CustomEvent("aahana-universe-control", { detail: "zoomIn" }))}>+</button>
         <button type="button" onClick={() => window.dispatchEvent(new CustomEvent("aahana-universe-control", { detail: "reset" }))}>Reset view</button>
       </div>
+      {selectedUniverseInfo && (
+        <section className="universe-discovery-card" aria-label="Celestial object details" aria-live="polite">
+          <div className="universe-discovery-head">
+            <div>
+              <span className="universe-discovery-kicker">UNIVERSE DISCOVERY</span>
+              <h2>{selectedUniverseInfo.title}</h2>
+            </div>
+            <button
+              type="button"
+              className="universe-discovery-close"
+              aria-label="Close celestial object details"
+              onClick={() => window.dispatchEvent(new CustomEvent("aahana-universe-selection", { detail: "" }))}
+            >×</button>
+          </div>
+          <span className="universe-discovery-category">{selectedUniverseInfo.category}</span>
+          <p>{selectedUniverseInfo.description}</p>
+        </section>
+      )}
       <AstronautCompanion variant="assistant" onPrompt={(value) => { setPrompt(value); document.getElementById("prompt")?.focus(); }} />
       <button className="feedback-launcher" type="button" onClick={() => { setFeedbackOpen(true); setFeedbackNotice(""); }}>Share feedback</button>
       {feedbackOpen && (
