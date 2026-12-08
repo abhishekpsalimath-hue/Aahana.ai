@@ -17,3 +17,21 @@ test("new conversation cleanup is scoped to the authenticated owner", () => {
   assert.match(cleanup, /\.eq\("id", conversationId\)/);
   assert.match(cleanup, /\.eq\("user_id", user\.id\)/);
 });
+
+test("chat reserves the fixed server-side daily quota before conversation writes", () => {
+  const quotaReservation = route.indexOf('supabase.rpc("reserve_my_ai_request"');
+  const conversationUpdate = route.indexOf('.from("conversations")\n      .update(updates)');
+  const conversationInsert = route.indexOf('.from("conversations")\n      .insert(');
+  const userMessageInsert = route.indexOf('.from("messages").insert(');
+
+  assert.ok(quotaReservation >= 0);
+  assert.ok(conversationUpdate > quotaReservation);
+  assert.ok(conversationInsert > quotaReservation);
+  assert.ok(userMessageInsert > quotaReservation);
+  assert.match(route, /p_daily_limit:\s*10/);
+  assert.match(route, /if \(quotaError \|\| typeof quota\?\.allowed !== "boolean"\)/);
+  assert.match(route, /code: "AI_QUOTA_CHECK_UNAVAILABLE"/);
+  assert.match(route, /if \(!quota\.allowed\)/);
+  assert.match(route, /code: "DAILY_AI_LIMIT_REACHED"/);
+  assert.match(route, /status: 429/);
+});
