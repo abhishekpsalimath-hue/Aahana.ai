@@ -70,3 +70,23 @@ test("video generation validates its reference image and reserves quota before u
   assert.ok(temporaryUpload > reservation);
   assert.ok(providerFetch > temporaryUpload);
 });
+
+test("Build project reserves quota after acquiring its lock and before execution", async () => {
+  const route = await readFile(new URL("../../app/api/build/project/route.js", import.meta.url), "utf8");
+  const lock = route.indexOf('supabase.rpc("acquire_aahana_build_lock"');
+  const reservation = route.indexOf("reserveDailyAiRequest(supabase)");
+  const execution = route.indexOf("executeBuildTask(");
+  assert.ok(lock >= 0);
+  assert.ok(reservation > lock);
+  assert.ok(execution > reservation);
+});
+
+test("Build preview reserves quota after project validation and before creating a sandbox", async () => {
+  const route = await readFile(new URL("../../app/api/build/preview/route.js", import.meta.url), "utf8");
+  const validation = route.indexOf("getPreviewCommand(manifest)");
+  const reservation = route.indexOf("reserveDailyAiRequest(supabase)");
+  const sandbox = route.indexOf("Sandbox.create(");
+  assert.ok(validation >= 0);
+  assert.ok(reservation > validation);
+  assert.ok(sandbox > reservation);
+});
