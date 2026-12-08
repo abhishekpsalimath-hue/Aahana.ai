@@ -12,6 +12,7 @@
 const RPC = Object.freeze({
   enqueue: "aahana_enqueue_agent_task_v2",
   getOwned: "aahana_get_owned_agent_task_v2",
+  listOwned: "aahana_list_owned_agent_tasks_v2",
   claim: "aahana_claim_agent_task_v2",
   recover: "aahana_recover_expired_agent_tasks_v2",
   compareAndSwap: "aahana_compare_and_swap_agent_task_v2",
@@ -75,6 +76,15 @@ export function createSupabaseAgentTaskAdapter({ client, verifyOwnerDecision } =
         p_task_id: taskId,
       }), "get-owned RPC");
       return data === null ? null : requireObject(data, "get-owned record");
+    },
+
+    async listOwned(ownerId, limit = 50) {
+      const data = await call(client, RPC.listOwned, {
+        p_owner_user_id: ownerId,
+        p_limit: limit,
+      });
+      if (!Array.isArray(data)) throw new TypeError("list-owned RPC must return an array.");
+      return data.map((record) => requireObject(record, "listed record"));
     },
 
     async claimNextAtomic(input) {
