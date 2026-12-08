@@ -30,7 +30,7 @@ test("enables readiness only when feature gate, implemented provider and private
   });
   assert.equal(status.enabled, true);
   assert.equal(status.code, "video_ready");
-  assert.equal(status.message, "Video generation is ready.");
+  assert.match(status.message, /entitlement and a real playable output have not been verified/);
 });
 
 test("fails closed for unknown or unimplemented configured providers", () => {
