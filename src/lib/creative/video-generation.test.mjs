@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { parseVideoGenerationInput, validateVideoReferenceImage, hasCompletedVideoProviderResult, MAX_VIDEO_REFERENCE_IMAGE_BYTES } from "./video-generation.mjs";
+import { parseVideoGenerationInput, validateVideoReferenceImage, hasCompletedVideoProviderResult, parseTrustedVideoArtifactUrl, MAX_VIDEO_REFERENCE_IMAGE_BYTES } from "./video-generation.mjs";
 import { buildVideoContinuityPrompt } from "./creative-director.mjs";
 
 test("defaults to a five-second 480p widescreen video", () => {
@@ -178,4 +178,23 @@ test("rejects malformed storyboard data before provider settings are accepted", 
   const result = parseVideoGenerationInput({ prompt: "A cinematic scene", storyboard });
   assert.equal(result.ok, false);
   assert.match(result.error, /supported transition/);
+});
+
+
+test("accepts only HTTPS MP4 artifacts from documented video-provider output hosts", () => {
+  assert.equal(parseTrustedVideoArtifactUrl("https://examples.aig.cloudflare.com/xai/grok-imagine-video/video.mp4")?.hostname, "examples.aig.cloudflare.com");
+  assert.equal(parseTrustedVideoArtifactUrl("https://cdn.vidgen.x.ai/output/video.mp4?token=abc")?.hostname, "cdn.vidgen.x.ai");
+  for (const value of [
+    "http://examples.aig.cloudflare.com/video.mp4",
+    "https://examples.aig.cloudflare.com.evil.test/video.mp4",
+    "https://evil.test/video.mp4",
+    "https://user:pass@vidgen.x.ai/video.mp4",
+    "https://vidgen.x.ai/video.webm",
+    "https://127.0.0.1/video.mp4",
+    "javascript:alert(1)",
+    "not a URL",
+    null,
+  ]) {
+    assert.equal(parseTrustedVideoArtifactUrl(value), null, String(value));
+  }
 });

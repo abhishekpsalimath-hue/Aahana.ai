@@ -78,3 +78,27 @@ export function hasCompletedVideoProviderResult(value) {
     value.state === "Completed" && value.result && typeof value.result === "object" &&
     !Array.isArray(value.result) && typeof value.result.video === "string" && value.result.video.trim());
 }
+
+
+const TRUSTED_VIDEO_HOSTS = Object.freeze([
+  "examples.aig.cloudflare.com",
+  "vidgen.x.ai",
+]);
+
+/**
+ * Accept only HTTPS MP4 artifacts served by the documented video-provider
+ * output hosts. Provider output is data, not an instruction to trust any URL.
+ */
+export function parseTrustedVideoArtifactUrl(value) {
+  if (typeof value !== "string" || value.length > 2048) return null;
+  let url;
+  try { url = new URL(value); } catch { return null; }
+  if (url.protocol !== "https:" || url.username || url.password ||
+      (url.port && url.port !== "443") || url.hash ||
+      !url.pathname.toLowerCase().endsWith(".mp4")) return null;
+  const host = url.hostname.toLowerCase();
+  const trusted = TRUSTED_VIDEO_HOSTS.some((domain) =>
+    host === domain || host.endsWith("." + domain)
+  );
+  return trusted ? url : null;
+}
