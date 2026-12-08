@@ -7,6 +7,8 @@ on:
       - "src/app/api/flow/**"
       - "src/app/shield/**"
       - "src/app/api/shield/**"
+      - "src/app/agent/**"
+      - "src/app/api/agent/**"
       - "src/lib/flow/**"
       - "src/lib/shield/**"
       - "src/lib/http/bounded-json-request*"
