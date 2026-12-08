@@ -38,10 +38,10 @@ async function authenticatedOwner() {
 
 export async function GET(request) {
   if (process.env.AAHANA_AUTONOMOUS_ORCHESTRATION_ENABLED !== "true") {
-    return NextResponse.json({ error: "Autonomous task queue is not enabled in this environment." }, { status: 503 });
+    return privateJson({ error: "Autonomous task queue is not enabled in this environment." }, 503);
   }
   const user = await authenticatedOwner();
-  if (!user) return NextResponse.json({ error: "Please sign in to view your Aahana tasks." }, { status: 401 });
+  if (!user) return privateJson({ error: "Please sign in to view your Aahana tasks." }, 401);
   const params = new URL(request.url).searchParams;
   const taskId = params.get("taskId");
   const rawLimit = params.get("limit");
@@ -69,39 +69,36 @@ export async function GET(request) {
 
 export async function POST(request) {
   if (process.env.AAHANA_AUTONOMOUS_ORCHESTRATION_ENABLED !== "true") {
-    return NextResponse.json({ error: "Autonomous task queue is not enabled in this environment." }, { status: 503 });
+    return privateJson({ error: "Autonomous task queue is not enabled in this environment." }, 503);
   }
   const origin = request.headers.get("origin");
   let sameOrigin = false;
   try { sameOrigin = Boolean(origin) && new URL(origin).origin === new URL(request.url).origin; } catch {}
-  if (!sameOrigin) return NextResponse.json({ error: "Cross-origin task requests are not allowed." }, { status: 403 });
+  if (!sameOrigin) return privateJson({ error: "Cross-origin task requests are not allowed." }, 403);
   const user = await authenticatedOwner();
-  if (!user) return NextResponse.json({ error: "Please sign in to create an Aahana task." }, { status: 401 });
+  if (!user) return privateJson({ error: "Please sign in to create an Aahana task." }, 401);
   let body;
   try {
     body = await readBoundedJson(request, 12 * 1024);
   } catch (error) {
-    return NextResponse.json(
+    return privateJson(
       { error: error?.status === 413 ? "Task request is too large." : "Invalid task request." },
-      { status: error?.status || 400 },
+      error?.status || 400,
     );
   }
   let task;
   try {
     task = createOwnerRequestedTask({ body, ownerId: user.id, taskId: randomUUID(), now: Date.now() });
   } catch (error) {
-    return NextResponse.json({ error: error.message || "Invalid task request." }, { status: 400 });
+    return privateJson({ error: error.message || "Invalid task request." }, 400);
   }
   const repository = serviceRepository(user.id);
-  if (!repository) return NextResponse.json({ error: "The secure task service is not configured." }, { status: 503 });
+  if (!repository) return privateJson({ error: "The secure task service is not configured." }, 503);
   try {
     const result = await repository.enqueue(task);
-    return NextResponse.json(result, {
-      status: result.inserted ? 201 : 200,
-      headers: { "Cache-Control": "private, no-store" },
-    });
+    return privateJson(result, result.inserted ? 201 : 200);
   } catch (error) {
     console.error("Aahana task enqueue failed:", error?.message || "unknown error");
-    return NextResponse.json({ error: "Aahana could not save this task. Verify the v2 database migration and service configuration." }, { status: 503 });
+    return privateJson({ error: "Aahana could not save this task. Verify the v2 database migration and service configuration." }, 503);
   }
 }
