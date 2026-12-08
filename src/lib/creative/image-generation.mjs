@@ -22,6 +22,7 @@ const IMAGE_STYLE_PROMPTS = Object.freeze({
 export function inferImageAspectRatio(prompt) {
   const text = typeof prompt === "string" ? prompt.toLowerCase() : "";
   // An explicit numeric ratio always outranks descriptive orientation words.
+  if (/\b9\s*:\s*16\b/.test(text)) return "9:16";
   if (/\b16\s*:\s*9\b/.test(text)) return "16:9";
   if (/\b4\s*:\s*3\b/.test(text)) return "4:3";
   if (/\b3\s*:\s*4\b/.test(text)) return "3:4";
