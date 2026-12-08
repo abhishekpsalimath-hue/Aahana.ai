@@ -151,10 +151,46 @@ export async function POST(request) {
     if (error || !existing) {
       return NextResponse.json({ error: "Conversation not found." }, { status: 404 });
     }
+    if (!projectId) projectId = existing.project_id || null;
+  }
+
+  // Enforce the existing server-side India-day quota before mutating the
+  // conversation or saving the user message. The RPC derives identity from
+  // auth.uid() and fixes the daily limit at 10; the client cannot raise it.
+  const { data: quotaRows, error: quotaError } = await supabase.rpc("reserve_my_ai_request", {
+    p_daily_limit: 10,
+  });
+  const quota = Array.isArray(quotaRows) ? quotaRows[0] : quotaRows;
+  if (quotaError || typeof quota?.allowed !== "boolean") {
+    console.error("Aahana daily quota reservation failed:", quotaError?.message || "invalid quota response");
+    return NextResponse.json({
+      error: "Aahana could not verify your daily request allowance. Please try again shortly.",
+      code: "AI_QUOTA_CHECK_UNAVAILABLE",
+    }, { status: 503 });
+  }
+  if (!quota.allowed) {
+    return NextResponse.json({
+      error: "You have reached today's free AI request limit. Please try again tomorrow.",
+      code: "DAILY_AI_LIMIT_REACHED",
+      requestsUsed: quota.requests_used,
+      requestsLimit: quota.requests_limit,
+    }, { status: 429 });
+  }
+
+  if (conversationId) {
     const updates = { mode, updated_at: new Date().toISOString() };
     if (projectId) updates.project_id = projectId;
-    else projectId = existing.project_id || null;
-    await supabase.from("conversations").update(updates).eq("id", conversationId).eq("user_id", user.id);
+    const { data: updatedConversation, error: updateError } = await supabase
+      .from("conversations")
+      .update(updates)
+      .eq("id", conversationId)
+      .eq("user_id", user.id)
+      .select("id")
+      .maybeSingle();
+    if (updateError || !updatedConversation) {
+      console.error("Aahana conversation update failed:", updateError?.message || "conversation unavailable");
+      return NextResponse.json({ error: "Could not update your conversation. Please try again." }, { status: 500 });
+    }
   } else {
     const { data: created, error } = await supabase
       .from("conversations")
@@ -176,7 +212,11 @@ export async function POST(request) {
   }).select("id").single();
 
   if (messageError || !savedUserMessage) {
-    if (createdConversation) await supabase.from("conversations").delete().eq("id", conversationId);
+    if (createdConversation) {
+      await supabase.from("conversations").delete()
+        .eq("id", conversationId)
+        .eq("user_id", user.id);
+    }
     return NextResponse.json({ error: "Could not save your message." }, { status: 500 });
   }
 
