@@ -2,14 +2,14 @@ import { NextResponse } from "next/server";
 import { createClient } from "@/lib/supabase/server";
 import { reserveDailyAiRequest } from "@/lib/chat/ai-request-quota.mjs";
 import { buildImageEditPrompt } from "@/lib/creative/creative-director.mjs";
-import { detectImageMimeTypeFromBase64 } from "@/lib/creative/image-provider.mjs";
+import { ACCURACY_IMAGE_MODEL, detectImageMimeTypeFromBase64 } from "@/lib/creative/image-provider.mjs";
 import { readBoundedImageEditRequest } from "@/lib/creative/bounded-image-edit-request.mjs";
 import { readBoundedImageProviderJson } from "@/lib/creative/bounded-image-generation-json.mjs";
 
 export const runtime = "nodejs";
 export const maxDuration = 60;
 
-const MODEL = "@cf/black-forest-labs/flux-2-klein-4b";
+const MODEL = ACCURACY_IMAGE_MODEL;
 
 export async function POST(request) {
   const supabase = await createClient();
@@ -50,6 +50,8 @@ export async function POST(request) {
   providerForm.set("input_image_0", new Blob([imageBytes], { type: image.type }), "reference-image");
   providerForm.set("width", "1024");
   providerForm.set("height", "1024");
+  providerForm.set("steps", "25");
+  providerForm.set("guidance", "4");
 
   try {
     const response = await fetch(
