@@ -165,3 +165,30 @@ test("rejects a fallback image that exceeds a stricter provider-specific byte ca
     maxBytes: 2,
   }), /too large to prepare/);
 });
+
+
+test("rejects malformed Base64 before fetching or decoding the image", async () => {
+  let fetchCalled = false;
+  const fetchImpl = async () => {
+    fetchCalled = true;
+    return new Response(new Blob([new Uint8Array([1])], { type: "image/png" }));
+  };
+  for (const payload of ["A", "AQ=", "AQ==extra", "AQ=Z", "AQ-_"]) {
+    await assert.rejects(
+      createReferenceImageFile("data:image/png;base64," + payload, { fetchImpl }),
+      /Could not read/
+    );
+  }
+  assert.equal(fetchCalled, false);
+});
+
+test("accepts valid padded and unpadded-length Base64 groups", async () => {
+  for (const payload of ["AQ==", "AQID", "AQIDBA=="]) {
+    const source = new Blob([new Uint8Array([1])], { type: "image/png" });
+    const file = await createReferenceImageFile("data:image/png;base64," + payload, {
+      ImageCtor: fakeImage(320, 240),
+      fetchImpl: async () => new Response(source),
+    });
+    assert.equal(file.type, "image/png");
+  }
+});

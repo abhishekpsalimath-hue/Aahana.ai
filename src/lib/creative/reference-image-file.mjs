@@ -22,6 +22,11 @@ export async function createReferenceImageFile(dataUrl, {
   if (!SUPPORTED_REFERENCE_TYPES.has(dataUrlMatch[1])) {
     throw new Error("Attach a PNG, JPEG or WebP reference image.");
   }
+  const base64Payload = dataUrl.slice(dataUrl.indexOf(",") + 1);
+  const validBase64 = /^(?:[A-Za-z0-9+/]{4})*(?:[A-Za-z0-9+/]{2}==|[A-Za-z0-9+/]{3}=)?$/;
+  if (!base64Payload || !validBase64.test(base64Payload)) {
+    throw new Error("Could not read the reference image.");
+  }
 
   const sourceResponse = await fetchImpl(dataUrl);
   if (!sourceResponse.ok) throw new Error("Could not read the reference image.");
