@@ -9,7 +9,8 @@ test("exposes only the implemented provider and its verified capability limits",
   assert.equal(providers[0].model, "xai/grok-imagine-video");
   assert.equal(providers[0].capabilities.maxDurationSeconds, 15);
   assert.deepEqual(providers[0].capabilities.resolutions, ["480p", "720p"]);
-  assert.equal(providers[0].capabilities.audioGeneration, false);
+  assert.equal(providers[0].capabilities.audioGeneration, true);
+  assert.equal(providers[0].capabilities.voiceover, true);
   assert.equal(providers[0].capabilities.multiShotNative, false);
 });
 
