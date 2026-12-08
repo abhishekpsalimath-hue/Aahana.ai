@@ -150,12 +150,14 @@ test("infers portrait, landscape, and widescreen framing from natural language",
   assert.equal(inferImageAspectRatio("A vertical portrait of a dancer"), "3:4");
   assert.equal(inferImageAspectRatio("A landscape of the mountains"), "4:3");
   assert.equal(inferImageAspectRatio("A cinematic widescreen desert scene"), "16:9");
+  assert.equal(inferImageAspectRatio("A vertical 9:16 social video cover"), "9:16");
   assert.equal(inferImageAspectRatio("A beautiful flower"), "1:1");
 });
 
 test("explicit numeric aspect ratios outrank conflicting descriptive words", () => {
   assert.equal(inferImageAspectRatio("A wide landscape composition, exact ratio 4:3"), "4:3");
   assert.equal(inferImageAspectRatio("A portrait subject in a 16:9 frame"), "16:9");
+  assert.equal(inferImageAspectRatio("A wide scene, exact ratio 9:16"), "9:16");
   assert.equal(inferImageAspectRatio("A horizontal scene, exact ratio 3:4"), "3:4");
 });
 
@@ -166,7 +168,9 @@ test("accepts explicit supported framing and rejects unsupported dimensions", ()
   assert.equal(portrait.aspectRatio, "3:4");
   const wide = parseImageGenerationInput({ prompt: "A city", aspectRatio: "16:9" });
   assert.deepEqual([wide.width, wide.height], [1024, 576]);
-  assert.equal(parseImageGenerationInput({ prompt: "A city", aspectRatio: "9:16" }).ok, false);
+  const fullPortrait = parseImageGenerationInput({ prompt: "A social story", aspectRatio: "9:16" });
+  assert.equal(fullPortrait.ok, true);
+  assert.deepEqual([fullPortrait.width, fullPortrait.height], [576, 1024]);
 });
 
 
