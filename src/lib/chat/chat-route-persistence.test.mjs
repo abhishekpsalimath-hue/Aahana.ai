@@ -35,3 +35,9 @@ test("chat reserves the fixed server-side daily quota before conversation writes
   assert.match(route, /code: "DAILY_AI_LIMIT_REACHED"/);
   assert.match(route, /status: 429/);
 });
+
+test("daily quota response exposes only server-calculated usage values", () => {
+  assert.match(route, /requestsUsed: quota\.requests_used/);
+  assert.match(route, /requestsLimit: quota\.requests_limit/);
+  assert.match(route, /You have reached today's free AI request limit/);
+});
