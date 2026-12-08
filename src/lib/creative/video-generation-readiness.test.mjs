@@ -22,7 +22,7 @@ test("reports provider configuration as incomplete without revealing secret valu
   assert.doesNotMatch(JSON.stringify(status), /private-account-value/);
 });
 
-test("enables readiness only when feature gate and both private credentials exist", () => {
+test("enables readiness only when feature gate, implemented provider and private credentials exist", () => {
   const status = getVideoGenerationReadiness({
     AAHANA_VIDEO_GENERATION_ENABLED: "true",
     CLOUDFLARE_ACCOUNT_ID: "account",
@@ -31,6 +31,18 @@ test("enables readiness only when feature gate and both private credentials exis
   assert.equal(status.enabled, true);
   assert.equal(status.code, "video_ready");
   assert.equal(status.message, "Video generation is ready.");
+});
+
+test("fails closed for unknown or unimplemented configured providers", () => {
+  const status = getVideoGenerationReadiness({
+    AAHANA_VIDEO_GENERATION_ENABLED: "true",
+    AAHANA_VIDEO_PROVIDER: "unverified-provider",
+    CLOUDFLARE_ACCOUNT_ID: "account",
+    CLOUDFLARE_API_TOKEN: "token",
+  });
+  assert.equal(status.enabled, false);
+  assert.equal(status.code, "video_provider_unavailable");
+  assert.match(status.message, /No generation was started/);
 });
 
 test("fails closed for malformed flag values and empty credentials", () => {
@@ -46,4 +58,16 @@ test("fails closed for malformed flag values and empty credentials", () => {
     CLOUDFLARE_ACCOUNT_ID: "",
     CLOUDFLARE_API_TOKEN: "token",
   }).enabled, false);
+});
+
+test("fails closed when the configured provider identifier is not a string", () => {
+  const status = getVideoGenerationReadiness({
+    AAHANA_VIDEO_GENERATION_ENABLED: "true",
+    AAHANA_VIDEO_PROVIDER: { toString: () => "cloudflare-grok-imagine-video" },
+    CLOUDFLARE_ACCOUNT_ID: "account",
+    CLOUDFLARE_API_TOKEN: "token",
+  });
+  assert.equal(status.enabled, false);
+  assert.equal(status.code, "video_provider_unavailable");
+  assert.doesNotMatch(JSON.stringify(status), /token|account/);
 });
