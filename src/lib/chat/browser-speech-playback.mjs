@@ -4,7 +4,7 @@ import { selectSpeechVoice } from "./speech-voice-selection.mjs";
  * Start real browser speech playback and settle only on playback events.
  * This is a browser adapter; callers inject the native APIs for testability.
  */
-export function playBrowserSpeech({ text, language = "en-US", speechSynthesis, Utterance, onEvent, signal } = {})
+export function playBrowserSpeech({ text, language = "en-US", speechSynthesis, Utterance, onEvent, signal } = {}) {
   const content = typeof text === "string" ? text.trim() : "";
   if (!content) return Promise.resolve({ ok: false, reason: "empty-text" });
   if (!speechSynthesis || typeof speechSynthesis.speak !== "function" ||
