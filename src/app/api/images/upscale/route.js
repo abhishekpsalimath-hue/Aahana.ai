@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { createClient } from "@/lib/supabase/server";
+import { reserveDailyAiRequest } from "@/lib/chat/ai-request-quota.mjs";
 import {
   MAX_IMAGE_UPSCALE_INPUT_BYTES,
   MAX_IMAGE_UPSCALE_MULTIPART_BYTES,
@@ -72,6 +73,16 @@ export async function POST(request) {
   const validation = validateImageUpscaleInput(imageBytes, image.type);
   if (!validation.ok) {
     return NextResponse.json({ error: validation.error }, { status: 415 });
+  }
+
+  const quota = await reserveDailyAiRequest(supabase);
+  if (!quota.ok) {
+    if (quota.status === 503) console.error("Aahana image-upscale quota reservation failed.");
+    return NextResponse.json({
+      error: quota.error,
+      code: quota.code,
+      ...(quota.status === 429 ? { requestsUsed: quota.requestsUsed, requestsLimit: quota.requestsLimit } : {}),
+    }, { status: quota.status });
   }
 
   try {

@@ -1,6 +1,7 @@
 import { randomUUID } from "node:crypto";
 import { NextResponse } from "next/server";
 import { createClient } from "@/lib/supabase/server";
+import { reserveDailyAiRequest } from "@/lib/chat/ai-request-quota.mjs";
 import { readBoundedJson } from "@/lib/chat/bounded-json.mjs";
 import { executeBuildTask } from "@/lib/build/build-engine.mjs";
 import { validateWorkspaceFiles } from "@/lib/build/sandbox-policy.mjs";
@@ -55,6 +56,15 @@ export async function POST(request) {
   if (lockError) { console.error("Aahana build lock could not be acquired:", lockError.message); return NextResponse.json({ error: "Build protection is not ready. Please try again later." }, { status: 503 }); }
   if (lockAcquired !== true) return NextResponse.json({ error: "A build is already running for this account." }, { status: 409 });
   try {
+    const quota = await reserveDailyAiRequest(supabase);
+    if (!quota.ok) {
+      if (quota.status === 503) console.error("Aahana build quota reservation failed.");
+      return NextResponse.json({
+        error: quota.error,
+        code: quota.code,
+        ...(quota.status === 429 ? { requestsUsed: quota.requestsUsed, requestsLimit: quota.requestsLimit } : {}),
+      }, { status: quota.status });
+    }
     const workspace = [];
     let totalBytes = 0;
     const usedPaths = new Set();

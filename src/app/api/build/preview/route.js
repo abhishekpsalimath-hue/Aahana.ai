@@ -2,6 +2,7 @@ import { randomUUID } from "node:crypto";
 import { NextResponse } from "next/server";
 import { Sandbox } from "@vercel/sandbox";
 import { createClient } from "@/lib/supabase/server";
+import { reserveDailyAiRequest } from "@/lib/chat/ai-request-quota.mjs";
 import { readBoundedJson } from "@/lib/chat/bounded-json.mjs";
 import { validateWorkspaceFiles, validatePackageManifest } from "@/lib/build/sandbox-policy.mjs";
 import { getPreviewCommand } from "@/lib/build/preview-policy.mjs";
@@ -94,6 +95,16 @@ export async function POST(request) {
     command = getPreviewCommand(manifest);
   } catch (error) {
     return NextResponse.json({ error: error.message || "Project files are not ready for preview." }, { status: 400 });
+  }
+
+  const quota = await reserveDailyAiRequest(supabase);
+  if (!quota.ok) {
+    if (quota.status === 503) console.error("Aahana preview quota reservation failed.");
+    return NextResponse.json({
+      error: quota.error,
+      code: quota.code,
+      ...(quota.status === 429 ? { requestsUsed: quota.requestsUsed, requestsLimit: quota.requestsLimit } : {}),
+    }, { status: quota.status });
   }
 
   let sandbox;

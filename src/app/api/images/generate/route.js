@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { createClient } from "@/lib/supabase/server";
 import { parseImageGenerationInput } from "@/lib/creative/image-generation.mjs";
+import { reserveDailyAiRequest } from "@/lib/chat/ai-request-quota.mjs";
 import { readBoundedImageGenerationJson, readBoundedImageProviderJson } from "@/lib/creative/bounded-image-generation-json.mjs";
 import { resolveImageModel, DEFAULT_IMAGE_MODEL, ACCURACY_IMAGE_MODEL, ENHANCED_IMAGE_MODEL, buildImageProviderRequest, detectImageMimeTypeFromBase64, supportsImageAspectRatio } from "@/lib/creative/image-provider.mjs";
 
@@ -37,6 +38,15 @@ export async function POST(request) {
     const model = resolveImageModel(process.env.AAHANA_IMAGE_MODEL);
     if (!supportsImageAspectRatio(model, aspectRatio)) {
       return NextResponse.json({ error: "The current default image model supports square output only. Portrait and landscape ratios require a FLUX.2 image model." }, { status: 400 });
+    }
+    const quota = await reserveDailyAiRequest(supabase);
+    if (!quota.ok) {
+      if (quota.status === 503) console.error("Aahana image quota reservation failed.");
+      return NextResponse.json({
+        error: quota.error,
+        code: quota.code,
+        ...(quota.status === 429 ? { requestsUsed: quota.requestsUsed, requestsLimit: quota.requestsLimit } : {}),
+      }, { status: quota.status });
     }
     const seed = Number.isInteger(body?.seed) && body.seed >= 0 && body.seed <= 0xffffffff ? body.seed : undefined;
     const providerRequest = buildImageProviderRequest({ model, prompt, steps, seed, width, height });
