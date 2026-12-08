@@ -180,7 +180,7 @@ export async function POST(request) {
       return NextResponse.json({ error: "The video provider returned an unsupported video address." }, { status: 502 });
     }
 
-    let videoUrl = parsedUrl.toString();
+    let playableVideoUrl = parsedUrl.toString();
     let file = null;
     let persisted = false;
     if (process.env.AAHANA_VIDEO_PERSISTENCE_ENABLED === "true") {
@@ -197,13 +197,13 @@ export async function POST(request) {
           code: artifact.code,
         }, { status: artifact.status });
       }
-      videoUrl = artifact.videoUrl;
+      playableVideoUrl = artifact.videoUrl;
       file = artifact.file;
       persisted = true;
     }
 
     return NextResponse.json({
-      videoUrl,
+      videoUrl: playableVideoUrl,
       ...(file ? { file } : {}),
       persisted,
       model: provider.model,
