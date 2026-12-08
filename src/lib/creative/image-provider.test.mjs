@@ -80,7 +80,7 @@ test("preserves the JSON request contract for FLUX.1 Schnell without unsupported
 });
 
 test("uses the correct output media type for each Cloudflare image model", () => {
-  assert.equal(getImageOutputMimeType(DEFAULT_IMAGE_MODEL), "image/jpeg");
+  assert.equal(getImageOutputMimeType(DEFAULT_IMAGE_MODEL), "image/png");
   assert.equal(getImageOutputMimeType(ENHANCED_IMAGE_MODEL), "image/png");
   assert.equal(getImageOutputMimeType(ACCURACY_IMAGE_MODEL), "image/png");
   assert.equal(getImageOutputMimeType("unknown-model"), "image/jpeg");
