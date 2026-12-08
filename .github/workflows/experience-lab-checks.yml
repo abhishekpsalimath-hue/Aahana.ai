@@ -31,6 +31,7 @@ on:
       - "src/app/astronaut-companion.jsx"
       - "src/lib/ui/**"
       - "src/components/universe-scene.jsx"
+      - "src/components/aahana-universe-environment.jsx"
       - "src/app/globals.css"
       - "src/lib/build/**"
       - "src/lib/chat/**"
