@@ -1,0 +1,43 @@
+.page{min-height:100vh;padding:36px 20px 64px;background:radial-gradient(circle at 85% 0%,rgba(191,162,255,.22),transparent 34%),linear-gradient(145deg,#f8f6ff 0%,#f7f8fc 58%,#fdfbff 100%);color:#26213a}
+.container{width:min(980px,100%);margin:0 auto}
+.header{padding:18px 4px 26px}
+.backLink{display:inline-block;margin-bottom:28px;color:#65558f;text-decoration:none;font-size:13px;font-weight:650}
+.eyebrow,.kicker{display:block;color:#826bb6;font-size:11px;font-weight:800;letter-spacing:.16em}
+.header h1{max-width:720px;margin:12px 0 10px;font-size:clamp(32px,5vw,52px);line-height:1.04;letter-spacing:-.045em;font-weight:750;color:#30264a}
+.header p{max-width:650px;margin:0;color:#726b83;font-size:16px;line-height:1.65}
+.summary{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:0 0 18px}
+.summary>div{padding:18px 20px;border:1px solid #e9e3f6;border-radius:18px;background:rgba(255,255,255,.84);box-shadow:0 8px 28px rgba(72,53,111,.05)}
+.summary span{display:block;color:#827b91;font-size:12px;margin-bottom:7px}
+.summary strong{font-size:18px;color:#382c56}
+.panel{margin-top:16px;padding:24px;border:1px solid #e8e2f2;border-radius:22px;background:rgba(255,255,255,.9);box-shadow:0 12px 36px rgba(72,53,111,.055)}
+.panelHeading{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:20px}
+.panelHeading h2{margin:5px 0 0;font-size:23px;letter-spacing:-.025em;color:#30264a}
+.policyTag,.state{display:inline-flex;align-items:center;padding:7px 11px;border-radius:999px;background:#f1ecfb;color:#7256a5;font-size:11px;font-weight:750}
+.form{display:grid;gap:16px}
+.form label,.review label{display:grid;gap:7px;color:#514966;font-size:13px;font-weight:700}
+.form input,.form select,.review input{width:100%;min-height:44px;padding:10px 12px;border:1px solid #ded8e9;border-radius:11px;background:#fff;color:#302a40;font:inherit;outline:none}
+.form input:focus,.form select:focus,.review input:focus{border-color:#a98be7;box-shadow:0 0 0 3px rgba(169,139,231,.16)}
+.formRow{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.formFooter{display:flex;align-items:center;justify-content:space-between;gap:16px;padding-top:4px}
+.formFooter p{max-width:540px;margin:0;color:#81798e;font-size:12px;line-height:1.5}
+.formFooter button,.review button{border:0;border-radius:12px;padding:11px 16px;background:linear-gradient(135deg,#9c7ce0,#7655bd);color:#fff;font-weight:750;cursor:pointer}
+.formFooter button:disabled,.review button:disabled{opacity:.55;cursor:not-allowed}
+.refresh{border:1px solid #ded5ee;border-radius:10px;padding:8px 12px;background:#fff;color:#66528d;font-weight:700;cursor:pointer}
+.refresh:disabled{opacity:.5}
+.empty{padding:22px 0;margin:0;color:#81798e;font-size:14px}
+.taskList{display:grid;gap:12px}
+.task{padding:17px;border:1px solid #ece7f3;border-radius:16px;background:#fff}
+.taskTop{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
+.taskTop h3{margin:0 0 5px;color:#342a4c;font-size:16px}
+.taskTop p{margin:0;color:#827b91;font-size:12px}
+.taskMeta{margin-top:12px;color:#928a9f;font-size:11px}
+.checkpoints{display:grid;gap:7px;margin:13px 0 0;padding-left:18px;color:#665b7b;font-size:12px}
+.checkpoints span{display:block;color:#958aa8;font-size:11px;overflow-wrap:anywhere}
+.review{display:grid;grid-template-columns:1fr auto;align-items:end;gap:12px;margin-top:16px;padding-top:15px;border-top:1px solid #f0ebf5}
+.review>div{display:flex;gap:8px}
+.review .reject{background:#f5eef5;color:#8c5473}
+.error,.notice{margin:12px 0;padding:12px 14px;border-radius:12px;font-size:13px}
+.error{background:#fff0f1;border:1px solid #f4d3d8;color:#a23e52}
+.notice{background:#f0f8f3;border:1px solid #d5eadb;color:#39754d}
+.footerNote{margin:18px 4px 0;color:#8a8296;font-size:12px;line-height:1.6}
+@media(max-width:640px){.page{padding:18px 13px 42px}.header{padding:12px 3px 22px}.backLink{margin-bottom:22px}.summary{gap:8px}.summary>div{padding:13px 11px;border-radius:14px}.summary strong{font-size:15px}.summary span{font-size:10px}.panel{padding:17px 14px;border-radius:17px}.formRow{grid-template-columns:1fr}.formFooter{align-items:stretch;flex-direction:column}.formFooter button{width:100%}.taskTop{flex-direction:column}.review{grid-template-columns:1fr}.review>div button{flex:1}}

@@ -36,6 +36,6 @@ test("keeps Student Mode read-only and reports unfinished workstreams", () => {
   assert.equal(student.studentModeProtected, true);
   assert.equal(status.studentModeModified, false);
   assert.ok(status.workstreams.some((item) => item.id === "universe" && item.registered === false));
-  assert.ok(status.blockers.includes("owner-review-ui-not-integrated"));
+  assert.equal(status.ownerReviewUiIntegrated, true);
   assert.ok(status.blockers.includes("scheduled-worker-trigger-not-configured"));
 });

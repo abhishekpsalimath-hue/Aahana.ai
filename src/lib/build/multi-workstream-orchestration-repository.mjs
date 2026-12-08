@@ -94,6 +94,23 @@ export function createOrchestrationTaskRepository(adapter) {
       return record === null ? null : normalizeVersionedRecord(record, ownerId, taskId);
     },
 
+    async listOwned(ownerInput, limit = 50) {
+      const ownerId = requireId(ownerInput, "Owner id");
+      if (!Number.isInteger(limit) || limit < 1 || limit > 100) {
+        throw new RangeError("Task list limit must be between 1 and 100.");
+      }
+      if (typeof adapter.listOwned !== "function") {
+        throw new Error("Orchestration adapter does not support owner-scoped task listing.");
+      }
+      const records = await adapter.listOwned(ownerId, limit);
+      if (!Array.isArray(records) || records.length > limit) {
+        throw new TypeError("The orchestration adapter returned an invalid task list.");
+      }
+      return Object.freeze(records.map((record) =>
+        normalizeVersionedRecord(record, ownerId, record?.task?.taskId)
+      ));
+    },
+
     async recoverExpiredLeases({ ownerId: ownerInput, now, limit = 20 } = {}) {
       const ownerId = requireId(ownerInput, "Owner id");
       requireTime(now, "Lease recovery time");
