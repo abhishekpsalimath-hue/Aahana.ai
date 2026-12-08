@@ -22,6 +22,13 @@ const SCRIPT_LABELS = Object.freeze([
   ["Greek", "Greek"],
   ["Armenian", "Armenian"],
   ["Georgian", "Georgian"],
+  ["Ethiopic", "Ethiopic"],
+  ["Tibetan", "Tibetan"],
+  ["Mongolian", "Mongolian"],
+  ["Syriac", "Syriac"],
+  ["Thaana", "Thaana"],
+  ["Nko", "Nko"],
+  ["Tifinagh", "Tifinagh"],
 ]);
 
 const LETTERS = /\p{L}/gu;
