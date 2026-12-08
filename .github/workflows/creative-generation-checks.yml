@@ -3,6 +3,7 @@ name: Aahana creative generation checks
 on:
   pull_request:
     branches:
+      - main
       - feat/creative-director-multimodel-foundation
       - feat/aahana-natural-video-creation
     paths:
