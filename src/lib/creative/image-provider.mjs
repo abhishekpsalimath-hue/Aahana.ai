@@ -1,10 +1,13 @@
-export const DEFAULT_IMAGE_MODEL = "@cf/black-forest-labs/flux-1-schnell";
+export const FAST_IMAGE_MODEL = "@cf/black-forest-labs/flux-1-schnell";
 export const ENHANCED_IMAGE_MODEL = "@cf/black-forest-labs/flux-2-klein-4b";
 export const ACCURACY_IMAGE_MODEL = "@cf/black-forest-labs/flux-2-dev";
+// Prefer instruction fidelity and detailed rendering for new generations.
+// Fast FLUX.1 Schnell remains available as an explicit opt-in model.
+export const DEFAULT_IMAGE_MODEL = ACCURACY_IMAGE_MODEL;
 export const MAX_IMAGE_PROVIDER_OUTPUT_BYTES = 12 * 1024 * 1024;
 
 export function supportsImageAspectRatio(model, aspectRatio) {
-  return model !== DEFAULT_IMAGE_MODEL || aspectRatio === "1:1";
+  return model !== FAST_IMAGE_MODEL || aspectRatio === "1:1";
 }
 
 export function getImageOutputMimeType(model) {
@@ -36,9 +39,10 @@ export function detectImageMimeTypeFromBase64(value) {
 
 export function resolveImageModel(value) {
   if (value === undefined || value === null || value === "") return DEFAULT_IMAGE_MODEL;
+  if (value === "flux-1-schnell") return FAST_IMAGE_MODEL;
   if (value === "flux-2-klein-4b") return ENHANCED_IMAGE_MODEL;
   if (value === "flux-2-dev") return ACCURACY_IMAGE_MODEL;
-  throw new Error("Unsupported Aahana image model selection. Choose flux-2-klein-4b or flux-2-dev, or leave it unset for the default model.");
+  throw new Error("Unsupported Aahana image model selection. Choose flux-1-schnell, flux-2-klein-4b or flux-2-dev, or leave it unset for the accuracy-first default model.");
 }
 
 export function buildImageProviderRequest({ model, prompt, steps = 8, seed, width = 1024, height = 1024 }) {
