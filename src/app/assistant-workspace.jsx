@@ -1748,6 +1748,17 @@ export default function Home({ userEmail = "", aiEnabled = false }) {
               </div>
             )}
             <div className="image-attach-row">
+              <details className="video-advanced-settings">
+                <summary>Image framing</summary>
+                <select aria-label="Image aspect ratio" value={imageAspectRatio} onChange={(event) => setImageAspectRatio(event.target.value)} className="copy-message">
+                  <option value="auto">Automatic framing</option>
+                  <option value="1:1">Square 1:1</option>
+                  <option value="9:16">Full portrait 9:16</option>
+                  <option value="3:4">Portrait 3:4</option>
+                  <option value="4:3">Landscape 4:3</option>
+                  <option value="16:9">Widescreen 16:9</option>
+                </select>
+              </details>
               {!buildStatusLoading && !videoEnabled && <div className="notice" role="status" aria-live="polite">{videoAvailabilityMessage || "Video generation is currently unavailable."}</div>}
               {videoEnabled && (
                 <>
@@ -1787,6 +1798,7 @@ export default function Home({ userEmail = "", aiEnabled = false }) {
                       <option value="480p">480p</option>
                       <option value="720p">720p</option>
                     </select>
+                    <p className="muted">Estimated provider usage: $0.05 per second at 480p or $0.07 per second at 720p. Video generation may incur charges.</p>
                     <details className="video-advanced-settings">
                       <summary>Multi-shot storyboard (optional)</summary>
                       <label className="copy-message" style={{ display: "flex", alignItems: "center", gap: "8px" }}>
