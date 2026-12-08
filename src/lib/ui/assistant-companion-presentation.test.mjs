@@ -14,6 +14,6 @@ test("Assistant exposes one Share feedback entry point", () => {
 
 test("astronaut companion has no caption line above the artwork", () => {
   assert.doesNotMatch(companion, /astronaut-speech/);
-  assert.match(companion, /className="astronaut-character gesture-/);
+  assert.match(companion, /className=\{`astronaut-character gesture-\$\{gesture\}`\}/);
   assert.match(companion, /className="astronaut-panel"/);
 });
