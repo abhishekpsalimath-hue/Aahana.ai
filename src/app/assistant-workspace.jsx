@@ -2,9 +2,9 @@
 
 import { createReferenceImageFile } from "@/lib/creative/reference-image-file.mjs";
 import { inferSpeechLanguage } from "@/lib/chat/speech-language.mjs";
-import { selectSpeechVoice } from "@/lib/chat/speech-voice-selection.mjs";
 import { createSpeechSessionGate } from "@/lib/chat/speech-session-gate.mjs";
 import { splitSpeechText } from "@/lib/chat/speech-utterance-chunks.mjs";
+import { playBrowserSpeech } from "@/lib/chat/browser-speech-playback.mjs";
 import AahanaUniverseEnvironment from "@/components/aahana-universe-environment";
 import AstronautCompanion from "./astronaut-companion";
 
@@ -220,6 +220,7 @@ export default function Home({ userEmail = "", aiEnabled = false }) {
   const conversationEndRef = useRef(null);
   const activeChatControllerRef = useRef(null);
   const voiceRecognitionRef = useRef(null);
+  const speechAbortControllerRef = useRef(null);
   const speechSessionRef = useRef(null);
   if (!speechSessionRef.current) speechSessionRef.current = createSpeechSessionGate();
   const speechSessionGate = speechSessionRef.current;
@@ -352,12 +353,16 @@ export default function Home({ userEmail = "", aiEnabled = false }) {
     const recognition = voiceRecognitionRef.current;
     voiceRecognitionRef.current = null;
     speechSessionGate.cancel();
+    speechAbortControllerRef.current?.abort();
+    speechAbortControllerRef.current = null;
     try { recognition?.abort?.(); } catch {}
     try { window.speechSynthesis?.cancel?.(); } catch {}
   }, []);
 
   function cancelSpeechOutput() {
     speechSessionGate.cancel();
+    speechAbortControllerRef.current?.abort();
+    speechAbortControllerRef.current = null;
     try { window.speechSynthesis?.cancel?.(); } catch {}
     setSpeakingMessage(null);
   }
@@ -430,10 +435,6 @@ export default function Home({ userEmail = "", aiEnabled = false }) {
 
   function speakResponse(text, index) {
     stopVoiceInput();
-    if (!("speechSynthesis" in window)) {
-      setError("Spoken responses are not supported in this browser.");
-      return;
-    }
     const wasAlreadySpeaking = speakingMessage === index;
     cancelSpeechOutput();
     if (wasAlreadySpeaking) return;
@@ -441,29 +442,35 @@ export default function Home({ userEmail = "", aiEnabled = false }) {
     if (!chunks.length) return;
     const session = speechSessionGate.begin();
     const language = inferSpeechLanguage(text, navigator.language || "en-IN");
-    const matchingVoice = selectSpeechVoice(window.speechSynthesis.getVoices(), language);
-    let nextChunk = 0;
-    const speakNextChunk = () => {
-      if (!speechSessionGate.isCurrent(session)) return;
-      if (nextChunk >= chunks.length) {
-        setSpeakingMessage(null);
-        return;
-      }
-      const utterance = new SpeechSynthesisUtterance(chunks[nextChunk++]);
-      utterance.lang = language;
-      if (matchingVoice) utterance.voice = matchingVoice;
-      utterance.onend = speakNextChunk;
-      utterance.onerror = () => {
-        if (speechSessionGate.isCurrent(session)) {
-          window.speechSynthesis.cancel();
-          setSpeakingMessage(null);
-          setError("Spoken response stopped before it finished. Tap the speaker to try again.");
-        }
-      };
-      window.speechSynthesis.speak(utterance);
-    };
+    const controller = new AbortController();
+    speechAbortControllerRef.current = controller;
     setSpeakingMessage(index);
-    speakNextChunk();
+    void (async () => {
+      for (const chunk of chunks) {
+        if (!speechSessionGate.isCurrent(session) || controller.signal.aborted) return;
+        const result = await playBrowserSpeech({
+          text: chunk,
+          language,
+          speechSynthesis: window.speechSynthesis,
+          Utterance: window.SpeechSynthesisUtterance,
+          signal: controller.signal,
+        });
+        if (!result.ok) {
+          if (result.reason === "cancelled" || !speechSessionGate.isCurrent(session)) return;
+          throw new Error(result.reason);
+        }
+      }
+      if (!speechSessionGate.isCurrent(session)) return;
+      speechAbortControllerRef.current = null;
+      setSpeakingMessage(null);
+    })().catch((error) => {
+      if (!speechSessionGate.isCurrent(session)) return;
+      speechAbortControllerRef.current = null;
+      setSpeakingMessage(null);
+      setError(error?.message === "speech-unavailable"
+        ? "Spoken responses are not supported in this browser."
+        : "Spoken response stopped before it finished. Tap the speaker to try again.");
+    });
   }
 
   async function toggleMemoryPanel() {
