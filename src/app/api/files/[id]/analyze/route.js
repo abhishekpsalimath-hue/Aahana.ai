@@ -4,6 +4,7 @@ import pdfParse from "pdf-parse";
 import mammoth from "mammoth";
 import ExcelJS from "exceljs";
 import { createBoundedTextCollector } from "@/lib/files/bounded-extraction.mjs";
+import { extractBoundedPdfText } from "@/lib/files/pdf-extraction.mjs";
 import { hasExpectedFileSignature } from "@/lib/files/file-signature.mjs";
 import { normalizeExtractedDocumentText, normalizeSpreadsheetCellText } from "@/lib/files/document-text-normalization.mjs";
 
@@ -64,8 +65,10 @@ export async function POST(_request, { params }) {
     let extractionTruncated = false;
     let extractionCharacterCount;
     if (file.mime_type === "application/pdf") {
-      const parsed = await pdfParse(buffer);
-      extracted = parsed.text || "";
+      const parsed = await extractBoundedPdfText(buffer, { parsePdf: pdfParse });
+      extracted = parsed.text;
+      extractionTruncated = parsed.truncated;
+      extractionCharacterCount = parsed.extractedCharacters;
     } else if (file.mime_type === "application/vnd.openxmlformats-officedocument.wordprocessingml.document") {
       const parsed = await mammoth.extractRawText({ buffer });
       extracted = parsed.value || "";
