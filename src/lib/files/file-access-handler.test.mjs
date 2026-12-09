@@ -5,6 +5,7 @@ import { createFileAccessHandlers } from "./file-access-handler.mjs";
 function createHarness({
   user = { id: "user-a" },
   authError = null,
+  authThrows = false,
   file = { id: "file-1", bucket_id: "aahana-private", object_path: "user-a/personal/file-1.pdf", original_filename: "notes.pdf" },
   lookupError = null,
   signedUrl = "https://signed.example/file",
@@ -14,7 +15,10 @@ function createHarness({
 } = {}) {
   const calls = { filters: [], selected: [], signed: [], removed: [], deleted: [] };
   const supabase = {
-    auth: { getUser: async () => ({ data: { user }, error: authError }) },
+    auth: { getUser: async () => {
+      if (authThrows) throw new Error("auth service unavailable");
+      return { data: { user }, error: authError };
+    } },
     from(table) {
       assert.equal(table, "user_files");
       return {
@@ -138,7 +142,7 @@ test("DELETE reports the partial failure when object removal succeeds but row de
 });
 
 test("fails closed when Supabase authentication itself throws", async () => {
-  const h = createHarness({ authError: new Error("auth service unavailable"), user: { id: "user-a" } });
+  const h = createHarness({ authThrows: true, user: { id: "user-a" } });
   const response = await h.GET(new Request("https://app.test/api/files/file-1"), context);
   assert.equal(response.status, 401);
   assert.deepEqual(h.calls.filters, []);
