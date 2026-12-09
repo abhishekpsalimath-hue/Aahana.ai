@@ -31,7 +31,7 @@ function countMatches(value, pattern) {
 }
 
 function countLetters(value) {
-  return (value.match(/\\p{L}/gu) || []).length;
+  return (value.match(/\p{L}/gu) || []).length;
 }
 
 /** Infer a browser speech locale from the text script, with a device-locale fallback. */
