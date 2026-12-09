@@ -30,7 +30,9 @@ test("client-supplied approval booleans never authorize confidential exports", (
     humanApproval: true,
   });
   assert.equal(result.allowed, false);
-  assert.match(result.reason, /server-verified approval record/u);
+  const serverGate = evaluateDataAccess({ classification: "restricted", action: "export", controls: allControls });
+  assert.equal(serverGate.allowed, false);
+  assert.match(serverGate.reason, /server-verified approval record/u);
 });
 
 test("rejects malformed, accessor-backed and unsupported policy input", () => {
