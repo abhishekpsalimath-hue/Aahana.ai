@@ -60,3 +60,11 @@ test("Flow editor can request review but cannot approve or reject its own workfl
   assert.doesNotMatch(source, /submitApproval\("rejected"\)/);
   assert.doesNotMatch(source, />Approve<|>Reject</);
 });
+
+
+test("Flow approval API accepts review requests only and rejects client-authored decisions", async () => {
+  const route = await readFile(new URL("../../app/api/flow/approvals/route.js", import.meta.url), "utf8");
+  assert.match(route, /decision !== "submitted"/);
+  assert.doesNotMatch(route, /\["submitted","approved","rejected","revoked"\]/);
+  assert.match(route, /Only review requests can be submitted from this workspace/);
+});
