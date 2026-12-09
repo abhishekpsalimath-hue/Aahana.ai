@@ -31,7 +31,7 @@ test("recognizes international writing systems", () => {
 test("recognizes additional African, Central Asian, and regional scripts", () => {
   assert.match(getLanguageGuidance("ሰላም እንዴት ነህ"), /Ethiopic script/);
   assert.match(getLanguageGuidance("བཀྲ་ཤིས་བདེ་ལེགས"), /Tibetan script/);
-  assert.match(getLanguageGuidance("ᠰᠠᠶᠢㄴ ᠪᠠᠢᠨᠠ"), /Mongolian script/);
+  assert.match(getLanguageGuidance("ᠰᠠᠶᠢᠨ ᠪᠠᠢᠨᠠ"), /Mongolian script/);
   assert.match(getLanguageGuidance("ܫܠܡܐ ܥܠܝܟ"), /Syriac script/);
   assert.match(getLanguageGuidance("އައްސަލާމު ޢަލިކުމް"), /Thaana script/);
   assert.match(getLanguageGuidance("ߊ߬ߟߎ߫ ߣߌ߫ ߛߊ߲߬ߓߊ߬"), /Nko script/);
