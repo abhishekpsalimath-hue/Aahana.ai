@@ -552,7 +552,7 @@ export async function POST(request) {
     const { error: timestampError } = await supabase
       .from("conversations")
       .update({ updated_at: new Date().toISOString() })
-      .eq("id", conversationId);
+      .eq("id", conversationId)
       .eq("user_id", user.id);
     if (timestampError) {
       // The reply itself is already saved; timestamp maintenance must not hide it.
@@ -604,7 +604,7 @@ export async function POST(request) {
             const { error: updateError } = await supabase
               .from("conversations")
               .update({ updated_at: new Date().toISOString() })
-              .eq("id", conversationId);
+              .eq("id", conversationId)
               .eq("user_id", user.id);
             if (updateError) throw updateError;
           },
