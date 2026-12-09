@@ -54,7 +54,7 @@ export function createVideoGenerationHandler({
     const accountId = env.CLOUDFLARE_ACCOUNT_ID;
     const apiToken = env.CLOUDFLARE_API_TOKEN;
     const contentType = request.headers.get("content-type") || "";
-    if (!/^multipart\\/form-data;\\s*boundary=(?:"[^"]+"|[^;]+)$/i.test(contentType)) {
+    if (!/^multipart\/form-data;\s*boundary=(?:"[^"]+"|[^;]+)$/i.test(contentType)) {
       return json({ error: "Invalid video request." }, { status: 400 });
     }
 
