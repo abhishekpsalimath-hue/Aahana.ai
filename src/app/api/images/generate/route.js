@@ -8,6 +8,37 @@ import { resolveImageModel, DEFAULT_IMAGE_MODEL, ACCURACY_IMAGE_MODEL, ENHANCED_
 export const runtime = "nodejs";
 export const maxDuration = 60;
 
+export async function GET() {
+  const supabase = await createClient();
+  const { data: { user }, error: authError } = await supabase.auth.getUser();
+  if (authError || !user) {
+    return NextResponse.json({ error: "Please sign in to inspect image-generation status." }, { status: 401 });
+  }
+
+  const accountConfigured = Boolean(process.env.CLOUDFLARE_ACCOUNT_ID);
+  const tokenConfigured = Boolean(process.env.CLOUDFLARE_API_TOKEN);
+  let model = null;
+  let modelConfigured = true;
+  try {
+    model = resolveImageModel(process.env.AAHANA_IMAGE_MODEL);
+  } catch {
+    modelConfigured = false;
+  }
+
+  return NextResponse.json({
+    enabled: accountConfigured && tokenConfigured && modelConfigured,
+    provider: "Cloudflare Workers AI",
+    accountConfigured,
+    tokenConfigured,
+    modelConfigured,
+    model,
+    providerVerified: false,
+    message: accountConfigured && tokenConfigured && modelConfigured
+      ? "Image provider settings are present. A live generation is still required to verify provider access and output."
+      : "Image generation is not ready. Check the missing Cloudflare account, API token, or supported model setting.",
+  }, { headers: { "Cache-Control": "private, no-store" } });
+}
+
 export async function POST(request) {
   const supabase = await createClient();
   const { data: { user }, error: authError } = await supabase.auth.getUser();
