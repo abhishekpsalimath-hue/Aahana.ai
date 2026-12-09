@@ -84,3 +84,15 @@ test("production defaults impose finite page and character budgets", () => {
   assert.equal(MAX_PDF_PAGES_FOR_ANALYSIS, 50);
   assert.equal(MAX_PDF_EXTRACTED_CHARACTERS, 14_000);
 });
+
+test("does not split a supplementary Unicode character at the text boundary", async () => {
+  const value = "a".repeat(5) + "🚀tail";
+  const result = await extractBoundedPdfText(samplePdf, {
+    parsePdf: async () => ({ text: value, numpages: 1 }),
+    maxCharacters: 6,
+  });
+  assert.equal(result.text, "aaaaa");
+  assert.equal(result.extractedCharacters, value.length);
+  assert.equal(result.truncated, true);
+  assert.doesNotMatch(result.text, /[\\uD800-\\uDBFF]$/u);
+});
