@@ -292,3 +292,59 @@ test("returns cancellation when the request aborts during provider work and clea
 test("rejects incomplete handler dependency wiring", () => {
   assert.throws(() => createVideoGenerationHandler({}), /dependencies are incomplete/);
 });
+
+
+test("returns a safe unavailable response when Supabase authentication throws", async () => {
+  const calls = { quota: 0, provider: 0 };
+  const handler = createVideoGenerationHandler({
+    createClient: async () => ({ auth: { getUser: async () => { throw new Error("private auth detail"); } } }),
+    reserveDailyAiRequest: async () => { calls.quota += 1; return { ok: true }; },
+    persistGeneratedVideoArtifact: async () => ({ ok: true }),
+    fetchImpl: async () => { calls.provider += 1; throw new Error("must not run"); },
+    getEnv: () => ENV,
+    logger: { error: () => {} },
+  });
+  const response = await handler(makeRequest());
+  assert.equal(response.status, 503);
+  assert.match((await readJson(response)).error, /Authentication could not be verified/);
+  assert.equal(calls.quota, 0);
+  assert.equal(calls.provider, 0);
+});
+
+test("fails closed when quota reservation unexpectedly throws", async () => {
+  const { supabase } = makeSupabase();
+  const calls = { provider: 0 };
+  const handler = createVideoGenerationHandler({
+    createClient: async () => supabase,
+    reserveDailyAiRequest: async () => { throw new Error("private quota detail"); },
+    persistGeneratedVideoArtifact: async () => ({ ok: true }),
+    fetchImpl: async () => { calls.provider += 1; throw new Error("must not run"); },
+    getEnv: () => ENV,
+    logger: { error: () => {} },
+  });
+  const response = await handler(makeRequest());
+  assert.equal(response.status, 503);
+  assert.equal((await readJson(response)).code, "AI_QUOTA_CHECK_UNAVAILABLE");
+  assert.equal(calls.provider, 0);
+});
+
+test("rejects non-multipart requests before quota reservation", async () => {
+  const { handler, calls } = makeHarness();
+  const response = await handler(new Request("https://aahana.test/api/videos/generate", {
+    method: "POST",
+    headers: { "content-type": "text/plain" },
+    body: "not a video form",
+  }));
+  assert.equal(response.status, 400);
+  assert.equal(calls.quota, 0);
+  assert.equal(calls.provider.length, 0);
+});
+
+test("rejects malformed reference-image bytes before upload or provider access", async () => {
+  const { handler, calls } = makeHarness();
+  const response = await handler(makeRequest({ image: new Uint8Array(33) }));
+  assert.equal(response.status, 400);
+  assert.equal(calls.uploads.length, 0);
+  assert.equal(calls.provider.length, 0);
+  assert.equal(calls.quota, 0);
+});
