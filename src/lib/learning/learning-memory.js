@@ -1,5 +1,11 @@
 export const LEARNING_MEMORY_PREFIX = "learning_journey:";
 
+function isCanonicalTimestamp(value) {
+  if (typeof value !== "string" || value.length > 30) return false;
+  const milliseconds = Date.parse(value);
+  return Number.isFinite(milliseconds) && new Date(milliseconds).toISOString() === value;
+}
+
 const MAX_TITLE = 100;
 const MAX_SUBJECT = 80;
 const MAX_LABEL = 80;
@@ -47,7 +53,7 @@ export function parseLearningJourney(content) {
         !Number.isInteger(value.attempts) || !Number.isInteger(value.adaptedScenes) ||
         !Number.isInteger(value.exploredScenes) || !Array.isArray(value.scenes) || value.scenes.length !== value.sceneCount ||
         value.scenes.some((scene) => typeof scene?.caption !== "string" || typeof scene?.alternateExplanationUsed !== "boolean") ||
-        typeof value.completedAt !== "string") return null;
+        !isCanonicalTimestamp(value.completedAt)) return null;
     return value;
   } catch {
     return null;
