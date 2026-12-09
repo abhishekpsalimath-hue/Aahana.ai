@@ -38,10 +38,18 @@ export function createVideoGenerationHandler({
   }
 
   return async function POST(request) {
-    const supabase = await createClient();
-    const { data: { user } = {}, error: authError } = await supabase.auth.getUser();
-    if (authError || !user) {
-      return json({ error: "Please sign in to generate a video." }, { status: 401 });
+    let supabase;
+    let user;
+    try {
+      supabase = await createClient();
+      const { data: { user: authenticatedUser } = {}, error: authError } = await supabase.auth.getUser();
+      if (authError || !authenticatedUser) {
+        return json({ error: "Please sign in to generate a video." }, { status: 401 });
+      }
+      user = authenticatedUser;
+    } catch {
+      logger.error?.("Aahana video authentication verification failed.");
+      return json({ error: "Authentication could not be verified. Please try again." }, { status: 503 });
     }
 
     // Paid video inference stays fail-closed until explicitly enabled and fully configured.
@@ -132,7 +140,16 @@ export function createVideoGenerationHandler({
       if (!validation.ok) return json({ error: validation.error }, { status: 400 });
     }
 
-    const quota = await reserveDailyAiRequest(supabase);
+    let quota;
+    try {
+      quota = await reserveDailyAiRequest(supabase);
+    } catch {
+      logger.error?.("Aahana video quota reservation failed.");
+      return json({
+        error: "Aahana could not verify your daily request allowance. Please try again shortly.",
+        code: "AI_QUOTA_CHECK_UNAVAILABLE",
+      }, { status: 503 });
+    }
     if (!quota.ok) {
       if (quota.status === 503) logger.error?.("Aahana video quota reservation failed.");
       return json({
