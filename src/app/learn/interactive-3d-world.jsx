@@ -5,6 +5,8 @@ import { useEffect, useRef, useState } from "react";
 import * as THREE from "three";
 import worldTopology from "world-atlas/countries-110m.json";
 import { feature } from "topojson-client";
+import { clampLearningConceptIndex, getCellFocusOptions, getMoleculeFocusOptions, normalizeLearning3DExperimentState } from "@/lib/learning/learning-3d-experiment-policy.mjs";
+import { WATER_MOLECULE_ATOMS } from "@/lib/learning/water-molecule-geometry.mjs";
 
 const threeScenes = new WeakMap();
 
@@ -218,7 +220,7 @@ function rod(group,a,b,color=0xb9c8e2,radius=.035) {
   const mesh=new THREE.Mesh(new THREE.CylinderGeometry(radius,radius,delta.length(),20),new THREE.MeshStandardMaterial({color,metalness:.45,roughness:.28}));
   mesh.position.copy(start).add(end).multiplyScalar(.5);mesh.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),delta.normalize());group.add(mesh);return mesh;
 }
-function makeSceneModel(group,id,selectedPlanet=null) {
+function makeSceneModel(group,id,selectedPlanet=null,cellFocus="all",chemistryMolecule="water",chemistryFocus="all",chemistryShowBonds=true) {
   if(id==="planet"){
     const earth=sphere(group,[0,0,0],1,"#ffffff",{material:new THREE.MeshStandardMaterial({map:makeEarthTexture(),roughness:.86})});
     const clouds=sphere(group,[0,0,0],1.008,"#ffffff",{material:new THREE.MeshStandardMaterial({color:0xffffff,transparent:true,opacity:.13,roughness:1,wireframe:true})});
@@ -278,18 +280,69 @@ function makeSceneModel(group,id,selectedPlanet=null) {
     return;
   }
   if(id==="molecule"){
-    // Water geometry: O-H bond length 0.9572 Å and H-O-H angle 104.5°.
-    // Radii are deliberately enlarged for visibility; bond geometry is preserved.
-    const halfAngle=THREE.MathUtils.degToRad(104.5/2);
-    const bondLength=.9572;
-    const oxygen=[0,0,0];
-    const hydrogenA=[-Math.sin(halfAngle)*bondLength,-Math.cos(halfAngle)*bondLength,0];
-    const hydrogenB=[Math.sin(halfAngle)*bondLength,-Math.cos(halfAngle)*bondLength,0];
-    rod(group,oxygen,hydrogenA,0xd6e2f0,.035);
-    rod(group,oxygen,hydrogenB,0xd6e2f0,.035);
-    sphere(group,oxygen,.42,0xe45e68,{roughness:.2,metalness:.04});
-    sphere(group,hydrogenA,.33,0xf3f6fb,{roughness:.2,metalness:.02});
-    sphere(group,hydrogenB,.33,0xf3f6fb,{roughness:.2,metalness:.02});
+    // Simplified ball-and-stick teaching models. Atom radii are enlarged for visibility;
+    // positions communicate molecular geometry and are not a scale-accurate electron model.
+    const definitions = {
+      water: {
+        atoms: WATER_MOLECULE_ATOMS,
+        bonds:[[0,1],[0,2]],
+      },
+      carbonDioxide: {
+        atoms: [
+          { role:"oxygen", position:[-.9,0,0], radius:.27, color:0xe66b78 },
+          { role:"carbon", position:[0,0,0], radius:.31, color:0x737b8d },
+          { role:"oxygen", position:[.9,0,0], radius:.27, color:0xe66b78 },
+        ],
+        bonds:[[0,1,2],[1,2,2]],
+      },
+      methane: {
+        atoms: [
+          { role:"carbon", position:[0,0,0], radius:.32, color:0x737b8d },
+          { role:"hydrogen", position:[.61,.61,.61], radius:.2, color:0xe9edf7 },
+          { role:"hydrogen", position:[-.61,-.61,.61], radius:.2, color:0xe9edf7 },
+          { role:"hydrogen", position:[-.61,.61,-.61], radius:.2, color:0xe9edf7 },
+          { role:"hydrogen", position:[.61,-.61,-.61], radius:.2, color:0xe9edf7 },
+        ],
+        bonds:[[0,1],[0,2],[0,3],[0,4]],
+      },
+      ammonia: {
+        atoms: [
+          { role:"nitrogen", position:[0,0,0], radius:.34, color:0x7298dc },
+          { role:"hydrogen", position:[.928,-.372,0], radius:.2, color:0xe9edf7 },
+          { role:"hydrogen", position:[-.464,-.372,.804], radius:.2, color:0xe9edf7 },
+          { role:"hydrogen", position:[-.464,-.372,-.804], radius:.2, color:0xe9edf7 },
+        ],
+        bonds:[[0,1],[0,2],[0,3]],
+      },
+    };
+    const molecule = definitions[chemistryMolecule] || definitions.water;
+    if(chemistryShowBonds){
+      molecule.bonds.forEach(([from,to,order=1])=>{
+        const start=new THREE.Vector3(...molecule.atoms[from].position);
+        const end=new THREE.Vector3(...molecule.atoms[to].position);
+        const direction=end.clone().sub(start).normalize();
+        const reference=Math.abs(direction.z)<.9?new THREE.Vector3(0,0,1):new THREE.Vector3(0,1,0);
+        const offset=direction.clone().cross(reference).normalize();
+        for(let bond=0;bond<order;bond++){
+          const shift=offset.clone().multiplyScalar((bond-(order-1)/2)*.12);
+          rod(group,start.clone().add(shift).toArray(),end.clone().add(shift).toArray(),0xb9c8e2,.025);
+        }
+      });
+    }
+    molecule.atoms.forEach((atom)=>{
+      const selected=chemistryFocus==="all"||chemistryFocus===atom.role;
+      const material=new THREE.MeshStandardMaterial({
+        color:selected?atom.color:0x55566a,
+        roughness:.24,
+        metalness:.025,
+        emissive:selected?atom.color:0x000000,
+        emissiveIntensity: selected && chemistryFocus !== "all" ? 0.28 : 0,
+        transparent:!selected,
+        opacity:selected?1:.3,
+      });
+      const mesh=sphere(group,atom.position,atom.radius,atom.color,{material,segments:48});
+      mesh.userData.learningPart=atom.role;
+    });
     return;
   }
   if(id==="atom"){
@@ -325,10 +378,47 @@ function makeSceneModel(group,id,selectedPlanet=null) {
   if(id==="cell"||id==="plant-cell"){
     const plant=id==="plant-cell";
     const membrane=sphere(group,[0,0,0],1,plant?0x5c9b59:0x62aeb0,{material:new THREE.MeshPhysicalMaterial({color:plant?0x80c66f:0x67c5c0,transparent:true,opacity:.23,roughness:.2,metalness:0,transmission:.22,thickness:.4})});
-    if(plant){const wall=new THREE.Mesh(new THREE.BoxGeometry(2.05,1.45,1.45),new THREE.MeshStandardMaterial({color:0x75a95d,wireframe:true,transparent:true,opacity:.65}));group.add(wall);}
-    sphere(group,[0,.08,.05],.34,0x9c72c6);
-    for(let i=0;i<7;i++){const a=i*Math.PI*2/7;sphere(group,[Math.cos(a)*.58,Math.sin(a)*.48,Math.sin(a*2)*.24],.12,i%2?0xe9b66c:0x69b78e);}
-    if(plant){sphere(group,[0,0,0],.48,0x9ad7ef,{material:new THREE.MeshPhysicalMaterial({color:0x83cfe8,transparent:true,opacity:.38,roughness:.2})});for(let i=0;i<8;i++){const a=i*Math.PI/4;sphere(group,[Math.cos(a)*.72,Math.sin(a)*.48,.18],.09,0x6cba66);}}return;
+    membrane.userData.learningPart="membrane";
+    if(plant){const wall=new THREE.Mesh(new THREE.BoxGeometry(2.05,1.45,1.45),new THREE.MeshStandardMaterial({color:0x75a95d,wireframe:true,transparent:true,opacity:.65}));wall.userData.learningPart="cellWall";group.add(wall);}
+    const nucleus=sphere(group,[0,.08,.05],.34,0x9c72c6);nucleus.userData.learningPart="nucleus";
+    const mitochondriaPositions=plant?[[-.48,.3,.22,.35],[.48,-.28,-.18,-.45]]:[[-.48,.3,.22,.35],[.48,-.28,-.18,-.45]];
+    mitochondriaPositions.forEach(([x,y,z,angle])=>{
+      const mitochondrion=sphere(group,[x,y,z],.14,0xe9a65d);
+      mitochondrion.scale.set(1.7,.78,.72);
+      mitochondrion.rotation.z=angle;
+      mitochondrion.userData.learningPart="mitochondria";
+      tube(group,[[x-.16,y-.025,z],[x-.08,y+.045,z+.015],[x+.015,y-.035,z-.015],[x+.16,y+.025,z]],0x9b633c,.018).userData.learningPart="mitochondria";
+    });
+    if(!plant){
+      tube(group,[[-.42,.12,.1],[-.3,.25,.12],[-.08,.2,.14],[.06,.12,.12]],0x64b78d,.025).userData.learningPart="endoplasmicReticulum";
+      tube(group,[[-.4,-.02,.18],[-.22,-.15,.2],[.02,-.13,.18],[.25,-.02,.15]],0x64b78d,.025).userData.learningPart="endoplasmicReticulum";
+      [[-.42,.18,.2],[-.27,.31,.16],[-.1,.25,.2],[.04,.18,.17],[.2,-.04,.18],[.34,-.08,.14]].forEach(([x,y,z])=>{
+        const ribosome=sphere(group,[x,y,z],.035,0x69b78e);
+        ribosome.userData.learningPart="ribosomes";
+      });
+    }
+    if(plant){
+      const vacuole=sphere(group,[0,0,0],.48,0x9ad7ef,{material:new THREE.MeshPhysicalMaterial({color:0x83cfe8,transparent:true,opacity:.38,roughness:.2})});
+      vacuole.userData.learningPart="vacuole";
+      [[-.66,.38,.18],[-.68,-.3,.18],[.65,.34,.18],[.67,-.32,.18],[0,.56,.18],[0,-.55,.18]].forEach(([x,y,z])=>{
+        const chloroplast=sphere(group,[x,y,z],.105,0x6cba66);
+        chloroplast.scale.set(1.55,.72,.72);
+        chloroplast.userData.learningPart="chloroplasts";
+        tube(group,[[x-.1,y,z+.015],[x-.03,y+.015,z+.02],[x+.04,y-.015,z+.02],[x+.1,y,z+.015]],0x3f7e42,.012).userData.learningPart="chloroplasts";
+      });
+    }
+    if(cellFocus!=="all"){
+      group.traverse((object)=>{
+        if(!object.isMesh||!object.userData.learningPart)return;
+        const selected=object.userData.learningPart===cellFocus;
+        const materials=Array.isArray(object.material)?object.material:[object.material];
+        materials.forEach((material)=>{
+          if(material.emissive){material.emissive.set(selected?0x9b78ff:0x000000);material.emissiveIntensity=selected ? 0.95 : 0;}
+          if(!selected&&object.userData.learningPart!=="membrane"){material.transparent=true;material.opacity=Math.min(material.opacity??1,.22);}
+        });
+      });
+    }
+    return;
   }
   if(id==="heart"){
     sphere(group,[-.28,.1,0],.43,0xb94d65);sphere(group,[.25,.1,0],.43,0xd36b78);sphere(group,[0,-.35,0],.46,0xb83e57);
@@ -386,7 +476,7 @@ function makeSceneModel(group,id,selectedPlanet=null) {
     return;
   }
 }
-function createThreeScene(canvas,id,selectedPlanet=null) {
+function createThreeScene(canvas,id,selectedPlanet=null,cellFocus="all",chemistryMolecule="water",chemistryFocus="all",chemistryShowBonds=true) {
   const constrainedDevice = window.matchMedia?.("(max-width: 760px)")?.matches
     || (navigator.hardwareConcurrency || 8) <= 4
     || window.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches;
@@ -422,7 +512,7 @@ function createThreeScene(canvas,id,selectedPlanet=null) {
   const stars = addStars(scene);
   const group = new THREE.Group();
   scene.add(group);
-  makeSceneModel(group, id, selectedPlanet);
+  makeSceneModel(group, id, selectedPlanet, cellFocus, chemistryMolecule, chemistryFocus, chemistryShowBonds);
   // Real light/shadow response adds depth to solid models without affecting the fallback renderer.
   group.traverse((object) => {
     if (object.isMesh) {
@@ -430,7 +520,7 @@ function createThreeScene(canvas,id,selectedPlanet=null) {
       object.receiveShadow = renderer.shadowMap.enabled;
     }
   });
-  const state = { renderer, scene, camera, group, id, selectedPlanet, stars, width: 0, height: 0 };
+  const state = { renderer, scene, camera, group, id, selectedPlanet, cellFocus, chemistryMolecule, chemistryFocus, chemistryShowBonds, stars, width: 0, height: 0 };
   threeScenes.set(canvas,state);return state;
 }
 function clearSceneGroup(group) {
@@ -439,10 +529,10 @@ function clearSceneGroup(group) {
     if(object.material){const materials=Array.isArray(object.material)?object.material:[object.material];materials.forEach(material=>{material.map?.dispose();material.dispose();});}
   });
 }
-function renderThreeScene(canvas, id, yaw, pitch, zoom, time = 0, selectedPlanet = null) {
+function renderThreeScene(canvas, id, yaw, pitch, zoom, time = 0, selectedPlanet = null, cellFocus = "all", chemistryMolecule = "water", chemistryFocus = "all", chemistryShowBonds = true) {
   let state = threeScenes.get(canvas);
   if (!state) {
-    state = createThreeScene(canvas, id, selectedPlanet);
+    state = createThreeScene(canvas, id, selectedPlanet, cellFocus, chemistryMolecule, chemistryFocus, chemistryShowBonds);
     if (!state) {
       const ctx = canvas.getContext("2d");
       if (ctx) {
@@ -455,14 +545,18 @@ function renderThreeScene(canvas, id, yaw, pitch, zoom, time = 0, selectedPlanet
       return;
     }
   }
-  if (state.id !== id || state.selectedPlanet !== selectedPlanet) {
+  if (state.id !== id || state.selectedPlanet !== selectedPlanet || state.cellFocus !== cellFocus || state.chemistryMolecule !== chemistryMolecule || state.chemistryFocus !== chemistryFocus || state.chemistryShowBonds !== chemistryShowBonds) {
     state.scene.remove(state.group);
     clearSceneGroup(state.group);
     state.group = new THREE.Group();
     state.scene.add(state.group);
     state.id = id;
     state.selectedPlanet = selectedPlanet;
-    makeSceneModel(state.group, id, selectedPlanet);
+    state.cellFocus = cellFocus;
+    state.chemistryMolecule = chemistryMolecule;
+    state.chemistryFocus = chemistryFocus;
+    state.chemistryShowBonds = chemistryShowBonds;
+    makeSceneModel(state.group, id, selectedPlanet, cellFocus, chemistryMolecule, chemistryFocus, chemistryShowBonds);
     state.group.traverse((object) => {
       if (object.isMesh) {
         object.castShadow = state.renderer.shadowMap.enabled;
@@ -857,7 +951,8 @@ function illuminateFace(color, brightness) {
 }
 
 function drawScene(canvas, modelId, yaw, pitch, zoom, ecosystem = {}, time = 0, selectedPlanet = null) {
-  renderThreeScene(canvas, modelId, yaw, pitch, zoom, time, selectedPlanet);
+  const experiment = normalizeLearning3DExperimentState(ecosystem, modelId);
+  renderThreeScene(canvas, modelId, yaw, pitch, zoom, time, selectedPlanet, experiment.cellFocus, experiment.chemistryMolecule, experiment.chemistryFocus, experiment.chemistryShowBonds);
 }
 
 function animateScene(canvas, render) {
@@ -964,6 +1059,10 @@ export default function Interactive3DWorld({ selectedPlanet, onSelectedPlanetCha
   const selectedPlanetInfo = solarPlanets.find((item) => item.id === selectedPlanet) || null;
   const displayedTitle = selectedPlanetInfo ? selectedPlanetInfo.label : model.label;
   const displayedDescription = selectedPlanetInfo ? selectedPlanetInfo.description : model.description;
+  const concepts = modelExplorations[modelId] || [{ title: "Observe", question: "What details can you notice as you rotate this model?", explanation: model.description }];
+  const activeConceptIndex = clampLearningConceptIndex(conceptIndex, concepts.length);
+  const activeConcept = concepts[activeConceptIndex];
+
 
   useEffect(() => {
     const canvas = canvasRef.current;
@@ -1028,7 +1127,7 @@ export default function Interactive3DWorld({ selectedPlanet, onSelectedPlanetCha
               <button type="button" className={modelId === "plant-cell" ? "active" : ""} aria-pressed={modelId === "plant-cell"} onClick={() => { setModelId("plant-cell"); setConceptIndex(0); setEcosystem((current) => ({ ...current, cellFocus: "all" })); }}>Plant cell</button>
             </div></div>
             <div className="learning-3d-experiment-control"><strong>Highlight structure</strong><div role="group" aria-label="Highlight cell structure">
-              {[["all", "All"], ["nucleus", "Nucleus"], ["mitochondria", "Mitochondria"], ...(modelId === "plant-cell" ? [["chloroplasts", "Chloroplasts"], ["vacuole", "Vacuole"], ["cellWall", "Cell wall"]] : [["endoplasmicReticulum", "ER"], ["ribosomes", "Ribosomes"], ["membrane", "Membrane"]])].map(([value, label]) => <button type="button" key={value} className={ecosystem.cellFocus === value ? "active" : ""} aria-pressed={ecosystem.cellFocus === value} onClick={() => setEcosystem((current) => ({ ...current, cellFocus: value }))}>{label}</button>)}
+              {getCellFocusOptions(modelId).map(([value, label]) => <button type="button" key={value} className={ecosystem.cellFocus === value ? "active" : ""} aria-pressed={ecosystem.cellFocus === value} onClick={() => setEcosystem((current) => ({ ...current, cellFocus: value }))}>{label}</button>)}
             </div></div>
             <p className="learning-3d-experiment-observation" aria-live="polite">{({
               all: modelId === "plant-cell" ? "Plant cells have a cell wall, chloroplasts and a large central vacuole. They also contain a nucleus, mitochondria and other shared cell structures." : "Animal cells have a cell membrane, nucleus, mitochondria and other organelles. They do not have a cell wall or chloroplasts.",
@@ -1055,7 +1154,7 @@ export default function Interactive3DWorld({ selectedPlanet, onSelectedPlanetCha
               </select>
             </div>
             <div className="learning-3d-experiment-control"><strong>Highlight element</strong><div role="group" aria-label="Highlight element">
-              {[["all", "All atoms"], ["oxygen", "Oxygen"], ["hydrogen", "Hydrogen"], ["carbon", "Carbon"], ["nitrogen", "Nitrogen"]].map(([value, label]) => <button type="button" key={value} className={ecosystem.chemistryFocus === value ? "active" : ""} aria-pressed={ecosystem.chemistryFocus === value} onClick={() => setEcosystem((current) => ({ ...current, chemistryFocus: value }))}>{label}</button>)}
+              {getMoleculeFocusOptions(ecosystem.chemistryMolecule).map(([value, label]) => <button type="button" key={value} className={ecosystem.chemistryFocus === value ? "active" : ""} aria-pressed={ecosystem.chemistryFocus === value} onClick={() => setEcosystem((current) => ({ ...current, chemistryFocus: value }))}>{label}</button>)}
             </div></div>
             <div className="learning-3d-experiment-control"><strong>Covalent bonds</strong>
               <button type="button" className={ecosystem.chemistryShowBonds ? "active" : ""} aria-pressed={ecosystem.chemistryShowBonds} onClick={() => setEcosystem((current) => ({ ...current, chemistryShowBonds: !current.chemistryShowBonds }))}>{ecosystem.chemistryShowBonds ? "Bonds visible" : "Bonds hidden"}</button>
@@ -1119,15 +1218,15 @@ export default function Interactive3DWorld({ selectedPlanet, onSelectedPlanetCha
             <div className="learning-3d-experiment-control"><strong>Water source</strong><button type="button" className={ecosystem.waterSource ? "active" : ""} aria-pressed={ecosystem.waterSource} onClick={() => setEcosystem((value) => ({ ...value, waterSource: !value.waterSource }))}>{ecosystem.waterSource ? "Present" : "Removed"}</button></div>
             <div className="learning-3d-experiment-control"><strong>Air pollution</strong><button type="button" className={ecosystem.pollution ? "active" : ""} aria-pressed={ecosystem.pollution} onClick={() => setEcosystem((value) => ({ ...value, pollution: !value.pollution }))}>{ecosystem.pollution ? "Higher" : "Lower"}</button></div>
             <p className="learning-3d-experiment-observation" aria-live="polite">{ecosystem.waterSource && ecosystem.rainfall === "regular" && !ecosystem.pollution ? "Balanced starting scene: the stream is present and foliage is shown as healthy." : `${!ecosystem.waterSource ? "The stream is removed. " : ""}${ecosystem.rainfall === "low" ? "Lower rainfall changes the ground and foliage colours. " : ""}${ecosystem.pollution ? "A visible haze represents an added pollution pressure. " : ""}Discuss which organisms may be affected and why.`}</p>
-            <button type="button" onClick={() => setEcosystem({ rainfall: "regular", waterSource: true, pollution: false })}>Reset experiment</button>
+            <button type="button" onClick={() => setEcosystem((current) => ({ ...current, rainfall: "regular", waterSource: true, pollution: false }))}>Reset experiment</button>
           </div>}
           <div className="learning-3d-concept-panel" aria-live="polite">
-            <span>DISCOVERY GUIDE</span>
+            <span>DISCOVERY GUIDE · STEP {activeConceptIndex + 1} OF {concepts.length}</span>
             <div className="learning-3d-concept-tabs">
-              {(modelExplorations[modelId] || [{ title: "Observe", question: "What details can you notice as you rotate this model?", explanation: model.description }]).map((concept, index) => <button type="button" key={concept.title} className={conceptIndex === index ? "active" : ""} onClick={() => setConceptIndex(index)} aria-pressed={conceptIndex === index}>{concept.title}</button>)}
+              {concepts.map((concept, index) => <button type="button" key={concept.title} className={activeConceptIndex === index ? "active" : ""} onClick={() => setConceptIndex(index)} aria-pressed={activeConceptIndex === index}>{concept.title}</button>)}
             </div>
-            <strong>{(modelExplorations[modelId] || [{ question: "What details can you notice as you rotate this model?", explanation: model.description }])[conceptIndex]?.question}</strong>
-            <p>{(modelExplorations[modelId] || [{ question: "What details can you notice as you rotate this model?", explanation: model.description }])[conceptIndex]?.explanation}</p>
+            <strong>{activeConcept.question}</strong>
+            <p>{activeConcept.explanation}</p>
           </div>
           <div className="learning-3d-model-list" aria-label="Choose a 3D model">
             {models.map((item) => <button type="button" key={item.id} className={item.id === modelId ? "active" : ""} onClick={() => { setModelId(item.id); setSelectedPlanet(null); setConceptIndex(0); setRotation({ yaw: -.55, pitch: -.22 }); setZoom(1); }} aria-pressed={item.id === modelId}>{item.label}</button>)}

@@ -8,10 +8,10 @@ import AnimatedLesson, { AnimatedVisual, readMotionLesson } from "./animated-les
 import { learningCategories, allLearningSubjects } from "@/lib/learning/learning-catalog";
 import { summarizeLearningProgress } from "@/lib/learning/learner-progress-policy.mjs";
 import { validateQuizPack } from "@/lib/learning/quiz-bank-policy.mjs";
+import { learningProfileOptions } from "@/lib/learning/learning-profile.mjs";
 const Interactive3DWorld = dynamic(() => import("./interactive-3d-world"), { ssr: false, loading: () => <div role="status">Preparing interactive 3D learning…</div> });
 
 const subjects = allLearningSubjects;
-const curricula = ["Not specified", "CBSE", "ICSE", "Karnataka State Board", "Other Indian State Board", "Cambridge International", "International Baccalaureate (IB)", "England National Curriculum", "US Common Core", "Other / help me choose"];
 
 const learningModes = [
   { id: "story", title: "Story Mode", icon: "✦", detail: "Turn a difficult idea into a memorable story.", prompt: "Teach me through a vivid, age-appropriate story. Introduce the concept naturally, then connect each part of the story to the real idea." },
@@ -22,18 +22,8 @@ const learningModes = [
   { id: "experiment", title: "Create & Experiment", icon: "⌁", detail: "Explore through experiments and making.", prompt: "Help me learn by designing a safe, practical experiment or creative project. State materials, steps, what to observe, why it happens and any safety precautions. If a real experiment is unsuitable, use a thought experiment or simulation." },
 ];
 
-const gradeBands = [
-  ["early-years", "Early years"],
-  ["primary", "Primary school"],
-  ["middle", "Middle school"],
-  ["secondary", "Secondary school"],
-  ["higher-secondary", "Higher secondary"],
-  ["college", "College / university"],
-  ["postgraduate", "Postgraduate / research"],
-  ["professional", "Professional development"],
-  ["adult", "Independent learner"],
-  ["not-sure", "Help me choose my level"],
-];
+const { gradeBands, curricula, languages, schoolGrades } = learningProfileOptions;
+
 
 function readQuizPayload(content) {
   if (typeof content !== "string") return null;
@@ -323,10 +313,10 @@ export default function LearningStudio({ userEmail = "" }) {
         if (savedProfile && typeof savedProfile === "object") {
           resumedProfile = {
             gradeBand: gradeBands.some(([value]) => value === savedProfile.gradeBand) ? savedProfile.gradeBand : resumedProfile.gradeBand,
-            schoolGrade: ["1","2","3","4","5","6","7","8","9","10"].includes(String(savedProfile.schoolGrade)) ? String(savedProfile.schoolGrade) : resumedProfile.schoolGrade,
+            schoolGrade: schoolGrades.includes(String(savedProfile.schoolGrade)) ? String(savedProfile.schoolGrade) : resumedProfile.schoolGrade,
             subject: subjects.includes(savedProfile.subject) ? savedProfile.subject : resumedProfile.subject,
             curriculum: curricula.includes(savedProfile.curriculum) ? savedProfile.curriculum : resumedProfile.curriculum,
-            language: typeof savedProfile.language === "string" && savedProfile.language.length <= 35 ? savedProfile.language : resumedProfile.language,
+            language: languages.includes(savedProfile.language) ? savedProfile.language : resumedProfile.language,
             learningMode: learningModes.some((item) => item.id === savedProfile.learningMode) ? savedProfile.learningMode : resumedProfile.learningMode,
           };
           setGradeBand(resumedProfile.gradeBand);
