@@ -35,6 +35,7 @@ on:
       - "src/app/globals.css"
       - "src/lib/build/**"
       - "src/lib/files/**"
+      - "src/lib/auth/**"
       - "src/lib/chat/**"
       - "src/lib/creative/**"
       - "src/lib/universe/**"
