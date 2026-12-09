@@ -71,6 +71,10 @@ export default function Error({ error, reset }) {
         <h1 style={{ fontSize: "26px", marginBottom: "10px" }}>Your workspace hit an error</h1>
         <p style={{ color: "#c9c2d6", lineHeight: 1.6 }}>Your sign-in is separate from this loading issue. Your account and saved data have not been changed.</p>
         <div role="alert" style={{ whiteSpace: "pre-wrap", overflowWrap: "anywhere", padding: "12px", borderRadius: "10px", background: "#0c0913", color: "#e3d9f6", fontSize: "13px", lineHeight: 1.5 }}>{visibleDetails}</div>
+        <details open style={{ marginTop: "12px", border: "1px solid rgba(196, 171, 255, .22)", borderRadius: "10px", padding: "12px", background: "#0c0913" }}>
+          <summary style={{ cursor: "pointer", color: "#d8c9ff", fontSize: "13px", fontWeight: 600 }}>Technical diagnostics (visible for support)</summary>
+          <pre style={{ whiteSpace: "pre-wrap", overflowWrap: "anywhere", maxHeight: "280px", overflow: "auto", color: "#e3d9f6", fontSize: "11px", lineHeight: 1.5, marginBottom: 0 }}>{error?.stack || "The browser did not expose a component stack. Use Copy error details to retrieve the available diagnostic message."}</pre>
+        </details>
         {copyStatus && <p role="status" aria-live="polite" style={{ color: "#d8c9ff", fontSize: "13px", lineHeight: 1.5 }}>{copyStatus}</p>}
         {showCopyFallback && (
           <textarea
