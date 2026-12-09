@@ -6,6 +6,7 @@ import { getUniverseRenderProfile } from "@/lib/universe/render-quality.mjs";
 import { createCosmicDustField } from "@/lib/universe/cosmic-dust-field.mjs";
 import { getKeplerianMeanMotion, getKeplerianOrbitPath, getKeplerianPosition } from "@/lib/universe/orbital-mechanics.mjs";
 import { UNIVERSE_CELESTIAL_LAYOUT, UNIVERSE_PLANET_SURFACE_STYLES } from "@/lib/universe/celestial-layout.mjs";
+import { getUniverseCelestialPosition } from "@/lib/universe/celestial-layout.mjs";
 
 export default function AahanaUniverseEnvironment() {
   const hostRef = useRef(null);
@@ -367,31 +368,31 @@ if(uSurfaceStyle<.5){
       material.customProgramCacheKey=()=>`aahana-procedural-planet-${style}-v1`;
       return new THREE.Mesh(new THREE.SphereGeometry(radius,compact?32:64,compact?24:48),material);
     };
-    const planetA=makePlanet(1.18,0x65518e,UNIVERSE_PLANET_SURFACE_STYLES.planetA,2.4); planetA.position.set(...UNIVERSE_CELESTIAL_LAYOUT.planetA); universe.add(planetA);
+    const planetA=makePlanet(1.18,0x65518e,UNIVERSE_PLANET_SURFACE_STYLES.planetA,2.4); planetA.position.set(...getUniverseCelestialPosition("planetA", { compact })); universe.add(planetA);
     const planetRing=new THREE.Mesh(new THREE.RingGeometry(1.48,2.05,96),new THREE.MeshBasicMaterial({color:0xb69bdf,transparent:true,opacity:.36,side:THREE.DoubleSide,depthWrite:false}));
     planetRing.position.copy(planetA.position); planetRing.rotation.set(1.12,.18,-.32); universe.add(planetRing);
-    const planetB=makePlanet(1.7,0x285d70,UNIVERSE_PLANET_SURFACE_STYLES.planetB,8.1); planetB.position.set(...UNIVERSE_CELESTIAL_LAYOUT.planetB); universe.add(planetB);
-    const moon=makePlanet(.34,0xc0a8d9,0,13.6); moon.position.set(...UNIVERSE_CELESTIAL_LAYOUT.moonB); universe.add(moon);
+    const planetB=makePlanet(1.7,0x285d70,UNIVERSE_PLANET_SURFACE_STYLES.planetB,8.1); planetB.position.set(...getUniverseCelestialPosition("planetB", { compact })); universe.add(planetB);
+    const moon=makePlanet(.34,0xc0a8d9,0,13.6); moon.position.set(...getUniverseCelestialPosition("moonB", { compact })); universe.add(moon);
 
     // Two monumental foreground worlds establish scale and make the scene read as a
     // navigable planetary system rather than a sparse star wallpaper.
     const planetC = makePlanet(2.15, 0x315b70, UNIVERSE_PLANET_SURFACE_STYLES.planetC, 21.4);
-    planetC.position.set(...UNIVERSE_CELESTIAL_LAYOUT.planetC);
+    planetC.position.set(...getUniverseCelestialPosition("planetC", { compact }));
     universe.add(planetC);
     const planetD = makePlanet(2.75, 0x74558e, UNIVERSE_PLANET_SURFACE_STYLES.planetD, 34.8);
-    planetD.position.set(...UNIVERSE_CELESTIAL_LAYOUT.planetD);
+    planetD.position.set(...getUniverseCelestialPosition("planetD", { compact }));
     universe.add(planetD);
 
     // Two distant worlds deliberately use different procedural surface families:
     // fractured blue ice and a dark volcanic crust cut by glowing magma fissures.
     const planetE = makePlanet(.96, 0x8bc7df, UNIVERSE_PLANET_SURFACE_STYLES.planetE, 63.2);
-    planetE.position.set(...UNIVERSE_CELESTIAL_LAYOUT.planetE);
+    planetE.position.set(...getUniverseCelestialPosition("planetE", { compact }));
     universe.add(planetE);
     const planetF = makePlanet(1.08, 0x8e3825, UNIVERSE_PLANET_SURFACE_STYLES.planetF, 74.9);
-    planetF.position.set(...UNIVERSE_CELESTIAL_LAYOUT.planetF);
+    planetF.position.set(...getUniverseCelestialPosition("planetF", { compact }));
     universe.add(planetF);
     const moonE = makePlanet(.24, 0xc5e6ef, 2, 81.3);
-    moonE.position.set(14.5, 6.5, -43.8);
+    moonE.position.set(planetE.position.x + 1.55, planetE.position.y + .28, planetE.position.z + .72);
     universe.add(moonE);
 
     // Multi-band ice-and-dust rings, tilted away from the viewer for visible depth.
@@ -424,10 +425,10 @@ if(uSurfaceStyle<.5){
 
     // Small moons sit at distinct depths and follow quiet orbital paths.
     const moonC = makePlanet(.42, 0xc8c0d8, 0, 42.1);
-    moonC.position.set(...UNIVERSE_CELESTIAL_LAYOUT.moonC);
+    moonC.position.set(...getUniverseCelestialPosition("moonC", { compact }));
     universe.add(moonC);
     const moonD = makePlanet(.58, 0x6c8d9c, 1, 51.7);
-    moonD.position.set(...UNIVERSE_CELESTIAL_LAYOUT.moonD);
+    moonD.position.set(...getUniverseCelestialPosition("moonD", { compact }));
     universe.add(moonD);
 
     // Thin Fresnel-lit atmospheric rims give the worlds a planetary horizon,
