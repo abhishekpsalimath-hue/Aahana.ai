@@ -1660,3 +1660,18 @@ html, body {
 @keyframes universe-discovery-enter{from{opacity:0;transform:translateY(-5px)}to{opacity:1;transform:translateY(0)}}
 @media(max-width:760px){.universe-discovery-card{top:72px;right:12px;width:min(250px,calc(100vw - 24px));padding:12px 13px}.universe-discovery-head h2{font-size:14px}.universe-discovery-card p{font-size:11px}}
 @media(prefers-reduced-motion:reduce){.universe-discovery-card{animation:none}}
+
+
+/* Founder-approved visual balance: a quieter, more spacious starfield in Core Assistant. */
+.space-background .universe-webgl{opacity:.46}
+.space-background .universe-depth-stars{opacity:.28}
+.space-background .depth-stars-far{opacity:.2}
+.space-background .depth-stars-mid{opacity:.22}
+.space-background .depth-stars-near{opacity:.12}
+.space-background .universe-particles{opacity:.28}
+.space-background .universe-comets{opacity:.5}
+@media(max-width:760px){
+  .space-background .universe-webgl{opacity:.34}
+  .space-background .universe-depth-stars{opacity:.22}
+  .space-background .universe-particles{opacity:.2}
+}
