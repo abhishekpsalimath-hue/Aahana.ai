@@ -345,6 +345,9 @@ export default function Home({ userEmail = "", aiEnabled = false }) {
   const [feedbackMessage, setFeedbackMessage] = useState("");
   const [feedbackBusy, setFeedbackBusy] = useState(false);
   const [feedbackNotice, setFeedbackNotice] = useState("");
+  const [feedbackHistory, setFeedbackHistory] = useState([]);
+  const [feedbackHistoryLoading, setFeedbackHistoryLoading] = useState(false);
+  const [feedbackView, setFeedbackView] = useState("submit");
   const [listening, setListening] = useState(false);
   const [speakingMessage, setSpeakingMessage] = useState(null);
 
@@ -1378,6 +1381,22 @@ export default function Home({ userEmail = "", aiEnabled = false }) {
     }
   }
 
+  async function loadFeedbackHistory() {
+    setFeedbackHistoryLoading(true);
+    setFeedbackNotice("");
+    try {
+      const response = await fetch("/api/feedback", { cache: "no-store" });
+      const result = await response.json().catch(() => ({}));
+      if (!response.ok) throw new Error(result.error || "Could not load your feedback.");
+      setFeedbackHistory(Array.isArray(result.feedback) ? result.feedback : []);
+      setFeedbackView("history");
+    } catch (error) {
+      setFeedbackNotice(error.message || "Could not load your feedback.");
+    } finally {
+      setFeedbackHistoryLoading(false);
+    }
+  }
+
   function stopGeneration() {
     activeChatControllerRef.current?.abort();
   }
@@ -1418,9 +1437,19 @@ export default function Home({ userEmail = "", aiEnabled = false }) {
           <section className="feedback-dialog" role="dialog" aria-modal="true" aria-labelledby="feedback-title">
             <div className="feedback-dialog-head">
               <div><span className="feedback-eyebrow">HELP US IMPROVE</span><h2 id="feedback-title">Your voice shapes Aahana</h2><p>Report a problem or share an idea. Your feedback goes to the product team.</p></div>
-              <button type="button" className="feedback-close" aria-label="Close feedback" onClick={() => setFeedbackOpen(false)}>×</button>
+              <div className="feedback-head-actions"><button type="button" className="feedback-history-toggle" onClick={feedbackView === "history" ? () => setFeedbackView("submit") : loadFeedbackHistory}>{feedbackHistoryLoading ? "Loading…" : feedbackView === "history" ? "Write feedback" : "My submissions"}</button><button type="button" className="feedback-close" aria-label="Close feedback" onClick={() => setFeedbackOpen(false)}>×</button></div>
             </div>
-            <form onSubmit={submitFeedback}>
+            {feedbackView === "history" ? (
+              <div className="feedback-history-list">
+                {feedbackHistory.length === 0 ? <p>You have not submitted feedback yet.</p> : feedbackHistory.map((item) => (
+                  <article className="feedback-history-item" key={item.id}>
+                    <div className="feedback-history-meta"><span>{item.category.replace("_", " ")}</span><span>{item.status.replace("_", " ")}</span></div>
+                    <p>{item.message}</p>
+                    <small>{item.area.replace("-", " ")} · {new Date(item.created_at).toLocaleString()}</small>
+                  </article>
+                ))}
+              </div>
+            ) : <form onSubmit={submitFeedback}>
               <label>What is this about?
                 <select value={feedbackCategory} onChange={(event) => setFeedbackCategory(event.target.value)}>
                   <option value="suggestion">Suggestion</option><option value="bug">Something isn't working</option>
@@ -1442,7 +1471,7 @@ export default function Home({ userEmail = "", aiEnabled = false }) {
                 <button type="submit" disabled={feedbackBusy || feedbackMessage.trim().length < 10}>{feedbackBusy ? "Sending…" : "Send feedback"}</button>
               </div>
               {feedbackNotice && <p className="feedback-notice" role="status">{feedbackNotice}</p>}
-            </form>
+            </form>}
           </section>
         </div>
       )}
