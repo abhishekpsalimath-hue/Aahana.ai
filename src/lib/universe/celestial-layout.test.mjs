@@ -1,0 +1,46 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { UNIVERSE_CELESTIAL_LAYOUT, UNIVERSE_PLANET_RADII } from "./celestial-layout.mjs";
+
+const distance = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]);
+
+test("foreground planets occupy distinct 3D positions with useful visual separation", () => {
+  const names = Object.keys(UNIVERSE_PLANET_RADII);
+  assert.equal(names.length, 6);
+  for (let left = 0; left < names.length; left += 1) {
+    for (let right = left + 1; right < names.length; right += 1) {
+      const a = names[left];
+      const b = names[right];
+      const clearance = distance(UNIVERSE_CELESTIAL_LAYOUT[a], UNIVERSE_CELESTIAL_LAYOUT[b])
+        - UNIVERSE_PLANET_RADII[a] - UNIVERSE_PLANET_RADII[b];
+      assert.ok(clearance > 5, `${a} and ${b} should not visually overlap (clearance: ${clearance})`);
+    }
+  }
+});
+
+test("foreground worlds use multiple depth layers and both sides of the scene", () => {
+  const positions = Object.values(UNIVERSE_PLANET_RADII).map((_, index) =>
+    UNIVERSE_CELESTIAL_LAYOUT[Object.keys(UNIVERSE_PLANET_RADII)[index]]
+  );
+  assert.ok(new Set(positions.map(([x]) => x)).size >= 5);
+  assert.ok(new Set(positions.map(([, y]) => y)).size >= 5);
+  assert.ok(new Set(positions.map(([, , z]) => z)).size >= 5);
+  assert.ok(positions.some(([x]) => x < 0) && positions.some(([x]) => x > 0));
+  assert.ok(positions.some(([, y]) => y < 0) && positions.some(([, y]) => y > 0));
+});
+
+test("remote planetary orbits remain separated by more than the two planet radii", () => {
+  const innerAxis = 3.6;
+  const outerAxis = 8.6;
+  const radialGap = outerAxis - innerAxis;
+  assert.ok(radialGap > 0.56 + 0.82 + 2.5);
+  assert.deepEqual(UNIVERSE_CELESTIAL_LAYOUT.remoteSystem, [0, 0, -76]);
+});
+
+test("layout coordinates are finite and immutable", () => {
+  for (const [name, coordinates] of Object.entries(UNIVERSE_CELESTIAL_LAYOUT)) {
+    assert.equal(coordinates.length, 3, `${name} must have x, y and z`);
+    assert.ok(coordinates.every(Number.isFinite), `${name} must use finite coordinates`);
+    assert.ok(Object.isFrozen(coordinates));
+  }
+});

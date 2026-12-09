@@ -5,6 +5,7 @@ import * as THREE from "three";
 import { getUniverseRenderProfile } from "@/lib/universe/render-quality.mjs";
 import { createCosmicDustField } from "@/lib/universe/cosmic-dust-field.mjs";
 import { getKeplerianMeanMotion, getKeplerianOrbitPath, getKeplerianPosition } from "@/lib/universe/orbital-mechanics.mjs";
+import { UNIVERSE_CELESTIAL_LAYOUT } from "@/lib/universe/celestial-layout.mjs";
 
 export default function AahanaUniverseEnvironment() {
   const hostRef = useRef(null);
@@ -345,28 +346,28 @@ if(uSurfaceStyle<.5){
       material.customProgramCacheKey=()=>`aahana-procedural-planet-${style}-v1`;
       return new THREE.Mesh(new THREE.SphereGeometry(radius,compact?32:64,compact?24:48),material);
     };
-    const planetA=makePlanet(1.18,0x65518e,0,2.4); planetA.position.set(8.0,3.5,-21); universe.add(planetA);
+    const planetA=makePlanet(1.18,0x65518e,0,2.4); planetA.position.set(...UNIVERSE_CELESTIAL_LAYOUT.planetA); universe.add(planetA);
     const planetRing=new THREE.Mesh(new THREE.RingGeometry(1.48,2.05,96),new THREE.MeshBasicMaterial({color:0xb69bdf,transparent:true,opacity:.36,side:THREE.DoubleSide,depthWrite:false}));
     planetRing.position.copy(planetA.position); planetRing.rotation.set(1.12,.18,-.32); universe.add(planetRing);
-    const planetB=makePlanet(1.7,0x285d70,1,8.1); planetB.position.set(-10,-2.8,-34); universe.add(planetB);
-    const moon=makePlanet(.34,0xc0a8d9,0,13.6); moon.position.set(-7.8,-1.5,-28); universe.add(moon);
+    const planetB=makePlanet(1.7,0x285d70,1,8.1); planetB.position.set(...UNIVERSE_CELESTIAL_LAYOUT.planetB); universe.add(planetB);
+    const moon=makePlanet(.34,0xc0a8d9,0,13.6); moon.position.set(...UNIVERSE_CELESTIAL_LAYOUT.moonB); universe.add(moon);
 
     // Two monumental foreground worlds establish scale and make the scene read as a
     // navigable planetary system rather than a sparse star wallpaper.
     const planetC = makePlanet(2.15, 0x315b70, 1, 21.4);
-    planetC.position.set(-7.2, 3.7, -23.5);
+    planetC.position.set(...UNIVERSE_CELESTIAL_LAYOUT.planetC);
     universe.add(planetC);
     const planetD = makePlanet(2.75, 0x74558e, 0, 34.8);
-    planetD.position.set(9.4, -4.1, -31.5);
+    planetD.position.set(...UNIVERSE_CELESTIAL_LAYOUT.planetD);
     universe.add(planetD);
 
     // Two distant worlds deliberately use different procedural surface families:
     // fractured blue ice and a dark volcanic crust cut by glowing magma fissures.
     const planetE = makePlanet(.96, 0x8bc7df, 2, 63.2);
-    planetE.position.set(13.2, 6.1, -44.5);
+    planetE.position.set(...UNIVERSE_CELESTIAL_LAYOUT.planetE);
     universe.add(planetE);
     const planetF = makePlanet(1.08, 0x8e3825, 3, 74.9);
-    planetF.position.set(-14.2, -6.2, -45.5);
+    planetF.position.set(...UNIVERSE_CELESTIAL_LAYOUT.planetF);
     universe.add(planetF);
     const moonE = makePlanet(.24, 0xc5e6ef, 2, 81.3);
     moonE.position.set(14.5, 6.5, -43.8);
@@ -402,10 +403,10 @@ if(uSurfaceStyle<.5){
 
     // Small moons sit at distinct depths and follow quiet orbital paths.
     const moonC = makePlanet(.42, 0xc8c0d8, 0, 42.1);
-    moonC.position.set(-3.7, 4.9, -21.8);
+    moonC.position.set(...UNIVERSE_CELESTIAL_LAYOUT.moonC);
     universe.add(moonC);
     const moonD = makePlanet(.58, 0x6c8d9c, 1, 51.7);
-    moonD.position.set(6.1, -2.2, -28.2);
+    moonD.position.set(...UNIVERSE_CELESTIAL_LAYOUT.moonD);
     universe.add(moonD);
 
     // Thin Fresnel-lit atmospheric rims give the worlds a planetary horizon,
@@ -543,7 +544,7 @@ if(uSurfaceStyle<.5){
 
     // A second compact solar system with two planets and a satellite.
     const remoteSystem = new THREE.Group();
-    remoteSystem.position.set(0, -8.5, -66);
+    remoteSystem.position.set(...UNIVERSE_CELESTIAL_LAYOUT.remoteSystem);
     universe.add(remoteSystem);
     const remoteStar = makeStellarBody(.58, 0xffe0a0, 0xffa64d, [0, 0, 0]);
     remoteSystem.add(remoteStar.group);
@@ -565,7 +566,7 @@ if(uSurfaceStyle<.5){
       return guide;
     };
     const innerOrbitElements = {
-      semiMajorAxis: 3.1, eccentricity: .16, inclination: .12,
+      semiMajorAxis: 3.6, eccentricity: .16, inclination: .12,
       ascendingNode: .35, argumentOfPeriapsis: .42,
     };
     const moonOrbitElements = {
@@ -573,7 +574,7 @@ if(uSurfaceStyle<.5){
       ascendingNode: .7, argumentOfPeriapsis: .2,
     };
     const outerOrbitElements = {
-      semiMajorAxis: 5.25, eccentricity: .31, inclination: .24,
+      semiMajorAxis: 8.6, eccentricity: .31, inclination: .24,
       ascendingNode: -.4, argumentOfPeriapsis: .9,
     };
     // Orbital periods now follow Kepler's third law instead of arbitrary
@@ -586,7 +587,7 @@ if(uSurfaceStyle<.5){
     const innerOrbit = new THREE.Group();
     remoteSystem.add(innerOrbit);
     const planetG = makePlanet(.56, 0xd9a76b, 4, 92.7);
-    planetG.position.set(3.1, 0, 0);
+    planetG.position.set(innerOrbitElements.semiMajorAxis, 0, 0);
     innerOrbit.add(planetG);
     const planetGMoonOrbit = new THREE.Group();
     planetGMoonOrbit.position.copy(planetG.position);
@@ -598,7 +599,7 @@ if(uSurfaceStyle<.5){
     const outerOrbit = new THREE.Group();
     remoteSystem.add(outerOrbit);
     const planetH = makePlanet(.82, 0x398b9a, 5, 103.4);
-    planetH.position.set(5.25, .12, 0);
+    planetH.position.set(outerOrbitElements.semiMajorAxis, .12, 0);
     outerOrbit.add(planetH);
     const planetHAtmosphere = new THREE.Mesh(new THREE.SphereGeometry(.89, compact ? 20 : 32, compact ? 16 : 24),
       new THREE.MeshBasicMaterial({ color: 0x58cbdc, transparent: true, opacity: .12, side: THREE.BackSide, depthWrite: false }));
