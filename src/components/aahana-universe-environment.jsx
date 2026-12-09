@@ -5,8 +5,7 @@ import * as THREE from "three";
 import { getUniverseRenderProfile } from "@/lib/universe/render-quality.mjs";
 import { createCosmicDustField } from "@/lib/universe/cosmic-dust-field.mjs";
 import { getKeplerianMeanMotion, getKeplerianOrbitPath, getKeplerianPosition } from "@/lib/universe/orbital-mechanics.mjs";
-import { UNIVERSE_CELESTIAL_LAYOUT, UNIVERSE_PLANET_SURFACE_STYLES } from "@/lib/universe/celestial-layout.mjs";
-import { getUniverseCelestialPosition } from "@/lib/universe/celestial-layout.mjs";
+import { UNIVERSE_CELESTIAL_LAYOUT, UNIVERSE_PLANET_SURFACE_STYLES, getUniverseCelestialPosition } from "@/lib/universe/celestial-layout.mjs";
 
 export default function AahanaUniverseEnvironment() {
   const hostRef = useRef(null);
@@ -997,6 +996,7 @@ if(uSurfaceStyle<.5){
     const resize = () => {
       const width = Math.max(1, host.clientWidth);
       const height = Math.max(1, host.clientHeight);
+      syncCelestialLayout();
       activeRenderProfile = readRenderProfile();
       renderer.setPixelRatio(activeRenderProfile.pixelRatio);
       const pixelRatio = renderer.getPixelRatio();
@@ -1010,6 +1010,30 @@ if(uSurfaceStyle<.5){
       camera.aspect = width / height;
       camera.fov = compact ? 48 : 43;
       camera.updateProjectionMatrix();
+    };
+    const syncCelestialLayout = () => {
+      const place = (object, key) => object.position.set(...getUniverseCelestialPosition(key, { compact }));
+      place(planetA, "planetA");
+      place(planetB, "planetB");
+      place(moon, "moonB");
+      place(planetC, "planetC");
+      place(planetD, "planetD");
+      place(planetE, "planetE");
+      place(planetF, "planetF");
+      place(moonC, "moonC");
+      place(moonD, "moonD");
+      planetRing.position.copy(planetA.position);
+      ringsC.position.copy(planetC.position);
+      ringsD.position.copy(planetD.position);
+      ringsE.position.copy(planetE.position);
+      atmosphereA.position.copy(planetA.position);
+      atmosphereB.position.copy(planetB.position);
+      atmosphereC.position.copy(planetC.position);
+      atmosphereD.position.copy(planetD.position);
+      atmosphereE.position.copy(planetE.position);
+      atmosphereF.position.copy(planetF.position);
+      asteroidField.position.copy(planetC.position);
+      moonE.position.set(planetE.position.x + 1.55, planetE.position.y + .28, planetE.position.z + .72);
     };
     const observer = new ResizeObserver(resize);
     observer.observe(host);

@@ -29,13 +29,6 @@ export const UNIVERSE_PLANET_SURFACE_STYLES = Object.freeze({
   planetH: 5,
 });
 
-/** Keep the full planetary field inside the narrower mobile camera frustum. */
-export function getUniverseCelestialPosition(name, { compact = false } = {}) {
-  const position = UNIVERSE_CELESTIAL_LAYOUT[name];
-  if (!position) throw new RangeError(`Unknown celestial layout key: ${name}`);
-  return compact ? Object.freeze([position[0] * 0.48, position[1], position[2]]) : position;
-}
-
 export const UNIVERSE_PLANET_RADII = Object.freeze({
   planetA: 1.18,
   planetB: 1.7,
