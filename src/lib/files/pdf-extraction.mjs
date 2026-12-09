@@ -32,12 +32,16 @@ export async function extractBoundedPdfText(
   const pageCount = Number.isInteger(parsed?.numpages) && parsed.numpages >= 0
     ? parsed.numpages
     : null;
-  const text = rawText.slice(0, maxCharacters);
+  let text = rawText.slice(0, maxCharacters);
+  const lastCodeUnit = text.charCodeAt(text.length - 1);
+  if (lastCodeUnit >= 0xd800 && lastCodeUnit <= 0xdbff) {
+    text = text.slice(0, -1);
+  }
 
   return {
     text,
     pageCount,
     extractedCharacters: rawText.length,
-    truncated: rawText.length > maxCharacters || (pageCount !== null && pageCount > maxPages),
+    truncated: text.length < rawText.length || (pageCount !== null && pageCount > maxPages),
   };
 }
