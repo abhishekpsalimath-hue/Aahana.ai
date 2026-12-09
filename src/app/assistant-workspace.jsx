@@ -2,9 +2,9 @@
 
 import { createReferenceImageFile } from "@/lib/creative/reference-image-file.mjs";
 import { inferSpeechLanguage } from "@/lib/chat/speech-language.mjs";
-import { selectSpeechVoice } from "@/lib/chat/speech-voice-selection.mjs";
 import { createSpeechSessionGate } from "@/lib/chat/speech-session-gate.mjs";
 import { splitSpeechText } from "@/lib/chat/speech-utterance-chunks.mjs";
+import { playBrowserSpeech } from "@/lib/chat/browser-speech-playback.mjs";
 import AahanaUniverseEnvironment from "@/components/aahana-universe-environment";
 import AstronautCompanion from "./astronaut-companion";
 
@@ -14,6 +14,7 @@ import { createClient } from "@/lib/supabase/client";
 import { getSourceFileMimeType, isSupportedSourceFile } from "@/lib/build/source-file-policy.mjs";
 import { isImageGenerationRequest, isImageEditRequest, isVideoGenerationRequest } from "@/lib/creative/creative-intent.mjs";
 import { getGeneratedImageFileMetadata } from "@/lib/creative/image-generation.mjs";
+import { getPersistedVideoFile } from "@/lib/creative/video-generation.mjs";
 import { getUniverseObjectInfo } from "@/lib/universe/object-info.mjs";
 import { readFileAsDataUrl } from "@/lib/creative/file-data-url.mjs";
 
@@ -220,6 +221,7 @@ export default function Home({ userEmail = "", aiEnabled = false }) {
   const conversationEndRef = useRef(null);
   const activeChatControllerRef = useRef(null);
   const voiceRecognitionRef = useRef(null);
+  const speechAbortControllerRef = useRef(null);
   const speechSessionRef = useRef(null);
   if (!speechSessionRef.current) speechSessionRef.current = createSpeechSessionGate();
   const speechSessionGate = speechSessionRef.current;
@@ -355,12 +357,16 @@ export default function Home({ userEmail = "", aiEnabled = false }) {
     const recognition = voiceRecognitionRef.current;
     voiceRecognitionRef.current = null;
     speechSessionGate.cancel();
+    speechAbortControllerRef.current?.abort();
+    speechAbortControllerRef.current = null;
     try { recognition?.abort?.(); } catch {}
     try { window.speechSynthesis?.cancel?.(); } catch {}
   }, []);
 
   function cancelSpeechOutput() {
     speechSessionGate.cancel();
+    speechAbortControllerRef.current?.abort();
+    speechAbortControllerRef.current = null;
     try { window.speechSynthesis?.cancel?.(); } catch {}
     setSpeakingMessage(null);
   }
@@ -433,10 +439,6 @@ export default function Home({ userEmail = "", aiEnabled = false }) {
 
   function speakResponse(text, index) {
     stopVoiceInput();
-    if (!("speechSynthesis" in window)) {
-      setError("Spoken responses are not supported in this browser.");
-      return;
-    }
     const wasAlreadySpeaking = speakingMessage === index;
     cancelSpeechOutput();
     if (wasAlreadySpeaking) return;
@@ -444,29 +446,35 @@ export default function Home({ userEmail = "", aiEnabled = false }) {
     if (!chunks.length) return;
     const session = speechSessionGate.begin();
     const language = inferSpeechLanguage(text, navigator.language || "en-IN");
-    const matchingVoice = selectSpeechVoice(window.speechSynthesis.getVoices(), language);
-    let nextChunk = 0;
-    const speakNextChunk = () => {
-      if (!speechSessionGate.isCurrent(session)) return;
-      if (nextChunk >= chunks.length) {
-        setSpeakingMessage(null);
-        return;
-      }
-      const utterance = new SpeechSynthesisUtterance(chunks[nextChunk++]);
-      utterance.lang = language;
-      if (matchingVoice) utterance.voice = matchingVoice;
-      utterance.onend = speakNextChunk;
-      utterance.onerror = () => {
-        if (speechSessionGate.isCurrent(session)) {
-          window.speechSynthesis.cancel();
-          setSpeakingMessage(null);
-          setError("Spoken response stopped before it finished. Tap the speaker to try again.");
-        }
-      };
-      window.speechSynthesis.speak(utterance);
-    };
+    const controller = new AbortController();
+    speechAbortControllerRef.current = controller;
     setSpeakingMessage(index);
-    speakNextChunk();
+    void (async () => {
+      for (const chunk of chunks) {
+        if (!speechSessionGate.isCurrent(session) || controller.signal.aborted) return;
+        const result = await playBrowserSpeech({
+          text: chunk,
+          language,
+          speechSynthesis: window.speechSynthesis,
+          Utterance: window.SpeechSynthesisUtterance,
+          signal: controller.signal,
+        });
+        if (!result.ok) {
+          if (result.reason === "cancelled" || !speechSessionGate.isCurrent(session)) return;
+          throw new Error(result.reason);
+        }
+      }
+      if (!speechSessionGate.isCurrent(session)) return;
+      speechAbortControllerRef.current = null;
+      setSpeakingMessage(null);
+    })().catch((error) => {
+      if (!speechSessionGate.isCurrent(session)) return;
+      speechAbortControllerRef.current = null;
+      setSpeakingMessage(null);
+      setError(error?.message === "speech-unavailable"
+        ? "Spoken responses are not supported in this browser."
+        : "Spoken response stopped before it finished. Tap the speaker to try again.");
+    });
   }
 
   async function toggleMemoryPanel() {
@@ -939,7 +947,9 @@ export default function Home({ userEmail = "", aiEnabled = false }) {
       if (typeof result.videoUrl !== "string" || !result.videoUrl.startsWith("https://")) {
         throw new Error("The video provider returned an invalid video address.");
       }
-      setGeneratedVideo({ url: result.videoUrl, prompt: videoPrompt, duration: result.duration });
+      const savedFile = getPersistedVideoFile(result);
+      if (savedFile) setFiles((items) => [savedFile, ...items.filter((item) => item.id !== savedFile.id)]);
+      setGeneratedVideo({ url: result.videoUrl, prompt: videoPrompt, duration: result.duration, file: savedFile });
       return true;
     } catch (err) {
       if (controller.signal.aborted || err?.name === "AbortError") {
@@ -1772,6 +1782,7 @@ export default function Home({ userEmail = "", aiEnabled = false }) {
                 <video controls playsInline preload="metadata" src={generatedVideo.url} style={{ display: "block", width: "100%", maxWidth: "720px", borderRadius: "14px" }} />
                 <div className="message-actions">
                   <a className="copy-message" href={generatedVideo.url} target="_blank" rel="noopener noreferrer">Open video</a>
+                  {generatedVideo.file ? <button className="copy-message" type="button" onClick={() => openFile(generatedVideo.file.id)}>Open saved file</button> : <span className="muted">Not saved to Aahana Files</span>}
                   <button className="copy-message" type="button" onClick={() => setGeneratedVideo(null)}>Remove</button>
                 </div>
               </div>
