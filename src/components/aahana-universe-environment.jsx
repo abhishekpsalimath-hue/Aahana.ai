@@ -5,7 +5,7 @@ import * as THREE from "three";
 import { getUniverseRenderProfile } from "@/lib/universe/render-quality.mjs";
 import { createCosmicDustField } from "@/lib/universe/cosmic-dust-field.mjs";
 import { getKeplerianMeanMotion, getKeplerianOrbitPath, getKeplerianPosition } from "@/lib/universe/orbital-mechanics.mjs";
-import { UNIVERSE_CELESTIAL_LAYOUT } from "@/lib/universe/celestial-layout.mjs";
+import { UNIVERSE_CELESTIAL_LAYOUT, UNIVERSE_PLANET_SURFACE_STYLES } from "@/lib/universe/celestial-layout.mjs";
 
 export default function AahanaUniverseEnvironment() {
   const hostRef = useRef(null);
