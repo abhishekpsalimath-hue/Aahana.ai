@@ -30,7 +30,7 @@ test("enables readiness only when feature gate, implemented provider and private
   });
   assert.equal(status.enabled, true);
   assert.equal(status.code, "video_ready");
-  assert.equal(status.message, "Video generation is ready.");
+  assert.match(status.message, /entitlement and a real playable output have not been verified/);
 });
 
 test("fails closed for unknown or unimplemented configured providers", () => {
@@ -70,4 +70,47 @@ test("fails closed when the configured provider identifier is not a string", () 
   assert.equal(status.enabled, false);
   assert.equal(status.code, "video_provider_unavailable");
   assert.doesNotMatch(JSON.stringify(status), /token|account/);
+});
+
+test("reports configuration dimensions separately without exposing provider credentials", () => {
+  const status = getVideoGenerationReadiness({
+    AAHANA_VIDEO_GENERATION_ENABLED: "true",
+    CLOUDFLARE_ACCOUNT_ID: "private-account",
+    CLOUDFLARE_API_TOKEN: "private-token",
+  });
+  assert.equal(status.featureFlagEnabled, true);
+  assert.equal(status.credentialsConfigured, true);
+  assert.equal(status.providerConfigured, true);
+  assert.equal(status.providerId, "cloudflare-grok-imagine-video");
+  assert.equal(status.model, "xai/grok-imagine-video");
+  assert.equal(status.codeReady, true);
+  assert.equal(status.endpointContractReady, true);
+  assert.equal(status.referenceImagePathReady, true);
+  assert.equal(status.artifactDeliveryPathReady, true);
+  assert.equal(status.artifactPersistenceEnabled, false);
+  assert.equal(status.providerEntitlement, "not_verified");
+  assert.equal(status.realOutputVerified, false);
+  assert.deepEqual(status.blockers, []);
+  assert.doesNotMatch(JSON.stringify(status), /private-account|private-token/);
+});
+
+test("reports all independent blockers when feature gate, provider and credentials are absent", () => {
+  const status = getVideoGenerationReadiness({});
+  assert.equal(status.enabled, false);
+  assert.equal(status.featureFlagEnabled, false);
+  assert.equal(status.credentialsConfigured, false);
+  assert.equal(status.providerConfigured, true);
+  assert.deepEqual(status.blockers, ["video_feature_disabled", "video_provider_not_configured"]);
+});
+
+test("reports persistence readiness separately from provider readiness", () => {
+  const status = getVideoGenerationReadiness({
+    AAHANA_VIDEO_GENERATION_ENABLED: "true",
+    AAHANA_VIDEO_PERSISTENCE_ENABLED: "true",
+    CLOUDFLARE_ACCOUNT_ID: "account",
+    CLOUDFLARE_API_TOKEN: "token",
+  });
+  assert.equal(status.enabled, true);
+  assert.equal(status.artifactPersistenceEnabled, true);
+  assert.equal(status.realOutputVerified, false);
 });
