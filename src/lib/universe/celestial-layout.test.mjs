@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { UNIVERSE_CELESTIAL_LAYOUT, UNIVERSE_PLANET_RADII } from "./celestial-layout.mjs";
+import { UNIVERSE_CELESTIAL_LAYOUT, UNIVERSE_PLANET_RADII, getUniverseCelestialPosition } from "./celestial-layout.mjs";
 
 const distance = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]);
 
@@ -51,4 +51,25 @@ test("all eight planets use distinct procedural surface families", async () => {
   assert.equal(styles.length, 8);
   assert.equal(new Set(styles).size, 8);
   assert.deepEqual([...styles].sort((a, b) => a - b), [0, 1, 2, 3, 4, 5, 6, 7]);
+});
+
+
+test("compact layout keeps foreground planets inside the mobile horizontal framing envelope", () => {
+  for (const name of Object.keys(UNIVERSE_PLANET_RADII)) {
+    const [x, y, z] = getUniverseCelestialPosition(name, { compact: true });
+    assert.ok(Math.abs(x) <= 8.64, `${name} should stay within the compact horizontal envelope`);
+    assert.ok(Number.isFinite(y) && Number.isFinite(z));
+  }
+  assert.deepEqual(getUniverseCelestialPosition("planetA"), UNIVERSE_CELESTIAL_LAYOUT.planetA);
+});
+
+test("celestial positions can switch between desktop and compact layouts without mutating source coordinates", () => {
+  for (const name of Object.keys(UNIVERSE_CELESTIAL_LAYOUT)) {
+    const desktop = getUniverseCelestialPosition(name);
+    const compact = getUniverseCelestialPosition(name, { compact: true });
+    assert.equal(compact[0], desktop[0] * 0.48);
+    assert.equal(compact[1], desktop[1]);
+    assert.equal(compact[2], desktop[2]);
+  }
+  assert.throws(() => getUniverseCelestialPosition("not-a-world"), RangeError);
 });
