@@ -8,7 +8,7 @@ test("approval and persisted dry-run actions require the exact saved workflow sn
   assert.match(source, /workflowFingerprint=JSON\.stringify\(\{id:workflowId,name:workflowName,steps:workflowSteps\}\)/);
   assert.match(source, /savedWorkflowIsCurrent=Boolean\(savedWorkflowId&&savedWorkflowFingerprint===workflowFingerprint\)/);
   assert.match(source, /if\(!savedWorkflowIsCurrent\)\{setPersistenceMessage\("Save the exact current workflow revision/);
-  assert.match(source, /disabled=\{busy\|\|!savedWorkflowIsCurrent\} onClick=\{\(\)=>submitApproval\("submitted"\)\}/);
+  assert.match(source, /disabled=\{busy\|\|!savedWorkflowIsCurrent\} onClick=\{submitApproval\}/);
   assert.match(source, /disabled=\{busy\|\|!savedWorkflowIsCurrent\} onClick=\{\(\)=>persistDryRun/);
 });
 
@@ -50,4 +50,13 @@ test("Flow and Shield mutation endpoints bound JSON bodies before parsing", asyn
     assert.match(route, /if \(!parsedBody\.ok\)/, routePath);
     assert.doesNotMatch(route, /request\.json\(\)/, routePath);
   }
+});
+
+
+test("Flow editor can request review but cannot approve or reject its own workflow", () => {
+  assert.match(source, /decision:"submitted"/);
+  assert.match(source, /Request review/);
+  assert.doesNotMatch(source, /submitApproval\("approved"\)/);
+  assert.doesNotMatch(source, /submitApproval\("rejected"\)/);
+  assert.doesNotMatch(source, />Approve<|>Reject</);
 });
