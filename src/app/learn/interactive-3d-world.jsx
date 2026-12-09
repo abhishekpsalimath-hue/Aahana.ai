@@ -6,6 +6,7 @@ import * as THREE from "three";
 import worldTopology from "world-atlas/countries-110m.json";
 import { feature } from "topojson-client";
 import { clampLearningConceptIndex, getCellFocusOptions, getMoleculeFocusOptions, normalizeLearning3DExperimentState } from "@/lib/learning/learning-3d-experiment-policy.mjs";
+import { WATER_MOLECULE_ATOMS } from "@/lib/learning/water-molecule-geometry.mjs";
 
 const threeScenes = new WeakMap();
 
@@ -283,11 +284,7 @@ function makeSceneModel(group,id,selectedPlanet=null,cellFocus="all",chemistryMo
     // positions communicate molecular geometry and are not a scale-accurate electron model.
     const definitions = {
       water: {
-        atoms: [
-          { role:"oxygen", position:[0,.08,0], radius:.36, color:0xe66b78 },
-          { role:"hydrogen", position:[-.75,-.58,0], radius:.23, color:0xe9edf7 },
-          { role:"hydrogen", position:[.75,-.58,0], radius:.23, color:0xe9edf7 },
-        ],
+        atoms: WATER_MOLECULE_ATOMS,
         bonds:[[0,1],[0,2]],
       },
       carbonDioxide: {
