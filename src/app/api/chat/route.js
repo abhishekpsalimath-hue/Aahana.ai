@@ -10,7 +10,7 @@ import { getReferenceImageDimensions, isImageWithinPixelBounds } from "@/lib/cre
 import { getLanguageGuidance } from "@/lib/chat/language-guidance.mjs";
 import { getKnowledgeDepthGuidance } from "@/lib/chat/knowledge-domain-guidance.mjs";
 import { prepareAssistantReplyForPersistence } from "@/lib/chat/reply-persistence.mjs";
-import { takeLastWithinUtf16Limit } from "@/lib/chat/safe-text-boundaries.mjs";
+import { buildConversationContext } from "@/lib/chat/conversation-context.mjs";
 import { shouldSearchWeb, getResearchTopic } from "@/lib/chat/research-intent.mjs";
 
 export const runtime = "nodejs";
@@ -232,25 +232,13 @@ export async function POST(request) {
     return NextResponse.json({ error: "Could not load conversation context." }, { status: 500 });
   }
 
-  // Keep the most recent context, not the first 20 messages in a long conversation.
-  // Bound prompt size so older conversations cannot create unexpectedly large AI costs.
-  const context = [];
-  let contextCharacters = 0;
-  for (const item of history) {
-    if (contextCharacters >= 24000) break;
-    const content = takeLastWithinUtf16Limit(String(item.content || ""), Math.max(0, 24000 - contextCharacters));
-    if (content) {
-      const isCurrentImageMessage = Boolean(image && item.id === savedUserMessage.id);
-      context.push({
-        role: item.role,
-        content: isCurrentImageMessage
-          ? [{ type: "text", text: prompt }, { type: "image_url", image_url: { url: imageDataUrl } }]
-          : content,
-      });
-      contextCharacters += content.length;
-    }
-  }
-  context.reverse();
+  // Keep the most recent 20 messages and a 24,000 UTF-16 code-unit budget.
+  // The pure helper is covered by ordering, truncation and Unicode boundary tests.
+  const context = buildConversationContext(history, {
+    imageMessageId: image ? savedUserMessage.id : null,
+    prompt,
+    imageDataUrl,
+  });
 
   const systemPrompt = [
     "You are Aahana, a knowledgeable, thoughtful, capable general-purpose AI assistant for people around the world.",
