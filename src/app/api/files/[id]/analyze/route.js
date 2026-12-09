@@ -6,15 +6,12 @@ import ExcelJS from "exceljs";
 import { createBoundedTextCollector } from "@/lib/files/bounded-extraction.mjs";
 import { hasExpectedFileSignature } from "@/lib/files/file-signature.mjs";
 import { normalizeExtractedDocumentText, normalizeSpreadsheetCellText } from "@/lib/files/document-text-normalization.mjs";
+import { getDownloadedFileSizeError, getFileAnalysisPolicyError, isImageAnalysisMimeType, isSpreadsheetAnalysisMimeType } from "@/lib/files/file-analysis-policy.mjs";
 
 export const runtime = "nodejs";
 export const maxDuration = 30;
 
-const MAX_FILE_BYTES = 10 * 1024 * 1024;
 const MAX_EXTRACTED_CHARACTERS = 14000;
-const TEXT_TYPES = new Set(["text/plain", "text/markdown", "text/csv"]);
-const XLSX_TYPE = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet";
-const IMAGE_TYPES = new Set(["image/png", "image/jpeg", "image/webp"]);
 
 export async function POST(_request, { params }) {
   const { id } = await params;
@@ -26,19 +23,9 @@ export async function POST(_request, { params }) {
     .select("id, bucket_id, object_path, original_filename, mime_type, size_bytes")
     .eq("id", id).eq("user_id", user.id).maybeSingle();
   if (error || !file) return NextResponse.json({ error: "File not found." }, { status: 404 });
-  if (!Number.isInteger(file.size_bytes) || file.size_bytes < 1 || file.size_bytes > MAX_FILE_BYTES) {
-    return NextResponse.json({ error: "This file exceeds the analysis size limit." }, { status: 413 });
-  }
-
-  const supported = TEXT_TYPES.has(file.mime_type) ||
-    file.mime_type === "application/pdf" ||
-    file.mime_type === "application/vnd.openxmlformats-officedocument.wordprocessingml.document" ||
-    file.mime_type === XLSX_TYPE || IMAGE_TYPES.has(file.mime_type);
-  if (IMAGE_TYPES.has(file.mime_type) && file.size_bytes > 2 * 1024 * 1024) {
-    return NextResponse.json({ error: "Saved image analysis supports images up to 2 MB. Open the file and attach a smaller image in the chat." }, { status: 413 });
-  }
-  if (!supported) {
-    return NextResponse.json({ error: "Analysis currently supports PDF, DOCX, XLSX, TXT, Markdown and CSV files. Image analysis for stored files is not enabled yet." }, { status: 415 });
+  const policyError = getFileAnalysisPolicyError(file);
+  if (policyError) {
+    return NextResponse.json({ error: policyError.error }, { status: policyError.status });
   }
 
   const { data: blob, error: downloadError } = await supabase.storage.from(file.bucket_id).download(file.object_path);
@@ -46,14 +33,17 @@ export async function POST(_request, { params }) {
     console.error("Aahana file download for analysis failed:", downloadError?.message);
     return NextResponse.json({ error: "Could not read the stored file." }, { status: 500 });
   }
-  if (blob.size > MAX_FILE_BYTES) return NextResponse.json({ error: "This file exceeds the analysis size limit." }, { status: 413 });
+  const downloadedSizeError = getDownloadedFileSizeError(blob.size, file.mime_type);
+  if (downloadedSizeError) {
+    return NextResponse.json({ error: downloadedSizeError.error }, { status: downloadedSizeError.status });
+  }
 
   try {
     const buffer = Buffer.from(await blob.arrayBuffer());
     if (!hasExpectedFileSignature(buffer, file.mime_type)) {
       return NextResponse.json({ error: "The stored file content does not match its declared file type." }, { status: 415 });
     }
-    if (IMAGE_TYPES.has(file.mime_type)) {
+    if (isImageAnalysisMimeType(file.mime_type)) {
       return NextResponse.json({
         filename: file.original_filename,
         mimeType: file.mime_type,
@@ -69,7 +59,7 @@ export async function POST(_request, { params }) {
     } else if (file.mime_type === "application/vnd.openxmlformats-officedocument.wordprocessingml.document") {
       const parsed = await mammoth.extractRawText({ buffer });
       extracted = parsed.value || "";
-    } else if (file.mime_type === XLSX_TYPE) {
+    } else if (isSpreadsheetAnalysisMimeType(file.mime_type)) {
       const workbook = new ExcelJS.Workbook();
       await workbook.xlsx.load(buffer);
       const output = createBoundedTextCollector(MAX_EXTRACTED_CHARACTERS);
