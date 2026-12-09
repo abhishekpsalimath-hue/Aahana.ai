@@ -61,6 +61,17 @@ test("preserves current image payload while retaining chronological ordering", (
   ]);
 });
 
+test("preserves RTL and Indic message text within the shared UTF-16 budget", () => {
+  const context = buildConversationContext([
+    message("rtl", "user", "مرحبا"),
+    message("indic", "assistant", "ಕನ್ನಡ"),
+  ], { maxCharacters: 10 });
+  assert.deepEqual(context, [
+    { role: "assistant", content: "ಕನ್ನಡ" },
+    { role: "user", content: "مرحبا" },
+  ]);
+});
+
 test("handles empty and invalid histories safely", () => {
   assert.deepEqual(buildConversationContext([]), []);
   assert.deepEqual(buildConversationContext(null), []);
