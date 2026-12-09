@@ -30,18 +30,28 @@ function countMatches(value, pattern) {
   return [...value.matchAll(pattern)].length;
 }
 
+function countLetters(value) {
+  return (value.match(/\\p{L}/gu) || []).length;
+}
+
 /** Infer a browser speech locale from the text script, with a device-locale fallback. */
 export function inferSpeechLanguage(value, fallback = "en-IN") {
   const text = typeof value === "string" ? value : "";
   const safeFallback = typeof fallback === "string" && /^[a-z]{2,3}(?:-[A-Z]{2})?$/i.test(fallback)
     ? fallback
     : "en-IN";
+  const totalLetters = countLetters(text);
+  if (!totalLetters) return safeFallback;
+
   let best = { count: 0, language: safeFallback };
   for (const [pattern, language] of speechScripts) {
     const count = countMatches(text, pattern);
     if (count > best.count) best = { count, language };
   }
-  if (best.count > 0) {
+  // A small foreign-script fragment inside an otherwise Latin message should
+  // not override the language used for speech. Require a meaningful share of
+  // the message before selecting a script-derived locale.
+  if (best.count > 0 && best.count / totalLetters >= 0.25) {
     // Urdu and Persian share the Arabic block; distinctive letters provide a conservative hint.
     if (/[ٹڈڑںھۓے]/u.test(text)) return "ur-PK";
     if (/[پچژگ]/u.test(text)) return "fa-IR";
