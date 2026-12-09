@@ -11,8 +11,12 @@ export function createFileAccessHandlers({ createClient, json }) {
   }
 
   async function authenticate(supabase) {
-    const { data: { user } = {}, error } = await supabase.auth.getUser();
-    return error || !user ? null : user;
+    try {
+      const { data: { user } = {}, error } = await supabase.auth.getUser();
+      return error || !user ? null : user;
+    } catch {
+      return null;
+    }
   }
 
   async function findOwnedFile(supabase, id, userId, fields) {
