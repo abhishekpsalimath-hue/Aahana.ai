@@ -5,7 +5,7 @@ const REQUIREMENTS = Object.freeze({
   confidential: { encryptionAtRest: true, encryptionInTransit: true, mfa: true, audit: true, approvalForExport: true },
   restricted: { encryptionAtRest: true, encryptionInTransit: true, mfa: true, audit: true, approvalForExport: true },
 });
-const INPUT_KEYS = new Set(["classification", "action", "controls", "humanApproval"]);
+const INPUT_KEYS = new Set(["classification", "action", "controls"]);
 const CONTROL_KEYS = new Set(["encryptionAtRest", "encryptionInTransit", "mfa", "audit"]);
 
 function readPlainData(value, allowedKeys) {
@@ -36,10 +36,10 @@ export function getDataProtectionRequirements(classification) {
 
 export function evaluateDataAccess(input = {}) {
   const values = readPlainData(input, INPUT_KEYS);
-  if (!values || (values.humanApproval !== undefined && typeof values.humanApproval !== "boolean")) {
+  if (!values) {
     return { allowed: false, reason: "Data access policy input is malformed.", missingControls: [] };
   }
-  const { classification, action, humanApproval = false } = values;
+  const { classification, action } = values;
   const controls = values.controls === undefined ? Object.create(null) : readPlainData(values.controls, CONTROL_KEYS);
   if (!controls || Object.values(controls).some((value) => typeof value !== "boolean")) {
     return { allowed: false, reason: "Protection controls must be explicit boolean data fields.", missingControls: [] };
@@ -55,8 +55,8 @@ export function evaluateDataAccess(input = {}) {
   ];
   const missingControls = checks.filter(([key, needed]) => needed && controls[key] !== true).map(([key]) => key);
   if (missingControls.length) return { allowed: false, reason: "Required protection controls are not confirmed.", missingControls };
-  if (action === "export" && required.approvalForExport && humanApproval !== true) {
-    return { allowed: false, reason: "A human approval is required before exporting this data.", missingControls: [] };
+  if (action === "export" && required.approvalForExport) {
+    return { allowed: false, reason: "A server-verified approval record is required before exporting this data.", missingControls: [] };
   }
   if (!["read", "write", "export"].includes(action)) {
     return { allowed: false, reason: "Unsupported data operation.", missingControls: [] };
