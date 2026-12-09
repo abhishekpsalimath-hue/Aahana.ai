@@ -44,3 +44,11 @@ test("layout coordinates are finite and immutable", () => {
     assert.ok(Object.isFrozen(coordinates));
   }
 });
+
+test("all eight planets use distinct procedural surface families", async () => {
+  const { UNIVERSE_PLANET_SURFACE_STYLES } = await import("./celestial-layout.mjs");
+  const styles = Object.values(UNIVERSE_PLANET_SURFACE_STYLES);
+  assert.equal(styles.length, 8);
+  assert.equal(new Set(styles).size, 8);
+  assert.deepEqual([...styles].sort((a, b) => a - b), [0, 1, 2, 3, 4, 5, 6, 7]);
+});

@@ -18,6 +18,17 @@ export const UNIVERSE_CELESTIAL_LAYOUT = Object.freeze({
   remoteSystem: point(0, 0, -76),
 });
 
+export const UNIVERSE_PLANET_SURFACE_STYLES = Object.freeze({
+  planetA: 0,
+  planetB: 1,
+  planetC: 6,
+  planetD: 7,
+  planetE: 2,
+  planetF: 3,
+  planetG: 4,
+  planetH: 5,
+});
+
 export const UNIVERSE_PLANET_RADII = Object.freeze({
   planetA: 1.18,
   planetB: 1.7,

@@ -332,13 +332,34 @@ if(uSurfaceStyle<.5){
   vec3 brightDune=mix(vec3(.62,.31,.11),vec3(1.0,.77,.42),smoothstep(.1,.8,ridge));
   diffuseColor.rgb=mix(sand,brightDune,smoothstep(.35,.78,ridge)*.52);
   diffuseColor.rgb*=.9+fineNoise*.14;
-}else{
+}else if(uSurfaceStyle<5.5){
   float ocean=planetFbm(sphereDir*vec3(9.0,15.0,9.0)+uSurfaceSeed*4.0);
   float current=sin(sphereDir.y*31.0+uSurfaceTime*.04+ocean*5.0);
   float shallows=smoothstep(.48,.7,ocean+current*.035);
   vec3 abyss=mix(vec3(.008,.045,.13),vec3(.015,.19,.34),ocean);
   vec3 shallowsColor=mix(vec3(.02,.31,.42),vec3(.22,.68,.72),fineNoise);
   diffuseColor.rgb=mix(abyss,shallowsColor,shallows);
+}else if(uSurfaceStyle<6.5){
+  float crystal=planetFbm(sphereDir*vec3(18.0,29.0,18.0)+uSurfaceSeed*2.0);
+  float facets=planetFbm(sphereDir*vec3(37.0,21.0,37.0)+uSurfaceSeed*5.0);
+  float veins=pow(1.0-abs(planetNoise(sphereDir*vec3(52.0,34.0,52.0)+uSurfaceSeed*7.0)-.5)*2.0,9.0);
+  float aurora=smoothstep(.56,.86,planetFbm(sphereDir*vec3(7.0,24.0,7.0)+uSurfaceSeed*3.0));
+  vec3 obsidian=mix(vec3(.018,.045,.09),vec3(.035,.13,.2),crystal);
+  vec3 sapphire=mix(vec3(.08,.34,.52),vec3(.34,.25,.68),facets);
+  vec3 opal=mix(vec3(.48,.78,.82),vec3(.82,.91,.98),fineNoise);
+  diffuseColor.rgb=mix(obsidian,sapphire,smoothstep(.28,.72,crystal));
+  diffuseColor.rgb=mix(diffuseColor.rgb,opal,veins*.62+aurora*.22);
+}else{
+  float storm=planetFbm(sphereDir*vec3(8.0,19.0,8.0)+uSurfaceSeed*3.0);
+  float bands=sin((sphereDir.y*22.0+storm*4.0+uSurfaceTime*.009)*3.14159);
+  float cyclone=planetFbm(sphereDir*vec3(25.0,8.0,25.0)+uSurfaceSeed*6.0);
+  float vortices=smoothstep(.66,.9,cyclone);
+  vec3 deepIndigo=vec3(.075,.055,.18);
+  vec3 roseCloud=vec3(.48,.18,.34);
+  vec3 champagne=vec3(.86,.62,.42);
+  vec3 cloudBands=mix(deepIndigo,roseCloud,smoothstep(-.35,.45,bands));
+  cloudBands=mix(cloudBands,champagne,vortices*.68);
+  diffuseColor.rgb=cloudBands*(.9+fineNoise*.18);
 }
 `);
         material.userData.surfaceShader=shader;
@@ -346,27 +367,27 @@ if(uSurfaceStyle<.5){
       material.customProgramCacheKey=()=>`aahana-procedural-planet-${style}-v1`;
       return new THREE.Mesh(new THREE.SphereGeometry(radius,compact?32:64,compact?24:48),material);
     };
-    const planetA=makePlanet(1.18,0x65518e,0,2.4); planetA.position.set(...UNIVERSE_CELESTIAL_LAYOUT.planetA); universe.add(planetA);
+    const planetA=makePlanet(1.18,0x65518e,UNIVERSE_PLANET_SURFACE_STYLES.planetA,2.4); planetA.position.set(...UNIVERSE_CELESTIAL_LAYOUT.planetA); universe.add(planetA);
     const planetRing=new THREE.Mesh(new THREE.RingGeometry(1.48,2.05,96),new THREE.MeshBasicMaterial({color:0xb69bdf,transparent:true,opacity:.36,side:THREE.DoubleSide,depthWrite:false}));
     planetRing.position.copy(planetA.position); planetRing.rotation.set(1.12,.18,-.32); universe.add(planetRing);
-    const planetB=makePlanet(1.7,0x285d70,1,8.1); planetB.position.set(...UNIVERSE_CELESTIAL_LAYOUT.planetB); universe.add(planetB);
+    const planetB=makePlanet(1.7,0x285d70,UNIVERSE_PLANET_SURFACE_STYLES.planetB,8.1); planetB.position.set(...UNIVERSE_CELESTIAL_LAYOUT.planetB); universe.add(planetB);
     const moon=makePlanet(.34,0xc0a8d9,0,13.6); moon.position.set(...UNIVERSE_CELESTIAL_LAYOUT.moonB); universe.add(moon);
 
     // Two monumental foreground worlds establish scale and make the scene read as a
     // navigable planetary system rather than a sparse star wallpaper.
-    const planetC = makePlanet(2.15, 0x315b70, 1, 21.4);
+    const planetC = makePlanet(2.15, 0x315b70, UNIVERSE_PLANET_SURFACE_STYLES.planetC, 21.4);
     planetC.position.set(...UNIVERSE_CELESTIAL_LAYOUT.planetC);
     universe.add(planetC);
-    const planetD = makePlanet(2.75, 0x74558e, 0, 34.8);
+    const planetD = makePlanet(2.75, 0x74558e, UNIVERSE_PLANET_SURFACE_STYLES.planetD, 34.8);
     planetD.position.set(...UNIVERSE_CELESTIAL_LAYOUT.planetD);
     universe.add(planetD);
 
     // Two distant worlds deliberately use different procedural surface families:
     // fractured blue ice and a dark volcanic crust cut by glowing magma fissures.
-    const planetE = makePlanet(.96, 0x8bc7df, 2, 63.2);
+    const planetE = makePlanet(.96, 0x8bc7df, UNIVERSE_PLANET_SURFACE_STYLES.planetE, 63.2);
     planetE.position.set(...UNIVERSE_CELESTIAL_LAYOUT.planetE);
     universe.add(planetE);
-    const planetF = makePlanet(1.08, 0x8e3825, 3, 74.9);
+    const planetF = makePlanet(1.08, 0x8e3825, UNIVERSE_PLANET_SURFACE_STYLES.planetF, 74.9);
     planetF.position.set(...UNIVERSE_CELESTIAL_LAYOUT.planetF);
     universe.add(planetF);
     const moonE = makePlanet(.24, 0xc5e6ef, 2, 81.3);
@@ -434,8 +455,8 @@ if(uSurfaceStyle<.5){
     planetA.userData.universeName = "Violet planet";
     planetB.userData.universeName = "Ocean planet";
     moon.userData.universeName = "Moon";
-    planetC.userData.universeName = "Azure gas giant";
-    planetD.userData.universeName = "Violet terrestrial world";
+    planetC.userData.universeName = "Prismatic crystal world";
+    planetD.userData.universeName = "Storm giant";
     moonC.userData.universeName = "Outer moon";
     moonD.userData.universeName = "Ice moon";
     planetE.userData.universeName = "Glacial ring world";
@@ -586,7 +607,7 @@ if(uSurfaceStyle<.5){
     makeOrbitGuide({ ...outerOrbitElements, tint: 0x6a8caa, opacity: .2 });
     const innerOrbit = new THREE.Group();
     remoteSystem.add(innerOrbit);
-    const planetG = makePlanet(.56, 0xd9a76b, 4, 92.7);
+    const planetG = makePlanet(.56, 0xd9a76b, UNIVERSE_PLANET_SURFACE_STYLES.planetG, 92.7);
     planetG.position.set(innerOrbitElements.semiMajorAxis, 0, 0);
     innerOrbit.add(planetG);
     const planetGMoonOrbit = new THREE.Group();
@@ -598,7 +619,7 @@ if(uSurfaceStyle<.5){
     makeOrbitGuide({ ...moonOrbitElements, tint: 0xa7d8e2, opacity: .24, parent: planetGMoonOrbit });
     const outerOrbit = new THREE.Group();
     remoteSystem.add(outerOrbit);
-    const planetH = makePlanet(.82, 0x398b9a, 5, 103.4);
+    const planetH = makePlanet(.82, 0x398b9a, UNIVERSE_PLANET_SURFACE_STYLES.planetH, 103.4);
     planetH.position.set(outerOrbitElements.semiMajorAxis, .12, 0);
     outerOrbit.add(planetH);
     const planetHAtmosphere = new THREE.Mesh(new THREE.SphereGeometry(.89, compact ? 20 : 32, compact ? 16 : 24),
@@ -625,8 +646,8 @@ if(uSurfaceStyle<.5){
       [planetA, "Planet A — inner rocky world"],
       [planetB, "Planet B — ringed gas giant"],
       [moon, "Moon — inner system"],
-      [planetC, "Planet C — blue world"],
-      [planetD, "Planet D — outer rocky world"],
+      [planetC, "Planet C — crystal world"],
+      [planetD, "Planet D — storm giant"],
       [moonC, "Moon C — outer system"],
       [moonD, "Moon D — outer system"],
       [planetE, "Planet E — ringed world"],
