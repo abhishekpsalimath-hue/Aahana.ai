@@ -68,3 +68,15 @@ test("Flow approval API accepts review requests only and rejects client-authored
   assert.doesNotMatch(route, /\["submitted","approved","rejected","revoked"\]/);
   assert.match(route, /Only review requests can be submitted from this workspace/);
 });
+
+
+test("Flow database RPC fails closed for owner-authored approval decisions", async () => {
+  const migration = await readFile(new URL("../../../supabase/migrations/20261209000100_flow_restrict_client_approval_transitions.sql", import.meta.url), "utf8");
+  assert.match(migration, /security definer[\s\S]*set search_path = ''/);
+  assert.match(migration, /if p_decision is distinct from 'submitted' then[\s\S]*errcode = '42501'/);
+  assert.match(migration, /where id = p_workflow_id and user_id = v_user_id[\s\S]*for update/);
+  assert.match(migration, /set status = 'pending_approval'/);
+  assert.match(migration, /values \([\s\S]*'submitted'/);
+  assert.doesNotMatch(migration, /p_decision in \('approved'|'approved' then|'rejected' then|'revoked' then/);
+  assert.match(migration, /revoke all on function public\.flow_record_approval/);
+});
