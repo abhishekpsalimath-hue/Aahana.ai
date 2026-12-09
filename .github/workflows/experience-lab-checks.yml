@@ -21,6 +21,8 @@ on:
       - "src/app/api/build/**"
       - "src/app/api/chat/**"
       - "src/app/api/auth/**"
+      - "src/app/login/**"
+      - "src/lib/auth/**"
       - "src/app/auth/**"
       - "src/app/api/files/**"
       - "src/app/api/images/**"
