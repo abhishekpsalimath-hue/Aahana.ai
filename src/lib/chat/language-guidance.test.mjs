@@ -46,7 +46,7 @@ test("handles mixed-script text and avoids overclaiming language identity", () =
 });
 
 test("preserves the dominant Indian script in English code-switched requests", () => {
-  const guidance = getLanguageGuidance("ನನಗೆ help ಬೇಕು, please explain this clearly");
+  const guidance = getLanguageGuidance("ನನಗೆ ದಯವಿಟ್ಟು ಈ ವಿಷಯವನ್ನು ವಿವರವಾಗಿ ತಿಳಿಸಿ, please explain this clearly");
   assert.match(guidance, /Kannada script/);
   assert.match(guidance, /If the message mixes languages/);
   assert.match(guidance, /retain useful technical terms/);
