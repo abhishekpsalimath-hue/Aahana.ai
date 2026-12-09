@@ -1675,3 +1675,24 @@ html, body {
   .space-background .universe-depth-stars{opacity:.22}
   .space-background .universe-particles{opacity:.2}
 }
+
+.feedback-head-actions { display: flex; align-items: center; gap: 9px; }
+.feedback-history-toggle {
+  border: 1px solid rgba(183, 145, 255, .25);
+  border-radius: 999px;
+  padding: 8px 11px;
+  color: #d8c6ff;
+  background: rgba(255,255,255,.045);
+  font-size: 10px;
+  cursor: pointer;
+}
+.feedback-history-list { display: grid; gap: 10px; max-height: 54dvh; overflow: auto; }
+.feedback-history-item {
+  border: 1px solid rgba(183, 145, 255, .17);
+  border-radius: 13px;
+  padding: 13px;
+  background: rgba(255,255,255,.025);
+}
+.feedback-history-meta { display: flex; justify-content: space-between; gap: 10px; color: #c4a8ff; font-size: 10px; text-transform: capitalize; }
+.feedback-history-item p { margin: 9px 0; color: #e7dff1; white-space: pre-wrap; overflow-wrap: anywhere; }
+.feedback-history-item small { color: #8e849b; font-size: 9px; text-transform: capitalize; }
