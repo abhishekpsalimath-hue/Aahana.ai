@@ -648,7 +648,7 @@ if(uSurfaceStyle<.5){
       if (!object.userData.universeName) object.userData.universeName = name;
     });
 
-    // Dense, multi-scale stars with individual colour, size and subtle twinkle.
+    // A deliberately sparse, multi-scale starfield: preserve cosmic depth while leaving generous dark space.
     const starLayers=[];
     const starColors=[new THREE.Color(0xffffff),new THREE.Color(0xc9b4ff),new THREE.Color(0x8ed9ed),new THREE.Color(0xffd8ed)];
     const addStarLayer=(count,depth,spread,size,opacity)=>{
@@ -668,14 +668,14 @@ if(uSurfaceStyle<.5){
       });
       const points=new THREE.Points(geometry,material); universe.add(points); starLayers.push({points,material,depth});
     };
-    addStarLayer(compact?1050:2300,-9,58,compact?1.5:1.8,.92);
-    addStarLayer(compact?650:1450,-25,76,compact?1.1:1.35,.72);
-    addStarLayer(compact?300:750,-48,100,compact?.9:1.1,.52);
+    addStarLayer(compact?520:900,-9,58,compact?1.25:1.45,.56);
+    addStarLayer(compact?280:500,-25,76,compact?.95:1.1,.38);
+    addStarLayer(compact?120:220,-48,100,compact?.8:.9,.24);
 
     // A restrained volumetric dust field fills the gaps between star layers.
     // One point-cloud draw call adds depth without creating hundreds of meshes.
     const dustField = createCosmicDustField({
-      count: compact ? 360 : 920,
+      count: compact ? 160 : 360,
       seed: 271828,
       spread: 78,
       depth: -31,
@@ -720,11 +720,11 @@ if(uSurfaceStyle<.5){
     cosmicDust.frustumCulled = false;
     universe.add(cosmicDust);
 
-    // Compact star clusters create visible constellations and depth cues.
+    // Small, widely spaced constellations add scale without filling the whole viewport.
     const clusterPositions=[];
-    for(let c=0;c<5;c++){const cx=(c-2)*5.1,cy=Math.sin(c*2.1)*3.2,cz=-18-c*5;for(let i=0;i<95;i++){const a=i*2.39996,r=Math.sqrt(i/95)*(1.1+(c%2)*.5);clusterPositions.push(cx+Math.cos(a)*r,cy+Math.sin(a)*r*.7,cz+(i%7)*.09);}}
+    for(let c=0;c<4;c++){const cx=(c-1.5)*8.2,cy=Math.sin(c*2.1)*4.2,cz=-22-c*8;for(let i=0;i<36;i++){const a=i*2.39996,r=Math.sqrt(i/95)*(1.1+(c%2)*.5);clusterPositions.push(cx+Math.cos(a)*r,cy+Math.sin(a)*r*.7,cz+(i%7)*.09);}}
     const clusterGeometry=new THREE.BufferGeometry(); clusterGeometry.setAttribute("position",new THREE.Float32BufferAttribute(clusterPositions,3));
-    const clusters=new THREE.Points(clusterGeometry,new THREE.PointsMaterial({color:0xd9c7ff,size:compact?.035:.045,transparent:true,opacity:.58,depthWrite:false}));
+    const clusters=new THREE.Points(clusterGeometry,new THREE.PointsMaterial({color:0xd9c7ff,size:compact?.035:.045,transparent:true,opacity:.28,depthWrite:false}));
     universe.add(clusters);
 
     // Three restrained comet passes add scale and motion to the deep field.
