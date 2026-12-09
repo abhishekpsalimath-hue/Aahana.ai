@@ -14,6 +14,7 @@ import { createClient } from "@/lib/supabase/client";
 import { getSourceFileMimeType, isSupportedSourceFile } from "@/lib/build/source-file-policy.mjs";
 import { isImageGenerationRequest, isImageEditRequest, isVideoGenerationRequest } from "@/lib/creative/creative-intent.mjs";
 import { getGeneratedImageFileMetadata } from "@/lib/creative/image-generation.mjs";
+import { getPersistedVideoFile } from "@/lib/creative/video-generation.mjs";
 import { getUniverseObjectInfo } from "@/lib/universe/object-info.mjs";
 import { readFileAsDataUrl } from "@/lib/creative/file-data-url.mjs";
 
@@ -939,7 +940,9 @@ export default function Home({ userEmail = "", aiEnabled = false }) {
       if (typeof result.videoUrl !== "string" || !result.videoUrl.startsWith("https://")) {
         throw new Error("The video provider returned an invalid video address.");
       }
-      setGeneratedVideo({ url: result.videoUrl, prompt: videoPrompt, duration: result.duration });
+      const savedFile = getPersistedVideoFile(result);
+      if (savedFile) setFiles((items) => [savedFile, ...items.filter((item) => item.id !== savedFile.id)]);
+      setGeneratedVideo({ url: result.videoUrl, prompt: videoPrompt, duration: result.duration, file: savedFile });
       return true;
     } catch (err) {
       if (controller.signal.aborted || err?.name === "AbortError") {
@@ -1772,6 +1775,7 @@ export default function Home({ userEmail = "", aiEnabled = false }) {
                 <video controls playsInline preload="metadata" src={generatedVideo.url} style={{ display: "block", width: "100%", maxWidth: "720px", borderRadius: "14px" }} />
                 <div className="message-actions">
                   <a className="copy-message" href={generatedVideo.url} target="_blank" rel="noopener noreferrer">Open video</a>
+                  {generatedVideo.file ? <button className="copy-message" type="button" onClick={() => openFile(generatedVideo.file.id)}>Open saved file</button> : <span className="muted">Not saved to Aahana Files</span>}
                   <button className="copy-message" type="button" onClick={() => setGeneratedVideo(null)}>Remove</button>
                 </div>
               </div>
