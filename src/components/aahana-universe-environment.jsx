@@ -442,11 +442,6 @@ if(uSurfaceStyle<.5){
     moonE.userData.universeName = "Glacial moon";
     galaxy.userData.universeName = "Spiral galaxy";
     ellipticalGalaxy.userData.universeName = "Elliptical galaxy";
-    binaryStarA.core.userData.universeName = "Binary system — golden companion";
-    binaryStarB.core.userData.universeName = "Binary system — blue companion";
-    blueGiant.core.userData.universeName = "Blue giant star";
-    redGiant.core.userData.universeName = "Red giant star";
-
     // Foreground stellar systems use actual 3D emissive cores and layered coronas,
     // so important stars read differently from the distant point-star background.
     const makeStellarBody = (radius, coreColor, haloColor, position) => {
@@ -484,6 +479,11 @@ if(uSurfaceStyle<.5){
     binarySystem.add(binaryStarA.group, binaryStarB.group);
     const blueGiant = makeStellarBody(.62, 0xb9dcff, 0x4d9dff, [-13.2, 5.4, -36]);
     const redGiant = makeStellarBody(.78, 0xffbd86, 0xff5b35, [14.4, -1.8, -40]);
+
+    binaryStarA.core.userData.universeName = "Binary system — golden companion";
+    binaryStarB.core.userData.universeName = "Binary system — blue companion";
+    blueGiant.core.userData.universeName = "Blue giant star";
+    redGiant.core.userData.universeName = "Red giant star";
 
     // A pulsar: compact neutron-star-inspired core with opposed rotating beams.
     const pulsar = new THREE.Group();
