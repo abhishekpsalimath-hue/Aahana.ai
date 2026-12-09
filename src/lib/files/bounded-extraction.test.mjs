@@ -35,3 +35,27 @@ test("rejects invalid limits", () => {
     assert.throws(() => createBoundedTextCollector(value), TypeError);
   }
 });
+
+test("ignores empty, null and undefined chunks without adding separators", () => {
+  const output = createBoundedTextCollector(8);
+  assert.equal(output.append(""), false);
+  assert.equal(output.append(null), false);
+  assert.equal(output.append(undefined), false);
+  assert.equal(output.text, "");
+  assert.equal(output.totalCharacters, 0);
+  assert.equal(output.truncated, false);
+  assert.equal(output.append("ok"), true);
+  assert.equal(output.text, "ok");
+  assert.equal(output.totalCharacters, 2);
+});
+
+test("counts separator characters in the original size across multiple chunks", () => {
+  const output = createBoundedTextCollector(20);
+  output.append("one");
+  output.append("two");
+  output.append("three");
+  assert.equal(output.text, "one\\ntwo\\nthree");
+  assert.equal(output.totalCharacters, 13);
+  assert.equal(output.length, 13);
+  assert.equal(output.truncated, false);
+});
