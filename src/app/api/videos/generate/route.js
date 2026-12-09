@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { createClient } from "@/lib/supabase/server";
-import { parseVideoGenerationInput, validateVideoReferenceImage, hasCompletedVideoProviderResult, parseTrustedVideoArtifactUrl } from "@/lib/creative/video-generation.mjs";
+import { parseVideoGenerationInput, validateVideoReferenceImage, hasCompletedVideoProviderResult, parseTrustedVideoArtifactUrl, getSafeVideoProviderDiagnostics } from "@/lib/creative/video-generation.mjs";
 import { resolveVideoProvider, validateVideoProviderRequest } from "@/lib/creative/video-provider-registry.mjs";
 import { getVideoGenerationReadiness } from "@/lib/creative/video-generation-readiness.mjs";
 import { readBoundedRequestBody, readBoundedResponseJson } from "@/lib/http/bounded-request-body.mjs";
@@ -162,11 +162,11 @@ export async function POST(request) {
     if (!response.ok || !hasCompletedVideoProviderResult(result) || typeof videoUrl !== "string") {
       const providerStatus = response.status;
       const status = providerStatus === 429 ? 429 : providerStatus >= 500 ? 503 : 502;
-      console.error("Aahana video provider request failed:", {
+      console.error("Aahana video provider request failed:", getSafeVideoProviderDiagnostics({
         status: providerStatus,
-        providerState: result?.state || "unknown",
-        providerError: result?.errors?.[0]?.message || "No video returned",
-      });
+        state: result?.state,
+        errorCode: result?.errors?.[0]?.code,
+      }));
       return NextResponse.json({
         error: providerStatus === 429
           ? "The video service has reached its current usage limit. Please try again later."
