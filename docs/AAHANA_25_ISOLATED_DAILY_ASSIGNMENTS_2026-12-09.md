@@ -131,10 +131,16 @@ No production deployment, merge, paid inference, provider/configuration changes,
 
 
 ## Continuation checkpoint — FILE-01 PDF extraction hardening, 9 December 2026
-- Opened draft PR #449 on `feat/pdf-extraction-bounds-20261209`, exact head `a76fe7fca4ac99f825b7bb18f3eed0abb3a2e12d`.
+- Opened draft PR #449 on `feat/pdf-extraction-bounds-20261209`, latest head `681cf0eb0c14cd523d892f7e41e402a153d8f56a` (includes a follow-up Unicode-safe truncation fix).
 - Added `extractBoundedPdfText` with a 50-page parser ceiling passed into `pdf-parse` and a 14,000-character output ceiling. It reports original extracted character count and truncation when either bound is reached. Existing 10 MB upload/storage analysis ceiling remains unchanged.
 - Added eight deterministic injected-parser tests for page ceiling, page-count truncation, character truncation, exact boundary, empty parser text, invalid inputs, parser failures (including malformed/password-protected cases) and finite production defaults.
 - Wired the existing authenticated file-analysis route to the helper. Existing MIME signature validation, user ownership filter, private storage and error response boundary remain in place.
-- Exact-head GitHub Actions run `48325005216` is currently in progress. Vercel check fails with `api-deployments-free-per-day`; no preview/browser test available. Real malformed/encrypted fixture corpus remains outstanding.
+- Latest exact-head GitHub Actions run `48325140515` is currently in progress; the earlier run on the superseded head is not used as final evidence. Vercel check fails with `api-deployments-free-per-day`; no preview/browser test available. Real malformed/encrypted fixture corpus remains outstanding.
 - PR #448 workflow coverage fix exact-head run `48319787708` completed SUCCESS. PR #447 still requires a subsequent CI run once the trigger change is merged/applied; no merge or deployment performed.
 - No Student Mode, provider/model, quota, billing, secrets, database/schema/data, auth settings, production config or production deployment changes. Exactly 25 task IDs retained.
+
+
+## Continuation checkpoint — PDF Unicode boundary review, 9 December 2026
+- Reviewed PDF extraction helper after initial CI launch and added a defensive UTF-16 boundary guard so truncating exactly between surrogate halves cannot emit malformed text. Added a regression test with a supplementary Unicode character at the configured limit.
+- PR #449 latest head is `681cf0eb0c14cd523d892f7e41e402a153d8f56a`; exact-head run `48325140515` is in progress. The previous run for superseded head `a76fe7f...` is not counted as verification of the latest change.
+- PR #448 exact-head run `48319787708` completed SUCCESS. CORE-01 PR #446 exact-head run `48318502219` completed SUCCESS. Vercel remains rate-limited; no preview or browser acceptance claimed.
