@@ -54,7 +54,7 @@ test("counts separator characters in the original size across multiple chunks", 
   output.append("one");
   output.append("two");
   output.append("three");
-  assert.equal(output.text, "one\\ntwo\\nthree");
+  assert.equal(output.text, "one\ntwo\nthree");
   assert.equal(output.totalCharacters, 13);
   assert.equal(output.length, 13);
   assert.equal(output.truncated, false);
