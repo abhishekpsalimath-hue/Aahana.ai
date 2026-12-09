@@ -121,3 +121,10 @@ No production deployment, merge, paid inference, provider/configuration changes,
 ## Continuation checkpoint — FILE-02 / FILE-03 exact-head update, 9 December 2026
 - Reconfirmed #436's rebased latest head `01fe5170bbfbae7022438effdc2b270a54eeca9f`. Exact-head interactive workflow run `48318411036` completed SUCCESS. The candidate rejects invalid downloaded object sizes and independently enforces the 2 MB image cap after download, in addition to the persisted metadata checks.
 - #436 remains draft: exact-head Vercel preview and signed-in cross-account file denial / parser acceptance are not available. No merge or production storage/database change.
+
+
+## Continuation checkpoint — production vs main deployment provenance, 9 December 2026
+- Reconfirmed repository default branch `main` remains at `e2e1b54293bbad0158bcca4d22aa77af32b613b7`.
+- Vercel READY deployment `dpl_H8yw2rFCHqvRKAfkbLEBkgESxXwV` is a **non-production main preview** for that exact current-main SHA; its alias list contains only the Git-main preview hostname.
+- The current production alias `aahana-ai.vercel.app` remains attached to READY production deployment `dpl_BEMh64Q733dh6P1LBPHTmWkC9QHw`, commit `4803dde3e7ae392714ef55cc218869d20cfc6e04` (image provider readiness diagnostics #430). The newer current-main preview has not been promoted to production.
+- No production promotion was performed. PR preview quota failures remain; do not retry deployment creation until Vercel permits it and exact-head/browser/security gates are complete.
