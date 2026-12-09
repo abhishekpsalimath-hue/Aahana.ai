@@ -49,3 +49,34 @@
 .historyColumns article small{display:block;font-size:8px;color:#89869a;margin-top:6px}
 .historyColumns article p{font-size:9px;color:#b5b0c2;line-height:1.5;overflow-wrap:anywhere}
 @media(max-width:760px){.historyColumns{grid-template-columns:1fr}}
+
+.templateSearch{width:min(1100px,100%);margin:-2px auto 14px;display:flex;align-items:center;gap:12px}
+.templateSearch label{font-size:10px;color:#b9adca;white-space:nowrap}
+.templateSearch input{flex:1;min-width:0;height:40px;border:1px solid #3a3345;border-radius:9px;background:#111018;color:#f5f0fb;padding:0 12px;font-size:11px}
+.templateSearch input:focus{outline:2px solid #a78ad8;outline-offset:1px}
+.emptyTemplates{grid-column:1/-1;color:#aaa0b8;font-size:12px;padding:18px;border:1px dashed #514365;border-radius:10px}
+.workflowGuide{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;padding:12px;border:1px solid #2c2637;border-radius:11px;background:#13101a;margin-bottom:16px}
+.workflowGuide>div{display:flex;align-items:center;gap:10px;min-width:0}
+.workflowGuide>div>b{width:27px;height:27px;flex:none;display:grid;place-items:center;border-radius:50%;background:#2b213a;color:#d7c5f3;font-size:11px}
+.workflowGuide span,.workflowGuide strong,.workflowGuide small{display:block}
+.workflowGuide strong{font-size:10px;color:#eee7f7}
+.workflowGuide small{font-size:9px;color:#938a9f;margin-top:3px}
+.canvasHeading{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.canvasHeading>div{min-width:0}
+.canvasHeading p{font-size:10px;color:#aaa0b8;line-height:1.5;margin:7px 0 0}
+.savedState,.unsavedState{white-space:nowrap;border-radius:20px;padding:6px 9px;font-size:9px}
+.savedState{background:#1b2b25;color:#a9e2c3}
+.unsavedState{background:#2a2232;color:#d9c5ff}
+.advancedTools{width:min(1100px,100%);margin:20px auto 0;border:1px solid #302a39;border-radius:10px;background:#111018;padding:0 14px;color:#c9bddb}
+.advancedTools summary{cursor:pointer;padding:13px 0;font-size:11px}
+.advancedTools>div{display:flex;align-items:center;gap:10px;padding:0 0 13px}
+.advancedTools button{height:37px;border:1px solid #65517f;border-radius:8px;background:#211a2c;color:#d9c5ff;padding:0 12px;font-size:10px}
+@media(max-width:760px){
+ .templateSearch{align-items:stretch;flex-direction:column;gap:6px}
+ .templateSearch input{height:42px}
+ .workflowGuide{grid-template-columns:1fr;gap:9px}
+ .workflowGuide>div{align-items:flex-start}
+ .canvasHeading{align-items:flex-start;flex-direction:column}
+ .advancedTools>div{align-items:stretch;flex-direction:column}
+ .advancedTools button,.advancedTools .importButton{width:100%;justify-content:center}
+}
