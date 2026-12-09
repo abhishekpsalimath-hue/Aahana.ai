@@ -553,6 +553,7 @@ export async function POST(request) {
       .from("conversations")
       .update({ updated_at: new Date().toISOString() })
       .eq("id", conversationId);
+      .eq("user_id", user.id);
     if (timestampError) {
       // The reply itself is already saved; timestamp maintenance must not hide it.
       console.error("Aahana research conversation timestamp update failed:", timestampError.message);
@@ -604,6 +605,7 @@ export async function POST(request) {
               .from("conversations")
               .update({ updated_at: new Date().toISOString() })
               .eq("id", conversationId);
+              .eq("user_id", user.id);
             if (updateError) throw updateError;
           },
           onPersistenceError: (error) => {
