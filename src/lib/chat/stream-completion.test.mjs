@@ -49,3 +49,27 @@ test("requires callable persistence and close handlers", async () => {
   await assert.rejects(finishAssistantStream({ reply: "x", close() {} }), /must be functions/);
   await assert.rejects(finishAssistantStream({ reply: "x", persist() {} }), /must be functions/);
 });
+
+test("closes exactly once when persistence throws synchronously", async () => {
+  let closeCount = 0;
+  const failure = new Error("synchronous persistence failure");
+  const reported = [];
+  await finishAssistantStream({
+    reply: "Aahana response",
+    persist: () => { throw failure; },
+    onPersistenceError: (error) => reported.push(error),
+    close: () => { closeCount += 1; },
+  });
+  assert.deepEqual(reported, [failure]);
+  assert.equal(closeCount, 1);
+});
+
+test("skips persistence for non-string replies and still closes once", async () => {
+  const calls = [];
+  await finishAssistantStream({
+    reply: { text: "not a completed string" },
+    persist: async () => calls.push("persist"),
+    close: () => calls.push("close"),
+  });
+  assert.deepEqual(calls, ["close"]);
+});
