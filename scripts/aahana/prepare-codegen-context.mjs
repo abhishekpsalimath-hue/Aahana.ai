@@ -1,5 +1,6 @@
 import { execFileSync } from "node:child_process";
-import { readFileSync, writeFileSync } from "node:fs";
+import { readFileSync, writeFileSync, lstatSync } from "node:fs";
+import { resolve } from "node:path";
 import { isAahanaAutonomousCodingPathAllowed } from "../../src/lib/build/workstream-registry.mjs";
 import { validateWorkspacePath } from "../../src/lib/build/sandbox-policy.mjs";
 
@@ -15,8 +16,22 @@ const tracked = execFileSync("git", ["ls-files"], { encoding: "utf8", maxBuffer:
 const allowed = (path) => path === "package.json" || isAahanaAutonomousCodingPathAllowed(task.workstream, path);
 const safe = (path) => {
   try { validateWorkspacePath(path); } catch { return false; }
-  return !/(?:^|\/)(?:\.env|\.npmrc|credentials?|secrets?)(?:\.|\/|$)/i.test(path) &&
-    !/\.(?:pem|key|p12|pfx|crt|cer)$/i.test(path);
+  if (/(?:^|\\/)(?:\\.env|\\.npmrc|credentials?|secrets?)(?:\\.|\\/|$)/i.test(path) ||
+      /\\.(?:pem|key|p12|pfx|crt|cer)$/i.test(path)) return false;
+  let current = process.cwd();
+  const parts = path.split("/");
+  try {
+    for (let index = 0; index < parts.length; index += 1) {
+      current = resolve(current, parts[index]);
+      const stat = lstatSync(current);
+      if (stat.isSymbolicLink()) return false;
+      if (index < parts.length - 1 && !stat.isDirectory()) return false;
+      if (index === parts.length - 1 && !stat.isFile()) return false;
+    }
+    return true;
+  } catch {
+    return false;
+  }
 };
 const candidates = tracked.filter((path) =>
   allowed(path) && safe(path) &&
