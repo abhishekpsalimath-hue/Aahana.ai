@@ -104,3 +104,23 @@ test("satellite layout remains finite and correctly framed on compact screens", 
     assert.equal(compact[2], desktop[2]);
   }
 });
+
+
+test("major moons remain collision-free from every foreground planet", () => {
+  const planets = Object.entries(UNIVERSE_PLANET_RADII);
+  const moons = [
+    { name: "moonB", radius: 0.34 },
+    { name: "moonC", radius: 0.42 },
+    { name: "moonD", radius: 0.58 },
+  ];
+  for (const moon of moons) {
+    for (const [planet, planetRadius] of planets) {
+      const separation = distance(
+        UNIVERSE_CELESTIAL_LAYOUT[moon.name],
+        UNIVERSE_CELESTIAL_LAYOUT[planet],
+      );
+      const clearance = separation - moon.radius - planetRadius;
+      assert.ok(clearance > 0.5, `${moon.name} must clear ${planet} (clearance: ${clearance})`);
+    }
+  }
+});
