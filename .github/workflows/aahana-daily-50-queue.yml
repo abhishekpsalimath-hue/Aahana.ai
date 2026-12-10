@@ -30,8 +30,9 @@ jobs:
       - name: Persist today's 50-task backlog
         env:
           OIDC_TOKEN: ${{ steps.oidc.outputs.token }}
-          AAHANA_API_BASE_URL: ${{ vars.AAHANA_API_BASE_URL || 'https://aahana-ai.vercel.app' }}
+          AAHANA_API_BASE_URL: ${{ vars.AAHANA_API_BASE_URL }}
         run: |
+          test -n "$AAHANA_API_BASE_URL" || { echo "Set AAHANA_API_BASE_URL to a reviewed Vercel deployment URL." >&2; exit 1; }
           curl --fail-with-body --silent --show-error -X POST \
             "$AAHANA_API_BASE_URL/api/agent/tasks/daily-enqueue" \
             -H "Authorization: Bearer $OIDC_TOKEN" \
