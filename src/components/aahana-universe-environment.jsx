@@ -82,6 +82,61 @@ export default function AahanaUniverseEnvironment() {
       cloud.position.set(x,y,z); cloud.rotation.z=seed*.13; universe.add(cloud); nebulaMaterials.push(material);
     });
 
+    // Layered aurora curtains add a second kind of atmospheric VFX: tall,
+    // translucent magnetic ribbons rather than more opaque nebula blobs.
+    // Three shallow depth planes create parallax while keeping draw calls low.
+    const auroraMaterials = [];
+    const auroraFragment = `varying vec2 vUv;
+      uniform float uTime;
+      uniform float uSeed;
+      float aHash(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7)) + uSeed) * 43758.5453); }
+      float aNoise(vec2 p) {
+        vec2 i = floor(p), f = fract(p);
+        f = f * f * (3.0 - 2.0 * f);
+        return mix(mix(aHash(i), aHash(i + vec2(1.0, 0.0)), f.x),
+          mix(aHash(i + vec2(0.0, 1.0)), aHash(i + vec2(1.0, 1.0)), f.x), f.y);
+      }
+      void main() {
+        vec2 p = (vUv - 0.5) * vec2(2.0, 1.0);
+        float drift = uTime * 0.012;
+        float broad = aNoise(vec2(p.x * 2.4 + uSeed, p.y * 1.8 - drift));
+        float fine = aNoise(vec2(p.x * 7.0 - drift * 1.7, p.y * 3.2 + uSeed * 2.0));
+        float folds = sin((p.x * 8.0 + broad * 4.2 + fine * 1.6) + drift * 2.0);
+        float curtains = pow(max(0.0, folds * 0.5 + 0.5), 5.5);
+        float vertical = smoothstep(-0.58, -0.12, p.y) * (1.0 - smoothstep(0.22, 0.72, p.y));
+        float edge = smoothstep(1.08, 0.24, abs(p.x));
+        float turbulence = smoothstep(0.18, 0.88, broad * 0.7 + fine * 0.3);
+        float veil = vertical * edge * (0.16 + curtains * 0.62) * (0.42 + turbulence * 0.58);
+        float shimmer = pow(max(0.0, sin(p.x * 19.0 + broad * 8.0 - drift * 5.0)), 14.0);
+        vec3 teal = vec3(0.10, 0.78, 0.72);
+        vec3 cyan = vec3(0.30, 0.72, 1.0);
+        vec3 lilac = vec3(0.58, 0.34, 0.94);
+        vec3 color = mix(teal, cyan, smoothstep(-0.45, 0.35, p.x + broad * 0.3));
+        color = mix(color, lilac, smoothstep(0.15, 0.82, fine + p.x * 0.12) * 0.68);
+        color += vec3(0.35, 0.7, 1.0) * shimmer * 0.18;
+        float alpha = clamp(veil * 0.24 + shimmer * vertical * edge * 0.035, 0.0, 0.19);
+        gl_FragColor = vec4(color, alpha);
+      }`;
+    const auroraLayers = compact
+      ? [[-5.5, 2.8, -48, 24, 9, 3.7], [7.0, 0.6, -59, 22, 8, 8.9]]
+      : [[-5.5, 2.8, -48, 24, 9, 3.7], [7.0, 0.6, -55, 26, 10, 8.9], [-11.0, -2.0, -64, 23, 8, 14.2]];
+    auroraLayers.forEach(([x, y, z, width, height, seed], index) => {
+      const material = new THREE.ShaderMaterial({
+        transparent: true,
+        depthWrite: false,
+        side: THREE.DoubleSide,
+        blending: THREE.AdditiveBlending,
+        uniforms: { uTime: { value: 0 }, uSeed: { value: seed } },
+        vertexShader: nebulaVertex,
+        fragmentShader: auroraFragment,
+      });
+      const curtain = new THREE.Mesh(new THREE.PlaneGeometry(width, height), material);
+      curtain.position.set(x, y, z);
+      curtain.rotation.z = (index - 1) * 0.11;
+      universe.add(curtain);
+      auroraMaterials.push(material);
+    });
+
     // A distant spiral galaxy: four logarithmic arms, a bright stellar bulge,
     // turbulent star-forming knots and dark dust lanes give it a layered silhouette.
     const galaxyMaterial = new THREE.ShaderMaterial({
