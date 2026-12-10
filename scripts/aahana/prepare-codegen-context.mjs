@@ -1,6 +1,6 @@
 import { execFileSync } from "node:child_process";
 import { readFileSync, writeFileSync } from "node:fs";
-import { isAahanaWorkstreamPathAllowed } from "../../src/lib/build/workstream-registry.mjs";
+import { isAahanaAutonomousCodingPathAllowed } from "../../src/lib/build/workstream-registry.mjs";
 import { validateWorkspacePath } from "../../src/lib/build/sandbox-policy.mjs";
 
 const [claimPath, outputPath] = process.argv.slice(2);
@@ -12,7 +12,7 @@ if (!task || task.actionScope !== "draft-change" || task.workstream === "student
 }
 const tracked = execFileSync("git", ["ls-files"], { encoding: "utf8", maxBuffer: 5 * 1024 * 1024 })
   .split("\n").map((value) => value.trim()).filter(Boolean);
-const allowed = (path) => path === "package.json" || isAahanaWorkstreamPathAllowed(task.workstream, path);
+const allowed = (path) => path === "package.json" || isAahanaAutonomousCodingPathAllowed(task.workstream, path);
 const safe = (path) => {
   try { validateWorkspacePath(path); } catch { return false; }
   return !/(?:^|\/)(?:\.env|\.npmrc|credentials?|secrets?)(?:\.|\/|$)/i.test(path) &&
