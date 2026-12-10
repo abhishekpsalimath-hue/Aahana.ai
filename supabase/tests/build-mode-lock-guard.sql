@@ -27,7 +27,7 @@ create table public.projects (
 -- Reapplying the new migration must be safe after the legacy schema has been upgraded.
 \ir ../migrations/20261210010000_aahana_build_mode_project_lock_v1.sql
 
-do $
+do $$
 begin
   if exists (
     select 1 from information_schema.columns
