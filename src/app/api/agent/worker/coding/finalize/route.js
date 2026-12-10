@@ -19,9 +19,13 @@ const json = (body, status = 200) => NextResponse.json(body, {
   headers: { "Cache-Control": "private, no-store" },
 });
 
-async function githubJson(path) {
+async function githubJson(path, token) {
   const response = await fetch("https://api.github.com" + path, {
-    headers: { Accept: "application/vnd.github+json", "X-GitHub-Api-Version": "2022-11-28" },
+    headers: {
+      Accept: "application/vnd.github+json",
+      Authorization: "Bearer " + token,
+      "X-GitHub-Api-Version": "2022-11-28",
+    },
     cache: "no-store",
   });
   if (!response.ok) throw new Error("GitHub evidence lookup failed with HTTP " + response.status + ".");
@@ -35,6 +39,10 @@ export async function POST(request) {
     });
     if (!aahanaCodingWorkerEnvironmentReady() || !aahanaWorkerFlagsEnabled() || process.env.AAHANA_CODING_WORKER_ENABLED !== "true") {
       return json({ status: "disabled" });
+    }
+    const githubToken = request.headers.get("x-aahana-github-token") || "";
+    if (githubToken.length < 20 || githubToken.length > 512 || !/^[A-Za-z0-9_]+$/.test(githubToken)) {
+      return json({ error: "A short-lived GitHub Actions API token is required for private repository evidence." }, 401);
     }
     const body = await request.json();
     const taskId = body?.taskId;
@@ -60,17 +68,17 @@ export async function POST(request) {
     const workstream = getAahanaWritableWorkstream(record.task.workstream);
     if (!workstream) return json({ error: "The task workstream is not writable." }, 403);
 
-    const run = await githubJson("/repos/" + REPOSITORY + "/actions/runs/" + identity.runId);
+    const run = await githubJson("/repos/" + REPOSITORY + "/actions/runs/" + identity.runId, githubToken);
     if (String(run.id) !== identity.runId || run.head_branch !== "main" || run.event !== identity.eventName) {
       return json({ error: "The GitHub Actions run does not match the verified worker identity." }, 403);
     }
-    const jobs = await githubJson("/repos/" + REPOSITORY + "/actions/runs/" + identity.runId + "/jobs?per_page=100");
+    const jobs = await githubJson("/repos/" + REPOSITORY + "/actions/runs/" + identity.runId + "/jobs?per_page=100", githubToken);
     const codingJob = Array.isArray(jobs.jobs) ? jobs.jobs.find((job) => job.name === "coding") : null;
     if (!codingJob || codingJob.conclusion !== "success") {
       return json({ error: "The coding job has not completed successfully." }, 409);
     }
 
-    const pullRequest = await githubJson("/repos/" + REPOSITORY + "/pulls/" + pullRequestNumber);
+    const pullRequest = await githubJson("/repos/" + REPOSITORY + "/pulls/" + pullRequestNumber, githubToken);
     const taskMarker = "<!-- aahana-task:" + taskId + " -->";
     if (pullRequest.state !== "open" || pullRequest.draft !== true ||
         pullRequest.base?.ref !== "main" || pullRequest.head?.ref !== branch ||
@@ -81,7 +89,7 @@ export async function POST(request) {
       return json({ error: "The draft pull request does not match the claimed task and commit." }, 409);
     }
 
-    const files = await githubJson("/repos/" + REPOSITORY + "/pulls/" + pullRequestNumber + "/files?per_page=100");
+    const files = await githubJson("/repos/" + REPOSITORY + "/pulls/" + pullRequestNumber + "/files?per_page=100", githubToken);
     if (!Array.isArray(files) || files.length < 1 || files.length > 20 ||
         files.some((file) => typeof file.filename !== "string" ||
           !isAahanaAutonomousCodingPathAllowed(record.task.workstream, file.filename))) {
