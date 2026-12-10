@@ -19,9 +19,10 @@ function requireWorkerId(value) {
 }
 
 function proposalForTask(task, now) {
-  const match = /^daily:(\d{4}-\d{2}-\d{2}):[a-z0-9-]+$/.exec(task.idempotencyKey || "");
-  if (!match) return null;
-  const proposals = getDailyAutonomousBacklogSignals({ date: match[1], now });
+  if (!/^backlog:v1:[a-z0-9-]+$/.test(task?.idempotencyKey || "") ||
+      !Number.isFinite(task?.createdAt) || task.createdAt < 0) return null;
+  const date = new Date(task.createdAt).toISOString().slice(0, 10);
+  const proposals = getDailyAutonomousBacklogSignals({ date, now });
   return proposals.find((proposal) =>
     proposal.idempotencyKey === task.idempotencyKey &&
     proposal.id === task.taskId &&
@@ -30,7 +31,6 @@ function proposalForTask(task, now) {
     proposal.actionScope === task.actionScope
   ) || null;
 }
-
 function validateEvidence(evidence, task, repositoryFullName) {
   if (!evidence || typeof evidence !== "object" || Array.isArray(evidence)) {
     throw new TypeError("The coding executor did not return reviewable evidence.");
