@@ -43,3 +43,29 @@ export function isAahanaWorkstreamPathAllowed(workstreamId, filePath) {
     prefix.endsWith("/") ? filePath.startsWith(prefix) : filePath === prefix
   );
 }
+
+const AUTONOMOUS_AGENT_PROTECTED_PATHS = new Set([
+  "src/lib/build/github-actions-oidc.mjs",
+  "src/lib/build/aahana-worker-route-runtime.mjs",
+  "src/lib/build/aahana-coding-codegen.mjs",
+  "src/lib/build/sandbox-policy.mjs",
+  "src/lib/build/workstream-registry.mjs",
+  "src/lib/build/daily-autonomous-backlog.mjs",
+  "src/lib/build/daily-autonomous-queue.mjs",
+  "src/lib/build/daily-autonomous-work-batch.mjs",
+  "src/lib/build/supabase-agent-task-adapter.mjs",
+  "src/lib/build/multi-workstream-orchestration-repository.mjs",
+  "src/lib/build/aahana-worker-engine.mjs",
+  "src/app/api/agent/worker/coding/claim/route.js",
+  "src/app/api/agent/worker/coding/generate/route.js",
+  "src/app/api/agent/worker/coding/finalize/route.js",
+  "src/app/api/agent/worker/coding/fail/route.js",
+  "src/app/api/agent/tasks/daily-enqueue/route.js",
+]);
+
+export function isAahanaAutonomousCodingPathAllowed(workstream, path) {
+  if (workstream === "autonomous-agent" && AUTONOMOUS_AGENT_PROTECTED_PATHS.has(path)) {
+    return false;
+  }
+  return isAahanaWorkstreamPathAllowed(workstream, path);
+}
