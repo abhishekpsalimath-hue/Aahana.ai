@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { verifyAahanaGitHubActionsRequest } from "@/lib/build/github-actions-oidc.mjs";
 import {
+  aahanaCodingWorkerEnvironmentReady,
   aahanaWorkerFlagsEnabled,
   createAahanaWorkerTaskRepository,
   getAahanaDailyProposalForTask,
@@ -23,7 +24,7 @@ export async function POST(request) {
     const identity = await verifyAahanaGitHubActionsRequest(request, {
       workflowFile: "aahana-autonomous-coding-worker.yml",
     });
-    if (!aahanaWorkerFlagsEnabled() || process.env.AAHANA_CODING_WORKER_ENABLED !== "true") {
+    if (!aahanaCodingWorkerEnvironmentReady() || !aahanaWorkerFlagsEnabled() || process.env.AAHANA_CODING_WORKER_ENABLED !== "true") {
       return json({ status: "disabled", claimed: false });
     }
 
