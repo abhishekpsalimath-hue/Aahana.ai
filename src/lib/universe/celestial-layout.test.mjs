@@ -73,3 +73,34 @@ test("celestial positions can switch between desktop and compact layouts without
   }
   assert.throws(() => getUniverseCelestialPosition("not-a-world"), RangeError);
 });
+
+
+test("major moons occupy distinct nearby 3D satellite positions around their parent worlds", () => {
+  const satellites = [
+    { moon: "moonB", parent: "planetB", parentRadius: 1.7 },
+    { moon: "moonC", parent: "planetC", parentRadius: 2.15 },
+    { moon: "moonD", parent: "planetD", parentRadius: 2.75 },
+  ];
+  const satellitePositions = new Set();
+  for (const { moon, parent, parentRadius } of satellites) {
+    const moonPosition = UNIVERSE_CELESTIAL_LAYOUT[moon];
+    const parentPosition = UNIVERSE_CELESTIAL_LAYOUT[parent];
+    assert.ok(moonPosition && parentPosition, `${moon} and ${parent} must both have layout coordinates`);
+    const separation = distance(moonPosition, parentPosition);
+    assert.ok(separation > parentRadius + 0.35, `${moon} must clear the visible surface of ${parent}`);
+    assert.ok(separation < 6.5, `${moon} should remain visually associated with ${parent}`);
+    satellitePositions.add(moonPosition.join(","));
+  }
+  assert.equal(satellitePositions.size, satellites.length, "major moons must not share the same position");
+});
+
+test("satellite layout remains finite and correctly framed on compact screens", () => {
+  for (const name of ["moonB", "moonC", "moonD"]) {
+    const desktop = getUniverseCelestialPosition(name);
+    const compact = getUniverseCelestialPosition(name, { compact: true });
+    assert.ok(compact.every(Number.isFinite));
+    assert.equal(compact[0], desktop[0] * 0.48);
+    assert.equal(compact[1], desktop[1]);
+    assert.equal(compact[2], desktop[2]);
+  }
+});
