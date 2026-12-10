@@ -27,3 +27,20 @@ test("handles missing and invalid device hints", () => {
   const profile = getUniverseRenderProfile({ compact: true, devicePixelRatio: Number.NaN, deviceMemory: null, hardwareConcurrency: -1 });
   assert.equal(profile.pixelRatio, 0.9);
 });
+
+test("never exceeds the minimum safe pixel ratio on very low or invalid device scales", () => {
+  for (const devicePixelRatio of [0, -2, Number.NaN, 0.1]) {
+    const profile = getUniverseRenderProfile({ compact: false, devicePixelRatio });
+    assert.equal(profile.pixelRatio, 0.65);
+    assert.ok(Number.isFinite(profile.frameIntervalMs));
+  }
+});
+
+test("render profiles are immutable and deterministic for identical device hints", () => {
+  const hints = { compact: true, devicePixelRatio: 1.5, deviceMemory: 4, hardwareConcurrency: 8 };
+  const first = getUniverseRenderProfile(hints);
+  const second = getUniverseRenderProfile(hints);
+  assert.deepEqual(first, second);
+  assert.ok(Object.isFrozen(first));
+  assert.throws(() => { first.pixelRatio = 2; }, TypeError);
+});
