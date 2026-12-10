@@ -1,0 +1,89 @@
+# Aahana AI — 50 isolated engineering assignments (10 Dec 2026)
+
+**Canonical successor to the 25-task draft ledger. Exactly 50 stable assignment IDs.** Owner for every assignment: Aahana engineering agent. This repository ledger is not proof that Aahana's in-product worker has persisted, claimed or executed these tasks.
+
+## Operating boundaries
+
+- Execute safe work in priority/dependency order; do not create 50 duplicate PRs.
+- One isolated branch/PR per independently reviewable code task. Preserve existing branches and IDs.
+- Exact-head CI/build, exact-SHA preview, authenticated browser/device QA and production release are separate evidence levels.
+- Flow remains dry-run/review-request-only until trusted actor/tenant resolution, independent reviewer authorization, durable run lifecycle and migration history are resolved.
+- Shield remains evidence/review-oriented; domain contracts are not a live scanner or proof of infrastructure security.
+- The self-build worker remains gated until private worker, durable atomic queue, owner approval, isolated sandbox, trigger, approved handlers, audit events and real worker logs are verified.
+- No merge, production deploy, migration/schema/RLS/Auth/grant changes, paid inference, provider spend, external actions or customer-data changes without explicit founder approval.
+- Student Mode is protected and excluded from writable scope: no layout, learning, route, prompt, data or behavior changes.
+
+## Existing 25 stable assignments
+
+| ID | Workstream | Priority | Acceptance criteria | Status / branch / PR / commit | Exact-head evidence | Blocker | Next action |
+|---|---|---|---|---|---|---|---|
+| VID-01 | Creative/video | P0 | Readiness separates code, gate, credentials, entitlement and output; diagnostics redact secrets. | #442 / 49020c6 · draft | 728 tests + build passed | No paid-provider entitlement or playable output proof. | Preview after quota reset; no paid call. |
+| VID-02 | Creative/video | P0 | Authenticated mocked generation validates, uploads, persists and returns safe artifact metadata. | #442 / 49020c6 · draft | 19 mocked endpoint tests; 728 tests + build | No real MP4/browser playback proof. | Provider-free browser contract checks. |
+| AUTH-01 | Sign-in | P0 | Resend feedback is generic, rate-aware and accessible. | #447 / f90b9ff · draft | Exact-head run 48320568041 passed | Real email/mobile QA missing. | Signed-in browser acceptance. |
+| CORE-01 | Core | P0 | Assistant message writes are authenticated and owner-scoped. | #446 / 9696a0a · draft | Exact-head run 48318502219 passed | Disconnect/retry browser QA missing. | Route fault injection. |
+| FILE-01 | Files | P1 | PDF parsing is page/character bounded and Unicode-safe. | #449 / 681cf0e · draft | 716 tests + optimized build | Malformed/encrypted real fixtures missing. | Add fixture corpus. |
+| FILE-02 | Files | P1 | DOCX/XLSX round trips preserve structure and formulas. | #451 partial | Base tests/build passed | Round-trip fixture suite incomplete. | Continue FILE-04/05. |
+| IMG-01 | Creative/image | P1 | Prompt/reference handling preserves constraints within provider limits. | main partial | Offline prompt-budget tests | No paid-output fidelity proof. | Build offline evaluation set. |
+| VID-03 | Creative/video | P1 | Storyboard continuity preserves subject, props, action and camera. | main partial | Storyboard/preflight tests | No generated sample proof. | Expand offline fixtures. |
+| LANG-01 | Multilingual | P1 | Mixed scripts and transliteration preserve intent. | #437 partial | 710 tests/build reported | Native-speaker review missing. | Add Kannada/Hindi/Urdu review. |
+| LANG-02 | Voice | P1 | Speech locale fallback avoids stale callbacks and script switches. | main partial | Adapter tests present | Physical-device QA missing. | Test stop/restart and fallback. |
+| BUILD-01 | Self-build | P0 | Self-build runs only approved, isolated, bounded tasks with durable audit. | main; gated | Policy/contract tests exist | Worker, trigger and durable logs unverified. | Audit readiness; do not bypass gate. |
+| MOTION-01 | Assistance UX | P2 | Assistance animations respect reduced motion and avoid layout shift. | Queued | No scoped visual regression | Baseline missing. | Capture Assistance-only baseline. |
+| MOTION-02 | Assistance UX | P2 | Motion is keyboard/touch accessible and responsive. | main partial | Existing interaction tests | Device QA missing. | Add focus/touch/viewport tests. |
+| UNIV-01 | Universe | P1 | Planets are spatially legible with distinct surfaces and responsive framing. | #440 / 3c7e520 · draft | 714 tests; exact-head workflow passed | Visual/mobile QA still needed. | Verify latest preview and WebGL. |
+| FLOW-01 | Flow | P0 | Builder creates/saves/restores drafts and submits review requests only. | #439 / 94218dc · draft | Flow/Shield tests/build passed on prior head | Independent reviewer boundary unresolved. | Resolve approval RPC safely. |
+| SHIELD-01 | Shield | P0 | Evidence and incident contracts are bounded, tenant-filtered and immutable. | #438 / 6f0f54c · draft | Flow/Shield quality gate passed | Trusted actor integration missing. | Implement authenticated route boundary. |
+| STUDENT-01 | Protected invariant | P2 | Student Mode layout, learning and data behavior remain unchanged. | No branch by design | Protected-path policy only | No visual changes authorized. | Keep untouched. |
+| VOICE-01 | Voice | P1 | Interruption, cancellation and playback errors recover predictably. | main partial | Speech adapter unit tests | Native device behavior unverified. | Add interruption contract tests. |
+| CORE-02 | Core | P0 | Persistence failures do not lose, reorder or duplicate messages. | main partial | Existing helper tests | Signed-in route fault injection missing. | Add persistence failure matrix. |
+| IMG-02 | Creative/image | P1 | PNG/JPEG/WebP signatures and truncation envelopes are validated. | #453 / 4d04b2a · draft | Exact-head workflows passed; preview READY | No full decode or browser QA. | Add decode boundary tests. |
+| VID-04 | Creative/video | P0 | Saved video reopens through fresh owner-scoped URL. | #444 / 1daf100 · draft | Three workflows passed | No real MP4 or signed-in reopen QA. | Browser save→Files→open test. |
+| FILE-03 | Files | P1 | Read/delete/analyze enforce owner-first access and bounds. | #450 / c5afea3 · draft | Exact-head run 48326482774 passed | Two-account browser QA missing. | Add cross-account acceptance. |
+| AUTH-02 | Sign-in | P0 | Confirmation resend is non-enumerating and server-rate-limited. | main partial | Helper tests exist | SMTP delivery protected/unverified. | Mock lifecycle tests only. |
+| AUTH-03 | Sign-in | P0 | Callback exceptions fail closed to same-origin recovery. | #441 / d3d4161 · draft | Exact-head run 48314231198 passed | Expiry/replay browser QA missing. | Add expiry/replay tests. |
+| REL-01 | Release | P0 | Release evidence separates CI, preview, runtime, device and provider proof. | main + #443 | Runtime query had no error groups | Manual/provider gates remain. | Reconcile each PR by exact SHA. |
+
+## 25 additional independent assignments
+
+| ID | Workstream | Priority | Acceptance criteria | Status / branch / PR / commit | Exact-head evidence | Blocker | Next action |
+|---|---|---|---|---|---|---|---|
+| VID-05 | Creative/video | P1 | Readiness matrix distinguishes missing credentials, disabled gate, entitlement and provider errors without leaking secrets. | Queued; no branch | Not run | Depends VID-01; no paid calls. | Add pure readiness tests. |
+| VID-06 | Creative/video | P1 | Video artifacts validate container, size, duration and safe playback metadata before persistence. | Queued; no branch | Not run | No real provider artifact. | Add offline MP4 fixture tests. |
+| AUTH-04 | Sign-in | P0 | Password recovery, resend and callback use generic messages and safe same-origin redirects. | Queued; no branch | Not run | Auth config/SMTP protected. | Add mocked recovery lifecycle tests. |
+| CORE-03 | Core | P0 | Client disconnect and request abort stop upstream reads and settle persistence once. | Queued; no branch | Not run | Depends CORE-01/02. | Add abort/disconnect fault injection. |
+| CORE-04 | Core | P0 | Partial upstream failures and duplicate terminal SSE frames cannot duplicate or lose messages. | Queued; no branch | Not run | Depends CORE-03. | Add terminal-frame/idempotency tests. |
+| FILE-04 | Files | P1 | DOCX import/export preserves paragraphs, tables, headings and Unicode. | Queued; no branch | Not run | Parser fixtures needed. | Add DOCX round-trip fixtures. |
+| FILE-05 | Files | P1 | XLSX import/export preserves formulas, sheet names, cell types and workbook structure. | Queued; no branch | Not run | Depends FILE-02. | Add XLSX round-trip fixtures. |
+| IMG-03 | Creative/image | P1 | Offline evaluation checks prompt adherence, reference identity, composition and artifact metadata without paid inference. | Queued; no branch | Not run | Provider calls not authorized. | Create deterministic evaluation fixtures. |
+| LANG-03 | Multilingual | P1 | Kannada, Hindi and Urdu mixed-script/transliteration retain chosen language and script. | Queued; no branch | Not run | Native-speaker review later. | Add code-switch regression matrix. |
+| LANG-04 | Voice | P1 | Speech locale fallback, interruption and stale callbacks work across supported browsers. | Queued; no branch | Not run | Physical-device QA required. | Add adapter lifecycle tests. |
+| BUILD-02 | Self-build | P0 | Worker readiness reports each gate independently and fails closed on missing owner, credentials or trigger. | Queued; no branch | Not run | Worker remains gated. | Audit worker route and readiness tests. |
+| BUILD-03 | Self-build | P0 | Sandbox enforces allowlisted paths, immutable protected paths, runtime bounds and cancellation. | Queued; no branch | Not run | No worker activation. | Add path-policy/cancellation tests. |
+| BUILD-04 | Self-build | P0 | Task claim, renew, retry, checkpoint and completion use atomic leases and immutable audit events. | Queued; no branch | Not run | Persistence adapter/migration review required. | Disposable DB concurrency tests only. |
+| UNIV-02 | Universe | P1 | WebGL context loss, visibility pause, resize and reduced-motion remain stable on desktop/mobile profiles. | Queued; no branch | Not run | Browser/GPU QA required. | Add lifecycle tests/performance budgets. |
+| UNIV-03 | Universe assets | P1 | Astronaut uses genuine alpha asset; runtime white-matte flood-fill workaround is removed. | Queued; no branch | Not run | Approved transparent asset required. | Audit asset provenance and acceptance. |
+| FLOW-02 | Flow | P0 | Authenticated routes resolve actor and workspace membership server-side; spoofed tenant/role fails closed. | Queued; no branch | Not run | Approved membership resolver/schema unknown; no production DDL. | Inspect schema read-only; injectable resolver tests. |
+| FLOW-03 | Flow | P0 | Reviewer identity, owner scope, revision and approval evidence are server-verified, separate from editor requests. | Queued; no branch | Not run | Current owner-only RPC insufficient; migration history unresolved. | Design reviewer authorization contract. |
+| FLOW-04 | Flow | P1 | Runs persist bounded run/step state with idempotency, retries, cancellation and evidence-backed completion. | Queued; no branch | Not run | No external execution until approved. | Dry-run persistence contract/concurrency tests. |
+| FLOW-05 | Flow | P1 | Builder supports starter search, draft edit, save/restore, review request and accessible status across viewports. | #439 partial | Prior tests passed; browser QA open | Exact-head preview and signed-in acceptance missing. | Complete browser acceptance. |
+| SHIELD-02 | Shield | P0 | Routes resolve verified actor and tenant membership server-side; cross-tenant requests fail closed. | Queued; no branch | Not run | Membership resolver/schema unresolved. | Injectable auth/membership route tests. |
+| SHIELD-03 | Shield | P0 | Event ledger persists immutable, deduplicated, tenant-scoped events with bounded pagination. | Queued; no branch | Not run | No production schema/RLS changes authorized. | Persistence adapter and disposable DB tests. |
+| SHIELD-04 | Shield | P1 | Control evidence records source, time, scope, freshness and reviewer; stale/missing evidence appears as a gap. | Queued; no branch | Not run | No live scanning claim. | Evidence freshness/review tests. |
+| REL-02 | Release | P0 | Each release candidate links exact commit, CI, matching preview SHA, runtime window and manual QA state. | Queued; no branch | Not run | Vercel quota/rate limits. | Add release evidence consistency checker. |
+| REL-03 | Release | P0 | Production migration history is reconciled against repo migrations before any schema deployment. | Queued; no branch | Read-only audit only | Known ledger mismatch; no push authorized. | Produce drift report and repair plan. |
+| FLOW-06 | Flow | P1 | Flow review lifecycle exposes requested, approved, rejected, expired and revoked states with immutable revision-linked evidence. | Queued; no branch | Not run | Depends FLOW-02/03. | Add lifecycle transition and race tests. |
+
+## Execution order
+
+1. **Flow and Shield P0:** trusted server actor/tenant resolution, independent reviewer approval, durable run/event lifecycle, concurrency tests and evidence freshness. No external workflow execution, network scanning or automated remediation.
+2. **Self-build P0:** readiness, sandbox policy, atomic lease/checkpoint/retry and owner-bound dry-run dispatch. Keep disabled until every gate is verified.
+3. **Core, sign-in and video P0:** route fault injection, idempotent persistence, safe recovery and provider-free artifact diagnostics.
+4. **Files, language/voice, Universe and Assistance:** deterministic fixtures, then exact-head preview and real browser/device QA.
+
+## Ledger invariants
+
+- Assignment count: **50**.
+- Existing stable IDs preserved: VID-01, VID-02, AUTH-01, CORE-01, FILE-01, FILE-02, IMG-01, VID-03, LANG-01, LANG-02, BUILD-01, MOTION-01, MOTION-02, UNIV-01, FLOW-01, SHIELD-01, STUDENT-01, VOICE-01, CORE-02, IMG-02, VID-04, FILE-03, AUTH-02, AUTH-03, REL-01.
+- New stable IDs added: VID-05, VID-06, AUTH-04, CORE-03, CORE-04, FILE-04, FILE-05, IMG-03, LANG-03, LANG-04, BUILD-02, BUILD-03, BUILD-04, UNIV-02, UNIV-03, FLOW-02, FLOW-03, FLOW-04, FLOW-05, SHIELD-02, SHIELD-03, SHIELD-04, REL-02, REL-03, FLOW-06.
+- All tasks are owned by the Aahana engineering workstream; actual in-product worker execution must be proven separately through durable task records and worker logs.
+- A task is verified only after its own acceptance criteria and evidence are complete. CI success alone does not establish live functionality.
