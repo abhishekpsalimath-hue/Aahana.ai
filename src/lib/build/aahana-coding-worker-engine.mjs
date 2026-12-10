@@ -1,4 +1,4 @@
-import { AAHANA_WORKSTREAM_REGISTRY, isAahanaWorkstreamPathAllowed } from "./workstream-registry.mjs";
+import { AAHANA_WORKSTREAM_REGISTRY, isAahanaAutonomousCodingPathAllowed } from "./workstream-registry.mjs";
 import { getDailyAutonomousBacklogSignals } from "./daily-autonomous-backlog.mjs";
 
 const DEFAULT_LEASE_MS = 5 * 60 * 1000;
@@ -49,7 +49,7 @@ function validateEvidence(evidence, task, repositoryFullName) {
     throw new Error("Coding evidence is incomplete or failed the draft-PR contract.");
   }
   for (const path of evidence.changedFiles) {
-    if (!isAahanaWorkstreamPathAllowed(task.workstream, path)) {
+    if (!isAahanaAutonomousCodingPathAllowed(task.workstream, path)) {
       throw new Error("The coding executor changed a path outside the task workstream allowlist.");
     }
   }
