@@ -7,7 +7,7 @@ test("exposes exactly 50 versioned tasks across the writable Aahana workstreams"
   const signals = getDailyAutonomousBacklogSignals({ date: "2026-12-04", now: 1000 });
   assert.equal(AAHANA_DAILY_AUTONOMOUS_BACKLOG_SIZE, 50);
   assert.equal(signals.length, 50);
-  assert.equal(new Set(signals.map((item) => item.idempotencyKey)).size, 25);
+  assert.equal(new Set(signals.map((item) => item.idempotencyKey)).size, 50);
   assert.equal(new Set(signals.map((item) => item.workstream)).size, 8);
   assert.equal(signals.some((item) => item.workstream === "flow"), true);
   assert.equal(signals.some((item) => item.workstream === "shield"), true);
