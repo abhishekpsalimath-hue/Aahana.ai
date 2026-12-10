@@ -9,6 +9,7 @@ const finalize = readFileSync(routePath("finalize"), "utf8");
 const fail = readFileSync(routePath("fail"), "utf8");
 const codegen = readFileSync(new URL("./aahana-coding-codegen.mjs", import.meta.url), "utf8");
 const runtime = readFileSync(new URL("./aahana-worker-route-runtime.mjs", import.meta.url), "utf8");
+const workflow = readFileSync(new URL("../../../.github/workflows/aahana-autonomous-coding-worker.yml", import.meta.url), "utf8");
 
 test("claim and code generation routes require scoped GitHub Actions OIDC", () => {
   for (const route of [claim, generate, finalize, fail]) {
@@ -40,6 +41,10 @@ test("finalization verifies successful CI, exact draft PR, and changed-file allo
   assert.ok(finalize.includes('job.name === "coding"'));
   assert.ok(finalize.includes('codingJob.conclusion !== "success"'));
   assert.ok(finalize.includes("pullRequest.draft !== true"));
+  assert.ok(finalize.includes('request.headers.get("x-aahana-github-token")'));
+  assert.ok(finalize.includes('Authorization: "Bearer " + token'));
+  assert.ok(workflow.includes("GH_TOKEN: ${{ github.token }}"));
+  assert.ok(workflow.includes('-H @"$RUNNER_TEMP/github-api-header"'));
   assert.ok(finalize.includes("pullRequest.base?.ref !== \"main\""));
   assert.ok(finalize.includes("isAahanaAutonomousCodingPathAllowed"));
   assert.ok(finalize.includes('"request-owner-review"'));
