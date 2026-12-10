@@ -2,24 +2,47 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 
-const route = readFileSync(new URL("../../app/api/agent/worker/coding/route.js", import.meta.url), "utf8");
+const routePath = (part) => new URL("../../app/api/agent/worker/coding/" + part + "/route.js", import.meta.url);
+const claim = readFileSync(routePath("claim"), "utf8");
+const generate = readFileSync(routePath("generate"), "utf8");
+const finalize = readFileSync(routePath("finalize"), "utf8");
+const fail = readFileSync(routePath("fail"), "utf8");
 
-test("coding worker is Preview-only and requires independent explicit flags", () => {
-  assert.ok(route.includes('process.env.VERCEL_ENV !== "preview"'));
-  assert.ok(route.includes('process.env.AAHANA_AUTONOMOUS_ORCHESTRATION_ENABLED === "true"'));
-  assert.ok(route.includes('process.env.AAHANA_WORKER_ENABLED === "true"'));
-  assert.ok(route.includes('process.env.AAHANA_CODING_WORKER_ENABLED === "true"'));
+test("claim and code generation routes require scoped GitHub Actions OIDC", () => {
+  for (const route of [claim, generate, finalize, fail]) {
+    assert.ok(route.includes("verifyAahanaGitHubActionsRequest"));
+    assert.ok(route.includes('workflowFile: "aahana-autonomous-coding-worker.yml"'));
+    assert.ok(route.includes("AAHANA_CODING_WORKER_ENABLED"));
+  }
 });
 
-test("coding worker requires server-side credentials and no task body", () => {
-  assert.ok(route.includes("AAHANA_GITHUB_PRIVATE_KEY"));
-  assert.ok(route.includes("GROQ_API_KEY"));
-  assert.ok(route.includes("SUPABASE_SECRET_KEY"));
-  assert.ok(!route.includes("request.json("));
-  assert.ok(!route.includes("searchParams"));
+test("claim route derives owner and worker identity server-side and excludes Student Mode", () => {
+  assert.ok(claim.includes("getAahanaWorkerOwnerId"));
+  assert.ok(claim.includes("identity.workerId"));
+  assert.ok(claim.includes('entry.id !== "student-mode"'));
+  assert.ok(claim.includes("leaseExpiresAt: now + 12 * 60 * 1000"));
+  assert.ok(!claim.includes("request.json("));
 });
 
-test("worker cannot approve its own generated task", () => {
-  assert.ok(route.includes("verifyOwnerDecision: async () => false"));
-  assert.ok(route.includes("leaseDurationMs: 240_000"));
+test("generation route uses the server-side Groq code generator", () => {
+  assert.ok(generate.includes("generateAahanaCodeEdits"));
+  assert.ok(generate.includes("GROQ_API_KEY"));
+  assert.ok(generate.includes("record.task.lease?.workerId !== identity.workerId"));
+  assert.ok(!generate.includes("@vercel/sandbox"));
+});
+
+test("finalization verifies successful CI, exact draft PR, and changed-file allowlists", () => {
+  assert.ok(finalize.includes('job.name === "coding"'));
+  assert.ok(finalize.includes('codingJob.conclusion !== "success"'));
+  assert.ok(finalize.includes("pullRequest.draft !== true"));
+  assert.ok(finalize.includes("pullRequest.base?.ref !== \"main\""));
+  assert.ok(finalize.includes("isAahanaWorkstreamPathAllowed"));
+  assert.ok(finalize.includes('"request-owner-review"'));
+  assert.ok(!finalize.includes('"complete"'));
+});
+
+test("failure route releases retryable tasks and never approves or completes them", () => {
+  assert.ok(fail.includes('record.task.attempt >= record.task.maxAttempts ? "fail" : "release"'));
+  assert.ok(!fail.includes('"approve"'));
+  assert.ok(!fail.includes('"complete"'));
 });
