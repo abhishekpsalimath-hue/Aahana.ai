@@ -67,6 +67,10 @@ jobs:
         env:
           PGPASSWORD: postgres
         run: psql -v ON_ERROR_STOP=1 -h localhost -U postgres -d aahana_ci -f supabase/migrations/20261208000100_aahana_list_owned_agent_tasks_v2.sql
+      - name: Apply isolated draft-change claim migration to disposable PostgreSQL
+        env:
+          PGPASSWORD: postgres
+        run: psql -v ON_ERROR_STOP=1 -h localhost -U postgres -d aahana_ci -f supabase/migrations/20261210020000_aahana_claim_draft_change_agent_task_v1.sql
       - name: Exercise enqueue, idempotency, owner isolation, claims and lease recovery
         env:
           PGPASSWORD: postgres
@@ -75,6 +79,10 @@ jobs:
         env:
           PGPASSWORD: postgres
         run: psql -v ON_ERROR_STOP=1 -h localhost -U postgres -d aahana_ci -f supabase/tests/aahana-agent-task-list-v2.sql
+      - name: Verify draft-change claim is separate and owner approval is not bypassed
+        env:
+          PGPASSWORD: postgres
+        run: psql -v ON_ERROR_STOP=1 -h localhost -U postgres -d aahana_ci -f supabase/tests/aahana-draft-change-claim-v1.sql
       - name: Verify concurrent claims use SKIP LOCKED
         env:
           DATABASE_URL: postgresql://postgres:postgres@localhost:5432/aahana_ci
