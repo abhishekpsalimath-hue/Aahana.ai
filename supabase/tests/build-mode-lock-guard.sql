@@ -22,6 +22,7 @@ create table public.projects (
   status text not null default 'active'
 );
 
+\ir ../migrations/20261118000100_aahana_build_locks.sql
 \ir ../migrations/20261210010000_aahana_build_mode_project_lock_v1.sql
 
 insert into auth.users(id) values
