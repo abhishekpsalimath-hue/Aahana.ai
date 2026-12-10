@@ -773,7 +773,7 @@ if(uSurfaceStyle<.5){
       if (!object.userData.universeName) object.userData.universeName = name;
     });
 
-    // A deliberately sparse, multi-scale starfield: preserve cosmic depth while leaving generous dark space.
+    // A clearly legible, multi-scale starfield: visible foreground stars plus deep-field density.
     const starLayers=[];
     const starColors=[new THREE.Color(0xffffff),new THREE.Color(0xc9b4ff),new THREE.Color(0x8ed9ed),new THREE.Color(0xffd8ed)];
     const addStarLayer=(count,depth,spread,size,opacity)=>{
@@ -793,11 +793,11 @@ if(uSurfaceStyle<.5){
       });
       const points=new THREE.Points(geometry,material); universe.add(points); starLayers.push({points,material,depth});
     };
-    addStarLayer(compact?560:1040,-9,58,compact?1.25:1.45,.56);
-    addStarLayer(compact?310:560,-25,76,compact?.95:1.1,.38);
-    addStarLayer(compact?145:260,-48,100,compact?.8:.9,.24);
+    addStarLayer(compact?760:1480,-9,58,compact?1.55:1.8,.78);
+    addStarLayer(compact?440:820,-25,76,compact?1.15:1.3,.58);
+    addStarLayer(compact?220:420,-48,100,compact?.95:1.05,.38);
     // A fourth, ultra-distant pin-star layer reinforces the sense of immense depth.
-    addStarLayer(compact?70:140,-76,118,compact?.62:.72,.18);
+    addStarLayer(compact?110:220,-76,118,compact?.78:.88,.28);
 
     // A restrained volumetric dust field fills the gaps between star layers.
     // One point-cloud draw call adds depth without creating hundreds of meshes.
@@ -1192,11 +1192,11 @@ if(uSurfaceStyle<.5){
       camera.lookAt(cameraTarget);
       if (!reducedMotion) {
         // The cosmos moves around the observer: slow parallax, drifting clouds and stellar light.
-        const approach = 0.5 - 0.5 * Math.cos(elapsed * 0.075);
+        const approach = 0.5 - 0.5 * Math.cos(elapsed * 0.14);
         // A real, legible forward arrival: the complete spatial field advances toward
         // the observer, then eases back before the next approach cycle.
-        universeFlow.position.z = 1.4 + approach * 3.8;
-        universeFlow.scale.setScalar(1.025 + approach * 0.045);
+        universeFlow.position.z = 1.4 + approach * 7.2;
+        universeFlow.scale.setScalar(1.025 + approach * 0.095);
         universe.rotation.y = Math.sin(elapsed * 0.035) * 0.018 + pointer.x * 0.035;
         universe.rotation.x = Math.sin(elapsed * 0.025) * 0.009 - pointer.y * 0.025;
         nebulaMaterials.forEach((material, index) => { material.uniforms.uTime.value = elapsed + index * 7.0; });
