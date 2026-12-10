@@ -23,7 +23,7 @@ export function createAahanaWorkerTaskRepository(env = process.env) {
   if (!aahanaCodingWorkerEnvironmentReady(env)) {
     throw new Error("The coding worker requires a dedicated isolated Preview Supabase project; production database credentials are not accepted.");
   }
-    ? env.AAHANA_WORKER_SUPABASE_URL.trim().replace(/\/+$/, "")
+  const url = env.AAHANA_WORKER_SUPABASE_URL.trim().replace(/\/+$/, "");
   const secret = env.AAHANA_WORKER_SUPABASE_SECRET_KEY;
   const client = createSupabaseClient(url, secret, {
     auth: { autoRefreshToken: false, persistSession: false, detectSessionInUrl: false },
