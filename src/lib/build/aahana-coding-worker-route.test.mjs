@@ -7,6 +7,7 @@ const claim = readFileSync(routePath("claim"), "utf8");
 const generate = readFileSync(routePath("generate"), "utf8");
 const finalize = readFileSync(routePath("finalize"), "utf8");
 const fail = readFileSync(routePath("fail"), "utf8");
+const codegen = readFileSync(new URL("./aahana-coding-codegen.mjs", import.meta.url), "utf8");
 
 test("claim and code generation routes require scoped GitHub Actions OIDC", () => {
   for (const route of [claim, generate, finalize, fail]) {
@@ -26,7 +27,8 @@ test("claim route derives owner and worker identity server-side and excludes Stu
 
 test("generation route uses the server-side Groq code generator", () => {
   assert.ok(generate.includes("generateAahanaCodeEdits"));
-  assert.ok(generate.includes("GROQ_API_KEY"));
+  assert.ok(codegen.includes("GROQ_API_KEY"));
+  assert.ok(codegen.includes("https://api.groq.com/openai/v1/chat/completions"));
   assert.ok(generate.includes("record.task.lease?.workerId !== identity.workerId"));
   assert.ok(!generate.includes("@vercel/sandbox"));
 });
