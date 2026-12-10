@@ -136,6 +136,7 @@ The Preview Supabase project must first receive the reviewed orchestration v2 mi
 
 - The current Vercel environment inventory does not contain the dedicated `AAHANA_WORKER_SUPABASE_URL`, `AAHANA_WORKER_SUPABASE_SECRET_KEY`, `AAHANA_WORKER_ENVIRONMENT`, owner UUID or the four worker/queue feature flags.
 - The existing Preview `SUPABASE_SECRET_KEY` is not accepted as a substitute; its paired Supabase URL is shared with the regular app environment and is not proven to be an isolated database.
+- Supabase project inventory shows the Aahana project is the active Aahana database, the other active test project belongs to SavorA and must not be repurposed, and the remaining generic project is inactive. No active dedicated Aahana worker-staging project is currently available.
 - The GitHub repository variable `AAHANA_API_BASE_URL` must be set to a reviewed Preview deployment URL. The exact-head Vercel Preview deployment is currently blocked by the project's deployment-rate limit.
 - The separate draft-change claim migration `20261210020000_aahana_claim_draft_change_agent_task_v1.sql` is part of the open implementation PR and has not been applied to Production.
 - No task has been persisted, claimed or executed by this in-product worker. Repository engineering and CI runs are not evidence of Aahana runtime execution.
