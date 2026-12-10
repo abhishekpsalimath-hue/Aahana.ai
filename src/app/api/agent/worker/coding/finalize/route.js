@@ -22,6 +22,7 @@ async function githubJson(path, token) {
   const response = await fetch("https://api.github.com" + path, {
     headers: { Authorization: "Bearer " + token, Accept: "application/vnd.github+json", "X-GitHub-Api-Version": "2022-11-28" },
     cache: "no-store",
+    signal: AbortSignal.timeout(10_000),
   });
   if (!response.ok) throw new Error("GitHub evidence lookup failed with HTTP " + response.status + ".");
   return response.json();
@@ -66,7 +67,10 @@ export async function POST(request) {
     if (!workstream) return json({ error: "The task workstream is not writable." }, 403);
 
     const run = await githubJson("/repos/" + REPOSITORY + "/actions/runs/" + identity.runId, githubToken);
-    if (String(run.id) !== identity.runId || run.head_branch !== "main" || run.event !== identity.eventName) {
+    const expectedWorkflowPath = ".github/workflows/aahana-autonomous-coding-worker.yml@refs/heads/main";
+    if (String(run.id) !== identity.runId || String(run.run_attempt) !== identity.runAttempt ||
+        run.path !== expectedWorkflowPath || run.repository?.full_name !== REPOSITORY ||
+        run.head_branch !== "main" || run.event !== identity.eventName) {
       return json({ error: "The GitHub Actions run does not match the verified worker identity." }, 403);
     }
     const jobs = await githubJson("/repos/" + REPOSITORY + "/actions/runs/" + identity.runId + "/jobs?per_page=100", githubToken);
