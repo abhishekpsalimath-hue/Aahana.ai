@@ -8,7 +8,7 @@
 const entries = [
   { id: "core-assistant", label: "Core Assistant", allowedActionScopes: ["read-only", "draft-change"], writablePathPrefixes: ["src/app/api/chat/", "src/lib/chat/", "src/app/assistant-workspace.jsx"] },
   { id: "creative-intelligence", label: "Creative Intelligence", allowedActionScopes: ["read-only", "draft-change"], writablePathPrefixes: ["src/lib/creative/", "src/app/api/images/", "src/app/api/videos/"] },
-  { id: "autonomous-agent", label: "Autonomous Agent", allowedActionScopes: ["read-only", "draft-change"], writablePathPrefixes: ["src/lib/build/"] },
+  { id: "autonomous-agent", label: "Autonomous Agent", allowedActionScopes: ["read-only", "draft-change"], writablePathPrefixes: ["src/lib/build/", "src/app/api/agent/worker/coding/route.js", "src/app/api/agent/tasks/daily-enqueue/route.js"] },
   { id: "flow", label: "Flow", allowedActionScopes: ["read-only", "draft-change"], writablePathPrefixes: ["src/lib/flow/", "src/app/api/flow/"] },
   { id: "shield", label: "Shield", allowedActionScopes: ["read-only", "draft-change"], writablePathPrefixes: ["src/lib/shield/", "src/app/api/shield/"] },
   { id: "student-mode", label: "Student Mode", allowedActionScopes: ["read-only"], writablePathPrefixes: [] },
