@@ -492,9 +492,9 @@ if(uSurfaceStyle<.5){
       const material = new THREE.ShaderMaterial({
         transparent:true, side:THREE.BackSide, blending:THREE.AdditiveBlending,
         depthWrite:false,
-        uniforms:{uTint:{value:new THREE.Color(tint)}},
+        uniforms:{uTint:{value:new THREE.Color(tint)},uTime:{value:0}},
         vertexShader:atmosphereVertex,
-        fragmentShader:"varying vec3 vNormal; varying vec3 vView; uniform vec3 uTint; void main(){float rim=pow(1.0-max(dot(normalize(vNormal),normalize(vView)),0.0),3.2);float glow=smoothstep(.12,.92,rim);gl_FragColor=vec4(uTint,glow*.42);}"
+        fragmentShader:"varying vec3 vNormal; varying vec3 vView; uniform vec3 uTint; uniform float uTime; void main(){float facing=max(dot(normalize(vNormal),normalize(vView)),0.0);float rim=pow(1.0-facing,3.2);float glow=smoothstep(.12,.92,rim);float limb=pow(1.0-facing,1.35);float breathe=.94+.06*sin(uTime*.42);float shimmer=.97+.03*sin(uTime*1.7+rim*18.0);vec3 edgeTint=mix(uTint,vec3(.56,.88,1.0),smoothstep(.42,.9,limb)*.24);gl_FragColor=vec4(edgeTint,glow*.42*breathe*shimmer);}"
       });
       const shell = new THREE.Mesh(new THREE.SphereGeometry(planet.geometry.parameters.radius*scale,compact?24:40,compact?18:30),material);
       shell.position.copy(planet.position);
@@ -507,6 +507,7 @@ if(uSurfaceStyle<.5){
     const atmosphereD=makeAtmosphere(planetD,0xc4a0ef,1.055);
     const atmosphereE=makeAtmosphere(planetE,0x9adff5,1.075);
     const atmosphereF=makeAtmosphere(planetF,0xff6b37,1.045);
+    const atmosphereMaterials=[atmosphereA,atmosphereB,atmosphereC,atmosphereD,atmosphereE,atmosphereF].map((shell)=>shell.material);
     planetA.userData.universeName = "Violet planet";
     planetB.userData.universeName = "Ocean planet";
     moon.userData.universeName = "Moon";
@@ -1153,6 +1154,7 @@ if(uSurfaceStyle<.5){
         universe.rotation.x = Math.sin(elapsed * 0.025) * 0.009 - pointer.y * 0.025;
         nebulaMaterials.forEach((material, index) => { material.uniforms.uTime.value = elapsed + index * 7.0; });
         auroraMaterials.forEach((material, index) => { material.uniforms.uTime.value = elapsed + index * 11.0; });
+        atmosphereMaterials.forEach((material, index) => { material.uniforms.uTime.value = elapsed + index * 2.3; });
         galaxyMaterial.uniforms.uTime.value = elapsed;
         ellipticalGalaxyMaterial.uniforms.uTime.value = elapsed;
         barredGalaxy.userData.galaxyMaterial.uniforms.uTime.value = elapsed;
