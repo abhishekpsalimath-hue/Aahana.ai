@@ -10,8 +10,11 @@ const task = claim.task;
 if (!task || task.actionScope !== "draft-change" || task.workstream === "student-mode") {
   throw new Error("Claimed task is outside the autonomous coding policy.");
 }
-const tracked = execFileSync("git", ["ls-files"], { encoding: "utf8", maxBuffer: 5 * 1024 * 1024 })
-  .split("\n").map((value) => value.trim()).filter(Boolean);
+const tracked = execFileSync("git", ["ls-files", "--stage"], { encoding: "utf8", maxBuffer: 5 * 1024 * 1024 })
+  .split("\n").map((line) => {
+    const match = /^(100644|100755) [a-f0-9]+ 0\\t(.+)$/.exec(line);
+    return match ? match[2] : null;
+  }).filter(Boolean);
 const allowed = (path) => path === "package.json" || isAahanaAutonomousCodingPathAllowed(task.workstream, path);
 const safe = (path) => {
   try { validateWorkspacePath(path); } catch { return false; }
