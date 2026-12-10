@@ -72,3 +72,16 @@ test("rejects non-Groq providers and secret-bearing or cross-workstream context"
     contextFiles: [{ path: "package.json", content: "{}" }, { path: ".env.production", content: "secret" }],
   }), /not permitted|Secret-bearing/);
 });
+
+test("rejects autonomous edits to OIDC, queue, registry and policy enforcement", () => {
+  for (const path of [
+    "src/lib/build/github-actions-oidc.mjs",
+    "src/lib/build/sandbox-policy.mjs",
+    "src/lib/build/workstream-registry.mjs",
+    "src/app/api/agent/worker/coding/claim/route.js",
+  ]) {
+    assert.throws(() => validateAahanaGeneratedFiles([
+      { path, content: "export const unsafe = true;" },
+    ], "autonomous-agent"), /outside the workstream/);
+  }
+});
