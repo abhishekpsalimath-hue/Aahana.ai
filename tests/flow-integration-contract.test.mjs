@@ -90,3 +90,33 @@ test("forged snapshots and unsupported transitions are denied", () => {
     tenantId: "tenant-a", requiredScope: "email.read",
   }).allowed, false);
 });
+
+test("grant validation fails closed for hostile proxies and inherited records", () => {
+  const hostileRecord = new Proxy({}, {
+    ownKeys() { throw new Error("blocked ownKeys"); },
+  });
+  const hostileScopes = new Proxy(["email.read"], {
+    getOwnPropertyDescriptor() { throw new Error("blocked descriptor"); },
+  });
+  assert.equal(validateIntegrationGrant(hostileRecord).valid, false);
+  assert.equal(validateIntegrationGrant(validGrant({ scopes: hostileScopes })).valid, false);
+  const inherited = Object.assign(Object.create({ inherited: true }), validGrant());
+  assert.equal(validateIntegrationGrant(inherited).valid, false);
+});
+
+test("pending grant cancellation rejects invalid and non-canonical timestamps", () => {
+  const pending = validateIntegrationGrant(validGrant()).connection;
+  for (const cancelledAt of [
+    "2026-02-30T00:00:00.000Z",
+    "2026-12-10T00:00:00+05:30",
+    "2026-12-10",
+    "not-a-date",
+  ]) {
+    const result = transitionIntegrationGrant(pending, "cancel", {
+      tenantId: "tenant-a",
+      requestedBy: "owner-1",
+      cancelledAt,
+    });
+    assert.equal(result.ok, false, `must reject non-canonical timestamp: ${cancelledAt}`);
+  }
+});
