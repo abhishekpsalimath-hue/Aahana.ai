@@ -5,10 +5,10 @@ import { runAahanaCodingWorkerCycle } from "./aahana-coding-worker-engine.mjs";
 const ownerId = "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa";
 const workerId = "coding-worker-01";
 const task = {
-  taskId: "2026-12-10:agent-worker-auth",
+  taskId: "agent-worker-auth",
   ownerId,
   workstream: "autonomous-agent",
-  idempotencyKey: "daily:2026-12-10:agent-worker-auth",
+  idempotencyKey: "backlog:v1:agent-worker-auth",
   title: "Implement authenticated worker entrypoint",
   actionScope: "draft-change",
   state: "claimed",
@@ -56,7 +56,7 @@ function fakeRepository(record = { revision: 2, task: { ...task } }) {
 function evidence(overrides = {}) {
   return {
     status: "draft-pr-created",
-    branch: "aahana/auto/2026-12-10-agent-worker-auth",
+    branch: "aahana/auto/agent-worker-auth",
     commitSha: "a".repeat(40),
     pullRequestNumber: 501,
     pullRequestUrl: "https://github.com/abhishekpsalimath-hue/Aahana.ai/pull/501",
