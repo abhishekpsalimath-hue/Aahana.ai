@@ -1,6 +1,6 @@
 import { execFileSync } from "node:child_process";
 import { readFileSync, writeFileSync } from "node:fs";
-import { isAahanaWorkstreamPathAllowed } from "../../src/lib/build/workstream-registry.mjs";
+import { isAahanaAutonomousCodingPathAllowed } from "../../src/lib/build/workstream-registry.mjs";
 import { validateWorkspacePath } from "../../src/lib/build/sandbox-policy.mjs";
 
 const [claimPath, outputPath] = process.argv.slice(2);
