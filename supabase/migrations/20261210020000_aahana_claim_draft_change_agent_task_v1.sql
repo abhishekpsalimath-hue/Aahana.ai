@@ -39,6 +39,7 @@ begin
     and t.orchestration_record is not null
     -- This worker may only claim draft changes; owner approval remains required before completion.
     and t.orchestration_record #>> '{task,actionScope}' = 'draft-change'
+    and t.orchestration_record #>> '{task,idempotencyKey}' like 'daily:%'
     and t.scheduled_at <= p_now
     and t.attempt_count < t.max_attempts
     and (
