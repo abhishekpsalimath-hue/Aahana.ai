@@ -12,7 +12,7 @@ if (!task || task.actionScope !== "draft-change" || task.workstream === "student
 }
 const tracked = execFileSync("git", ["ls-files", "--stage"], { encoding: "utf8", maxBuffer: 5 * 1024 * 1024 })
   .split("\n").map((line) => {
-    const match = /^(100644|100755) [a-f0-9]+ 0\\t(.+)$/.exec(line);
+    const match = /^(100644|100755) [a-f0-9]+ 0\t(.+)$/.exec(line);
     return match ? match[2] : null;
   }).filter(Boolean);
 const allowed = (path) => path === "package.json" || isAahanaAutonomousCodingPathAllowed(task.workstream, path);
