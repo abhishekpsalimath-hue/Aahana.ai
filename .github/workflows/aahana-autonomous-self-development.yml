@@ -2,7 +2,7 @@ name: Aahana Autonomous Self-Development Checks
 
 on:
   pull_request:
-    branches: [main]
+    branches: [main, feat/aahana-daily-50-persistent-queue-20261210]
     paths:
       - "src/lib/build/**"
       - "supabase/migrations/**"
