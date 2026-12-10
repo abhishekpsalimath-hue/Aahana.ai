@@ -6,7 +6,7 @@ import {
   getAahanaWorkerOwnerId,
   getAahanaWritableWorkstream,
 } from "@/lib/build/aahana-worker-route-runtime.mjs";
-import { isAahanaWorkstreamPathAllowed } from "@/lib/build/workstream-registry.mjs";
+import { isAahanaAutonomousCodingPathAllowed } from "@/lib/build/workstream-registry.mjs";
 
 export const runtime = "nodejs";
 export const maxDuration = 60;
@@ -83,7 +83,7 @@ export async function POST(request) {
     const files = await githubJson("/repos/" + REPOSITORY + "/pulls/" + pullRequestNumber + "/files?per_page=100");
     if (!Array.isArray(files) || files.length < 1 || files.length > 20 ||
         files.some((file) => typeof file.filename !== "string" ||
-          !isAahanaWorkstreamPathAllowed(record.task.workstream, file.filename))) {
+          !isAahanaAutonomousCodingPathAllowed(record.task.workstream, file.filename))) {
       return json({ error: "The pull request contains a path outside the task's workstream allowlist." }, 403);
     }
     const changedFiles = files.map((file) => file.filename);
