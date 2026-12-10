@@ -49,8 +49,12 @@ export async function POST(request) {
     const branch = body?.branch;
     const commitSha = body?.commitSha;
     const pullRequestNumber = body?.pullRequestNumber;
+    const expectedBranch = typeof taskId === "string"
+      ? "aahana/auto/" + taskId.toLowerCase().replace(/[^a-z0-9-]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 60)
+      : "";
     if (typeof taskId !== "string" || taskId.length > 120 ||
-        typeof branch !== "string" || !/^aahana\/auto\/[a-z0-9-]{1,80}$/.test(branch) ||
+        typeof branch !== "string" || branch !== expectedBranch ||
+        !/^aahana\\/auto\\/[a-z0-9-]{1,80}$/.test(branch) ||
         typeof commitSha !== "string" || !/^[0-9a-f]{40}$/i.test(commitSha) ||
         !Number.isSafeInteger(pullRequestNumber) || pullRequestNumber < 1) {
       return json({ error: "The coding worker supplied invalid pull-request evidence." }, 400);
