@@ -83,6 +83,22 @@ test("a later daily cycle reuses canonical tasks instead of duplicating them", a
   assert.equal(new Set([...repository.byKey.keys()]).size, 50);
 });
 
+test("recognizes legacy date-prefixed task IDs by their stable idempotency keys", async () => {
+  const repository = fakeRepository();
+  await persistDailyAutonomousQueue({
+    repository, ownerId, date: "2026-12-10", now: 1000,
+  });
+  for (const record of repository.byKey.values()) {
+    record.task.taskId = "2026-12-10:" + record.task.taskId;
+  }
+  const nextDay = await persistDailyAutonomousQueue({
+    repository, ownerId, date: "2026-12-11", now: 86_401_000,
+  });
+  assert.equal(nextDay.inserted, 0);
+  assert.equal(nextDay.alreadyPresent, 50);
+  assert.equal(repository.byKey.size, 50);
+});
+
 test("partial failures can safely resume through owner-scoped idempotency", async () => {
   const repository = fakeRepository();
   let fail = true;
