@@ -22,9 +22,11 @@ test("feeds the 50-item starter backlog into the daily bounded planner", () => {
   assert.equal(batch.executionStarted, false);
 });
 
-test("uses date-scoped idempotency and rejects invalid dates", () => {
+test("uses stable cross-day task identity and rejects invalid dates", () => {
   const first = getDailyAutonomousBacklogSignals({ date: "2026-12-04", now: 1000 });
   const second = getDailyAutonomousBacklogSignals({ date: "2026-12-05", now: 1000 });
-  assert.notEqual(first[0].idempotencyKey, second[0].idempotencyKey);
+  assert.equal(first[0].idempotencyKey, second[0].idempotencyKey);
+  assert.equal(first[0].id, second[0].id);
+  assert.match(first[0].idempotencyKey, /^backlog:v1:/);
   assert.throws(() => getDailyAutonomousBacklogSignals({ date: "04-12-2026", now: 1000 }), /canonical/);
 });
