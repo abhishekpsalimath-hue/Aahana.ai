@@ -21,7 +21,7 @@ test("claim route derives owner and worker identity server-side and excludes Stu
   assert.ok(claim.includes("getAahanaWorkerOwnerId"));
   assert.ok(claim.includes("identity.workerId"));
   assert.ok(claim.includes('entry.id !== "student-mode"'));
-  assert.ok(claim.includes("leaseExpiresAt: now + 12 * 60 * 1000"));
+  assert.ok(claim.includes("leaseExpiresAt: now + 14 * 60 * 1000"));
   assert.ok(!claim.includes("request.json("));
 });
 
