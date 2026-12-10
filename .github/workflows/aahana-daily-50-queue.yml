@@ -33,7 +33,9 @@ jobs:
           AAHANA_API_BASE_URL: ${{ vars.AAHANA_API_BASE_URL }}
         run: |
           test -n "$AAHANA_API_BASE_URL" || { echo "Set AAHANA_API_BASE_URL to a reviewed Vercel deployment URL." >&2; exit 1; }
+          printf 'Authorization: Bearer %s\n' "$OIDC_TOKEN" > "$RUNNER_TEMP/oidc-header"
+          chmod 600 "$RUNNER_TEMP/oidc-header"
           curl --fail-with-body --silent --show-error -X POST \
             "$AAHANA_API_BASE_URL/api/agent/tasks/daily-enqueue" \
-            -H "Authorization: Bearer $OIDC_TOKEN" \
+            -H @"$RUNNER_TEMP/oidc-header" \
             -H "Accept: application/json"
