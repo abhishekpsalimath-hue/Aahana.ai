@@ -13,8 +13,8 @@ const MAX_CONTEXT_CHARS = 50_000;
 const MAX_CONTEXT_FILES = 12;
 const MAX_GENERATED_FILES = 20;
 const MAX_GENERATED_BYTES = 2 * 1024 * 1024;
-const COMMAND_TIMEOUT = 220_000;
-const INSTALL_TIMEOUT = 150_000;
+const COMMAND_TIMEOUT = 180_000;
+const INSTALL_TIMEOUT = 120_000;
 
 function base64url(value) {
   return Buffer.from(value).toString("base64url");
@@ -253,7 +253,7 @@ export function createAahanaCodingExecutor({
       ...createSafeSandboxOptions({ name: sandboxName, projectId }),
       image: "vercel/sandbox/universal:latest",
       region: "bom1",
-      timeout: 260_000,
+      timeout: 280_000,
       persistent: false,
       networkPolicy: "deny-all",
       ...(signal ? { signal } : {}),
