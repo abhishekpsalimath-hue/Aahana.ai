@@ -90,6 +90,28 @@ function makeAdapter() {
       events.push({ ...auditEvent, ownerId, taskId: next.taskId, fromState: current.task.state, toState: "claimed", revision: record.revision });
       return record;
     },
+    async claimNextDraftChangeAtomic({ ownerId, workerId, workstream, now, leaseExpiresAt, auditEvent }) {
+      const candidate = [...rows.entries()].find(([index, record]) =>
+        index.startsWith(ownerId + "::") &&
+        record.task.workstream === workstream &&
+        record.task.actionScope === "draft-change" &&
+        workstream !== "student-mode" &&
+        ["queued", "checkpointed"].includes(record.task.state) &&
+        record.task.attempt < record.task.maxAttempts);
+      if (!candidate) return null;
+      const [index, current] = candidate;
+      const next = {
+        ...current.task,
+        state: "claimed",
+        attempt: current.task.attempt + 1,
+        updatedAt: now,
+        lease: { workerId, claimToken: "opaque-draft-claim-token", expiresAt: leaseExpiresAt },
+      };
+      const record = { revision: current.revision + 1, task: next };
+      rows.set(index, record);
+      events.push({ ...auditEvent, ownerId, taskId: next.taskId, fromState: current.task.state, toState: "claimed", revision: record.revision });
+      return record;
+    },
     async compareAndSwap({ ownerId, taskId, expectedRevision, nextRecord, auditEvent }) {
       const index = ownerId + "::" + taskId;
       const current = rows.get(index);
@@ -400,4 +422,32 @@ test("does not append an audit event when compare-and-swap loses a race", async 
   });
   assert.equal(stale.status, "conflict");
   assert.equal(adapter.events.length, before);
+});
+
+
+test("claims one draft-change task through the dedicated safe claim path", async () => {
+  const repository = createOrchestrationTaskRepository(makeAdapter());
+  await repository.enqueue(makeTask({ actionScope: "draft-change" }));
+  const claimed = await repository.claimNextDraftChange({
+    ownerId: "owner-1", workerId: "coding-worker", workstream: "core-assistant",
+    now: 110, leaseExpiresAt: 200,
+  });
+  assert.equal(claimed.task.actionScope, "draft-change");
+  assert.equal(claimed.task.state, "claimed");
+  assert.equal(claimed.task.lease.workerId, "coding-worker");
+  assert.equal(claimed.task.ownerApproval, null);
+});
+
+test("draft-change claim path never claims read-only tasks or Student Mode", async () => {
+  const repository = createOrchestrationTaskRepository(makeAdapter());
+  await repository.enqueue(makeTask({ actionScope: "read-only" }));
+  const noDraft = await repository.claimNextDraftChange({
+    ownerId: "owner-1", workerId: "coding-worker", workstream: "core-assistant",
+    now: 110, leaseExpiresAt: 200,
+  });
+  assert.equal(noDraft, null);
+  await assert.rejects(repository.claimNextDraftChange({
+    ownerId: "owner-1", workerId: "coding-worker", workstream: "student-mode",
+    now: 110, leaseExpiresAt: 200,
+  }), /writable workstreams/);
 });
