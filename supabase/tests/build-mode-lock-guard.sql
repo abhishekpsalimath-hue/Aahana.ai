@@ -53,7 +53,7 @@ begin
       and contype = 'f' and pg_get_constraintdef(oid) like 'FOREIGN KEY (project_id)%'
   ) then raise exception 'Project ownership foreign key was not installed'; end if;
 end;
-$;
+$$;
 
 insert into auth.users(id) values
   ('00000000-0000-4000-8000-000000000001'),
