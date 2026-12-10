@@ -102,7 +102,7 @@ This library is **not an active worker endpoint**. It must not be called from a 
 
 ### Intended operating loop
 
-- The canonical daily backlog contains exactly 50 unique, date-scoped tasks across the registered writable workstreams. All 50 current proposals use the `draft-change` scope; Student Mode is excluded.
+- The starter backlog contains exactly 50 unique tasks across the registered writable workstreams. All 50 current proposals use the `draft-change` scope; Student Mode is excluded. Task IDs and idempotency keys are stable across calendar days, and the queue reads existing owner-scoped tasks before enqueue so retries and later daily runs do not create duplicate work.
 - `.github/workflows/aahana-daily-50-queue.yml` schedules owner-scoped, idempotent persistence at 19:00 Asia/Kolkata (13:30 UTC). It does not run if the explicit API URL, worker environment, or queue feature flags are missing.
 - `.github/workflows/aahana-autonomous-coding-worker.yml` checks every 15 minutes and claims at most one task per run. Concurrency is globally limited to one worker.
 - GitHub Actions OIDC is verified against the exact repository, workflow filename, `refs/heads/main`, event and audience. No static bearer secret is used.
@@ -131,6 +131,8 @@ Before any Preview execution, provision a separate isolated Supabase project and
 The GitHub repository variable `AAHANA_API_BASE_URL` must point to the exact reviewed Vercel Preview deployment. The workflows intentionally have no Production URL fallback.
 
 The Preview Supabase project must first receive the reviewed orchestration v2 migrations and the separate draft-change claim migration. Never apply these migrations to Production as part of this worker setup. Validate the migration and SQL lifecycle against disposable PostgreSQL first, then apply only to the dedicated isolated Preview database after owner approval.
+
+- The current 50-item catalog is a one-time starter backlog, not a generator of 50 new unique tasks every day. Once its tasks exist or reach terminal states, the daily queue reports them as already present and does not duplicate them. A separate evidence-driven daily task-signal generator is still required to sustain 50 fresh unique tasks per day after the starter backlog is exhausted.
 
 ### Current activation blockers
 
