@@ -19,6 +19,7 @@ test("claim and code generation routes require scoped GitHub Actions OIDC", () =
 
 test("claim route derives owner and worker identity server-side and excludes Student Mode", () => {
   assert.ok(claim.includes("getAahanaWorkerOwnerId"));
+  assert.ok(claim.includes("export const maxDuration = 60;"));
   assert.ok(claim.includes("identity.workerId"));
   assert.ok(claim.includes('entry.id !== "student-mode"'));
   assert.ok(claim.includes("leaseExpiresAt: now + 14 * 60 * 1000"));
