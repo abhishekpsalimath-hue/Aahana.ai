@@ -19,7 +19,7 @@ jobs:
   coding:
     name: coding
     runs-on: ubuntu-latest
-    timeout-minutes: 12
+    timeout-minutes: 20
     outputs:
       has_task: ${{ steps.claim.outputs.has_task }}
       task_id: ${{ steps.claim.outputs.task_id }}
@@ -226,6 +226,7 @@ jobs:
       - name: Persist verified draft PR evidence
         env:
           OIDC_TOKEN: ${{ steps.oidc.outputs.token }}
+          GH_TOKEN: ${{ github.token }}
           AAHANA_API_BASE_URL: ${{ vars.AAHANA_API_BASE_URL || 'https://aahana-ai.vercel.app' }}
           TASK_ID: ${{ needs.coding.outputs.task_id }}
           BRANCH: ${{ needs.coding.outputs.branch }}
