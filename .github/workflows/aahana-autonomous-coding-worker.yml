@@ -85,7 +85,7 @@ jobs:
           fi
 
       - name: Prepare bounded source context
-        if: steps.claim.outputs.has_task == 'true' && steps.branch.outputs.exists == 'false'
+        if: steps.claim.outputs.has_task == 'true'
         run: |
           node scripts/aahana/prepare-codegen-context.mjs \
             "$RUNNER_TEMP/aahana/claim.json" \
@@ -93,7 +93,7 @@ jobs:
 
       - name: Request code generation identity
         id: generate_identity
-        if: steps.claim.outputs.has_task == 'true' && steps.branch.outputs.exists == 'false'
+        if: steps.claim.outputs.has_task == 'true'
         uses: actions/github-script@v7
         with:
           script: |
@@ -102,7 +102,7 @@ jobs:
             core.setOutput("token", token);
 
       - name: Generate bounded code edits
-        if: steps.claim.outputs.has_task == 'true' && steps.branch.outputs.exists == 'false'
+        if: steps.claim.outputs.has_task == 'true'
         env:
           OIDC_TOKEN: ${{ steps.generate_identity.outputs.token }}
           AAHANA_API_BASE_URL: ${{ vars.AAHANA_API_BASE_URL || 'https://aahana-ai.vercel.app' }}
@@ -115,7 +115,7 @@ jobs:
             -o "$RUNNER_TEMP/aahana/generated.json"
 
       - name: Apply allowlisted code edits
-        if: steps.claim.outputs.has_task == 'true' && steps.branch.outputs.exists == 'false'
+        if: steps.claim.outputs.has_task == 'true'
         run: |
           node scripts/aahana/apply-generated-edits.mjs \
             "$RUNNER_TEMP/aahana/claim.json" \
@@ -141,16 +141,16 @@ jobs:
           GITHUB_TOKEN: ${{ github.token }}
         run: |
           git diff --check
-          if [ "$BRANCH_EXISTS" = "false" ]; then
-            node --input-type=module -e '
-              import fs from "node:fs";
-              const files = JSON.parse(fs.readFileSync(process.argv[1], "utf8"));
-              if (!Array.isArray(files) || files.length < 1 || files.length > 20) throw new Error("Invalid generated file set.");
-              fs.appendFileSync(process.env.GITHUB_OUTPUT, "changed_count=" + files.length + "\n");
-            ' "$RUNNER_TEMP/aahana/changed-files.json"
-            mapfile -t FILES < <(node --input-type=module -e 'import fs from "node:fs"; for (const p of JSON.parse(fs.readFileSync(process.argv[1],"utf8"))) console.log(p);' "$RUNNER_TEMP/aahana/changed-files.json")
-            git add -- "${FILES[@]}"
-            git diff --cached --check
+          node --input-type=module -e '
+            import fs from "node:fs";
+            const files = JSON.parse(fs.readFileSync(process.argv[1], "utf8"));
+            if (!Array.isArray(files) || files.length < 1 || files.length > 20) throw new Error("Invalid generated file set.");
+            fs.appendFileSync(process.env.GITHUB_OUTPUT, "changed_count=" + files.length + "\\n");
+          ' "$RUNNER_TEMP/aahana/changed-files.json"
+          mapfile -t FILES < <(node --input-type=module -e 'import fs from "node:fs"; for (const p of JSON.parse(fs.readFileSync(process.argv[1],"utf8"))) console.log(p);' "$RUNNER_TEMP/aahana/changed-files.json")
+          git add -- "${FILES[@]}"
+          git diff --cached --check
+          if ! git diff --cached --quiet; then
             git config user.name "github-actions[bot]"
             git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
             git commit -m "Aahana daily task: $(node --input-type=module -e 'import fs from "node:fs"; process.stdout.write(JSON.parse(fs.readFileSync(process.argv[1],"utf8")).task.title);' "$RUNNER_TEMP/aahana/claim.json")"
