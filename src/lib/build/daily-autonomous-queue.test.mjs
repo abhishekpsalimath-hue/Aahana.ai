@@ -10,6 +10,11 @@ function fakeRepository() {
   return {
     byKey,
     calls,
+    async getOwned(ownerId, taskId) {
+      return [...byKey.values()].find((record) =>
+        record.task.ownerId === ownerId && record.task.taskId === taskId
+      ) || null;
+    },
     async enqueue(task) {
       calls.push(task);
       const existing = byKey.get(task.idempotencyKey);
@@ -28,6 +33,7 @@ test("persists exactly 50 owner-scoped daily tasks and excludes Student Mode", a
   });
   assert.equal(result.dailyTarget, 50);
   assert.equal(result.proposed, 50);
+  assert.equal(result.newlyProposed, 50);
   assert.equal(result.inserted, 50);
   assert.equal(result.alreadyPresent, 0);
   assert.equal(result.totalVerified, 50);
@@ -36,6 +42,7 @@ test("persists exactly 50 owner-scoped daily tasks and excludes Student Mode", a
   assert.equal(repository.calls.every((task) => task.ownerId === ownerId && task.state === "queued"), true);
   assert.equal(repository.calls.some((task) => task.workstream === "student-mode"), false);
   assert.equal(result.executionStarted, false);
+  assert.equal(result.underfilled, false);
 });
 
 test("retries are idempotent and do not duplicate previously enqueued tasks", async () => {
@@ -49,7 +56,27 @@ test("retries are idempotent and do not duplicate previously enqueued tasks", as
   assert.equal(first.inserted, 50);
   assert.equal(second.inserted, 0);
   assert.equal(second.alreadyPresent, 50);
+  assert.equal(second.newlyProposed, 0);
+  assert.equal(second.status, "already-present");
+  assert.equal(second.totalVerified, 50);
   assert.equal(repository.byKey.size, 50);
+});
+
+test("a later daily cycle reuses canonical tasks instead of duplicating them", async () => {
+  const repository = fakeRepository();
+  const first = await persistDailyAutonomousQueue({
+    repository, ownerId, date: "2026-12-10", now: 1000,
+  });
+  const nextDay = await persistDailyAutonomousQueue({
+    repository, ownerId, date: "2026-12-11", now: 86_401_000,
+  });
+  assert.equal(first.inserted, 50);
+  assert.equal(nextDay.inserted, 0);
+  assert.equal(nextDay.alreadyPresent, 50);
+  assert.equal(nextDay.newlyProposed, 0);
+  assert.equal(nextDay.totalVerified, 50);
+  assert.equal(repository.byKey.size, 50);
+  assert.equal(new Set([...repository.byKey.keys()]).size, 50);
 });
 
 test("partial failures can safely resume through owner-scoped idempotency", async () => {
