@@ -223,3 +223,10 @@ No production deployment, merge, paid inference, provider/configuration changes,
 - Added subtle time-based Fresnel rim-light breathing and shimmer to six planetary atmosphere shells, with a cool edge tint accent. Commit: `becd7530b7cbef09ef82a629be2b555d24b7fab0`.
 - Latest exact-head workflow `48459909548` is IN_PROGRESS at this checkpoint. Matching Vercel preview `dpl_8fHc6GiZceVohpojwxXU5dWVXSp8` is BUILDING; it is not READY and has not received visual QA.
 - PR #440 remains draft/open/unmerged. No production merge or promotion. Student Mode untouched; no protected production settings changed. Exactly 25 canonical task IDs retained.
+
+
+## Continuation checkpoint — 10 December 2026, Universe planetary cloud decks
+- Continued the existing UNIV-01 PR #440; no duplicate PR opened. Added lightweight procedural high-altitude cloud decks to the ocean planet and storm giant. The cloud shader uses layered noise, soft wisps and independent slow drift; shell rotation and shader time are inside the existing reduced-motion animation gate. No external textures or new dependencies.
+- Exact commit: `e8a99a42ff70063dd8a6f7ed2c66f45d571e4f65`. Exact-head GitHub Actions workflow `48481215716` completed SUCCESS. Matching Vercel preview `dpl_26RpsC8Jpr2bhdRfdjXmsJopHEpM` is READY: https://aahana-e28m16kxm-abhishekpsalimath-8291s-projects.vercel.app.
+- Build output included passing automated tests, including the Student Mode read-only check. This does not replace desktop/mobile browser visual QA, real-device WebGL validation, or GPU performance measurements; those remain outstanding.
+- PR #440 remains draft/open/unmerged. Production remains unchanged. Student Mode and protected production settings untouched. Exactly 25 canonical task IDs retained.
