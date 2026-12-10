@@ -63,5 +63,6 @@ test("autonomous coding cannot modify its authentication, queue, or policy enfor
   ]) {
     assert.equal(isAahanaAutonomousCodingPathAllowed("autonomous-agent", path), false);
   }
-  assert.equal(isAahanaAutonomousCodingPathAllowed("autonomous-agent", "src/lib/build/aahana-coding-worker-engine.mjs"), true);
+  assert.equal(isAahanaAutonomousCodingPathAllowed("autonomous-agent", "src/lib/build/aahana-coding-worker-engine.mjs"), false);
+  assert.equal(isAahanaAutonomousCodingPathAllowed("autonomous-agent", "src/lib/build/feature-module.mjs"), true);
 });
