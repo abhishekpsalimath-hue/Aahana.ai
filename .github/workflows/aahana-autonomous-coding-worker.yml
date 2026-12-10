@@ -228,6 +228,19 @@ jobs:
     if: needs.coding.result == 'success' && needs.coding.outputs.has_task == 'true'
     runs-on: ubuntu-latest
     steps:
+      - name: Require isolated Preview endpoint
+        env:
+          AAHANA_API_BASE_URL: ${{ vars.AAHANA_API_BASE_URL }}
+        run: |
+          : "${AAHANA_API_BASE_URL:?Set AAHANA_API_BASE_URL to an isolated HTTPS Preview deployment URL; production fallback is disabled.}"
+          node --input-type=module -e '
+            const value = process.env.AAHANA_API_BASE_URL;
+            let url;
+            try { url = new URL(value); } catch { throw new Error("AAHANA_API_BASE_URL must be a valid URL."); }
+            if (url.protocol !== "https:" || url.username || url.password || url.search || url.hash || !["", "/"].includes(url.pathname) || ["aahana.ai", "www.aahana.ai", "aahana-ai.vercel.app"].includes(url.hostname.toLowerCase())) {
+              throw new Error("Worker requests are restricted to a dedicated HTTPS Preview origin, never a production host.");
+            }
+          '
       - name: Request finalization identity
         id: oidc
         uses: actions/github-script@v7
@@ -264,6 +277,19 @@ jobs:
     if: needs.coding.result == 'failure' && needs.coding.outputs.has_task == 'true'
     runs-on: ubuntu-latest
     steps:
+      - name: Require isolated Preview endpoint
+        env:
+          AAHANA_API_BASE_URL: ${{ vars.AAHANA_API_BASE_URL }}
+        run: |
+          : "${AAHANA_API_BASE_URL:?Set AAHANA_API_BASE_URL to an isolated HTTPS Preview deployment URL; production fallback is disabled.}"
+          node --input-type=module -e '
+            const value = process.env.AAHANA_API_BASE_URL;
+            let url;
+            try { url = new URL(value); } catch { throw new Error("AAHANA_API_BASE_URL must be a valid URL."); }
+            if (url.protocol !== "https:" || url.username || url.password || url.search || url.hash || !["", "/"].includes(url.pathname) || ["aahana.ai", "www.aahana.ai", "aahana-ai.vercel.app"].includes(url.hostname.toLowerCase())) {
+              throw new Error("Worker requests are restricted to a dedicated HTTPS Preview origin, never a production host.");
+            }
+          '
       - name: Request failure identity
         id: oidc
         uses: actions/github-script@v7
