@@ -44,3 +44,18 @@ test("autonomous agent can update only its worker API routes and build modules",
   assert.equal(isAahanaWorkstreamPathAllowed("autonomous-agent", "src/app/api/agent/worker/route.js"), false);
   assert.equal(isAahanaWorkstreamPathAllowed("autonomous-agent", "src/app/api/agent/tasks/decision/route.js"), false);
 });
+
+test("autonomous coding cannot modify its authentication, queue, or policy enforcement files", () => {
+  for (const path of [
+    "src/lib/build/github-actions-oidc.mjs",
+    "src/lib/build/aahana-worker-route-runtime.mjs",
+    "src/lib/build/sandbox-policy.mjs",
+    "src/lib/build/workstream-registry.mjs",
+    "src/lib/build/aahana-coding-codegen.mjs",
+    "src/app/api/agent/worker/coding/claim/route.js",
+    "src/app/api/agent/worker/coding/finalize/route.js",
+  ]) {
+    assert.equal(isAahanaAutonomousCodingPathAllowed("autonomous-agent", path), false);
+  }
+  assert.equal(isAahanaAutonomousCodingPathAllowed("autonomous-agent", "src/lib/build/aahana-coding-worker-engine.mjs"), true);
+});
