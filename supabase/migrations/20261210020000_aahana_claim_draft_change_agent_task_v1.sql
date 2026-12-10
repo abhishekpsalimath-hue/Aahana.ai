@@ -43,6 +43,8 @@ begin
     and t.attempt_count < t.max_attempts
     and (
       (t.status = 'queued')
+      or (t.status = 'blocked' and t.approval_required and t.approved_at is null
+          and t.orchestration_record #>> '{task,state}' = 'queued')
       or (t.status = 'running' and t.lease_expires_at < p_now)
     )
   order by t.priority desc,t.scheduled_at asc,t.created_at asc
