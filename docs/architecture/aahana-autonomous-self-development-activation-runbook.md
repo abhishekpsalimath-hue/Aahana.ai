@@ -115,7 +115,7 @@ This library is **not an active worker endpoint**. It must not be called from a 
 
 ### Required isolated Preview configuration
 
-The coding worker must never write to the shared production Supabase project from a Vercel Preview deployment. The current shared `NEXT_PUBLIC_SUPABASE_URL` and generic `SUPABASE_SECRET_KEY` are deliberately rejected by the coding-worker runtime.
+The coding worker must never write to the shared production Supabase project from a Vercel Preview deployment. The current shared `NEXT_PUBLIC_SUPABASE_URL` and generic `SUPABASE_SECRET_KEY` are deliberately rejected by the coding-worker runtime. The dedicated worker URL must be a distinct HTTPS endpoint from `NEXT_PUBLIC_SUPABASE_URL`; using the same project with a different key is not isolation.
 
 Before any Preview execution, provision a separate isolated Supabase project and configure these Vercel Preview-only variables:
 
