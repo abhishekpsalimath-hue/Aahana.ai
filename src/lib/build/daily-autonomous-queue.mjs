@@ -150,3 +150,4 @@ export async function persistDailyAutonomousQueue({
     underfilled: records.length < MAX_TASKS,
     tasks: Object.freeze(records),
   });
+}
