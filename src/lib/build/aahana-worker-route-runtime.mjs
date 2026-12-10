@@ -14,6 +14,7 @@ export function aahanaCodingWorkerEnvironmentReady(env = process.env) {
   return env.VERCEL_ENV === "preview" &&
     env.AAHANA_WORKER_ENVIRONMENT === "isolated-preview" &&
     workerUrl.startsWith("https://") &&
+    applicationUrl.startsWith("https://") &&
     workerUrl !== applicationUrl &&
     typeof env.AAHANA_WORKER_SUPABASE_SECRET_KEY === "string" &&
     env.AAHANA_WORKER_SUPABASE_SECRET_KEY.trim().length > 0;
