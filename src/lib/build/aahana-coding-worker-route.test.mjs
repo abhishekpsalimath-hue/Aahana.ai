@@ -44,7 +44,11 @@ test("finalization verifies successful CI, exact draft PR, and changed-file allo
   assert.ok(finalize.includes('request.headers.get("x-aahana-github-token")'));
   assert.ok(finalize.includes('Authorization: "Bearer " + token'));
   assert.ok(workflow.includes("GH_TOKEN: ${{ github.token }}"));
-  assert.ok(workflow.includes('-H @"$RUNNER_TEMP/github-api-header"'));
+  assert.ok(workflow.includes('-H @"$RUNNER_TEMP/finalize-headers"'));
+  assert.ok(workflow.includes("claim-header"));
+  assert.ok(workflow.includes("generate-header"));
+  assert.ok(workflow.includes("fail-header"));
+  assert.ok(!workflow.includes('-H "Authorization: Bearer $OIDC_TOKEN"'));
   assert.ok(finalize.includes("pullRequest.base?.ref !== \"main\""));
   assert.ok(finalize.includes("isAahanaAutonomousCodingPathAllowed"));
   assert.ok(finalize.includes('"request-owner-review"'));
