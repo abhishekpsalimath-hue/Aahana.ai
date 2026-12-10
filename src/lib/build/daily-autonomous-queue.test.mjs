@@ -43,6 +43,8 @@ test("persists exactly 50 owner-scoped daily tasks and excludes Student Mode", a
   assert.equal(repository.calls.some((task) => task.workstream === "student-mode"), false);
   assert.equal(result.executionStarted, false);
   assert.equal(result.underfilled, false);
+  assert.equal(result.freshTasks, 50);
+  assert.equal(result.freshTaskUnderfilled, false);
 });
 
 test("retries are idempotent and do not duplicate previously enqueued tasks", async () => {
@@ -74,6 +76,8 @@ test("a later daily cycle reuses canonical tasks instead of duplicating them", a
   assert.equal(nextDay.inserted, 0);
   assert.equal(nextDay.alreadyPresent, 50);
   assert.equal(nextDay.newlyProposed, 0);
+  assert.equal(nextDay.freshTasks, 0);
+  assert.equal(nextDay.freshTaskUnderfilled, true);
   assert.equal(nextDay.totalVerified, 50);
   assert.equal(repository.byKey.size, 50);
   assert.equal(new Set([...repository.byKey.keys()]).size, 50);
