@@ -40,9 +40,14 @@ begin
   if claimed #> '{task,ownerApproval}' is distinct from 'null'::jsonb then
     raise exception 'claim incorrectly created owner approval';
   end if;
-  if public.aahana_claim_draft_change_agent_task_v1(
-    owner_a,'ci-coding-worker','student-mode',now_at,now_at + interval '1 minute','{}'::jsonb
-  ) is not null then
-    raise exception 'draft worker must never claim Student Mode';
-  end if;
+
+  -- Student Mode is rejected at the claim boundary (22023), not treated as an empty queue.
+  begin
+    perform public.aahana_claim_draft_change_agent_task_v1(
+      owner_a,'ci-coding-worker','student-mode',now_at,now_at + interval '1 minute','{}'::jsonb
+    );
+    raise exception 'draft worker must reject Student Mode claim scope';
+  exception
+    when sqlstate '22023' then null;
+  end;
 end $$;
