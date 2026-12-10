@@ -1,6 +1,6 @@
--- Serialize Build Mode executions per owner-owned project.
--- The authenticated user can acquire/release only a lock for their own active project.
--- A five-minute lease recovers safely if a serverless invocation is terminated before finally runs.
+-- Upgrade the historical per-user Build Mode lock to a per-project, owner-scoped lease.
+-- The repository contains an earlier migration (20261118000100) with owner_id as its
+-- primary key and no project ownership FK. Upgrade that shape in-place when present.
 
 create table if not exists public.aahana_build_locks (
   project_id uuid primary key references public.projects(id) on delete cascade,
@@ -12,6 +12,76 @@ create table if not exists public.aahana_build_locks (
     check (expires_at > created_at)
 );
 
+do $migration$
+declare
+  v_has_legacy_owner boolean;
+  v_has_new_owner boolean;
+  v_pk_name text;
+begin
+  select exists (
+    select 1 from information_schema.columns
+    where table_schema = 'public' and table_name = 'aahana_build_locks'
+      and column_name = 'owner_id'
+  ) into v_has_legacy_owner;
+  select exists (
+    select 1 from information_schema.columns
+    where table_schema = 'public' and table_name = 'aahana_build_locks'
+      and column_name = 'owner_user_id'
+  ) into v_has_new_owner;
+
+  if v_has_legacy_owner and not v_has_new_owner then
+    alter table public.aahana_build_locks rename column owner_id to owner_user_id;
+
+    select c.conname into v_pk_name
+    from pg_constraint c
+    where c.conrelid = 'public.aahana_build_locks'::regclass
+      and c.contype = 'p';
+
+    if v_pk_name is not null then
+      execute format('alter table public.aahana_build_locks drop constraint %I', v_pk_name);
+    end if;
+
+    if exists (
+      select 1 from public.aahana_build_locks
+      group by project_id having count(*) > 1
+    ) then
+      raise exception 'Cannot migrate Build Mode locks: multiple legacy owners hold locks for the same project; reconcile lock rows before retrying';
+    end if;
+
+    alter table public.aahana_build_locks
+      add constraint aahana_build_locks_pkey primary key (project_id);
+  elsif v_has_legacy_owner and v_has_new_owner then
+    raise exception 'Unexpected Build Mode lock schema contains both owner_id and owner_user_id';
+  end if;
+end;
+$migration$;
+
+do $constraints$
+begin
+  if not exists (
+    select 1 from pg_constraint
+    where conrelid = 'public.aahana_build_locks'::regclass
+      and conname = 'aahana_build_locks_project_id_fkey'
+  ) then
+    alter table public.aahana_build_locks
+      add constraint aahana_build_locks_project_id_fkey
+      foreign key (project_id) references public.projects(id) on delete cascade;
+  end if;
+
+  if not exists (
+    select 1 from pg_constraint
+    where conrelid = 'public.aahana_build_locks'::regclass
+      and conname = 'aahana_build_locks_expiry_after_creation'
+  ) then
+    alter table public.aahana_build_locks
+      add constraint aahana_build_locks_expiry_after_creation
+      check (expires_at > created_at);
+  end if;
+end;
+$constraints$;
+
+create unique index if not exists aahana_build_locks_lock_token_uidx
+  on public.aahana_build_locks(lock_token);
 create index if not exists aahana_build_locks_expiry_idx
   on public.aahana_build_locks(expires_at);
 
