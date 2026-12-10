@@ -415,7 +415,7 @@ export function getDailyAutonomousBacklogSignals({ date, now = Date.now() } = {}
   if (!Number.isFinite(now) || now < 0) throw new RangeError("now must be a non-negative timestamp.");
   return Object.freeze(TASKS.map((task, index) => Object.freeze({
     id: day + ":" + task.id,
-    idempotencyKey: "daily:" + day + ":" + task.id,
+    idempotencyKey: "backlog:v1:" + task.id,
     workstream: task.workstream,
     title: task.title,
     description: task.description,
