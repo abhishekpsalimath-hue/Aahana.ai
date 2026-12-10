@@ -1,6 +1,5 @@
-import { AAHANA_WORKSTREAM_REGISTRY } from "./workstream-registry.mjs";
+import { AAHANA_WORKSTREAM_REGISTRY, isAahanaWorkstreamPathAllowed } from "./workstream-registry.mjs";
 import { getDailyAutonomousBacklogSignals } from "./daily-autonomous-backlog.mjs";
-import { isAahanaWorkstreamPathAllowed } from "./workstream-registry.mjs";
 
 const DEFAULT_LEASE_MS = 5 * 60 * 1000;
 const MAX_LEASE_MS = 15 * 60 * 1000;
