@@ -1,7 +1,7 @@
 -- Verify draft-change claim scope, owner approval separation and Student Mode exclusion.
 do $$
 declare
-  owner_a uuid := 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa';
+  owner_a uuid := 'cccccccc-cccc-4ccc-8ccc-cccccccccccc';
   draft_record jsonb;
   read_record jsonb;
   claimed jsonb;
