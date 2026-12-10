@@ -198,7 +198,7 @@ const TASKS = Object.freeze([
     description: "Cover keyboard access, readable contrast, reduced motion and interaction responsiveness.",
     priority: 71,
     actionScope: "draft-change"
-  }
+  },
   {
     workstream: "core-assistant",
     id: "core-sse-disconnect-idempotency",
