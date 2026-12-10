@@ -52,6 +52,12 @@ test("autonomous coding cannot modify its authentication, queue, or policy enfor
     "src/lib/build/sandbox-policy.mjs",
     "src/lib/build/workstream-registry.mjs",
     "src/lib/build/aahana-coding-codegen.mjs",
+    "src/lib/build/aahana-coding-worker-engine.mjs",
+    "src/lib/build/aahana-coding-worker-engine.test.mjs",
+    "src/lib/build/aahana-coding-worker-route.test.mjs",
+    "src/lib/build/aahana-coding-codegen.test.mjs",
+    "src/lib/build/github-actions-oidc.test.mjs",
+    "src/lib/build/workstream-registry.test.mjs",
     "src/app/api/agent/worker/coding/claim/route.js",
     "src/app/api/agent/worker/coding/finalize/route.js",
   ]) {
