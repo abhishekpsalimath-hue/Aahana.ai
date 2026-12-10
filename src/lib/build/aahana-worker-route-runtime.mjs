@@ -19,7 +19,7 @@ export function createAahanaWorkerTaskRepository(env = process.env) {
 }
 
 export function getAahanaDailyProposalForTask(task, now = Date.now()) {
-  const match = /^daily:(\\d{4}-\\d{2}-\\d{2}):[a-z0-9-]+$/.exec(task?.idempotencyKey || "");
+  const match = /^daily:(\d{4}-\d{2}-\d{2}):[a-z0-9-]+$/.exec(task?.idempotencyKey || "");
   if (!match) return null;
   const proposals = getDailyAutonomousBacklogSignals({ date: match[1], now });
   return proposals.find((proposal) =>
