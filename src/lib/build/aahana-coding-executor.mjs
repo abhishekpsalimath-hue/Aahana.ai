@@ -1,5 +1,4 @@
 import { createSign, randomUUID } from "node:crypto";
-import { Sandbox } from "@vercel/sandbox";
 import {
   createSafeSandboxOptions,
   validatePackageManifest,
@@ -170,7 +169,7 @@ async function generateFiles({ env, fetchImpl, task, proposal, writablePathPrefi
       messages: buildCodingMessages({ task, proposal, writablePathPrefixes, contextFiles }),
     }),
     cache: "no-store",
-    signal: signal || AbortSignal.timeout(90_000),
+    signal: signal ? AbortSignal.any([signal, AbortSignal.timeout(90_000)]) : AbortSignal.timeout(90_000),
   });
   if (!response.ok) {
     await response.body?.cancel().catch(() => {});
@@ -248,7 +247,7 @@ export function createAahanaCodingExecutor({
     const projectId = env.VERCEL_PROJECT_ID || "prj_Ts4f4dcI3IPvBOw5IWPdsfmumbHK";
     const token = await createInstallationToken({ env, fetchImpl, now: clock() });
     const gitAuthorization = "Basic " + Buffer.from("x-access-token:" + token).toString("base64");
-    const Client = SandboxClient || Sandbox;
+    const Client = SandboxClient || (await import("@vercel/sandbox")).Sandbox;
     const sandboxName = "aahana-code-" + randomUUID().replace(/-/g, "").slice(0, 20);
     const sandbox = await Client.create({
       ...createSafeSandboxOptions({ name: sandboxName, projectId }),
