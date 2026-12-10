@@ -6,10 +6,10 @@ import { getDailyAutonomousBacklogSignals } from "./daily-autonomous-backlog.mjs
 
 export function aahanaCodingWorkerEnvironmentReady(env = process.env) {
   const workerUrl = typeof env.AAHANA_WORKER_SUPABASE_URL === "string"
-    ? env.AAHANA_WORKER_SUPABASE_URL.trim().replace(/\\/+$/, "")
+    ? env.AAHANA_WORKER_SUPABASE_URL.trim().replace(/\/+$/, "")
     : "";
   const applicationUrl = typeof env.NEXT_PUBLIC_SUPABASE_URL === "string"
-    ? env.NEXT_PUBLIC_SUPABASE_URL.trim().replace(/\\/+$/, "")
+    ? env.NEXT_PUBLIC_SUPABASE_URL.trim().replace(/\/+$/, "")
     : "";
   return env.VERCEL_ENV === "preview" &&
     env.AAHANA_WORKER_ENVIRONMENT === "isolated-preview" &&
@@ -22,7 +22,7 @@ export function createAahanaWorkerTaskRepository(env = process.env) {
   if (!aahanaCodingWorkerEnvironmentReady(env)) {
     throw new Error("The coding worker requires a dedicated isolated Preview Supabase project; production database credentials are not accepted.");
   }
-  const url = env.AAHANA_WORKER_SUPABASE_URL.trim().replace(/\\/+$/, "");
+    ? env.AAHANA_WORKER_SUPABASE_URL.trim().replace(/\/+$/, "")
   const secret = env.AAHANA_WORKER_SUPABASE_SECRET_KEY;
   const client = createSupabaseClient(url, secret, {
     auth: { autoRefreshToken: false, persistSession: false, detectSessionInUrl: false },
