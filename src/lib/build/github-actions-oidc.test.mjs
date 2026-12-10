@@ -66,7 +66,8 @@ test("rejects expired and tampered tokens", async () => {
     workflowFile, now, jwks: expired.jwks,
   }), /claims do not match/);
   const valid = signedToken();
-  const tampered = valid.token.slice(0, -1) + (valid.token.endsWith("A") ? "B" : "A");
+  const [header, payload, signature] = valid.token.split(".");
+  const tampered = header + "." + payload + "." + (signature[0] === "A" ? "B" : "A") + signature.slice(1);
   await assert.rejects(() => verifyAahanaGitHubActionsOidcToken(tampered, {
     workflowFile, now, jwks: valid.jwks,
   }), /signature is invalid/);
