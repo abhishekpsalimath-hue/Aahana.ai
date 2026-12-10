@@ -34,9 +34,15 @@ begin
   end if;
   if not coalesce(p_workstream in (
     'core-assistant','creative-intelligence','autonomous-agent','flow','shield',
-    'graphicx','learning-videos','games'
+    'graphicx','learning-videos','games','student-mode'
   ),false) then
     raise exception 'Draft claim workstream is not permitted' using errcode = '22023';
+  end if;
+  -- Student Mode is an explicit no-op for the draft-code worker, not an
+  -- exceptional condition. This prevents callers from turning exclusion
+  -- checks into noisy failures while ensuring no Student Mode task is claimed.
+  if p_workstream = 'student-mode' then
+    return null;
   end if;
   if p_lease_expires_at <= p_now then
     raise exception 'Draft claim lease must expire after the claim time' using errcode = '22023';
