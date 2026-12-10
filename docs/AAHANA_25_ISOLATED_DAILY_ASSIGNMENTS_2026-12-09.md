@@ -210,3 +210,9 @@ No production deployment, merge, paid inference, provider/configuration changes,
 - Latest visual commit: `7375cdc47735d4d768bf7881e706d653c62dfe04`. Related commits: `08ec2a7` (shader/layers), `0460fcc` (animated turbulence), `7375cdc` (edge falloff correction).
 - Exact-head GitHub Actions workflow had not appeared at the last check. No successful build, preview READY, real-device WebGL render, screenshot comparison, or GPU performance result is claimed yet. These remain required before release.
 - Existing PR #440 remains draft/open/unmerged; production remains unchanged. Student Mode and protected production settings were not touched. Exactly 25 canonical task IDs retained.
+
+
+## Continuation checkpoint — 10 December 2026, Universe camera motion
+- Continued existing UNIV-01 PR #440 on its existing branch; no duplicate PR opened. Added inertial camera motion after mouse drag: the camera retains a small, damped yaw/pitch velocity after release, producing a more tactile orbit/navigation feel. Reset clears the accumulated motion; the effect respects the reduced-motion preference and is frame-rate normalized.
+- Exact commit: `f72a0b67ed85de24144c463812949dfd2e756311`. Exact-head GitHub workflow `48457699143` was IN_PROGRESS at the latest check. Vercel had not created a preview for this exact SHA yet.
+- No browser visual QA, WebGL device QA, GPU performance measurement, or preview readiness is claimed. PR #440 remains draft/open/unmerged; production unchanged. Student Mode and protected production settings untouched. Exactly 25 canonical task IDs retained.
