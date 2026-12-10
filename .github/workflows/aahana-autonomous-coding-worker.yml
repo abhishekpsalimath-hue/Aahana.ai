@@ -228,6 +228,7 @@ jobs:
       - name: Persist verified draft PR evidence
         env:
           OIDC_TOKEN: ${{ steps.oidc.outputs.token }}
+          GH_TOKEN: ${{ github.token }}
           AAHANA_API_BASE_URL: ${{ vars.AAHANA_API_BASE_URL }}
           TASK_ID: ${{ needs.coding.outputs.task_id }}
           BRANCH: ${{ needs.coding.outputs.branch }}
@@ -239,9 +240,12 @@ jobs:
             process.stdout.write(JSON.stringify(body));
           ' > "$RUNNER_TEMP/finalize.json"
           test -n "$AAHANA_API_BASE_URL" || { echo "Set AAHANA_API_BASE_URL to a reviewed Vercel deployment URL." >&2; exit 1; }
+          printf 'X-Aahana-GitHub-Token: %s\n' "$GH_TOKEN" > "$RUNNER_TEMP/github-api-header"
+          chmod 600 "$RUNNER_TEMP/github-api-header"
           curl --fail-with-body --silent --show-error -X POST \
             "$AAHANA_API_BASE_URL/api/agent/worker/coding/finalize" \
             -H "Authorization: Bearer $OIDC_TOKEN" \
+            -H @"$RUNNER_TEMP/github-api-header" \
             -H "Content-Type: application/json" \
             --data-binary @"$RUNNER_TEMP/finalize.json"
 
