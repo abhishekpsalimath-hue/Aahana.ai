@@ -39,19 +39,52 @@ export async function persistDailyAutonomousQueue({
     throw new TypeError("date must be a valid YYYY-MM-DD calendar date.");
   }
 
+  if (typeof repository.getOwned !== "function") {
+    throw new TypeError("The persistent repository must support owner-scoped task reads.");
+  }
   const signals = getDailyAutonomousBacklogSignals({ date, now });
+  const existingRecords = [];
+  for (let index = 0; index < signals.length; index += 5) {
+    const chunk = signals.slice(index, index + 5);
+    const results = await Promise.all(chunk.map((signal) => repository.getOwned(ownerId, signal.id)));
+    for (let offset = 0; offset < results.length; offset += 1) {
+      const record = results[offset];
+      if (!record) continue;
+      const signal = chunk[offset];
+      if (record.task?.ownerId !== ownerId ||
+          record.task?.taskId !== signal.id ||
+          record.task?.idempotencyKey !== signal.idempotencyKey ||
+          record.task?.workstream !== signal.workstream ||
+          record.task?.title !== signal.title) {
+        throw new Error("An existing canonical task does not match its stable owner-scoped identity.");
+      }
+      existingRecords.push(record);
+    }
+  }
+
+  const terminalStates = new Set(["failed", "completed", "cancelled"]);
+  const openIdempotencyKeys = existingRecords
+    .filter((record) => !terminalStates.has(record.task.state))
+    .map((record) => record.task.idempotencyKey);
+  const completedIdempotencyKeys = existingRecords
+    .filter((record) => terminalStates.has(record.task.state))
+    .map((record) => record.task.idempotencyKey);
   const batch = createDailyAutonomousWorkBatch({
     signals,
+    openIdempotencyKeys,
+    completedIdempotencyKeys,
     now,
     dailyTarget: AAHANA_DAILY_AUTONOMOUS_TASK_TARGET,
   });
-  if (batch.tasks.length !== MAX_TASKS) {
-    throw new Error("The canonical daily backlog did not produce exactly 50 eligible tasks.");
-  }
 
   let inserted = 0;
-  let alreadyPresent = 0;
-  const records = [];
+  let alreadyPresent = existingRecords.length;
+  const records = existingRecords.map((record) => Object.freeze({
+    taskId: record.task.taskId,
+    idempotencyKey: record.task.idempotencyKey,
+    state: record.task.state,
+    inserted: false,
+  }));
   const enqueueProposal = async (proposal) => {
     const task = {
       taskId: proposal.id,
@@ -75,9 +108,11 @@ export async function persistDailyAutonomousQueue({
       throw new TypeError("The orchestration repository returned an invalid enqueue result.");
     }
     if (result.record.task.ownerId !== ownerId ||
+        result.record.task.taskId !== proposal.id ||
         result.record.task.idempotencyKey !== proposal.idempotencyKey ||
-        result.record.task.workstream !== proposal.workstream) {
-      throw new Error("The persisted task does not match the requested owner, key and workstream.");
+        result.record.task.workstream !== proposal.workstream ||
+        result.record.task.title !== proposal.title) {
+      throw new Error("The persisted task does not match the requested owner, task and workstream.");
     }
     return Object.freeze({
       taskId: result.record.task.taskId,
@@ -87,8 +122,8 @@ export async function persistDailyAutonomousQueue({
     });
   };
 
-  // Bounded parallel enqueue keeps the 50-item daily schedule within the
-  // serverless request budget while owner-scoped idempotency makes retries safe.
+  // Bounded parallel enqueue plus stable cross-day task identities prevents
+  // a retry or a later daily run from creating duplicate work.
   for (let index = 0; index < batch.tasks.length; index += 5) {
     const chunk = batch.tasks.slice(index, index + 5);
     const results = await Promise.all(chunk.map(enqueueProposal));
@@ -100,16 +135,18 @@ export async function persistDailyAutonomousQueue({
   }
 
   return Object.freeze({
-    status: "persisted",
+    status: inserted > 0 ? "persisted" : alreadyPresent > 0 ? "already-present" : "underfilled",
     date,
     dailyTarget: MAX_TASKS,
-    proposed: batch.tasks.length,
+    proposed: signals.length,
+    newlyProposed: batch.tasks.length,
     inserted,
     alreadyPresent,
     totalVerified: records.length,
+    remainingAfterProposal: Math.max(0, MAX_TASKS - records.length),
     maxConcurrentWorkers: 1,
     excludedWorkstreams: ["student-mode"],
     executionStarted: false,
+    underfilled: records.length < MAX_TASKS,
     tasks: Object.freeze(records),
   });
-}
