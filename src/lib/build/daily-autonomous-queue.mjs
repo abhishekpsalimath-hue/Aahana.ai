@@ -34,7 +34,7 @@ export async function persistDailyAutonomousQueue({
   if (!Number.isSafeInteger(now) || now < 0) {
     throw new RangeError("now must be a non-negative integer timestamp.");
   }
-  if (typeof date !== "string" || !/^\\d{4}-\\d{2}-\\d{2}$/.test(date) ||
+  if (typeof date !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(date) ||
       new Date(date + "T00:00:00.000Z").toISOString().slice(0, 10) !== date) {
     throw new TypeError("date must be a valid YYYY-MM-DD calendar date.");
   }
