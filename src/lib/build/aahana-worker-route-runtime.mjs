@@ -4,10 +4,21 @@ import { createOrchestrationTaskRepository } from "./multi-workstream-orchestrat
 import { AAHANA_WORKSTREAM_REGISTRY } from "./workstream-registry.mjs";
 import { getDailyAutonomousBacklogSignals } from "./daily-autonomous-backlog.mjs";
 
+export function aahanaCodingWorkerEnvironmentReady(env = process.env) {
+  return env.VERCEL_ENV === "preview" &&
+    env.AAHANA_WORKER_ENVIRONMENT === "isolated-preview" &&
+    typeof env.AAHANA_WORKER_SUPABASE_URL === "string" &&
+    env.AAHANA_WORKER_SUPABASE_URL.startsWith("https://") &&
+    typeof env.AAHANA_WORKER_SUPABASE_SECRET_KEY === "string" &&
+    env.AAHANA_WORKER_SUPABASE_SECRET_KEY.trim().length > 0;
+}
+
 export function createAahanaWorkerTaskRepository(env = process.env) {
-  const url = env.NEXT_PUBLIC_SUPABASE_URL;
-  const secret = env.SUPABASE_SECRET_KEY;
-  if (!url || !secret) throw new Error("The server-side Supabase worker credentials are not configured.");
+  if (!aahanaCodingWorkerEnvironmentReady(env)) {
+    throw new Error("The coding worker requires a dedicated isolated Preview Supabase project; production database credentials are not accepted.");
+  }
+  const url = env.AAHANA_WORKER_SUPABASE_URL;
+  const secret = env.AAHANA_WORKER_SUPABASE_SECRET_KEY;
   const client = createSupabaseClient(url, secret, {
     auth: { autoRefreshToken: false, persistSession: false, detectSessionInUrl: false },
   });
@@ -17,7 +28,6 @@ export function createAahanaWorkerTaskRepository(env = process.env) {
   });
   return createOrchestrationTaskRepository(adapter);
 }
-
 export function getAahanaDailyProposalForTask(task, now = Date.now()) {
   const match = /^daily:(\d{4}-\d{2}-\d{2}):[a-z0-9-]+$/.exec(task?.idempotencyKey || "");
   if (!match) return null;
