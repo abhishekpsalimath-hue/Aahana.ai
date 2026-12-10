@@ -67,6 +67,7 @@ test("coding worker refuses production and shared Supabase credentials", () => {
   assert.ok(runtime.includes('env.VERCEL_ENV === "preview"'));
   assert.ok(runtime.includes('env.AAHANA_WORKER_ENVIRONMENT === "isolated-preview"'));
   assert.ok(runtime.includes("AAHANA_WORKER_SUPABASE_URL"));
+  assert.ok(runtime.includes("workerUrl !== applicationUrl"));
   assert.ok(runtime.includes("AAHANA_WORKER_SUPABASE_SECRET_KEY"));
   assert.ok(runtime.includes("production database credentials are not accepted"));
   assert.ok(!runtime.includes("const secret = env.SUPABASE_SECRET_KEY"));
