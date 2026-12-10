@@ -69,8 +69,7 @@ begin
     raise exception 'A released lock was released twice';
   end if;
 end;
-$;
-
+$$;
 -- Simulate an expired lease as the database owner, then prove it can be reclaimed.
 reset role;
 update public.aahana_build_locks
@@ -78,17 +77,16 @@ set expires_at = statement_timestamp() - interval '1 second'
 where project_id = '10000000-0000-4000-8000-000000000001';
 set role authenticated;
 select set_config('request.jwt.claim.sub', '00000000-0000-4000-8000-000000000001', false);
-do $
+do $$
 begin
   if not public.acquire_aahana_build_lock(
     '10000000-0000-4000-8000-000000000001',
     '20000000-0000-4000-8000-000000000004'
   ) then raise exception 'An expired Build Mode lease was not recoverable'; end if;
 end;
-$;
-
+$$;
 select set_config('request.jwt.claim.sub', '00000000-0000-4000-8000-000000000002', false);
-do $
+do $$
 begin
   if not public.acquire_aahana_build_lock(
     '10000000-0000-4000-8000-000000000002',
