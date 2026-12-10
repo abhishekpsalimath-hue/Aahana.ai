@@ -216,3 +216,10 @@ No production deployment, merge, paid inference, provider/configuration changes,
 - Continued existing UNIV-01 PR #440 on its existing branch; no duplicate PR opened. Added inertial camera motion after mouse drag: the camera retains a small, damped yaw/pitch velocity after release, producing a more tactile orbit/navigation feel. Reset clears the accumulated motion; the effect respects the reduced-motion preference and is frame-rate normalized.
 - Exact commit: `f72a0b67ed85de24144c463812949dfd2e756311`. Exact-head GitHub workflow `48457699143` was IN_PROGRESS at the latest check. Vercel had not created a preview for this exact SHA yet.
 - No browser visual QA, WebGL device QA, GPU performance measurement, or preview readiness is claimed. PR #440 remains draft/open/unmerged; production unchanged. Student Mode and protected production settings untouched. Exactly 25 canonical task IDs retained.
+
+
+## Continuation checkpoint — 10 December 2026, Universe atmosphere and camera polish
+- Continued existing UNIV-01 PR #440. Added damped inertial yaw/pitch after mouse drag, normalized to frame time; reset clears momentum and the effect respects reduced-motion. Commit: `f72a0b67ed85de24144c463812949dfd2e756311`; exact-head workflow `48457699143` completed SUCCESS.
+- Added subtle time-based Fresnel rim-light breathing and shimmer to six planetary atmosphere shells, with a cool edge tint accent. Commit: `becd7530b7cbef09ef82a629be2b555d24b7fab0`.
+- Latest exact-head workflow `48459909548` is IN_PROGRESS at this checkpoint. Matching Vercel preview `dpl_8fHc6GiZceVohpojwxXU5dWVXSp8` is BUILDING; it is not READY and has not received visual QA.
+- PR #440 remains draft/open/unmerged. No production merge or promotion. Student Mode untouched; no protected production settings changed. Exactly 25 canonical task IDs retained.
