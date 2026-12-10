@@ -81,7 +81,7 @@ test("runs exactly one daily coding task and stops at owner review", async () =>
   assert.equal(result.deployed, false);
   assert.equal(result.pullRequestNumber, 501);
   assert.equal(received.proposal.idempotencyKey, task.idempotencyKey);
-  assert.deepEqual(received.writablePathPrefixes, ["src/lib/build/", "src/app/api/agent/worker/coding/claim/route.js", "src/app/api/agent/worker/coding/generate/route.js", "src/app/api/agent/worker/coding/finalize/route.js", "src/app/api/agent/worker/coding/fail/route.js", "src/app/api/agent/tasks/daily-enqueue/route.js"]);
+  assert.deepEqual(received.writablePathPrefixes, ["src/lib/build/"]);
   assert.deepEqual(repository.transitions.map((item) => item.event), ["checkpoint", "request-owner-review"]);
 });
 
