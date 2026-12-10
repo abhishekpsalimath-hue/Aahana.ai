@@ -27,6 +27,34 @@ create table public.projects (
 -- Reapplying the new migration must be safe after the legacy schema has been upgraded.
 \ir ../migrations/20261210010000_aahana_build_mode_project_lock_v1.sql
 
+do $
+begin
+  if exists (
+    select 1 from information_schema.columns
+    where table_schema = 'public' and table_name = 'aahana_build_locks'
+      and column_name = 'owner_id'
+  ) then raise exception 'Legacy owner_id column remained after upgrade'; end if;
+
+  if not exists (
+    select 1 from information_schema.columns
+    where table_schema = 'public' and table_name = 'aahana_build_locks'
+      and column_name = 'owner_user_id'
+  ) then raise exception 'Upgraded owner_user_id column is missing'; end if;
+
+  if not exists (
+    select 1 from pg_constraint
+    where conrelid = 'public.aahana_build_locks'::regclass
+      and contype = 'p' and pg_get_constraintdef(oid) = 'PRIMARY KEY (project_id)'
+  ) then raise exception 'Project-scoped primary key was not installed'; end if;
+
+  if not exists (
+    select 1 from pg_constraint
+    where conrelid = 'public.aahana_build_locks'::regclass
+      and contype = 'f' and pg_get_constraintdef(oid) like 'FOREIGN KEY (project_id)%'
+  ) then raise exception 'Project ownership foreign key was not installed'; end if;
+end;
+$;
+
 insert into auth.users(id) values
   ('00000000-0000-4000-8000-000000000001'),
   ('00000000-0000-4000-8000-000000000002');
