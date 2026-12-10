@@ -41,7 +41,6 @@ export function getAahanaDailyProposalForTask(task, now = Date.now()) {
   const proposals = getDailyAutonomousBacklogSignals({ date, now });
   return proposals.find((proposal) =>
     proposal.idempotencyKey === task.idempotencyKey &&
-    proposal.id === task.taskId &&
     proposal.workstream === task.workstream &&
     proposal.title === task.title &&
     proposal.actionScope === task.actionScope
