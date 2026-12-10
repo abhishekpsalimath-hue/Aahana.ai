@@ -38,7 +38,7 @@ test("finalization verifies successful CI, exact draft PR, and changed-file allo
   assert.ok(finalize.includes('codingJob.conclusion !== "success"'));
   assert.ok(finalize.includes("pullRequest.draft !== true"));
   assert.ok(finalize.includes("pullRequest.base?.ref !== \"main\""));
-  assert.ok(finalize.includes("isAahanaWorkstreamPathAllowed"));
+  assert.ok(finalize.includes("isAahanaAutonomousCodingPathAllowed"));
   assert.ok(finalize.includes('"request-owner-review"'));
   assert.ok(!finalize.includes('"complete"'));
 });
