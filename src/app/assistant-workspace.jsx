@@ -5,10 +5,17 @@ import { inferSpeechLanguage } from "@/lib/chat/speech-language.mjs";
 import { selectSpeechVoice } from "@/lib/chat/speech-voice-selection.mjs";
 import { createSpeechSessionGate } from "@/lib/chat/speech-session-gate.mjs";
 import { splitSpeechText } from "@/lib/chat/speech-utterance-chunks.mjs";
-import AahanaUniverseEnvironment from "@/components/aahana-universe-environment";
+const AahanaUniverseEnvironment = dynamic(
+  () => import("@/components/aahana-universe-environment"),
+  {
+    ssr: false,
+    loading: () => <div className="aahana-universe-environment" aria-hidden="true" />,
+  },
+);
 import AstronautCompanion from "./astronaut-companion";
 
 import { useEffect, useRef, useState } from "react";
+import dynamic from "next/dynamic";
 import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
 import { getSourceFileMimeType, isSupportedSourceFile } from "@/lib/build/source-file-policy.mjs";
