@@ -41,6 +41,8 @@ test("finalization verifies successful CI, exact draft PR, and changed-file allo
   assert.ok(finalize.includes('job.name === "coding"'));
   assert.ok(finalize.includes('codingJob.conclusion !== "success"'));
   assert.ok(finalize.includes("pullRequest.draft !== true"));
+  assert.ok(finalize.includes("expectedBranch"));
+  assert.ok(finalize.includes("branch !== expectedBranch"));
   assert.ok(finalize.includes('request.headers.get("x-aahana-github-token")'));
   assert.ok(finalize.includes('Authorization: "Bearer " + token'));
   assert.ok(workflow.includes("GH_TOKEN: ${{ github.token }}"));
