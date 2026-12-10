@@ -26,9 +26,9 @@ export async function POST(request) {
     if (!aahanaWorkerFlagsEnabled() || process.env.AAHANA_CODING_WORKER_ENABLED !== "true") {
       return json({ status: "disabled" });
     }
-    const contentLength = Number(request.headers.get("content-length") || 0);
-    if (contentLength > 120_000) return json({ error: "Coding context exceeds the request limit." }, 413);
-    const body = await request.json();
+    const rawBody = await request.text();
+    if (rawBody.length > 120_000) return json({ error: "Coding context exceeds the request limit." }, 413);
+    const body = JSON.parse(rawBody);
     if (!body || typeof body.taskId !== "string" || body.taskId.length > 120 ||
         !Array.isArray(body.contextFiles)) {
       return json({ error: "A task id and bounded repository context are required." }, 400);
