@@ -35,9 +35,10 @@ export function createAahanaWorkerTaskRepository(env = process.env) {
   return createOrchestrationTaskRepository(adapter);
 }
 export function getAahanaDailyProposalForTask(task, now = Date.now()) {
-  const match = /^daily:(\d{4}-\d{2}-\d{2}):[a-z0-9-]+$/.exec(task?.idempotencyKey || "");
-  if (!match) return null;
-  const proposals = getDailyAutonomousBacklogSignals({ date: match[1], now });
+  if (!/^backlog:v1:[a-z0-9-]+$/.test(task?.idempotencyKey || "") ||
+      !Number.isFinite(task?.createdAt) || task.createdAt < 0) return null;
+  const date = new Date(task.createdAt).toISOString().slice(0, 10);
+  const proposals = getDailyAutonomousBacklogSignals({ date, now });
   return proposals.find((proposal) =>
     proposal.idempotencyKey === task.idempotencyKey &&
     proposal.id === task.taskId &&
@@ -46,7 +47,6 @@ export function getAahanaDailyProposalForTask(task, now = Date.now()) {
     proposal.actionScope === task.actionScope
   ) || null;
 }
-
 export function getAahanaWritableWorkstream(workstream) {
   return AAHANA_WORKSTREAM_REGISTRY.find((entry) =>
     entry.id === workstream && entry.id !== "student-mode" &&
