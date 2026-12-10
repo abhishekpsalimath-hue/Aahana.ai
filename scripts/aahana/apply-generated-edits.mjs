@@ -1,7 +1,7 @@
 import { readFileSync, writeFileSync, mkdirSync } from "node:fs";
 import { dirname, resolve, sep } from "node:path";
 import { validateWorkspaceFiles } from "../../src/lib/build/sandbox-policy.mjs";
-import { isAahanaWorkstreamPathAllowed } from "../../src/lib/build/workstream-registry.mjs";
+import { isAahanaAutonomousCodingPathAllowed } from "../../src/lib/build/workstream-registry.mjs";
 
 const [claimPath, generatedPath, outputPath] = process.argv.slice(2);
 if (!claimPath || !generatedPath || !outputPath) {
@@ -17,7 +17,7 @@ if (files.length < 1 || files.length > 20) throw new Error("Generated file count
 let totalBytes = 0;
 const root = resolve(process.cwd());
 for (const file of files) {
-  if (!isAahanaWorkstreamPathAllowed(claim.task.workstream, file.path)) {
+  if (!isAahanaAutonomousCodingPathAllowed(claim.task.workstream, file.path)) {
     throw new Error("Generated file is outside the task workstream allowlist: " + file.path);
   }
   totalBytes += Buffer.byteLength(file.content, "utf8");
