@@ -1,0 +1,41 @@
+name: Build Mode lock database guard
+
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - "supabase/migrations/20261210010000_aahana_build_mode_project_lock_v1.sql"
+      - "supabase/tests/build-mode-lock-guard.sql"
+      - ".github/workflows/build-mode-lock-guard.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  postgres-lock-guard:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: aahana_ci
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres -d aahana_ci"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 12
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+      - name: Run disposable PostgreSQL lock regression
+        env:
+          PGPASSWORD: postgres
+        run: >-
+          psql -v ON_ERROR_STOP=1
+          -h 127.0.0.1
+          -U postgres
+          -d aahana_ci
+          -f supabase/tests/build-mode-lock-guard.sql
