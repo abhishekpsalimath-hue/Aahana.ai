@@ -28,10 +28,16 @@ test("handles missing and invalid device hints", () => {
   assert.equal(profile.pixelRatio, 0.9);
 });
 
-test("never exceeds the minimum safe pixel ratio on very low or invalid device scales", () => {
-  for (const devicePixelRatio of [0, -2, Number.NaN, 0.1]) {
+test("clamps a valid very-low device pixel ratio to the minimum safe value", () => {
+  const profile = getUniverseRenderProfile({ compact: false, devicePixelRatio: 0.1 });
+  assert.equal(profile.pixelRatio, 0.65);
+  assert.ok(Number.isFinite(profile.frameIntervalMs));
+});
+
+test("invalid device pixel ratios fall back to a safe one-times scale", () => {
+  for (const devicePixelRatio of [0, -2, Number.NaN]) {
     const profile = getUniverseRenderProfile({ compact: false, devicePixelRatio });
-    assert.equal(profile.pixelRatio, 0.65);
+    assert.equal(profile.pixelRatio, 1);
     assert.ok(Number.isFinite(profile.frameIntervalMs));
   }
 });
