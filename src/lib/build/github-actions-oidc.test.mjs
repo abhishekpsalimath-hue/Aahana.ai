@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { generateKeyPairSync, createSign } from "node:crypto";
+import { generateKeyPairSync, createSign, createPublicKey } from "node:crypto";
 import { verifyAahanaGitHubActionsOidcToken } from "./github-actions-oidc.mjs";
 
 const repository = "abhishekpsalimath-hue/Aahana.ai";
@@ -12,9 +12,9 @@ function signedToken(overrides = {}) {
   const { publicKey, privateKey } = generateKeyPairSync("rsa", {
     modulusLength: 2048,
     privateKeyEncoding: { type: "pkcs8", format: "pem" },
-    publicKeyEncoding: { type: "spki", format: "jwk" },
+    publicKeyEncoding: { type: "spki", format: "pem" },
   });
-  const jwk = { ...publicKey, kid: "test-kid", kty: "RSA", use: "sig", alg: "RS256" };
+  const jwk = { ...createPublicKey(publicKey).export({ format: "jwk" }), kid: "test-kid", kty: "RSA", use: "sig", alg: "RS256" };
   const claims = {
     iss: "https://token.actions.githubusercontent.com",
     aud: "aahana-coding-worker",
