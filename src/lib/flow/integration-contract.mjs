@@ -6,7 +6,7 @@ const PROVIDER_SCOPES = Object.freeze({
 });
 const SAFE_ID = /^[a-zA-Z0-9][a-zA-Z0-9_-]{0,63}$/;
 const TRUSTED_CONNECTIONS = new WeakSet();
-const GRANT_INPUT_KEYS = new Set(["provider", "tenantId", "connectionId", "scopes", "approvedBy", "secretReference"]);
+const GRANT_INPUT_KEYS = new Set(["provider", "tenantId", "connectionId", "scopes", "requestedBy", "secretReference"]);
 
 function readOwnDataRecord(value, allowedKeys) {
   try {
@@ -67,12 +67,12 @@ function validIsoTimestamp(value) {
 export function validateIntegrationGrant(input = {}) {
   const values = readOwnDataRecord(input, GRANT_INPUT_KEYS);
   if (!values) return { valid: false, errors: ["Integration grant input is malformed or contains unsupported properties."] };
-  const { provider, tenantId, connectionId, approvedBy, secretReference } = values;
+  const { provider, tenantId, connectionId, requestedBy, secretReference } = values;
   if (typeof provider !== "string" || !Object.hasOwn(PROVIDER_SCOPES, provider)) {
     return { valid: false, errors: ["Provider is not in the approved integration catalogue."] };
   }
   const errors = [];
-  for (const [name, value] of [["tenant", tenantId], ["connection", connectionId], ["approver", approvedBy]]) {
+  for (const [name, value] of [["tenant", tenantId], ["connection", connectionId], ["requester", requestedBy]]) {
     if (typeof value !== "string" || !SAFE_ID.test(value)) errors.push("A valid " + name + " identifier is required.");
   }
   const scopes = readSafeScopes(values.scopes, provider);
@@ -84,7 +84,7 @@ export function validateIntegrationGrant(input = {}) {
   return {
     valid: true,
     connection: sealConnection({
-      provider, tenantId, connectionId, approvedBy, scopes, secretReference,
+      provider, tenantId, connectionId, requestedBy, scopes, secretReference,
       status: "pending-provider-consent",
       credentialsReturnedToClient: false,
       providerAccountRef: null,
@@ -95,49 +95,39 @@ export function validateIntegrationGrant(input = {}) {
 }
 
 /**
- * Advance a grant only after the server-side OAuth callback has validated
- * state, issuer, tenant binding, requested scopes and provider response.
- * This pure contract records that verified outcome; it does not perform OAuth.
+ * This contract deliberately cannot activate a provider grant. A boolean or
+ * caller-supplied snapshot is not proof of OAuth state, issuer, tenant binding,
+ * granted scopes or provider consent. Activation belongs in a future server
+ * callback after those checks and durable authorization have been implemented.
  */
 export function transitionIntegrationGrant(connection, action, evidence = {}) {
   if (!connection || typeof connection !== "object" || !TRUSTED_CONNECTIONS.has(connection)) {
     return { ok: false, connection: null, reason: "Integration grant is not a trusted contract snapshot." };
   }
   if (action === "activate") {
-    const values = readOwnDataRecord(evidence, new Set(["tenantId", "providerConsentVerified", "providerAccountRef", "consentedAt"]));
-    if (!values || connection.status !== "pending-provider-consent" ||
-        values.tenantId !== connection.tenantId || values.providerConsentVerified !== true ||
-        typeof values.providerAccountRef !== "string" || !SAFE_ID.test(values.providerAccountRef) ||
-        !validIsoTimestamp(values.consentedAt)) {
-      return { ok: false, connection, reason: "Verified, tenant-bound provider consent evidence is required." };
-    }
     return {
-      ok: true,
-      connection: sealConnection({
-        ...connection,
-        status: "active",
-        providerAccountRef: values.providerAccountRef,
-        consentedAt: new Date(values.consentedAt).toISOString(),
-      }),
-      reason: "Grant activated from verified provider-consent evidence.",
+      ok: false,
+      connection,
+      reason: "Activation is disabled until a server-side OAuth callback verifies state, issuer, tenant, scopes and provider consent.",
     };
   }
-  if (action === "revoke") {
-    const values = readOwnDataRecord(evidence, new Set(["tenantId", "revokedBy", "revokedAt"]));
-    if (!values || connection.status !== "active" || values.tenantId !== connection.tenantId ||
-        typeof values.revokedBy !== "string" || !SAFE_ID.test(values.revokedBy) ||
-        !validIsoTimestamp(values.revokedAt)) {
-      return { ok: false, connection, reason: "A tenant-bound revocation actor and valid timestamp are required." };
+  if (action === "cancel") {
+    const values = readOwnDataRecord(evidence, new Set(["tenantId", "requestedBy", "cancelledAt"]));
+    if (!values || connection.status !== "pending-provider-consent" ||
+        values.tenantId !== connection.tenantId ||
+        typeof values.requestedBy !== "string" || !SAFE_ID.test(values.requestedBy) ||
+        !validIsoTimestamp(values.cancelledAt)) {
+      return { ok: false, connection, reason: "A tenant-bound cancellation request and valid timestamp are required." };
     }
     return {
       ok: true,
       connection: sealConnection({
         ...connection,
-        status: "revoked",
-        revokedBy: values.revokedBy,
-        revokedAt: new Date(values.revokedAt).toISOString(),
+        status: "cancelled",
+        cancelledBy: values.requestedBy,
+        cancelledAt: new Date(values.cancelledAt).toISOString(),
       }),
-      reason: "Integration grant revoked.",
+      reason: "Pending grant request cancelled; no provider-side action was performed.",
     };
   }
   return { ok: false, connection, reason: "Unsupported integration grant transition." };
