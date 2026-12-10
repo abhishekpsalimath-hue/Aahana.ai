@@ -2,7 +2,7 @@ import {
   validateWorkspaceFiles,
   validateWorkspacePath,
 } from "./sandbox-policy.mjs";
-import { isAahanaWorkstreamPathAllowed } from "./workstream-registry.mjs";
+import { isAahanaAutonomousCodingPathAllowed } from "./workstream-registry.mjs";
 
 const GROQ_API = "https://api.groq.com/openai/v1/chat/completions";
 const MAX_CONTEXT_FILES = 12;
@@ -25,7 +25,7 @@ export function validateAahanaGeneratedFiles(files, workstream) {
   const validated = validateWorkspaceFiles(files);
   let totalBytes = 0;
   for (const file of validated) {
-    if (!isAahanaWorkstreamPathAllowed(workstream, file.path)) {
+    if (!isAahanaAutonomousCodingPathAllowed(workstream, file.path)) {
       throw new Error("The coding model proposed a file outside the workstream write allowlist.");
     }
     totalBytes += Buffer.byteLength(file.content, "utf8");
@@ -48,7 +48,7 @@ function validateContextFiles(contextFiles, workstream) {
       throw new TypeError("The coding context contains an invalid file.");
     }
     const path = validateWorkspacePath(file.path);
-    if (path !== "package.json" && !isAahanaWorkstreamPathAllowed(workstream, path)) {
+    if (path !== "package.json" && !isAahanaAutonomousCodingPathAllowed(workstream, path)) {
       throw new Error("The coding context contains a path outside the task workstream.");
     }
     if (seen.has(path)) throw new Error("The coding context contains duplicate paths.");
