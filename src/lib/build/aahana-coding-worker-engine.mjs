@@ -77,6 +77,7 @@ export async function runAahanaCodingWorkerCycle({
   repositoryFullName = "abhishekpsalimath-hue/Aahana.ai",
   now = Date.now(),
   leaseDurationMs = DEFAULT_LEASE_MS,
+  signal,
 } = {}) {
   const ownerId = requireOwner(ownerInput);
   const workerId = requireWorkerId(workerInput);
@@ -120,6 +121,10 @@ export async function runAahanaCodingWorkerCycle({
     });
   }
 
+  if (signal?.aborted) {
+    await repository.transition({ ownerId, taskId: claimed.task.taskId, expectedRevision: claimed.revision, event: "release", now: now + 1 });
+    return Object.freeze({ status: "cancelled", claimed: true, executed: false, taskId: claimed.task.taskId });
+  }
   const task = claimed.task;
   const proposal = proposalForTask(task, now);
   if (!proposal) {
@@ -145,7 +150,7 @@ export async function runAahanaCodingWorkerCycle({
       proposal,
       writablePathPrefixes: registryEntry.writablePathPrefixes,
       repositoryFullName,
-      signal: undefined,
+      signal,
     });
     const evidence = validateEvidence(rawEvidence, task, repositoryFullName);
     const checkpoint = await repository.transition({
