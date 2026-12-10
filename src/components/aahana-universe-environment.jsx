@@ -685,14 +685,16 @@ if(uSurfaceStyle<.5){
       const material=new THREE.ShaderMaterial({
         transparent:true,depthWrite:false,vertexColors:true,
         uniforms:{uTime:{value:0},uOpacity:{value:opacity},uPixelRatio:{value:renderer.getPixelRatio()}},
-        vertexShader:"attribute float aSize; varying vec3 vColor; varying float vTwinkle; uniform float uTime; uniform float uPixelRatio; void main(){vColor=color;vec4 mv=modelViewMatrix*vec4(position,1.0);gl_Position=projectionMatrix*mv;gl_PointSize=clamp(aSize*uPixelRatio*(180.0/max(1.0,-mv.z)),1.0,7.0);vTwinkle=.58+.42*sin(uTime*1.4+position.x*3.7+position.y*5.1);}",
-        fragmentShader:"varying vec3 vColor; varying float vTwinkle; uniform float uOpacity; void main(){vec2 p=gl_PointCoord-.5;float d=length(p);float core=1.0-smoothstep(.015,.19,d);float rayX=1.0-smoothstep(.0,.055,abs(p.x))*smoothstep(.0,.46,abs(p.y));float rayY=1.0-smoothstep(.0,.055,abs(p.y))*smoothstep(.0,.46,abs(p.x));float sparkle=max(core,max(rayX,rayY)*.28);gl_FragColor=vec4(vColor,sparkle*uOpacity*(.62+.38*vTwinkle));}"
+        vertexShader:"attribute float aSize; varying vec3 vColor; varying float vTwinkle; varying float vBright; uniform float uTime; uniform float uPixelRatio; void main(){vColor=color;vec4 mv=modelViewMatrix*vec4(position,1.0);gl_Position=projectionMatrix*mv;gl_PointSize=clamp(aSize*uPixelRatio*(190.0/max(1.0,-mv.z)),1.0,8.5);float phase=position.x*3.7+position.y*5.1+position.z*1.9;vTwinkle=.72+.28*sin(uTime*(.55+fract(abs(position.x*7.13))*1.7)+phase);vBright=clamp(aSize*.42,0.0,1.0);}",
+        fragmentShader:"varying vec3 vColor; varying float vTwinkle; varying float vBright; uniform float uOpacity; void main(){vec2 p=gl_PointCoord-.5;float d=length(p);float halo=exp(-d*d*17.0)*(1.0-smoothstep(.22,.48,d));float core=1.0-smoothstep(.015,.13,d);float spikeX=exp(-abs(p.x)*74.0)*exp(-abs(p.y)*9.0);float spikeY=exp(-abs(p.y)*74.0)*exp(-abs(p.x)*9.0);float diffraction=(spikeX+spikeY)*vBright*.22;float alpha=(halo*.34+core*.72+diffraction)*uOpacity*vTwinkle;gl_FragColor=vec4(vColor*(1.0+vBright*.3),alpha);}"
       });
       const points=new THREE.Points(geometry,material); universe.add(points); starLayers.push({points,material,depth});
     };
-    addStarLayer(compact?520:900,-9,58,compact?1.25:1.45,.56);
-    addStarLayer(compact?280:500,-25,76,compact?.95:1.1,.38);
-    addStarLayer(compact?120:220,-48,100,compact?.8:.9,.24);
+    addStarLayer(compact?560:1040,-9,58,compact?1.25:1.45,.56);
+    addStarLayer(compact?310:560,-25,76,compact?.95:1.1,.38);
+    addStarLayer(compact?145:260,-48,100,compact?.8:.9,.24);
+    // A fourth, ultra-distant pin-star layer reinforces the sense of immense depth.
+    addStarLayer(compact?70:140,-76,118,compact?.62:.72,.18);
 
     // A restrained volumetric dust field fills the gaps between star layers.
     // One point-cloud draw call adds depth without creating hundreds of meshes.
