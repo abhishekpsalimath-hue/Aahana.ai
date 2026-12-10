@@ -14,7 +14,8 @@ const MAX_CONTEXT_CHARS = 50_000;
 const MAX_CONTEXT_FILES = 12;
 const MAX_GENERATED_FILES = 20;
 const MAX_GENERATED_BYTES = 2 * 1024 * 1024;
-const COMMAND_TIMEOUT = 6 * 60 * 1000;
+const COMMAND_TIMEOUT = 220_000;
+const INSTALL_TIMEOUT = 150_000;
 
 function base64url(value) {
   return Buffer.from(value).toString("base64url");
@@ -31,7 +32,9 @@ export function createGitHubAppJwt({ appId, privateKey, now = Date.now() } = {})
   const header = base64url(JSON.stringify({ alg: "RS256", typ: "JWT" }));
   const payload = base64url(JSON.stringify({ iat: issuedAt, exp: issuedAt + 540, iss: appId }));
   const unsigned = header + "." + payload;
-  const signature = createSign("RSA-SHA256").update(unsigned).end().sign(key).toString("base64url");
+  const signer = createSign("RSA-SHA256");
+  signer.update(unsigned);
+  const signature = signer.sign(key).toString("base64url");
   return unsigned + "." + signature;
 }
 
@@ -250,7 +253,7 @@ export function createAahanaCodingExecutor({
       ...createSafeSandboxOptions({ name: sandboxName, projectId }),
       image: "vercel/sandbox/universal:latest",
       region: "bom1",
-      timeout: 15 * 60 * 1000,
+      timeout: 260_000,
       persistent: false,
       networkPolicy: "deny-all",
       ...(signal ? { signal } : {}),
@@ -299,21 +302,24 @@ export function createAahanaCodingExecutor({
         if (!packageBytes) throw new Error("Repository package.json is missing.");
         const packageFile = { path: "package.json", content: packageBytes.toString("utf8") };
         const { manifest } = validatePackageManifest([packageFile]);
-        if (!manifest?.scripts?.test || !manifest?.scripts?.build) {
-          throw new Error("The repository must define test and build scripts before coding tasks can run.");
+        if (typeof manifest?.scripts?.test !== "string" ||
+            typeof manifest?.scripts?.build !== "string" ||
+            !manifest.scripts.build.includes("npm test") ||
+            !manifest.scripts.build.includes("next build")) {
+          throw new Error("The repository build script must run the full test suite and Next.js production build.");
         }
         const lock = await sandbox.readFileToBuffer({ path: WORKSPACE + "/package-lock.json" });
         const installArgs = lock
           ? ["ci", "--ignore-scripts", "--no-audit", "--no-fund"]
           : ["install", "--ignore-scripts", "--package-lock=false", "--no-audit", "--no-fund"];
-        await runCommand(sandbox, "npm", installArgs, { signal, timeoutMs: COMMAND_TIMEOUT });
+        await runCommand(sandbox, "npm", installArgs, { signal, timeoutMs: INSTALL_TIMEOUT });
       } finally {
         await sandbox.update({ networkPolicy: "deny-all" });
       }
 
       if (signal?.aborted) throw new Error("Coding task cancelled.");
-      const tests = await runCommand(sandbox, "npm", ["test"], { signal, timeoutMs: COMMAND_TIMEOUT });
       const build = await runCommand(sandbox, "npm", ["run", "build"], { signal, timeoutMs: COMMAND_TIMEOUT });
+      const tests = { exitCode: 0 };
       if (!branchExists) {
         await runCommand(sandbox, "git", ["add", "--", ...generatedFiles.map((file) => file.path)], { signal });
         await runCommand(sandbox, "git", ["diff", "--cached", "--check"], { signal });
