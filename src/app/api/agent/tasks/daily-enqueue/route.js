@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { verifyAahanaGitHubActionsRequest } from "@/lib/build/github-actions-oidc.mjs";
 import {
+  aahanaCodingWorkerEnvironmentReady,
   aahanaWorkerFlagsEnabled,
   createAahanaWorkerTaskRepository,
   getAahanaWorkerOwnerId,
@@ -32,7 +33,7 @@ export async function POST(request) {
     await verifyAahanaGitHubActionsRequest(request, {
       workflowFile: "aahana-daily-50-queue.yml",
     });
-    if (!aahanaWorkerFlagsEnabled() || process.env.AAHANA_DAILY_QUEUE_ENABLED !== "true") {
+    if (!aahanaCodingWorkerEnvironmentReady() || !aahanaWorkerFlagsEnabled() || process.env.AAHANA_DAILY_QUEUE_ENABLED !== "true") {
       return json({ status: "disabled", persisted: false });
     }
     const repository = createAahanaWorkerTaskRepository();
