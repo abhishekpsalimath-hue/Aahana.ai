@@ -40,6 +40,8 @@ test("rejects Student Mode, secret paths and cross-workstream edits", () => {
 test("rejects empty, oversized and malformed generated file sets", () => {
   assert.throws(() => validateAahanaGeneratedFiles([], "autonomous-agent"), /between 1 and 20/);
   assert.throws(() => validateAahanaGeneratedFiles([
-    { path: "src/lib/build/huge.mjs", content: "x".repeat(2 * 1024 * 1024 + 1) },
+    { path: "src/lib/build/one.mjs", content: "x".repeat(750 * 1024) },
+    { path: "src/lib/build/two.mjs", content: "y".repeat(750 * 1024) },
+    { path: "src/lib/build/three.mjs", content: "z".repeat(750 * 1024) },
   ], "autonomous-agent"), /exceeds the 2 MB/);
 });
