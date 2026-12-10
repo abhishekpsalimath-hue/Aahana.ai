@@ -110,6 +110,7 @@ This library is **not an active worker endpoint**. It must not be called from a 
 - Context and output paths are checked against the registered workstream. Secret-bearing files, protected worker/auth/policy files and symbolic-link paths are excluded or rejected.
 - An ephemeral GitHub-hosted Actions runner applies the generated files, runs `npm run build` (the repository build script runs the test suite and Next.js production build), and opens or updates a draft PR.
 - A separate finalization step verifies the exact GitHub run, successful coding job, task marker, draft PR, base/head/commit and every changed file before requesting owner review.
+- Because the repository is private, finalization also receives the short-lived, workflow-scoped GitHub Actions token through a protected temporary header file for authenticated run/job/PR/file lookups. The token is not logged or exposed to code-generation, test or build steps.
 - The worker cannot approve, merge or deploy. Failed tasks are released for bounded retries; stale leases are fenced by the database claim path.
 
 ### Required isolated Preview configuration
