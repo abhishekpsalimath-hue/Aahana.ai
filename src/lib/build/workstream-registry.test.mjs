@@ -32,3 +32,11 @@ test("path checks fail closed and require an explicit registered prefix", () => 
   assert.equal(isAahanaWorkstreamPathAllowed("core-assistant", "src\\lib\\chat\\route.mjs"), false);
   assert.equal(isAahanaWorkstreamPathAllowed("core-assistant", "src//lib/chat/route.mjs"), false);
 });
+
+test("autonomous agent can update only its worker API routes and build modules", () => {
+  assert.equal(isAahanaWorkstreamPathAllowed("autonomous-agent", "src/lib/build/aahana-coding-worker.mjs"), true);
+  assert.equal(isAahanaWorkstreamPathAllowed("autonomous-agent", "src/app/api/agent/worker/coding/route.js"), true);
+  assert.equal(isAahanaWorkstreamPathAllowed("autonomous-agent", "src/app/api/agent/tasks/daily-enqueue/route.js"), true);
+  assert.equal(isAahanaWorkstreamPathAllowed("autonomous-agent", "src/app/api/agent/worker/route.js"), false);
+  assert.equal(isAahanaWorkstreamPathAllowed("autonomous-agent", "src/app/api/agent/tasks/decision/route.js"), false);
+});
