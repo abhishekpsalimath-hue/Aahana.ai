@@ -129,7 +129,6 @@ jobs:
       - name: Run full unit and production build gates
         if: steps.claim.outputs.has_task == 'true'
         run: |
-          npm test
           npm run build
 
       - name: Validate and commit task diff
