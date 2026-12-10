@@ -944,6 +944,9 @@ if(uSurfaceStyle<.5){
     let dragging = false;
     let dragX = 0;
     let dragY = 0;
+    // Preserve rotational energy after release for a more tactile 3D camera.
+    let angularVelocityYaw = 0;
+    let angularVelocityPitch = 0;
     const shell = host.closest(".shell");
     const isBackgroundTarget = (target) => target === shell || target?.classList?.contains("space-background") || Boolean(target?.closest?.(".main-panel"));
     const onPointerDown = (event) => {
@@ -981,8 +984,12 @@ if(uSurfaceStyle<.5){
         const dy = event.clientY - dragY;
         dragX = event.clientX;
         dragY = event.clientY;
-        cameraYaw -= dx * 0.004;
-        cameraPitch = THREE.MathUtils.clamp(cameraPitch + dy * 0.003, -0.7, 0.7);
+        const yawDelta = -dx * 0.004;
+        const pitchDelta = dy * 0.003;
+        cameraYaw += yawDelta;
+        cameraPitch = THREE.MathUtils.clamp(cameraPitch + pitchDelta, -0.7, 0.7);
+        angularVelocityYaw = yawDelta;
+        angularVelocityPitch = pitchDelta;
         if (event.cancelable) event.preventDefault();
         return;
       }
@@ -1009,7 +1016,9 @@ if(uSurfaceStyle<.5){
     window.addEventListener("wheel", onWheel, { capture: true, passive: false });
     const onUniverseControl = (event) => {
       if (event.detail === "reset") {
-        cameraYaw = 0; cameraPitch = 0; cameraDistance = 20; cameraDistanceGoal = 20; cameraTargetGoal.set(0, 1.3, -5.5);
+        cameraYaw = 0; cameraPitch = 0; cameraDistance = 20; cameraDistanceGoal = 20;
+        angularVelocityYaw = 0; angularVelocityPitch = 0;
+        cameraTargetGoal.set(0, 1.3, -5.5);
         window.dispatchEvent(new CustomEvent("aahana-universe-selection", { detail: "" }));
       } else if (event.detail === "zoomIn") cameraDistanceGoal = Math.max(9, cameraDistanceGoal - 2);
       else if (event.detail === "zoomOut") cameraDistanceGoal = Math.min(32, cameraDistanceGoal + 2);
@@ -1113,8 +1122,18 @@ if(uSurfaceStyle<.5){
       if (disposed || contextLost || document.hidden || !inView) { frame = 0; return; }
       frame = requestAnimationFrame(draw);
       if (time - last < activeRenderProfile.frameIntervalMs) return;
+      const frameScale = last ? Math.min((time - last) / 16.67, 2) : 1;
       last = time;
       const elapsed = clock.getElapsedTime();
+      if (!dragging && !reducedMotion) {
+        cameraYaw += angularVelocityYaw * frameScale;
+        cameraPitch = THREE.MathUtils.clamp(cameraPitch + angularVelocityPitch * frameScale, -0.7, 0.7);
+        const inertia = Math.pow(0.88, frameScale);
+        angularVelocityYaw *= inertia;
+        angularVelocityPitch *= inertia;
+        if (Math.abs(angularVelocityYaw) < 0.00004) angularVelocityYaw = 0;
+        if (Math.abs(angularVelocityPitch) < 0.00004) angularVelocityPitch = 0;
+      }
       pointer.x += (pointer.tx - pointer.x) * 0.035;
       pointer.y += (pointer.ty - pointer.y) * 0.035;
       cameraTarget.lerp(cameraTargetGoal, 0.045);
