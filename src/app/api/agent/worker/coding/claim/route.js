@@ -10,6 +10,7 @@ import {
 import { AAHANA_WORKSTREAM_REGISTRY } from "@/lib/build/workstream-registry.mjs";
 
 export const runtime = "nodejs";
+export const maxDuration = 60;
 export const dynamic = "force-dynamic";
 
 const json = (body, status = 200) => NextResponse.json(body, {
