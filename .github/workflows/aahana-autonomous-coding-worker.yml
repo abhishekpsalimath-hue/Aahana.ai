@@ -52,9 +52,11 @@ jobs:
         id: claim
         env:
           OIDC_TOKEN: ${{ steps.claim_identity.outputs.token }}
-          AAHANA_API_BASE_URL: ${{ vars.AAHANA_API_BASE_URL || 'https://aahana-ai.vercel.app' }}
+          AAHANA_API_BASE_URL: ${{ vars.AAHANA_API_BASE_URL }}
         run: |
+          test -n "$AAHANA_API_BASE_URL" || { echo "Set AAHANA_API_BASE_URL to a reviewed Vercel deployment URL." >&2; exit 1; }
           mkdir -p "$RUNNER_TEMP/aahana"
+          test -n "$AAHANA_API_BASE_URL" || { echo "Set AAHANA_API_BASE_URL to a reviewed Vercel deployment URL." >&2; exit 1; }
           curl --fail-with-body --silent --show-error -X POST \
             "$AAHANA_API_BASE_URL/api/agent/worker/coding/claim" \
             -H "Authorization: Bearer $OIDC_TOKEN" \
@@ -105,8 +107,9 @@ jobs:
         if: steps.claim.outputs.has_task == 'true'
         env:
           OIDC_TOKEN: ${{ steps.generate_identity.outputs.token }}
-          AAHANA_API_BASE_URL: ${{ vars.AAHANA_API_BASE_URL || 'https://aahana-ai.vercel.app' }}
+          AAHANA_API_BASE_URL: ${{ vars.AAHANA_API_BASE_URL }}
         run: |
+          test -n "$AAHANA_API_BASE_URL" || { echo "Set AAHANA_API_BASE_URL to a reviewed Vercel deployment URL." >&2; exit 1; }
           curl --fail-with-body --silent --show-error -X POST \
             "$AAHANA_API_BASE_URL/api/agent/worker/coding/generate" \
             -H "Authorization: Bearer $OIDC_TOKEN" \
@@ -225,7 +228,7 @@ jobs:
       - name: Persist verified draft PR evidence
         env:
           OIDC_TOKEN: ${{ steps.oidc.outputs.token }}
-          AAHANA_API_BASE_URL: ${{ vars.AAHANA_API_BASE_URL || 'https://aahana-ai.vercel.app' }}
+          AAHANA_API_BASE_URL: ${{ vars.AAHANA_API_BASE_URL }}
           TASK_ID: ${{ needs.coding.outputs.task_id }}
           BRANCH: ${{ needs.coding.outputs.branch }}
           COMMIT_SHA: ${{ needs.coding.outputs.commit_sha }}
@@ -235,6 +238,7 @@ jobs:
             const body = { taskId: process.env.TASK_ID, branch: process.env.BRANCH, commitSha: process.env.COMMIT_SHA, pullRequestNumber: Number(process.env.PR_NUMBER) };
             process.stdout.write(JSON.stringify(body));
           ' > "$RUNNER_TEMP/finalize.json"
+          test -n "$AAHANA_API_BASE_URL" || { echo "Set AAHANA_API_BASE_URL to a reviewed Vercel deployment URL." >&2; exit 1; }
           curl --fail-with-body --silent --show-error -X POST \
             "$AAHANA_API_BASE_URL/api/agent/worker/coding/finalize" \
             -H "Authorization: Bearer $OIDC_TOKEN" \
@@ -259,10 +263,11 @@ jobs:
       - name: Release or fail the task
         env:
           OIDC_TOKEN: ${{ steps.oidc.outputs.token }}
-          AAHANA_API_BASE_URL: ${{ vars.AAHANA_API_BASE_URL || 'https://aahana-ai.vercel.app' }}
+          AAHANA_API_BASE_URL: ${{ vars.AAHANA_API_BASE_URL }}
           TASK_ID: ${{ needs.coding.outputs.task_id }}
         run: |
           printf '{"taskId":"%s"}' "$TASK_ID" > "$RUNNER_TEMP/fail.json"
+          test -n "$AAHANA_API_BASE_URL" || { echo "Set AAHANA_API_BASE_URL to a reviewed Vercel deployment URL." >&2; exit 1; }
           curl --fail-with-body --silent --show-error -X POST \
             "$AAHANA_API_BASE_URL/api/agent/worker/coding/fail" \
             -H "Authorization: Bearer $OIDC_TOKEN" \
