@@ -104,7 +104,7 @@ export default function AahanaUniverseEnvironment() {
         float folds = sin((p.x * 8.0 + broad * 4.2 + fine * 1.6) + drift * 2.0);
         float curtains = pow(max(0.0, folds * 0.5 + 0.5), 5.5);
         float vertical = smoothstep(-0.58, -0.12, p.y) * (1.0 - smoothstep(0.22, 0.72, p.y));
-        float edge = smoothstep(1.08, 0.24, abs(p.x));
+        float edge = 1.0 - smoothstep(0.24, 1.08, abs(p.x));
         float turbulence = smoothstep(0.18, 0.88, broad * 0.7 + fine * 0.3);
         float veil = vertical * edge * (0.16 + curtains * 0.62) * (0.42 + turbulence * 0.58);
         float shimmer = pow(max(0.0, sin(p.x * 19.0 + broad * 8.0 - drift * 5.0)), 14.0);
