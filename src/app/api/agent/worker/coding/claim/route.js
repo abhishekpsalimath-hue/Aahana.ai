@@ -41,7 +41,7 @@ export async function POST(request) {
         workerId: identity.workerId,
         workstream: entry.id,
         now,
-        leaseExpiresAt: now + 12 * 60 * 1000,
+        leaseExpiresAt: now + 30 * 60 * 1000,
       });
       if (record) {
         selectedWorkstream = getAahanaWritableWorkstream(entry.id);
