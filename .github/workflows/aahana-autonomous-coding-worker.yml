@@ -240,6 +240,7 @@ jobs:
           curl --fail-with-body --silent --show-error -X POST \
             "$AAHANA_API_BASE_URL/api/agent/worker/coding/finalize" \
             -H "Authorization: Bearer $OIDC_TOKEN" \
+            -H "X-GitHub-Token: $GH_TOKEN" \
             -H "Content-Type: application/json" \
             --data-binary @"$RUNNER_TEMP/finalize.json"
 
