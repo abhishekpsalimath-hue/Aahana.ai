@@ -35,8 +35,12 @@ test("path checks fail closed and require an explicit registered prefix", () => 
 
 test("autonomous agent can update only its worker API routes and build modules", () => {
   assert.equal(isAahanaWorkstreamPathAllowed("autonomous-agent", "src/lib/build/aahana-coding-worker.mjs"), true);
-  assert.equal(isAahanaWorkstreamPathAllowed("autonomous-agent", "src/app/api/agent/worker/coding/route.js"), true);
+  assert.equal(isAahanaWorkstreamPathAllowed("autonomous-agent", "src/app/api/agent/worker/coding/claim/route.js"), true);
+  assert.equal(isAahanaWorkstreamPathAllowed("autonomous-agent", "src/app/api/agent/worker/coding/generate/route.js"), true);
+  assert.equal(isAahanaWorkstreamPathAllowed("autonomous-agent", "src/app/api/agent/worker/coding/finalize/route.js"), true);
+  assert.equal(isAahanaWorkstreamPathAllowed("autonomous-agent", "src/app/api/agent/worker/coding/fail/route.js"), true);
   assert.equal(isAahanaWorkstreamPathAllowed("autonomous-agent", "src/app/api/agent/tasks/daily-enqueue/route.js"), true);
+  assert.equal(isAahanaWorkstreamPathAllowed("autonomous-agent", "src/app/api/agent/worker/coding/route.js"), false);
   assert.equal(isAahanaWorkstreamPathAllowed("autonomous-agent", "src/app/api/agent/worker/route.js"), false);
   assert.equal(isAahanaWorkstreamPathAllowed("autonomous-agent", "src/app/api/agent/tasks/decision/route.js"), false);
 });
