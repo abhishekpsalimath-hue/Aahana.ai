@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import {
   AAHANA_WORKSTREAM_IDS, AAHANA_WORKSTREAM_REGISTRY,
   getAahanaWorkstream, isAahanaWorkstreamActionAllowed,
-  isAahanaWorkstreamPathAllowed,
+  isAahanaWorkstreamPathAllowed, isAahanaAutonomousCodingPathAllowed,
 } from "./workstream-registry.mjs";
 
 test("registers all current Aahana workstreams exactly once", () => {
