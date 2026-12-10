@@ -34,6 +34,20 @@ jobs:
           fetch-depth: 0
           persist-credentials: false
 
+      - name: Require an isolated Preview endpoint
+        env:
+          AAHANA_API_BASE_URL: ${{ vars.AAHANA_API_BASE_URL }}
+        run: |
+          : "${AAHANA_API_BASE_URL:?Set AAHANA_API_BASE_URL to an isolated HTTPS Preview deployment URL; production fallback is disabled.}"
+          node --input-type=module -e '
+            const value = process.env.AAHANA_API_BASE_URL;
+            let url;
+            try { url = new URL(value); } catch { throw new Error("AAHANA_API_BASE_URL must be a valid URL."); }
+            if (url.protocol !== "https:" || url.username || url.password || url.search || url.hash || !["", "/"].includes(url.pathname) || ["aahana.ai", "www.aahana.ai", "aahana-ai.vercel.app"].includes(url.hostname.toLowerCase())) {
+              throw new Error("Worker requests are restricted to a dedicated HTTPS Preview origin, never a production host.");
+            }
+          '
+
       - name: Set up Node.js
         uses: actions/setup-node@v4
         with:
@@ -52,7 +66,7 @@ jobs:
         id: claim
         env:
           OIDC_TOKEN: ${{ steps.claim_identity.outputs.token }}
-          AAHANA_API_BASE_URL: ${{ vars.AAHANA_API_BASE_URL || 'https://aahana-ai.vercel.app' }}
+          AAHANA_API_BASE_URL: ${{ vars.AAHANA_API_BASE_URL }}
         run: |
           mkdir -p "$RUNNER_TEMP/aahana"
           curl --fail-with-body --silent --show-error -X POST \
@@ -105,7 +119,7 @@ jobs:
         if: steps.claim.outputs.has_task == 'true' && steps.branch.outputs.exists == 'false'
         env:
           OIDC_TOKEN: ${{ steps.generate_identity.outputs.token }}
-          AAHANA_API_BASE_URL: ${{ vars.AAHANA_API_BASE_URL || 'https://aahana-ai.vercel.app' }}
+          AAHANA_API_BASE_URL: ${{ vars.AAHANA_API_BASE_URL }}
         run: |
           curl --fail-with-body --silent --show-error -X POST \
             "$AAHANA_API_BASE_URL/api/agent/worker/coding/generate" \
@@ -129,6 +143,7 @@ jobs:
       - name: Run full unit and production build gates
         if: steps.claim.outputs.has_task == 'true'
         run: |
+          npm test
           npm run build
 
       - name: Validate and commit task diff
@@ -226,7 +241,7 @@ jobs:
         env:
           OIDC_TOKEN: ${{ steps.oidc.outputs.token }}
           GH_TOKEN: ${{ github.token }}
-          AAHANA_API_BASE_URL: ${{ vars.AAHANA_API_BASE_URL || 'https://aahana-ai.vercel.app' }}
+          AAHANA_API_BASE_URL: ${{ vars.AAHANA_API_BASE_URL }}
           TASK_ID: ${{ needs.coding.outputs.task_id }}
           BRANCH: ${{ needs.coding.outputs.branch }}
           COMMIT_SHA: ${{ needs.coding.outputs.commit_sha }}
@@ -261,7 +276,7 @@ jobs:
       - name: Release or fail the task
         env:
           OIDC_TOKEN: ${{ steps.oidc.outputs.token }}
-          AAHANA_API_BASE_URL: ${{ vars.AAHANA_API_BASE_URL || 'https://aahana-ai.vercel.app' }}
+          AAHANA_API_BASE_URL: ${{ vars.AAHANA_API_BASE_URL }}
           TASK_ID: ${{ needs.coding.outputs.task_id }}
         run: |
           printf '{"taskId":"%s"}' "$TASK_ID" > "$RUNNER_TEMP/fail.json"
