@@ -16,8 +16,8 @@ const tracked = execFileSync("git", ["ls-files"], { encoding: "utf8", maxBuffer:
 const allowed = (path) => path === "package.json" || isAahanaAutonomousCodingPathAllowed(task.workstream, path);
 const safe = (path) => {
   try { validateWorkspacePath(path); } catch { return false; }
-  if (/(?:^|\\/)(?:\\.env|\\.npmrc|credentials?|secrets?)(?:\\.|\\/|$)/i.test(path) ||
-      /\\.(?:pem|key|p12|pfx|crt|cer)$/i.test(path)) return false;
+  if (/(?:^|\/)(?:\.env|\.npmrc|credentials?|secrets?)(?:\.|\/|$)/i.test(path) ||
+      /\.(?:pem|key|p12|pfx|crt|cer)$/i.test(path)) return false;
   let current = process.cwd();
   const parts = path.split("/");
   try {
