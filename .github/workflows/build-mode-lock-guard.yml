@@ -4,6 +4,7 @@ on:
   pull_request:
     branches: [main]
     paths:
+      - "supabase/migrations/20261118000100_aahana_build_locks.sql"
       - "supabase/migrations/20261210010000_aahana_build_mode_project_lock_v1.sql"
       - "supabase/tests/build-mode-lock-guard.sql"
       - ".github/workflows/build-mode-lock-guard.yml"
