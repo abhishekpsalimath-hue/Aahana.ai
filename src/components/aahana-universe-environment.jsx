@@ -508,6 +508,53 @@ if(uSurfaceStyle<.5){
     const atmosphereE=makeAtmosphere(planetE,0x9adff5,1.075);
     const atmosphereF=makeAtmosphere(planetF,0xff6b37,1.045);
     const atmosphereMaterials=[atmosphereA,atmosphereB,atmosphereC,atmosphereD,atmosphereE,atmosphereF].map((shell)=>shell.material);
+    // High-altitude cloud decks add parallax and surface scale to the ocean
+    // and storm worlds without turning their atmospheric rims into opaque halos.
+    const planetaryCloudMaterials = [];
+    const planetaryCloudVertex = "varying vec2 vUv; void main(){vUv=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0);}";
+    const planetaryCloudFragment = `varying vec2 vUv;
+      uniform float uTime;
+      uniform vec3 uTint;
+      uniform float uSeed;
+      float cHash(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7))+uSeed)*43758.5453);}
+      float cNoise(vec2 p){
+        vec2 i=floor(p),f=fract(p);f=f*f*(3.0-2.0*f);
+        return mix(mix(cHash(i),cHash(i+vec2(1.0,0.0)),f.x),
+          mix(cHash(i+vec2(0.0,1.0)),cHash(i+vec2(1.0,1.0)),f.x),f.y);
+      }
+      float cFbm(vec2 p){
+        float value=0.0,amplitude=.55;
+        for(int i=0;i<4;i++){value+=cNoise(p)*amplitude;p*=2.02;amplitude*=.5;}
+        return value;
+      }
+      void main(){
+        vec2 p=vec2(vUv.x*18.0+uTime*.0025+uSeed,vUv.y*7.0);
+        float broad=cFbm(p);
+        float detail=cFbm(p*2.7+vec2(-uTime*.004,uTime*.001));
+        float stream=sin(vUv.y*46.0+broad*5.5+detail*2.0);
+        float density=broad*.68+detail*.22+stream*.045;
+        float cloud=smoothstep(.48,.69,density);
+        float wisps=smoothstep(.64,.82,detail)*.22;
+        float coverage=clamp(cloud*.78+wisps,0.0,.42);
+        float limb=pow(max(0.0,1.0-abs(vUv.y-.5)*2.0),.35);
+        gl_FragColor=vec4(uTint,coverage*limb*.42);
+      }`;
+    const makeCloudDeck = (planet, tint, seed) => {
+      const material = new THREE.ShaderMaterial({
+        transparent:true, depthWrite:false, side:THREE.FrontSide,
+        uniforms:{uTime:{value:0},uTint:{value:new THREE.Color(tint)},uSeed:{value:seed}},
+        vertexShader:planetaryCloudVertex, fragmentShader:planetaryCloudFragment,
+      });
+      const radius=planet.geometry.parameters.radius*1.012;
+      const shell=new THREE.Mesh(new THREE.SphereGeometry(radius,compact?24:40,compact?18:30),material);
+      shell.position.copy(planet.position);
+      universe.add(shell);
+      planetaryCloudMaterials.push(material);
+      return shell;
+    };
+    const oceanCloudDeck=makeCloudDeck(planetB,0xc5e7ee,5.7);
+    const stormCloudDeck=makeCloudDeck(planetD,0xe2d0ed,12.4);
+
     planetA.userData.universeName = "Violet planet";
     planetB.userData.universeName = "Ocean planet";
     moon.userData.universeName = "Moon";
@@ -1155,6 +1202,9 @@ if(uSurfaceStyle<.5){
         nebulaMaterials.forEach((material, index) => { material.uniforms.uTime.value = elapsed + index * 7.0; });
         auroraMaterials.forEach((material, index) => { material.uniforms.uTime.value = elapsed + index * 11.0; });
         atmosphereMaterials.forEach((material, index) => { material.uniforms.uTime.value = elapsed + index * 2.3; });
+        planetaryCloudMaterials.forEach((material, index) => { material.uniforms.uTime.value = elapsed + index * 9.0; });
+        oceanCloudDeck.rotation.y = elapsed * .009;
+        stormCloudDeck.rotation.y = -elapsed * .006;
         galaxyMaterial.uniforms.uTime.value = elapsed;
         ellipticalGalaxyMaterial.uniforms.uTime.value = elapsed;
         barredGalaxy.userData.galaxyMaterial.uniforms.uTime.value = elapsed;
