@@ -85,3 +85,15 @@ test("rejects autonomous edits to OIDC, queue, registry and policy enforcement",
     ], "autonomous-agent"), /outside the workstream/);
   }
 });
+
+test("does not send protected worker authentication or policy files to the coding model", async () => {
+  await assert.rejects(() => generateAahanaCodeEdits({
+    env: { AAHANA_AI_PROVIDER: "groq", GROQ_API_KEY: "test-key", AAHANA_MODEL: "openai/gpt-oss-120b" },
+    task, proposal, writablePathPrefixes: ["src/lib/build/"],
+    contextFiles: [
+      { path: "package.json", content: "{}" },
+      { path: "src/lib/build/github-actions-oidc.mjs", content: "export const secretPolicy = true;" },
+    ],
+    fetchImpl: async () => { throw new Error("The model must not be called for protected context."); },
+  }), /outside the task workstream/);
+});
