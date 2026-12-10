@@ -8,9 +8,11 @@ const generate = readFileSync(routePath("generate"), "utf8");
 const finalize = readFileSync(routePath("finalize"), "utf8");
 const fail = readFileSync(routePath("fail"), "utf8");
 const codegen = readFileSync(new URL("./aahana-coding-codegen.mjs", import.meta.url), "utf8");
+const runtime = readFileSync(new URL("./aahana-worker-route-runtime.mjs", import.meta.url), "utf8");
 
 test("claim and code generation routes require scoped GitHub Actions OIDC", () => {
   for (const route of [claim, generate, finalize, fail]) {
+    assert.ok(route.includes("aahanaCodingWorkerEnvironmentReady"));
     assert.ok(route.includes("verifyAahanaGitHubActionsRequest"));
     assert.ok(route.includes('workflowFile: "aahana-autonomous-coding-worker.yml"'));
     assert.ok(route.includes("AAHANA_CODING_WORKER_ENABLED"));
@@ -48,4 +50,13 @@ test("failure route releases retryable tasks and never approves or completes the
   assert.ok(fail.includes('record.task.attempt >= record.task.maxAttempts ? "fail" : "release"'));
   assert.ok(!fail.includes('"approve"'));
   assert.ok(!fail.includes('"complete"'));
+});
+
+test("coding worker refuses production and shared Supabase credentials", () => {
+  assert.ok(runtime.includes('env.VERCEL_ENV === "preview"'));
+  assert.ok(runtime.includes('env.AAHANA_WORKER_ENVIRONMENT === "isolated-preview"'));
+  assert.ok(runtime.includes("AAHANA_WORKER_SUPABASE_URL"));
+  assert.ok(runtime.includes("AAHANA_WORKER_SUPABASE_SECRET_KEY"));
+  assert.ok(runtime.includes("production database credentials are not accepted"));
+  assert.ok(!runtime.includes("const secret = env.SUPABASE_SECRET_KEY"));
 });
