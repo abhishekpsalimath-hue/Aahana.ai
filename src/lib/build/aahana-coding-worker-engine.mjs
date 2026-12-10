@@ -20,7 +20,7 @@ function requireWorkerId(value) {
 }
 
 function proposalForTask(task, now) {
-  const match = /^daily:(\\d{4}-\\d{2}-\\d{2}):[a-z0-9-]+$/.exec(task.idempotencyKey || "");
+  const match = /^daily:(\d{4}-\d{2}-\d{2}):[a-z0-9-]+$/.exec(task.idempotencyKey || "");
   if (!match) return null;
   const proposals = getDailyAutonomousBacklogSignals({ date: match[1], now });
   return proposals.find((proposal) =>
@@ -39,7 +39,7 @@ function validateEvidence(evidence, task, repositoryFullName) {
   const expectedPrefix = "https://github.com/" + repositoryFullName + "/pull/";
   const prNumber = evidence.pullRequestNumber;
   if (evidence.status !== "draft-pr-created" ||
-      typeof evidence.branch !== "string" || !/^aahana\\/auto\\/[a-z0-9-]{1,80}$/.test(evidence.branch) ||
+      typeof evidence.branch !== "string" || !/^aahana\/auto\/[a-z0-9-]{1,80}$/.test(evidence.branch) ||
       typeof evidence.commitSha !== "string" || !/^[0-9a-f]{40}$/i.test(evidence.commitSha) ||
       !Number.isSafeInteger(prNumber) || prNumber < 1 ||
       evidence.pullRequestUrl !== expectedPrefix + prNumber ||
@@ -91,7 +91,7 @@ export async function runAahanaCodingWorkerCycle({
     throw new RangeError("Worker time or lease duration is outside its safe bounds.");
   }
   if (typeof repositoryFullName !== "string" ||
-      !/^[A-Za-z0-9_.-]+\\/[A-Za-z0-9_.-]+$/.test(repositoryFullName)) {
+      !/^[A-Za-z0-9_.-]+\/[A-Za-z0-9_.-]+$/.test(repositoryFullName)) {
     throw new TypeError("A canonical repository owner/name is required.");
   }
 
