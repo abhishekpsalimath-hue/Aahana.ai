@@ -247,6 +247,7 @@ export function createAahanaCodingExecutor({
     const repository = requireRepository(repositoryFullName || requireEnv(env, "AAHANA_SELF_BUILD_REPOSITORY"));
     const projectId = env.VERCEL_PROJECT_ID || "prj_Ts4f4dcI3IPvBOw5IWPdsfmumbHK";
     const token = await createInstallationToken({ env, fetchImpl, now: clock() });
+    const gitAuthorization = "Basic " + Buffer.from("x-access-token:" + token).toString("base64");
     const Client = SandboxClient || Sandbox;
     const sandboxName = "aahana-code-" + randomUUID().replace(/-/g, "").slice(0, 20);
     const sandbox = await Client.create({
@@ -265,7 +266,7 @@ export function createAahanaCodingExecutor({
       await sandbox.update({
         networkPolicy: {
           allow: {
-            "github.com": [{ transform: [{ headers: { Authorization: "Bearer " + token } }] }],
+            "github.com": [{ transform: [{ headers: { Authorization: gitAuthorization } }] }],
           },
         },
       });
@@ -348,7 +349,7 @@ export function createAahanaCodingExecutor({
         await sandbox.update({
           networkPolicy: {
             allow: {
-              "github.com": [{ transform: [{ headers: { Authorization: "Bearer " + token } }] }],
+              "github.com": [{ transform: [{ headers: { Authorization: gitAuthorization } }] }],
             },
           },
         });
