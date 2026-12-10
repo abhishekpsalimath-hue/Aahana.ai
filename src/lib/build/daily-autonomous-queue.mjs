@@ -52,7 +52,6 @@ export async function persistDailyAutonomousQueue({
       if (!record) continue;
       const signal = chunk[offset];
       if (record.task?.ownerId !== ownerId ||
-          record.task?.taskId !== signal.id ||
           record.task?.idempotencyKey !== signal.idempotencyKey ||
           record.task?.workstream !== signal.workstream ||
           record.task?.title !== signal.title) {
@@ -108,7 +107,6 @@ export async function persistDailyAutonomousQueue({
       throw new TypeError("The orchestration repository returned an invalid enqueue result.");
     }
     if (result.record.task.ownerId !== ownerId ||
-        result.record.task.taskId !== proposal.id ||
         result.record.task.idempotencyKey !== proposal.idempotencyKey ||
         result.record.task.workstream !== proposal.workstream ||
         result.record.task.title !== proposal.title) {
