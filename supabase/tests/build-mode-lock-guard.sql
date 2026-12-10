@@ -24,6 +24,8 @@ create table public.projects (
 
 \ir ../migrations/20261118000100_aahana_build_locks.sql
 \ir ../migrations/20261210010000_aahana_build_mode_project_lock_v1.sql
+-- Reapplying the new migration must be safe after the legacy schema has been upgraded.
+\ir ../migrations/20261210010000_aahana_build_mode_project_lock_v1.sql
 
 insert into auth.users(id) values
   ('00000000-0000-4000-8000-000000000001'),
