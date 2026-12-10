@@ -19,17 +19,30 @@ declare
   v_record jsonb;
   v_task jsonb;
 begin
-  if p_owner_user_id is null or p_worker_id is null or length(p_worker_id) not between 1 and 100
-     or p_now is null or p_lease_expires_at is null
-     or jsonb_typeof(coalesce(p_audit_event,'{}'::jsonb)) is distinct from 'object'
-     or pg_column_size(coalesce(p_audit_event,'{}'::jsonb)) > 16384
-     or not coalesce(p_workstream in (
-       'core-assistant','creative-intelligence','autonomous-agent','flow','shield',
-       'graphicx','learning-videos','games'
-     ),false)
-     or p_lease_expires_at <= p_now
-     or p_lease_expires_at > p_now + interval '15 minutes' then
-    raise exception 'Invalid claim scope or lease' using errcode = '22023';
+  if p_owner_user_id is null then
+    raise exception 'Draft claim requires an owner id' using errcode = '22023';
+  end if;
+  if p_worker_id is null or length(p_worker_id) not between 1 and 100 then
+    raise exception 'Draft claim worker id is invalid' using errcode = '22023';
+  end if;
+  if p_now is null or p_lease_expires_at is null then
+    raise exception 'Draft claim timestamps are required' using errcode = '22023';
+  end if;
+  if jsonb_typeof(coalesce(p_audit_event,'{}'::jsonb)) is distinct from 'object'
+     or pg_column_size(coalesce(p_audit_event,'{}'::jsonb)) > 16384 then
+    raise exception 'Draft claim audit event is invalid' using errcode = '22023';
+  end if;
+  if not coalesce(p_workstream in (
+    'core-assistant','creative-intelligence','autonomous-agent','flow','shield',
+    'graphicx','learning-videos','games'
+  ),false) then
+    raise exception 'Draft claim workstream is not permitted' using errcode = '22023';
+  end if;
+  if p_lease_expires_at <= p_now then
+    raise exception 'Draft claim lease must expire after the claim time' using errcode = '22023';
+  end if;
+  if p_lease_expires_at > p_now + interval '15 minutes' then
+    raise exception 'Draft claim lease exceeds the 15-minute maximum' using errcode = '22023';
   end if;
 
   select t.id into v_id
