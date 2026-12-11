@@ -728,6 +728,8 @@ if(uSurfaceStyle<.5){
     solarMoon.userData.universeClassification = "real-natural-satellite";
     solarMoon.userData.visualScaleNote = "Lunar orbit and distance are compressed for legibility.";
     solarMoonOrbit.add(solarMoon);
+    const initialMoonPosition = getKeplerianPosition({ ...moonOrbitElements, meanAnomaly:0 });
+    solarMoon.position.set(initialMoonPosition.x,initialMoonPosition.y,initialMoonPosition.z);
 
     const selectableObjects = [
       planetA, planetB, moon, planetC, planetD, moonC, moonD, planetE, planetF, moonE,
