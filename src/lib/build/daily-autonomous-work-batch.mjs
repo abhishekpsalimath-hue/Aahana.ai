@@ -1,6 +1,6 @@
 import { getAahanaWorkstream, isAahanaWorkstreamActionAllowed } from "./workstream-registry.mjs";
 
-export const AAHANA_DAILY_AUTONOMOUS_TASK_TARGET = 25;
+export const AAHANA_DAILY_AUTONOMOUS_TASK_TARGET = 50;
 export const AAHANA_MAX_CONCURRENT_WORKERS = 1;
 const MAX_SIGNALS = 100;
 const SOURCES = new Set(["health-check", "test-failure", "backlog", "evaluation"]);
@@ -44,7 +44,7 @@ function validateDailySignal(signal) {
 }
 
 /**
- * Prepare up to 25 evidence-backed tasks for one daily work cycle.
+ * Prepare up to 50 evidence-backed tasks for one daily work cycle.
  *
  * This is a bounded planning policy, not a worker: it does not persist tasks,
  * claim leases, execute code, call providers, write files, approve changes,
@@ -65,10 +65,10 @@ export function createDailyAutonomousWorkBatch({
     throw new TypeError("Idempotency collections must be arrays.");
   }
   if (!Number.isInteger(completedToday) || completedToday < 0 || completedToday > AAHANA_DAILY_AUTONOMOUS_TASK_TARGET) {
-    throw new RangeError("completedToday must be between 0 and 25.");
+    throw new RangeError("completedToday must be between 0 and 50.");
   }
   if (!Number.isInteger(dailyTarget) || dailyTarget < 1 || dailyTarget > AAHANA_DAILY_AUTONOMOUS_TASK_TARGET) {
-    throw new RangeError("dailyTarget must be between 1 and 25.");
+    throw new RangeError("dailyTarget must be between 1 and 50.");
   }
   if (!Number.isFinite(now) || now < 0) throw new RangeError("now must be a non-negative timestamp.");
 
