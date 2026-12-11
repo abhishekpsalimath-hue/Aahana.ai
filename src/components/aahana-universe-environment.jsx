@@ -801,6 +801,11 @@ if(uSurfaceStyle<.5){
     solarMoon.userData.visualScaleNote = "Lunar orbit is compressed for legibility; mean elements are illustrative, not a Horizons ephemeris.";
     solarMoonOrbit.add(solarMoon);
     const initialMoonPosition = moonToScene(getMoonMeanPosition(solarEpochJulianDate));
+    // JPL's planetary Earth row is the Earth–Moon barycentre. Offset the
+    // rendered Earth centre by the GM mass ratio so the Moon remains geocentric.
+    const earthMoonMassRatio = 4902.800 / 398600.436;
+    earthEntry.orbitalFrame.position.addScaledVector(initialMoonPosition,-earthMoonMassRatio);
+    solarMoonOrbit.position.copy(earthEntry.orbitalFrame.position);
     solarMoon.position.copy(initialMoonPosition);
 
     const selectableObjects = [
@@ -1284,10 +1289,17 @@ if(uSurfaceStyle<.5){
           // so spin magnitude uses the absolute sidereal period to avoid double reversal.
           mesh.rotation.y = rotationDays * Math.PI * 2 / Math.abs(planet.rotationPeriodDays);
         });
-        solarMoonOrbit.position.copy(earthEntry.orbitalFrame.position);
-        solarMoon.position.copy(moonToScene(
+        const moonRelativePosition = moonToScene(
           getMoonMeanPosition(solarEpochJulianDate,orbitalDays),
-        ));
+        );
+        const earthBarycentrePosition = solarScenePosition(
+          getSolarSystemPlanetPosition("Earth",solarEpochJulianDate,orbitalDays),
+          earthEntry.orbitScale,
+        );
+        earthEntry.orbitalFrame.position.copy(earthBarycentrePosition)
+          .addScaledVector(moonRelativePosition,-earthMoonMassRatio);
+        solarMoonOrbit.position.copy(earthEntry.orbitalFrame.position);
+        solarMoon.position.copy(moonRelativePosition);
         pulsar.rotation.set(0, elapsed * .62, 0);
         pulsarCore.rotation.y = elapsed * .9;
         quasarDisk.rotation.z = elapsed * .16;
