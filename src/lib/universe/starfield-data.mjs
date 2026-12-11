@@ -57,3 +57,39 @@ export function createStarfieldLayerData({
 
   return { positions, colors, sizes };
 }
+
+/**
+ * Deterministic, full-sphere star distribution around the observer.
+ * Positions are local to a spherical shell; this is a synthetic sky field,
+ * not a measured stellar catalogue.
+ */
+export function createSurroundingStarfieldData({
+  count = 1200,
+  innerRadius = 27,
+  outerRadius = 95,
+  size = 1,
+  seed = 8675309,
+} = {}) {
+  const safeCount = Number.isFinite(count) ? Math.max(0, Math.min(5000, Math.floor(count))) : 0;
+  const safeInner = Number.isFinite(innerRadius) ? Math.max(2, Math.min(160, innerRadius)) : 27;
+  const safeOuter = Number.isFinite(outerRadius) ? Math.max(safeInner + 1, Math.min(220, outerRadius)) : 95;
+  const safeSize = Number.isFinite(size) && size > 0 ? Math.min(8, size) : 1;
+  const random = mulberry32(Number.isFinite(seed) ? seed >>> 0 : 8675309);
+  const positions = new Float32Array(safeCount * 3);
+  const colors = new Float32Array(safeCount * 3);
+  const sizes = new Float32Array(safeCount);
+  for (let index = 0; index < safeCount; index += 1) {
+    const offset = index * 3;
+    const vertical = random() * 2 - 1;
+    const azimuth = random() * Math.PI * 2;
+    const planar = Math.sqrt(Math.max(0, 1 - vertical * vertical));
+    const radius = safeInner + random() * (safeOuter - safeInner);
+    positions[offset] = Math.cos(azimuth) * planar * radius;
+    positions[offset + 1] = vertical * radius;
+    positions[offset + 2] = Math.sin(azimuth) * planar * radius;
+    const brightness = 0.55 + Math.pow(random(), 2.6) * 1.8;
+    sizes[index] = safeSize * brightness;
+    colors.set(pickStellarColor(random), offset);
+  }
+  return { positions, colors, sizes, innerRadius: safeInner, outerRadius: safeOuter };
+}
