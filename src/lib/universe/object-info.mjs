@@ -1,43 +1,143 @@
 const universeObjects = Object.freeze({
-  "Violet planet": Object.freeze({
-    title: "Violet planet",
-    category: "Ringed world",
-    description: "A calm violet world wrapped in a broad, softly illuminated ring system.",
+  Sun: Object.freeze({
+    title: "Sun", category: "G2V main-sequence star",
+    description: "The Solar System's star. The scene uses an illustrative corona and flare loops; these are not a live solar observation.",
+    classification: "real-object",
   }),
-  "Ocean planet": Object.freeze({
-    title: "Ocean planet",
-    category: "Blue world",
-    description: "A deep-blue world with a cool atmosphere, set against distant star fields.",
+  Mercury: Object.freeze({
+    title: "Mercury", category: "Terrestrial planet",
+    description: "The innermost planet: a small, heavily cratered rocky world with an extremely thin exosphere and no natural moons.",
+    classification: "real-object",
+  }),
+  Venus: Object.freeze({
+    title: "Venus", category: "Terrestrial planet",
+    description: "A rocky planet hidden beneath a dense carbon-dioxide atmosphere and highly reflective sulfuric-acid cloud decks. Its rotation is retrograde.",
+    classification: "real-object",
+  }),
+  Earth: Object.freeze({
+    title: "Earth", category: "Terrestrial planet",
+    description: "An ocean-rich rocky planet with a nitrogen-oxygen atmosphere and one natural satellite, the Moon.",
+    classification: "real-object",
+  }),
+  Mars: Object.freeze({
+    title: "Mars", category: "Terrestrial planet",
+    description: "A cold, iron-oxide-rich rocky planet with a thin carbon-dioxide atmosphere, polar ice caps and two small moons.",
+    classification: "real-object",
+  }),
+  Jupiter: Object.freeze({
+    title: "Jupiter", category: "Gas giant",
+    description: "The largest planet, with a hydrogen-helium atmosphere, prominent banding, powerful storms and a faint ring system.",
+    classification: "real-object",
+  }),
+  Saturn: Object.freeze({
+    title: "Saturn", category: "Gas giant",
+    description: "A hydrogen-helium giant surrounded by an extensive, bright system of icy rings and many natural satellites.",
+    classification: "real-object",
+  }),
+  Uranus: Object.freeze({
+    title: "Uranus", category: "Ice giant",
+    description: "A cold ice giant with a pale cyan atmosphere, faint rings and an extreme axial tilt that makes it rotate nearly on its side.",
+    classification: "real-object",
+  }),
+  Neptune: Object.freeze({
+    title: "Neptune", category: "Ice giant",
+    description: "A distant ice giant with a deep-blue atmosphere, fast winds, faint rings and the large moon Triton.",
+    classification: "real-object",
   }),
   Moon: Object.freeze({
-    title: "Moon",
-    category: "Natural satellite",
-    description: "A small companion world travelling through the same quiet planetary neighbourhood.",
+    title: "Moon", category: "Natural satellite",
+    description: "Earth's natural satellite: a rocky, heavily cratered body that is tidally locked to Earth.",
+    classification: "real-object",
+  }),
+  Io: Object.freeze({
+    title: "Io", category: "Jovian moon",
+    description: "Jupiter's volcanically active moon, shaped by intense tidal heating.",
+    classification: "real-object",
+  }),
+  Europa: Object.freeze({
+    title: "Europa", category: "Jovian moon",
+    description: "An icy moon of Jupiter with a fractured surface and strong evidence for a subsurface ocean.",
+    classification: "real-object",
+  }),
+  Ganymede: Object.freeze({
+    title: "Ganymede", category: "Jovian moon",
+    description: "Jupiter's largest moon and the largest natural satellite in the Solar System.",
+    classification: "real-object",
+  }),
+  Callisto: Object.freeze({
+    title: "Callisto", category: "Jovian moon",
+    description: "A heavily cratered outer Galilean moon of Jupiter.",
+    classification: "real-object",
+  }),
+  Titan: Object.freeze({
+    title: "Titan", category: "Saturnian moon",
+    description: "Saturn's largest moon, with a dense nitrogen atmosphere and lakes and seas of liquid hydrocarbons.",
+    classification: "real-object",
+  }),
+  Triton: Object.freeze({
+    title: "Triton", category: "Neptunian moon",
+    description: "Neptune's large retrograde moon, likely captured from the Kuiper Belt.",
+    classification: "real-object",
+  }),
+  "Violet planet": Object.freeze({
+    title: "Fictional violet planet", category: "Artistic exoplanet concept",
+    description: "A fictional world used for atmosphere and lighting studies; it is not a confirmed astronomical object and its surface is not observational data.",
+    classification: "fictional-concept",
+  }),
+  "Ocean planet": Object.freeze({
+    title: "Fictional ocean planet", category: "Artistic exoplanet concept",
+    description: "A fictional ocean-world concept. Its colour and surface pattern are artistic, not a verified map of a discovered planet.",
+    classification: "fictional-concept",
   }),
   "Azure gas giant": Object.freeze({
-    title: "Azure gas giant",
-    category: "Giant planet",
-    description: "A vast blue giant with a wide ring system and a nearby belt of drifting rock.",
+    title: "Fictional azure gas giant", category: "Artistic exoplanet concept",
+    description: "A fictional gas-giant concept. Its colour, ring appearance and orbital placement do not represent a catalogued planet.",
+    classification: "fictional-concept",
   }),
   "Violet terrestrial world": Object.freeze({
-    title: "Violet terrestrial world",
-    category: "Rocky planet",
-    description: "A distant rocky world with a soft violet atmosphere and a slow-moving orbit.",
+    title: "Fictional terrestrial world", category: "Artistic exoplanet concept",
+    description: "A fictional rocky-world concept; the violet atmosphere and terrain are stylized rather than measured.",
+    classification: "fictional-concept",
   }),
   "Outer moon": Object.freeze({
-    title: "Outer moon",
-    category: "Natural satellite",
-    description: "A small outer moon tracing a path around the blue giant's distant system.",
+    title: "Fictional outer moon", category: "Artistic satellite concept",
+    description: "A fictional moon used as a visual element. It is not assigned to a real planetary system.",
+    classification: "fictional-concept",
   }),
   "Ice moon": Object.freeze({
-    title: "Ice moon",
-    category: "Natural satellite",
-    description: "A cool, pale moon suspended among the outer stars.",
+    title: "Fictional ice moon", category: "Artistic satellite concept",
+    description: "A fictional icy satellite concept, not a rendering of a named moon.",
+    classification: "fictional-concept",
+  }),
+  "Glacial ring world": Object.freeze({
+    title: "Fictional glacial ring world", category: "Artistic exoplanet concept",
+    description: "A fictional icy ringed-world concept; its rings, size and location are not astronomical measurements.",
+    classification: "fictional-concept",
+  }),
+  "Volcanic lava world": Object.freeze({
+    title: "Fictional volcanic world", category: "Artistic exoplanet concept",
+    description: "A fictional volcanic-world concept with stylized molten fissures, not a mapped real planet.",
+    classification: "fictional-concept",
   }),
   "Spiral galaxy": Object.freeze({
-    title: "Spiral galaxy",
-    category: "Galaxy",
-    description: "A luminous spiral of star-rich arms, dust lanes and a bright central core.",
+    title: "Spiral galaxy", category: "Galaxy morphology",
+    description: "A generic spiral-galaxy visualization showing a central bulge, disk and spiral arms; it is not a specific observed galaxy.",
+    classification: "scientific-illustration",
+  }),
+  "Elliptical galaxy": Object.freeze({
+    title: "Elliptical galaxy", category: "Galaxy morphology",
+    description: "A generic elliptical-galaxy visualization; the stars and structure are illustrative rather than a survey image.",
+    classification: "scientific-illustration",
+  }),
+  "Barred spiral galaxy": Object.freeze({
+    title: "Barred spiral galaxy", category: "Galaxy morphology",
+    description: "A generic barred-spiral morphology with a central stellar bar and spiral arms, not a specific observed galaxy.",
+    classification: "scientific-illustration",
+  }),
+  "Irregular galaxy": Object.freeze({
+    title: "Irregular galaxy", category: "Galaxy morphology",
+    description: "A generic irregular-galaxy visualization without a defined spiral or elliptical symmetry.",
+    classification: "scientific-illustration",
   }),
 });
 
