@@ -914,6 +914,7 @@ if(uSurfaceStyle<.5){
         dragY = event.clientY;
         cameraYaw -= dx * 0.004;
         cameraPitch = THREE.MathUtils.clamp(cameraPitch + dy * 0.003, -0.7, 0.7);
+        if (reducedMotion) requestDraw();
         if (event.cancelable) event.preventDefault();
         return;
       }
