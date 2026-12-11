@@ -8,6 +8,8 @@
  *
  * Physical radii, sidereal rotation periods and sidereal orbital periods:
  * JPL Solar System Dynamics, "Planetary Physical Parameters".
+ * The JPL Table 1 Earth row is the Earth-Moon barycentre, not the geocentre;
+ * its use as an Earth-position proxy is explicitly exposed in the metadata.
  *
  * Distances and radii are SI-derived kilometres / astronomical units.
  * Display scales must be documented separately; do not distort the
@@ -44,19 +46,13 @@ export const SOLAR_SYSTEM_PLANETS = Object.freeze(rows.map((row) => {
     name,equatorialRadiusKm,meanRadiusKm,rotationPeriodDays,orbitalPeriodDays,
     semiMajorAxisAu,eccentricity,inclinationDeg,meanLongitudeDeg,
     longitudeOfPerihelionDeg,ascendingNodeDeg,
+    positionReference: name === "Earth" ? "Earth-Moon barycentre approximation" : "planetary centre",
     rates:Object.freeze({
       semiMajorAxisRate,eccentricityRate,inclinationRate,meanLongitudeRate,
       longitudeOfPerihelionRate,ascendingNodeRate,
     }),
   });
 }));
-
-const longPeriodCorrections = Object.freeze({
-  Jupiter: Object.freeze({ b:-.00012452,c:.06064060,s:-.35635438,f:38.35125000 }),
-  Saturn: Object.freeze({ b:.00025899,c:-.13434469,s:.87320147,f:38.35125000 }),
-  Uranus: Object.freeze({ b:.00058331,c:-.97731848,s:.17689245,f:7.67025000 }),
-  Neptune: Object.freeze({ b:-.00041348,c:.68346318,s:-.10162547,f:7.67025000 }),
-});
 
 const wrapRadians = (angle) => ((angle % (2*Math.PI)) + 2*Math.PI) % (2*Math.PI);
 
@@ -76,13 +72,9 @@ export function getSolarSystemPlanetElements(name, julianDate = J2000) {
   const longitude = (planet.meanLongitudeDeg + rates.meanLongitudeRate*T)*DEG;
   const perihelion = (planet.longitudeOfPerihelionDeg + rates.longitudeOfPerihelionRate*T)*DEG;
   const node = (planet.ascendingNodeDeg + rates.ascendingNodeRate*T)*DEG;
-  let meanAnomaly = longitude - perihelion;
-  const correction = longPeriodCorrections[name];
-  if (correction) {
-    meanAnomaly += correction.b*T*T
-      + correction.c*DEG*Math.cos(correction.f*DEG*T)
-      + correction.s*DEG*Math.sin(correction.f*DEG*T);
-  }
+  // Table 1 is the 1800–2050 fit. The long-period b/c/s/f corrections
+  // belong to JPL Table 2a (3000 BC–3000 AD) and must NOT be mixed in here.
+  const meanAnomaly = longitude - perihelion;
   return Object.freeze({
     semiMajorAxis:a,
     eccentricity:e,
@@ -93,11 +85,14 @@ export function getSolarSystemPlanetElements(name, julianDate = J2000) {
   });
 }
 
-export function getSolarSystemPlanetPosition(name, julianDate = J2000) {
+export function getSolarSystemPlanetPosition(name, julianDate = J2000, elapsedDays = 0) {
+  if (!Number.isFinite(elapsedDays)) throw new TypeError("elapsedDays must be finite");
   const elements = getSolarSystemPlanetElements(name, julianDate);
-  let E = elements.meanAnomaly;
+  const planet = SOLAR_SYSTEM_PLANETS.find((entry) => entry.name === name);
+  const meanAnomaly = wrapRadians(elements.meanAnomaly + (2*Math.PI*elapsedDays)/planet.orbitalPeriodDays);
+  let E = meanAnomaly;
   for (let i=0;i<12;i+=1) {
-    const delta=(E-elements.eccentricity*Math.sin(E)-elements.meanAnomaly)
+    const delta=(E-elements.eccentricity*Math.sin(E)-meanAnomaly)
       /(1-elements.eccentricity*Math.cos(E));
     E-=delta;
     if (Math.abs(delta)<1e-13) break;
