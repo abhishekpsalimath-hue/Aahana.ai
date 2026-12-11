@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { EARTH_MOON_GM_RATIO, MOON_MEAN_ELEMENTS, getMoonMeanPosition } from "./satellite-data.mjs";
+import { EARTH_MOON_GM_RATIO, MOON_MEAN_ELEMENTS, getMoonMeanPosition, PLANETARY_SATELLITE_MEAN_ELEMENTS, getPlanetarySatellitePosition } from "./satellite-data.mjs";
 
 test("JPL gravitational parameters define the Earth-Moon barycentre mass ratio",()=>{
   assert.ok(Math.abs(EARTH_MOON_GM_RATIO-(4902.800/398600.436))<1e-15);
@@ -34,4 +34,25 @@ test("Moon moves and closes after one tabulated sidereal period",()=>{
 
 test("Moon mean model rejects invalid dates",()=>{
   assert.throws(()=>getMoonMeanPosition(Number.NaN),TypeError);
+});
+
+test("JPL major satellite dataset covers the selected real planetary systems",()=>{
+  const names=PLANETARY_SATELLITE_MEAN_ELEMENTS.map((entry)=>entry.name);
+  for(const name of ["Phobos","Deimos","Io","Europa","Ganymede","Callisto","Mimas","Enceladus","Tethys","Dione","Rhea","Titan","Triton"]) assert.ok(names.includes(name));
+  assert.equal(PLANETARY_SATELLITE_MEAN_ELEMENTS.find((entry)=>entry.name==="Triton").frame,"equatorial");
+  assert.ok(PLANETARY_SATELLITE_MEAN_ELEMENTS.filter((entry)=>entry.parent==="Jupiter").length>=4);
+});
+
+test("JPL satellite positions are finite and move through their fitted ellipses",()=>{
+  for(const satellite of PLANETARY_SATELLITE_MEAN_ELEMENTS){
+    const start=getPlanetarySatellitePosition(satellite.name,2451545.0);
+    const moved=getPlanetarySatellitePosition(satellite.name,2451545.0,satellite.period*.23);
+    assert.ok([start.x,start.y,start.z,moved.x,moved.y,moved.z].every(Number.isFinite),satellite.name);
+    assert.ok(Math.hypot(start.x-moved.x,start.y-moved.y,start.z-moved.z)>0,satellite.name);
+  }
+});
+
+test("JPL satellite mean-orbit model rejects invalid and unknown inputs",()=>{
+  assert.throws(()=>getPlanetarySatellitePosition("Io",Number.NaN),TypeError);
+  assert.throws(()=>getPlanetarySatellitePosition("Unknown",2451545),RangeError);
 });
