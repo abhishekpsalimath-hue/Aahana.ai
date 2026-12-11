@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { shouldScheduleUniverseFrame } from "./frame-policy.mjs";
+import { shouldRenderUniverseFrame, shouldScheduleUniverseFrame } from "./frame-policy.mjs";
 
 test("animates the visible scene when motion is allowed", () => {
   assert.equal(shouldScheduleUniverseFrame(), true);
@@ -24,4 +24,14 @@ test("does not animate after WebGL context loss", () => {
 
 test("does not animate after teardown", () => {
   assert.equal(shouldScheduleUniverseFrame({ disposed: true }), false);
+});
+
+
+test("renders the first frame immediately even inside the frame throttle window", () => {
+  assert.equal(shouldRenderUniverseFrame({ lastFrameTime: 0, currentTime: 5, frameIntervalMs: 16 }), true);
+});
+
+test("throttles subsequent frames until the render interval has elapsed", () => {
+  assert.equal(shouldRenderUniverseFrame({ lastFrameTime: 100, currentTime: 110, frameIntervalMs: 16 }), false);
+  assert.equal(shouldRenderUniverseFrame({ lastFrameTime: 100, currentTime: 116, frameIntervalMs: 16 }), true);
 });
