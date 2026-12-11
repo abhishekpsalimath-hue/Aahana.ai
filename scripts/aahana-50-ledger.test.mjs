@@ -53,3 +53,44 @@ test("canonical Aahana assignment ledger contains 50 owned, unique and balanced 
   }
   assert.ok(!markdown.includes("| Student Mode |"), "Student Mode must remain outside the writable assignment ledger");
 });
+
+
+test("next 50 reserve assignments are distinct, fully owned and remain queued", async () => {
+  const [activeMarkdown, reserveMarkdown] = await Promise.all([
+    readFile(ledgerUrl, "utf8"),
+    readFile(new URL("../docs/AAHANA_NEXT_50_QUEUED_ASSIGNMENTS.md", import.meta.url), "utf8"),
+  ]);
+  const activeIds = new Set(
+    activeMarkdown.split(/\\r?\\n/)
+      .filter((line) => /^\\|\\s*[A-Z]+-\\d{2}\\s*\\|/.test(line))
+      .map((line) => line.split("|")[1].trim()),
+  );
+  const lines = reserveMarkdown.split(/\\r?\\n/);
+  const tableLines = lines.filter((line) => /^\\|/.test(line));
+  const header = tableLines.find((line) => line.includes("Stable ID") && line.includes("Workstream"));
+  assert.ok(header, "reserve table header must exist");
+  const headers = header.split("|").slice(1, -1).map((cell) => cell.trim());
+  const ownerIndex = headers.indexOf("Owner");
+  const workstreamIndex = headers.indexOf("Workstream");
+  const statusIndex = headers.indexOf("Status");
+  const rows = tableLines
+    .map((line) => line.split("|").slice(1, -1).map((cell) => cell.trim()))
+    .filter((cells) => /^[A-Z]+-\\d{2}$/.test(cells[0] ?? ""));
+  assert.equal(headers.length, 11);
+  assert.equal(rows.length, 50, "reserve queue must contain exactly 50 assignments");
+  assert.ok(rows.every((cells) => cells.length === headers.length));
+  assert.ok(rows.every((cells) => cells[ownerIndex] === "Aahana engineering agent"));
+  assert.ok(rows.every((cells) => cells[statusIndex] === "queued"));
+  const ids = rows.map((cells) => cells[0]);
+  assert.equal(new Set(ids).size, 50);
+  assert.ok(ids.every((id) => !activeIds.has(id)), "reserve IDs must not duplicate active IDs");
+  const counts = new Map();
+  for (const cells of rows) {
+    counts.set(cells[workstreamIndex], (counts.get(cells[workstreamIndex]) ?? 0) + 1);
+  }
+  assert.equal(counts.size, 10, "reserve must cover all ten permitted workstreams");
+  for (const [workstream, count] of counts) {
+    assert.equal(count, 5, `${workstream} must have five reserve assignments`);
+  }
+  assert.ok(!reserveMarkdown.includes("| Student Mode |"));
+});
