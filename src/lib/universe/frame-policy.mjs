@@ -12,3 +12,16 @@ export function shouldScheduleUniverseFrame({
 } = {}) {
   return !reducedMotion && visible && !documentHidden && !contextLost && !disposed;
 }
+
+
+/**
+ * Allow the first frame after startup or an explicit redraw immediately.
+ * Subsequent animation frames respect the active render-profile interval.
+ */
+export function shouldRenderUniverseFrame({
+  lastFrameTime = 0,
+  currentTime = 0,
+  frameIntervalMs = 0,
+} = {}) {
+  return lastFrameTime === 0 || currentTime - lastFrameTime >= frameIntervalMs;
+}
