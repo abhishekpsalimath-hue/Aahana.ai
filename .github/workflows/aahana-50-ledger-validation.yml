@@ -4,6 +4,7 @@ on:
   pull_request:
     paths:
       - "docs/AAHANA_50_ISOLATED_DAILY_ASSIGNMENTS_2026-12-10.md"
+      - "docs/AAHANA_NEXT_50_QUEUED_ASSIGNMENTS.md"
       - "scripts/aahana-50-ledger.test.mjs"
       - ".github/workflows/aahana-50-ledger-validation.yml"
 
