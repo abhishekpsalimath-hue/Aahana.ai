@@ -334,18 +334,70 @@ if(uSurfaceStyle<.5){
   vec3 brightDune=mix(vec3(.62,.31,.11),vec3(1.0,.77,.42),smoothstep(.1,.8,ridge));
   diffuseColor.rgb=mix(sand,brightDune,smoothstep(.35,.78,ridge)*.52);
   diffuseColor.rgb*=.9+fineNoise*.14;
-}else{
+}else if(uSurfaceStyle<5.5){
   float ocean=planetFbm(sphereDir*vec3(9.0,15.0,9.0)+uSurfaceSeed*4.0);
   float current=sin(sphereDir.y*31.0+uSurfaceTime*.04+ocean*5.0);
   float shallows=smoothstep(.48,.7,ocean+current*.035);
   vec3 abyss=mix(vec3(.008,.045,.13),vec3(.015,.19,.34),ocean);
   vec3 shallowsColor=mix(vec3(.02,.31,.42),vec3(.22,.68,.72),fineNoise);
   diffuseColor.rgb=mix(abyss,shallowsColor,shallows);
+}else if(uSurfaceStyle<6.5){
+  float craterNoise=planetFbm(sphereDir*vec3(29.0,35.0,29.0)+uSurfaceSeed*5.0);
+  float craterRims=pow(1.0-abs(planetNoise(sphereDir*54.0+uSurfaceSeed*8.0)-.5)*2.0,5.0);
+  vec3 regolith=mix(vec3(.20,.19,.18),vec3(.58,.55,.50),craterNoise);
+  diffuseColor.rgb=regolith*(.72+craterRims*.3);
+}else if(uSurfaceStyle<7.5){
+  float cloud=planetFbm(sphereDir*vec3(12.0,24.0,12.0)+uSurfaceSeed*2.0+vec3(uSurfaceTime*.008,0.0,0.0));
+  float bands=sin(sphereDir.y*22.0+cloud*5.0);
+  vec3 cloudLow=vec3(.48,.34,.19);
+  vec3 cloudHigh=vec3(.91,.79,.57);
+  diffuseColor.rgb=mix(cloudLow,cloudHigh,smoothstep(-.3,.62,bands+cloud*.22));
+}else if(uSurfaceStyle<8.5){
+  float land=planetFbm(sphereDir*vec3(8.0,13.0,8.0)+uSurfaceSeed*3.0);
+  float ocean=planetFbm(sphereDir*vec3(17.0,22.0,17.0)+uSurfaceSeed*7.0);
+  float continent=smoothstep(.47,.58,land);
+  float polar=smoothstep(.78,.96,abs(sphereDir.y));
+  float clouds=smoothstep(.66,.82,planetFbm(sphereDir*vec3(31.0,12.0,31.0)+uSurfaceTime*.006));
+  vec3 sea=mix(vec3(.008,.055,.19),vec3(.025,.24,.48),ocean);
+  vec3 landColor=mix(vec3(.12,.20,.10),vec3(.48,.39,.22),fineNoise);
+  vec3 earth=mix(sea,landColor,continent);
+  earth=mix(earth,vec3(.84,.88,.9),polar*.88);
+  diffuseColor.rgb=mix(earth,vec3(.9,.93,.96),clouds*.42);
+}else if(uSurfaceStyle<9.5){
+  float terrain=planetFbm(sphereDir*vec3(15.0,24.0,15.0)+uSurfaceSeed*3.0);
+  float dust=planetFbm(sphereDir*vec3(33.0,9.0,33.0)+uSurfaceSeed*8.0);
+  float polar=smoothstep(.82,.97,abs(sphereDir.y));
+  vec3 rust=mix(vec3(.20,.055,.025),vec3(.66,.24,.095),terrain);
+  rust=mix(rust,vec3(.82,.72,.61),polar*.85);
+  diffuseColor.rgb=rust*(.82+dust*.28);
+}else if(uSurfaceStyle<10.5){
+  float bands=sin((sphereDir.y*31.0+surfaceNoise*3.5+uSurfaceTime*.01)*3.14159);
+  float storm=planetFbm(sphereDir*vec3(18.0,7.0,18.0)+uSurfaceSeed*2.0);
+  float greatSpot=smoothstep(.22,.08,length(vec2((sphereDir.x-.24)*3.0,(sphereDir.y+.13)*7.0)));
+  vec3 bandA=vec3(.35,.20,.12),bandB=vec3(.78,.57,.37),bandC=vec3(.91,.78,.60);
+  vec3 gas=mix(bandA,bandB,smoothstep(-.3,.35,bands));
+  gas=mix(gas,bandC,smoothstep(.55,.9,storm)*.38);
+  diffuseColor.rgb=mix(gas,vec3(.62,.25,.15),greatSpot*.72);
+}else if(uSurfaceStyle<11.5){
+  float bands=sin((sphereDir.y*25.0+surfaceNoise*2.0+uSurfaceTime*.006)*3.14159);
+  float haze=planetFbm(sphereDir*vec3(13.0,5.0,13.0)+uSurfaceSeed);
+  vec3 ochre=mix(vec3(.39,.29,.17),vec3(.83,.72,.52),smoothstep(-.35,.48,bands));
+  diffuseColor.rgb=mix(ochre,vec3(.91,.83,.68),smoothstep(.64,.88,haze)*.35);
+}else if(uSurfaceStyle<12.5){
+  float bands=sin((sphereDir.y*12.0+surfaceNoise*1.8)*3.14159);
+  vec3 cyanA=vec3(.20,.48,.51),cyanB=vec3(.48,.72,.72);
+  diffuseColor.rgb=mix(cyanA,cyanB,smoothstep(-.35,.45,bands))*(.9+fineNoise*.12);
+}else{
+  float bands=sin((sphereDir.y*19.0+surfaceNoise*2.4+uSurfaceTime*.004)*3.14159);
+  float storm=planetFbm(sphereDir*vec3(15.0,6.0,15.0)+uSurfaceSeed);
+  vec3 blueA=vec3(.025,.09,.32),blueB=vec3(.07,.31,.66),blueC=vec3(.22,.48,.77);
+  vec3 neptune=mix(blueA,blueB,smoothstep(-.25,.5,bands));
+  diffuseColor.rgb=mix(neptune,blueC,smoothstep(.72,.9,storm)*.45);
 }
 `);
         material.userData.surfaceShader=shader;
       };
-      material.customProgramCacheKey=()=>`aahana-procedural-planet-${style}-v1`;
+      material.customProgramCacheKey=()=>`aahana-procedural-planet-${style}-v2`;
       return new THREE.Mesh(new THREE.SphereGeometry(radius,compact?32:64,compact?24:48),material);
     };
     const planetA=makePlanet(1.18,0x65518e,0,2.4); planetA.position.set(8.0,3.5,-21); universe.add(planetA);
