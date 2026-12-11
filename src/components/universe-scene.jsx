@@ -138,8 +138,10 @@ export default function UniverseScene() {
           color+=vec3(0.34,0.82,0.82)*wisps*0.48;
           color+=vec3(0.66,0.76,1.0)*dustLanes*0.12;
           float edge=1.0-smoothstep(0.40,1.08,length(p*vec2(0.78,1.08)));
-          float alpha=mask*edge*0.72+wisps*edge*0.24+dustLanes*edge*0.08;
-          gl_FragColor=vec4(color,clamp(alpha,0.0,0.82));
+          // Nebulae should sit behind the stars as translucent gas, not read
+          // as a bright opaque wallpaper layer across the whole viewport.
+          float alpha=mask*edge*0.34+wisps*edge*0.16+dustLanes*edge*0.045;
+          gl_FragColor=vec4(color,clamp(alpha,0.0,0.46));
         }`,
     });
     const nebula = new THREE.Mesh(new THREE.PlaneGeometry(100, 66), nebulaMaterial);
@@ -158,21 +160,86 @@ export default function UniverseScene() {
     rimLight.position.set(7, -2, -3);
     scene.add(rimLight);
 
-    // Mobile/low-power devices retain the layered sky but use bounded particle buffers.
-    const starCount = lowPower ? 1800 : compact ? 3600 : 20000;
+    // A natural stellar field: most stars sit in a faint galactic plane,
+    // with a sparse halo around it. Sizes, temperatures and brightness vary
+    // independently; point sprites have a crisp stellar core, not cartoon dots.
+    const starCount = lowPower ? 2200 : compact ? 5200 : 24000;
     const starPositions = new Float32Array(starCount * 3);
     const starColors = new Float32Array(starCount * 3);
-    const palette = [new THREE.Color(0xffffff), new THREE.Color(0xffdfbd), new THREE.Color(0x8fe9dc), new THREE.Color(0x70bfe8), new THREE.Color(0xcbb5ff), new THREE.Color(0x9caef0)];
+    const starSizes = new Float32Array(starCount);
+    const starPhases = new Float32Array(starCount);
+    const stellarPalette = [
+      new THREE.Color(0xf7f5ef),
+      new THREE.Color(0xffdfbd),
+      new THREE.Color(0xc8d9ff),
+      new THREE.Color(0xe8efff),
+      new THREE.Color(0xfff1d8),
+    ];
     for (let i = 0; i < starCount; i++) {
-      const r = 18 + Math.random() * 48, theta = Math.random() * Math.PI * 2, phi = Math.acos(2 * Math.random() - 1);
-      starPositions.set([r * Math.sin(phi) * Math.cos(theta), r * Math.sin(phi) * Math.sin(theta), r * Math.cos(phi) - 8], i * 3);
-      const c = palette[Math.floor(Math.random() * palette.length)];
-      starColors.set([c.r, c.g, c.b], i * 3);
+      const diskStar = Math.random() < 0.78;
+      const radius = 25 + Math.random() * 58;
+      const angle = Math.random() * Math.PI * 2;
+      const x = Math.cos(angle) * radius;
+      const z = Math.sin(angle) * radius - 10;
+      const haloY = (Math.random() - 0.5) * 28;
+      const diskY = x * 0.14 + (Math.random() + Math.random() + Math.random() - 1.5) * 1.55;
+      starPositions.set([x, diskStar ? diskY : haloY, z], i * 3);
+      const c = stellarPalette[Math.floor(Math.random() * stellarPalette.length)];
+      const brightness = 0.56 + Math.pow(Math.random(), 1.7) * 0.44;
+      starColors.set([c.r * brightness, c.g * brightness, c.b * brightness], i * 3);
+      starSizes[i] = 0.72 + Math.pow(Math.random(), 5) * 2.35;
+      starPhases[i] = Math.random() * Math.PI * 2;
     }
     const starGeometry = new THREE.BufferGeometry();
     starGeometry.setAttribute("position", new THREE.Float32BufferAttribute(starPositions, 3));
     starGeometry.setAttribute("color", new THREE.Float32BufferAttribute(starColors, 3));
-    const stars = new THREE.Points(starGeometry, new THREE.PointsMaterial({ size: lowPower ? 0.045 : 0.052, vertexColors: true, transparent: true, opacity: 0.78, sizeAttenuation: true, depthWrite: false, blending: THREE.AdditiveBlending }));
+    starGeometry.setAttribute("aSize", new THREE.Float32BufferAttribute(starSizes, 1));
+    starGeometry.setAttribute("aPhase", new THREE.Float32BufferAttribute(starPhases, 1));
+    const starMaterial = new THREE.ShaderMaterial({
+      // ShaderMaterial does not expose the built-in color attribute unless
+      // vertexColors is enabled. Without it the star shader can compile without
+      // the per-star temperature/brightness data and the field loses its detail.
+      vertexColors: true,
+      transparent: true,
+      depthWrite: false,
+      blending: THREE.AdditiveBlending,
+      uniforms: { uTime: { value: 0 } },
+      vertexShader: `
+        attribute float aSize;
+        attribute float aPhase;
+        varying vec3 vColor;
+        varying float vTwinkle;
+        varying float vStellarSize;
+        uniform float uTime;
+        void main() {
+          vColor = color;
+          vStellarSize = aSize;
+          vTwinkle = 0.91 + 0.09 * sin(uTime * 0.00043 + aPhase);
+          vec4 viewPosition = modelViewMatrix * vec4(position, 1.0);
+          gl_Position = projectionMatrix * viewPosition;
+          gl_PointSize = clamp(aSize * (108.0 / max(1.0, -viewPosition.z)), 0.7, 4.8);
+        }
+      `,
+      fragmentShader: `
+        varying vec3 vColor;
+        varying float vTwinkle;
+        varying float vStellarSize;
+        void main() {
+          vec2 point = gl_PointCoord - 0.5;
+          float radius = length(point);
+          float core = 1.0 - smoothstep(0.012, 0.13, radius);
+          float halo = 1.0 - smoothstep(0.08, 0.48, radius);
+          float brightStar = smoothstep(1.85, 2.65, vStellarSize);
+          float horizontalRay = exp(-abs(point.y) * 76.0) * (1.0 - smoothstep(0.0, 0.49, abs(point.x)));
+          float verticalRay = exp(-abs(point.x) * 76.0) * (1.0 - smoothstep(0.0, 0.49, abs(point.y)));
+          float diffraction = (horizontalRay + verticalRay) * brightStar * 0.16;
+          float alpha = (core * 0.94 + halo * 0.075 + diffraction) * vTwinkle;
+          if (alpha < 0.012) discard;
+          gl_FragColor = vec4(vColor, alpha);
+        }
+      `,
+    });
+    const stars = new THREE.Points(starGeometry, starMaterial);
     scene.add(stars);
 
     // A real volumetric spiral galaxy: a 3D star distribution with four
@@ -918,44 +985,18 @@ export default function UniverseScene() {
       g.scale.setScalar(scale);
       return g;
     };
-    const createFriendlyAlien = (scale = 1) => {
-      const g = new THREE.Group();
-      const skin = new THREE.MeshStandardMaterial({ color: 0x91b7a5, roughness: 0.48, metalness: 0.04, emissive: 0x243b2c, emissiveIntensity: 0.12 });
-      const dark = new THREE.MeshPhysicalMaterial({ color: 0x10182b, roughness: 0.12, metalness: 0.22, clearcoat: 1 });
-      const motionEyes = [];
-      const motionArms = [];
-      const body = new THREE.Mesh(new THREE.SphereGeometry(0.15, 20, 16), skin);
-      body.scale.set(0.82, 1.2, 0.72); body.position.y = -0.12; g.add(body);
-      const head = new THREE.Mesh(new THREE.SphereGeometry(0.23, 24, 18), skin);
-      head.scale.set(0.92, 1.18, 0.78); head.position.y = 0.18; g.add(head);
-      for (const side of [-1, 1]) {
-        const eye = new THREE.Mesh(new THREE.SphereGeometry(0.055, 16, 12), dark);
-        eye.scale.set(0.78, 1.15, 0.42); eye.position.set(side * 0.085, 0.2, 0.174); g.add(eye);
-        motionEyes.push({ mesh: eye, baseY: eye.scale.y });
-        const glint = new THREE.Mesh(new THREE.SphereGeometry(0.012, 8, 8), new THREE.MeshBasicMaterial({ color: 0xd9f5ff }));
-        glint.position.set(side * 0.085 - 0.012, 0.22, 0.197); g.add(glint);
-        const arm = new THREE.Mesh(new THREE.CapsuleGeometry(0.035, 0.15, 4, 8), skin);
-        arm.position.set(side * 0.17, -0.1, 0); arm.rotation.z = side * -0.55; g.add(arm);
-        motionArms.push({ mesh: arm, base: arm.rotation.z, side });
-      }
-      const antenna = new THREE.Mesh(new THREE.CylinderGeometry(0.009, 0.012, 0.12, 8), skin);
-      antenna.position.set(0, 0.46, 0); g.add(antenna);
-      const tip = new THREE.Mesh(new THREE.SphereGeometry(0.035, 12, 10), new THREE.MeshBasicMaterial({ color: 0xffd39b }));
-      tip.position.set(0, 0.53, 0); g.add(tip);
-      g.userData.motionParts = { kind: "alien", eyes: motionEyes, arms: motionArms, antenna, tip };
-      g.scale.setScalar(scale);
-      return g;
-    };
+    // Register only the astronaut focal point; no alien characters are
+    // instantiated in this environment.
     const addTraveller = (object, config) => {
       object.position.set(config.x, config.y, config.z);
       object.rotation.set(config.rx || 0, config.ry || 0, config.rz || 0);
       world.add(object);
       travellers.push({ object, ...config, phase: Math.random() * Math.PI * 2, speed: config.speed || 0.006 });
     };
-    addTraveller(createAstronaut(lowPower ? 0.62 : 0.82), { x: -3.6, y: -0.8, z: 1.6, speed: 0.0036, rangeX: 1.8, rangeY: 0.9, rangeZ: 12, rz: 0.22 });
-    addTraveller(createAstronaut(lowPower ? 0.48 : 0.64), { x: 4.3, y: 2.3, z: -7.5, speed: 0.0028, rangeX: 1.4, rangeY: 1.1, rangeZ: 15, rz: -0.35 });
-    addTraveller(createFriendlyAlien(lowPower ? 0.56 : 0.72), { x: 2.4, y: -1.5, z: -4.8, speed: 0.0024, rangeX: 1.2, rangeY: 0.8, rangeZ: 13, ry: -0.3 });
-    addTraveller(createFriendlyAlien(lowPower ? 0.46 : 0.58), { x: -4.8, y: 2.5, z: -12, speed: 0.0019, rangeX: 1.5, rangeY: 0.7, rangeZ: 16, ry: 0.5 });
+    // One carefully composed astronaut is the human focal point.
+    // No duplicate astronauts or alien mascots: keep the scene astronomical
+    // and let planets, galaxies, dust and light carry the sense of scale.
+    addTraveller(createAstronaut(lowPower ? 0.68 : 0.9), { x: -3.6, y: -0.8, z: 1.6, speed: 0.0036, rangeX: 2.15, rangeY: 1.05, rangeZ: 12, rz: 0.22 });
 
     // A distant black hole with a luminous accretion disc adds a second
     // large-scale landmark; its core remains dark rather than a glowing ball.
@@ -1240,56 +1281,10 @@ export default function UniverseScene() {
     });
     world.add(supernova);
 
-    // Quiet first-contact silhouettes: two non-human, bioluminescent
-    // organisms drift through the distant field. Their translucent mantles,
-    // soft cores and fine trailing filaments read as living forms, not cartoon
-    // mascots or spacecraft, and stay small enough to preserve the cosmic scale.
-    const visitorFleet = [];
-    const createVisitor = (x, y, z, scale, phase, tint) => {
-      const visitor = new THREE.Group();
-      const mantleMaterial = new THREE.MeshStandardMaterial({
-        color: tint,
-        emissive: tint,
-        emissiveIntensity: 0.18,
-        roughness: 0.38,
-        metalness: 0.08,
-        transparent: true,
-        opacity: 0.34,
-        side: THREE.DoubleSide,
-        depthWrite: false,
-      });
-      const mantle = new THREE.Mesh(new THREE.SphereGeometry(0.46, 24, 18), mantleMaterial);
-      mantle.scale.set(0.92, 0.72, 1.38);
-      visitor.add(mantle);
-      const innerCore = new THREE.Mesh(
-        new THREE.SphereGeometry(0.16, 18, 14),
-        new THREE.MeshBasicMaterial({ color: 0xe9ddff, transparent: true, opacity: 0.72, blending: THREE.AdditiveBlending, depthWrite: false })
-      );
-      innerCore.position.z = 0.08;
-      visitor.add(innerCore);
-      const halo = new THREE.Mesh(
-        new THREE.SphereGeometry(0.66, 20, 16),
-        new THREE.MeshBasicMaterial({ color: tint, transparent: true, opacity: 0.055, blending: THREE.AdditiveBlending, depthWrite: false })
-      );
-      halo.scale.set(0.9, 0.72, 1.2);
-      visitor.add(halo);
-      const tendrilMaterial = new THREE.MeshBasicMaterial({ color: tint, transparent: true, opacity: 0.42, blending: THREE.AdditiveBlending, depthWrite: false });
-      for (let strand = 0; strand < 5; strand++) {
-        const angle = (strand / 5) * Math.PI * 2;
-        const root = new THREE.Vector3(Math.cos(angle) * 0.22, Math.sin(angle) * 0.18, -0.22);
-        const bend = new THREE.Vector3(Math.cos(angle + 0.38) * (0.48 + (strand % 2) * 0.12), Math.sin(angle + 0.38) * (0.4 + (strand % 2) * 0.12), -0.72);
-        const tip = new THREE.Vector3(Math.cos(angle + 0.72) * (0.72 + (strand % 2) * 0.16), Math.sin(angle + 0.72) * (0.58 + (strand % 2) * 0.14), -1.32);
-        const curve = new THREE.CatmullRomCurve3([root, bend, tip]);
-        visitor.add(new THREE.Mesh(new THREE.TubeGeometry(curve, 16, 0.012, 5, false), tendrilMaterial));
-      }
-      visitor.scale.setScalar(scale);
-      visitor.position.set(x, y, z);
-      world.add(visitor);
-      visitorFleet.push({ group: visitor, x, y, z, phase, mantleMaterial, core: innerCore, haloMaterial: halo.material, tendrilMaterial });
-    };
-    createVisitor(-6.8, 1.8, -22, 0.82, 0.4, 0x9fc6dc);
-    createVisitor(6.1, -2.1, -29, 0.66, 2.2, 0xc4a6ed);
-
+    // Keep the deep-space environment focused on astronomical objects.
+    // No decorative alien mascots or extra humanoid visitors compete with
+    // the single astronaut focal point.
+    
     // Meteor particles use a compact point buffer and recycle after each pass.
     const meteorCount = lowPower ? 8 : compact ? 12 : 20;
     const meteorPositions = new Float32Array(meteorCount * 3);
@@ -1534,14 +1529,6 @@ export default function UniverseScene() {
               mesh.rotation.z = base + Math.sin(t * 1.3 + phase + side * 0.8) * 0.12;
             });
             motion.chestIndicator.material.color.setHSL(0.11 + Math.sin(t * 1.8) * 0.025, 0.72, 0.64);
-          } else if (motion?.kind === "alien") {
-            const blink = Math.pow(Math.max(0, Math.sin(t * 0.72 + phase)), 28);
-            motion.eyes.forEach(({ mesh, baseY }) => { mesh.scale.y = baseY * (1 - blink * 0.88); });
-            motion.arms.forEach(({ mesh, base, side }) => {
-              mesh.rotation.z = base + Math.sin(t * 1.35 + phase + side) * 0.2;
-            });
-            motion.antenna.rotation.z = Math.sin(t * 0.9 + phase) * 0.16;
-            motion.tip.material.color.setHSL(0.1 + Math.sin(t * 1.4 + phase) * 0.025, 0.72, 0.68);
           }
         });
         blackHole.rotation.z += 0.00018 * delta;
@@ -1564,26 +1551,7 @@ export default function UniverseScene() {
         wormholeRings.forEach((ring, i) => { ring.rotation.z += (i % 2 ? -1 : 1) * 0.00024 * delta; });
         supernova.rotation.y += 0.00008 * delta;
         supernovaGlow.material.opacity = 0.12 + (Math.sin(time * 0.0012) + 1) * 0.035;
-        visitorFleet.forEach(({ group, x, y, z, phase, mantleMaterial, core, haloMaterial, tendrilMaterial }) => {
-          const cycle = (time * 0.000022 + phase / (Math.PI * 2)) % 1;
-          const approach = cycle * cycle * (3 - 2 * cycle);
-          const fade = Math.min(1, cycle * 7, (1 - cycle) * 7);
-          const drift = time * 0.00012 + phase;
-          // Fade in from the distant field, glide toward the viewer, then fade
-          // back into depth before the next pass — no visible teleport at reset.
-          group.position.set(
-            x + Math.sin(drift * 0.8) * 0.42,
-            y + Math.cos(drift * 0.65) * 0.28,
-            z + approach * 8.5
-          );
-          group.rotation.y = Math.sin(drift) * 0.16;
-          group.rotation.x = Math.cos(drift * 0.72) * 0.1;
-          group.rotation.z = Math.sin(drift * 0.55) * 0.12;
-          mantleMaterial.opacity = 0.34 * fade;
-          tendrilMaterial.opacity = 0.42 * fade;
-          haloMaterial.opacity = 0.055 * fade;
-          core.material.opacity = 0.72 * fade * (0.82 + Math.sin(drift * 2.2) * 0.18);
-        });
+
         // Independent depth lanes make galaxies, worlds and cosmic structures
         // visibly approach even when there is no pointer or touch input.
         depthDrifters.forEach((drifter) => {
@@ -1676,7 +1644,7 @@ export default function UniverseScene() {
         camera.position.z += (cameraDepth - camera.position.z) * easing;
         world.position.x = Math.sin(flight * 0.82) * 0.2;
         world.position.y = Math.cos(flight * 0.68) * 0.13;
-        stars.material.opacity = 0.72 + Math.sin(time * 0.00042) * 0.055;
+        starMaterial.uniforms.uTime.value = time;
         galaxyStars.material.opacity = 0.76 + Math.sin(time * 0.00031 + 1.4) * 0.07;
         camera.lookAt(0, 0, -2.6);
       }
