@@ -68,6 +68,13 @@ export const PLANETARY_SATELLITE_MEAN_ELEMENTS = Object.freeze([
   {name:"Umbriel",parent:"Uranus",a:265986,e:.004,omega:183.4,M:253,i:.1,node:174.8,period:4.144177,radius:584.7,frame:"equatorial"},
   {name:"Titania",parent:"Uranus",a:436298,e:.002,omega:184,M:68.1,i:.1,node:29.5,period:8.705869,radius:788.9,frame:"equatorial"},
   {name:"Oberon",parent:"Uranus",a:583511,e:.002,omega:132.2,M:143.6,i:.1,node:76.8,period:13.463237,radius:761.4,frame:"equatorial"},
+  {name:"Naiad",parent:"Neptune",a:48300,e:.001,omega:144.5,M:6.1,i:4.7,node:38.7,period:.2951,radius:33,frame:"equatorial"},
+  {name:"Thalassa",parent:"Neptune",a:50100,e:.001,omega:223.6,M:3,i:.2,node:124.7,period:.3118,radius:41,frame:"equatorial"},
+  {name:"Despina",parent:"Neptune",a:52600,e:.001,omega:182.1,M:354.1,i:0,node:0,period:.3347,radius:75,frame:"equatorial"},
+  {name:"Galatea",parent:"Neptune",a:62000,e:.001,omega:113.9,M:12,i:0,node:0,period:.4292,radius:88,frame:"equatorial"},
+  {name:"Larissa",parent:"Neptune",a:73600,e:.001,omega:222,M:215.1,i:.2,node:317.4,period:.5549,radius:97,frame:"equatorial"},
+  {name:"Proteus",parent:"Neptune",a:117700,e:.001,omega:357.2,M:297.4,i:.6,node:355.5,period:1.1229,radius:210,frame:"equatorial"},
+  {name:"Hippocamp",parent:"Neptune",a:105300,e:.001,omega:323.3,M:322.3,i:.3,node:4,period:.9507,radius:17,frame:"equatorial"},
   {name:"Triton",parent:"Neptune",a:354800,e:0,omega:0,M:63,i:157.3,node:177.7,period:5.8792,radius:1353.4,frame:"equatorial"},
 ].map((entry)=>Object.freeze({...entry,epochJulianDate:2451545.0,source:"JPL Planetary Satellite Mean Elements"})));
 
