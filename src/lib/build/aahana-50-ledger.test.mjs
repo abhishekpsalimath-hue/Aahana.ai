@@ -94,3 +94,37 @@ test("next 50 reserve assignments are distinct, fully owned and remain queued", 
   }
   assert.ok(!reserveMarkdown.includes("| Student Mode |"));
 });
+
+
+test("every active and reserve assignment carries actionable acceptance, dependency, evidence and blocker fields", async () => {
+  const files = [
+    ["active", ledgerUrl, false],
+    ["reserve", new URL("../../../docs/AAHANA_NEXT_50_QUEUED_ASSIGNMENTS.md", import.meta.url), true],
+  ];
+  for (const [name, url, isReserve] of files) {
+    const markdown = await readFile(url, "utf8");
+    const lines = markdown.split(/\\r?\\n/);
+    const tableLines = lines.filter((line) => /^\\|/.test(line));
+    const header = tableLines.find((line) => line.includes("Stable ID") && line.includes("Workstream"));
+    const headers = header.split("|").slice(1, -1).map((cell) => cell.trim());
+    const required = [
+      "Stable ID", "Workstream", "Owner", "Priority",
+      "Measurable acceptance criteria", "Dependencies / conflict key",
+      "Status", "Branch / PR / commit", "Exact-head test/build evidence",
+      "Remaining blocker", "Next action",
+    ];
+    assert.deepEqual(headers, required, name + " ledger field contract");
+    const rows = tableLines
+      .map((line) => line.split("|").slice(1, -1).map((cell) => cell.trim()))
+      .filter((cells) => /^[A-Z]+-\\d{2}$/.test(cells[0] ?? ""));
+    assert.equal(rows.length, 50);
+    for (const cells of rows) {
+      assert.ok(cells[2] === "Aahana engineering agent", name + " owner missing: " + cells[0]);
+      for (const index of [3, 4, 5, 6, 8, 9, 10]) {
+        assert.ok(cells[index] && cells[index] !== "—", name + " actionable field missing for " + cells[0] + " column " + headers[index]);
+      }
+      assert.ok(["queued", "ready", "in progress", "blocked", "proposed", "verified"].includes(cells[6]));
+      if (isReserve) assert.equal(cells[6], "queued");
+    }
+  }
+});
