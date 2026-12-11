@@ -22,6 +22,7 @@ export function createAssistantStreamSource({
   }
 
   let cancelled = false;
+  let streamController = null;
   let pumpPromise = Promise.resolve();
 
   const isCancelled = () => cancelled || Boolean(signal?.aborted);
@@ -35,10 +36,18 @@ export function createAssistantStreamSource({
   const onAbort = () => {
     cancelled = true;
     void cancelUpstream(signal?.reason);
+    // A request abort is not the same as downstream cancel(): error the
+    // still-open response stream so an attached consumer cannot wait forever.
+    try {
+      if (streamController) streamController.error(signal?.reason ?? new Error("Request aborted."));
+    } catch {
+      // The downstream consumer may already have cancelled or closed.
+    }
   };
 
   return {
     start(controller) {
+      streamController = controller;
       signal?.addEventListener?.("abort", onAbort, { once: true });
       if (signal?.aborted) onAbort();
 
