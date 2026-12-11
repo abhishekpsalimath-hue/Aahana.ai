@@ -119,11 +119,6 @@ const universeObjects = Object.freeze({
     description: "A fictional icy ringed-world concept; its rings, size and location are not astronomical measurements.",
     classification: "fictional-concept",
   }),
-  "Glacial ring world": Object.freeze({
-    title: "Fictional glacial ring world", category: "Artistic exoplanet concept",
-    description: "A fictional icy ringed-world concept; its rings, size and location are not astronomical measurements.",
-    classification: "fictional-concept",
-  }),
   "Glacial moon": Object.freeze({
     title: "Fictional glacial moon", category: "Artistic satellite concept",
     description: "A fictional icy satellite concept, not a rendering of a named Solar System moon.",
