@@ -56,6 +56,8 @@ test("catalogue declares the valid fitted interval and rejects unknown names", (
   assert.deepEqual(SOLAR_SYSTEM_VALIDITY,{startYear:1800,endYear:2050});
   assert.throws(() => getSolarSystemPlanetElements("Pluto"), RangeError);
   assert.throws(() => getSolarSystemPlanetElements("Earth", Number.NaN), TypeError);
+  assert.throws(() => getSolarSystemPlanetElements("Earth", 2378496.49), RangeError);
+  assert.throws(() => getSolarSystemPlanetElements("Earth", 2469807.5), RangeError);
 });
 
 test("one sidereal orbital period returns a planet to its starting position", () => {
