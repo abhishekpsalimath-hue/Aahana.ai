@@ -64,3 +64,12 @@ test("each selected JPL satellite mean orbit closes after its tabulated period",
     assert.ok(Math.hypot(start.x-after.x,start.y-after.y,start.z-after.z)<1e-6,satellite.name);
   }
 });
+
+test("satellite physical radii use JPL values and identify estimated values",()=>{
+  const byName=Object.fromEntries(PLANETARY_SATELLITE_MEAN_ELEMENTS.map((entry)=>[entry.name,entry]));
+  assert.equal(byName.Phobos.radius,11.08);
+  assert.equal(byName.Io.radius,1821.49);
+  assert.equal(byName.Titan.radius,2574.76);
+  assert.equal(byName.Triton.radius,1352.6);
+  assert.equal(byName.Hippocamp.radiusQuality,"estimated");
+});
