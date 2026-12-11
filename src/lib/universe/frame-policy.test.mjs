@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { shouldScheduleUniverseFrame } from "./frame-policy.mjs";
+import { shouldRenderUniverseFrame, shouldScheduleUniverseFrame } from "./frame-policy.mjs";
 
 test("animates the visible scene when motion is allowed", () => {
   assert.equal(shouldScheduleUniverseFrame(), true);
