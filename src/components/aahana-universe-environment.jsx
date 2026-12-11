@@ -890,6 +890,7 @@ if(uSurfaceStyle<.5){
       if (hit) {
         const worldPosition = hit.object.getWorldPosition(new THREE.Vector3());
         cameraTargetGoal.copy(worldPosition);
+        requestDraw();
         const objectName = hit.object.userData.universeName || "Celestial object";
         cameraDistanceGoal = objectName.toLowerCase().includes("galaxy") ? 23
           : THREE.MathUtils.clamp((hit.object.geometry?.parameters?.radius || .8) * 4.8 + 4, 9, 20);
@@ -921,6 +922,7 @@ if(uSurfaceStyle<.5){
         && event.clientY >= rect.top && event.clientY <= rect.bottom;
       pointer.tx = inside ? ((event.clientX - rect.left) / Math.max(1, rect.width) - 0.5) * 0.42 : 0;
       pointer.ty = inside ? ((event.clientY - rect.top) / Math.max(1, rect.height) - 0.5) * 0.16 : 0;
+      if (reducedMotion) requestDraw();
     };
     const onPointerUp = () => { dragging = false; };
     // Preserve normal document scrolling; use the conventional Ctrl/trackpad-pinch gesture to zoom.
@@ -931,6 +933,7 @@ if(uSurfaceStyle<.5){
         || event.target?.closest?.("input,textarea,select,[contenteditable=true]")) return;
       cameraDistanceGoal = THREE.MathUtils.clamp(cameraDistanceGoal + Math.sign(event.deltaY) * 1.4, 9, 32);
       if (event.cancelable) event.preventDefault();
+      requestDraw();
     };
     window.addEventListener("pointerdown", onPointerDown, { capture: true, passive: false });
     window.addEventListener("pointermove", onPointerMove, { capture: true, passive: false });
@@ -943,6 +946,7 @@ if(uSurfaceStyle<.5){
         window.dispatchEvent(new CustomEvent("aahana-universe-selection", { detail: "" }));
       } else if (event.detail === "zoomIn") cameraDistanceGoal = Math.max(9, cameraDistanceGoal - 2);
       else if (event.detail === "zoomOut") cameraDistanceGoal = Math.min(32, cameraDistanceGoal + 2);
+      requestDraw();
     };
     window.addEventListener("aahana-universe-control", onUniverseControl);
     let frame = 0;
