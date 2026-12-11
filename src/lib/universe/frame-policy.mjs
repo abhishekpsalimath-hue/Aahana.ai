@@ -25,3 +25,11 @@ export function shouldRenderUniverseFrame({
 } = {}) {
   return lastFrameTime === 0 || currentTime - lastFrameTime >= frameIntervalMs;
 }
+
+
+/**
+ * Coalesce reduced-motion interaction redraws while a frame is already queued.
+ */
+export function shouldScheduleStaticUniverseRedraw(framePending = false) {
+  return !framePending;
+}
