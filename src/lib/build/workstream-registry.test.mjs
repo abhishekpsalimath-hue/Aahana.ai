@@ -1,7 +1,9 @@
 import test from "node:test";
 import assert from "node:assert/strict";
+import { readFile } from "node:fs/promises";
 import {
   AAHANA_WORKSTREAM_IDS, AAHANA_WORKSTREAM_REGISTRY,
+  AAHANA_CANONICAL_WORKSTREAM_MAP, resolveAahanaCanonicalWorkstream,
   getAahanaWorkstream, isAahanaWorkstreamActionAllowed,
   isAahanaWorkstreamPathAllowed, isAahanaAutonomousCodingPathAllowed,
 } from "./workstream-registry.mjs";
@@ -65,4 +67,48 @@ test("autonomous coding cannot modify its authentication, queue, or policy enfor
   }
   assert.equal(isAahanaAutonomousCodingPathAllowed("autonomous-agent", "src/lib/build/aahana-coding-worker-engine.mjs"), false);
   assert.equal(isAahanaAutonomousCodingPathAllowed("autonomous-agent", "src/lib/build/feature-module.mjs"), true);
+});
+
+
+test("canonical ten-workstream ledger has an explicit fail-closed runtime mapping", () => {
+  assert.deepEqual(Object.keys(AAHANA_CANONICAL_WORKSTREAM_MAP), [
+    "Core Assistant",
+    "Creative Intelligence",
+    "Sign-in and account journeys",
+    "Files and documents",
+    "Multilingual and voice",
+    "Aahana self-build",
+    "Assistance experience",
+    "Universe",
+    "Aahana Flow",
+    "Aahana Shield",
+  ]);
+  const claimable = Object.entries(AAHANA_CANONICAL_WORKSTREAM_MAP)
+    .filter(([, entry]) => entry.claimable)
+    .map(([, entry]) => entry.runtimeWorkstreamId);
+  assert.deepEqual(claimable, [
+    "core-assistant", "creative-intelligence", "autonomous-agent", "flow", "shield",
+  ]);
+  for (const [label, entry] of Object.entries(AAHANA_CANONICAL_WORKSTREAM_MAP)) {
+    assert.equal(resolveAahanaCanonicalWorkstream(label).claimable, entry.claimable);
+    if (!entry.claimable) assert.equal(entry.runtimeWorkstreamId, null);
+  }
+  assert.equal(resolveAahanaCanonicalWorkstream("Student Mode"), null);
+  assert.equal(resolveAahanaCanonicalWorkstream("unknown"), null);
+});
+
+test("SQL draft-claim allowlist exactly matches writable runtime registry IDs", async () => {
+  const migration = await readFile(
+    new URL("../../../supabase/migrations/20261210020000_aahana_claim_draft_change_agent_task_v1.sql", import.meta.url),
+    "utf8",
+  );
+  const allowlistBlock = migration.match(/p_workstream in\\s*\\(([\\s\\S]*?)\\)/);
+  assert.ok(allowlistBlock, "SQL draft-claim allowlist must exist");
+  const sqlIds = [...allowlistBlock[1].matchAll(/'([^']+)'/g)].map((match) => match[1]).sort();
+  const runtimeWritableIds = AAHANA_WORKSTREAM_REGISTRY
+    .filter((entry) => entry.allowedActionScopes.includes("draft-change"))
+    .map((entry) => entry.id)
+    .sort();
+  assert.deepEqual(sqlIds, runtimeWritableIds);
+  assert.ok(!sqlIds.includes("student-mode"));
 });
