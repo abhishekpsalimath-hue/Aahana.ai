@@ -85,3 +85,9 @@
 @media(max-width:760px){.reviewerHistory article{flex-direction:column}.reviewerHistory article p{max-width:100%}}
 
 .evidenceSave{width:100%;min-height:36px;border:1px solid #59628f;border-radius:8px;background:#20243a;color:#dce0ff;padding:8px 12px;font-size:10px;font-weight:700;cursor:pointer}.evidenceSave:disabled{opacity:.58;cursor:not-allowed}.evidenceSave:not(:disabled){background:#aeb8ff;border-color:#aeb8ff;color:#17182a}
+
+
+/* Shared Universe layer: background-only treatment; existing workspace structure stays in front. */
+.page{position:relative;isolation:isolate;background:radial-gradient(ellipse at 80% 0%,rgba(33,24,47,.76),transparent 42%),#09090d}
+.page > .aahana-universe-environment{position:fixed;inset:0;z-index:0;overflow:hidden;pointer-events:none}
+.page > :not(.aahana-universe-environment){position:relative;z-index:1}
