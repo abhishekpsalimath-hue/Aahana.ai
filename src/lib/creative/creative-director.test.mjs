@@ -54,6 +54,44 @@ test("recognizes sacred subjects written in Kannada, Tamil and Telugu scripts", 
   assert.match(kannadaArdhanarishvara, /VIEWER-LEFT HALF — Parvati/i);
 });
 
+test("recognizes sacred subjects written in Malayalam and Odia scripts", () => {
+  const malayalamShiva = buildImagePrompt("ശിവന്റെ ദിവ്യരൂപം", "masterpiece");
+  assert.match(malayalamShiva, /Depict Lord Shiva \(Mahadev\) unmistakably/i);
+
+  const malayalamHanuman = buildImagePrompt("ഹനുമാന്റെ ഭക്തിരൂപം", "masterpiece");
+  assert.match(malayalamHanuman, /monkey-faced deity/i);
+
+  const malayalamGanesha = buildImagePrompt("ഗണപതിയുടെ ദിവ്യരൂപം", "masterpiece");
+  assert.match(malayalamGanesha, /elephant-headed Hindu deity/i);
+
+  const malayalamKrishna = buildImagePrompt("ശ്രീകൃഷ്ണൻ", "masterpiece");
+  assert.match(malayalamKrishna, /peacock feather/i);
+
+  const malayalamRama = buildImagePrompt("ശ്രീരാമൻ", "masterpiece");
+  assert.match(malayalamRama, /traditional divine iconography/i);
+
+  const malayalamArdhanarishvara = buildImagePrompt("അർദ്ധനാരീശ്വരൻ", "masterpiece");
+  assert.match(malayalamArdhanarishvara, /one unified divine being/i);
+
+  const odiaShiva = buildImagePrompt("ମହାଦେବଙ୍କ ଦିବ୍ୟ ରୂପ", "masterpiece");
+  assert.match(odiaShiva, /Depict Lord Shiva \(Mahadev\) unmistakably/i);
+
+  const odiaHanuman = buildImagePrompt("ହନୁମାନଙ୍କ ଦିବ୍ୟ ରୂପ", "masterpiece");
+  assert.match(odiaHanuman, /monkey-faced deity/i);
+
+  const odiaGanesha = buildImagePrompt("ଗଣପତି", "masterpiece");
+  assert.match(odiaGanesha, /elephant-headed Hindu deity/i);
+
+  const odiaKrishna = buildImagePrompt("ଶ୍ରୀକୃଷ୍ଣ", "masterpiece");
+  assert.match(odiaKrishna, /peacock feather/i);
+
+  const odiaRama = buildImagePrompt("ଶ୍ରୀରାମ", "masterpiece");
+  assert.match(odiaRama, /traditional divine iconography/i);
+
+  const odiaArdhanarishvara = buildImagePrompt("ଅର୍ଦ୍ଧନାରୀଶ୍ୱର", "masterpiece");
+  assert.match(odiaArdhanarishvara, /one unified divine being/i);
+});
+
 test("standalone Shiva still receives the original Shiva-specific direction", () => {
   const prompt = buildImagePrompt("A portrait of Lord Shiva", "masterpiece");
   assert.match(prompt, /Depict Lord Shiva \(Mahadev\) unmistakably/i);
