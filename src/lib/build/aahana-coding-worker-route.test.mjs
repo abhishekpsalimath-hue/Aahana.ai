@@ -21,7 +21,8 @@ test("claim route derives owner and worker identity server-side and excludes Stu
   assert.ok(claim.includes("getAahanaWorkerOwnerId"));
   assert.ok(claim.includes("identity.workerId"));
   assert.ok(claim.includes('entry.id !== "student-mode"'));
-  assert.ok(claim.includes("leaseExpiresAt: now + 30 * 60 * 1000"));
+  assert.ok(claim.includes("leaseExpiresAt: now + 15 * 60 * 1000"));
+  assert.ok(!claim.includes("leaseExpiresAt: now + 30 * 60 * 1000"), "claim lease must not exceed the 15-minute SQL and engine limit");
   assert.ok(!claim.includes("request.json("));
 });
 
