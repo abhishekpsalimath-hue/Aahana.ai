@@ -53,3 +53,18 @@ test("unreferenced stellar and deep-space objects are identified as illustration
     assert.equal(getUniverseObjectInfo(name).classification, "scientific-illustration");
   }
 });
+
+test("all named major moons are explicitly classified as real objects",()=>{
+  for(const name of ["Moon","Phobos","Deimos","Io","Europa","Ganymede","Callisto","Mimas","Enceladus","Tethys","Dione","Rhea","Titan","Miranda","Ariel","Umbriel","Titania","Oberon","Triton"]){
+    assert.equal(getUniverseObjectInfo(name).classification,"real-object",name);
+  }
+});
+
+test("fictional concepts and generic cosmic illustrations never appear as measured catalogue objects",()=>{
+  for(const name of ["Violet planet","Ocean planet","Azure gas giant","Violet terrestrial world","Glacial ring world","Volcanic lava world","Fictional exoplanet moon"]){
+    assert.equal(getUniverseObjectInfo(name).classification,"fictional-concept",name);
+  }
+  for(const name of ["Spiral galaxy","Elliptical galaxy","Barred spiral galaxy","Irregular galaxy","Blue giant star","Red giant star","Pulsar — rotating neutron star","Quasar — active galactic nucleus","Supernova remnant"]){
+    assert.equal(getUniverseObjectInfo(name).classification,"scientific-illustration",name);
+  }
+});
