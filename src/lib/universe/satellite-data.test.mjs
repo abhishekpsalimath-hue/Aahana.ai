@@ -1,6 +1,10 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { MOON_MEAN_ELEMENTS, getMoonMeanPosition } from "./satellite-data.mjs";
+import { EARTH_MOON_GM_RATIO, MOON_MEAN_ELEMENTS, getMoonMeanPosition } from "./satellite-data.mjs";
+
+test("JPL gravitational parameters define the Earth-Moon barycentre mass ratio",()=>{
+  assert.ok(Math.abs(EARTH_MOON_GM_RATIO-(4902.800/398600.436))<1e-15);
+});
 
 test("Moon mean elements match JPL's J2000 ecliptic table",()=>{
   assert.equal(MOON_MEAN_ELEMENTS.semiMajorAxisKm,384400);
