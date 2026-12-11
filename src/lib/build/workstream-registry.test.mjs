@@ -102,7 +102,7 @@ test("SQL draft-claim allowlist exactly matches writable runtime registry IDs", 
     new URL("../../../supabase/migrations/20261210020000_aahana_claim_draft_change_agent_task_v1.sql", import.meta.url),
     "utf8",
   );
-  const allowlistBlock = migration.match(/p_workstream in\\s*\\(([\\s\\S]*?)\\)/);
+  const allowlistBlock = migration.match(/p_workstream in\s*\(([\s\S]*?)\)/);
   assert.ok(allowlistBlock, "SQL draft-claim allowlist must exist");
   const sqlIds = [...allowlistBlock[1].matchAll(/'([^']+)'/g)].map((match) => match[1]).sort();
   const runtimeWritableIds = AAHANA_WORKSTREAM_REGISTRY
