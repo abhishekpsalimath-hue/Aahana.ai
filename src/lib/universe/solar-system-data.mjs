@@ -92,6 +92,7 @@ export function getSolarSystemPlanetElements(name, julianDate = J2000) {
     ascendingNode:node,
     argumentOfPeriapsis:perihelion-node,
     meanAnomaly:wrapRadians(meanAnomaly),
+    meanMotionRadiansPerDay:(rates.meanLongitudeRate-rates.longitudeOfPerihelionRate)*DEG/CENTURY_DAYS,
   });
 }
 
@@ -99,7 +100,7 @@ export function getSolarSystemPlanetPosition(name, julianDate = J2000, elapsedDa
   if (!Number.isFinite(elapsedDays)) throw new TypeError("elapsedDays must be finite");
   const elements = getSolarSystemPlanetElements(name, julianDate);
   const planet = SOLAR_SYSTEM_PLANETS.find((entry) => entry.name === name);
-  const meanAnomaly = wrapRadians(elements.meanAnomaly + (2*Math.PI*elapsedDays)/planet.orbitalPeriodDays);
+  const meanAnomaly = wrapRadians(elements.meanAnomaly + elements.meanMotionRadiansPerDay*elapsedDays);
   let E = meanAnomaly;
   for (let i=0;i<12;i+=1) {
     const delta=(E-elements.eccentricity*Math.sin(E)-meanAnomaly)
