@@ -1143,7 +1143,7 @@ if(uSurfaceStyle<.5){
       if (disposed || contextLost || document.hidden || !inView) return;
       if (reducedMotion) {
         // Coalesce high-rate pointer events into one static redraw per display frame.
-        if (!frame && shouldScheduleStaticUniverseRedraw()) {
+        if (shouldScheduleStaticUniverseRedraw(Boolean(frame))) {
           frame = requestAnimationFrame((time) => {
             frame = 0;
             last = 0;
