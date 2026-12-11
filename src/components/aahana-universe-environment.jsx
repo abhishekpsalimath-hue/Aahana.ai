@@ -5,6 +5,7 @@ import * as THREE from "three";
 import { getUniverseRenderProfile } from "@/lib/universe/render-quality.mjs";
 import { shouldRenderUniverseFrame, shouldScheduleUniverseFrame } from "@/lib/universe/frame-policy.mjs";
 import { createCosmicDustField } from "@/lib/universe/cosmic-dust-field.mjs";
+import { createStarfieldLayerData } from "@/lib/universe/starfield-data.mjs";
 import { getKeplerianMeanMotion, getKeplerianOrbitPath, getKeplerianPosition } from "@/lib/universe/orbital-mechanics.mjs";
 
 export default function AahanaUniverseEnvironment() {
@@ -649,31 +650,41 @@ if(uSurfaceStyle<.5){
       if (!object.userData.universeName) object.userData.universeName = name;
     });
 
-    // A deliberately sparse, multi-scale starfield: preserve cosmic depth while leaving generous dark space.
-    const starLayers=[];
-    const starColors=[new THREE.Color(0xffffff),new THREE.Color(0xc9b4ff),new THREE.Color(0x8ed9ed),new THREE.Color(0xffd8ed)];
-    const addStarLayer=(count,depth,spread,size,opacity)=>{
-      const positions=new Float32Array(count*3), colors=new Float32Array(count*3), sizes=new Float32Array(count);
-      for(let i=0;i<count;i++){
-        const seed=i+depth*137,rand=(n)=>{const v=Math.sin(seed*(n*127.1+311.7))*43758.5453;return v-Math.floor(v);};
-        positions[i*3]=(rand(1)-.5)*spread; positions[i*3+1]=(rand(2)-.5)*spread*.62; positions[i*3+2]=depth-rand(3)*25;
-        const c=starColors[Math.floor(rand(4)*starColors.length)]; colors.set([c.r,c.g,c.b],i*3); sizes[i]=size*(.55+rand(5)*1.8);
-      }
-      const geometry=new THREE.BufferGeometry();
-      geometry.setAttribute("position",new THREE.BufferAttribute(positions,3)); geometry.setAttribute("color",new THREE.BufferAttribute(colors,3)); geometry.setAttribute("aSize",new THREE.BufferAttribute(sizes,1));
-      const material=new THREE.ShaderMaterial({
-        transparent:true,depthWrite:false,vertexColors:true,
-        uniforms:{uTime:{value:0},uOpacity:{value:opacity},uPixelRatio:{value:renderer.getPixelRatio()}},
-        vertexShader:"attribute float aSize; varying vec3 vColor; varying float vTwinkle; varying float vBright; uniform float uTime; uniform float uPixelRatio; void main(){vColor=color;vec4 mv=modelViewMatrix*vec4(position,1.0);gl_Position=projectionMatrix*mv;gl_PointSize=clamp(aSize*uPixelRatio*(190.0/max(1.0,-mv.z)),1.0,8.5);float phase=position.x*3.7+position.y*5.1+position.z*1.9;vTwinkle=.72+.28*sin(uTime*(.55+fract(abs(position.x*7.13))*1.7)+phase);vBright=clamp(aSize*.42,0.0,1.0);}",
-        fragmentShader:"varying vec3 vColor; varying float vTwinkle; varying float vBright; uniform float uOpacity; void main(){vec2 p=gl_PointCoord-.5;float d=length(p);float halo=exp(-d*d*17.0)*(1.0-smoothstep(.22,.48,d));float core=1.0-smoothstep(.015,.13,d);float spikeX=exp(-abs(p.x)*74.0)*exp(-abs(p.y)*9.0);float spikeY=exp(-abs(p.y)*74.0)*exp(-abs(p.x)*9.0);float diffraction=(spikeX+spikeY)*vBright*.22;float alpha=(halo*.34+core*.72+diffraction)*uOpacity*vTwinkle;gl_FragColor=vec4(vColor*(1.0+vBright*.3),alpha);}"
+    // A sparse, multi-scale starfield uses a stellar-magnitude-like distribution:
+    // faint stars dominate while larger, warmer/cooler stars remain uncommon.
+    const starLayers = [];
+    const addStarLayer = (count, depth, spread, size, opacity) => {
+      const catalog = createStarfieldLayerData({
+        count,
+        depth,
+        spread,
+        size,
+        seed: 314159 + Math.abs(Math.round(depth * 1000)),
       });
-      const points=new THREE.Points(geometry,material); universe.add(points); starLayers.push({points,material,depth});
+      const geometry = new THREE.BufferGeometry();
+      geometry.setAttribute("position", new THREE.BufferAttribute(catalog.positions, 3));
+      geometry.setAttribute("color", new THREE.BufferAttribute(catalog.colors, 3));
+      geometry.setAttribute("aSize", new THREE.BufferAttribute(catalog.sizes, 1));
+      const material = new THREE.ShaderMaterial({
+        transparent: true,
+        depthWrite: false,
+        vertexColors: true,
+        uniforms: {
+          uTime: { value: 0 },
+          uOpacity: { value: opacity },
+          uPixelRatio: { value: renderer.getPixelRatio() },
+        },
+        vertexShader: "attribute float aSize; varying vec3 vColor; varying float vTwinkle; varying float vBright; uniform float uTime; uniform float uPixelRatio; void main(){vColor=color;vec4 mv=modelViewMatrix*vec4(position,1.0);gl_Position=projectionMatrix*mv;gl_PointSize=clamp(aSize*uPixelRatio*(190.0/max(1.0,-mv.z)),1.0,8.5);float phase=position.x*3.7+position.y*5.1+position.z*1.9;vTwinkle=.72+.28*sin(uTime*(.55+fract(abs(position.x*7.13))*1.7)+phase);vBright=clamp(aSize*.42,0.0,1.0);}",
+        fragmentShader: "varying vec3 vColor; varying float vTwinkle; varying float vBright; uniform float uOpacity; void main(){vec2 p=gl_PointCoord-.5;float d=length(p);float halo=exp(-d*d*17.0)*(1.0-smoothstep(.22,.48,d));float core=1.0-smoothstep(.015,.13,d);float spikeX=exp(-abs(p.x)*74.0)*exp(-abs(p.y)*9.0);float spikeY=exp(-abs(p.y)*74.0)*exp(-abs(p.x)*9.0);float diffraction=(spikeX+spikeY)*vBright*.22;float alpha=(halo*.34+core*.72+diffraction)*uOpacity*vTwinkle;gl_FragColor=vec4(vColor*(1.0+vBright*.3),alpha);}",
+      });
+      const points = new THREE.Points(geometry, material);
+      universe.add(points);
+      starLayers.push({ points, material, depth });
     };
-    addStarLayer(compact?760:1480,-9,58,compact?1.55:1.8,.78);
-    addStarLayer(compact?440:820,-25,76,compact?1.15:1.3,.58);
-    addStarLayer(compact?220:420,-48,100,compact?.95:1.05,.38);
-    // A fourth, ultra-distant pin-star layer reinforces the sense of immense depth.
-    addStarLayer(compact?110:220,-76,118,compact?.78:.88,.28);
+    addStarLayer(compact ? 760 : 1480, -9, 58, compact ? 1.55 : 1.8, 0.78);
+    addStarLayer(compact ? 440 : 820, -25, 76, compact ? 1.15 : 1.3, 0.58);
+    addStarLayer(compact ? 220 : 420, -48, 100, compact ? 0.95 : 1.05, 0.38);
+    addStarLayer(compact ? 110 : 220, -76, 118, compact ? 0.78 : 0.88, 0.28);
 
     // A restrained volumetric dust field fills the gaps between star layers.
     // One point-cloud draw call adds depth without creating hundreds of meshes.
