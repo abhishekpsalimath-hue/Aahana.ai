@@ -1142,10 +1142,14 @@ if(uSurfaceStyle<.5){
     requestDraw = () => {
       if (disposed || contextLost || document.hidden || !inView) return;
       if (reducedMotion) {
-        if (frame) cancelAnimationFrame(frame);
-        frame = 0;
-        last = 0;
-        draw(performance.now());
+        // Coalesce high-rate pointer events into one static redraw per display frame.
+        if (!frame && shouldScheduleStaticUniverseRedraw()) {
+          frame = requestAnimationFrame((time) => {
+            frame = 0;
+            last = 0;
+            draw(time);
+          });
+        }
       } else if (!frame) {
         last = 0;
         frame = requestAnimationFrame(draw);
