@@ -125,9 +125,15 @@ test("canonical active and reserve ledgers reconcile to the explicit runtime map
     const workstreamIndex = headers.indexOf("Workstream");
     assert.ok(idIndex > 0 && workstreamIndex > 0, "ID and workstream columns must exist");
     const rows = [];
-    for (let index = headerIndex + 2; index < lines.length && lines[index].trim().startsWith("|"); index += 1) {
-      const cells = lines[index].split("|").map((value) => value.trim());
-      rows.push({ id: cells[idIndex], workstream: cells[workstreamIndex] });
+    for (let index = headerIndex + 1; index < lines.length; index += 1) {
+      const line = lines[index].trim();
+      if (!line) continue;
+      if (!line.startsWith("|")) break;
+      if (/^\|\s*:?-{3,}/.test(line)) continue;
+      const cells = line.split("|").map((value) => value.trim());
+      if (/^[A-Z]+-\d{2}$/.test(cells[idIndex] ?? "")) {
+        rows.push({ id: cells[idIndex], workstream: cells[workstreamIndex] });
+      }
     }
     return rows;
   };
