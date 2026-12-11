@@ -22,6 +22,8 @@ const AXIAL_TILTS_DEG = Object.freeze({
 });
 const CENTURY_DAYS = 36525;
 const J2000 = 2451545.0;
+const TABLE_1_START_JD = 2378496.5; // 1800-01-01 00:00 UTC
+const TABLE_1_END_JD = 2469807.5; // 2051-01-01 00:00 UTC (exclusive)
 
 const rows = [
   // name, equatorial radius km, mean radius km, rotation days, orbit days,
@@ -69,6 +71,9 @@ export function getSolarSystemPlanetElements(name, julianDate = J2000) {
   const planet = SOLAR_SYSTEM_PLANETS.find((entry) => entry.name === name);
   if (!planet) throw new RangeError(`Unknown Solar System planet: ${name}`);
   if (!Number.isFinite(julianDate)) throw new TypeError("julianDate must be finite");
+  if (julianDate < TABLE_1_START_JD || julianDate >= TABLE_1_END_JD) {
+    throw new RangeError("JPL Table 1 elements are only fitted for 1800-01-01 through 2050-12-31; use JPL Horizons outside this interval");
+  }
   const T = (julianDate - J2000) / CENTURY_DAYS;
   const { rates } = planet;
   const a = planet.semiMajorAxisAu + rates.semiMajorAxisRate*T;
