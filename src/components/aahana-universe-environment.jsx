@@ -890,10 +890,10 @@ if(uSurfaceStyle<.5){
       if (hit) {
         const worldPosition = hit.object.getWorldPosition(new THREE.Vector3());
         cameraTargetGoal.copy(worldPosition);
-        requestDraw();
         const objectName = hit.object.userData.universeName || "Celestial object";
         cameraDistanceGoal = objectName.toLowerCase().includes("galaxy") ? 23
           : THREE.MathUtils.clamp((hit.object.geometry?.parameters?.radius || .8) * 4.8 + 4, 9, 20);
+        requestDraw();
         window.dispatchEvent(new CustomEvent("aahana-universe-selection", { detail: objectName }));
         dragging = false;
         return;
@@ -1140,6 +1140,7 @@ if(uSurfaceStyle<.5){
       if (reducedMotion) {
         if (frame) cancelAnimationFrame(frame);
         frame = 0;
+        last = 0;
         draw(performance.now());
       } else if (!frame) {
         last = 0;
