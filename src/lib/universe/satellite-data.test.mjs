@@ -38,7 +38,7 @@ test("Moon mean model rejects invalid dates",()=>{
 
 test("JPL major satellite dataset covers the selected real planetary systems",()=>{
   const names=PLANETARY_SATELLITE_MEAN_ELEMENTS.map((entry)=>entry.name);
-  for(const name of ["Phobos","Deimos","Io","Europa","Ganymede","Callisto","Mimas","Enceladus","Tethys","Dione","Rhea","Titan","Naiad","Thalassa","Despina","Galatea","Larissa","Proteus","Hippocamp","Miranda","Ariel","Umbriel","Titania","Oberon","Triton"]) assert.ok(names.includes(name));
+  for(const name of ["Phobos","Deimos","Io","Europa","Ganymede","Callisto","Amalthea","Thebe","Adrastea","Metis","Mimas","Enceladus","Tethys","Dione","Rhea","Janus","Epimetheus","Prometheus","Pandora","Pan","Titan","Naiad","Thalassa","Despina","Galatea","Larissa","Proteus","Hippocamp","Miranda","Ariel","Umbriel","Titania","Oberon","Triton"]) assert.ok(names.includes(name));
   assert.equal(PLANETARY_SATELLITE_MEAN_ELEMENTS.find((entry)=>entry.name==="Triton").frame,"equatorial");
   assert.ok(PLANETARY_SATELLITE_MEAN_ELEMENTS.filter((entry)=>entry.parent==="Jupiter").length>=4);
 });
@@ -71,5 +71,7 @@ test("satellite physical radii use JPL values and identify estimated values",()=
   assert.equal(byName.Io.radius,1821.49);
   assert.equal(byName.Titan.radius,2574.76);
   assert.equal(byName.Triton.radius,1352.6);
+  assert.equal(byName.Amalthea.radius,83.5);
+  assert.equal(byName.Naiad.radius,29);
   assert.equal(byName.Hippocamp.radiusQuality,"estimated");
 });
