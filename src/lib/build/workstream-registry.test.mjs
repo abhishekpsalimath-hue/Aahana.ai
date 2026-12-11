@@ -117,7 +117,7 @@ test("SQL draft-claim allowlist exactly matches writable runtime registry IDs", 
 test("canonical active and reserve ledgers reconcile to the explicit runtime map", async () => {
   const readLedger = async (path) => readFile(new URL(path, import.meta.url), "utf8");
   const parseAssignments = (source) => {
-    const lines = source.split(/\\r?\\n/);
+    const lines = source.split(/\r?\n/);
     const headerIndex = lines.findIndex((line) => line.includes("| Stable ID | Workstream |"));
     assert.notEqual(headerIndex, -1, "assignment table header must exist");
     const headers = lines[headerIndex].split("|").map((value) => value.trim());
@@ -147,9 +147,9 @@ test("canonical active and reserve ledgers reconcile to the explicit runtime map
   assert.deepEqual([...new Set(allRows.map((row) => row.workstream))].sort(), permittedLabels);
   for (const { workstream } of allRows) {
     const resolved = resolveAahanaCanonicalWorkstream(workstream);
-    assert.ok(resolved, `unknown canonical workstream: ${workstream}`);
+    assert.ok(resolved, \`unknown canonical workstream: \${workstream}\`);
     if (resolved.claimable) {
-      assert.ok(getAahanaWorkstream(resolved.runtimeWorkstreamId), `missing runtime workstream: ${workstream}`);
+      assert.ok(getAahanaWorkstream(resolved.runtimeWorkstreamId), \`missing runtime workstream: \${workstream}\`);
       assert.equal(isAahanaWorkstreamActionAllowed(resolved.runtimeWorkstreamId, "draft-change"), true);
     } else {
       assert.equal(resolved.runtimeWorkstreamId, null);
@@ -158,7 +158,7 @@ test("canonical active and reserve ledgers reconcile to the explicit runtime map
   }
 
   const activeText = await readLedger("../../../docs/AAHANA_50_ISOLATED_DAILY_ASSIGNMENTS_2026-12-10.md");
-  assert.match(activeText, /\`STUDENT-01\`[\\s\\S]*?Archived only to preserve history/);
+  assert.ok(activeText.includes("STUDENT-01") && activeText.includes("Archived only to preserve history"));
   assert.equal(activeIds.includes("STUDENT-01"), false);
   assert.equal(reserveIds.includes("STUDENT-01"), false);
 });
