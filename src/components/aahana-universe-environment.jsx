@@ -84,7 +84,9 @@ export default function AahanaUniverseEnvironment() {
     ].forEach(([x,y,z,w,h,tint,seed]) => {
       const material = new THREE.ShaderMaterial({transparent:true,depthWrite:false,side:THREE.DoubleSide,blending:THREE.AdditiveBlending,uniforms:{uTime:{value:0},uTint:{value:new THREE.Color(tint)},uSeed:{value:seed}},vertexShader:nebulaVertex,fragmentShader:nebulaFragment});
       const cloud = new THREE.Mesh(new THREE.PlaneGeometry(w,h),material);
-      cloud.position.set(x,y,z); cloud.rotation.z=seed*.13; universe.add(cloud); nebulaMaterials.push(material);
+      cloud.position.set(x,y,z); cloud.rotation.z=seed*.13;
+      cloud.userData.universeClassification = "generic-nebula-illustration";
+      universe.add(cloud); nebulaMaterials.push(material);
     });
 
     // A distant spiral galaxy: four logarithmic arms, a bright stellar bulge,
@@ -873,6 +875,7 @@ if(uSurfaceStyle<.5){
         fragmentShader: "varying vec3 vColor; varying float vTwinkle; varying float vBright; uniform float uOpacity; void main(){vec2 p=gl_PointCoord-.5;float d=length(p);float halo=exp(-d*d*17.0)*(1.0-smoothstep(.22,.48,d));float core=1.0-smoothstep(.015,.13,d);float spikeX=exp(-abs(p.x)*74.0)*exp(-abs(p.y)*9.0);float spikeY=exp(-abs(p.y)*74.0)*exp(-abs(p.x)*9.0);float diffraction=(spikeX+spikeY)*vBright*.22;float alpha=(halo*.34+core*.72+diffraction)*uOpacity*vTwinkle;gl_FragColor=vec4(vColor*(1.0+vBright*.3),alpha);}",
       });
       const points = new THREE.Points(geometry, material);
+      points.userData.universeClassification = "synthetic-starfield";
       universe.add(points);
       starLayers.push({ points, material, depth });
     };
@@ -889,6 +892,7 @@ if(uSurfaceStyle<.5){
       spread: 78,
       depth: -31,
     });
+    dustField.userData.universeClassification = "synthetic-cosmic-dust";
     const dustGeometry = new THREE.BufferGeometry();
     dustGeometry.setAttribute("position", new THREE.BufferAttribute(dustField.positions, 3));
     dustGeometry.setAttribute("aSize", new THREE.BufferAttribute(dustField.sizes, 1));
@@ -940,6 +944,7 @@ if(uSurfaceStyle<.5){
     // Each uses a tiny emissive head and a tapered, low-opacity trail.
     const comets = Array.from({ length: 3 }, (_, index) => {
       const comet = new THREE.Group();
+      comet.userData.universeClassification = "schematic-comet";
       comet.userData.orbit = {
         radiusX: 9 + index * 3.2,
         radiusY: 3.8 + index * 1.15,
@@ -1045,6 +1050,7 @@ if(uSurfaceStyle<.5){
 
     // A restrained asteroid belt gives the ringed system a physical scale cue.
     const asteroidField = new THREE.Group();
+    asteroidField.userData.universeClassification = "synthetic-asteroid-belt";
     asteroidField.position.copy(planetC.position);
     universe.add(asteroidField);
     const asteroidGeometry = new THREE.DodecahedronGeometry(.055, 0);
