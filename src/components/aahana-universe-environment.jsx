@@ -682,23 +682,30 @@ if(uSurfaceStyle<.5){
       mesh.userData.visualScaleNote = "Planet radii and orbital distances are exaggerated/compressed for legibility.";
       axialFrame.add(mesh);
 
-      if (planet.name === "Saturn" || planet.name === "Jupiter" || planet.name === "Uranus" || planet.name === "Neptune") {
-        const ringFactors = {
-          Jupiter:[1.28,1.62,.075,0xb7a995],
-          Saturn:[1.28,2.25,.42,0xd9c8a5],
-          Uranus:[1.38,1.82,.12,0x9bb9bf],
-          Neptune:[1.34,1.72,.055,0x7f9eb9],
-        }[planet.name];
+      const ringBands = planet.name === "Saturn"
+        ? [
+            [1.14,1.24,.12,0x786d5d], // D ring
+            [1.24,1.52,.22,0xb8a98e], // C ring
+            [1.53,1.94,.5,0xe2d3b5],  // B ring
+            [2.02,2.27,.34,0xcbb996], // A ring (Cassini Division left open)
+            [2.30,2.35,.2,0xa99a7f],  // F ring
+          ]
+        : planet.name === "Jupiter"
+          ? [[1.35,1.72,.055,0xb7a995]]
+          : planet.name === "Uranus"
+            ? [[1.38,1.8,.1,0x81949a]]
+            : [];
+      ringBands.forEach(([inner,outer,opacity,tint]) => {
         const ring = new THREE.Mesh(
-          new THREE.RingGeometry(visualRadius*ringFactors[0],visualRadius*ringFactors[1],compact?72:128),
+          new THREE.RingGeometry(visualRadius*inner,visualRadius*outer,compact?72:128),
           new THREE.MeshStandardMaterial({
-            color:ringFactors[3],roughness:.96,metalness:.02,
-            transparent:true,opacity:ringFactors[2],side:THREE.DoubleSide,depthWrite:false,
+            color:tint,roughness:.98,metalness:0,
+            transparent:true,opacity,side:THREE.DoubleSide,depthWrite:false,
           }),
         );
         ring.rotation.x=Math.PI/2;
         axialFrame.add(ring);
-      }
+      });
 
       solarPlanetEntries.push({ planet, mesh, orbitalFrame, axialFrame, orbitScale });
     });
