@@ -21,9 +21,9 @@ export async function POST(request) {
   if (!parsedBody.ok) return NextResponse.json({ error: parsedBody.error }, { status: parsedBody.status });
   const body = parsedBody.value;
   const { workflowId, decision, note = "" } = body || {};
-  if (typeof workflowId !== "string" || !["submitted","approved","rejected","revoked"].includes(decision) ||
+  if (typeof workflowId !== "string" || decision !== "submitted" ||
       typeof note !== "string" || note.length > 2000) {
-    return NextResponse.json({ error: "Invalid approval decision." }, { status: 400 });
+    return NextResponse.json({ error: "Only review requests can be submitted from this workspace." }, { status: 400 });
   }
   const { data, error } = await supabase.rpc("flow_record_approval", {
     p_workflow_id: workflowId, p_decision: decision, p_note: note
