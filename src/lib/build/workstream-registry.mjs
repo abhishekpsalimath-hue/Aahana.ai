@@ -17,6 +17,32 @@ const entries = [
   { id: "games", label: "Games", allowedActionScopes: ["read-only", "draft-change"], writablePathPrefixes: ["src/lib/games/", "src/app/api/games/"] },
 ];
 
+
+/**
+ * Versioned bridge from the founder's canonical ten-workstream ledger labels
+ * to the legacy worker IDs used by the current queue and SQL claim function.
+ * A null runtimeWorkstreamId is deliberately non-claimable until a reviewed
+ * path scope and SQL allowlist entry exist. Never infer a mapping by similarity.
+ */
+export const AAHANA_CANONICAL_WORKSTREAM_MAP = Object.freeze({
+  "Core Assistant": Object.freeze({ runtimeWorkstreamId: "core-assistant", claimable: true }),
+  "Creative Intelligence": Object.freeze({ runtimeWorkstreamId: "creative-intelligence", claimable: true }),
+  "Sign-in and account journeys": Object.freeze({ runtimeWorkstreamId: null, claimable: false }),
+  "Files and documents": Object.freeze({ runtimeWorkstreamId: null, claimable: false }),
+  "Multilingual and voice": Object.freeze({ runtimeWorkstreamId: null, claimable: false }),
+  "Aahana self-build": Object.freeze({ runtimeWorkstreamId: "autonomous-agent", claimable: true }),
+  "Assistance experience": Object.freeze({ runtimeWorkstreamId: null, claimable: false }),
+  "Universe": Object.freeze({ runtimeWorkstreamId: null, claimable: false }),
+  "Aahana Flow": Object.freeze({ runtimeWorkstreamId: "flow", claimable: true }),
+  "Aahana Shield": Object.freeze({ runtimeWorkstreamId: "shield", claimable: true }),
+});
+
+export function resolveAahanaCanonicalWorkstream(label) {
+  if (typeof label !== "string") return null;
+  const entry = AAHANA_CANONICAL_WORKSTREAM_MAP[label];
+  return entry ? Object.freeze({ label, ...entry }) : null;
+}
+
 const freeze = (value) => Object.freeze(value);
 export const AAHANA_WORKSTREAM_REGISTRY = freeze(entries.map((entry) => freeze({
   ...entry,
