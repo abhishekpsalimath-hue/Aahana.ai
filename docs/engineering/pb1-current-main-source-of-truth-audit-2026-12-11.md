@@ -98,3 +98,43 @@ The current Production deployment `dpl_3qGjRWrBvSCMPLibbv6VDqsQVJro` is READY on
 - `https://aahana-ai-git-main-abhishekpsalimath-8291s-projects.vercel.app`
 
 The project-domain inventory currently contains only `aahana-ai.vercel.app`; no custom `aahana.ai` domain is attached to this Vercel project. Do not claim the custom domain is live or change DNS without confirming domain ownership and the intended routing.
+
+
+### Exact migration-version divergence (read-only comparison)
+
+The current comparison found **42 versions in Supabase's migration ledger** and **22 timestamped SQL migration files in the audited Git tree**.
+
+Applied versions present in Supabase but absent from the repository:
+
+| Version | Applied migration name |
+|---|---|
+| 20261114200755 | aahana_core_mvp |
+| 20261114200806 | aahana_security_tuning |
+| 20261114201826 | aahana_free_tier_daily_ai_quota |
+| 20261114201838 | aahana_ai_quota_table_access_lockdown |
+| 20261114202030 | aahana_authenticated_ai_quota_rpc |
+| 20261114202203 | aahana_secure_assistant_message_write |
+| 20261114203504 | aahana_harden_free_quota_limit |
+| 20261115060909 | release_ai_quota_on_gateway_failure |
+| 20261115060933 | lock_release_ai_quota_to_authenticated_users |
+| 20261115062033 | optimize_conversation_rls_auth_checks |
+| 20261116052348 | aahana_self_operations_v1 |
+| 20261116052925 | aahana_executive_briefs_v1 |
+| 20261116053807 | aahana_ops_task_transition_guard_v1 |
+| 20261116055058 | aahana_native_task_engine_v1 |
+| 20261116055358 | aahana_native_task_engine_user_scoped_rpc_v2 |
+| 20261116060237 | aahana_operations_audit_immutability_v1 |
+| 20261118034137 | allow_learn_conversation_mode |
+| 20261118034937 | harden_aahana_task_function_search_paths |
+| 20261118035802 | add_creator_cloud_workspace_and_private_assets |
+| 20261123062125 | create_aahana_agent_task_ledger |
+| 20261123062219 | add_aahana_agent_queue_worker_functions |
+| 20261204085655 | aahana_autonomous_orchestration_v2 |
+| 20261205045422 | aahana_user_feedback |
+| 20261207185537 | revoke_client_quota_release |
+| 20261207185552 | lock_shield_verification_authority |
+| 20261208052449 | aahana_list_owned_agent_tasks_v2 |
+
+Conversely, six timestamped SQL files in the current repository are not represented by the same version in the live ledger: `20261118000100_aahana_build_locks`, `20261204000100_aahana_autonomous_orchestration_v2`, `20261205000100_aahana_user_feedback`, `20261207000100_revoke_client_quota_release`, `20261207000200_lock_shield_verification_authority`, and `20261208000100_aahana_list_owned_agent_tasks_v2`.
+
+A GitHub commit-history lookup for the missing migration paths returned no recoverable commits. Their authoritative SQL must therefore be recovered from the original migration artifacts, backups, or another approved source. Do not synthesize replacements or rewrite the ledger based on migration names alone.
