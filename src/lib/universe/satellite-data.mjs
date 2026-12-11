@@ -43,3 +43,41 @@ export function getMoonMeanPosition(julianDate, elapsedDays=0) {
     meanAnomaly,
   });
 }
+
+/**
+ * Selected major-satellite mean elements from JPL's Planetary Satellite Mean
+ * Elements table, epoch 2000-01-01.5 TDB. These are fitted mean ellipses,
+ * not ephemerides. Mars/Jupiter/Saturn entries use local Laplace planes;
+ * Triton uses Neptune's equatorial frame. Scene orientation is approximate.
+ */
+export const PLANETARY_SATELLITE_MEAN_ELEMENTS = Object.freeze([
+  {name:"Phobos",parent:"Mars",a:9375,e:.015,omega:216.3,M:189.7,i:1.1,node:169.2,period:.3187,radius:11.08,frame:"Laplace"},
+  {name:"Deimos",parent:"Mars",a:23457,e:0,omega:0,M:205,i:1.8,node:54.3,period:1.2625,radius:6.2,frame:"Laplace"},
+  {name:"Io",parent:"Jupiter",a:421800,e:.004,omega:49.1,M:330.9,i:0,node:0,period:1.762732,radius:1821.49,frame:"Laplace"},
+  {name:"Europa",parent:"Jupiter",a:671100,e:.009,omega:45,M:345.4,i:.5,node:184,period:3.525463,radius:1560.8,frame:"Laplace"},
+  {name:"Ganymede",parent:"Jupiter",a:1070400,e:.001,omega:198.3,M:324.8,i:.2,node:58.5,period:7.155588,radius:2631.2,frame:"Laplace"},
+  {name:"Callisto",parent:"Jupiter",a:1882700,e:.007,omega:43.8,M:87.4,i:.3,node:309.1,period:16.690440,radius:2410.3,frame:"Laplace"},
+  {name:"Mimas",parent:"Saturn",a:186000,e:.020,omega:160.4,M:275.3,i:1.6,node:66.2,period:.942422,radius:198.2,frame:"Laplace"},
+  {name:"Enceladus",parent:"Saturn",a:238400,e:.005,omega:119.5,M:57,i:0,node:0,period:1.370218,radius:252.1,frame:"Laplace"},
+  {name:"Tethys",parent:"Saturn",a:295000,e:.001,omega:335.3,M:0,i:1.1,node:273,period:1.887802,radius:531.1,frame:"Laplace"},
+  {name:"Dione",parent:"Saturn",a:377700,e:.002,omega:116,M:212,i:0,node:0,period:2.736916,radius:561.4,frame:"Laplace"},
+  {name:"Rhea",parent:"Saturn",a:527200,e:.001,omega:44.3,M:31.5,i:.3,node:133.7,period:4.517503,radius:763.8,frame:"Laplace"},
+  {name:"Titan",parent:"Saturn",a:1221900,e:.029,omega:78.3,M:11.7,i:.3,node:78.6,period:15.945448,radius:2574.73,frame:"Laplace"},
+  {name:"Triton",parent:"Neptune",a:354800,e:0,omega:0,M:63,i:157.3,node:177.7,period:5.8792,radius:1353.4,frame:"equatorial"},
+].map((entry)=>Object.freeze({...entry,epochJulianDate:2451545.0,source:"JPL Planetary Satellite Mean Elements"})));
+
+export function getPlanetarySatellitePosition(name,julianDate,elapsedDays=0) {
+  if(!Number.isFinite(julianDate)||!Number.isFinite(elapsedDays)) {
+    throw new TypeError("Julian date and elapsed days must be finite");
+  }
+  const satellite=PLANETARY_SATELLITE_MEAN_ELEMENTS.find((entry)=>entry.name===name);
+  if(!satellite) throw new RangeError(`Unknown planetary satellite: ${name}`);
+  const elapsedFromEpoch=julianDate-satellite.epochJulianDate+elapsedDays;
+  const meanAnomaly=satellite.M*Math.PI/180+elapsedFromEpoch*2*Math.PI/satellite.period;
+  return getKeplerianPosition({
+    semiMajorAxis:satellite.a,eccentricity:satellite.e,
+    argumentOfPeriapsis:satellite.omega*Math.PI/180,
+    meanAnomaly,inclination:satellite.i*Math.PI/180,
+    ascendingNode:satellite.node*Math.PI/180,
+  });
+}
