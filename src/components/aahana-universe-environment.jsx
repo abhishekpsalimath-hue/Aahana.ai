@@ -8,7 +8,7 @@ import { createCosmicDustField } from "@/lib/universe/cosmic-dust-field.mjs";
 import { createStarfieldLayerData } from "@/lib/universe/starfield-data.mjs";
 import { getKeplerianPosition } from "@/lib/universe/orbital-mechanics.mjs";
 import { SOLAR_SYSTEM_PLANETS, getSolarSystemPlanetElements, getSolarSystemPlanetPosition } from "@/lib/universe/solar-system-data.mjs";
-import { EARTH_MOON_GM_RATIO, MOON_MEAN_ELEMENTS, getMoonMeanPosition } from "@/lib/universe/satellite-data.mjs";
+import { EARTH_MOON_GM_RATIO, MOON_MEAN_ELEMENTS, PLANETARY_SATELLITE_MEAN_ELEMENTS, getMoonMeanPosition, getPlanetarySatellitePosition } from "@/lib/universe/satellite-data.mjs";
 
 export default function AahanaUniverseEnvironment() {
   const hostRef = useRef(null);
@@ -808,9 +808,42 @@ if(uSurfaceStyle<.5){
     solarMoonOrbit.position.copy(earthEntry.orbitalFrame.position);
     solarMoon.position.copy(initialMoonPosition);
 
+    // Selected named moons use JPL fitted mean elements. Their local Laplace/equatorial
+    // reference planes are attached to the parent spin frame for a readable illustration;
+    // this is not a substitute for a full pole/precession transform or Horizons.
+    const renderedSatelliteEntries = [];
+    const satelliteOrbitScale = {Mars:.00005,Jupiter:.00000058,Saturn:.00000058,Neptune:.0000012};
+    PLANETARY_SATELLITE_MEAN_ELEMENTS.forEach((satellite,index)=>{
+      const parentEntry=solarPlanetEntries.find(({planet})=>planet.name===satellite.parent);
+      if(!parentEntry) return;
+      const scale=satelliteOrbitScale[satellite.parent] || .000001;
+      const satellitePosition=(days)=> {
+        const p=getPlanetarySatellitePosition(satellite.name,solarEpochJulianDate,days);
+        return new THREE.Vector3(p.x*scale,p.z*scale,p.y*scale);
+      };
+      const orbitPoints=Array.from({length:compact?64:96},(_,i)=>satellitePosition(satellite.period*i/(compact?64:96)));
+      const orbitGeometry=new THREE.BufferGeometry().setFromPoints(orbitPoints);
+      const orbitLine=new THREE.LineLoop(orbitGeometry,new THREE.LineBasicMaterial({
+        color:0x9caec2,transparent:true,opacity:.18,depthWrite:false,
+      }));
+      parentEntry.axialFrame.add(orbitLine);
+      const radius=Math.max(.018,.09*Math.pow(satellite.radius/6371.0084,.55));
+      const mesh=makePlanet(radius,satellite.parent==="Jupiter"?0xb6a77e:satellite.parent==="Saturn"?0xb8a98d:satellite.parent==="Neptune"?0x9da7b5:0x918b82,6,401+index*7);
+      mesh.position.copy(satellitePosition(0));
+      mesh.userData.universeName=satellite.name;
+      mesh.userData.universeClassification="real-natural-satellite";
+      mesh.userData.parentPlanet=satellite.parent;
+      mesh.userData.meanOrbitReferenceFrame=satellite.frame;
+      mesh.userData.meanOrbitalPeriodDays=satellite.period;
+      mesh.userData.physicalMeanRadiusKm=satellite.radius;
+      mesh.userData.visualScaleNote="Satellite orbit and radius are exaggerated/compressed for legibility; mean elements are not a live ephemeris.";
+      parentEntry.axialFrame.add(mesh);
+      renderedSatelliteEntries.push({satellite,mesh,positionAt:satellitePosition});
+    });
+
     const selectableObjects = [
       planetA, planetB, moon, planetC, planetD, moonC, moonD, planetE, planetF, moonE,
-      ...solarPlanetEntries.map(({ mesh }) => mesh), solarMoon, galaxy, ellipticalGalaxy, barredGalaxy, irregularGalaxy,
+      ...solarPlanetEntries.map(({ mesh }) => mesh), solarMoon, ...renderedSatelliteEntries.map(({mesh})=>mesh), galaxy, ellipticalGalaxy, barredGalaxy, irregularGalaxy,
       clusterGalaxyA, clusterGalaxyB, clusterGalaxyC, clusterGalaxyD,
       binaryStarA.core, binaryStarB.core, blueGiant.core, redGiant.core, remoteStar.core,
       pulsarCore, quasarCore, supernovaCore,
@@ -1300,6 +1333,7 @@ if(uSurfaceStyle<.5){
           .addScaledVector(moonRelativePosition,-earthMoonMassRatio);
         solarMoonOrbit.position.copy(earthEntry.orbitalFrame.position);
         solarMoon.position.copy(moonRelativePosition);
+        renderedSatelliteEntries.forEach(({satellite,mesh,positionAt})=>mesh.position.copy(positionAt(orbitalDays)));
         pulsar.rotation.set(0, elapsed * .62, 0);
         pulsarCore.rotation.y = elapsed * .9;
         quasarDisk.rotation.z = elapsed * .16;
