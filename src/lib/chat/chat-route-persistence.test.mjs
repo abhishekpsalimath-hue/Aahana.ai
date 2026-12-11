@@ -41,3 +41,8 @@ test("daily quota response exposes only server-calculated usage values", () => {
   assert.match(route, /requestsLimit: quota\.requests_limit/);
   assert.match(route, /You have reached today's free AI request limit/);
 });
+
+test("assistant reply timestamp updates remain scoped to the authenticated owner", () => {
+  const ownerScopedTimestampUpdates = route.match(/\.from\("conversations"\)\s*\.update\(\{ updated_at: new Date\(\)\.toISOString\(\) \}\)\s*\.eq\("id", conversationId\)\s*\.eq\("user_id", user\.id\)/g) || [];
+  assert.equal(ownerScopedTimestampUpdates.length, 2, "research and streamed reply timestamp writes must both enforce owner scope");
+});
