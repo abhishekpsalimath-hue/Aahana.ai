@@ -7,6 +7,7 @@ import { shouldRenderUniverseFrame, shouldScheduleStaticUniverseRedraw, shouldSc
 import { createCosmicDustField } from "@/lib/universe/cosmic-dust-field.mjs";
 import { createStarfieldLayerData } from "@/lib/universe/starfield-data.mjs";
 import { getKeplerianMeanMotion, getKeplerianOrbitPath, getKeplerianPosition } from "@/lib/universe/orbital-mechanics.mjs";
+import { SOLAR_SYSTEM_PLANETS, getSolarSystemPlanetElements, getSolarSystemPlanetPosition } from "@/lib/universe/solar-system-data.mjs";
 
 export default function AahanaUniverseEnvironment() {
   const hostRef = useRef(null);
@@ -543,80 +544,142 @@ if(uSurfaceStyle<.5){
       solarFlareLoops.push(loop);
     });
 
-    // A second compact solar system with two planets and a satellite.
+    // Scientifically referenced Solar System. Distances and body sizes are
+    // deliberately compressed/exaggerated for composition; the underlying
+    // ephemeris, orbital ordering, eccentricities, inclinations and periods
+    // remain sourced from JPL. This is not a scale model.
     const remoteSystem = new THREE.Group();
     remoteSystem.position.set(0, -8.5, -66);
+    remoteSystem.scale.setScalar(.82);
     universe.add(remoteSystem);
-    const remoteStar = makeStellarBody(.58, 0xffe0a0, 0xffa64d, [0, 0, 0]);
+    const solarEpochJulianDate = 2440587.5 + Date.now() / 86400000;
+    const solarSimulationDaysPerSecond = .03;
+    const remoteStar = makeStellarBody(.72, 0xffedc2, 0xffa34f, [0, 0, 0]);
     remoteSystem.add(remoteStar.group);
-    const makeOrbitGuide = ({
-      semiMajorAxis, eccentricity = 0, inclination = 0, ascendingNode = 0,
-      argumentOfPeriapsis = 0, tint, opacity, parent = remoteSystem,
-    }) => {
-      // Draw the same Keplerian path used by the moving body, not a decorative
-      // circular torus that disagrees with the actual eccentric/inclined orbit.
+    remoteStar.core.userData.universeName = "Sun";
+    remoteStar.core.userData.universeClassification = "real-object";
+
+    const solarScenePosition = (position, scale) => new THREE.Vector3(
+      position.x * scale, position.z * scale, position.y * scale,
+    );
+    const solarStyle = Object.freeze({
+      Mercury:6, Venus:7, Earth:8, Mars:9,
+      Jupiter:10, Saturn:11, Uranus:12, Neptune:13,
+    });
+    const solarTint = Object.freeze({
+      Mercury:0x99958e, Venus:0xd8bd8d, Earth:0x3d78b9, Mars:0xb65e43,
+      Jupiter:0xc9a77e, Saturn:0xd5c08e, Uranus:0x8dcbd0, Neptune:0x315dba,
+    });
+    const solarPlanetEntries = [];
+    const addSolarOrbitGuide = (planet, orbitScale) => {
       const segments = compact ? 96 : 160;
-      const points = getKeplerianOrbitPath({
-        semiMajorAxis, eccentricity, inclination, ascendingNode, argumentOfPeriapsis,
-      }, segments).map(({ x, y, z }) => new THREE.Vector3(x, y, z));
+      const points = Array.from({ length: segments }, (_, index) => {
+        const elapsedDays = planet.orbitalPeriodDays * index / segments;
+        return solarScenePosition(
+          getSolarSystemPlanetPosition(planet.name, solarEpochJulianDate, elapsedDays),
+          orbitScale,
+        );
+      });
       const geometry = new THREE.BufferGeometry().setFromPoints(points);
       const guide = new THREE.LineLoop(geometry, new THREE.LineBasicMaterial({
-        color: tint, transparent: true, opacity, depthWrite: false,
+        color: planet.name === "Earth" ? 0x8eb8e8 : 0x8290a8,
+        transparent: true, opacity: planet.name === "Earth" ? .3 : .17,
+        depthWrite: false,
       }));
-      parent.add(guide);
-      return guide;
+      remoteSystem.add(guide);
     };
-    const innerOrbitElements = {
-      semiMajorAxis: 3.1, eccentricity: .16, inclination: .12,
-      ascendingNode: .35, argumentOfPeriapsis: .42,
-    };
+
+    SOLAR_SYSTEM_PLANETS.forEach((planet) => {
+      const elements = getSolarSystemPlanetElements(planet.name, solarEpochJulianDate);
+      // Nonlinear AU compression keeps the outer planets visible while preserving
+      // the correct order, eccentricity and inclination of every orbit.
+      const visualSemiMajorAxis = 1.1 + Math.sqrt(planet.semiMajorAxisAu) * 1.45;
+      const orbitScale = visualSemiMajorAxis / elements.semiMajorAxis;
+      addSolarOrbitGuide(planet, orbitScale);
+
+      const visualRadius = Math.max(
+        .055,
+        .09 * Math.pow(planet.meanRadiusKm / 6371.0084, .55),
+      );
+      const position = solarScenePosition(
+        getSolarSystemPlanetPosition(planet.name, solarEpochJulianDate),
+        orbitScale,
+      );
+      const orbitalFrame = new THREE.Group();
+      orbitalFrame.position.copy(position);
+      const inclination = elements.inclination;
+      const node = elements.ascendingNode;
+      const orbitalNormal = new THREE.Vector3(
+        Math.sin(node) * Math.sin(inclination),
+        Math.cos(inclination),
+        -Math.cos(node) * Math.sin(inclination),
+      ).normalize();
+      orbitalFrame.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), orbitalNormal);
+      remoteSystem.add(orbitalFrame);
+
+      const axialFrame = new THREE.Group();
+      axialFrame.rotation.z = planet.axialTiltDeg * Math.PI / 180;
+      orbitalFrame.add(axialFrame);
+      const mesh = makePlanet(visualRadius, solarTint[planet.name], solarStyle[planet.name], 101 + solarPlanetEntries.length * 13);
+      mesh.userData.universeName = planet.name;
+      mesh.userData.universeClassification = "real-solar-system-planet";
+      mesh.userData.physicalRadiusKm = planet.meanRadiusKm;
+      mesh.userData.siderealRotationPeriodDays = planet.rotationPeriodDays;
+      mesh.userData.orbitalPeriodDays = planet.orbitalPeriodDays;
+      mesh.userData.orbitalSemiMajorAxisAu = planet.semiMajorAxisAu;
+      mesh.userData.visualScaleNote = "Planet radii and orbital distances are exaggerated/compressed for legibility.";
+      axialFrame.add(mesh);
+
+      if (planet.name === "Saturn" || planet.name === "Jupiter" || planet.name === "Uranus" || planet.name === "Neptune") {
+        const ringFactors = {
+          Jupiter:[1.28,1.62,.075,0xb7a995],
+          Saturn:[1.28,2.25,.42,0xd9c8a5],
+          Uranus:[1.38,1.82,.12,0x9bb9bf],
+          Neptune:[1.34,1.72,.055,0x7f9eb9],
+        }[planet.name];
+        const ring = new THREE.Mesh(
+          new THREE.RingGeometry(visualRadius*ringFactors[0],visualRadius*ringFactors[1],compact?72:128),
+          new THREE.MeshStandardMaterial({
+            color:ringFactors[3],roughness:.96,metalness:.02,
+            transparent:true,opacity:ringFactors[2],side:THREE.DoubleSide,depthWrite:false,
+          }),
+        );
+        ring.rotation.x=Math.PI/2;
+        axialFrame.add(ring);
+      }
+
+      solarPlanetEntries.push({ planet, mesh, orbitalFrame, axialFrame, orbitScale });
+    });
+
+    // Earth's Moon is shown as a companion. Its orbital path and the entire
+    // scene's distance/size scales are illustrative, not a literal scale model.
+    const earthEntry = solarPlanetEntries.find(({ planet }) => planet.name === "Earth");
     const moonOrbitElements = {
-      semiMajorAxis: .92, eccentricity: .08, inclination: .28,
-      ascendingNode: .7, argumentOfPeriapsis: .2,
+      semiMajorAxis:.42, eccentricity:.0549, inclination:5.145*Math.PI/180,
+      ascendingNode:.0, argumentOfPeriapsis:.0,
     };
-    const outerOrbitElements = {
-      semiMajorAxis: 5.25, eccentricity: .31, inclination: .24,
-      ascendingNode: -.4, argumentOfPeriapsis: .9,
-    };
-    // Orbital periods now follow Kepler's third law instead of arbitrary
-    // animation speeds. The moon uses its planet's local gravitational scale.
-    const innerMeanMotion = getKeplerianMeanMotion(innerOrbitElements.semiMajorAxis, 1);
-    const moonMeanMotion = getKeplerianMeanMotion(moonOrbitElements.semiMajorAxis, .12);
-    const outerMeanMotion = getKeplerianMeanMotion(outerOrbitElements.semiMajorAxis, 1);
-    makeOrbitGuide({ ...innerOrbitElements, tint: 0x8c83ba, opacity: .28 });
-    makeOrbitGuide({ ...outerOrbitElements, tint: 0x6a8caa, opacity: .2 });
-    const innerOrbit = new THREE.Group();
-    remoteSystem.add(innerOrbit);
-    const planetG = makePlanet(.56, 0xd9a76b, 4, 92.7);
-    planetG.position.set(3.1, 0, 0);
-    innerOrbit.add(planetG);
-    const planetGMoonOrbit = new THREE.Group();
-    planetGMoonOrbit.position.copy(planetG.position);
-    innerOrbit.add(planetGMoonOrbit);
-    const moonF = makePlanet(.16, 0xb4cbd2, 2, 97.1);
-    moonF.position.set(.92, .08, 0);
-    planetGMoonOrbit.add(moonF);
-    makeOrbitGuide({ ...moonOrbitElements, tint: 0xa7d8e2, opacity: .24, parent: planetGMoonOrbit });
-    const outerOrbit = new THREE.Group();
-    remoteSystem.add(outerOrbit);
-    const planetH = makePlanet(.82, 0x398b9a, 5, 103.4);
-    planetH.position.set(5.25, .12, 0);
-    outerOrbit.add(planetH);
-    const planetHAtmosphere = new THREE.Mesh(new THREE.SphereGeometry(.89, compact ? 20 : 32, compact ? 16 : 24),
-      new THREE.MeshBasicMaterial({ color: 0x58cbdc, transparent: true, opacity: .12, side: THREE.BackSide, depthWrite: false }));
-    planetHAtmosphere.position.copy(planetH.position);
-    outerOrbit.add(planetHAtmosphere);
+    const solarMoonOrbit = new THREE.Group();
+    solarMoonOrbit.position.copy(earthEntry.orbitalFrame.position);
+    remoteSystem.add(solarMoonOrbit);
+    const moonPath = getKeplerianOrbitPath(moonOrbitElements, compact ? 72 : 112)
+      .map(({x,y,z}) => new THREE.Vector3(x,y,z));
+    const moonPathGeometry = new THREE.BufferGeometry().setFromPoints(moonPath);
+    solarMoonOrbit.add(new THREE.LineLoop(moonPathGeometry,new THREE.LineBasicMaterial({
+      color:0xaeb9c8,transparent:true,opacity:.22,depthWrite:false,
+    })));
+    const solarMoon = makePlanet(.025,0x999a9d,6,219);
+    solarMoon.userData.universeName = "Moon";
+    solarMoon.userData.universeClassification = "real-natural-satellite";
+    solarMoonOrbit.add(solarMoon);
+
     const selectableObjects = [
       planetA, planetB, moon, planetC, planetD, moonC, moonD, planetE, planetF, moonE,
-      planetG, moonF, planetH, galaxy, ellipticalGalaxy, barredGalaxy, irregularGalaxy,
+      ...solarPlanetEntries.map(({ mesh }) => mesh), solarMoon, galaxy, ellipticalGalaxy, barredGalaxy, irregularGalaxy,
       clusterGalaxyA, clusterGalaxyB, clusterGalaxyC, clusterGalaxyD,
       binaryStarA.core, binaryStarB.core, blueGiant.core, redGiant.core, remoteStar.core,
       pulsarCore, quasarCore, supernovaCore,
     ];
-    planetG.userData.universeName = "Amber desert planet";
-    moonF.userData.universeName = "Remote system moon";
-    planetH.userData.universeName = "Turquoise ocean world";
-    remoteStar.core.userData.universeName = "Remote system star";
+
     pulsarCore.userData.universeName = "Pulsar — rotating neutron star";
     quasarCore.userData.universeName = "Quasar — active galactic nucleus";
     supernovaCore.userData.universeName = "Supernova remnant";
@@ -1072,23 +1135,19 @@ if(uSurfaceStyle<.5){
         ellipticalGalaxyMaterial.uniforms.uTime.value = elapsed;
         barredGalaxy.userData.galaxyMaterial.uniforms.uTime.value = elapsed;
         irregularGalaxy.userData.galaxyMaterial.uniforms.uTime.value = elapsed;
-        remoteSystem.rotation.y = elapsed * .008;
-        const innerPosition = getKeplerianPosition({
-          ...innerOrbitElements, meanAnomaly: elapsed * innerMeanMotion,
+        const simulatedDays = elapsed * solarSimulationDaysPerSecond;
+        solarPlanetEntries.forEach(({ planet, mesh, orbitalFrame, orbitScale }) => {
+          const position = getSolarSystemPlanetPosition(
+            planet.name, solarEpochJulianDate, simulatedDays,
+          );
+          orbitalFrame.position.copy(solarScenePosition(position, orbitScale));
+          mesh.rotation.y = simulatedDays * Math.PI * 2 / planet.rotationPeriodDays;
         });
-        planetG.position.set(innerPosition.x, innerPosition.y, innerPosition.z);
-        planetGMoonOrbit.position.copy(planetG.position);
         const moonPosition = getKeplerianPosition({
-          ...moonOrbitElements, meanAnomaly: elapsed * moonMeanMotion,
+          ...moonOrbitElements,
+          meanAnomaly: simulatedDays * Math.PI * 2 / 27.321661,
         });
-        moonF.position.set(moonPosition.x, moonPosition.y, moonPosition.z);
-        const outerPosition = getKeplerianPosition({
-          ...outerOrbitElements, meanAnomaly: -elapsed * outerMeanMotion,
-        });
-        planetH.position.set(outerPosition.x, outerPosition.y, outerPosition.z);
-        planetHAtmosphere.position.copy(planetH.position);
-        planetG.rotation.y = elapsed * .035;
-        planetH.rotation.y = -elapsed * .026;
+        solarMoon.position.set(moonPosition.x,moonPosition.y,moonPosition.z);
         pulsar.rotation.set(elapsed * .08, elapsed * .62, elapsed * .13);
         pulsarCore.rotation.y = elapsed * .9;
         quasarDisk.rotation.z = elapsed * .16;
@@ -1106,7 +1165,7 @@ if(uSurfaceStyle<.5){
         redGiant.corona.scale.setScalar(1 + Math.sin(elapsed * .62 + .8) * .03);
         dustMaterial.uniforms.uTime.value = elapsed;
         starLayers.forEach(({material, depth}) => { material.uniforms.uTime.value = elapsed + Math.abs(depth) * 0.04; });
-        [planetA,planetB,moon,planetC,planetD,moonC,moonD,planetE,planetF,moonE,planetG,moonF,planetH].forEach((body)=>{
+        [planetA,planetB,moon,planetC,planetD,moonC,moonD,planetE,planetF,moonE,...solarPlanetEntries.map(({mesh})=>mesh),solarMoon].forEach((body)=>{
           const shader=body.material.userData.surfaceShader;
           if(shader) shader.uniforms.uSurfaceTime.value=elapsed;
         });
