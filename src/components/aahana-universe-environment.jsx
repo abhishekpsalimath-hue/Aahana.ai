@@ -3,6 +3,7 @@
 import { useEffect, useRef } from "react";
 import * as THREE from "three";
 import { getUniverseRenderProfile } from "@/lib/universe/render-quality.mjs";
+import { shouldScheduleUniverseFrame } from "@/lib/universe/frame-policy.mjs";
 import { createCosmicDustField } from "@/lib/universe/cosmic-dust-field.mjs";
 import { getKeplerianMeanMotion, getKeplerianOrbitPath, getKeplerianPosition } from "@/lib/universe/orbital-mechanics.mjs";
 
@@ -857,7 +858,15 @@ if(uSurfaceStyle<.5){
 
     const motionQuery = window.matchMedia?.("(prefers-reduced-motion: reduce)");
     const compactQuery = window.matchMedia?.("(max-width: 760px)");
-    const onMotionChange = (event) => { reducedMotion = event.matches; };
+    let requestDraw = () => {};
+    const onMotionChange = (event) => {
+      reducedMotion = event.matches;
+      if (reducedMotion && frame) {
+        cancelAnimationFrame(frame);
+        frame = 0;
+      }
+      requestDraw();
+    };
     const onCompactChange = (event) => { compact = event.matches; resize(); };
     motionQuery?.addEventListener?.("change", onMotionChange);
     compactQuery?.addEventListener?.("change", onCompactChange);
@@ -1007,14 +1016,25 @@ if(uSurfaceStyle<.5){
     const clock = new THREE.Clock();
     const draw = (time) => {
       if (disposed || contextLost || document.hidden || !inView) { frame = 0; return; }
-      frame = requestAnimationFrame(draw);
+      if (shouldScheduleUniverseFrame({ reducedMotion, visible: inView, documentHidden: document.hidden, contextLost, disposed })) {
+        frame = requestAnimationFrame(draw);
+      } else {
+        frame = 0;
+      }
       if (time - last < activeRenderProfile.frameIntervalMs) return;
       last = time;
       const elapsed = clock.getElapsedTime();
-      pointer.x += (pointer.tx - pointer.x) * 0.035;
-      pointer.y += (pointer.ty - pointer.y) * 0.035;
-      cameraTarget.lerp(cameraTargetGoal, 0.045);
-      cameraDistance += (cameraDistanceGoal - cameraDistance) * 0.075;
+      if (reducedMotion) {
+        pointer.x = pointer.tx;
+        pointer.y = pointer.ty;
+        cameraTarget.copy(cameraTargetGoal);
+        cameraDistance = cameraDistanceGoal;
+      } else {
+        pointer.x += (pointer.tx - pointer.x) * 0.035;
+        pointer.y += (pointer.ty - pointer.y) * 0.035;
+        cameraTarget.lerp(cameraTargetGoal, 0.045);
+        cameraDistance += (cameraDistanceGoal - cameraDistance) * 0.075;
+      }
       camera.position.x = cameraTarget.x + Math.sin(cameraYaw) * cameraDistance;
       camera.position.y = cameraTarget.y + 1 + Math.sin(cameraPitch) * cameraDistance * 0.35;
       camera.position.z = cameraTarget.z + Math.cos(cameraYaw) * cameraDistance;
@@ -1110,6 +1130,17 @@ if(uSurfaceStyle<.5){
         });
       }
       renderer.render(scene, camera);
+    };
+    requestDraw = () => {
+      if (disposed || contextLost || document.hidden || !inView) return;
+      if (reducedMotion) {
+        if (frame) cancelAnimationFrame(frame);
+        frame = 0;
+        draw(performance.now());
+      } else if (!frame) {
+        last = 0;
+        frame = requestAnimationFrame(draw);
+      }
     };
     if (inView && !document.hidden) frame = requestAnimationFrame(draw);
 
