@@ -1674,6 +1674,7 @@ export default function Home({ userEmail = "", aiEnabled = false }) {
             <button type="button" onClick={listening ? stopVoiceInput : startVoiceInput} disabled={busy} aria-pressed={listening}>{listening ? "Stop listening" : "Voice"} <span aria-hidden="true">◖</span></button>
           </div>
 
+
           {messages.length > 0 && (
             <div className="conversation" aria-live="polite">
               {messages.map((item, index) => (
