@@ -3,7 +3,7 @@ Date: 2026-12-10
 Status: repository planning ledger; it is not Aahana's in-product queue or an executing worker.
 
 ## Ledger contract
-Exactly 50 stable assignment IDs are maintained below. Existing identifiers from the 2026-12-01 assignment specification (CORE-01..03, CREATIVE-01..03, AGENT-01..03) are retained. The older file contains nine named assignments, not a complete 25-record ledger; no undocumented IDs have been fabricated. The remaining assignments are independently measurable slices across the founder's ten workstreams. Student Mode is protected and intentionally has no writable assignment.
+Exactly 50 provisional assignment IDs are maintained below. Reconciliation is not complete: PR #454 (`docs/aahana-50-task-ledger-20261210`) contains a 25-row legacy ledger and a separate 50-row successor, including the original stable IDs and evidence. That source was not present on `main` when this PR was opened, and the current table does not yet preserve all of those identifiers. Do not merge this ledger until the 25-task source, the 50-row successor, existing PR ownership and protected `STUDENT-01` invariant are reconciled. Student Mode remains excluded from writable scope.
 
 Each row records owner (Aahana engineering agent), priority, acceptance, dependencies/conflict key, state, existing branch/PR/commit reference, verification evidence, blocker and next action. “In progress” means related existing work is under review; it does not mean the acceptance criteria are complete. Existing PRs remain their owners; this ledger does not duplicate their changes.
 
