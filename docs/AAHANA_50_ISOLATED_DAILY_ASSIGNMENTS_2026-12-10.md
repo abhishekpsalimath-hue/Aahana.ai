@@ -119,3 +119,36 @@ The in-product planner must separately target exactly 50 date-scoped proposals w
 6. Keep the in-product worker disabled until isolated Preview DB, endpoint, trusted identity, safe handler, scheduled trigger and durable task/event evidence are demonstrated.
 
 This is an external repository engineering checkpoint, not an Aahana in-product worker run. Student Mode remains protected; no production release is claimed.
+
+## External engineering reconciliation checkpoint — 2026-12-11 17:12 IST
+
+### Canonical queue audit
+- Active file on this PR branch: 50 rows, 50 unique IDs across ten permitted workstreams.
+- Reserve file on this same PR branch: 50 rows, 50 unique IDs in the matching -06..-10 ranges. IDs are disjoint; each row includes owner, priority, measurable acceptance, dependency/conflict key, queued status, evidence placeholder, blocker and next action.
+- The reserve file is absent from default-branch main (404 on read); the two-queue contract is therefore satisfied only on this draft PR branch, not published to main.
+- Historical reconciliation remains blocked: PR #454 contains the prior 25-row source plus a 50-row successor. Archive protected STUDENT-01 and preserve the other 24 historical IDs/evidence before merging the active ledger.
+
+### Fresh exact-head audit
+- PR #466 checkpoint head 5fb7ba01d182a8c00bf0a155b116f17d5f81fdda: GitHub Actions runs 48746543138 and 48746543120 both completed SUCCESS. Documentation-branch CI only.
+- PR #467 head b0b1b36854915560543fa9486bae318399fd5b96: runs 48618248990 and 48618249212 both SUCCESS. Its draft migration rejects owner self-approval; it is not applied to Production.
+- PR #468 head d71abf7564dd6ee6584c0cbfa41b7914b831c111: PostgreSQL 16 regression run 48688924544 SUCCESS. Isolated CI SQL harness only, not Production migration history.
+- PR #474 head 5d238cad5166f27501d989447d9bb70e8412211f: interactive checks 48731611463 SUCCESS; helper tests do not replace missing ReadableStream route cancellation coverage.
+- PR #472 head bdf049c96763b33d1318b6c31f39bcbf75adf6dd: interactive checks 48742213928 SUCCESS. PR #464 remains a separate shared-renderer owner; visual/browser acceptance is outstanding.
+
+### Newly confirmed release blocker
+The open migration-lineage blocker reports 42 applied Supabase migration versions, only 22 timestamped SQL files on main, 26 applied versions absent from the repository folder, and six repository versions that differ from corresponding applied versions. Original SQL recovery and a clean PostgreSQL 16 replay are required. No production DDL, reset, repair or migration is authorized. PR #469 contains the detailed read-only audit.
+
+### Work executed this cycle
+- Re-read default-branch active ledger, draft-branch active and reserve files, PR #454 legacy source, current PR owners #438/#439/#466/#467/#468/#472/#474, and open issues.
+- Recounted the two queue files on PR #466 branch: 50/50 active and 50/50 reserve; no ID overlap. Confirmed reserve absence on main.
+- Refreshed exact-head evidence and release-blocker record in this checkpoint. No implementation code, schema, Production setting, provider, secret, customer data or deployment was changed.
+
+### Next execution order
+1. Resolve canonical migration recovery using authoritative SQL artifacts and clean PostgreSQL 16 replay; never infer or mutate Production.
+2. Reconcile PR #454's 25 historical IDs, archive STUDENT-01, preserve 24 permitted records/evidence, and keep the two 50-row queues disjoint.
+3. Complete Flow reviewer authorization only after migration lineage and isolated authorization tests are sound; keep fail-closed.
+4. Implement Shield trusted server actor/tenant integration and durable event path only when an approved schema path exists.
+5. Add actual stream-route cancellation integration tests under existing PR #474 ownership without overlapping concurrent edits.
+6. Integrate #472/#464 renderer changes and complete authenticated visual/frame-pacing QA.
+
+This is external repository engineering, not an Aahana in-product worker run. No task is promoted to verified by CI alone. No Production migration, merge, deployment, paid provider call or external action was performed.
