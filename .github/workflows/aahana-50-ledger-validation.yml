@@ -1,0 +1,27 @@
+name: Aahana 50-assignment ledger validation
+
+on:
+  pull_request:
+    paths:
+      - "docs/AAHANA_50_ISOLATED_DAILY_ASSIGNMENTS_2026-12-10.md"
+      - "scripts/aahana-50-ledger.test.mjs"
+      - ".github/workflows/aahana-50-ledger-validation.yml"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: aahana-50-ledger-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  validate-ledger:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Validate the canonical 50-task ledger
+        run: node --test scripts/aahana-50-ledger.test.mjs
