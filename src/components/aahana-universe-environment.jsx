@@ -71,6 +71,8 @@ export default function AahanaUniverseEnvironment() {
 
     const nebulaVertex = "varying vec2 vUv; void main(){vUv=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0);}";
     const nebulaFragment = "varying vec2 vUv; uniform float uTime; uniform vec3 uTint; uniform float uSeed; float hash(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7))+uSeed)*43758.5453);} float noise(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.0-2.0*f);return mix(mix(hash(i),hash(i+vec2(1.,0.)),f.x),mix(hash(i+vec2(0.,1.)),hash(i+vec2(1.,1.)),f.x),f.y);} float fbm(vec2 p){float v=0.,a=.52;for(int i=0;i<5;i++){v+=a*noise(p);p*=2.03;a*=.5;}return v;} void main(){vec2 p=(vUv-.5)*vec2(2.0,1.2);float n=fbm(p*3.2+vec2(uTime*.008,-uTime*.004));float cloud=smoothstep(.43,.82,n)*(1.0-smoothstep(.12,.82,length(p)));float wisps=pow(max(0.,fbm(p*6.0+4.0)-.48),2.0);float alpha=cloud*.42+wisps*.16;vec3 col=uTint*(.55+n*.9);gl_FragColor=vec4(col,alpha);}";
+    // Procedural nebula clouds are generic morphology/colour studies, not named
+    // catalogue nebulae or reconstructions from telescope observations.
     const nebulaMaterials = [];
     [
       [-5.8,2.1,-16,19,11,0x6032a0,2.1],
@@ -532,10 +534,22 @@ if(uSurfaceStyle<.5){
     const binaryStarA = makeStellarBody(.43, 0xffe5b5, 0xffb65c, [0, 0, 0]);
     const binaryStarB = makeStellarBody(.31, 0xb9e5ff, 0x63bfff, [0, 0, 0]);
     binarySystem.add(binaryStarA.group, binaryStarB.group);
+    // Schematic binary: two stars orbit their shared barycentre. The chosen
+    // masses/elements are illustrative, not a claim about a named system.
+    const binaryMassA = 1.2;
+    const binaryMassB = .85;
+    const binaryOrbitElements = {
+      semiMajorAxis:1.8,eccentricity:.22,inclination:.2,
+      ascendingNode:.5,argumentOfPeriapsis:.7,
+    };
+    const binaryPeriodYears = Math.sqrt(binaryOrbitElements.semiMajorAxis**3/(binaryMassA+binaryMassB));
+    const binaryMeanMotion = (Math.PI*2/binaryPeriodYears)*.001;
     const blueGiant = makeStellarBody(.62, 0xb9dcff, 0x4d9dff, [-13.2, 5.4, -36]);
     const redGiant = makeStellarBody(.78, 0xffbd86, 0xff5b35, [14.4, -1.8, -40]);
 
     binaryStarA.core.userData.universeName = "Binary system — golden companion";
+    binaryStarA.core.userData.universeClassification = "illustrative-binary-star";
+    binaryStarB.core.userData.universeClassification = "illustrative-binary-star";
     binaryStarB.core.userData.universeName = "Binary system — blue companion";
     blueGiant.core.userData.universeName = "Blue giant star";
     redGiant.core.userData.universeName = "Red giant star";
@@ -552,7 +566,9 @@ if(uSurfaceStyle<.5){
     const pulsarBeamB = pulsarBeamA.clone();
     pulsarBeamA.position.y = 3.9;
     pulsarBeamB.position.y = -3.9;
-    pulsarBeamB.rotation.z = Math.PI;
+    // Magnetic poles are tilted relative to the spin axis to create a lighthouse sweep.
+    pulsarBeamA.rotation.x = .28;
+    pulsarBeamB.rotation.x = Math.PI + .28;
     pulsar.add(pulsarBeamA, pulsarBeamB);
     pulsar.userData.universeName = "Pulsar";
 
@@ -771,8 +787,11 @@ if(uSurfaceStyle<.5){
     ];
 
     pulsarCore.userData.universeName = "Pulsar — rotating neutron star";
+    pulsarCore.userData.universeClassification = "illustrative-pulsar";
     quasarCore.userData.universeName = "Quasar — active galactic nucleus";
+    quasarCore.userData.universeClassification = "illustrative-quasar";
     supernovaCore.userData.universeName = "Supernova remnant";
+    supernovaCore.userData.universeClassification = "illustrative-supernova-remnant";
     // Give every raycast target a stable, meaningful name so selection never
     // falls back to the unhelpful generic "Celestial object" label.
     const selectableNames = [
@@ -803,8 +822,8 @@ if(uSurfaceStyle<.5){
       if (!object.userData.universeName) object.userData.universeName = name;
     });
 
-    // A sparse, multi-scale starfield uses a stellar-magnitude-like distribution:
-    // faint stars dominate while larger, warmer/cooler stars remain uncommon.
+    // A sparse synthetic starfield uses a stellar-magnitude-like distribution:
+    // it is a depth/lighting layer, not a coordinate-accurate star catalogue.
     const starLayers = [];
     const addStarLayer = (count, depth, spread, size, opacity) => {
       const catalog = createStarfieldLayerData({
@@ -1239,7 +1258,7 @@ if(uSurfaceStyle<.5){
           meanAnomaly: simulatedDays * Math.PI * 2 / 27.321661,
         });
         solarMoon.position.set(moonPosition.x,moonPosition.y,moonPosition.z);
-        pulsar.rotation.set(elapsed * .08, elapsed * .62, elapsed * .13);
+        pulsar.rotation.set(0, elapsed * .62, 0);
         pulsarCore.rotation.y = elapsed * .9;
         quasarDisk.rotation.z = elapsed * .16;
         quasar.rotation.y = Math.sin(elapsed * .12) * .08;
@@ -1248,8 +1267,20 @@ if(uSurfaceStyle<.5){
         supernovaShock.scale.setScalar(1.0 + .08 * Math.sin(elapsed * .31 + .8));
         supernovaShellMaterial.opacity = .12 + .045 * (0.5 + 0.5 * Math.sin(elapsed * .42));
         solarFlareLoops.forEach((loop, index) => { loop.rotation.y += .0015 * (index + 1); loop.scale.setScalar(1 + Math.sin(elapsed * .7 + index) * .035); });
-        binaryStarA.group.position.set(Math.cos(elapsed * .34) * .56, Math.sin(elapsed * .34) * .12, Math.sin(elapsed * .34) * .24);
-        binaryStarB.group.position.set(-Math.cos(elapsed * .34) * .56, -Math.sin(elapsed * .34) * .12, -Math.sin(elapsed * .34) * .24);
+        const binaryRelativePosition = getKeplerianPosition({
+          ...binaryOrbitElements, meanAnomaly:elapsed*binaryMeanMotion,
+        });
+        const binaryTotalMass = binaryMassA + binaryMassB;
+        binaryStarA.group.position.set(
+          -binaryRelativePosition.x*binaryMassB/binaryTotalMass,
+          -binaryRelativePosition.y*binaryMassB/binaryTotalMass,
+          -binaryRelativePosition.z*binaryMassB/binaryTotalMass,
+        );
+        binaryStarB.group.position.set(
+          binaryRelativePosition.x*binaryMassA/binaryTotalMass,
+          binaryRelativePosition.y*binaryMassA/binaryTotalMass,
+          binaryRelativePosition.z*binaryMassA/binaryTotalMass,
+        );
         binaryStarA.corona.scale.setScalar(1 + Math.sin(elapsed * 1.7) * .035);
         binaryStarB.corona.scale.setScalar(1 + Math.sin(elapsed * 2.1 + 1.2) * .045);
         blueGiant.corona.scale.setScalar(1 + Math.sin(elapsed * .8) * .025);
@@ -1293,9 +1324,9 @@ if(uSurfaceStyle<.5){
             Math.cos(angle * .74) * radiusY,
             depth + Math.sin(angle * .5) * 2.5,
           );
-          const tangentX = Math.cos(angle) * radiusX;
-          const tangentY = -Math.sin(angle * .74) * radiusY * .74;
-          comet.rotation.z = Math.atan2(tangentY, tangentX);
+          // Dust tails are directed away from the local Sun position.
+          const antiSolarDirection = comet.position.clone().sub(remoteSystem.position).normalize();
+          comet.quaternion.setFromUnitVectors(new THREE.Vector3(-1,0,0),antiSolarDirection);
         });
       }
       renderer.render(scene, camera);
