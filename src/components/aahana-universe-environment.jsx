@@ -1281,7 +1281,12 @@ if(uSurfaceStyle<.5){
     const onWheel = (event) => {
       // The listener is attached at window capture so pinch-to-zoom is observed
       // consistently, but it must never intercept gestures outside this canvas.
-      if (!host.contains(event.target) || !event.ctrlKey
+      const rect = host.getBoundingClientRect();
+      const insideUniverse = event.clientX >= rect.left && event.clientX <= rect.right
+        && event.clientY >= rect.top && event.clientY <= rect.bottom;
+      // The visual canvas is deliberately pointer-transparent so workspace
+      // controls remain usable. Hit-test its screen bounds, not DOM ancestry.
+      if (!insideUniverse || !event.ctrlKey
         || event.target?.closest?.("input,textarea,select,[contenteditable=true]")) return;
       cameraDistanceGoal = THREE.MathUtils.clamp(cameraDistanceGoal + Math.sign(event.deltaY) * 1.4, 9, 32);
       if (event.cancelable) event.preventDefault();
