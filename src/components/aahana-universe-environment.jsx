@@ -955,8 +955,10 @@ if(uSurfaceStyle<.5){
           uTime: { value: 0 },
           uOpacity: { value: opacity },
           uPixelRatio: { value: renderer.getPixelRatio() },
+          uDepth: { value: depth },
+          uSpeed: { value: 0.32 + Math.abs(depth) * 0.0065 },
         },
-        vertexShader: "attribute float aSize; varying vec3 vColor; varying float vTwinkle; varying float vBright; uniform float uTime; uniform float uPixelRatio; void main(){vColor=color;vec4 mv=modelViewMatrix*vec4(position,1.0);gl_Position=projectionMatrix*mv;gl_PointSize=clamp(aSize*uPixelRatio*(190.0/max(1.0,-mv.z)),1.0,8.5);float phase=position.x*3.7+position.y*5.1+position.z*1.9;vTwinkle=.72+.28*sin(uTime*(.55+fract(abs(position.x*7.13))*1.7)+phase);vBright=clamp(aSize*.42,0.0,1.0);}",
+        vertexShader: "attribute float aSize; varying vec3 vColor; varying float vTwinkle; varying float vBright; uniform float uTime; uniform float uPixelRatio; uniform float uDepth; uniform float uSpeed; void main(){vColor=color;vec3 movingPosition=position;float travel=mod((uDepth-position.z)-uTime*uSpeed,25.0);movingPosition.z=uDepth-travel;vec4 mv=modelViewMatrix*vec4(movingPosition,1.0);gl_Position=projectionMatrix*mv;gl_PointSize=clamp(aSize*uPixelRatio*(190.0/max(1.0,-mv.z)),1.0,8.5);float phase=position.x*3.7+position.y*5.1+position.z*1.9;vTwinkle=.72+.28*sin(uTime*(.55+fract(abs(position.x*7.13))*1.7)+phase);vBright=clamp(aSize*.42,0.0,1.0);}",
         fragmentShader: "varying vec3 vColor; varying float vTwinkle; varying float vBright; uniform float uOpacity; void main(){vec2 p=gl_PointCoord-.5;float d=length(p);float halo=exp(-d*d*17.0)*(1.0-smoothstep(.22,.48,d));float core=1.0-smoothstep(.015,.13,d);float spikeX=exp(-abs(p.x)*74.0)*exp(-abs(p.y)*9.0);float spikeY=exp(-abs(p.y)*74.0)*exp(-abs(p.x)*9.0);float diffraction=(spikeX+spikeY)*vBright*.22;float alpha=(halo*.34+core*.72+diffraction)*uOpacity*vTwinkle;gl_FragColor=vec4(vColor*(1.0+vBright*.3),alpha);}",
       });
       const points = new THREE.Points(geometry, material);
@@ -1171,13 +1173,15 @@ if(uSurfaceStyle<.5){
     compactQuery?.addEventListener?.("change", onCompactChange);
     const pointer = { x: 0, y: 0, tx: 0, ty: 0 };
     let dragging = false;
+    let touchGesturePending = false;
+    let activePointerType = "mouse";
     let dragX = 0;
     let dragY = 0;
     const shell = host.closest(".shell");
     const isBackgroundTarget = (target) => target === shell || target?.classList?.contains("space-background") || Boolean(target?.closest?.(".main-panel"));
     const onPointerDown = (event) => {
-      // Touch taps can select celestial objects, but never start a drag or
-      // cancel the browser's normal page-scrolling gesture.
+      // Touch can explore the full sky with a deliberate horizontal drag;
+      // vertical gestures remain native page scrolling.
       if ((event.pointerType === "touch" && !event.isPrimary)
         || (event.pointerType === "mouse" && event.button !== 0)) return;
       if (!isBackgroundTarget(event.target) || event.target?.closest?.("button,a,input,textarea,select,[contenteditable=true]")) return;
@@ -1197,24 +1201,37 @@ if(uSurfaceStyle<.5){
         dragging = false;
         return;
       }
-      // A touch miss is intentionally inert: scrolling remains native and
-      // taps on empty space do not unexpectedly rotate the camera.
-      if (event.pointerType === "touch") return;
       window.dispatchEvent(new CustomEvent("aahana-universe-selection", { detail: "" }));
-      dragging = true;
+      dragging = event.pointerType !== "touch";
+      touchGesturePending = event.pointerType === "touch";
+      activePointerType = event.pointerType;
       dragX = event.clientX;
       dragY = event.clientY;
     };
     const onPointerMove = (event) => {
+      if (touchGesturePending && event.pointerType === "touch") {
+        const pendingDx = event.clientX - dragX;
+        const pendingDy = event.clientY - dragY;
+        if (Math.abs(pendingDx) > 7 && Math.abs(pendingDx) > Math.abs(pendingDy) * 1.15) {
+          dragging = true;
+          touchGesturePending = false;
+        } else if (Math.abs(pendingDy) > 10 && Math.abs(pendingDy) > Math.abs(pendingDx)) {
+          touchGesturePending = false;
+          activePointerType = "scroll";
+          return;
+        } else {
+          return;
+        }
+      }
       if (dragging) {
         const dx = event.clientX - dragX;
         const dy = event.clientY - dragY;
         dragX = event.clientX;
         dragY = event.clientY;
         cameraYaw -= dx * 0.004;
-        cameraPitch = THREE.MathUtils.clamp(cameraPitch + dy * 0.003, -0.7, 0.7);
+        cameraPitch = THREE.MathUtils.clamp(cameraPitch + dy * 0.003, -1.52, 1.52);
         if (reducedMotion) requestDraw();
-        if (event.cancelable) event.preventDefault();
+        if (event.cancelable && (event.pointerType !== "touch" || Math.abs(dx) > 0)) event.preventDefault();
         return;
       }
       const rect = host.getBoundingClientRect();
@@ -1223,7 +1240,7 @@ if(uSurfaceStyle<.5){
       pointer.tx = inside ? ((event.clientX - rect.left) / Math.max(1, rect.width) - 0.5) * 0.42 : 0;
       pointer.ty = inside ? ((event.clientY - rect.top) / Math.max(1, rect.height) - 0.5) * 0.16 : 0;
     };
-    const onPointerUp = () => { dragging = false; };
+    const onPointerUp = () => { dragging = false; touchGesturePending = false; activePointerType = "mouse"; };
     // Preserve normal document scrolling; use the conventional Ctrl/trackpad-pinch gesture to zoom.
     const onWheel = (event) => {
       // The listener is attached at window capture so pinch-to-zoom is observed
@@ -1340,9 +1357,10 @@ if(uSurfaceStyle<.5){
         cameraTarget.lerp(cameraTargetGoal, 0.045);
         cameraDistance += (cameraDistanceGoal - cameraDistance) * 0.075;
       }
-      camera.position.x = cameraTarget.x + Math.sin(cameraYaw) * cameraDistance;
-      camera.position.y = cameraTarget.y + 1 + Math.sin(cameraPitch) * cameraDistance * 0.35;
-      camera.position.z = cameraTarget.z + Math.cos(cameraYaw) * cameraDistance;
+      const pitchCos = Math.cos(cameraPitch);
+      camera.position.x = cameraTarget.x + Math.sin(cameraYaw) * pitchCos * cameraDistance;
+      camera.position.y = cameraTarget.y + Math.sin(cameraPitch) * cameraDistance;
+      camera.position.z = cameraTarget.z + Math.cos(cameraYaw) * pitchCos * cameraDistance;
       camera.lookAt(cameraTarget);
       if (!reducedMotion) {
         // The cosmos moves around the observer: slow parallax, drifting clouds and stellar light.
