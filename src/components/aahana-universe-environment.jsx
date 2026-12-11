@@ -882,6 +882,7 @@ if(uSurfaceStyle<.5){
       mesh.userData.meanOrbitReferenceFrame=satellite.frame;
       mesh.userData.meanOrbitalPeriodDays=satellite.period;
       mesh.userData.physicalMeanRadiusKm=satellite.radius;
+      mesh.userData.meanRadiusSource=satellite.radiusQuality==="estimated"?"published estimate":"JPL SSD physical parameters";
       mesh.userData.visualScaleNote="Satellite orbit and radius are exaggerated/compressed for legibility; mean elements are not a live ephemeris.";
       parentEntry.axialFrame.add(mesh);
       renderedSatelliteEntries.push({satellite,mesh,positionAt:satellitePosition});
