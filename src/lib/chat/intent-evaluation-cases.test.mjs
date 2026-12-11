@@ -13,7 +13,7 @@ test("every intent is represented by clear, simple, typo-heavy and contextual wo
     assert.ok(item.intent.trim(), item.id);
     assert.ok(item.expectedOutcome.trim(), item.id);
     assert.ok(item.clarification.trim(), item.id);
-    for (const variant of ["clear", "simple", "typo", "contextual"]) {
+    for (const variant of ["clear", "simple", "typo", "contextual", "voice"]) {
       assert.ok(item.variants[variant].trim().length >= 8, `${item.id}: missing ${variant}`);
     }
   }
@@ -28,7 +28,7 @@ test("corpus covers the main natural-language interaction categories", () => {
 
 test("the corpus contains 80 distinct prompt variants", () => {
   const prompts = INTENT_EVALUATION_CASES.flatMap((item) => Object.values(item.variants));
-  assert.equal(prompts.length, 80);
+  assert.equal(prompts.length, 100);
   assert.equal(new Set(prompts.map((prompt) => prompt.toLowerCase())).size, prompts.length);
 });
 
