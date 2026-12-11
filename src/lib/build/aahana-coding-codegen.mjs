@@ -9,6 +9,8 @@ const MAX_CONTEXT_FILES = 12;
 const MAX_CONTEXT_CHARS = 50_000;
 const MAX_GENERATED_FILES = 20;
 const MAX_GENERATED_BYTES = 2 * 1024 * 1024;
+// Paid inference remains hard-disabled until a durable atomic spend ledger exists.
+const DURABLE_SPEND_LEDGER_AVAILABLE = false;
 
 function requireEnv(env, key) {
   const value = env[key];
@@ -106,10 +108,10 @@ export async function generateAahanaCodeEdits({
   if ((env.AAHANA_AI_PROVIDER || "groq").toLowerCase() !== "groq") {
     throw new Error("The autonomous coding agent is restricted to Aahana's configured Groq provider.");
   }
-  // Fail closed until a durable, auditable daily spend ledger and founder-approved cap exist.
-  // This explicit gate is necessary but intentionally not sufficient to enable paid inference.
-  if (env.AAHANA_GROQ_SPEND_AUTHORIZED !== "true") {
-    throw new Error("Groq inference is disabled: durable spend controls and explicit founder authorization are required.");
+  // A configuration flag alone cannot prove a durable, atomic spend reservation.
+  // Keep paid inference unconditionally disabled until the ledger is implemented and audited.
+  if (!DURABLE_SPEND_LEDGER_AVAILABLE || env.AAHANA_GROQ_SPEND_AUTHORIZED !== "true") {
+    throw new Error("Groq inference is disabled until durable spend controls and explicit founder authorization are implemented.");
   }
   if (!task || !proposal || task.workstream !== proposal.workstream ||
       task.idempotencyKey !== proposal.idempotencyKey ||
