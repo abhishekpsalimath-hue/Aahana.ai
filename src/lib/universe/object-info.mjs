@@ -79,6 +79,11 @@ const universeObjects = Object.freeze({
     description: "Neptune's large retrograde moon, likely captured from the Kuiper Belt.",
     classification: "real-object",
   }),
+  "Fictional exoplanet moon": Object.freeze({
+    title: "Fictional exoplanet moon", category: "Artistic satellite concept",
+    description: "A decorative moon concept orbiting a fictional world in the background scene. It is not Earth’s Moon or a mapped natural satellite.",
+    classification: "fictional-concept",
+  }),
   "Violet planet": Object.freeze({
     title: "Fictional violet planet", category: "Artistic exoplanet concept",
     description: "A fictional world used for atmosphere and lighting studies; it is not a confirmed astronomical object and its surface is not observational data.",
