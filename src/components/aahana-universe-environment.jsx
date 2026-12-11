@@ -923,7 +923,6 @@ if(uSurfaceStyle<.5){
         && event.clientY >= rect.top && event.clientY <= rect.bottom;
       pointer.tx = inside ? ((event.clientX - rect.left) / Math.max(1, rect.width) - 0.5) * 0.42 : 0;
       pointer.ty = inside ? ((event.clientY - rect.top) / Math.max(1, rect.height) - 0.5) * 0.16 : 0;
-      if (reducedMotion) requestDraw();
     };
     const onPointerUp = () => { dragging = false; };
     // Preserve normal document scrolling; use the conventional Ctrl/trackpad-pinch gesture to zoom.
