@@ -621,7 +621,9 @@ if(uSurfaceStyle<.5){
     remoteSystem.scale.setScalar(.82);
     universe.add(remoteSystem);
     const solarEpochJulianDate = 2440587.5 + Date.now() / 86400000;
-    const solarSimulationDaysPerSecond = .03;
+    // Visual time is accelerated: .12 simulated orbital days and .03 spin days per real second.
+    const solarOrbitalDaysPerSecond = .12;
+    const solarRotationDaysPerSecond = .03;
     const remoteStar = makeStellarBody(.72, 0xffedc2, 0xffa34f, [0, 0, 0]);
     remoteSystem.add(remoteStar.group);
     remoteStar.core.userData.universeName = "Sun";
@@ -696,6 +698,7 @@ if(uSurfaceStyle<.5){
       mesh.userData.orbitalPeriodDays = planet.orbitalPeriodDays;
       mesh.userData.orbitalSemiMajorAxisAu = planet.semiMajorAxisAu;
       mesh.userData.visualScaleNote = "Planet radii and orbital distances are exaggerated/compressed for legibility.";
+      mesh.userData.axialTiltNote = "Axial-tilt magnitude is represented; pole longitude is schematic.";
       axialFrame.add(mesh);
 
       const ringBands = planet.name === "Saturn"
@@ -1244,18 +1247,21 @@ if(uSurfaceStyle<.5){
         ellipticalGalaxyMaterial.uniforms.uTime.value = elapsed;
         barredGalaxy.userData.galaxyMaterial.uniforms.uTime.value = elapsed;
         irregularGalaxy.userData.galaxyMaterial.uniforms.uTime.value = elapsed;
-        const simulatedDays = elapsed * solarSimulationDaysPerSecond;
+        const orbitalDays = elapsed * solarOrbitalDaysPerSecond;
+        const rotationDays = elapsed * solarRotationDaysPerSecond;
         solarPlanetEntries.forEach(({ planet, mesh, orbitalFrame, orbitScale }) => {
           const position = getSolarSystemPlanetPosition(
-            planet.name, solarEpochJulianDate, simulatedDays,
+            planet.name, solarEpochJulianDate, orbitalDays,
           );
           orbitalFrame.position.copy(solarScenePosition(position, orbitScale));
-          mesh.rotation.y = simulatedDays * Math.PI * 2 / planet.rotationPeriodDays;
+          // Axial tilt already encodes retrograde pole orientation (Venus/Uranus),
+          // so spin magnitude uses the absolute sidereal period to avoid double reversal.
+          mesh.rotation.y = rotationDays * Math.PI * 2 / Math.abs(planet.rotationPeriodDays);
         });
         solarMoonOrbit.position.copy(earthEntry.orbitalFrame.position);
         const moonPosition = getKeplerianPosition({
           ...moonOrbitElements,
-          meanAnomaly: simulatedDays * Math.PI * 2 / 27.321661,
+          meanAnomaly: orbitalDays * Math.PI * 2 / 27.321661,
         });
         solarMoon.position.set(moonPosition.x,moonPosition.y,moonPosition.z);
         pulsar.rotation.set(0, elapsed * .62, 0);
