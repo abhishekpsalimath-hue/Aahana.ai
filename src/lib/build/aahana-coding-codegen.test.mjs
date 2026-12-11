@@ -39,7 +39,7 @@ test("uses only Groq and returns validated JSON file edits", async () => {
   let request;
   const generated = { files: [{ path: "src/lib/build/worker.mjs", content: "export const ready = true;" }] };
   const result = await generateAahanaCodeEdits({
-    env: { AAHANA_AI_PROVIDER: "groq", GROQ_API_KEY: "test-key", AAHANA_MODEL: "openai/gpt-oss-120b" },
+    env: { AAHANA_AI_PROVIDER: "groq", AAHANA_GROQ_SPEND_AUTHORIZED: "true", GROQ_API_KEY: "test-key", AAHANA_MODEL: "openai/gpt-oss-120b" },
     fetchImpl: async (url, options) => {
       request = { url, options };
       return new Response(JSON.stringify({ choices: [{ message: { content: JSON.stringify(generated) } }] }), { status: 200 });
@@ -54,6 +54,21 @@ test("uses only Groq and returns validated JSON file edits", async () => {
   assert.equal(result.files.length, 1);
   assert.equal(request.url, "https://api.groq.com/openai/v1/chat/completions");
   assert.equal(request.options.headers.Authorization, "Bearer test-key");
+});
+
+
+test("fails closed before any paid provider request without explicit spend authorization", async () => {
+  let fetchCalled = false;
+  await assert.rejects(() => generateAahanaCodeEdits({
+    env: { AAHANA_AI_PROVIDER: "groq", GROQ_API_KEY: "test-key", AAHANA_MODEL: "openai/gpt-oss-120b" },
+    fetchImpl: async () => { fetchCalled = true; throw new Error("must not call provider"); },
+    task, proposal, writablePathPrefixes: prefixes,
+    contextFiles: [
+      { path: "package.json", content: "{}" },
+      { path: "src/lib/build/worker.mjs", content: "export const old = true;" },
+    ],
+  }), /Groq inference is disabled/);
+  assert.equal(fetchCalled, false, "provider must not be contacted when spend authorization is absent");
 });
 
 test("rejects non-Groq providers and secret-bearing or cross-workstream context", async () => {
