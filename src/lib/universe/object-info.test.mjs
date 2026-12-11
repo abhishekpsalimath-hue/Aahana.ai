@@ -73,6 +73,6 @@ test("fictional concepts and generic cosmic illustrations never appear as measur
 
 test("celestial object metadata keys are unique", () => {
   const source = readFileSync(new URL("./object-info.mjs", import.meta.url), "utf8");
-  const keys = [...source.matchAll(/^  ([A-Za-z][A-Za-z0-9]*): Object\.freeze\\(/gm)].map((match) => match[1]);
+  const keys = [...source.matchAll(/^  ([A-Za-z][A-Za-z0-9]*): Object\.freeze\(/gm)].map((match) => match[1]);
   assert.equal(keys.length, new Set(keys).size, "object-info must not silently overwrite duplicate object keys");
 });
