@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { createClient } from "@/lib/supabase/server";
 import { createSseContentParser } from "@/lib/chat/sse-content-parser.mjs";
-import { finishAssistantStream } from "@/lib/chat/stream-completion.mjs";
+import { createAssistantStreamFinalizer } from "@/lib/chat/stream-completion.mjs";
 import { readBoundedJson } from "@/lib/chat/bounded-json.mjs";
 import { readBoundedMultipartFormData } from "@/lib/chat/bounded-multipart.mjs";
 import { readBoundedResponseJson } from "@/lib/http/bounded-request-body.mjs";
@@ -582,6 +582,7 @@ export async function POST(request) {
   const reader = upstream.body.getReader();
   let fullReply = "";
   let clientCancelled = false;
+  const finalizeAssistantStream = createAssistantStreamFinalizer();
 
   const stream = new ReadableStream({
     async start(controller) {
@@ -602,7 +603,7 @@ export async function POST(request) {
         if (clientCancelled || request.signal.aborted) return;
         finished = true;
 
-        await finishAssistantStream({
+        await finalizeAssistantStream({
           reply: fullReply,
           persist: async () => {
             const { error: saveError } = await supabase.rpc("save_ai_reply", {
@@ -619,6 +620,7 @@ export async function POST(request) {
           onPersistenceError: (error) => {
             console.error("Aahana reply persistence failed:", error?.message || "unknown error");
           },
+          shouldClose: () => !clientCancelled && !request.signal.aborted,
           close: () => controller.close(),
         });
       } catch (error) {
