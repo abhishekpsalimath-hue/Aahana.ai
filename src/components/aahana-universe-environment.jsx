@@ -5,7 +5,7 @@ import * as THREE from "three";
 import { getUniverseRenderProfile } from "@/lib/universe/render-quality.mjs";
 import { shouldRenderUniverseFrame, shouldScheduleStaticUniverseRedraw, shouldScheduleUniverseFrame } from "@/lib/universe/frame-policy.mjs";
 import { createCosmicDustField } from "@/lib/universe/cosmic-dust-field.mjs";
-import { createStarfieldLayerData } from "@/lib/universe/starfield-data.mjs";
+import { createStarfieldLayerData, createSurroundingStarfieldData } from "@/lib/universe/starfield-data.mjs";
 import { getKeplerianPosition } from "@/lib/universe/orbital-mechanics.mjs";
 import { SOLAR_SYSTEM_PLANETS, getSolarSystemPlanetElements, getSolarSystemPlanetPosition } from "@/lib/universe/solar-system-data.mjs";
 import { EARTH_MOON_GM_RATIO, MOON_MEAN_ELEMENTS, PLANETARY_SATELLITE_MEAN_ELEMENTS, getMoonMeanPosition, getPlanetarySatellitePosition } from "@/lib/universe/satellite-data.mjs";
@@ -958,7 +958,7 @@ if(uSurfaceStyle<.5){
           uDepth: { value: depth },
           uSpeed: { value: 0.32 + Math.abs(depth) * 0.0065 },
         },
-        vertexShader: "attribute float aSize; varying vec3 vColor; varying float vTwinkle; varying float vBright; uniform float uTime; uniform float uPixelRatio; uniform float uDepth; uniform float uSpeed; void main(){vColor=color;vec3 movingPosition=position;float travel=mod((uDepth-position.z)-uTime*uSpeed,25.0);movingPosition.z=uDepth-travel;vec4 mv=modelViewMatrix*vec4(movingPosition,1.0);gl_Position=projectionMatrix*mv;gl_PointSize=clamp(aSize*uPixelRatio*(190.0/max(1.0,-mv.z)),1.0,8.5);float phase=position.x*3.7+position.y*5.1+position.z*1.9;vTwinkle=.72+.28*sin(uTime*(.55+fract(abs(position.x*7.13))*1.7)+phase);vBright=clamp(aSize*.42,0.0,1.0);}",
+        vertexShader: "attribute float aSize; varying vec3 vColor; varying float vTwinkle; varying float vBright; uniform float uTime; uniform float uPixelRatio; uniform float uDepth; uniform float uSpeed; uniform float uRadialMotion; uniform float uInnerRadius; uniform float uBandWidth; void main(){vColor=color;vec3 movingPosition=position;if(uRadialMotion>.5){float baseRadius=max(0.001,length(position));float radialDistance=uInnerRadius+mod((baseRadius-uInnerRadius)-uTime*uSpeed,uBandWidth);movingPosition=normalize(position)*radialDistance;}else{float travel=mod((uDepth-position.z)-uTime*uSpeed,25.0);movingPosition.z=uDepth-travel;}vec4 mv=modelViewMatrix*vec4(movingPosition,1.0);gl_Position=projectionMatrix*mv;gl_PointSize=clamp(aSize*uPixelRatio*(190.0/max(1.0,-mv.z)),1.0,8.5);float phase=position.x*3.7+position.y*5.1+position.z*1.9;vTwinkle=.72+.28*sin(uTime*(.55+fract(abs(position.x*7.13))*1.7)+phase);vBright=clamp(aSize*.42,0.0,1.0);}",
         fragmentShader: "varying vec3 vColor; varying float vTwinkle; varying float vBright; uniform float uOpacity; void main(){vec2 p=gl_PointCoord-.5;float d=length(p);float halo=exp(-d*d*17.0)*(1.0-smoothstep(.22,.48,d));float core=1.0-smoothstep(.015,.13,d);float spikeX=exp(-abs(p.x)*74.0)*exp(-abs(p.y)*9.0);float spikeY=exp(-abs(p.y)*74.0)*exp(-abs(p.x)*9.0);float diffraction=(spikeX+spikeY)*vBright*.22;float alpha=(halo*.34+core*.72+diffraction)*uOpacity*vTwinkle;gl_FragColor=vec4(vColor*(1.0+vBright*.3),alpha);}",
       });
       const points = new THREE.Points(geometry, material);
@@ -970,6 +970,42 @@ if(uSurfaceStyle<.5){
     addStarLayer(compact ? 440 : 820, -25, 76, compact ? 1.15 : 1.3, 0.58);
     addStarLayer(compact ? 220 : 420, -48, 100, compact ? 0.95 : 1.05, 0.38);
     addStarLayer(compact ? 110 : 220, -76, 118, compact ? 0.78 : 0.88, 0.28);
+
+    // A true surrounding star shell keeps the sky populated through a full 360° turn.
+    // Radial inward motion creates the sensation of travelling through the star field.
+    const surroundingCatalog = createSurroundingStarfieldData({
+      count: compact ? 520 : 1320,
+      innerRadius: 28,
+      outerRadius: 96,
+      size: compact ? 0.9 : 1.05,
+      seed: 8675309,
+    });
+    const surroundingGeometry = new THREE.BufferGeometry();
+    surroundingGeometry.setAttribute("position", new THREE.BufferAttribute(surroundingCatalog.positions, 3));
+    surroundingGeometry.setAttribute("color", new THREE.BufferAttribute(surroundingCatalog.colors, 3));
+    surroundingGeometry.setAttribute("aSize", new THREE.BufferAttribute(surroundingCatalog.sizes, 1));
+    const surroundingMaterial = new THREE.ShaderMaterial({
+      transparent: true,
+      depthWrite: false,
+      vertexColors: true,
+      uniforms: {
+        uTime: { value: 0 },
+        uOpacity: { value: 0.62 },
+        uPixelRatio: { value: renderer.getPixelRatio() },
+        uDepth: { value: 0 },
+        uSpeed: { value: 2.4 },
+        uRadialMotion: { value: 1 },
+        uInnerRadius: { value: surroundingCatalog.innerRadius },
+        uBandWidth: { value: surroundingCatalog.outerRadius - surroundingCatalog.innerRadius },
+      },
+      vertexShader: "attribute float aSize; varying vec3 vColor; varying float vTwinkle; varying float vBright; uniform float uTime; uniform float uPixelRatio; uniform float uDepth; uniform float uSpeed; uniform float uRadialMotion; uniform float uInnerRadius; uniform float uBandWidth; void main(){vColor=color;vec3 movingPosition=position;if(uRadialMotion>.5){float baseRadius=max(0.001,length(position));float radialDistance=uInnerRadius+mod((baseRadius-uInnerRadius)-uTime*uSpeed,uBandWidth);movingPosition=normalize(position)*radialDistance;}else{float travel=mod((uDepth-position.z)-uTime*uSpeed,25.0);movingPosition.z=uDepth-travel;}vec4 mv=modelViewMatrix*vec4(movingPosition,1.0);gl_Position=projectionMatrix*mv;gl_PointSize=clamp(aSize*uPixelRatio*(190.0/max(1.0,-mv.z)),1.0,8.5);float phase=position.x*3.7+position.y*5.1+position.z*1.9;vTwinkle=.72+.28*sin(uTime*(.55+fract(abs(position.x*7.13))*1.7)+phase);vBright=clamp(aSize*.42,0.0,1.0);}",
+      fragmentShader: "varying vec3 vColor; varying float vTwinkle; varying float vBright; uniform float uOpacity; void main(){vec2 p=gl_PointCoord-.5;float d=length(p);float halo=exp(-d*d*17.0)*(1.0-smoothstep(.22,.48,d));float core=1.0-smoothstep(.015,.13,d);float spikeX=exp(-abs(p.x)*74.0)*exp(-abs(p.y)*9.0);float spikeY=exp(-abs(p.y)*74.0)*exp(-abs(p.x)*9.0);float diffraction=(spikeX+spikeY)*vBright*.22;float alpha=(halo*.34+core*.72+diffraction)*uOpacity*vTwinkle;gl_FragColor=vec4(vColor*(1.0+vBright*.3),alpha);}",
+    });
+    const surroundingStars = new THREE.Points(surroundingGeometry, surroundingMaterial);
+    surroundingStars.position.set(0, 1.3, -5.5);
+    surroundingStars.frustumCulled = false;
+    surroundingStars.userData.universeClassification = "synthetic-surrounding-starfield";
+    universe.add(surroundingStars);
 
     // A restrained volumetric dust field fills the gaps between star layers.
     // One point-cloud draw call adds depth without creating hundreds of meshes.
@@ -1312,6 +1348,7 @@ if(uSurfaceStyle<.5){
         if (material.uniforms.uPixelRatio) material.uniforms.uPixelRatio.value = pixelRatio;
       });
       dustMaterial.uniforms.uPixelRatio.value = pixelRatio;
+      surroundingMaterial.uniforms.uPixelRatio.value = pixelRatio;
       renderer.setSize(width, height, false);
       camera.aspect = width / height;
       camera.fov = compact ? 48 : 43;
@@ -1428,6 +1465,7 @@ if(uSurfaceStyle<.5){
         redGiant.corona.scale.setScalar(1 + Math.sin(elapsed * .62 + .8) * .03);
         dustMaterial.uniforms.uTime.value = elapsed;
         starLayers.forEach(({material, depth}) => { material.uniforms.uTime.value = elapsed + Math.abs(depth) * 0.04; });
+        surroundingMaterial.uniforms.uTime.value = elapsed;
         [planetA,planetB,moon,planetC,planetD,moonC,moonD,planetE,planetF,moonE,...solarPlanetEntries.map(({mesh})=>mesh),solarMoon].forEach((body)=>{
           const shader=body.material.userData.surfaceShader;
           if(shader) shader.uniforms.uSurfaceTime.value=elapsed;
