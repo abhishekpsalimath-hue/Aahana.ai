@@ -6,7 +6,7 @@ import { getUniverseRenderProfile } from "@/lib/universe/render-quality.mjs";
 import { shouldRenderUniverseFrame, shouldScheduleStaticUniverseRedraw, shouldScheduleUniverseFrame } from "@/lib/universe/frame-policy.mjs";
 import { createCosmicDustField } from "@/lib/universe/cosmic-dust-field.mjs";
 import { createStarfieldLayerData } from "@/lib/universe/starfield-data.mjs";
-import { getKeplerianMeanMotion, getKeplerianOrbitPath, getKeplerianPosition } from "@/lib/universe/orbital-mechanics.mjs";
+import { getKeplerianOrbitPath, getKeplerianPosition } from "@/lib/universe/orbital-mechanics.mjs";
 import { SOLAR_SYSTEM_PLANETS, getSolarSystemPlanetElements, getSolarSystemPlanetPosition } from "@/lib/universe/solar-system-data.mjs";
 
 export default function AahanaUniverseEnvironment() {
@@ -373,7 +373,7 @@ if(uSurfaceStyle<.5){
 }else if(uSurfaceStyle<10.5){
   float bands=sin((sphereDir.y*31.0+surfaceNoise*3.5+uSurfaceTime*.01)*3.14159);
   float storm=planetFbm(sphereDir*vec3(18.0,7.0,18.0)+uSurfaceSeed*2.0);
-  float greatSpot=smoothstep(.22,.08,length(vec2((sphereDir.x-.24)*3.0,(sphereDir.y+.13)*7.0)));
+  float greatSpot=1.0-smoothstep(.08,.22,length(vec2((sphereDir.x-.24)*3.0,(sphereDir.y+.13)*7.0)));
   vec3 bandA=vec3(.35,.20,.12),bandB=vec3(.78,.57,.37),bandC=vec3(.91,.78,.60);
   vec3 gas=mix(bandA,bandB,smoothstep(-.3,.35,bands));
   gas=mix(gas,bandC,smoothstep(.55,.9,storm)*.38);
@@ -712,6 +712,10 @@ if(uSurfaceStyle<.5){
     };
     const solarMoonOrbit = new THREE.Group();
     solarMoonOrbit.position.copy(earthEntry.orbitalFrame.position);
+    solarMoonOrbit.quaternion.setFromUnitVectors(
+      new THREE.Vector3(0,1,0),
+      new THREE.Vector3(0,Math.cos(moonOrbitElements.inclination),-Math.sin(moonOrbitElements.inclination)),
+    );
     remoteSystem.add(solarMoonOrbit);
     const moonPath = getKeplerianOrbitPath(moonOrbitElements, compact ? 72 : 112)
       .map(({x,y,z}) => new THREE.Vector3(x,y,z));
@@ -722,6 +726,7 @@ if(uSurfaceStyle<.5){
     const solarMoon = makePlanet(.025,0x999a9d,6,219);
     solarMoon.userData.universeName = "Moon";
     solarMoon.userData.universeClassification = "real-natural-satellite";
+    solarMoon.userData.visualScaleNote = "Lunar orbit and distance are compressed for legibility.";
     solarMoonOrbit.add(solarMoon);
 
     const selectableObjects = [
@@ -1195,6 +1200,7 @@ if(uSurfaceStyle<.5){
           orbitalFrame.position.copy(solarScenePosition(position, orbitScale));
           mesh.rotation.y = simulatedDays * Math.PI * 2 / planet.rotationPeriodDays;
         });
+        solarMoonOrbit.position.copy(earthEntry.orbitalFrame.position);
         const moonPosition = getKeplerianPosition({
           ...moonOrbitElements,
           meanAnomaly: simulatedDays * Math.PI * 2 / 27.321661,
