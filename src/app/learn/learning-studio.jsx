@@ -360,7 +360,7 @@ export default function LearningStudio({ userEmail = "" }) {
     event?.preventDefault();
     const requestText = (retryText || question).trim();
     if (!requestText || busy) return;
-    const profile = retryProfile || { gradeBand, schoolGrade, subject, curriculum, language, learningMode };
+    const profile = retryProfile || { gradeBand, schoolGrade, category, subject, curriculum, language, learningMode };
     if (!retryText) setQuestion("");
     setError("");
     setBusy(true);
@@ -463,7 +463,7 @@ export default function LearningStudio({ userEmail = "" }) {
           <div className="learning-topic-actions">
             <button type="button" disabled={busy} onClick={() => startLearning(null, learningMode === "play"
               ? "Create a fresh 10-question Play & Solve journey about " + subject + ". Ask one challenge at a time, include a relevant visual, adapt gently to my answers, and explain each idea after I solve it."
-              : "Take me on a " + learningModes.find((mode) => mode.id === learningMode)?.title + " learning journey about " + subject + ". Make it joyful, visual and interactive, with small discoveries and one meaningful learner action at a time.", true, { gradeBand, schoolGrade, subject, curriculum, language, learningMode })}>
+              : "Take me on a " + learningModes.find((mode) => mode.id === learningMode)?.title + " learning journey about " + subject + ". Make it joyful, visual and interactive, with small discoveries and one meaningful learner action at a time.", true, { gradeBand, schoolGrade, category, subject, curriculum, language, learningMode })}>
               {learningMode === "play" ? "Start a 10-question challenge" : "Begin my " + (learningModes.find((mode) => mode.id === learningMode)?.title || "adventure")}
             </button>
           </div>
