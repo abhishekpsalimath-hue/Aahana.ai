@@ -19,14 +19,14 @@ export const SOLAR_SYSTEM_SOURCES = Object.freeze({
 });
 
 export const SOLAR_SYSTEM_PLANETS = Object.freeze([
-  Object.freeze({ id: "mercury", name: "Mercury", equatorialRadiusKm: 2440.53, semiMajorAxisAu: 0.3871, eccentricity: 0.206, inclinationDeg: 7.0, orbitalPeriodDays: 88.0, siderealRotationHours: 1407.6, axialTiltDeg: 0.034, hasRings: false }),
-  Object.freeze({ id: "venus", name: "Venus", equatorialRadiusKm: 6051.8, semiMajorAxisAu: 0.7233, eccentricity: 0.007, inclinationDeg: 3.4, orbitalPeriodDays: 224.7, siderealRotationHours: -5832.5, axialTiltDeg: 177.4, hasRings: false }),
-  Object.freeze({ id: "earth", name: "Earth", equatorialRadiusKm: 6378.1, semiMajorAxisAu: 1.0, eccentricity: 0.017, inclinationDeg: 0.0, orbitalPeriodDays: 365.2, siderealRotationHours: 23.9, axialTiltDeg: 23.4, hasRings: false }),
-  Object.freeze({ id: "mars", name: "Mars", equatorialRadiusKm: 3396.2, semiMajorAxisAu: 1.5237, eccentricity: 0.094, inclinationDeg: 1.8, orbitalPeriodDays: 687.0, siderealRotationHours: 24.6, axialTiltDeg: 25.2, hasRings: false }),
-  Object.freeze({ id: "jupiter", name: "Jupiter", equatorialRadiusKm: 69911, semiMajorAxisAu: 5.2028, eccentricity: 0.049, inclinationDeg: 1.3, orbitalPeriodDays: 4331, siderealRotationHours: 9.9, axialTiltDeg: 3.1, hasRings: true }),
-  Object.freeze({ id: "saturn", name: "Saturn", equatorialRadiusKm: 58232, semiMajorAxisAu: 9.5388, eccentricity: 0.052, inclinationDeg: 2.5, orbitalPeriodDays: 10747, siderealRotationHours: 10.7, axialTiltDeg: 26.7, hasRings: true }),
-  Object.freeze({ id: "uranus", name: "Uranus", equatorialRadiusKm: 25362, semiMajorAxisAu: 19.1914, eccentricity: 0.047, inclinationDeg: 0.8, orbitalPeriodDays: 30589, siderealRotationHours: -17.2, axialTiltDeg: 97.8, hasRings: true }),
-  Object.freeze({ id: "neptune", name: "Neptune", equatorialRadiusKm: 24622, semiMajorAxisAu: 30.0611, eccentricity: 0.010, inclinationDeg: 1.8, orbitalPeriodDays: 59800, siderealRotationHours: 16.1, axialTiltDeg: 28.3, hasRings: true }),
+  Object.freeze({ id: "mercury", name: "Mercury", meanRadiusKm: 2439.4, semiMajorAxisAu: 0.3871, eccentricity: 0.206, inclinationDeg: 7.0, orbitalPeriodDays: 88.0, siderealRotationHours: 1407.6, axialTiltDeg: 0.034, hasRings: false }),
+  Object.freeze({ id: "venus", name: "Venus", meanRadiusKm: 6051.8, semiMajorAxisAu: 0.7233, eccentricity: 0.007, inclinationDeg: 3.4, orbitalPeriodDays: 224.7, siderealRotationHours: -5832.5, axialTiltDeg: 177.4, hasRings: false }),
+  Object.freeze({ id: "earth", name: "Earth", meanRadiusKm: 6371.0084, semiMajorAxisAu: 1.0, eccentricity: 0.017, inclinationDeg: 0.0, orbitalPeriodDays: 365.2, siderealRotationHours: 23.9, axialTiltDeg: 23.4, hasRings: false }),
+  Object.freeze({ id: "mars", name: "Mars", meanRadiusKm: 3389.50, semiMajorAxisAu: 1.5237, eccentricity: 0.094, inclinationDeg: 1.8, orbitalPeriodDays: 687.0, siderealRotationHours: 24.6, axialTiltDeg: 25.2, hasRings: false }),
+  Object.freeze({ id: "jupiter", name: "Jupiter", meanRadiusKm: 69911, semiMajorAxisAu: 5.2028, eccentricity: 0.049, inclinationDeg: 1.3, orbitalPeriodDays: 4331, siderealRotationHours: 9.9, axialTiltDeg: 3.1, hasRings: true }),
+  Object.freeze({ id: "saturn", name: "Saturn", meanRadiusKm: 58232, semiMajorAxisAu: 9.5388, eccentricity: 0.052, inclinationDeg: 2.5, orbitalPeriodDays: 10747, siderealRotationHours: 10.7, axialTiltDeg: 26.7, hasRings: true }),
+  Object.freeze({ id: "uranus", name: "Uranus", meanRadiusKm: 25362, semiMajorAxisAu: 19.1914, eccentricity: 0.047, inclinationDeg: 0.8, orbitalPeriodDays: 30589, siderealRotationHours: -17.2, axialTiltDeg: 97.8, hasRings: true }),
+  Object.freeze({ id: "neptune", name: "Neptune", meanRadiusKm: 24622, semiMajorAxisAu: 30.0611, eccentricity: 0.010, inclinationDeg: 1.8, orbitalPeriodDays: 59800, siderealRotationHours: 16.1, axialTiltDeg: 28.3, hasRings: true }),
 ]);
 
 export function getPlanetById(id) {
