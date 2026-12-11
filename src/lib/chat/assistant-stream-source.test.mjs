@@ -91,6 +91,7 @@ test("request abort during persistence prevents downstream close and releases th
   await client.read();
   await persistenceStarted.promise;
   controller.abort(new Error("request aborted"));
+  await assert.rejects(client.read(), /request aborted/i);
   persistence.resolve();
   await source.settled;
 
