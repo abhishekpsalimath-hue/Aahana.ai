@@ -38,3 +38,9 @@ test("consequential and ambiguous requests carry explicit clarification expectat
   assert.equal(recipient.clarification, "required_recipient_confirmation");
   assert.equal(ambiguous.clarification, "ask_if_multiple_plausible_referents");
 });
+
+test("spoken variants include Kannada transliteration without forcing a script conversion", () => {
+  const spoken = INTENT_EVALUATION_CASES.map((item) => item.variants.voice);
+  assert.ok(spoken.some((prompt) => /maadu|heli|madi|maatra/i.test(prompt)));
+  assert.ok(spoken.some((prompt) => /continue|start inda beda/i.test(prompt)));
+});
