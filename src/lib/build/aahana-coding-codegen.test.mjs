@@ -83,7 +83,7 @@ test("rejects non-Groq providers and secret-bearing or cross-workstream context"
     ...base, env: { AAHANA_AI_PROVIDER: "vercel-ai-gateway", GROQ_API_KEY: "x", AAHANA_MODEL: "x" },
   }), /restricted to Aahana's configured Groq/);
   await assert.rejects(() => generateAahanaCodeEdits({
-    ...base, env: { AAHANA_AI_PROVIDER: "groq", GROQ_API_KEY: "x", AAHANA_MODEL: "x" },
+    ...base, env: { AAHANA_AI_PROVIDER: "groq", AAHANA_GROQ_SPEND_AUTHORIZED: "true", GROQ_API_KEY: "x", AAHANA_MODEL: "x" },
     contextFiles: [{ path: "package.json", content: "{}" }, { path: ".env.production", content: "secret" }],
   }), /not permitted|Secret-bearing/);
 });
