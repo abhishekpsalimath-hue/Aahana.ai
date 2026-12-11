@@ -61,12 +61,12 @@ test("next 50 reserve assignments are distinct, fully owned and remain queued", 
     readFile(new URL("../docs/AAHANA_NEXT_50_QUEUED_ASSIGNMENTS.md", import.meta.url), "utf8"),
   ]);
   const activeIds = new Set(
-    activeMarkdown.split(/\\r?\\n/)
-      .filter((line) => /^\\|\\s*[A-Z]+-\\d{2}\\s*\\|/.test(line))
+    activeMarkdown.split(/\r?\n/)
+      .filter((line) => /^\|\s*[A-Z]+-\d{2}\s*\|/.test(line))
       .map((line) => line.split("|")[1].trim()),
   );
-  const lines = reserveMarkdown.split(/\\r?\\n/);
-  const tableLines = lines.filter((line) => /^\\|/.test(line));
+  const lines = reserveMarkdown.split(/\r?\n/);
+  const tableLines = lines.filter((line) => /^\|/.test(line));
   const header = tableLines.find((line) => line.includes("Stable ID") && line.includes("Workstream"));
   assert.ok(header, "reserve table header must exist");
   const headers = header.split("|").slice(1, -1).map((cell) => cell.trim());
@@ -75,7 +75,7 @@ test("next 50 reserve assignments are distinct, fully owned and remain queued", 
   const statusIndex = headers.indexOf("Status");
   const rows = tableLines
     .map((line) => line.split("|").slice(1, -1).map((cell) => cell.trim()))
-    .filter((cells) => /^[A-Z]+-\\d{2}$/.test(cells[0] ?? ""));
+    .filter((cells) => /^[A-Z]+-\d{2}$/.test(cells[0] ?? ""));
   assert.equal(headers.length, 11);
   assert.equal(rows.length, 50, "reserve queue must contain exactly 50 assignments");
   assert.ok(rows.every((cells) => cells.length === headers.length));
