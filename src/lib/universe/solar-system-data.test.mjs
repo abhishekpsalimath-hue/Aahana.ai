@@ -13,7 +13,7 @@ test("contains the eight major planets in increasing heliocentric distance", () 
 
 test("every planet has finite, physically bounded reference parameters", () => {
   for (const planet of SOLAR_SYSTEM_PLANETS) {
-    assert.ok(planet.equatorialRadiusKm > 0);
+    assert.ok(planet.meanRadiusKm > 0);
     assert.ok(planet.semiMajorAxisAu > 0);
     assert.ok(planet.eccentricity >= 0 && planet.eccentricity < 1);
     assert.ok(planet.inclinationDeg >= 0 && planet.inclinationDeg <= 180);
