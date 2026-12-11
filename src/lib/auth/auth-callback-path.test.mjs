@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { resolveAuthCallbackPath } from "./auth-callback-path.mjs";
+import { resolveAuthCallbackPath, resolveAuthCallbackResult, AUTH_CALLBACK_FAILURE_PATH } from "./auth-callback-path.mjs";
 
 test("allows only the known same-origin password update destination", () => {
   assert.equal(resolveAuthCallbackPath("/update-password"), "/update-password");
@@ -20,4 +20,19 @@ test("rejects absolute, protocol-relative and unexpected redirect destinations",
   ]) {
     assert.equal(resolveAuthCallbackPath(value), "/");
   }
+});
+
+test("fails closed when the callback code is missing or blank", () => {
+  for (const code of [null, undefined, "", "   "]) {
+    assert.equal(resolveAuthCallbackResult({ code, next: "/update-password" }), AUTH_CALLBACK_FAILURE_PATH);
+  }
+});
+
+test("routes exchange failures to a safe generic recovery error", () => {
+  assert.equal(resolveAuthCallbackResult({ code: "one-time-code", exchangeError: new Error("provider detail"), next: "/update-password" }), AUTH_CALLBACK_FAILURE_PATH);
+});
+
+test("allows only the approved destination after a successful exchange", () => {
+  assert.equal(resolveAuthCallbackResult({ code: "one-time-code", exchangeError: null, next: "/update-password" }), "/update-password");
+  assert.equal(resolveAuthCallbackResult({ code: "one-time-code", exchangeError: null, next: "https://example.invalid" }), "/");
 });
