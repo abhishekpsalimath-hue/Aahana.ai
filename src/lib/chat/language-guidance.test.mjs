@@ -44,3 +44,31 @@ test("handles mixed-script text and avoids overclaiming language identity", () =
   assert.match(guidance, /assume a specific language solely/);
   assert.ok(SUPPORTED_SCRIPT_LABELS.includes("Gurmukhi"));
 });
+
+test("preserves the dominant Indian script in English code-switched requests", () => {
+  const guidance = getLanguageGuidance("ನನಗೆ ದಯವಿಟ್ಟು ಈ ವಿಷಯವನ್ನು ವಿವರವಾಗಿ ತಿಳಿಸಿ, please explain this clearly");
+  assert.match(guidance, /Kannada script/);
+  assert.match(guidance, /If the message mixes languages/);
+  assert.match(guidance, /retain useful technical terms/);
+});
+
+test("recognizes Bengali, Gujarati, Gurmukhi and Devanagari without inferring a language", () => {
+  assert.match(getLanguageGuidance("বাংলায় উত্তর দিন"), /Bengali script/);
+  assert.match(getLanguageGuidance("ગુજરાતીમાં જવાબ આપો"), /Gujarati script/);
+  assert.match(getLanguageGuidance("ਸਤ ਸ੍ਰੀ ਅਕਾਲ, ਮਦਦ ਕਰੋ"), /Gurmukhi script/);
+  assert.match(getLanguageGuidance("नमस्ते, कृपया समझाइए"), /Devanagari script/);
+});
+
+test("keeps Arabic-derived and Hebrew-script prompts in their original writing system", () => {
+  const arabic = getLanguageGuidance("مرحبا، اشرح لي هذا من فضلك");
+  const hebrew = getLanguageGuidance("שלום, בבקשה תסביר לי");
+  assert.match(arabic, /preserve the script/);
+  assert.match(arabic, /Do not transliterate/);
+  assert.match(hebrew, /Hebrew script/);
+  assert.match(hebrew, /preserve the script/);
+});
+
+test("does not mistake Latin transliteration for a confidently identified script", () => {
+  assert.equal(getLanguageGuidance("namaskara, nanage sahaya madi"), "");
+  assert.equal(getLanguageGuidance("vanakkam, enakku udhavi seiyungal"), "");
+});
