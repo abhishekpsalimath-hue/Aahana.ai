@@ -23,7 +23,7 @@ const AXIAL_TILTS_DEG = Object.freeze({
 const CENTURY_DAYS = 36525;
 const J2000 = 2451545.0;
 const TABLE_1_START_JD = 2378496.5; // 1800-01-01 00:00 UTC
-const TABLE_1_END_JD = 2469807.5; // 2051-01-01 00:00 UTC (exclusive)
+const TABLE_1_END_JD = 2470172.5; // 2051-01-01 00:00 UTC (exclusive)
 
 const rows = [
   // name, equatorial radius km, mean radius km, rotation days, orbit days,
