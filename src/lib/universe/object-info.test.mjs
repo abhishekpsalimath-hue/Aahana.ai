@@ -55,7 +55,7 @@ test("unreferenced stellar and deep-space objects are identified as illustration
 });
 
 test("all named major moons are explicitly classified as real objects",()=>{
-  for(const name of ["Moon","Phobos","Deimos","Io","Europa","Ganymede","Callisto","Mimas","Enceladus","Tethys","Dione","Rhea","Titan","Miranda","Ariel","Umbriel","Titania","Oberon","Triton"]){
+  for(const name of ["Moon","Phobos","Deimos","Io","Europa","Ganymede","Callisto","Mimas","Enceladus","Tethys","Dione","Rhea","Titan","Naiad","Thalassa","Despina","Galatea","Larissa","Proteus","Hippocamp","Miranda","Ariel","Umbriel","Titania","Oberon","Triton"]){
     assert.equal(getUniverseObjectInfo(name).classification,"real-object",name);
   }
 });
