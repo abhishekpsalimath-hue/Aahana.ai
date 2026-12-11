@@ -26,7 +26,7 @@ test("corpus covers the main natural-language interaction categories", () => {
   }
 });
 
-test("the corpus contains 80 distinct prompt variants", () => {
+test("the corpus contains 100 distinct prompt variants", () => {
   const prompts = INTENT_EVALUATION_CASES.flatMap((item) => Object.values(item.variants));
   assert.equal(prompts.length, 100);
   assert.equal(new Set(prompts.map((prompt) => prompt.toLowerCase())).size, prompts.length);
