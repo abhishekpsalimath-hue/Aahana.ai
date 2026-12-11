@@ -5,6 +5,7 @@ import { getUniverseObjectInfo } from "./object-info.mjs";
 test("returns discovery details for every selectable celestial object", () => {
   for (const name of [
     "Violet planet",
+    "Fictional exoplanet moon",
     "Ocean planet",
     "Moon",
     "Azure gas giant",
@@ -33,6 +34,7 @@ test("unknown or malformed selections do not create invented object details", ()
 
 test("real planets and artistic concepts are explicitly distinguished", () => {
   assert.equal(getUniverseObjectInfo("Earth").classification, "real-object");
+  assert.equal(getUniverseObjectInfo("Fictional exoplanet moon").classification, "fictional-concept");
   assert.equal(getUniverseObjectInfo("Saturn").classification, "real-object");
   assert.equal(getUniverseObjectInfo("Violet planet").classification, "fictional-concept");
   assert.equal(getUniverseObjectInfo("Volcanic lava world").classification, "fictional-concept");
