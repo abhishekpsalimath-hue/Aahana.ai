@@ -1,0 +1,126 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { createAssistantStreamSource } from "./assistant-stream-source.mjs";
+
+function deferred() {
+  let resolve;
+  const promise = new Promise((done) => { resolve = done; });
+  return { promise, resolve };
+}
+
+function createUpstream() {
+  return new ReadableStream({
+    start(controller) {
+      controller.enqueue(new Uint8Array([1]));
+      controller.close();
+    },
+  });
+}
+
+test("downstream cancellation during persistence prevents close and releases the upstream reader", async () => {
+  const upstream = createUpstream();
+  const upstreamReader = upstream.getReader();
+  const persistenceStarted = deferred();
+  const persistence = deferred();
+  let persistCount = 0;
+  let closeCount = 0;
+  let chunkCount = 0;
+
+  const source = createAssistantStreamSource({
+    reader: upstreamReader,
+    onChunk(value, controller) {
+      chunkCount += 1;
+      controller.enqueue(value);
+    },
+    async onFinish(controller, isCancelled) {
+      persistCount += 1;
+      persistenceStarted.resolve();
+      await persistence.promise;
+      if (!isCancelled()) {
+        closeCount += 1;
+        controller.close();
+      }
+    },
+  });
+  const downstream = new ReadableStream(source);
+  const client = downstream.getReader();
+
+  const first = await client.read();
+  assert.equal(first.done, false);
+  await persistenceStarted.promise;
+  await client.cancel("consumer navigated away");
+  persistence.resolve();
+  await source.settled;
+
+  assert.equal(persistCount, 1);
+  assert.equal(closeCount, 0);
+  assert.equal(chunkCount, 1);
+
+  const reacquired = upstream.getReader();
+  reacquired.releaseLock();
+});
+
+test("request abort during persistence prevents downstream close and releases the upstream reader", async () => {
+  const upstream = createUpstream();
+  const upstreamReader = upstream.getReader();
+  const controller = new AbortController();
+  const persistenceStarted = deferred();
+  const persistence = deferred();
+  let persistCount = 0;
+  let closeCount = 0;
+
+  const source = createAssistantStreamSource({
+    reader: upstreamReader,
+    signal: controller.signal,
+    onChunk(value, streamController) {
+      streamController.enqueue(value);
+    },
+    async onFinish(streamController, isCancelled) {
+      persistCount += 1;
+      persistenceStarted.resolve();
+      await persistence.promise;
+      if (!isCancelled()) {
+        closeCount += 1;
+        streamController.close();
+      }
+    },
+  });
+  const downstream = new ReadableStream(source);
+  const client = downstream.getReader();
+
+  await client.read();
+  await persistenceStarted.promise;
+  controller.abort(new Error("request aborted"));
+  persistence.resolve();
+  await source.settled;
+
+  assert.equal(persistCount, 1);
+  assert.equal(closeCount, 0);
+
+  const reacquired = upstream.getReader();
+  reacquired.releaseLock();
+});
+
+test("consumer cancellation while an upstream read is pending releases the reader lock", async () => {
+  const upstream = new ReadableStream({
+    pull() {
+      // Deliberately leave the read pending until cancellation.
+    },
+  });
+  const upstreamReader = upstream.getReader();
+  const source = createAssistantStreamSource({
+    reader: upstreamReader,
+    onChunk() {},
+    onFinish(controller) {
+      controller.close();
+    },
+  });
+  const downstream = new ReadableStream(source);
+  const client = downstream.getReader();
+
+  await client.cancel("consumer stopped");
+  await source.settled;
+
+  const reacquired = upstream.getReader();
+  reacquired.releaseLock();
+});
