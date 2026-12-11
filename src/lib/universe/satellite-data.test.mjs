@@ -56,3 +56,11 @@ test("JPL satellite mean-orbit model rejects invalid and unknown inputs",()=>{
   assert.throws(()=>getPlanetarySatellitePosition("Io",Number.NaN),TypeError);
   assert.throws(()=>getPlanetarySatellitePosition("Unknown",2451545),RangeError);
 });
+
+test("each selected JPL satellite mean orbit closes after its tabulated period",()=>{
+  for(const satellite of PLANETARY_SATELLITE_MEAN_ELEMENTS){
+    const start=getPlanetarySatellitePosition(satellite.name,2451545.0);
+    const after=getPlanetarySatellitePosition(satellite.name,2451545.0,satellite.period);
+    assert.ok(Math.hypot(start.x-after.x,start.y-after.y,start.z-after.z)<1e-6,satellite.name);
+  }
+});
