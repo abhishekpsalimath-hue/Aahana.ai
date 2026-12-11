@@ -5,6 +5,7 @@ import Link from "next/link";
 import { createClient } from "@/lib/supabase/client";
 import AstronautCompanion from "../astronaut-companion";
 import { resolveAuthSubmissionError } from "@/lib/auth/auth-submission-error.mjs";
+import { resolveConfirmationResendResult } from "@/lib/auth/confirmation-resend-result.mjs";
 
 export default function LoginPage() {
   const [email, setEmail] = useState("");
@@ -93,19 +94,13 @@ export default function LoginPage() {
         email: email.trim().toLowerCase(),
         options: { emailRedirectTo: `${window.location.origin}/auth/callback` },
       });
-      if (error) {
-        if (error.status === 429 || error.code === "over_email_send_rate_limit") {
-          setResendCooldown(60);
-          setMessage("Please wait 60 seconds before requesting another email. Check your inbox and spam folder first.");
-        } else {
-          setMessage("We couldn't send a new link right now. Please try again in a moment.");
-        }
-      } else {
-        setResendCooldown(60);
-        setMessage("If this address has a pending confirmation, a fresh link is on its way. Check your inbox and spam folder.");
-        setCanResendConfirmation(false);
-      }
+      const feedback = resolveConfirmationResendResult(error);
+      setResendCooldown(feedback.cooldownSeconds);
+      setMessage(feedback.message);
+      setCanResendConfirmation(feedback.canResendConfirmation);
     } catch {
+      const feedback = resolveConfirmationResendResult({ code: "network_error" });
+      setResendCooldown(feedback.cooldownSeconds);
       setMessage("Connection problem. Please check your internet and try again.");
     } finally {
       setResending(false);
