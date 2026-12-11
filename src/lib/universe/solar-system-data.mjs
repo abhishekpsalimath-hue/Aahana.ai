@@ -16,6 +16,10 @@
  * underlying astronomical values to make the scene composition fit.
  */
 const DEG = Math.PI / 180;
+const AXIAL_TILTS_DEG = Object.freeze({
+  Mercury:0.034, Venus:177.36, Earth:23.44, Mars:25.19,
+  Jupiter:3.13, Saturn:26.73, Uranus:97.77, Neptune:28.32,
+});
 const CENTURY_DAYS = 36525;
 const J2000 = 2451545.0;
 
@@ -47,6 +51,7 @@ export const SOLAR_SYSTEM_PLANETS = Object.freeze(rows.map((row) => {
     semiMajorAxisAu,eccentricity,inclinationDeg,meanLongitudeDeg,
     longitudeOfPerihelionDeg,ascendingNodeDeg,
     positionReference: name === "Earth" ? "Earth-Moon barycentre approximation" : "planetary centre",
+    axialTiltDeg: AXIAL_TILTS_DEG[name],
     rates:Object.freeze({
       semiMajorAxisRate,eccentricityRate,inclinationRate,meanLongitudeRate,
       longitudeOfPerihelionRate,ascendingNodeRate,
