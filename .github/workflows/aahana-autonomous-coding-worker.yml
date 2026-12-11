@@ -19,7 +19,9 @@ jobs:
   coding:
     name: coding
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    # The claim lease is 15 minutes. Keep coding bounded to 12 minutes so
+    # finalization has a 3-minute safety window before the lease can expire.
+    timeout-minutes: 12
     outputs:
       has_task: ${{ steps.claim.outputs.has_task }}
       task_id: ${{ steps.claim.outputs.task_id }}
