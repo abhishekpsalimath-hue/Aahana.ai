@@ -233,4 +233,27 @@ end;
 $$;
 
 reset role;
+
+-- Anonymous callers must not execute the owner-scoped approval RPC.
+set role anon;
+do $
+declare
+  v_blocked boolean := false;
+begin
+  begin
+    perform public.flow_record_approval(
+      '10000000-0000-4000-8000-000000000001',
+      'approved',
+      'anonymous approval attempt'
+    );
+  exception when insufficient_privilege then
+    v_blocked := true;
+  end;
+  if not v_blocked then
+    raise exception 'Anonymous caller executed flow_record_approval';
+  end if;
+end;
+$;
+reset role;
+
 select 'Flow approval audit guard: PASS' as result;
