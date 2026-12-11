@@ -4,6 +4,7 @@ on:
   pull_request:
     branches:
       - main
+      - perf/aahana-post-login-and-universe-20261210
       - feat/assistance-integrated-tools
       - feat/assistance-live-preview
       - feat/creative-image-video-foundation
@@ -44,6 +45,7 @@ on:
       - "package.json"
   push:
     branches:
+      - fix/universe-presence-forward-motion-20261210
       - feat/interactive-experience-lab
       - feat/aahana-contextual-interaction-cards
       - feat/experience-lab-live-assistant
@@ -64,6 +66,7 @@ on:
       - "src/app/api/videos/**"
       - "src/app/assistant-workspace.jsx"
       - "src/components/universe-scene.jsx"
+      - "src/components/aahana-universe-environment.jsx"
       - "src/lib/build/**"
       - "src/lib/creative/**"
       - "src/lib/security/**"
