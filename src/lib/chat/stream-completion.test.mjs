@@ -120,3 +120,40 @@ test("deduplicates concurrent and repeated provider finish notifications", async
   await Promise.all([first, second, finalize(options)]);
   assert.deepEqual(calls, ["persist", "close"]);
 });
+
+
+test("deduplicates persistence failures and reports the failure once", async () => {
+  const finalize = createAssistantStreamFinalizer();
+  const calls = [];
+  const failure = new Error("one persistence failure");
+  const options = {
+    reply: "Aahana response",
+    persist: async () => { calls.push("persist"); throw failure; },
+    onPersistenceError: (error) => calls.push(error),
+    close: () => calls.push("close"),
+  };
+  const first = finalize(options);
+  const second = finalize(options);
+  assert.equal(first, second);
+  await Promise.all([first, second, finalize(options)]);
+  assert.deepEqual(calls, ["persist", failure, "close"]);
+});
+
+test("deduplicates empty-reply completion without attempting persistence", async () => {
+  const finalize = createAssistantStreamFinalizer();
+  const calls = [];
+  const options = {
+    reply: "  ",
+    persist: async () => calls.push("persist"),
+    close: () => calls.push("close"),
+  };
+  await Promise.all([finalize(options), finalize(options), finalize(options)]);
+  assert.deepEqual(calls, ["close"]);
+});
+
+test("rejects a non-function cancellation guard", async () => {
+  await assert.rejects(
+    finishAssistantStream({ reply: "reply", persist: async () => {}, shouldClose: true, close() {} }),
+    /must be functions/,
+  );
+});
