@@ -63,6 +63,11 @@ export const PLANETARY_SATELLITE_MEAN_ELEMENTS = Object.freeze([
   {name:"Dione",parent:"Saturn",a:377700,e:.002,omega:116,M:212,i:0,node:0,period:2.736916,radius:561.4,frame:"Laplace"},
   {name:"Rhea",parent:"Saturn",a:527200,e:.001,omega:44.3,M:31.5,i:.3,node:133.7,period:4.517503,radius:763.8,frame:"Laplace"},
   {name:"Titan",parent:"Saturn",a:1221900,e:.029,omega:78.3,M:11.7,i:.3,node:78.6,period:15.945448,radius:2574.73,frame:"Laplace"},
+  {name:"Miranda",parent:"Uranus",a:129846,e:.001,omega:154.8,M:73,i:4.4,node:100.9,period:1.413479,radius:235.8,frame:"equatorial"},
+  {name:"Ariel",parent:"Uranus",a:190929,e:.001,omega:9.6,M:193.5,i:0,node:0,period:2.520379,radius:578.9,frame:"equatorial"},
+  {name:"Umbriel",parent:"Uranus",a:265986,e:.004,omega:183.4,M:253,i:.1,node:174.8,period:4.144177,radius:584.7,frame:"equatorial"},
+  {name:"Titania",parent:"Uranus",a:436298,e:.002,omega:184,M:68.1,i:.1,node:29.5,period:8.705869,radius:788.9,frame:"equatorial"},
+  {name:"Oberon",parent:"Uranus",a:583511,e:.002,omega:132.2,M:143.6,i:.1,node:76.8,period:13.463237,radius:761.4,frame:"equatorial"},
   {name:"Triton",parent:"Neptune",a:354800,e:0,omega:0,M:63,i:157.3,node:177.7,period:5.8792,radius:1353.4,frame:"equatorial"},
 ].map((entry)=>Object.freeze({...entry,epochJulianDate:2451545.0,source:"JPL Planetary Satellite Mean Elements"})));
 
