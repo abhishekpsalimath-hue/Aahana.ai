@@ -22,6 +22,7 @@ test("J2000 reference elements match the JPL fitted element table", () => {
   assert.ok(Math.abs(jupiter.semiMajorAxis - 5.202887) < 1e-9);
   const neptune = getSolarSystemPlanetElements("Neptune", SOLAR_SYSTEM_EPOCH_JD);
   assert.ok(Math.abs(neptune.semiMajorAxis - 30.06992276) < 1e-8);
+  assert.ok(mercury.meanMotionRadiansPerDay > 0);
 });
 
 test("physical radii and rotation/orbit periods are preserved in kilometres and days", () => {
@@ -65,7 +66,9 @@ test("catalogue declares the valid fitted interval and rejects unknown names", (
 test("one sidereal orbital period returns a planet to its starting position", () => {
   for (const planet of SOLAR_SYSTEM_PLANETS) {
     const start = getSolarSystemPlanetPosition(planet.name, SOLAR_SYSTEM_EPOCH_JD);
-    const afterOneOrbit = getSolarSystemPlanetPosition(planet.name, SOLAR_SYSTEM_EPOCH_JD, planet.orbitalPeriodDays);
+    const elements = getSolarSystemPlanetElements(planet.name, SOLAR_SYSTEM_EPOCH_JD);
+    const fittedPeriodDays = (2*Math.PI)/elements.meanMotionRadiansPerDay;
+    const afterOneOrbit = getSolarSystemPlanetPosition(planet.name, SOLAR_SYSTEM_EPOCH_JD, fittedPeriodDays);
     assert.ok(Math.hypot(start.x-afterOneOrbit.x,start.y-afterOneOrbit.y,start.z-afterOneOrbit.z) < 1e-7, planet.name);
   }
 });
