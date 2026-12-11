@@ -142,10 +142,10 @@ test("reconciled ledger preserves every legacy writable ID and archives Student 
     "IMG-02", "VID-04", "FILE-03", "AUTH-02", "AUTH-03", "REL-01",
   ];
   const activeIds = activeMarkdown.split(/\r?\n/)
-    .filter((line) => /^\\|\\s*[A-Z]+-\\d{2}\\s*\\|/.test(line))
+    .filter((line) => /^\|\s*[A-Z]+-\d{2}\s*\|/.test(line))
     .map((line) => line.split("|")[1].trim());
   const reserveIds = reserveMarkdown.split(/\r?\n/)
-    .filter((line) => /^\\|\\s*[A-Z]+-\\d{2}\\s*\\|/.test(line))
+    .filter((line) => /^\|\s*[A-Z]+-\d{2}\s*\|/.test(line))
     .map((line) => line.split("|")[1].trim());
 
   for (const id of legacyWritableIds) {
