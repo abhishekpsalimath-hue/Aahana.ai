@@ -17,8 +17,9 @@ grant usage on schema auth to authenticated;
 grant execute on function auth.uid() to authenticated;
 
 \ir ../migrations/20261205195430_flow_shield_persistent_audit_v1.sql
-\ir ../migrations/20261205210000_flow_approval_audit_rpc_only.sql
-\ir ../migrations/20261205211000_flow_shield_child_owner_policies.sql
+\ir ../migrations/20261205202416_flow_approval_audit_rpc_only.sql
+\ir ../migrations/20261205202420_flow_shield_child_owner_policies.sql
+\ir ../migrations/20261211090000_flow_block_owner_self_approval_v1.sql
 
 grant select, insert, update on public.flow_workflows to authenticated;
 grant select, insert on public.flow_approval_events to authenticated;
@@ -64,6 +65,8 @@ declare
   v_count integer;
   v_blocked_child boolean := false;
   v_submit_blocked boolean := false;
+  v_approval_blocked boolean := false;
+  v_workflow_status text;
   v_archived_submit_blocked boolean := false;
 begin
   begin
@@ -84,14 +87,24 @@ begin
     raise exception 'Direct authenticated approval-event insertion was not blocked';
   end if;
 
-  v_result := public.flow_record_approval(
-    '10000000-0000-4000-8000-000000000001',
-    'approved',
-    'Owner-approved through the audited procedure'
-  );
+  begin
+    perform public.flow_record_approval(
+      '10000000-0000-4000-8000-000000000001',
+      'approved',
+      'Owner self-approval must be blocked'
+    );
+  exception when insufficient_privilege then
+    v_approval_blocked := true;
+  end;
+  if not v_approval_blocked then
+    raise exception 'Workflow owner was allowed to approve their own workflow';
+  end if;
 
-  if v_result->>'workflowStatus' <> 'approved' then
-    raise exception 'Approval RPC did not transition the workflow';
+  select status into v_workflow_status
+  from public.flow_workflows
+  where id = '10000000-0000-4000-8000-000000000001';
+  if v_workflow_status <> 'draft' then
+    raise exception 'Blocked self-approval changed the workflow state';
   end if;
 
   select count(*) into v_count
@@ -99,22 +112,35 @@ begin
   where workflow_id = '10000000-0000-4000-8000-000000000001'
     and user_id = auth.uid()
     and decision = 'approved';
-
-  if v_count <> 1 then
-    raise exception 'Approval RPC did not persist exactly one owner-scoped event';
+  if v_count <> 0 then
+    raise exception 'Blocked self-approval wrote an approval event';
   end if;
 
-  begin
-    perform public.flow_record_approval(
-      '10000000-0000-4000-8000-000000000001',
-      'submitted',
-      'resubmission from approved state must be rejected'
-    );
-  exception when invalid_parameter_value then
-    v_submit_blocked := true;
-  end;
-  if not v_submit_blocked then
-    raise exception 'An approved workflow was allowed to return to pending approval';
+  v_result := public.flow_record_approval(
+    '10000000-0000-4000-8000-000000000001',
+    'submitted',
+    'Owner submits workflow for independent review'
+  );
+  if v_result->>'workflowStatus' <> 'pending_approval' then
+    raise exception 'Workflow submission did not enter pending_approval';
+  end if;
+
+  v_result := public.flow_record_approval(
+    '10000000-0000-4000-8000-000000000001',
+    'rejected',
+    'Owner rejection remains available'
+  );
+  if v_result->>'workflowStatus' <> 'rejected' then
+    raise exception 'Owner rejection did not transition workflow';
+  end if;
+
+  v_result := public.flow_record_approval(
+    '10000000-0000-4000-8000-000000000001',
+    'submitted',
+    'Resubmission after rejection is allowed'
+  );
+  if v_result->>'workflowStatus' <> 'pending_approval' then
+    raise exception 'Rejected workflow could not be resubmitted';
   end if;
 
   begin
@@ -184,7 +210,7 @@ begin
   begin
     perform public.flow_record_approval(
       '10000000-0000-4000-8000-000000000001',
-      'approved',
+      'submitted',
       'cross-owner attempt'
     );
   exception when no_data_found then
