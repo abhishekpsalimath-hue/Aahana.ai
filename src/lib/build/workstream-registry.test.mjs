@@ -112,3 +112,53 @@ test("SQL draft-claim allowlist exactly matches writable runtime registry IDs", 
   assert.deepEqual(sqlIds, runtimeWritableIds);
   assert.ok(!sqlIds.includes("student-mode"));
 });
+
+
+test("canonical active and reserve ledgers reconcile to the explicit runtime map", async () => {
+  const readLedger = async (path) => readFile(new URL(path, import.meta.url), "utf8");
+  const parseAssignments = (source) => {
+    const lines = source.split(/\\r?\\n/);
+    const headerIndex = lines.findIndex((line) => line.includes("| Stable ID | Workstream |"));
+    assert.notEqual(headerIndex, -1, "assignment table header must exist");
+    const headers = lines[headerIndex].split("|").map((value) => value.trim());
+    const idIndex = headers.indexOf("Stable ID");
+    const workstreamIndex = headers.indexOf("Workstream");
+    assert.ok(idIndex > 0 && workstreamIndex > 0, "ID and workstream columns must exist");
+    const rows = [];
+    for (let index = headerIndex + 2; index < lines.length && lines[index].trim().startsWith("|"); index += 1) {
+      const cells = lines[index].split("|").map((value) => value.trim());
+      rows.push({ id: cells[idIndex], workstream: cells[workstreamIndex] });
+    }
+    return rows;
+  };
+
+  const active = parseAssignments(await readLedger("../../../docs/AAHANA_50_ISOLATED_DAILY_ASSIGNMENTS_2026-12-10.md"));
+  const reserve = parseAssignments(await readLedger("../../../docs/AAHANA_NEXT_50_QUEUED_ASSIGNMENTS.md"));
+  const activeIds = active.map((row) => row.id);
+  const reserveIds = reserve.map((row) => row.id);
+  assert.equal(active.length, 50);
+  assert.equal(reserve.length, 50);
+  assert.equal(new Set(activeIds).size, 50, "active IDs must be unique");
+  assert.equal(new Set(reserveIds).size, 50, "reserve IDs must be unique");
+  assert.equal(activeIds.some((id) => reserveIds.includes(id)), false, "active and reserve IDs must be disjoint");
+
+  const permittedLabels = Object.keys(AAHANA_CANONICAL_WORKSTREAM_MAP).sort();
+  const allRows = [...active, ...reserve];
+  assert.deepEqual([...new Set(allRows.map((row) => row.workstream))].sort(), permittedLabels);
+  for (const { workstream } of allRows) {
+    const resolved = resolveAahanaCanonicalWorkstream(workstream);
+    assert.ok(resolved, `unknown canonical workstream: ${workstream}`);
+    if (resolved.claimable) {
+      assert.ok(getAahanaWorkstream(resolved.runtimeWorkstreamId), `missing runtime workstream: ${workstream}`);
+      assert.equal(isAahanaWorkstreamActionAllowed(resolved.runtimeWorkstreamId, "draft-change"), true);
+    } else {
+      assert.equal(resolved.runtimeWorkstreamId, null);
+      assert.equal(resolved.claimable, false);
+    }
+  }
+
+  const activeText = await readLedger("../../../docs/AAHANA_50_ISOLATED_DAILY_ASSIGNMENTS_2026-12-10.md");
+  assert.match(activeText, /\`STUDENT-01\`[\\s\\S]*?Archived only to preserve history/);
+  assert.equal(activeIds.includes("STUDENT-01"), false);
+  assert.equal(reserveIds.includes("STUDENT-01"), false);
+});
