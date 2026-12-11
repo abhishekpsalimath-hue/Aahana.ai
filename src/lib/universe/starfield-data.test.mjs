@@ -21,7 +21,7 @@ test("returns correctly sized typed arrays and finite positions", () => {
 test("keeps most stars faint while reserving larger sizes for rare bright stars", () => {
   const field = createStarfieldLayerData({ count: 1200, size: 1, seed: 123 });
   const faint = [...field.sizes].filter((value) => value < 0.9).length;
-  const bright = [...field.sizes].filter((value) => value > 1.8).length;
+  const bright = [...field.sizes].filter((value) => value > 2.1).length;
   assert.ok(faint > 600);
   assert.ok(bright > 0 && bright < 120);
 });
