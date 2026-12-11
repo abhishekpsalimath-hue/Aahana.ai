@@ -582,8 +582,10 @@ export async function POST(request) {
   const decoder = new TextDecoder();
   const reader = upstream.body.getReader();
   let fullReply = "";
+  let streamController = null;
   const parser = createSseContentParser((delta) => {
     fullReply += delta;
+    if (streamController) streamController.enqueue(encoder.encode(delta));
   });
   const finalizeAssistantStream = createAssistantStreamFinalizer();
 
@@ -591,12 +593,11 @@ export async function POST(request) {
     reader,
     signal: request.signal,
     onChunk(value, controller) {
+      streamController = controller;
       parser.push(decoder.decode(value, { stream: true }));
-      // Emit only parsed assistant deltas, preserving the provider SSE boundary.
-      // The parser callback accumulates text; enqueue the delta through a separate
-      // parser instance callback below so raw provider framing never reaches clients.
     },
     async onFinish(controller, isCancelled) {
+      streamController = controller;
       parser.push(decoder.decode());
       parser.finish();
       await finalizeAssistantStream({
