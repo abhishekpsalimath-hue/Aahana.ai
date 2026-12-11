@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { finishAssistantStream } from "./stream-completion.mjs";
+import { createAssistantStreamFinalizer, finishAssistantStream } from "./stream-completion.mjs";
 
 test("persists a completed non-empty reply before closing the stream", async () => {
   const calls = [];
@@ -104,7 +104,6 @@ test("closes when the cancellation guard itself throws", async () => {
 });
 
 test("deduplicates concurrent and repeated provider finish notifications", async () => {
-  const { createAssistantStreamFinalizer } = await import("./stream-completion.mjs");
   const finalize = createAssistantStreamFinalizer();
   const calls = [];
   let resolvePersistence;
