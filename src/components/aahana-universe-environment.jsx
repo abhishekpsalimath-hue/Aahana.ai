@@ -6,7 +6,7 @@ import { getUniverseRenderProfile } from "@/lib/universe/render-quality.mjs";
 import { shouldRenderUniverseFrame, shouldScheduleStaticUniverseRedraw, shouldScheduleUniverseFrame } from "@/lib/universe/frame-policy.mjs";
 import { createCosmicDustField } from "@/lib/universe/cosmic-dust-field.mjs";
 import { createStarfieldLayerData } from "@/lib/universe/starfield-data.mjs";
-import { getKeplerianOrbitPath, getKeplerianPosition } from "@/lib/universe/orbital-mechanics.mjs";
+import { getKeplerianPosition } from "@/lib/universe/orbital-mechanics.mjs";
 import { SOLAR_SYSTEM_PLANETS, getSolarSystemPlanetElements, getSolarSystemPlanetPosition } from "@/lib/universe/solar-system-data.mjs";
 import { MOON_MEAN_ELEMENTS, getMoonMeanPosition } from "@/lib/universe/satellite-data.mjs";
 
@@ -490,7 +490,7 @@ if(uSurfaceStyle<.5){
     const atmosphereF=makeAtmosphere(planetF,0xff6b37,1.045);
     planetA.userData.universeName = "Violet planet";
     planetB.userData.universeName = "Ocean planet";
-    moon.userData.universeName = "Moon";
+    moon.userData.universeName = "Fictional exoplanet moon";
     planetC.userData.universeName = "Azure gas giant";
     planetD.userData.universeName = "Violet terrestrial world";
     moonC.userData.universeName = "Outer moon";
