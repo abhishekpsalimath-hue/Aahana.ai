@@ -812,7 +812,7 @@ if(uSurfaceStyle<.5){
     // reference planes are attached to the parent spin frame for a readable illustration;
     // this is not a substitute for a full pole/precession transform or Horizons.
     const renderedSatelliteEntries = [];
-    const satelliteOrbitScale = {Mars:.00005,Jupiter:.00000058,Saturn:.00000058,Neptune:.0000012};
+    const satelliteOrbitScale = {Mars:.00005,Jupiter:.00000058,Saturn:.00000058,Uranus:.0000014,Neptune:.0000012};
     PLANETARY_SATELLITE_MEAN_ELEMENTS.forEach((satellite,index)=>{
       const parentEntry=solarPlanetEntries.find(({planet})=>planet.name===satellite.parent);
       if(!parentEntry) return;
