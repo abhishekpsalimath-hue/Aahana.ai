@@ -236,7 +236,7 @@ reset role;
 
 -- Anonymous callers must not execute the owner-scoped approval RPC.
 set role anon;
-do $
+do $anon_test$
 declare
   v_blocked boolean := false;
 begin
@@ -253,7 +253,7 @@ begin
     raise exception 'Anonymous caller executed flow_record_approval';
   end if;
 end;
-$;
+$anon_test$;
 reset role;
 
 select 'Flow approval audit guard: PASS' as result;
