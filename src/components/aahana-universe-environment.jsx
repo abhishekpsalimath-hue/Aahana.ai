@@ -8,6 +8,7 @@ import { createCosmicDustField } from "@/lib/universe/cosmic-dust-field.mjs";
 import { createStarfieldLayerData } from "@/lib/universe/starfield-data.mjs";
 import { getKeplerianOrbitPath, getKeplerianPosition } from "@/lib/universe/orbital-mechanics.mjs";
 import { SOLAR_SYSTEM_PLANETS, getSolarSystemPlanetElements, getSolarSystemPlanetPosition } from "@/lib/universe/solar-system-data.mjs";
+import { MOON_MEAN_ELEMENTS, getMoonMeanPosition } from "@/lib/universe/satellite-data.mjs";
 
 export default function AahanaUniverseEnvironment() {
   const hostRef = useRef(null);
@@ -756,30 +757,37 @@ if(uSurfaceStyle<.5){
     // Earth's Moon is shown as a companion. Its orbital path and the entire
     // scene's distance/size scales are illustrative, not a literal scale model.
     const earthEntry = solarPlanetEntries.find(({ planet }) => planet.name === "Earth");
-    const moonOrbitElements = {
-      semiMajorAxis:.42, eccentricity:.0549, inclination:5.145*Math.PI/180,
-      ascendingNode:.0, argumentOfPeriapsis:.0,
-    };
+    // JPL mean lunar elements are ecliptic-frame parameters at J2000.
+    // Their source explicitly warns against using them as a precision ephemeris.
+    // Distances are compressed to fit the deliberately non-scale scene.
+    const moonVisualScalePerKm = .34 / MOON_MEAN_ELEMENTS.semiMajorAxisKm;
+    const moonToScene = (position) => new THREE.Vector3(
+      position.x*moonVisualScalePerKm,
+      position.z*moonVisualScalePerKm,
+      position.y*moonVisualScalePerKm,
+    );
     const solarMoonOrbit = new THREE.Group();
     solarMoonOrbit.position.copy(earthEntry.orbitalFrame.position);
-    solarMoonOrbit.quaternion.setFromUnitVectors(
-      new THREE.Vector3(0,1,0),
-      new THREE.Vector3(0,Math.cos(moonOrbitElements.inclination),-Math.sin(moonOrbitElements.inclination)),
-    );
     remoteSystem.add(solarMoonOrbit);
-    const moonPath = getKeplerianOrbitPath(moonOrbitElements, compact ? 72 : 112)
-      .map(({x,y,z}) => new THREE.Vector3(x,y,z));
+    const moonPath = Array.from({length:compact?96:144},(_,index)=>moonToScene(
+      getMoonMeanPosition(
+        solarEpochJulianDate,
+        MOON_MEAN_ELEMENTS.orbitalPeriodDays*index/(compact?96:144),
+      ),
+    ));
     const moonPathGeometry = new THREE.BufferGeometry().setFromPoints(moonPath);
     solarMoonOrbit.add(new THREE.LineLoop(moonPathGeometry,new THREE.LineBasicMaterial({
       color:0xaeb9c8,transparent:true,opacity:.22,depthWrite:false,
     })));
-    const solarMoon = makePlanet(.025,0x999a9d,6,219);
+    const solarMoon = makePlanet(
+      .09*(MOON_MEAN_ELEMENTS.meanRadiusKm/6371.0084),0x999a9d,6,219,
+    );
     solarMoon.userData.universeName = "Moon";
     solarMoon.userData.universeClassification = "real-natural-satellite";
-    solarMoon.userData.visualScaleNote = "Lunar orbit and distance are compressed for legibility.";
+    solarMoon.userData.visualScaleNote = "Lunar orbit is compressed for legibility; mean elements are illustrative, not a Horizons ephemeris.";
     solarMoonOrbit.add(solarMoon);
-    const initialMoonPosition = getKeplerianPosition({ ...moonOrbitElements, meanAnomaly:0 });
-    solarMoon.position.set(initialMoonPosition.x,initialMoonPosition.y,initialMoonPosition.z);
+    const initialMoonPosition = moonToScene(getMoonMeanPosition(solarEpochJulianDate));
+    solarMoon.position.copy(initialMoonPosition);
 
     const selectableObjects = [
       planetA, planetB, moon, planetC, planetD, moonC, moonD, planetE, planetF, moonE,
@@ -1259,11 +1267,9 @@ if(uSurfaceStyle<.5){
           mesh.rotation.y = rotationDays * Math.PI * 2 / Math.abs(planet.rotationPeriodDays);
         });
         solarMoonOrbit.position.copy(earthEntry.orbitalFrame.position);
-        const moonPosition = getKeplerianPosition({
-          ...moonOrbitElements,
-          meanAnomaly: orbitalDays * Math.PI * 2 / 27.321661,
-        });
-        solarMoon.position.set(moonPosition.x,moonPosition.y,moonPosition.z);
+        solarMoon.position.copy(moonToScene(
+          getMoonMeanPosition(solarEpochJulianDate,orbitalDays),
+        ));
         pulsar.rotation.set(0, elapsed * .62, 0);
         pulsarCore.rotation.y = elapsed * .9;
         quasarDisk.rotation.z = elapsed * .16;
