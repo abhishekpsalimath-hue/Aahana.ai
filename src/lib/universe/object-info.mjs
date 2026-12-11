@@ -95,13 +95,6 @@ const universeObjects = Object.freeze({
   Umbriel: Object.freeze({title:"Umbriel",category:"Uranian natural satellite",description:"A dark, heavily cratered icy moon of Uranus. Its JPL URA182 equatorial mean orbit is illustrated.",classification:"real-object"}),
   Titania: Object.freeze({title:"Titania",category:"Uranian natural satellite",description:"The largest moon of Uranus, an icy body with large canyons and impact structures. Its JPL URA182 equatorial mean orbit is illustrated.",classification:"real-object"}),
   Oberon: Object.freeze({title:"Oberon",category:"Uranian natural satellite",description:"The outermost of Uranus's five major classical moons, heavily cratered and icy. Its JPL URA182 equatorial mean orbit is illustrated.",classification:"real-object"}),
-  Naiad: Object.freeze({title:"Naiad",category:"Neptunian natural satellite",description:"Neptune's innermost known regular moon. Its JPL NEP098 equatorial mean orbit is illustrated.",classification:"real-object"}),
-  Thalassa: Object.freeze({title:"Thalassa",category:"Neptunian natural satellite",description:"A small inner moon of Neptune in a close orbit. Its JPL NEP098 equatorial mean orbit is illustrated.",classification:"real-object"}),
-  Despina: Object.freeze({title:"Despina",category:"Neptunian natural satellite",description:"A small inner moon of Neptune, orbiting within the planet's ring region. Its JPL NEP098 equatorial mean orbit is illustrated.",classification:"real-object"}),
-  Galatea: Object.freeze({title:"Galatea",category:"Neptunian natural satellite",description:"An inner moon of Neptune that helps confine parts of the Adams ring. Its JPL NEP098 equatorial mean orbit is illustrated.",classification:"real-object"}),
-  Larissa: Object.freeze({title:"Larissa",category:"Neptunian natural satellite",description:"An irregularly shaped inner moon of Neptune. Its JPL NEP098 equatorial mean orbit is illustrated.",classification:"real-object"}),
-  Proteus: Object.freeze({title:"Proteus",category:"Neptunian natural satellite",description:"Neptune's second-largest moon, dark and irregularly shaped. Its JPL NEP098 equatorial mean orbit is illustrated.",classification:"real-object"}),
-  Hippocamp: Object.freeze({title:"Hippocamp",category:"Neptunian natural satellite",description:"A small inner moon of Neptune discovered in images from the Hubble Space Telescope. Its JPL NEP098 equatorial mean orbit is illustrated.",classification:"real-object"}),
   Triton: Object.freeze({
     title: "Triton", category: "Neptunian moon",
     description: "Neptune's large retrograde moon, likely captured from the Kuiper Belt.",
