@@ -659,7 +659,7 @@ if(uSurfaceStyle<.5){
     const addSolarOrbitGuide = (planet, orbitScale) => {
       const segments = compact ? 96 : 160;
       const points = Array.from({ length: segments }, (_, index) => {
-        const elapsedDays = planet.orbitalPeriodDays * index / segments;
+        const elapsedDays = (Math.PI*2/elements.meanMotionRadiansPerDay) * index / segments;
         return solarScenePosition(
           getSolarSystemPlanetPosition(planet.name, solarEpochJulianDate, elapsedDays),
           orbitScale,
