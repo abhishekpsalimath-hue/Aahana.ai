@@ -13,7 +13,7 @@ test("returns discovery details for every selectable celestial object", () => {
     "Ice moon",
     "Spiral galaxy",
     "Sun", "Mercury", "Venus", "Earth", "Mars", "Jupiter", "Saturn", "Uranus", "Neptune",
-    "Io", "Europa", "Ganymede", "Callisto", "Titan", "Triton",
+    "Io", "Europa", "Ganymede", "Callisto", "Titan", "Triton", "Glacial ring world", "Glacial moon",
   ]) {
     const info = getUniverseObjectInfo(name);
     assert.equal(info.title, name);
