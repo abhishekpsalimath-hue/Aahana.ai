@@ -3,7 +3,7 @@
 import { useEffect, useRef } from "react";
 import * as THREE from "three";
 import { getUniverseRenderProfile } from "@/lib/universe/render-quality.mjs";
-import { shouldScheduleUniverseFrame } from "@/lib/universe/frame-policy.mjs";
+import { shouldRenderUniverseFrame, shouldScheduleUniverseFrame } from "@/lib/universe/frame-policy.mjs";
 import { createCosmicDustField } from "@/lib/universe/cosmic-dust-field.mjs";
 import { getKeplerianMeanMotion, getKeplerianOrbitPath, getKeplerianPosition } from "@/lib/universe/orbital-mechanics.mjs";
 
@@ -1027,7 +1027,7 @@ if(uSurfaceStyle<.5){
       } else {
         frame = 0;
       }
-      if (last !== 0 && time - last < activeRenderProfile.frameIntervalMs) return;
+      if (!shouldRenderUniverseFrame({ lastFrameTime: last, currentTime: time, frameIntervalMs: activeRenderProfile.frameIntervalMs })) return;
       last = time;
       const elapsed = clock.getElapsedTime();
       if (reducedMotion) {
