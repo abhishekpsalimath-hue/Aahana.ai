@@ -5,6 +5,7 @@ import * as THREE from "three";
 import { getUniverseRenderProfile } from "@/lib/universe/render-quality.mjs";
 import { createCosmicDustField } from "@/lib/universe/cosmic-dust-field.mjs";
 import { getKeplerianMeanMotion, getKeplerianOrbitPath, getKeplerianPosition } from "@/lib/universe/orbital-mechanics.mjs";
+import { UNIVERSE_CELESTIAL_LAYOUT, UNIVERSE_PLANET_SURFACE_STYLES, getUniverseCelestialPosition } from "@/lib/universe/celestial-layout.mjs";
 
 export default function AahanaUniverseEnvironment() {
   const hostRef = useRef(null);
@@ -79,6 +80,61 @@ export default function AahanaUniverseEnvironment() {
       const material = new THREE.ShaderMaterial({transparent:true,depthWrite:false,side:THREE.DoubleSide,blending:THREE.AdditiveBlending,uniforms:{uTime:{value:0},uTint:{value:new THREE.Color(tint)},uSeed:{value:seed}},vertexShader:nebulaVertex,fragmentShader:nebulaFragment});
       const cloud = new THREE.Mesh(new THREE.PlaneGeometry(w,h),material);
       cloud.position.set(x,y,z); cloud.rotation.z=seed*.13; universe.add(cloud); nebulaMaterials.push(material);
+    });
+
+    // Layered aurora curtains add a second kind of atmospheric VFX: tall,
+    // translucent magnetic ribbons rather than more opaque nebula blobs.
+    // Three shallow depth planes create parallax while keeping draw calls low.
+    const auroraMaterials = [];
+    const auroraFragment = `varying vec2 vUv;
+      uniform float uTime;
+      uniform float uSeed;
+      float aHash(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7)) + uSeed) * 43758.5453); }
+      float aNoise(vec2 p) {
+        vec2 i = floor(p), f = fract(p);
+        f = f * f * (3.0 - 2.0 * f);
+        return mix(mix(aHash(i), aHash(i + vec2(1.0, 0.0)), f.x),
+          mix(aHash(i + vec2(0.0, 1.0)), aHash(i + vec2(1.0, 1.0)), f.x), f.y);
+      }
+      void main() {
+        vec2 p = (vUv - 0.5) * vec2(2.0, 1.0);
+        float drift = uTime * 0.012;
+        float broad = aNoise(vec2(p.x * 2.4 + uSeed, p.y * 1.8 - drift));
+        float fine = aNoise(vec2(p.x * 7.0 - drift * 1.7, p.y * 3.2 + uSeed * 2.0));
+        float folds = sin((p.x * 8.0 + broad * 4.2 + fine * 1.6) + drift * 2.0);
+        float curtains = pow(max(0.0, folds * 0.5 + 0.5), 5.5);
+        float vertical = smoothstep(-0.58, -0.12, p.y) * (1.0 - smoothstep(0.22, 0.72, p.y));
+        float edge = 1.0 - smoothstep(0.24, 1.08, abs(p.x));
+        float turbulence = smoothstep(0.18, 0.88, broad * 0.7 + fine * 0.3);
+        float veil = vertical * edge * (0.16 + curtains * 0.62) * (0.42 + turbulence * 0.58);
+        float shimmer = pow(max(0.0, sin(p.x * 19.0 + broad * 8.0 - drift * 5.0)), 14.0);
+        vec3 teal = vec3(0.10, 0.78, 0.72);
+        vec3 cyan = vec3(0.30, 0.72, 1.0);
+        vec3 lilac = vec3(0.58, 0.34, 0.94);
+        vec3 color = mix(teal, cyan, smoothstep(-0.45, 0.35, p.x + broad * 0.3));
+        color = mix(color, lilac, smoothstep(0.15, 0.82, fine + p.x * 0.12) * 0.68);
+        color += vec3(0.35, 0.7, 1.0) * shimmer * 0.18;
+        float alpha = clamp(veil * 0.24 + shimmer * vertical * edge * 0.035, 0.0, 0.19);
+        gl_FragColor = vec4(color, alpha);
+      }`;
+    const auroraLayers = compact
+      ? [[-5.5, 2.8, -48, 24, 9, 3.7], [7.0, 0.6, -59, 22, 8, 8.9]]
+      : [[-5.5, 2.8, -48, 24, 9, 3.7], [7.0, 0.6, -55, 26, 10, 8.9], [-11.0, -2.0, -64, 23, 8, 14.2]];
+    auroraLayers.forEach(([x, y, z, width, height, seed], index) => {
+      const material = new THREE.ShaderMaterial({
+        transparent: true,
+        depthWrite: false,
+        side: THREE.DoubleSide,
+        blending: THREE.AdditiveBlending,
+        uniforms: { uTime: { value: 0 }, uSeed: { value: seed } },
+        vertexShader: nebulaVertex,
+        fragmentShader: auroraFragment,
+      });
+      const curtain = new THREE.Mesh(new THREE.PlaneGeometry(width, height), material);
+      curtain.position.set(x, y, z);
+      curtain.rotation.z = (index - 1) * 0.11;
+      universe.add(curtain);
+      auroraMaterials.push(material);
     });
 
     // A distant spiral galaxy: four logarithmic arms, a bright stellar bulge,
@@ -331,13 +387,34 @@ if(uSurfaceStyle<.5){
   vec3 brightDune=mix(vec3(.62,.31,.11),vec3(1.0,.77,.42),smoothstep(.1,.8,ridge));
   diffuseColor.rgb=mix(sand,brightDune,smoothstep(.35,.78,ridge)*.52);
   diffuseColor.rgb*=.9+fineNoise*.14;
-}else{
+}else if(uSurfaceStyle<5.5){
   float ocean=planetFbm(sphereDir*vec3(9.0,15.0,9.0)+uSurfaceSeed*4.0);
   float current=sin(sphereDir.y*31.0+uSurfaceTime*.04+ocean*5.0);
   float shallows=smoothstep(.48,.7,ocean+current*.035);
   vec3 abyss=mix(vec3(.008,.045,.13),vec3(.015,.19,.34),ocean);
   vec3 shallowsColor=mix(vec3(.02,.31,.42),vec3(.22,.68,.72),fineNoise);
   diffuseColor.rgb=mix(abyss,shallowsColor,shallows);
+}else if(uSurfaceStyle<6.5){
+  float crystal=planetFbm(sphereDir*vec3(18.0,29.0,18.0)+uSurfaceSeed*2.0);
+  float facets=planetFbm(sphereDir*vec3(37.0,21.0,37.0)+uSurfaceSeed*5.0);
+  float veins=pow(1.0-abs(planetNoise(sphereDir*vec3(52.0,34.0,52.0)+uSurfaceSeed*7.0)-.5)*2.0,9.0);
+  float aurora=smoothstep(.56,.86,planetFbm(sphereDir*vec3(7.0,24.0,7.0)+uSurfaceSeed*3.0));
+  vec3 obsidian=mix(vec3(.018,.045,.09),vec3(.035,.13,.2),crystal);
+  vec3 sapphire=mix(vec3(.08,.34,.52),vec3(.34,.25,.68),facets);
+  vec3 opal=mix(vec3(.48,.78,.82),vec3(.82,.91,.98),fineNoise);
+  diffuseColor.rgb=mix(obsidian,sapphire,smoothstep(.28,.72,crystal));
+  diffuseColor.rgb=mix(diffuseColor.rgb,opal,veins*.62+aurora*.22);
+}else{
+  float storm=planetFbm(sphereDir*vec3(8.0,19.0,8.0)+uSurfaceSeed*3.0);
+  float bands=sin((sphereDir.y*22.0+storm*4.0+uSurfaceTime*.009)*3.14159);
+  float cyclone=planetFbm(sphereDir*vec3(25.0,8.0,25.0)+uSurfaceSeed*6.0);
+  float vortices=smoothstep(.66,.9,cyclone);
+  vec3 deepIndigo=vec3(.075,.055,.18);
+  vec3 roseCloud=vec3(.48,.18,.34);
+  vec3 champagne=vec3(.86,.62,.42);
+  vec3 cloudBands=mix(deepIndigo,roseCloud,smoothstep(-.35,.45,bands));
+  cloudBands=mix(cloudBands,champagne,vortices*.68);
+  diffuseColor.rgb=cloudBands*(.9+fineNoise*.18);
 }
 `);
         material.userData.surfaceShader=shader;
@@ -345,31 +422,31 @@ if(uSurfaceStyle<.5){
       material.customProgramCacheKey=()=>`aahana-procedural-planet-${style}-v1`;
       return new THREE.Mesh(new THREE.SphereGeometry(radius,compact?32:64,compact?24:48),material);
     };
-    const planetA=makePlanet(1.18,0x65518e,0,2.4); planetA.position.set(8.0,3.5,-21); universe.add(planetA);
+    const planetA=makePlanet(1.18,0x65518e,UNIVERSE_PLANET_SURFACE_STYLES.planetA,2.4); planetA.position.set(...getUniverseCelestialPosition("planetA", { compact })); universe.add(planetA);
     const planetRing=new THREE.Mesh(new THREE.RingGeometry(1.48,2.05,96),new THREE.MeshBasicMaterial({color:0xb69bdf,transparent:true,opacity:.36,side:THREE.DoubleSide,depthWrite:false}));
     planetRing.position.copy(planetA.position); planetRing.rotation.set(1.12,.18,-.32); universe.add(planetRing);
-    const planetB=makePlanet(1.7,0x285d70,1,8.1); planetB.position.set(-10,-2.8,-34); universe.add(planetB);
-    const moon=makePlanet(.34,0xc0a8d9,0,13.6); moon.position.set(-7.8,-1.5,-28); universe.add(moon);
+    const planetB=makePlanet(1.7,0x285d70,UNIVERSE_PLANET_SURFACE_STYLES.planetB,8.1); planetB.position.set(...getUniverseCelestialPosition("planetB", { compact })); universe.add(planetB);
+    const moon=makePlanet(.34,0xc0a8d9,0,13.6); moon.position.set(...getUniverseCelestialPosition("moonB", { compact })); universe.add(moon);
 
     // Two monumental foreground worlds establish scale and make the scene read as a
     // navigable planetary system rather than a sparse star wallpaper.
-    const planetC = makePlanet(2.15, 0x315b70, 1, 21.4);
-    planetC.position.set(-7.2, 3.7, -23.5);
+    const planetC = makePlanet(2.15, 0x315b70, UNIVERSE_PLANET_SURFACE_STYLES.planetC, 21.4);
+    planetC.position.set(...getUniverseCelestialPosition("planetC", { compact }));
     universe.add(planetC);
-    const planetD = makePlanet(2.75, 0x74558e, 0, 34.8);
-    planetD.position.set(9.4, -4.1, -31.5);
+    const planetD = makePlanet(2.75, 0x74558e, UNIVERSE_PLANET_SURFACE_STYLES.planetD, 34.8);
+    planetD.position.set(...getUniverseCelestialPosition("planetD", { compact }));
     universe.add(planetD);
 
     // Two distant worlds deliberately use different procedural surface families:
     // fractured blue ice and a dark volcanic crust cut by glowing magma fissures.
-    const planetE = makePlanet(.96, 0x8bc7df, 2, 63.2);
-    planetE.position.set(13.2, 6.1, -44.5);
+    const planetE = makePlanet(.96, 0x8bc7df, UNIVERSE_PLANET_SURFACE_STYLES.planetE, 63.2);
+    planetE.position.set(...getUniverseCelestialPosition("planetE", { compact }));
     universe.add(planetE);
-    const planetF = makePlanet(1.08, 0x8e3825, 3, 74.9);
-    planetF.position.set(-14.2, -6.2, -45.5);
+    const planetF = makePlanet(1.08, 0x8e3825, UNIVERSE_PLANET_SURFACE_STYLES.planetF, 74.9);
+    planetF.position.set(...getUniverseCelestialPosition("planetF", { compact }));
     universe.add(planetF);
     const moonE = makePlanet(.24, 0xc5e6ef, 2, 81.3);
-    moonE.position.set(14.5, 6.5, -43.8);
+    moonE.position.set(planetE.position.x + 1.55, planetE.position.y + .28, planetE.position.z + .72);
     universe.add(moonE);
 
     // Multi-band ice-and-dust rings, tilted away from the viewer for visible depth.
@@ -402,10 +479,10 @@ if(uSurfaceStyle<.5){
 
     // Small moons sit at distinct depths and follow quiet orbital paths.
     const moonC = makePlanet(.42, 0xc8c0d8, 0, 42.1);
-    moonC.position.set(-3.7, 4.9, -21.8);
+    moonC.position.set(...getUniverseCelestialPosition("moonC", { compact }));
     universe.add(moonC);
     const moonD = makePlanet(.58, 0x6c8d9c, 1, 51.7);
-    moonD.position.set(6.1, -2.2, -28.2);
+    moonD.position.set(...getUniverseCelestialPosition("moonD", { compact }));
     universe.add(moonD);
 
     // Thin Fresnel-lit atmospheric rims give the worlds a planetary horizon,
@@ -415,9 +492,9 @@ if(uSurfaceStyle<.5){
       const material = new THREE.ShaderMaterial({
         transparent:true, side:THREE.BackSide, blending:THREE.AdditiveBlending,
         depthWrite:false,
-        uniforms:{uTint:{value:new THREE.Color(tint)}},
+        uniforms:{uTint:{value:new THREE.Color(tint)},uTime:{value:0}},
         vertexShader:atmosphereVertex,
-        fragmentShader:"varying vec3 vNormal; varying vec3 vView; uniform vec3 uTint; void main(){float rim=pow(1.0-max(dot(normalize(vNormal),normalize(vView)),0.0),3.2);float glow=smoothstep(.12,.92,rim);gl_FragColor=vec4(uTint,glow*.42);}"
+        fragmentShader:"varying vec3 vNormal; varying vec3 vView; uniform vec3 uTint; uniform float uTime; void main(){float facing=max(dot(normalize(vNormal),normalize(vView)),0.0);float rim=pow(1.0-facing,3.2);float glow=smoothstep(.12,.92,rim);float limb=pow(1.0-facing,1.35);float breathe=.94+.06*sin(uTime*.42);float shimmer=.97+.03*sin(uTime*1.7+rim*18.0);vec3 edgeTint=mix(uTint,vec3(.56,.88,1.0),smoothstep(.42,.9,limb)*.24);gl_FragColor=vec4(edgeTint,glow*.42*breathe*shimmer);}"
       });
       const shell = new THREE.Mesh(new THREE.SphereGeometry(planet.geometry.parameters.radius*scale,compact?24:40,compact?18:30),material);
       shell.position.copy(planet.position);
@@ -430,11 +507,59 @@ if(uSurfaceStyle<.5){
     const atmosphereD=makeAtmosphere(planetD,0xc4a0ef,1.055);
     const atmosphereE=makeAtmosphere(planetE,0x9adff5,1.075);
     const atmosphereF=makeAtmosphere(planetF,0xff6b37,1.045);
+    const atmosphereMaterials=[atmosphereA,atmosphereB,atmosphereC,atmosphereD,atmosphereE,atmosphereF].map((shell)=>shell.material);
+    // High-altitude cloud decks add parallax and surface scale to the ocean
+    // and storm worlds without turning their atmospheric rims into opaque halos.
+    const planetaryCloudMaterials = [];
+    const planetaryCloudVertex = "varying vec2 vUv; void main(){vUv=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0);}";
+    const planetaryCloudFragment = `varying vec2 vUv;
+      uniform float uTime;
+      uniform vec3 uTint;
+      uniform float uSeed;
+      float cHash(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7))+uSeed)*43758.5453);}
+      float cNoise(vec2 p){
+        vec2 i=floor(p),f=fract(p);f=f*f*(3.0-2.0*f);
+        return mix(mix(cHash(i),cHash(i+vec2(1.0,0.0)),f.x),
+          mix(cHash(i+vec2(0.0,1.0)),cHash(i+vec2(1.0,1.0)),f.x),f.y);
+      }
+      float cFbm(vec2 p){
+        float value=0.0,amplitude=.55;
+        for(int i=0;i<4;i++){value+=cNoise(p)*amplitude;p*=2.02;amplitude*=.5;}
+        return value;
+      }
+      void main(){
+        vec2 p=vec2(vUv.x*18.0+uTime*.0025+uSeed,vUv.y*7.0);
+        float broad=cFbm(p);
+        float detail=cFbm(p*2.7+vec2(-uTime*.004,uTime*.001));
+        float stream=sin(vUv.y*46.0+broad*5.5+detail*2.0);
+        float density=broad*.68+detail*.22+stream*.045;
+        float cloud=smoothstep(.48,.69,density);
+        float wisps=smoothstep(.64,.82,detail)*.22;
+        float coverage=clamp(cloud*.78+wisps,0.0,.42);
+        float limb=pow(max(0.0,1.0-abs(vUv.y-.5)*2.0),.35);
+        gl_FragColor=vec4(uTint,coverage*limb*.42);
+      }`;
+    const makeCloudDeck = (planet, tint, seed) => {
+      const material = new THREE.ShaderMaterial({
+        transparent:true, depthWrite:false, side:THREE.FrontSide,
+        uniforms:{uTime:{value:0},uTint:{value:new THREE.Color(tint)},uSeed:{value:seed}},
+        vertexShader:planetaryCloudVertex, fragmentShader:planetaryCloudFragment,
+      });
+      const radius=planet.geometry.parameters.radius*1.012;
+      const shell=new THREE.Mesh(new THREE.SphereGeometry(radius,compact?24:40,compact?18:30),material);
+      shell.position.copy(planet.position);
+      universe.add(shell);
+      planetaryCloudMaterials.push(material);
+      return shell;
+    };
+    const oceanCloudDeck=makeCloudDeck(planetB,0xc5e7ee,5.7);
+    const stormCloudDeck=makeCloudDeck(planetD,0xe2d0ed,12.4);
+
     planetA.userData.universeName = "Violet planet";
     planetB.userData.universeName = "Ocean planet";
     moon.userData.universeName = "Moon";
-    planetC.userData.universeName = "Azure gas giant";
-    planetD.userData.universeName = "Violet terrestrial world";
+    planetC.userData.universeName = "Prismatic crystal world";
+    planetD.userData.universeName = "Storm giant";
     moonC.userData.universeName = "Outer moon";
     moonD.userData.universeName = "Ice moon";
     planetE.userData.universeName = "Glacial ring world";
@@ -543,7 +668,7 @@ if(uSurfaceStyle<.5){
 
     // A second compact solar system with two planets and a satellite.
     const remoteSystem = new THREE.Group();
-    remoteSystem.position.set(0, -8.5, -66);
+    remoteSystem.position.set(...UNIVERSE_CELESTIAL_LAYOUT.remoteSystem);
     universe.add(remoteSystem);
     const remoteStar = makeStellarBody(.58, 0xffe0a0, 0xffa64d, [0, 0, 0]);
     remoteSystem.add(remoteStar.group);
@@ -565,7 +690,7 @@ if(uSurfaceStyle<.5){
       return guide;
     };
     const innerOrbitElements = {
-      semiMajorAxis: 3.1, eccentricity: .16, inclination: .12,
+      semiMajorAxis: 3.6, eccentricity: .16, inclination: .12,
       ascendingNode: .35, argumentOfPeriapsis: .42,
     };
     const moonOrbitElements = {
@@ -573,7 +698,7 @@ if(uSurfaceStyle<.5){
       ascendingNode: .7, argumentOfPeriapsis: .2,
     };
     const outerOrbitElements = {
-      semiMajorAxis: 5.25, eccentricity: .31, inclination: .24,
+      semiMajorAxis: 8.6, eccentricity: .31, inclination: .24,
       ascendingNode: -.4, argumentOfPeriapsis: .9,
     };
     // Orbital periods now follow Kepler's third law instead of arbitrary
@@ -585,8 +710,8 @@ if(uSurfaceStyle<.5){
     makeOrbitGuide({ ...outerOrbitElements, tint: 0x6a8caa, opacity: .2 });
     const innerOrbit = new THREE.Group();
     remoteSystem.add(innerOrbit);
-    const planetG = makePlanet(.56, 0xd9a76b, 4, 92.7);
-    planetG.position.set(3.1, 0, 0);
+    const planetG = makePlanet(.56, 0xd9a76b, UNIVERSE_PLANET_SURFACE_STYLES.planetG, 92.7);
+    planetG.position.set(innerOrbitElements.semiMajorAxis, 0, 0);
     innerOrbit.add(planetG);
     const planetGMoonOrbit = new THREE.Group();
     planetGMoonOrbit.position.copy(planetG.position);
@@ -597,8 +722,8 @@ if(uSurfaceStyle<.5){
     makeOrbitGuide({ ...moonOrbitElements, tint: 0xa7d8e2, opacity: .24, parent: planetGMoonOrbit });
     const outerOrbit = new THREE.Group();
     remoteSystem.add(outerOrbit);
-    const planetH = makePlanet(.82, 0x398b9a, 5, 103.4);
-    planetH.position.set(5.25, .12, 0);
+    const planetH = makePlanet(.82, 0x398b9a, UNIVERSE_PLANET_SURFACE_STYLES.planetH, 103.4);
+    planetH.position.set(outerOrbitElements.semiMajorAxis, .12, 0);
     outerOrbit.add(planetH);
     const planetHAtmosphere = new THREE.Mesh(new THREE.SphereGeometry(.89, compact ? 20 : 32, compact ? 16 : 24),
       new THREE.MeshBasicMaterial({ color: 0x58cbdc, transparent: true, opacity: .12, side: THREE.BackSide, depthWrite: false }));
@@ -624,8 +749,8 @@ if(uSurfaceStyle<.5){
       [planetA, "Planet A — inner rocky world"],
       [planetB, "Planet B — ringed gas giant"],
       [moon, "Moon — inner system"],
-      [planetC, "Planet C — blue world"],
-      [planetD, "Planet D — outer rocky world"],
+      [planetC, "Planet C — crystal world"],
+      [planetD, "Planet D — storm giant"],
       [moonC, "Moon C — outer system"],
       [moonD, "Moon D — outer system"],
       [planetE, "Planet E — ringed world"],
@@ -663,14 +788,16 @@ if(uSurfaceStyle<.5){
       const material=new THREE.ShaderMaterial({
         transparent:true,depthWrite:false,vertexColors:true,
         uniforms:{uTime:{value:0},uOpacity:{value:opacity},uPixelRatio:{value:renderer.getPixelRatio()}},
-        vertexShader:"attribute float aSize; varying vec3 vColor; varying float vTwinkle; uniform float uTime; uniform float uPixelRatio; void main(){vColor=color;vec4 mv=modelViewMatrix*vec4(position,1.0);gl_Position=projectionMatrix*mv;gl_PointSize=clamp(aSize*uPixelRatio*(180.0/max(1.0,-mv.z)),1.0,7.0);vTwinkle=.58+.42*sin(uTime*1.4+position.x*3.7+position.y*5.1);}",
-        fragmentShader:"varying vec3 vColor; varying float vTwinkle; uniform float uOpacity; void main(){vec2 p=gl_PointCoord-.5;float d=length(p);float core=1.0-smoothstep(.015,.19,d);float rayX=1.0-smoothstep(.0,.055,abs(p.x))*smoothstep(.0,.46,abs(p.y));float rayY=1.0-smoothstep(.0,.055,abs(p.y))*smoothstep(.0,.46,abs(p.x));float sparkle=max(core,max(rayX,rayY)*.28);gl_FragColor=vec4(vColor,sparkle*uOpacity*(.62+.38*vTwinkle));}"
+        vertexShader:"attribute float aSize; varying vec3 vColor; varying float vTwinkle; varying float vBright; uniform float uTime; uniform float uPixelRatio; void main(){vColor=color;vec4 mv=modelViewMatrix*vec4(position,1.0);gl_Position=projectionMatrix*mv;gl_PointSize=clamp(aSize*uPixelRatio*(190.0/max(1.0,-mv.z)),1.0,8.5);float phase=position.x*3.7+position.y*5.1+position.z*1.9;vTwinkle=.72+.28*sin(uTime*(.55+fract(abs(position.x*7.13))*1.7)+phase);vBright=clamp(aSize*.42,0.0,1.0);}",
+        fragmentShader:"varying vec3 vColor; varying float vTwinkle; varying float vBright; uniform float uOpacity; void main(){vec2 p=gl_PointCoord-.5;float d=length(p);float halo=exp(-d*d*17.0)*(1.0-smoothstep(.22,.48,d));float core=1.0-smoothstep(.015,.13,d);float spikeX=exp(-abs(p.x)*74.0)*exp(-abs(p.y)*9.0);float spikeY=exp(-abs(p.y)*74.0)*exp(-abs(p.x)*9.0);float diffraction=(spikeX+spikeY)*vBright*.22;float alpha=(halo*.34+core*.72+diffraction)*uOpacity*vTwinkle;gl_FragColor=vec4(vColor*(1.0+vBright*.3),alpha);}"
       });
       const points=new THREE.Points(geometry,material); universe.add(points); starLayers.push({points,material,depth});
     };
-    addStarLayer(compact?520:900,-9,58,compact?1.25:1.45,.56);
-    addStarLayer(compact?280:500,-25,76,compact?.95:1.1,.38);
-    addStarLayer(compact?120:220,-48,100,compact?.8:.9,.24);
+    addStarLayer(compact?560:1040,-9,58,compact?1.25:1.45,.56);
+    addStarLayer(compact?310:560,-25,76,compact?.95:1.1,.38);
+    addStarLayer(compact?145:260,-48,100,compact?.8:.9,.24);
+    // A fourth, ultra-distant pin-star layer reinforces the sense of immense depth.
+    addStarLayer(compact?70:140,-76,118,compact?.62:.72,.18);
 
     // A restrained volumetric dust field fills the gaps between star layers.
     // One point-cloud draw call adds depth without creating hundreds of meshes.
@@ -865,6 +992,9 @@ if(uSurfaceStyle<.5){
     let dragging = false;
     let dragX = 0;
     let dragY = 0;
+    // Preserve rotational energy after release for a more tactile 3D camera.
+    let angularVelocityYaw = 0;
+    let angularVelocityPitch = 0;
     const shell = host.closest(".shell");
     const isBackgroundTarget = (target) => target === shell || target?.classList?.contains("space-background") || Boolean(target?.closest?.(".main-panel"));
     const onPointerDown = (event) => {
@@ -902,8 +1032,12 @@ if(uSurfaceStyle<.5){
         const dy = event.clientY - dragY;
         dragX = event.clientX;
         dragY = event.clientY;
-        cameraYaw -= dx * 0.004;
-        cameraPitch = THREE.MathUtils.clamp(cameraPitch + dy * 0.003, -0.7, 0.7);
+        const yawDelta = -dx * 0.004;
+        const pitchDelta = dy * 0.003;
+        cameraYaw += yawDelta;
+        cameraPitch = THREE.MathUtils.clamp(cameraPitch + pitchDelta, -0.7, 0.7);
+        angularVelocityYaw = yawDelta;
+        angularVelocityPitch = pitchDelta;
         if (event.cancelable) event.preventDefault();
         return;
       }
@@ -930,7 +1064,9 @@ if(uSurfaceStyle<.5){
     window.addEventListener("wheel", onWheel, { capture: true, passive: false });
     const onUniverseControl = (event) => {
       if (event.detail === "reset") {
-        cameraYaw = 0; cameraPitch = 0; cameraDistance = 20; cameraDistanceGoal = 20; cameraTargetGoal.set(0, 1.3, -5.5);
+        cameraYaw = 0; cameraPitch = 0; cameraDistance = 20; cameraDistanceGoal = 20;
+        angularVelocityYaw = 0; angularVelocityPitch = 0;
+        cameraTargetGoal.set(0, 1.3, -5.5);
         window.dispatchEvent(new CustomEvent("aahana-universe-selection", { detail: "" }));
       } else if (event.detail === "zoomIn") cameraDistanceGoal = Math.max(9, cameraDistanceGoal - 2);
       else if (event.detail === "zoomOut") cameraDistanceGoal = Math.min(32, cameraDistanceGoal + 2);
@@ -974,6 +1110,7 @@ if(uSurfaceStyle<.5){
     const resize = () => {
       const width = Math.max(1, host.clientWidth);
       const height = Math.max(1, host.clientHeight);
+      syncCelestialLayout();
       activeRenderProfile = readRenderProfile();
       renderer.setPixelRatio(activeRenderProfile.pixelRatio);
       const pixelRatio = renderer.getPixelRatio();
@@ -987,6 +1124,30 @@ if(uSurfaceStyle<.5){
       camera.aspect = width / height;
       camera.fov = compact ? 48 : 43;
       camera.updateProjectionMatrix();
+    };
+    const syncCelestialLayout = () => {
+      const place = (object, key) => object.position.set(...getUniverseCelestialPosition(key, { compact }));
+      place(planetA, "planetA");
+      place(planetB, "planetB");
+      place(moon, "moonB");
+      place(planetC, "planetC");
+      place(planetD, "planetD");
+      place(planetE, "planetE");
+      place(planetF, "planetF");
+      place(moonC, "moonC");
+      place(moonD, "moonD");
+      planetRing.position.copy(planetA.position);
+      ringsC.position.copy(planetC.position);
+      ringsD.position.copy(planetD.position);
+      ringsE.position.copy(planetE.position);
+      atmosphereA.position.copy(planetA.position);
+      atmosphereB.position.copy(planetB.position);
+      atmosphereC.position.copy(planetC.position);
+      atmosphereD.position.copy(planetD.position);
+      atmosphereE.position.copy(planetE.position);
+      atmosphereF.position.copy(planetF.position);
+      asteroidField.position.copy(planetC.position);
+      moonE.position.set(planetE.position.x + 1.55, planetE.position.y + .28, planetE.position.z + .72);
     };
     const observer = new ResizeObserver(resize);
     observer.observe(host);
@@ -1009,8 +1170,18 @@ if(uSurfaceStyle<.5){
       if (disposed || contextLost || document.hidden || !inView) { frame = 0; return; }
       frame = requestAnimationFrame(draw);
       if (time - last < activeRenderProfile.frameIntervalMs) return;
+      const frameScale = last ? Math.min((time - last) / 16.67, 2) : 1;
       last = time;
       const elapsed = clock.getElapsedTime();
+      if (!dragging && !reducedMotion) {
+        cameraYaw += angularVelocityYaw * frameScale;
+        cameraPitch = THREE.MathUtils.clamp(cameraPitch + angularVelocityPitch * frameScale, -0.7, 0.7);
+        const inertia = Math.pow(0.88, frameScale);
+        angularVelocityYaw *= inertia;
+        angularVelocityPitch *= inertia;
+        if (Math.abs(angularVelocityYaw) < 0.00004) angularVelocityYaw = 0;
+        if (Math.abs(angularVelocityPitch) < 0.00004) angularVelocityPitch = 0;
+      }
       pointer.x += (pointer.tx - pointer.x) * 0.035;
       pointer.y += (pointer.ty - pointer.y) * 0.035;
       cameraTarget.lerp(cameraTargetGoal, 0.045);
@@ -1029,6 +1200,11 @@ if(uSurfaceStyle<.5){
         universe.rotation.y = Math.sin(elapsed * 0.035) * 0.018 + pointer.x * 0.035;
         universe.rotation.x = Math.sin(elapsed * 0.025) * 0.009 - pointer.y * 0.025;
         nebulaMaterials.forEach((material, index) => { material.uniforms.uTime.value = elapsed + index * 7.0; });
+        auroraMaterials.forEach((material, index) => { material.uniforms.uTime.value = elapsed + index * 11.0; });
+        atmosphereMaterials.forEach((material, index) => { material.uniforms.uTime.value = elapsed + index * 2.3; });
+        planetaryCloudMaterials.forEach((material, index) => { material.uniforms.uTime.value = elapsed + index * 9.0; });
+        oceanCloudDeck.rotation.y = elapsed * .009;
+        stormCloudDeck.rotation.y = -elapsed * .006;
         galaxyMaterial.uniforms.uTime.value = elapsed;
         ellipticalGalaxyMaterial.uniforms.uTime.value = elapsed;
         barredGalaxy.userData.galaxyMaterial.uniforms.uTime.value = elapsed;
