@@ -108,17 +108,18 @@ export async function generateAahanaCodeEdits({
   if ((env.AAHANA_AI_PROVIDER || "groq").toLowerCase() !== "groq") {
     throw new Error("The autonomous coding agent is restricted to Aahana's configured Groq provider.");
   }
-  // A configuration flag alone cannot prove a durable, atomic spend reservation.
-  // Keep paid inference unconditionally disabled until the ledger is implemented and audited.
-  if (!DURABLE_SPEND_LEDGER_AVAILABLE || env.AAHANA_GROQ_SPEND_AUTHORIZED !== "true") {
-    throw new Error("Groq inference is disabled until durable spend controls and explicit founder authorization are implemented.");
-  }
+
   if (!task || !proposal || task.workstream !== proposal.workstream ||
       task.idempotencyKey !== proposal.idempotencyKey ||
       !Array.isArray(writablePathPrefixes) || writablePathPrefixes.length < 1) {
     throw new TypeError("A canonical daily task and workstream policy are required.");
   }
   const context = validateContextFiles(contextFiles, task.workstream);
+  // A configuration flag alone cannot prove a durable, atomic spend reservation.
+  // Keep paid inference unconditionally disabled until the ledger is implemented and audited.
+  if (!DURABLE_SPEND_LEDGER_AVAILABLE || env.AAHANA_GROQ_SPEND_AUTHORIZED !== "true") {
+    throw new Error("Groq inference is disabled until durable spend controls and explicit founder authorization are implemented.");
+  }
   const apiKey = requireEnv(env, "GROQ_API_KEY");
   const model = requireEnv(env, "AAHANA_MODEL");
   const timeout = AbortSignal.timeout(45_000);
