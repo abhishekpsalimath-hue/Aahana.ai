@@ -8,6 +8,10 @@
  */
 import { getKeplerianPosition } from "./orbital-mechanics.mjs";
 
+// JPL GM values: Moon 4902.800 km^3/s^2; Earth 398600.436 km^3/s^2.
+// Their ratio converts the Earth–Moon barycentre to the geocentre.
+export const EARTH_MOON_GM_RATIO = 4902.800 / 398600.436;
+
 export const MOON_MEAN_ELEMENTS = Object.freeze({
   name:"Moon",
   epochJulianDate:2451545.0,
