@@ -8,7 +8,7 @@ import { createCosmicDustField } from "@/lib/universe/cosmic-dust-field.mjs";
 import { createStarfieldLayerData } from "@/lib/universe/starfield-data.mjs";
 import { getKeplerianPosition } from "@/lib/universe/orbital-mechanics.mjs";
 import { SOLAR_SYSTEM_PLANETS, getSolarSystemPlanetElements, getSolarSystemPlanetPosition } from "@/lib/universe/solar-system-data.mjs";
-import { MOON_MEAN_ELEMENTS, getMoonMeanPosition } from "@/lib/universe/satellite-data.mjs";
+import { EARTH_MOON_GM_RATIO, MOON_MEAN_ELEMENTS, getMoonMeanPosition } from "@/lib/universe/satellite-data.mjs";
 
 export default function AahanaUniverseEnvironment() {
   const hostRef = useRef(null);
@@ -803,7 +803,7 @@ if(uSurfaceStyle<.5){
     const initialMoonPosition = moonToScene(getMoonMeanPosition(solarEpochJulianDate));
     // JPL's planetary Earth row is the Earth–Moon barycentre. Offset the
     // rendered Earth centre by the GM mass ratio so the Moon remains geocentric.
-    const earthMoonMassRatio = 4902.800 / 398600.436;
+    const earthMoonMassRatio = EARTH_MOON_GM_RATIO;
     earthEntry.orbitalFrame.position.addScaledVector(initialMoonPosition,-earthMoonMassRatio);
     solarMoonOrbit.position.copy(earthEntry.orbitalFrame.position);
     solarMoon.position.copy(initialMoonPosition);
