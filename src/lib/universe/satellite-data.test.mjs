@@ -73,5 +73,7 @@ test("satellite physical radii use JPL values and identify estimated values",()=
   assert.equal(byName.Triton.radius,1352.6);
   assert.equal(byName.Amalthea.radius,83.5);
   assert.equal(byName.Naiad.radius,29);
+  assert.equal(byName.Pan.radius,14);
+  assert.equal(byName.Proteus.radius,208);
   assert.equal(byName.Hippocamp.radiusQuality,"estimated");
 });
