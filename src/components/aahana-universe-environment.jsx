@@ -1000,6 +1000,8 @@ if(uSurfaceStyle<.5){
       camera.aspect = width / height;
       camera.fov = compact ? 48 : 43;
       camera.updateProjectionMatrix();
+      // Reduced-motion mode has no animation loop, so redraw the static scene after layout changes.
+      requestDraw();
     };
     const observer = new ResizeObserver(resize);
     observer.observe(host);
