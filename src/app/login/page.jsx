@@ -71,7 +71,7 @@ export default function LoginPage() {
         if (sessionError || !sessionData.session) {
           setMessage("Your sign-in was accepted, but the session could not be confirmed in this browser. Please try again.");
         } else {
-          // Use a full document navigation so the server receives the latest auth cookies.
+          // Continue through the App Router after confirming the browser session is available.
           router.replace("/");
         }
       } else {
