@@ -20,6 +20,7 @@ grant execute on function auth.uid() to authenticated;
 \ir ../migrations/20261205202416_flow_approval_audit_rpc_only.sql
 \ir ../migrations/20261205202420_flow_shield_child_owner_policies.sql
 \ir ../migrations/20261211090000_flow_block_owner_self_approval_v1.sql
+\ir flow-block-owner-self-approval-v1.sql
 
 grant select, insert, update on public.flow_workflows to authenticated;
 grant select, insert on public.flow_approval_events to authenticated;
