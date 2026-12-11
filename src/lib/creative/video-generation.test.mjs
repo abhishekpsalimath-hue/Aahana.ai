@@ -198,3 +198,33 @@ test("accepts only HTTPS MP4 artifacts from documented video-provider output hos
     assert.equal(parseTrustedVideoArtifactUrl(value), null, String(value));
   }
 });
+
+
+test("provider diagnostics retain bounded status codes and discard provider-supplied free text", async () => {
+  const { getSafeVideoProviderDiagnostics } = await import("./video-generation.mjs");
+  const diagnostics = getSafeVideoProviderDiagnostics({
+    status: 429,
+    state: "Failed",
+    errorCode: "quota_exceeded",
+    message: "Bearer secret-token signed-url=https://private.invalid/video.mp4",
+  });
+  assert.deepEqual(diagnostics, {
+    httpStatus: 429,
+    providerState: "Failed",
+    providerErrorCode: "quota_exceeded",
+  });
+  assert.doesNotMatch(JSON.stringify(diagnostics), /secret-token|private\.invalid|Bearer/);
+});
+
+test("provider diagnostics reject malformed status, state and error-code values", async () => {
+  const { getSafeVideoProviderDiagnostics } = await import("./video-generation.mjs");
+  assert.deepEqual(getSafeVideoProviderDiagnostics({
+    status: 999,
+    state: "Failed\nprovider detail",
+    errorCode: "token=secret",
+  }), {
+    httpStatus: null,
+    providerState: "unknown",
+    providerErrorCode: "unclassified",
+  });
+});
