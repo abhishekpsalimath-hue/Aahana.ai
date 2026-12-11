@@ -147,9 +147,9 @@ test("canonical active and reserve ledgers reconcile to the explicit runtime map
   assert.deepEqual([...new Set(allRows.map((row) => row.workstream))].sort(), permittedLabels);
   for (const { workstream } of allRows) {
     const resolved = resolveAahanaCanonicalWorkstream(workstream);
-    assert.ok(resolved, \`unknown canonical workstream: \${workstream}\`);
+    assert.ok(resolved, `unknown canonical workstream: ${workstream}`);
     if (resolved.claimable) {
-      assert.ok(getAahanaWorkstream(resolved.runtimeWorkstreamId), \`missing runtime workstream: \${workstream}\`);
+      assert.ok(getAahanaWorkstream(resolved.runtimeWorkstreamId), `missing runtime workstream: ${workstream}`);
       assert.equal(isAahanaWorkstreamActionAllowed(resolved.runtimeWorkstreamId, "draft-change"), true);
     } else {
       assert.equal(resolved.runtimeWorkstreamId, null);
