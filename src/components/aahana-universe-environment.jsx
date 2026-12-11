@@ -809,7 +809,7 @@ if(uSurfaceStyle<.5){
         });
       }
 
-      solarPlanetEntries.push({ planet, mesh, orbitalFrame, axialFrame, orbitScale });
+      solarPlanetEntries.push({ planet, mesh, orbitalFrame, axialFrame, orbitScale, visualRadius });
     });
 
     // Earth's Moon is shown as a companion. Its orbital path and the entire
@@ -818,7 +818,7 @@ if(uSurfaceStyle<.5){
     // JPL mean lunar elements are ecliptic-frame parameters at J2000.
     // Their source explicitly warns against using them as a precision ephemeris.
     // Distances are compressed to fit the deliberately non-scale scene.
-    const moonVisualScalePerKm = .34 / MOON_MEAN_ELEMENTS.semiMajorAxisKm;
+    const moonVisualScalePerKm = earthEntry.visualRadius / earthEntry.planet.meanRadiusKm;
     const moonToScene = (position) => new THREE.Vector3(
       position.x*moonVisualScalePerKm,
       position.z*moonVisualScalePerKm,
@@ -856,11 +856,11 @@ if(uSurfaceStyle<.5){
     // reference planes are attached to the parent spin frame for a readable illustration;
     // this is not a substitute for a full pole/precession transform or Horizons.
     const renderedSatelliteEntries = [];
-    const satelliteOrbitScale = {Mars:.00005,Jupiter:.00000058,Saturn:.00000058,Uranus:.0000014,Neptune:.0000012};
+
     PLANETARY_SATELLITE_MEAN_ELEMENTS.forEach((satellite,index)=>{
       const parentEntry=solarPlanetEntries.find(({planet})=>planet.name===satellite.parent);
       if(!parentEntry) return;
-      const scale=satelliteOrbitScale[satellite.parent] || .000001;
+      const scale=parentEntry.visualRadius/parentEntry.planet.meanRadiusKm;
       const satellitePosition=(days)=> {
         const p=getPlanetarySatellitePosition(satellite.name,solarEpochJulianDate,days);
         return new THREE.Vector3(p.x*scale,p.z*scale,p.y*scale);
