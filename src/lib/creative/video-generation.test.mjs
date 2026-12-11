@@ -198,3 +198,13 @@ test("accepts only HTTPS MP4 artifacts from documented video-provider output hos
     assert.equal(parseTrustedVideoArtifactUrl(value), null, String(value));
   }
 });
+
+test("exposes saved video file metadata only for a persisted MP4 artifact", async () => {
+  const { getPersistedVideoFile } = await import("./video-generation.mjs");
+  const file = { id: "file-123", mime_type: "video/mp4", original_filename: "aahana-generated-video.mp4" };
+  assert.equal(getPersistedVideoFile({ persisted: true, file }), file);
+  assert.equal(getPersistedVideoFile({ persisted: false, file }), null);
+  assert.equal(getPersistedVideoFile({ persisted: true, file: { ...file, id: " " } }), null);
+  assert.equal(getPersistedVideoFile({ persisted: true, file: { ...file, mime_type: "text/plain" } }), null);
+  assert.equal(getPersistedVideoFile({ persisted: true, file: { ...file, original_filename: "other.mp4" } }), null);
+});
