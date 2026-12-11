@@ -498,8 +498,13 @@ if(uSurfaceStyle<.5){
     planetE.userData.universeName = "Glacial ring world";
     planetF.userData.universeName = "Volcanic lava world";
     moonE.userData.universeName = "Glacial moon";
+    [planetA,planetB,moon,planetC,planetD,moonC,moonD,planetE,planetF,moonE]
+      .forEach((body) => { body.userData.universeClassification = "fictional-concept"; });
     galaxy.userData.universeName = "Spiral galaxy";
     ellipticalGalaxy.userData.universeName = "Elliptical galaxy";
+    [galaxy,ellipticalGalaxy,barredGalaxy,irregularGalaxy,
+      clusterGalaxyA,clusterGalaxyB,clusterGalaxyC,clusterGalaxyD]
+      .forEach((body) => { body.userData.universeClassification = "scientific-illustration"; });
     // Foreground stellar systems use actual 3D emissive cores and layered coronas,
     // so important stars read differently from the distant point-star background.
     const makeStellarBody = (radius, coreColor, haloColor, position) => {
@@ -552,8 +557,12 @@ if(uSurfaceStyle<.5){
     binaryStarA.core.userData.universeClassification = "illustrative-binary-star";
     binaryStarB.core.userData.universeClassification = "illustrative-binary-star";
     binaryStarB.core.userData.universeName = "Binary system — blue companion";
+    binaryStarA.core.userData.universeClassification = "scientific-illustration";
+    binaryStarB.core.userData.universeClassification = "scientific-illustration";
     blueGiant.core.userData.universeName = "Blue giant star";
+    blueGiant.core.userData.universeClassification = "scientific-illustration";
     redGiant.core.userData.universeName = "Red giant star";
+    redGiant.core.userData.universeClassification = "scientific-illustration";
 
     // A pulsar: compact neutron-star-inspired core with opposed rotating beams.
     const pulsar = new THREE.Group();
@@ -572,6 +581,7 @@ if(uSurfaceStyle<.5){
     pulsarBeamB.rotation.x = Math.PI + .28;
     pulsar.add(pulsarBeamA, pulsarBeamB);
     pulsar.userData.universeName = "Pulsar";
+    pulsar.userData.universeClassification = "scientific-illustration";
 
     // Quasar nucleus and bipolar jets, rendered as a distant active galactic nucleus.
     const quasar = new THREE.Group();
@@ -589,6 +599,7 @@ if(uSurfaceStyle<.5){
     quasarJetB.position.y = -4.8;
     quasarJetB.rotation.z = Math.PI;
     quasar.add(quasarCore, quasarDisk, quasarJetA, quasarJetB);
+    quasar.userData.universeClassification = "scientific-illustration";
 
     // Expanding supernova remnant: layered shell and shock-front ring.
     const supernova = new THREE.Group();
@@ -602,6 +613,7 @@ if(uSurfaceStyle<.5){
       new THREE.MeshBasicMaterial({ color: 0xffc28c, transparent: true, opacity: .36, blending: THREE.AdditiveBlending, depthWrite: false }));
     supernovaShock.rotation.x = 1.05;
     supernova.add(supernovaCore, supernovaShell, supernovaShock);
+    supernova.userData.universeClassification = "scientific-illustration";
 
     // Solar-flare arcs around the blue giant; these are visual coronal loops.
     const solarFlareLoops = [];
