@@ -1,7 +1,8 @@
 import { NextResponse } from "next/server";
 import { createClient } from "@/lib/supabase/server";
 import { createSseContentParser } from "@/lib/chat/sse-content-parser.mjs";
-import { finishAssistantStream } from "@/lib/chat/stream-completion.mjs";
+import { createAssistantStreamFinalizer } from "@/lib/chat/stream-completion.mjs";
+import { createAssistantStreamSource } from "@/lib/chat/assistant-stream-source.mjs";
 import { readBoundedJson } from "@/lib/chat/bounded-json.mjs";
 import { readBoundedMultipartFormData } from "@/lib/chat/bounded-multipart.mjs";
 import { readBoundedResponseJson } from "@/lib/http/bounded-request-body.mjs";
@@ -581,60 +582,49 @@ export async function POST(request) {
   const decoder = new TextDecoder();
   const reader = upstream.body.getReader();
   let fullReply = "";
-  let clientCancelled = false;
-
-  const stream = new ReadableStream({
-    async start(controller) {
-      let finished = false;
-      const parser = createSseContentParser((delta) => {
-        fullReply += delta;
-        controller.enqueue(encoder.encode(delta));
-      });
-
-      try {
-        while (true) {
-          const { value, done } = await reader.read();
-          if (done) break;
-          parser.push(decoder.decode(value, { stream: true }));
-        }
-        parser.push(decoder.decode());
-        parser.finish();
-        if (clientCancelled || request.signal.aborted) return;
-        finished = true;
-
-        await finishAssistantStream({
-          reply: fullReply,
-          persist: async () => {
-            const { error: saveError } = await supabase.rpc("save_ai_reply", {
-              p_conversation_id: conversationId,
-              p_content: prepareAssistantReplyForPersistence(fullReply),
-            });
-            if (saveError) throw saveError;
-            const { error: updateError } = await supabase
-              .from("conversations")
-              .update({ updated_at: new Date().toISOString() })
-              .eq("id", conversationId);
-            if (updateError) throw updateError;
-          },
-          onPersistenceError: (error) => {
-            console.error("Aahana reply persistence failed:", error?.message || "unknown error");
-          },
-          close: () => controller.close(),
-        });
-      } catch (error) {
-        if (!clientCancelled && !request.signal.aborted) {
-          console.error("Aahana stream failed:", error?.message || "unknown error");
-          if (!finished) controller.error(error);
-        }
-      } finally {
-        reader.releaseLock();
-      }
-    },
-    async cancel() {
-      clientCancelled = true;
-      await reader.cancel().catch(() => {});
-    },
+  let streamController = null;
+  const parser = createSseContentParser((delta) => {
+    fullReply += delta;
+    if (streamController) streamController.enqueue(encoder.encode(delta));
   });
+  const finalizeAssistantStream = createAssistantStreamFinalizer();
+
+  const stream = new ReadableStream(createAssistantStreamSource({
+    reader,
+    signal: request.signal,
+    onChunk(value, controller) {
+      streamController = controller;
+      parser.push(decoder.decode(value, { stream: true }));
+    },
+    async onFinish(controller, isCancelled) {
+      streamController = controller;
+      parser.push(decoder.decode());
+      parser.finish();
+      await finalizeAssistantStream({
+        reply: fullReply,
+        persist: async () => {
+          const { error: saveError } = await supabase.rpc("save_ai_reply", {
+            p_conversation_id: conversationId,
+            p_content: prepareAssistantReplyForPersistence(fullReply),
+          });
+          if (saveError) throw saveError;
+          const { error: updateError } = await supabase
+            .from("conversations")
+            .update({ updated_at: new Date().toISOString() })
+            .eq("id", conversationId);
+          if (updateError) throw updateError;
+        },
+        onPersistenceError: (error) => {
+          console.error("Aahana reply persistence failed:", error?.message || "unknown error");
+        },
+        shouldClose: () => !isCancelled(),
+        close: () => controller.close(),
+      });
+    },
+    onError(error) {
+      console.error("Aahana stream failed:", error?.message || "unknown error");
+    },
+  }));
 
   return new Response(stream, {
     headers: {
