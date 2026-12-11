@@ -15,15 +15,15 @@ const signal = (index, overrides = {}) => ({
   ...overrides,
 });
 
-test("prepares up to 25 daily tasks while keeping execution disabled and serial", () => {
+test("prepares up to 50 daily tasks while keeping execution disabled and serial", () => {
   const result = createDailyAutonomousWorkBatch({
-    signals: Array.from({ length: 40 }, (_, index) => signal(index + 1)),
+    signals: Array.from({ length: 70 }, (_, index) => signal(index + 1)),
     now: 100_000,
   });
-  assert.equal(result.dailyTarget, 25);
-  assert.equal(result.proposedToday, 25);
-  assert.equal(result.tasks.length, 25);
-  assert.equal(result.tasks[0].id, "task-40");
+  assert.equal(result.dailyTarget, 50);
+  assert.equal(result.proposedToday, 50);
+  assert.equal(result.tasks.length, 50);
+  assert.equal(result.tasks[0].id, "task-70");
   assert.equal(result.maxConcurrentWorkers, 1);
   assert.equal(result.executionStarted, false);
   assert.equal(result.persistencePerformed, false);
@@ -34,6 +34,7 @@ test("respects the remaining daily quota and deduplicates open and completed tas
   const result = createDailyAutonomousWorkBatch({
     signals: [signal(21), signal(22), signal(23), signal(24), signal(25)],
     completedToday: 20,
+    dailyTarget: 25,
     openIdempotencyKeys: ["daily-25"],
     completedIdempotencyKeys: ["daily-24"],
     now: 100_000,
@@ -70,9 +71,9 @@ test("rejects duplicate identities, unsupported scopes, and invalid batch limits
     signals: [signal(1, { actionScope: "execute" })], now: 10_000,
   }), /not approved/);
   assert.throws(() => createDailyAutonomousWorkBatch({
-    signals: [signal(1)], dailyTarget: 26, now: 10_000,
-  }), /between 1 and 25/);
-  assert.equal(AAHANA_DAILY_AUTONOMOUS_TASK_TARGET, 25);
+    signals: [signal(1)], dailyTarget: 51, now: 10_000,
+  }), /between 1 and 50/);
+  assert.equal(AAHANA_DAILY_AUTONOMOUS_TASK_TARGET, 50);
 });
 
 test("does not include future-dated or already-known work", () => {

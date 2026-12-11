@@ -164,6 +164,39 @@ export function createOrchestrationTaskRepository(adapter) {
       return record;
     },
 
+    async claimNextDraftChange({ ownerId: ownerInput, workerId: workerInput, workstream, now, leaseExpiresAt } = {}) {
+      const ownerId = requireId(ownerInput, "Owner id");
+      const workerId = requireId(workerInput, "Worker id");
+      if (!AAHANA_ORCHESTRATION_WORKSTREAMS.includes(workstream) || workstream === "student-mode") {
+        throw new Error("Draft-change claims are outside the approved writable workstreams.");
+      }
+      requireTime(now, "Claim time");
+      requireTime(leaseExpiresAt, "Lease expiry");
+      if (leaseExpiresAt <= now) throw new RangeError("Lease expiry must be after claim time.");
+      if (typeof adapter.claimNextDraftChangeAtomic !== "function") {
+        throw new Error("Orchestration adapter does not support isolated draft-change claims.");
+      }
+      const result = await adapter.claimNextDraftChangeAtomic({
+        ownerId, workerId, workstream, now, leaseExpiresAt,
+        auditEvent: Object.freeze({
+          event: "task.claimed",
+          actorId: workerId,
+          actorType: "worker",
+          occurredAt: now,
+          leaseExpiresAt,
+          executionScope: "draft-change",
+        }),
+      });
+      if (result === null) return null;
+      const record = normalizeVersionedRecord(result, ownerId, result?.task?.taskId);
+      if (record.task.actionScope !== "draft-change" || record.task.state !== "claimed" ||
+          record.task.updatedAt !== now || record.task.lease?.workerId !== workerId ||
+          record.task.lease?.expiresAt !== leaseExpiresAt || record.task.workstream !== workstream) {
+        throw new Error("The atomic draft-change claim adapter returned a task outside the claim contract.");
+      }
+      return record;
+    },
+
     async transition({
       ownerId: ownerInput, taskId: taskInput, expectedRevision, event, now,
       checkpoint = null, ownerDecision = null,
