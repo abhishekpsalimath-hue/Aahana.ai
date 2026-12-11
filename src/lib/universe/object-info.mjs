@@ -100,6 +100,13 @@ const universeObjects = Object.freeze({
     description: "Neptune's large retrograde moon, likely captured from the Kuiper Belt.",
     classification: "real-object",
   }),
+  Naiad: Object.freeze({title:"Naiad",category:"Neptunian natural satellite",description:"An innermost small moon of Neptune, orbiting within the planet's ring system.",classification:"real-object"}),
+  Thalassa: Object.freeze({title:"Thalassa",category:"Neptunian natural satellite",description:"A small inner moon of Neptune with a close orbit around the ice giant.",classification:"real-object"}),
+  Despina: Object.freeze({title:"Despina",category:"Neptunian natural satellite",description:"A small inner moon of Neptune that orbits within the planet's ring region.",classification:"real-object"}),
+  Galatea: Object.freeze({title:"Galatea",category:"Neptunian natural satellite",description:"An inner moon of Neptune associated with gravitational structure in the Adams ring.",classification:"real-object"}),
+  Larissa: Object.freeze({title:"Larissa",category:"Neptunian natural satellite",description:"An irregular inner moon of Neptune, heavily cratered and close to the planet.",classification:"real-object"}),
+  Proteus: Object.freeze({title:"Proteus",category:"Neptunian natural satellite",description:"Neptune's second-largest known moon, an irregular dark body with a heavily cratered surface.",classification:"real-object"}),
+  Hippocamp: Object.freeze({title:"Hippocamp",category:"Neptunian natural satellite",description:"A small inner moon of Neptune discovered in images from the Hubble Space Telescope; its physical size is estimated.",classification:"real-object"}),
   "Fictional exoplanet moon": Object.freeze({
     title: "Fictional exoplanet moon", category: "Artistic satellite concept",
     description: "A decorative moon concept orbiting a fictional world in the background scene. It is not Earth’s Moon or a mapped natural satellite.",
