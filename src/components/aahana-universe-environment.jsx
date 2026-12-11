@@ -1027,7 +1027,7 @@ if(uSurfaceStyle<.5){
       } else {
         frame = 0;
       }
-      if (time - last < activeRenderProfile.frameIntervalMs) return;
+      if (last !== 0 && time - last < activeRenderProfile.frameIntervalMs) return;
       last = time;
       const elapsed = clock.getElapsedTime();
       if (reducedMotion) {
