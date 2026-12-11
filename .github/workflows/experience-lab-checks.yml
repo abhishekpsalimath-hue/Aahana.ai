@@ -15,6 +15,7 @@ on:
       - fix/build-preview-oidc-runtime-detection
       - integration/creative-continuity-mainline
       - fix/core-knowledge-intelligence-mainline
+      - integration/universe-starfield-motion-reduced-motion-20261211
     paths:
       - "src/app/experience-lab/**"
       - "src/app/universe-lab/**"
@@ -42,6 +43,7 @@ on:
       - "next.config.js"
       - ".github/workflows/experience-lab-checks.yml"
       - "package.json"
+  workflow_dispatch:
   push:
     branches:
       - feat/interactive-experience-lab
@@ -56,6 +58,7 @@ on:
       - feat/creative-director-multimodel-foundation
       - release/assistance-creative-mainline
       - integration/creative-continuity-mainline
+      - integration/universe-shield-flow-shared-visual-20261211
     paths:
       - "src/app/experience-lab/**"
       - "src/app/api/build/**"
