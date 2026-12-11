@@ -89,5 +89,5 @@
 
 /* Shared Universe layer: background-only treatment; existing workspace structure stays in front. */
 .page{position:relative;isolation:isolate;background:radial-gradient(ellipse at 80% 0%,rgba(33,24,47,.76),transparent 42%),#09090d}
-.page > .aahana-universe-environment{position:fixed;inset:0;z-index:0;overflow:hidden;pointer-events:none}
-.page > :not(.aahana-universe-environment){position:relative;z-index:1}
+.page > :global(.aahana-universe-environment){position:fixed;inset:0;z-index:0;overflow:hidden;pointer-events:none}
+.page > :not(:global(.aahana-universe-environment)){position:relative;z-index:1}
