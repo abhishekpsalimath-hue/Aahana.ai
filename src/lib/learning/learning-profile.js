@@ -14,9 +14,9 @@ export function validateLearningProfile(rawProfile) {
     category: matchedCategory.name,
     subject,
     gradeBand: gradeBandIds.has(rawProfile.gradeBand) ? rawProfile.gradeBand : "not-sure",
-    schoolGrade: typeof rawProfile.schoolGrade === "string" && /^[\\p{L}\\p{N} .-]{0,24}$/u.test(rawProfile.schoolGrade.trim()) ? rawProfile.schoolGrade.trim() : "",
+    schoolGrade: typeof rawProfile.schoolGrade === "string" && /^[\p{L}\p{N} .-]{0,24}$/u.test(rawProfile.schoolGrade.trim()) ? rawProfile.schoolGrade.trim() : "",
     curriculum: curriculumOptions.has(rawProfile.curriculum) ? rawProfile.curriculum : "Not specified",
-    language: typeof rawProfile.language === "string" && /^[\\p{L}\\p{N} .,'-]{1,35}$/u.test(rawProfile.language.trim()) ? rawProfile.language.trim() : "Use my language",
+    language: typeof rawProfile.language === "string" && /^[\p{L}\p{N} .,'-]{1,35}$/u.test(rawProfile.language.trim()) ? rawProfile.language.trim() : "Use my language",
     learningMode: learningModeIds.has(rawProfile.learningMode) ? rawProfile.learningMode : "adventure",
   };
 }
