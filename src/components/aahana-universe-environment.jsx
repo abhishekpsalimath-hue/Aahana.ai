@@ -684,17 +684,27 @@ if(uSurfaceStyle<.5){
 
       const ringBands = planet.name === "Saturn"
         ? [
-            [1.14,1.24,.12,0x786d5d], // D ring
-            [1.24,1.52,.22,0xb8a98e], // C ring
-            [1.53,1.94,.5,0xe2d3b5],  // B ring
-            [2.02,2.27,.34,0xcbb996], // A ring (Cassini Division left open)
-            [2.30,2.35,.2,0xa99a7f],  // F ring
+            [1.14,1.24,.1,0x786d5d],  // D ring
+            [1.24,1.52,.2,0xb8a98e],  // C ring
+            [1.53,1.94,.48,0xe2d3b5], // B ring
+            [2.02,2.27,.32,0xcbb996], // A ring; Cassini Division left open
+            [2.30,2.35,.18,0xa99a7f], // F ring
+            [2.82,3.05,.025,0x988b77],// G ring
+            [3.1,8.0,.012,0x9c927f], // diffuse E-ring region
           ]
         : planet.name === "Jupiter"
-          ? [[1.35,1.72,.055,0xb7a995]]
+          ? [[1.35,1.72,.055,0xb7a995],[1.8,2.94,.018,0x9b927f]]
           : planet.name === "Uranus"
-            ? [[1.38,1.8,.1,0x81949a]]
-            : [];
+            ? [[1.45,1.55,.045,0x687b83],[1.63,1.91,.12,0x81949a],[1.96,2.01,.2,0x596b72]]
+            : planet.name === "Neptune"
+              ? [
+                  [1.65,1.73,.025,0x8393a7], // Galle
+                  [2.14,2.16,.11,0x7d8ca0],  // Le Verrier
+                  [2.08,2.22,.025,0x8896a7], // Lassell
+                  [2.30,2.33,.02,0x8291a4],  // Arago
+                  [2.535,2.548,.08,0x9ba8b9],// Adams ring
+                ]
+              : [];
       ringBands.forEach(([inner,outer,opacity,tint]) => {
         const ring = new THREE.Mesh(
           new THREE.RingGeometry(visualRadius*inner,visualRadius*outer,compact?72:128),
@@ -706,6 +716,20 @@ if(uSurfaceStyle<.5){
         ring.rotation.x=Math.PI/2;
         axialFrame.add(ring);
       });
+      if (planet.name === "Neptune") {
+        // Adams-ring arcs are shown schematically: their orbital radius is
+        // catalogued, but these segment longitudes are not a live ephemeris.
+        const arcStarts = [.12,1.35,2.7,4.45,5.25];
+        const arcLengths = [.22,.3,.34,.2,.24];
+        arcStarts.forEach((startAngle,index) => {
+          const arc = new THREE.Mesh(
+            new THREE.RingGeometry(visualRadius*2.536,visualRadius*2.548,48,1,startAngle,arcLengths[index]),
+            new THREE.MeshBasicMaterial({color:0xc6d0dc,transparent:true,opacity:.2,side:THREE.DoubleSide,depthWrite:false}),
+          );
+          arc.rotation.x=Math.PI/2;
+          axialFrame.add(arc);
+        });
+      }
 
       solarPlanetEntries.push({ planet, mesh, orbitalFrame, axialFrame, orbitScale });
     });
