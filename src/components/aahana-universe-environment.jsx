@@ -392,17 +392,61 @@ if(uSurfaceStyle<.5){
   float bands=sin((sphereDir.y*12.0+surfaceNoise*1.8)*3.14159);
   vec3 cyanA=vec3(.20,.48,.51),cyanB=vec3(.48,.72,.72);
   diffuseColor.rgb=mix(cyanA,cyanB,smoothstep(-.35,.45,bands))*(.9+fineNoise*.12);
-}else{
+}else if(uSurfaceStyle<13.5){
   float bands=sin((sphereDir.y*19.0+surfaceNoise*2.4+uSurfaceTime*.004)*3.14159);
   float storm=planetFbm(sphereDir*vec3(15.0,6.0,15.0)+uSurfaceSeed);
   vec3 blueA=vec3(.025,.09,.32),blueB=vec3(.07,.31,.66),blueC=vec3(.22,.48,.77);
   vec3 neptune=mix(blueA,blueB,smoothstep(-.25,.5,bands));
   diffuseColor.rgb=mix(neptune,blueC,smoothstep(.72,.9,storm)*.45);
+}else if(uSurfaceStyle<14.5){
+  float sulfur=planetFbm(sphereDir*vec3(18.0,27.0,18.0)+uSurfaceSeed*4.0);
+  float lava=pow(1.0-abs(planetNoise(sphereDir*43.0+uSurfaceSeed*7.0)-.5)*2.0,9.0);
+  vec3 yellow=vec3(.82,.62,.18),orange=vec3(.72,.24,.055),sulfurWhite=vec3(.96,.84,.53);
+  diffuseColor.rgb=mix(mix(orange,yellow,sulfur),sulfurWhite,smoothstep(.68,.9,sulfur)*.48);
+  diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.10,.045,.025),smoothstep(.78,.96,lava)*.45);
+}else if(uSurfaceStyle<15.5){
+  float ice=planetFbm(sphereDir*vec3(17.0,25.0,17.0)+uSurfaceSeed*3.0);
+  float cracks=pow(1.0-abs(planetNoise(sphereDir*48.0+uSurfaceSeed*5.0)-.5)*2.0,10.0);
+  vec3 frozen=mix(vec3(.24,.42,.56),vec3(.83,.91,.96),ice);
+  diffuseColor.rgb=mix(frozen,vec3(.09,.17,.25),cracks*.52);
+}else if(uSurfaceStyle<16.5){
+  float grooves=planetFbm(sphereDir*vec3(7.0,24.0,7.0)+uSurfaceSeed*2.0);
+  float terrain=planetFbm(sphereDir*vec3(31.0,16.0,31.0)+uSurfaceSeed*6.0);
+  float band=sin(sphereDir.y*38.0+grooves*8.0);
+  diffuseColor.rgb=mix(vec3(.22,.25,.25),vec3(.72,.68,.59),smoothstep(-.4,.7,band+terrain*.2));
+}else if(uSurfaceStyle<17.5){
+  float crater=planetFbm(sphereDir*vec3(38.0,41.0,38.0)+uSurfaceSeed*5.0);
+  float albedo=planetFbm(sphereDir*vec3(12.0,17.0,12.0)+uSurfaceSeed);
+  diffuseColor.rgb=mix(vec3(.12,.13,.14),vec3(.39,.37,.33),crater*.65+albedo*.35);
+}else if(uSurfaceStyle<18.5){
+  float haze=planetFbm(sphereDir*vec3(8.0,17.0,8.0)+uSurfaceSeed*3.0+vec3(uSurfaceTime*.002,0.0,0.0));
+  float dune=planetFbm(sphereDir*vec3(24.0,7.0,24.0)+uSurfaceSeed*6.0);
+  vec3 amber=mix(vec3(.30,.12,.055),vec3(.77,.39,.16),dune);
+  diffuseColor.rgb=mix(amber,vec3(.92,.68,.42),haze*.48);
+}else if(uSurfaceStyle<19.5){
+  float frost=planetFbm(sphereDir*vec3(18.0,26.0,18.0)+uSurfaceSeed*3.0);
+  float streak=pow(1.0-abs(planetNoise(sphereDir*vec3(7.0,36.0,7.0)+uSurfaceSeed)-.5)*2.0,8.0);
+  diffuseColor.rgb=mix(vec3(.35,.39,.45),vec3(.86,.88,.9),frost);
+  diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.18,.23,.28),streak*.38);
+}else if(uSurfaceStyle<20.5){
+  float ice=planetFbm(sphereDir*vec3(22.0,31.0,22.0)+uSurfaceSeed*4.0);
+  float tigerStripe=pow(1.0-abs(planetNoise(sphereDir*vec3(35.0,5.0,35.0)+uSurfaceSeed*8.0)-.5)*2.0,9.0);
+  diffuseColor.rgb=mix(vec3(.55,.62,.68),vec3(.96,.98,1.0),ice);
+  diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.15,.25,.31),tigerStripe*.42);
+}else if(uSurfaceStyle<21.5){
+  float chaos=planetFbm(sphereDir*vec3(23.0,29.0,23.0)+uSurfaceSeed*3.0);
+  float ridge=pow(1.0-abs(planetNoise(sphereDir*47.0+uSurfaceSeed*5.0)-.5)*2.0,6.0);
+  diffuseColor.rgb=mix(vec3(.28,.30,.33),vec3(.72,.70,.65),chaos);
+  diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.82,.79,.72),ridge*.35);
+}else{
+  float regolith=planetFbm(sphereDir*vec3(34.0,28.0,34.0)+uSurfaceSeed*5.0);
+  float shadowedCrater=planetFbm(sphereDir*vec3(13.0,19.0,13.0)+uSurfaceSeed);
+  diffuseColor.rgb=mix(vec3(.12,.12,.13),vec3(.43,.41,.38),regolith*.62+shadowedCrater*.38);
 }
 `);
         material.userData.surfaceShader=shader;
       };
-      material.customProgramCacheKey=()=>`aahana-procedural-planet-${style}-v2`;
+      material.customProgramCacheKey=()=>`aahana-procedural-planet-${style}-v3`;
       return new THREE.Mesh(new THREE.SphereGeometry(radius,compact?32:64,compact?24:48),material);
     };
     const planetA=makePlanet(1.18,0x65518e,0,2.4); planetA.position.set(8.0,3.5,-21); universe.add(planetA);
@@ -828,7 +872,9 @@ if(uSurfaceStyle<.5){
       }));
       parentEntry.axialFrame.add(orbitLine);
       const radius=Math.max(.018,.09*Math.pow(satellite.radius/6371.0084,.55));
-      const mesh=makePlanet(radius,satellite.parent==="Jupiter"?0xb6a77e:satellite.parent==="Saturn"?0xb8a98d:satellite.parent==="Neptune"?0x9da7b5:0x918b82,6,401+index*7);
+      const satelliteSurfaceStyle = ({Io:14,Europa:15,Ganymede:16,Callisto:17,Titan:18,Triton:19,Enceladus:20,Miranda:21,Phobos:22,Deimos:22})[satellite.name] ?? 15;
+      const satelliteTint = ({Io:0xd3a33f,Europa:0xb9d0dc,Ganymede:0x9b9a91,Callisto:0x665e56,Titan:0xd28a4b,Triton:0x9da7b5,Enceladus:0xe0e7ed,Miranda:0x9e9b94,Phobos:0x827b73,Deimos:0x77736d})[satellite.name] ?? 0xaaa7a0;
+      const mesh=makePlanet(radius,satelliteTint,satelliteSurfaceStyle,401+index*7);
       mesh.position.copy(satellitePosition(0));
       mesh.userData.universeName=satellite.name;
       mesh.userData.universeClassification="real-natural-satellite";
