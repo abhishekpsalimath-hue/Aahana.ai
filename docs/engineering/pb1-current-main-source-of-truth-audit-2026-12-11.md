@@ -88,3 +88,13 @@ The `aahana_draft_changes` relation is absent. These results mean the database c
 ### Migration lineage comparison
 
 Supabase's migration ledger currently lists 42 applied versions. The repository `supabase/migrations` directory contains only the more recent subset plus a test file. The mismatch must be reconciled from authoritative migration artifacts/version control before a clean database can be reproducibly built. Do not fabricate replacement SQL from live catalog snapshots alone.
+
+
+## Vercel live alias verification
+
+The current Production deployment `dpl_3qGjRWrBvSCMPLibbv6VDqsQVJro` is READY on `main` at the audited commit. Vercel confirms these aliases on that deployment:
+
+- `https://aahana-ai.vercel.app`
+- `https://aahana-ai-git-main-abhishekpsalimath-8291s-projects.vercel.app`
+
+The project-domain inventory currently contains only `aahana-ai.vercel.app`; no custom `aahana.ai` domain is attached to this Vercel project. Do not claim the custom domain is live or change DNS without confirming domain ownership and the intended routing.
