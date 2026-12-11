@@ -125,3 +125,32 @@ test("consumer cancellation while an upstream read is pending releases the reade
   const reacquired = upstream.getReader();
   reacquired.releaseLock();
 });
+
+
+test("request abort while an upstream read is pending errors downstream and releases the reader lock", async () => {
+  const upstream = new ReadableStream({
+    pull() {
+      // Keep the upstream read pending until the abort cancels it.
+    },
+  });
+  const upstreamReader = upstream.getReader();
+  const abortController = new AbortController();
+  const source = createAssistantStreamSource({
+    reader: upstreamReader,
+    signal: abortController.signal,
+    onChunk() {},
+    onFinish() {
+      throw new Error("finish must not run after abort");
+    },
+  });
+  const downstream = new ReadableStream(source);
+  const client = downstream.getReader();
+  const pendingRead = client.read();
+
+  abortController.abort(new Error("request aborted during upstream read"));
+  await assert.rejects(pendingRead, /request aborted during upstream read/i);
+  await source.settled;
+
+  const reacquired = upstream.getReader();
+  reacquired.releaseLock();
+});
