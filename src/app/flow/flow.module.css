@@ -49,3 +49,9 @@
 .historyColumns article small{display:block;font-size:8px;color:#89869a;margin-top:6px}
 .historyColumns article p{font-size:9px;color:#b5b0c2;line-height:1.5;overflow-wrap:anywhere}
 @media(max-width:760px){.historyColumns{grid-template-columns:1fr}}
+
+
+/* Shared Universe layer: background-only treatment; existing workspace structure stays in front. */
+.page{position:relative;isolation:isolate;background:radial-gradient(ellipse at 80% 0%,rgba(33,24,47,.76),transparent 42%),#09090d}
+.page > :global(.aahana-universe-environment){position:fixed;inset:0;z-index:0;overflow:hidden;pointer-events:none}
+.page > :not(:global(.aahana-universe-environment)){position:relative;z-index:1}

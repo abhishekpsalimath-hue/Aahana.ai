@@ -1427,6 +1427,11 @@ export default function Home({ userEmail = "", aiEnabled = false }) {
             >×</button>
           </div>
           <span className="universe-discovery-category">{selectedUniverseInfo.category}</span>
+          <span className={`universe-discovery-status universe-discovery-status--${selectedUniverseInfo.classification || "scientific-illustration"}`}>
+            {selectedUniverseInfo.classification === "real-object" ? "Real astronomical object"
+              : selectedUniverseInfo.classification === "fictional-concept" ? "Fictional concept"
+                : "Scientific illustration"}
+          </span>
           <p>{selectedUniverseInfo.description}</p>
         </section>
       )}

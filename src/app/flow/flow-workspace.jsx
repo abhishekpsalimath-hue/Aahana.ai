@@ -1,6 +1,7 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
 import styles from "./flow.module.css";
+import AahanaUniverseEnvironment from "@/components/aahana-universe-environment";
 import { createDryRunPlan, validateWorkflow, parseWorkflowExport } from "@/lib/flow/workflow-model.mjs";
 import { suggestWorkflowTemplate } from "@/lib/flow/workflow-planner.mjs";
 import { createWorkflowDraft } from "@/lib/flow/workflow-draft.mjs";
@@ -147,6 +148,7 @@ export default function FlowWorkspace(){
   window.setTimeout(()=>URL.revokeObjectURL(url),1000);
  }
  return <main className={styles.page}>
+  <AahanaUniverseEnvironment />
   <header className={styles.top}><a className={styles.brand} href="/"><b>a</b>Aahana <i>Flow</i></a><div><span>AUTHENTICATED WORKSPACE · DRY RUN ONLY</span><a href="/">Back to Aahana</a></div></header>
   <section className={styles.hero}><div><small>● BUSINESS AUTOMATION</small><h1>Make work <em>flow.</em></h1><p>Describe the outcome. Shape the workflow. Keep people in control of every important action.</p></div><aside><b>Human-led automation</b><span>Approvals built into the flow</span></aside></section>
   <section className={styles.prompt}>

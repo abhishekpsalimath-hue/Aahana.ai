@@ -6,7 +6,9 @@ import { getUniverseRenderProfile } from "@/lib/universe/render-quality.mjs";
 import { shouldRenderUniverseFrame, shouldScheduleStaticUniverseRedraw, shouldScheduleUniverseFrame } from "@/lib/universe/frame-policy.mjs";
 import { createCosmicDustField } from "@/lib/universe/cosmic-dust-field.mjs";
 import { createStarfieldLayerData } from "@/lib/universe/starfield-data.mjs";
-import { getKeplerianMeanMotion, getKeplerianOrbitPath, getKeplerianPosition } from "@/lib/universe/orbital-mechanics.mjs";
+import { getKeplerianPosition } from "@/lib/universe/orbital-mechanics.mjs";
+import { SOLAR_SYSTEM_PLANETS, getSolarSystemPlanetElements, getSolarSystemPlanetPosition } from "@/lib/universe/solar-system-data.mjs";
+import { EARTH_MOON_GM_RATIO, MOON_MEAN_ELEMENTS, PLANETARY_SATELLITE_MEAN_ELEMENTS, getMoonMeanPosition, getPlanetarySatellitePosition } from "@/lib/universe/satellite-data.mjs";
 
 export default function AahanaUniverseEnvironment() {
   const hostRef = useRef(null);
@@ -70,6 +72,8 @@ export default function AahanaUniverseEnvironment() {
 
     const nebulaVertex = "varying vec2 vUv; void main(){vUv=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0);}";
     const nebulaFragment = "varying vec2 vUv; uniform float uTime; uniform vec3 uTint; uniform float uSeed; float hash(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7))+uSeed)*43758.5453);} float noise(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.0-2.0*f);return mix(mix(hash(i),hash(i+vec2(1.,0.)),f.x),mix(hash(i+vec2(0.,1.)),hash(i+vec2(1.,1.)),f.x),f.y);} float fbm(vec2 p){float v=0.,a=.52;for(int i=0;i<5;i++){v+=a*noise(p);p*=2.03;a*=.5;}return v;} void main(){vec2 p=(vUv-.5)*vec2(2.0,1.2);float n=fbm(p*3.2+vec2(uTime*.008,-uTime*.004));float cloud=smoothstep(.43,.82,n)*(1.0-smoothstep(.12,.82,length(p)));float wisps=pow(max(0.,fbm(p*6.0+4.0)-.48),2.0);float alpha=cloud*.42+wisps*.16;vec3 col=uTint*(.55+n*.9);gl_FragColor=vec4(col,alpha);}";
+    // Procedural nebula clouds are generic morphology/colour studies, not named
+    // catalogue nebulae or reconstructions from telescope observations.
     const nebulaMaterials = [];
     [
       [-5.8,2.1,-16,19,11,0x6032a0,2.1],
@@ -80,7 +84,9 @@ export default function AahanaUniverseEnvironment() {
     ].forEach(([x,y,z,w,h,tint,seed]) => {
       const material = new THREE.ShaderMaterial({transparent:true,depthWrite:false,side:THREE.DoubleSide,blending:THREE.AdditiveBlending,uniforms:{uTime:{value:0},uTint:{value:new THREE.Color(tint)},uSeed:{value:seed}},vertexShader:nebulaVertex,fragmentShader:nebulaFragment});
       const cloud = new THREE.Mesh(new THREE.PlaneGeometry(w,h),material);
-      cloud.position.set(x,y,z); cloud.rotation.z=seed*.13; universe.add(cloud); nebulaMaterials.push(material);
+      cloud.position.set(x,y,z); cloud.rotation.z=seed*.13;
+      cloud.userData.universeClassification = "generic-nebula-illustration";
+      universe.add(cloud); nebulaMaterials.push(material);
     });
 
     // A distant spiral galaxy: four logarithmic arms, a bright stellar bulge,
@@ -333,18 +339,114 @@ if(uSurfaceStyle<.5){
   vec3 brightDune=mix(vec3(.62,.31,.11),vec3(1.0,.77,.42),smoothstep(.1,.8,ridge));
   diffuseColor.rgb=mix(sand,brightDune,smoothstep(.35,.78,ridge)*.52);
   diffuseColor.rgb*=.9+fineNoise*.14;
-}else{
+}else if(uSurfaceStyle<5.5){
   float ocean=planetFbm(sphereDir*vec3(9.0,15.0,9.0)+uSurfaceSeed*4.0);
   float current=sin(sphereDir.y*31.0+uSurfaceTime*.04+ocean*5.0);
   float shallows=smoothstep(.48,.7,ocean+current*.035);
   vec3 abyss=mix(vec3(.008,.045,.13),vec3(.015,.19,.34),ocean);
   vec3 shallowsColor=mix(vec3(.02,.31,.42),vec3(.22,.68,.72),fineNoise);
   diffuseColor.rgb=mix(abyss,shallowsColor,shallows);
+}else if(uSurfaceStyle<6.5){
+  float craterNoise=planetFbm(sphereDir*vec3(29.0,35.0,29.0)+uSurfaceSeed*5.0);
+  float craterRims=pow(1.0-abs(planetNoise(sphereDir*54.0+uSurfaceSeed*8.0)-.5)*2.0,5.0);
+  vec3 regolith=mix(vec3(.20,.19,.18),vec3(.58,.55,.50),craterNoise);
+  diffuseColor.rgb=regolith*(.72+craterRims*.3);
+}else if(uSurfaceStyle<7.5){
+  float cloud=planetFbm(sphereDir*vec3(12.0,24.0,12.0)+uSurfaceSeed*2.0+vec3(uSurfaceTime*.008,0.0,0.0));
+  float bands=sin(sphereDir.y*22.0+cloud*5.0);
+  vec3 cloudLow=vec3(.48,.34,.19);
+  vec3 cloudHigh=vec3(.91,.79,.57);
+  diffuseColor.rgb=mix(cloudLow,cloudHigh,smoothstep(-.3,.62,bands+cloud*.22));
+}else if(uSurfaceStyle<8.5){
+  float land=planetFbm(sphereDir*vec3(8.0,13.0,8.0)+uSurfaceSeed*3.0);
+  float ocean=planetFbm(sphereDir*vec3(17.0,22.0,17.0)+uSurfaceSeed*7.0);
+  float continent=smoothstep(.47,.58,land);
+  float polar=smoothstep(.78,.96,abs(sphereDir.y));
+  float clouds=smoothstep(.66,.82,planetFbm(sphereDir*vec3(31.0,12.0,31.0)+uSurfaceTime*.006));
+  vec3 sea=mix(vec3(.008,.055,.19),vec3(.025,.24,.48),ocean);
+  vec3 landColor=mix(vec3(.12,.20,.10),vec3(.48,.39,.22),fineNoise);
+  vec3 earth=mix(sea,landColor,continent);
+  earth=mix(earth,vec3(.84,.88,.9),polar*.88);
+  diffuseColor.rgb=mix(earth,vec3(.9,.93,.96),clouds*.42);
+}else if(uSurfaceStyle<9.5){
+  float terrain=planetFbm(sphereDir*vec3(15.0,24.0,15.0)+uSurfaceSeed*3.0);
+  float dust=planetFbm(sphereDir*vec3(33.0,9.0,33.0)+uSurfaceSeed*8.0);
+  float polar=smoothstep(.82,.97,abs(sphereDir.y));
+  vec3 rust=mix(vec3(.20,.055,.025),vec3(.66,.24,.095),terrain);
+  rust=mix(rust,vec3(.82,.72,.61),polar*.85);
+  diffuseColor.rgb=rust*(.82+dust*.28);
+}else if(uSurfaceStyle<10.5){
+  float bands=sin((sphereDir.y*31.0+surfaceNoise*3.5+uSurfaceTime*.01)*3.14159);
+  float storm=planetFbm(sphereDir*vec3(18.0,7.0,18.0)+uSurfaceSeed*2.0);
+  float greatSpot=1.0-smoothstep(.08,.22,length(vec2((sphereDir.x-.24)*3.0,(sphereDir.y+.13)*7.0)));
+  vec3 bandA=vec3(.35,.20,.12),bandB=vec3(.78,.57,.37),bandC=vec3(.91,.78,.60);
+  vec3 gas=mix(bandA,bandB,smoothstep(-.3,.35,bands));
+  gas=mix(gas,bandC,smoothstep(.55,.9,storm)*.38);
+  diffuseColor.rgb=mix(gas,vec3(.62,.25,.15),greatSpot*.72);
+}else if(uSurfaceStyle<11.5){
+  float bands=sin((sphereDir.y*25.0+surfaceNoise*2.0+uSurfaceTime*.006)*3.14159);
+  float haze=planetFbm(sphereDir*vec3(13.0,5.0,13.0)+uSurfaceSeed);
+  vec3 ochre=mix(vec3(.39,.29,.17),vec3(.83,.72,.52),smoothstep(-.35,.48,bands));
+  diffuseColor.rgb=mix(ochre,vec3(.91,.83,.68),smoothstep(.64,.88,haze)*.35);
+}else if(uSurfaceStyle<12.5){
+  float bands=sin((sphereDir.y*12.0+surfaceNoise*1.8)*3.14159);
+  vec3 cyanA=vec3(.20,.48,.51),cyanB=vec3(.48,.72,.72);
+  diffuseColor.rgb=mix(cyanA,cyanB,smoothstep(-.35,.45,bands))*(.9+fineNoise*.12);
+}else if(uSurfaceStyle<13.5){
+  float bands=sin((sphereDir.y*19.0+surfaceNoise*2.4+uSurfaceTime*.004)*3.14159);
+  float storm=planetFbm(sphereDir*vec3(15.0,6.0,15.0)+uSurfaceSeed);
+  vec3 blueA=vec3(.025,.09,.32),blueB=vec3(.07,.31,.66),blueC=vec3(.22,.48,.77);
+  vec3 neptune=mix(blueA,blueB,smoothstep(-.25,.5,bands));
+  diffuseColor.rgb=mix(neptune,blueC,smoothstep(.72,.9,storm)*.45);
+}else if(uSurfaceStyle<14.5){
+  float sulfur=planetFbm(sphereDir*vec3(18.0,27.0,18.0)+uSurfaceSeed*4.0);
+  float lava=pow(1.0-abs(planetNoise(sphereDir*43.0+uSurfaceSeed*7.0)-.5)*2.0,9.0);
+  vec3 yellow=vec3(.82,.62,.18),orange=vec3(.72,.24,.055),sulfurWhite=vec3(.96,.84,.53);
+  diffuseColor.rgb=mix(mix(orange,yellow,sulfur),sulfurWhite,smoothstep(.68,.9,sulfur)*.48);
+  diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.10,.045,.025),smoothstep(.78,.96,lava)*.45);
+}else if(uSurfaceStyle<15.5){
+  float ice=planetFbm(sphereDir*vec3(17.0,25.0,17.0)+uSurfaceSeed*3.0);
+  float cracks=pow(1.0-abs(planetNoise(sphereDir*48.0+uSurfaceSeed*5.0)-.5)*2.0,10.0);
+  vec3 frozen=mix(vec3(.24,.42,.56),vec3(.83,.91,.96),ice);
+  diffuseColor.rgb=mix(frozen,vec3(.09,.17,.25),cracks*.52);
+}else if(uSurfaceStyle<16.5){
+  float grooves=planetFbm(sphereDir*vec3(7.0,24.0,7.0)+uSurfaceSeed*2.0);
+  float terrain=planetFbm(sphereDir*vec3(31.0,16.0,31.0)+uSurfaceSeed*6.0);
+  float band=sin(sphereDir.y*38.0+grooves*8.0);
+  diffuseColor.rgb=mix(vec3(.22,.25,.25),vec3(.72,.68,.59),smoothstep(-.4,.7,band+terrain*.2));
+}else if(uSurfaceStyle<17.5){
+  float crater=planetFbm(sphereDir*vec3(38.0,41.0,38.0)+uSurfaceSeed*5.0);
+  float albedo=planetFbm(sphereDir*vec3(12.0,17.0,12.0)+uSurfaceSeed);
+  diffuseColor.rgb=mix(vec3(.12,.13,.14),vec3(.39,.37,.33),crater*.65+albedo*.35);
+}else if(uSurfaceStyle<18.5){
+  float haze=planetFbm(sphereDir*vec3(8.0,17.0,8.0)+uSurfaceSeed*3.0+vec3(uSurfaceTime*.002,0.0,0.0));
+  float dune=planetFbm(sphereDir*vec3(24.0,7.0,24.0)+uSurfaceSeed*6.0);
+  vec3 amber=mix(vec3(.30,.12,.055),vec3(.77,.39,.16),dune);
+  diffuseColor.rgb=mix(amber,vec3(.92,.68,.42),haze*.48);
+}else if(uSurfaceStyle<19.5){
+  float frost=planetFbm(sphereDir*vec3(18.0,26.0,18.0)+uSurfaceSeed*3.0);
+  float streak=pow(1.0-abs(planetNoise(sphereDir*vec3(7.0,36.0,7.0)+uSurfaceSeed)-.5)*2.0,8.0);
+  diffuseColor.rgb=mix(vec3(.35,.39,.45),vec3(.86,.88,.9),frost);
+  diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.18,.23,.28),streak*.38);
+}else if(uSurfaceStyle<20.5){
+  float ice=planetFbm(sphereDir*vec3(22.0,31.0,22.0)+uSurfaceSeed*4.0);
+  float tigerStripe=pow(1.0-abs(planetNoise(sphereDir*vec3(35.0,5.0,35.0)+uSurfaceSeed*8.0)-.5)*2.0,9.0);
+  diffuseColor.rgb=mix(vec3(.55,.62,.68),vec3(.96,.98,1.0),ice);
+  diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.15,.25,.31),tigerStripe*.42);
+}else if(uSurfaceStyle<21.5){
+  float chaos=planetFbm(sphereDir*vec3(23.0,29.0,23.0)+uSurfaceSeed*3.0);
+  float ridge=pow(1.0-abs(planetNoise(sphereDir*47.0+uSurfaceSeed*5.0)-.5)*2.0,6.0);
+  diffuseColor.rgb=mix(vec3(.28,.30,.33),vec3(.72,.70,.65),chaos);
+  diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.82,.79,.72),ridge*.35);
+}else{
+  float regolith=planetFbm(sphereDir*vec3(34.0,28.0,34.0)+uSurfaceSeed*5.0);
+  float shadowedCrater=planetFbm(sphereDir*vec3(13.0,19.0,13.0)+uSurfaceSeed);
+  diffuseColor.rgb=mix(vec3(.12,.12,.13),vec3(.43,.41,.38),regolith*.62+shadowedCrater*.38);
 }
 `);
         material.userData.surfaceShader=shader;
       };
-      material.customProgramCacheKey=()=>`aahana-procedural-planet-${style}-v1`;
+      material.customProgramCacheKey=()=>`aahana-procedural-planet-${style}-v3`;
       return new THREE.Mesh(new THREE.SphereGeometry(radius,compact?32:64,compact?24:48),material);
     };
     const planetA=makePlanet(1.18,0x65518e,0,2.4); planetA.position.set(8.0,3.5,-21); universe.add(planetA);
@@ -434,7 +536,7 @@ if(uSurfaceStyle<.5){
     const atmosphereF=makeAtmosphere(planetF,0xff6b37,1.045);
     planetA.userData.universeName = "Violet planet";
     planetB.userData.universeName = "Ocean planet";
-    moon.userData.universeName = "Moon";
+    moon.userData.universeName = "Fictional exoplanet moon";
     planetC.userData.universeName = "Azure gas giant";
     planetD.userData.universeName = "Violet terrestrial world";
     moonC.userData.universeName = "Outer moon";
@@ -442,8 +544,13 @@ if(uSurfaceStyle<.5){
     planetE.userData.universeName = "Glacial ring world";
     planetF.userData.universeName = "Volcanic lava world";
     moonE.userData.universeName = "Glacial moon";
+    [planetA,planetB,moon,planetC,planetD,moonC,moonD,planetE,planetF,moonE]
+      .forEach((body) => { body.userData.universeClassification = "fictional-concept"; });
     galaxy.userData.universeName = "Spiral galaxy";
     ellipticalGalaxy.userData.universeName = "Elliptical galaxy";
+    [galaxy,ellipticalGalaxy,barredGalaxy,irregularGalaxy,
+      clusterGalaxyA,clusterGalaxyB,clusterGalaxyC,clusterGalaxyD]
+      .forEach((body) => { body.userData.universeClassification = "scientific-illustration"; });
     // Foreground stellar systems use actual 3D emissive cores and layered coronas,
     // so important stars read differently from the distant point-star background.
     const makeStellarBody = (radius, coreColor, haloColor, position) => {
@@ -479,13 +586,29 @@ if(uSurfaceStyle<.5){
     const binaryStarA = makeStellarBody(.43, 0xffe5b5, 0xffb65c, [0, 0, 0]);
     const binaryStarB = makeStellarBody(.31, 0xb9e5ff, 0x63bfff, [0, 0, 0]);
     binarySystem.add(binaryStarA.group, binaryStarB.group);
+    // Schematic binary: two stars orbit their shared barycentre. The chosen
+    // masses/elements are illustrative, not a claim about a named system.
+    const binaryMassA = 1.2;
+    const binaryMassB = .85;
+    const binaryOrbitElements = {
+      semiMajorAxis:1.8,eccentricity:.22,inclination:.2,
+      ascendingNode:.5,argumentOfPeriapsis:.7,
+    };
+    const binaryPeriodYears = Math.sqrt(binaryOrbitElements.semiMajorAxis**3/(binaryMassA+binaryMassB));
+    const binaryMeanMotion = (Math.PI*2/binaryPeriodYears)*.001;
     const blueGiant = makeStellarBody(.62, 0xb9dcff, 0x4d9dff, [-13.2, 5.4, -36]);
     const redGiant = makeStellarBody(.78, 0xffbd86, 0xff5b35, [14.4, -1.8, -40]);
 
     binaryStarA.core.userData.universeName = "Binary system — golden companion";
+    binaryStarA.core.userData.universeClassification = "illustrative-binary-star";
+    binaryStarB.core.userData.universeClassification = "illustrative-binary-star";
     binaryStarB.core.userData.universeName = "Binary system — blue companion";
+    binaryStarA.core.userData.universeClassification = "scientific-illustration";
+    binaryStarB.core.userData.universeClassification = "scientific-illustration";
     blueGiant.core.userData.universeName = "Blue giant star";
+    blueGiant.core.userData.universeClassification = "scientific-illustration";
     redGiant.core.userData.universeName = "Red giant star";
+    redGiant.core.userData.universeClassification = "scientific-illustration";
 
     // A pulsar: compact neutron-star-inspired core with opposed rotating beams.
     const pulsar = new THREE.Group();
@@ -499,9 +622,12 @@ if(uSurfaceStyle<.5){
     const pulsarBeamB = pulsarBeamA.clone();
     pulsarBeamA.position.y = 3.9;
     pulsarBeamB.position.y = -3.9;
-    pulsarBeamB.rotation.z = Math.PI;
+    // Magnetic poles are tilted relative to the spin axis to create a lighthouse sweep.
+    pulsarBeamA.rotation.x = .28;
+    pulsarBeamB.rotation.x = Math.PI + .28;
     pulsar.add(pulsarBeamA, pulsarBeamB);
     pulsar.userData.universeName = "Pulsar";
+    pulsar.userData.universeClassification = "scientific-illustration";
 
     // Quasar nucleus and bipolar jets, rendered as a distant active galactic nucleus.
     const quasar = new THREE.Group();
@@ -519,6 +645,7 @@ if(uSurfaceStyle<.5){
     quasarJetB.position.y = -4.8;
     quasarJetB.rotation.z = Math.PI;
     quasar.add(quasarCore, quasarDisk, quasarJetA, quasarJetB);
+    quasar.userData.universeClassification = "scientific-illustration";
 
     // Expanding supernova remnant: layered shell and shock-front ring.
     const supernova = new THREE.Group();
@@ -532,6 +659,7 @@ if(uSurfaceStyle<.5){
       new THREE.MeshBasicMaterial({ color: 0xffc28c, transparent: true, opacity: .36, blending: THREE.AdditiveBlending, depthWrite: false }));
     supernovaShock.rotation.x = 1.05;
     supernova.add(supernovaCore, supernovaShell, supernovaShock);
+    supernova.userData.universeClassification = "scientific-illustration";
 
     // Solar-flare arcs around the blue giant; these are visual coronal loops.
     const solarFlareLoops = [];
@@ -543,83 +671,237 @@ if(uSurfaceStyle<.5){
       solarFlareLoops.push(loop);
     });
 
-    // A second compact solar system with two planets and a satellite.
+    // Scientifically referenced Solar System. Distances and body sizes are
+    // deliberately compressed/exaggerated for composition; the underlying
+    // ephemeris, orbital ordering, eccentricities, inclinations and periods
+    // remain sourced from JPL. This is not a scale model.
     const remoteSystem = new THREE.Group();
     remoteSystem.position.set(0, -8.5, -66);
+    remoteSystem.scale.setScalar(.82);
     universe.add(remoteSystem);
-    const remoteStar = makeStellarBody(.58, 0xffe0a0, 0xffa64d, [0, 0, 0]);
+    const solarEpochJulianDate = 2440587.5 + Date.now() / 86400000;
+    // Visual time is accelerated: .12 simulated orbital days and .03 spin days per real second.
+    const solarOrbitalDaysPerSecond = .12;
+    const solarRotationDaysPerSecond = .03;
+    const remoteStar = makeStellarBody(.72, 0xffedc2, 0xffa34f, [0, 0, 0]);
     remoteSystem.add(remoteStar.group);
-    const makeOrbitGuide = ({
-      semiMajorAxis, eccentricity = 0, inclination = 0, ascendingNode = 0,
-      argumentOfPeriapsis = 0, tint, opacity, parent = remoteSystem,
-    }) => {
-      // Draw the same Keplerian path used by the moving body, not a decorative
-      // circular torus that disagrees with the actual eccentric/inclined orbit.
+    remoteStar.core.userData.universeName = "Sun";
+    remoteStar.core.userData.universeClassification = "real-object";
+
+    const solarScenePosition = (position, scale) => new THREE.Vector3(
+      position.x * scale, position.z * scale, position.y * scale,
+    );
+    const solarStyle = Object.freeze({
+      Mercury:6, Venus:7, Earth:8, Mars:9,
+      Jupiter:10, Saturn:11, Uranus:12, Neptune:13,
+    });
+    const solarTint = Object.freeze({
+      Mercury:0x99958e, Venus:0xd8bd8d, Earth:0x3d78b9, Mars:0xb65e43,
+      Jupiter:0xc9a77e, Saturn:0xd5c08e, Uranus:0x8dcbd0, Neptune:0x315dba,
+    });
+    const solarPlanetEntries = [];
+    const addSolarOrbitGuide = (planet, orbitScale, elements) => {
       const segments = compact ? 96 : 160;
-      const points = getKeplerianOrbitPath({
-        semiMajorAxis, eccentricity, inclination, ascendingNode, argumentOfPeriapsis,
-      }, segments).map(({ x, y, z }) => new THREE.Vector3(x, y, z));
+      const points = Array.from({ length: segments }, (_, index) => {
+        const elapsedDays = (Math.PI*2/elements.meanMotionRadiansPerDay) * index / segments;
+        return solarScenePosition(
+          getSolarSystemPlanetPosition(planet.name, solarEpochJulianDate, elapsedDays),
+          orbitScale,
+        );
+      });
       const geometry = new THREE.BufferGeometry().setFromPoints(points);
       const guide = new THREE.LineLoop(geometry, new THREE.LineBasicMaterial({
-        color: tint, transparent: true, opacity, depthWrite: false,
+        color: planet.name === "Earth" ? 0x8eb8e8 : 0x8290a8,
+        transparent: true, opacity: planet.name === "Earth" ? .3 : .17,
+        depthWrite: false,
       }));
-      parent.add(guide);
-      return guide;
+      remoteSystem.add(guide);
     };
-    const innerOrbitElements = {
-      semiMajorAxis: 3.1, eccentricity: .16, inclination: .12,
-      ascendingNode: .35, argumentOfPeriapsis: .42,
-    };
-    const moonOrbitElements = {
-      semiMajorAxis: .92, eccentricity: .08, inclination: .28,
-      ascendingNode: .7, argumentOfPeriapsis: .2,
-    };
-    const outerOrbitElements = {
-      semiMajorAxis: 5.25, eccentricity: .31, inclination: .24,
-      ascendingNode: -.4, argumentOfPeriapsis: .9,
-    };
-    // Orbital periods now follow Kepler's third law instead of arbitrary
-    // animation speeds. The moon uses its planet's local gravitational scale.
-    const innerMeanMotion = getKeplerianMeanMotion(innerOrbitElements.semiMajorAxis, 1);
-    const moonMeanMotion = getKeplerianMeanMotion(moonOrbitElements.semiMajorAxis, .12);
-    const outerMeanMotion = getKeplerianMeanMotion(outerOrbitElements.semiMajorAxis, 1);
-    makeOrbitGuide({ ...innerOrbitElements, tint: 0x8c83ba, opacity: .28 });
-    makeOrbitGuide({ ...outerOrbitElements, tint: 0x6a8caa, opacity: .2 });
-    const innerOrbit = new THREE.Group();
-    remoteSystem.add(innerOrbit);
-    const planetG = makePlanet(.56, 0xd9a76b, 4, 92.7);
-    planetG.position.set(3.1, 0, 0);
-    innerOrbit.add(planetG);
-    const planetGMoonOrbit = new THREE.Group();
-    planetGMoonOrbit.position.copy(planetG.position);
-    innerOrbit.add(planetGMoonOrbit);
-    const moonF = makePlanet(.16, 0xb4cbd2, 2, 97.1);
-    moonF.position.set(.92, .08, 0);
-    planetGMoonOrbit.add(moonF);
-    makeOrbitGuide({ ...moonOrbitElements, tint: 0xa7d8e2, opacity: .24, parent: planetGMoonOrbit });
-    const outerOrbit = new THREE.Group();
-    remoteSystem.add(outerOrbit);
-    const planetH = makePlanet(.82, 0x398b9a, 5, 103.4);
-    planetH.position.set(5.25, .12, 0);
-    outerOrbit.add(planetH);
-    const planetHAtmosphere = new THREE.Mesh(new THREE.SphereGeometry(.89, compact ? 20 : 32, compact ? 16 : 24),
-      new THREE.MeshBasicMaterial({ color: 0x58cbdc, transparent: true, opacity: .12, side: THREE.BackSide, depthWrite: false }));
-    planetHAtmosphere.position.copy(planetH.position);
-    outerOrbit.add(planetHAtmosphere);
+
+    SOLAR_SYSTEM_PLANETS.forEach((planet) => {
+      const elements = getSolarSystemPlanetElements(planet.name, solarEpochJulianDate);
+      // Nonlinear AU compression keeps the outer planets visible while preserving
+      // the correct order, eccentricity and inclination of every orbit.
+      const visualSemiMajorAxis = 1.1 + Math.sqrt(planet.semiMajorAxisAu) * 1.45;
+      const orbitScale = visualSemiMajorAxis / elements.semiMajorAxis;
+      addSolarOrbitGuide(planet, orbitScale, elements);
+
+      const visualRadius = Math.max(
+        .055,
+        .09 * Math.pow(planet.meanRadiusKm / 6371.0084, .55),
+      );
+      const position = solarScenePosition(
+        getSolarSystemPlanetPosition(planet.name, solarEpochJulianDate),
+        orbitScale,
+      );
+      const orbitalFrame = new THREE.Group();
+      orbitalFrame.position.copy(position);
+      const inclination = elements.inclination;
+      const node = elements.ascendingNode;
+      const orbitalNormal = new THREE.Vector3(
+        Math.sin(node) * Math.sin(inclination),
+        Math.cos(inclination),
+        -Math.cos(node) * Math.sin(inclination),
+      ).normalize();
+      orbitalFrame.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), orbitalNormal);
+      remoteSystem.add(orbitalFrame);
+
+      const axialFrame = new THREE.Group();
+      axialFrame.rotation.z = planet.axialTiltDeg * Math.PI / 180;
+      orbitalFrame.add(axialFrame);
+      const mesh = makePlanet(visualRadius, solarTint[planet.name], solarStyle[planet.name], 101 + solarPlanetEntries.length * 13);
+      mesh.userData.universeName = planet.name;
+      mesh.userData.universeClassification = "real-solar-system-planet";
+      mesh.userData.physicalRadiusKm = planet.meanRadiusKm;
+      mesh.userData.siderealRotationPeriodDays = planet.rotationPeriodDays;
+      mesh.userData.orbitalPeriodDays = planet.orbitalPeriodDays;
+      mesh.userData.orbitalSemiMajorAxisAu = planet.semiMajorAxisAu;
+      mesh.userData.visualScaleNote = "Planet radii and orbital distances are exaggerated/compressed for legibility.";
+      mesh.userData.axialTiltNote = "Axial-tilt magnitude is represented; pole longitude is schematic.";
+      axialFrame.add(mesh);
+
+      const ringBands = planet.name === "Saturn"
+        ? [
+            [1.14,1.24,.1,0x786d5d],  // D ring
+            [1.24,1.52,.2,0xb8a98e],  // C ring
+            [1.53,1.94,.48,0xe2d3b5], // B ring
+            [2.02,2.27,.32,0xcbb996], // A ring; Cassini Division left open
+            [2.30,2.35,.18,0xa99a7f], // F ring
+            [2.82,3.05,.025,0x988b77],// G ring
+            [3.1,8.0,.012,0x9c927f], // diffuse E-ring region
+          ]
+        : planet.name === "Jupiter"
+          ? [[1.35,1.72,.055,0xb7a995],[1.8,2.94,.018,0x9b927f]]
+          : planet.name === "Uranus"
+            ? [[1.45,1.55,.045,0x687b83],[1.63,1.91,.12,0x81949a],[1.96,2.01,.2,0x596b72]]
+            : planet.name === "Neptune"
+              ? [
+                  [1.65,1.73,.025,0x8393a7], // Galle
+                  [2.14,2.16,.11,0x7d8ca0],  // Le Verrier
+                  [2.08,2.22,.025,0x8896a7], // Lassell
+                  [2.30,2.33,.02,0x8291a4],  // Arago
+                  [2.535,2.548,.08,0x9ba8b9],// Adams ring
+                ]
+              : [];
+      ringBands.forEach(([inner,outer,opacity,tint]) => {
+        const ring = new THREE.Mesh(
+          new THREE.RingGeometry(visualRadius*inner,visualRadius*outer,compact?72:128),
+          new THREE.MeshStandardMaterial({
+            color:tint,roughness:.98,metalness:0,
+            transparent:true,opacity,side:THREE.DoubleSide,depthWrite:false,
+          }),
+        );
+        ring.rotation.x=Math.PI/2;
+        axialFrame.add(ring);
+      });
+      if (planet.name === "Neptune") {
+        // Adams-ring arcs are shown schematically: their orbital radius is
+        // catalogued, but these segment longitudes are not a live ephemeris.
+        const arcStarts = [.12,1.35,2.7,4.45,5.25];
+        const arcLengths = [.22,.3,.34,.2,.24];
+        arcStarts.forEach((startAngle,index) => {
+          const arc = new THREE.Mesh(
+            new THREE.RingGeometry(visualRadius*2.536,visualRadius*2.548,48,1,startAngle,arcLengths[index]),
+            new THREE.MeshBasicMaterial({color:0xc6d0dc,transparent:true,opacity:.2,side:THREE.DoubleSide,depthWrite:false}),
+          );
+          arc.rotation.x=Math.PI/2;
+          axialFrame.add(arc);
+        });
+      }
+
+      solarPlanetEntries.push({ planet, mesh, orbitalFrame, axialFrame, orbitScale, visualRadius });
+    });
+
+    // Earth's Moon is shown as a companion. Its orbital path and the entire
+    // scene's distance/size scales are illustrative, not a literal scale model.
+    const earthEntry = solarPlanetEntries.find(({ planet }) => planet.name === "Earth");
+    // JPL mean lunar elements are ecliptic-frame parameters at J2000.
+    // Their source explicitly warns against using them as a precision ephemeris.
+    // Distances are compressed to fit the deliberately non-scale scene.
+    const moonVisualScalePerKm = earthEntry.visualRadius / earthEntry.planet.meanRadiusKm;
+    const moonToScene = (position) => new THREE.Vector3(
+      position.x*moonVisualScalePerKm,
+      position.z*moonVisualScalePerKm,
+      position.y*moonVisualScalePerKm,
+    );
+    const solarMoonOrbit = new THREE.Group();
+    solarMoonOrbit.position.copy(earthEntry.orbitalFrame.position);
+    remoteSystem.add(solarMoonOrbit);
+    const moonPath = Array.from({length:compact?96:144},(_,index)=>moonToScene(
+      getMoonMeanPosition(
+        solarEpochJulianDate,
+        MOON_MEAN_ELEMENTS.orbitalPeriodDays*index/(compact?96:144),
+      ),
+    ));
+    const moonPathGeometry = new THREE.BufferGeometry().setFromPoints(moonPath);
+    solarMoonOrbit.add(new THREE.LineLoop(moonPathGeometry,new THREE.LineBasicMaterial({
+      color:0xaeb9c8,transparent:true,opacity:.22,depthWrite:false,
+    })));
+    const solarMoon = makePlanet(
+      .09*(MOON_MEAN_ELEMENTS.meanRadiusKm/6371.0084),0x999a9d,6,219,
+    );
+    solarMoon.userData.universeName = "Moon";
+    solarMoon.userData.universeClassification = "real-natural-satellite";
+    solarMoon.userData.visualScaleNote = "Lunar orbit is compressed for legibility; mean elements are illustrative, not a Horizons ephemeris.";
+    solarMoonOrbit.add(solarMoon);
+    const initialMoonPosition = moonToScene(getMoonMeanPosition(solarEpochJulianDate));
+    // JPL's planetary Earth row is the Earth–Moon barycentre. Offset the
+    // rendered Earth centre by the GM mass ratio so the Moon remains geocentric.
+    const earthMoonMassRatio = EARTH_MOON_GM_RATIO;
+    earthEntry.orbitalFrame.position.addScaledVector(initialMoonPosition,-earthMoonMassRatio);
+    solarMoonOrbit.position.copy(earthEntry.orbitalFrame.position);
+    solarMoon.position.copy(initialMoonPosition);
+
+    // Selected named moons use JPL fitted mean elements. Their local Laplace/equatorial
+    // reference planes are attached to the parent spin frame for a readable illustration;
+    // this is not a substitute for a full pole/precession transform or Horizons.
+    const renderedSatelliteEntries = [];
+
+    PLANETARY_SATELLITE_MEAN_ELEMENTS.forEach((satellite,index)=>{
+      const parentEntry=solarPlanetEntries.find(({planet})=>planet.name===satellite.parent);
+      if(!parentEntry) return;
+      const scale=parentEntry.visualRadius/parentEntry.planet.meanRadiusKm;
+      const satellitePosition=(days)=> {
+        const p=getPlanetarySatellitePosition(satellite.name,solarEpochJulianDate,days);
+        return new THREE.Vector3(p.x*scale,p.z*scale,p.y*scale);
+      };
+      const orbitPoints=Array.from({length:compact?64:96},(_,i)=>satellitePosition(satellite.period*i/(compact?64:96)));
+      const orbitGeometry=new THREE.BufferGeometry().setFromPoints(orbitPoints);
+      const orbitLine=new THREE.LineLoop(orbitGeometry,new THREE.LineBasicMaterial({
+        color:0x9caec2,transparent:true,opacity:.18,depthWrite:false,
+      }));
+      parentEntry.axialFrame.add(orbitLine);
+      const radius=Math.max(.018,.09*Math.pow(satellite.radius/6371.0084,.55));
+      const satelliteSurfaceStyle = ({Io:14,Europa:15,Ganymede:16,Callisto:17,Titan:18,Triton:19,Enceladus:20,Miranda:21,Phobos:22,Deimos:22})[satellite.name] ?? 15;
+      const satelliteTint = ({Io:0xd3a33f,Europa:0xb9d0dc,Ganymede:0x9b9a91,Callisto:0x665e56,Titan:0xd28a4b,Triton:0x9da7b5,Enceladus:0xe0e7ed,Miranda:0x9e9b94,Phobos:0x827b73,Deimos:0x77736d})[satellite.name] ?? 0xaaa7a0;
+      const mesh=makePlanet(radius,satelliteTint,satelliteSurfaceStyle,401+index*7);
+      mesh.position.copy(satellitePosition(0));
+      mesh.userData.universeName=satellite.name;
+      mesh.userData.universeClassification="real-natural-satellite";
+      mesh.userData.parentPlanet=satellite.parent;
+      mesh.userData.meanOrbitReferenceFrame=satellite.frame;
+      mesh.userData.meanOrbitalPeriodDays=satellite.period;
+      mesh.userData.physicalMeanRadiusKm=satellite.radius;
+      mesh.userData.meanRadiusSource=satellite.radiusQuality==="estimated"?"published estimate":"JPL SSD physical parameters";
+      mesh.userData.visualScaleNote="Satellite orbit and radius are exaggerated/compressed for legibility; mean elements are not a live ephemeris.";
+      parentEntry.axialFrame.add(mesh);
+      renderedSatelliteEntries.push({satellite,mesh,positionAt:satellitePosition});
+    });
+
     const selectableObjects = [
       planetA, planetB, moon, planetC, planetD, moonC, moonD, planetE, planetF, moonE,
-      planetG, moonF, planetH, galaxy, ellipticalGalaxy, barredGalaxy, irregularGalaxy,
+      ...solarPlanetEntries.map(({ mesh }) => mesh), solarMoon, ...renderedSatelliteEntries.map(({mesh})=>mesh), galaxy, ellipticalGalaxy, barredGalaxy, irregularGalaxy,
       clusterGalaxyA, clusterGalaxyB, clusterGalaxyC, clusterGalaxyD,
       binaryStarA.core, binaryStarB.core, blueGiant.core, redGiant.core, remoteStar.core,
       pulsarCore, quasarCore, supernovaCore,
     ];
-    planetG.userData.universeName = "Amber desert planet";
-    moonF.userData.universeName = "Remote system moon";
-    planetH.userData.universeName = "Turquoise ocean world";
-    remoteStar.core.userData.universeName = "Remote system star";
+
     pulsarCore.userData.universeName = "Pulsar — rotating neutron star";
+    pulsarCore.userData.universeClassification = "illustrative-pulsar";
     quasarCore.userData.universeName = "Quasar — active galactic nucleus";
+    quasarCore.userData.universeClassification = "illustrative-quasar";
     supernovaCore.userData.universeName = "Supernova remnant";
+    supernovaCore.userData.universeClassification = "illustrative-supernova-remnant";
     // Give every raycast target a stable, meaningful name so selection never
     // falls back to the unhelpful generic "Celestial object" label.
     const selectableNames = [
@@ -650,8 +932,8 @@ if(uSurfaceStyle<.5){
       if (!object.userData.universeName) object.userData.universeName = name;
     });
 
-    // A sparse, multi-scale starfield uses a stellar-magnitude-like distribution:
-    // faint stars dominate while larger, warmer/cooler stars remain uncommon.
+    // A sparse synthetic starfield uses a stellar-magnitude-like distribution:
+    // it is a depth/lighting layer, not a coordinate-accurate star catalogue.
     const starLayers = [];
     const addStarLayer = (count, depth, spread, size, opacity) => {
       const catalog = createStarfieldLayerData({
@@ -678,6 +960,7 @@ if(uSurfaceStyle<.5){
         fragmentShader: "varying vec3 vColor; varying float vTwinkle; varying float vBright; uniform float uOpacity; void main(){vec2 p=gl_PointCoord-.5;float d=length(p);float halo=exp(-d*d*17.0)*(1.0-smoothstep(.22,.48,d));float core=1.0-smoothstep(.015,.13,d);float spikeX=exp(-abs(p.x)*74.0)*exp(-abs(p.y)*9.0);float spikeY=exp(-abs(p.y)*74.0)*exp(-abs(p.x)*9.0);float diffraction=(spikeX+spikeY)*vBright*.22;float alpha=(halo*.34+core*.72+diffraction)*uOpacity*vTwinkle;gl_FragColor=vec4(vColor*(1.0+vBright*.3),alpha);}",
       });
       const points = new THREE.Points(geometry, material);
+      points.userData.universeClassification = "synthetic-starfield";
       universe.add(points);
       starLayers.push({ points, material, depth });
     };
@@ -694,6 +977,7 @@ if(uSurfaceStyle<.5){
       spread: 78,
       depth: -31,
     });
+    dustField.userData.universeClassification = "synthetic-cosmic-dust";
     const dustGeometry = new THREE.BufferGeometry();
     dustGeometry.setAttribute("position", new THREE.BufferAttribute(dustField.positions, 3));
     dustGeometry.setAttribute("aSize", new THREE.BufferAttribute(dustField.sizes, 1));
@@ -745,6 +1029,7 @@ if(uSurfaceStyle<.5){
     // Each uses a tiny emissive head and a tapered, low-opacity trail.
     const comets = Array.from({ length: 3 }, (_, index) => {
       const comet = new THREE.Group();
+      comet.userData.universeClassification = "schematic-comet";
       comet.userData.orbit = {
         radiusX: 9 + index * 3.2,
         radiusY: 3.8 + index * 1.15,
@@ -850,6 +1135,7 @@ if(uSurfaceStyle<.5){
 
     // A restrained asteroid belt gives the ringed system a physical scale cue.
     const asteroidField = new THREE.Group();
+    asteroidField.userData.universeClassification = "synthetic-asteroid-belt";
     asteroidField.position.copy(planetC.position);
     universe.add(asteroidField);
     const asteroidGeometry = new THREE.DodecahedronGeometry(.055, 0);
@@ -1072,24 +1358,30 @@ if(uSurfaceStyle<.5){
         ellipticalGalaxyMaterial.uniforms.uTime.value = elapsed;
         barredGalaxy.userData.galaxyMaterial.uniforms.uTime.value = elapsed;
         irregularGalaxy.userData.galaxyMaterial.uniforms.uTime.value = elapsed;
-        remoteSystem.rotation.y = elapsed * .008;
-        const innerPosition = getKeplerianPosition({
-          ...innerOrbitElements, meanAnomaly: elapsed * innerMeanMotion,
+        const orbitalDays = elapsed * solarOrbitalDaysPerSecond;
+        const rotationDays = elapsed * solarRotationDaysPerSecond;
+        solarPlanetEntries.forEach(({ planet, mesh, orbitalFrame, orbitScale }) => {
+          const position = getSolarSystemPlanetPosition(
+            planet.name, solarEpochJulianDate, orbitalDays,
+          );
+          orbitalFrame.position.copy(solarScenePosition(position, orbitScale));
+          // Axial tilt already encodes retrograde pole orientation (Venus/Uranus),
+          // so spin magnitude uses the absolute sidereal period to avoid double reversal.
+          mesh.rotation.y = rotationDays * Math.PI * 2 / Math.abs(planet.rotationPeriodDays);
         });
-        planetG.position.set(innerPosition.x, innerPosition.y, innerPosition.z);
-        planetGMoonOrbit.position.copy(planetG.position);
-        const moonPosition = getKeplerianPosition({
-          ...moonOrbitElements, meanAnomaly: elapsed * moonMeanMotion,
-        });
-        moonF.position.set(moonPosition.x, moonPosition.y, moonPosition.z);
-        const outerPosition = getKeplerianPosition({
-          ...outerOrbitElements, meanAnomaly: -elapsed * outerMeanMotion,
-        });
-        planetH.position.set(outerPosition.x, outerPosition.y, outerPosition.z);
-        planetHAtmosphere.position.copy(planetH.position);
-        planetG.rotation.y = elapsed * .035;
-        planetH.rotation.y = -elapsed * .026;
-        pulsar.rotation.set(elapsed * .08, elapsed * .62, elapsed * .13);
+        const moonRelativePosition = moonToScene(
+          getMoonMeanPosition(solarEpochJulianDate,orbitalDays),
+        );
+        const earthBarycentrePosition = solarScenePosition(
+          getSolarSystemPlanetPosition("Earth",solarEpochJulianDate,orbitalDays),
+          earthEntry.orbitScale,
+        );
+        earthEntry.orbitalFrame.position.copy(earthBarycentrePosition)
+          .addScaledVector(moonRelativePosition,-earthMoonMassRatio);
+        solarMoonOrbit.position.copy(earthEntry.orbitalFrame.position);
+        solarMoon.position.copy(moonRelativePosition);
+        renderedSatelliteEntries.forEach(({satellite,mesh,positionAt})=>mesh.position.copy(positionAt(orbitalDays)));
+        pulsar.rotation.set(0, elapsed * .62, 0);
         pulsarCore.rotation.y = elapsed * .9;
         quasarDisk.rotation.z = elapsed * .16;
         quasar.rotation.y = Math.sin(elapsed * .12) * .08;
@@ -1098,15 +1390,27 @@ if(uSurfaceStyle<.5){
         supernovaShock.scale.setScalar(1.0 + .08 * Math.sin(elapsed * .31 + .8));
         supernovaShellMaterial.opacity = .12 + .045 * (0.5 + 0.5 * Math.sin(elapsed * .42));
         solarFlareLoops.forEach((loop, index) => { loop.rotation.y += .0015 * (index + 1); loop.scale.setScalar(1 + Math.sin(elapsed * .7 + index) * .035); });
-        binaryStarA.group.position.set(Math.cos(elapsed * .34) * .56, Math.sin(elapsed * .34) * .12, Math.sin(elapsed * .34) * .24);
-        binaryStarB.group.position.set(-Math.cos(elapsed * .34) * .56, -Math.sin(elapsed * .34) * .12, -Math.sin(elapsed * .34) * .24);
+        const binaryRelativePosition = getKeplerianPosition({
+          ...binaryOrbitElements, meanAnomaly:elapsed*binaryMeanMotion,
+        });
+        const binaryTotalMass = binaryMassA + binaryMassB;
+        binaryStarA.group.position.set(
+          -binaryRelativePosition.x*binaryMassB/binaryTotalMass,
+          -binaryRelativePosition.y*binaryMassB/binaryTotalMass,
+          -binaryRelativePosition.z*binaryMassB/binaryTotalMass,
+        );
+        binaryStarB.group.position.set(
+          binaryRelativePosition.x*binaryMassA/binaryTotalMass,
+          binaryRelativePosition.y*binaryMassA/binaryTotalMass,
+          binaryRelativePosition.z*binaryMassA/binaryTotalMass,
+        );
         binaryStarA.corona.scale.setScalar(1 + Math.sin(elapsed * 1.7) * .035);
         binaryStarB.corona.scale.setScalar(1 + Math.sin(elapsed * 2.1 + 1.2) * .045);
         blueGiant.corona.scale.setScalar(1 + Math.sin(elapsed * .8) * .025);
         redGiant.corona.scale.setScalar(1 + Math.sin(elapsed * .62 + .8) * .03);
         dustMaterial.uniforms.uTime.value = elapsed;
         starLayers.forEach(({material, depth}) => { material.uniforms.uTime.value = elapsed + Math.abs(depth) * 0.04; });
-        [planetA,planetB,moon,planetC,planetD,moonC,moonD,planetE,planetF,moonE,planetG,moonF,planetH].forEach((body)=>{
+        [planetA,planetB,moon,planetC,planetD,moonC,moonD,planetE,planetF,moonE,...solarPlanetEntries.map(({mesh})=>mesh),solarMoon].forEach((body)=>{
           const shader=body.material.userData.surfaceShader;
           if(shader) shader.uniforms.uSurfaceTime.value=elapsed;
         });
@@ -1143,9 +1447,9 @@ if(uSurfaceStyle<.5){
             Math.cos(angle * .74) * radiusY,
             depth + Math.sin(angle * .5) * 2.5,
           );
-          const tangentX = Math.cos(angle) * radiusX;
-          const tangentY = -Math.sin(angle * .74) * radiusY * .74;
-          comet.rotation.z = Math.atan2(tangentY, tangentX);
+          // Dust tails are directed away from the local Sun position.
+          const antiSolarDirection = comet.position.clone().sub(remoteSystem.position).normalize();
+          comet.quaternion.setFromUnitVectors(new THREE.Vector3(-1,0,0),antiSolarDirection);
         });
       }
       renderer.render(scene, camera);
