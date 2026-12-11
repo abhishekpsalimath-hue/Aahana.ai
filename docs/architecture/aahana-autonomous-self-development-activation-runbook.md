@@ -1,6 +1,8 @@
 # Aahana Autonomous Self-Development — Activation Runbook
 
-Status: implementation draft; production activation blocked pending migration review and owner approval.
+Status (2026-12-10): orchestration v2 database primitives are present in Production, but the autonomous coding worker is not operational. Production activation remains blocked pending an isolated code-writing executor, authenticated repository access, task lifecycle integration, owner review UX, and owner approval.
+
+> Historical note: dated sections below record the state at the time they were written. The 2026-12-10 operational revalidation at the end of this document supersedes earlier statements about migration deployment and worker readiness.
 
 ## Current verified state
 
@@ -96,3 +98,52 @@ This library is **not an active worker endpoint**. It must not be called from a 
 - The latest verified application commit also passed the full unit suite and Experience Lab production build. The preview deployment reached READY.
 - These checks are not production activation. The migration remains unapplied in Supabase Production; the production-only service key and worker credentials/owner identity are not configured. The owner-review API also has no integrated review UI yet.
 - Do not merge or promote this batch as an active autonomous worker release until the concurrency test passes, production secrets are configured directly in the Vercel Production environment, and the owner-review workflow is operational. Student Mode remains untouched.
+
+
+## Operational revalidation — 2026-12-10
+
+This section is the current operational source of truth and supersedes contradictory historical snapshots above.
+
+### Production orchestration state
+
+- Production migration inventory includes orchestration v2 migration version `20261204085655` and owner-task-list v2 migration version `20261208052449`.
+- The six expected v2 worker RPCs were verified present with service-role/postgres execution grants; anon and authenticated roles do not have execute access.
+- Production `public.aahana_agent_tasks` and `public.aahana_agent_task_events` exist and each contained 0 rows at the time of inspection.
+- Therefore, the database primitives are deployed, but no production task has been enqueued or executed.
+- The route `POST /api/agent/worker` remains fail-closed behind both feature flags, a dedicated bearer secret, owner UUID, worker ID, and server-side Supabase secret. The required worker variables were not present in the Vercel Production environment inventory. The Supabase secret key was not exposed or changed.
+
+### Actual worker capability
+
+- The main-branch handler registry still contains exactly two handlers: `agent.daily-backlog.prepare` and `agent.workstream.inventory`. Both are read-only.
+- The daily planner can prepare a 50-item proposal batch, but it does not persist tasks, claim them, write code, or execute a build. Proposal generation is not worker execution.
+- No integrated code-writing handler, trusted repository-source adapter, sandbox-to-task executor, recurring worker trigger, or verified code-artifact-to-PR path was found on main.
+- Draft-change tasks are not eligible for the current worker cycle; unsupported tasks are released without execution. Owner approval remains separate from worker execution.
+- Student Mode remains excluded from autonomous writes and must remain unchanged.
+
+### Isolated sandbox capability check
+
+- A disposable Vercel Sandbox session was started in region `bom1`, with one vCPU, a 120-second timeout, no environment variables, no exposed ports, and network policy `deny-all`.
+- Node.js execution succeeded. The existing `sandbox-policy.test.mjs` suite was copied into that isolated environment and all 13 tests passed (13 passed, 0 failed).
+- The policy tests cover path traversal and secret-file rejection, file-size bounds, command allowlists, package-manifest restrictions, deny-all network configuration, and owner-approval boundaries.
+- A direct Git-source clone attempt failed. No repository credential was injected into the sandbox. This trial proves the isolated runtime and policy tests can execute; it does **not** prove Aahana can yet load its private source, generate code, write a task branch, or open a PR.
+- The trial sandbox is not connected to the production worker route or task queue. It must not be described as an active autonomous coding worker.
+
+### Remaining engineering gates before a coding worker can run
+
+1. Add a trusted server-side repository-source adapter (prefer a narrowly scoped GitHub App installation token or equivalent backend-mediated source transfer). Never place GitHub credentials, Vercel tokens, Supabase service keys, or production environment variables inside the sandbox.
+2. Integrate `createSafeSandboxOptions`, `validateWorkspaceFiles`, `validateSandboxCommand`, and `validatePackageManifest` into a single executor that creates an ephemeral deny-by-default sandbox, transfers only an allowlisted source snapshot, and enforces file, command, time, CPU, memory, and output limits.
+3. Add a code-generation step using an approved server-side model/provider, with bounded input/output and no direct production credentials. The sandbox should receive generated files only; it must not receive provider credentials.
+4. Persist task claims, leases, checkpoints, failure states, retry limits, and immutable evidence through the owner/workstream-scoped repository. Ensure heartbeat, lease fencing, cancellation, and idempotency are tested under competing workers.
+5. Produce changes only on a dedicated non-protected branch and open a draft PR. No automatic merge, production deployment, database migration, secret mutation, permission change, or Student Mode modification.
+6. Run repository unit tests and build checks in the isolated environment; collect stdout/stderr, exit codes, changed-file list, and commit/PR identifiers as auditable evidence.
+7. Add an owner-facing review surface that shows the exact diff, test results, security boundaries, and approve/reject controls. Re-check approval and revision transactionally at the server boundary.
+8. Only after Preview validation and explicit owner approval should any worker feature flag or Production secret be configured. Do not use a scheduled trigger until a single manual, owner-approved task completes end-to-end.
+
+### Current release decision
+
+- **Coding worker:** not operational; do not claim it has started executing Aahana tasks.
+- **Sandbox runtime:** isolated runtime verified; policy suite 13/13 passed.
+- **Production queue:** present and empty at inspection.
+- **Production deployment / PR merges:** none performed by this revalidation.
+- **Student Mode:** untouched.
+- **Next safe milestone:** complete and test the trusted source-transfer plus sandbox executor on a dedicated branch, then submit a draft PR for review.
