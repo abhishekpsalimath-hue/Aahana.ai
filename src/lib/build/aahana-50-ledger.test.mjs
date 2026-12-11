@@ -128,3 +128,30 @@ test("every active and reserve assignment carries actionable acceptance, depende
     }
   }
 });
+
+
+test("reconciled ledger preserves every legacy writable ID and archives Student Mode", async () => {
+  const [activeMarkdown, reserveMarkdown] = await Promise.all([
+    readFile(ledgerUrl, "utf8"),
+    readFile(new URL("../../../docs/AAHANA_NEXT_50_QUEUED_ASSIGNMENTS.md", import.meta.url), "utf8"),
+  ]);
+  const legacyWritableIds = [
+    "VID-01", "VID-02", "AUTH-01", "CORE-01", "FILE-01", "FILE-02",
+    "IMG-01", "VID-03", "LANG-01", "LANG-02", "BUILD-01", "MOTION-01",
+    "MOTION-02", "UNIV-01", "FLOW-01", "SHIELD-01", "VOICE-01", "CORE-02",
+    "IMG-02", "VID-04", "FILE-03", "AUTH-02", "AUTH-03", "REL-01",
+  ];
+  const activeIds = activeMarkdown.split(/\\r?\\n/)
+    .filter((line) => /^\\|\\s*[A-Z]+-\\d{2}\\s*\\|/.test(line))
+    .map((line) => line.split("|")[1].trim());
+  const reserveIds = reserveMarkdown.split(/\\r?\\n/)
+    .filter((line) => /^\\|\\s*[A-Z]+-\\d{2}\\s*\\|/.test(line))
+    .map((line) => line.split("|")[1].trim());
+
+  for (const id of legacyWritableIds) {
+    assert.equal(activeIds.filter((candidate) => candidate === id).length, 1, id + " must appear exactly once in the active ledger");
+  }
+  assert.ok(activeMarkdown.includes("`STUDENT-01`"), "historical Student Mode record must remain archived");
+  assert.ok(!activeIds.includes("STUDENT-01"), "Student Mode must never be a writable active assignment");
+  assert.ok(!reserveIds.includes("STUDENT-01"), "Student Mode must never enter the reserve queue");
+});
