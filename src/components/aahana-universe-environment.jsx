@@ -1213,7 +1213,6 @@ if(uSurfaceStyle<.5){
     const pointer = { x: 0, y: 0, tx: 0, ty: 0 };
     let dragging = false;
     let touchGesturePending = false;
-    let activePointerType = "mouse";
     let dragX = 0;
     let dragY = 0;
     const shell = host.closest(".shell");
@@ -1243,7 +1242,6 @@ if(uSurfaceStyle<.5){
       window.dispatchEvent(new CustomEvent("aahana-universe-selection", { detail: "" }));
       dragging = event.pointerType !== "touch";
       touchGesturePending = event.pointerType === "touch";
-      activePointerType = event.pointerType;
       dragX = event.clientX;
       dragY = event.clientY;
     };
@@ -1256,7 +1254,6 @@ if(uSurfaceStyle<.5){
           touchGesturePending = false;
         } else if (Math.abs(pendingDy) > 10 && Math.abs(pendingDy) > Math.abs(pendingDx)) {
           touchGesturePending = false;
-          activePointerType = "scroll";
           return;
         } else {
           return;
@@ -1279,7 +1276,7 @@ if(uSurfaceStyle<.5){
       pointer.tx = inside ? ((event.clientX - rect.left) / Math.max(1, rect.width) - 0.5) * 0.42 : 0;
       pointer.ty = inside ? ((event.clientY - rect.top) / Math.max(1, rect.height) - 0.5) * 0.16 : 0;
     };
-    const onPointerUp = () => { dragging = false; touchGesturePending = false; activePointerType = "mouse"; };
+    const onPointerUp = () => { dragging = false; touchGesturePending = false; };
     // Preserve normal document scrolling; use the conventional Ctrl/trackpad-pinch gesture to zoom.
     const onWheel = (event) => {
       // The listener is attached at window capture so pinch-to-zoom is observed
