@@ -1,11 +1,11 @@
 /**
- * Earth–Moon mean orbital elements from JPL Planetary Satellite Mean Elements.
- * Epoch: 2000-01-01.5 TDB; reference frame: ecliptic; DE405/LE405.
- * Mean radii are from JPL Planetary Satellite Physical Parameters where available;
- * Hippocamp uses a published approximate radius estimate. JPL explicitly warns these mean elements describe a precessing fitted
- * ellipse and are not intended for ephemeris computation. Use Horizons
- * for accurate lunar positions. This module is for a clearly marked
- * educational orbit illustration.
+ * Selected planetary-satellite mean orbital elements from JPL Solar System
+ * Dynamics. Most entries use epoch 2000-01-01.5 TDB; each entry records its
+ * reference plane (ecliptic, local Laplace or equatorial). Mean radii use the
+ * JPL Satellite Physical Parameters table where available; Hippocamp's radius
+ * is an estimate. JPL warns these are fitted precessing ellipses, not ephemerides.
+ * Use Horizons for accurate satellite positions. This module supports an
+ * explicitly educational orbit illustration, not spacecraft navigation.
  */
 import { getKeplerianPosition } from "./orbital-mechanics.mjs";
 
