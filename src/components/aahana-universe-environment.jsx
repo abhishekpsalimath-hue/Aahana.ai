@@ -656,7 +656,7 @@ if(uSurfaceStyle<.5){
       Jupiter:0xc9a77e, Saturn:0xd5c08e, Uranus:0x8dcbd0, Neptune:0x315dba,
     });
     const solarPlanetEntries = [];
-    const addSolarOrbitGuide = (planet, orbitScale) => {
+    const addSolarOrbitGuide = (planet, orbitScale, elements) => {
       const segments = compact ? 96 : 160;
       const points = Array.from({ length: segments }, (_, index) => {
         const elapsedDays = (Math.PI*2/elements.meanMotionRadiansPerDay) * index / segments;
@@ -680,7 +680,7 @@ if(uSurfaceStyle<.5){
       // the correct order, eccentricity and inclination of every orbit.
       const visualSemiMajorAxis = 1.1 + Math.sqrt(planet.semiMajorAxisAu) * 1.45;
       const orbitScale = visualSemiMajorAxis / elements.semiMajorAxis;
-      addSolarOrbitGuide(planet, orbitScale);
+      addSolarOrbitGuide(planet, orbitScale, elements);
 
       const visualRadius = Math.max(
         .055,
