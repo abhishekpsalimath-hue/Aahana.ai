@@ -54,3 +54,37 @@ The current repository migration tree contains no migration defining `reserve_my
 ## Release decision
 
 **PB-1 is not ready for Production application.** The migration-source gap, policy-hardening defect, and current-main replay requirement remain release blockers. Keep Production unchanged until these are resolved and validated against an isolated database or a separately approved controlled release process.
+
+
+## Additional Production RLS and feature-ledger verification
+
+A second read-only catalog pass inspected the live policies and storage configuration. This corrects an important distinction in the PB-1 review:
+
+- Production `projects`, `conversations`, `messages`, and `user_files` have RLS enabled.
+- The live `conversations` INSERT/UPDATE policies enforce that a referenced project belongs to the authenticated user.
+- The live `messages` INSERT policy restricts client inserts to `role = 'user'` and checks conversation ownership; SELECT also checks conversation ownership.
+- The live `user_files` INSERT/UPDATE policies enforce the user folder prefix and referenced project ownership.
+- The private `aahana-private` bucket exists and is not public. Its live SELECT/INSERT/UPDATE/DELETE policies scope access to the authenticated user's folder.
+- Agent task, task event, and system event ledgers have RLS enabled and explicit authenticated deny policies (`USING (false)`, `WITH CHECK (false)`).
+
+**Interpretation:** Production currently has stronger owner/project/path predicates than the simplified hypothetical policies in `live_like_setup.sql`. This does not make the PB-1 helper safe: the package's generic “policy exists for command” shortcut would still skip validation/reconciliation of existing predicates. The test fixture must model the actual live predicates and assert the effective policies, rather than only checking that catalog entries remain unchanged.
+
+### Actual feature-ledger state
+
+Read-only row counts on Production:
+
+| Table | Rows |
+|---|---:|
+| `aahana_agent_tasks` | 0 |
+| `aahana_agent_task_events` | 0 |
+| `flow_workflows` | 0 |
+| `flow_execution_runs` | 0 |
+| `shield_assessments` | 0 |
+| `shield_evidence_reviews` | 0 |
+| `shield_verification_events` | 0 |
+
+The `aahana_draft_changes` relation is absent. These results mean the database contains the supporting schema for some features, but there is no durable task, Flow execution, or Shield assessment evidence demonstrating those features have been used end-to-end. The autonomous coding worker is therefore not activated or proven operational.
+
+### Migration lineage comparison
+
+Supabase's migration ledger currently lists 42 applied versions. The repository `supabase/migrations` directory contains only the more recent subset plus a test file. The mismatch must be reconciled from authoritative migration artifacts/version control before a clean database can be reproducibly built. Do not fabricate replacement SQL from live catalog snapshots alone.
