@@ -38,7 +38,7 @@ test("Moon mean model rejects invalid dates",()=>{
 
 test("JPL major satellite dataset covers the selected real planetary systems",()=>{
   const names=PLANETARY_SATELLITE_MEAN_ELEMENTS.map((entry)=>entry.name);
-  for(const name of ["Phobos","Deimos","Io","Europa","Ganymede","Callisto","Mimas","Enceladus","Tethys","Dione","Rhea","Titan","Miranda","Ariel","Umbriel","Titania","Oberon","Triton"]) assert.ok(names.includes(name));
+  for(const name of ["Phobos","Deimos","Io","Europa","Ganymede","Callisto","Mimas","Enceladus","Tethys","Dione","Rhea","Titan","Naiad","Thalassa","Despina","Galatea","Larissa","Proteus","Hippocamp","Miranda","Ariel","Umbriel","Titania","Oberon","Triton"]) assert.ok(names.includes(name));
   assert.equal(PLANETARY_SATELLITE_MEAN_ELEMENTS.find((entry)=>entry.name==="Triton").frame,"equatorial");
   assert.ok(PLANETARY_SATELLITE_MEAN_ELEMENTS.filter((entry)=>entry.parent==="Jupiter").length>=4);
 });
