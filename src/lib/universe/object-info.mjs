@@ -81,6 +81,11 @@ const universeObjects = Object.freeze({
     description: "Saturn's largest moon, with a dense nitrogen atmosphere and lakes and seas of liquid hydrocarbons.",
     classification: "real-object",
   }),
+  Miranda: Object.freeze({title:"Miranda",category:"Uranian natural satellite",description:"An icy moon of Uranus with dramatic cliffs and heavily varied terrain. Its JPL URA182 equatorial mean orbit is illustrated.",classification:"real-object"}),
+  Ariel: Object.freeze({title:"Ariel",category:"Uranian natural satellite",description:"A relatively bright icy moon of Uranus with extensive fault valleys. Its JPL URA182 equatorial mean orbit is illustrated.",classification:"real-object"}),
+  Umbriel: Object.freeze({title:"Umbriel",category:"Uranian natural satellite",description:"A dark, heavily cratered icy moon of Uranus. Its JPL URA182 equatorial mean orbit is illustrated.",classification:"real-object"}),
+  Titania: Object.freeze({title:"Titania",category:"Uranian natural satellite",description:"The largest moon of Uranus, an icy body with large canyons and impact structures. Its JPL URA182 equatorial mean orbit is illustrated.",classification:"real-object"}),
+  Oberon: Object.freeze({title:"Oberon",category:"Uranian natural satellite",description:"The outermost of Uranus's five major classical moons, heavily cratered and icy. Its JPL URA182 equatorial mean orbit is illustrated.",classification:"real-object"}),
   Triton: Object.freeze({
     title: "Triton", category: "Neptunian moon",
     description: "Neptune's large retrograde moon, likely captured from the Kuiper Belt.",
