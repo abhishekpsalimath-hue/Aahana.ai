@@ -52,7 +52,7 @@ export async function persistDailyAutonomousQueue({
   let inserted = 0;
   let alreadyPresent = 0;
   const records = [];
-  for (const proposal of batch.tasks) {
+  const enqueueProposal = async (proposal) => {
     const task = {
       taskId: proposal.id,
       ownerId,
@@ -79,14 +79,24 @@ export async function persistDailyAutonomousQueue({
         result.record.task.workstream !== proposal.workstream) {
       throw new Error("The persisted task does not match the requested owner, key and workstream.");
     }
-    if (result.inserted) inserted += 1;
-    else alreadyPresent += 1;
-    records.push(Object.freeze({
+    return Object.freeze({
       taskId: result.record.task.taskId,
       idempotencyKey: result.record.task.idempotencyKey,
       state: result.record.task.state,
       inserted: result.inserted,
-    }));
+    });
+  };
+
+  // Bounded parallel enqueue keeps the 50-item daily schedule within the
+  // serverless request budget while owner-scoped idempotency makes retries safe.
+  for (let index = 0; index < batch.tasks.length; index += 5) {
+    const chunk = batch.tasks.slice(index, index + 5);
+    const results = await Promise.all(chunk.map(enqueueProposal));
+    for (const record of results) {
+      if (record.inserted) inserted += 1;
+      else alreadyPresent += 1;
+      records.push(record);
+    }
   }
 
   return Object.freeze({

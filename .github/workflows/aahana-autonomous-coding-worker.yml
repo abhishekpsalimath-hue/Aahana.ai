@@ -1,0 +1,315 @@
+name: Aahana Autonomous Coding Worker
+
+on:
+  schedule:
+    - cron: "*/15 * * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pull-requests: write
+  id-token: write
+  actions: read
+
+concurrency:
+  group: aahana-autonomous-coding-worker
+  cancel-in-progress: false
+
+jobs:
+  coding:
+    name: coding
+    runs-on: ubuntu-latest
+    # The claim lease is 15 minutes. Keep coding bounded to 12 minutes so
+    # finalization has a 3-minute safety window before the lease can expire.
+    timeout-minutes: 12
+    outputs:
+      has_task: ${{ steps.claim.outputs.has_task }}
+      task_id: ${{ steps.claim.outputs.task_id }}
+      branch: ${{ steps.branch.outputs.branch }}
+      commit_sha: ${{ steps.commit.outputs.sha }}
+      pull_request_number: ${{ steps.pr.outputs.number }}
+
+    steps:
+      - name: Checkout Aahana
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Require an isolated Preview endpoint
+        env:
+          AAHANA_API_BASE_URL: ${{ vars.AAHANA_API_BASE_URL }}
+        run: |
+          : "${AAHANA_API_BASE_URL:?Set AAHANA_API_BASE_URL to an isolated HTTPS Preview deployment URL; production fallback is disabled.}"
+          node --input-type=module -e '
+            const value = process.env.AAHANA_API_BASE_URL;
+            let url;
+            try { url = new URL(value); } catch { throw new Error("AAHANA_API_BASE_URL must be a valid URL."); }
+            if (url.protocol !== "https:" || url.username || url.password || url.search || url.hash || !["", "/"].includes(url.pathname) || ["aahana.ai", "www.aahana.ai", "aahana-ai.vercel.app"].includes(url.hostname.toLowerCase())) {
+              throw new Error("Worker requests are restricted to a dedicated HTTPS Preview origin, never a production host.");
+            }
+          '
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Request claim identity
+        id: claim_identity
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const token = await core.getIDToken("aahana-coding-worker");
+            core.setSecret(token);
+            core.setOutput("token", token);
+
+      - name: Claim one daily draft-change task
+        id: claim
+        env:
+          OIDC_TOKEN: ${{ steps.claim_identity.outputs.token }}
+          AAHANA_API_BASE_URL: ${{ vars.AAHANA_API_BASE_URL }}
+        run: |
+          mkdir -p "$RUNNER_TEMP/aahana"
+          curl --fail-with-body --silent --show-error -X POST \
+            "$AAHANA_API_BASE_URL/api/agent/worker/coding/claim" \
+            -H "Authorization: Bearer $OIDC_TOKEN" \
+            -H "Accept: application/json" \
+            -o "$RUNNER_TEMP/aahana/claim.json"
+          node --input-type=module -e '
+            import fs from "node:fs";
+            const data = JSON.parse(fs.readFileSync(process.argv[1], "utf8"));
+            const out = process.env.GITHUB_OUTPUT;
+            const hasTask = data.status === "claimed" && data.claimed === true;
+            fs.appendFileSync(out, "has_task=" + String(hasTask) + "\n");
+            if (hasTask) fs.appendFileSync(out, "task_id=" + data.task.taskId + "\n");
+          ' "$RUNNER_TEMP/aahana/claim.json"
+
+      - name: Derive deterministic task branch
+        id: branch
+        if: steps.claim.outputs.has_task == 'true'
+        run: |
+          BRANCH="$(node --input-type=module -e 'import fs from "node:fs"; const d=JSON.parse(fs.readFileSync(process.argv[1],"utf8")); const slug=d.task.taskId.toLowerCase().replace(/[^a-z0-9-]+/g,"-").replace(/^-+|-+$/g,"").slice(0,60); process.stdout.write("aahana/auto/"+slug);' "$RUNNER_TEMP/aahana/claim.json")"
+          echo "branch=$BRANCH" >> "$GITHUB_OUTPUT"
+          if git ls-remote --exit-code --heads origin "refs/heads/$BRANCH" >/dev/null 2>&1; then
+            git fetch --depth=1 origin "$BRANCH"
+            git checkout -B "$BRANCH" FETCH_HEAD
+            echo "exists=true" >> "$GITHUB_OUTPUT"
+          else
+            git checkout -b "$BRANCH"
+            echo "exists=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Prepare bounded source context
+        if: steps.claim.outputs.has_task == 'true' && steps.branch.outputs.exists == 'false'
+        run: |
+          node scripts/aahana/prepare-codegen-context.mjs \
+            "$RUNNER_TEMP/aahana/claim.json" \
+            "$RUNNER_TEMP/aahana/generate-request.json"
+
+      - name: Request code generation identity
+        id: generate_identity
+        if: steps.claim.outputs.has_task == 'true' && steps.branch.outputs.exists == 'false'
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const token = await core.getIDToken("aahana-coding-worker");
+            core.setSecret(token);
+            core.setOutput("token", token);
+
+      - name: Generate bounded code edits
+        if: steps.claim.outputs.has_task == 'true' && steps.branch.outputs.exists == 'false'
+        env:
+          OIDC_TOKEN: ${{ steps.generate_identity.outputs.token }}
+          AAHANA_API_BASE_URL: ${{ vars.AAHANA_API_BASE_URL }}
+        run: |
+          curl --fail-with-body --silent --show-error -X POST \
+            "$AAHANA_API_BASE_URL/api/agent/worker/coding/generate" \
+            -H "Authorization: Bearer $OIDC_TOKEN" \
+            -H "Content-Type: application/json" \
+            --data-binary @"$RUNNER_TEMP/aahana/generate-request.json" \
+            -o "$RUNNER_TEMP/aahana/generated.json"
+
+      - name: Apply allowlisted code edits
+        if: steps.claim.outputs.has_task == 'true' && steps.branch.outputs.exists == 'false'
+        run: |
+          node scripts/aahana/apply-generated-edits.mjs \
+            "$RUNNER_TEMP/aahana/claim.json" \
+            "$RUNNER_TEMP/aahana/generated.json" \
+            "$RUNNER_TEMP/aahana/changed-files.json"
+
+      - name: Install dependencies without lifecycle scripts
+        if: steps.claim.outputs.has_task == 'true'
+        run: npm ci --ignore-scripts --no-audit --no-fund
+
+      - name: Run full unit and production build gates
+        if: steps.claim.outputs.has_task == 'true'
+        run: |
+          npm test
+          npm run build
+
+      - name: Validate and commit task diff
+        id: commit
+        if: steps.claim.outputs.has_task == 'true'
+        env:
+          BRANCH: ${{ steps.branch.outputs.branch }}
+          BRANCH_EXISTS: ${{ steps.branch.outputs.exists }}
+          GITHUB_TOKEN: ${{ github.token }}
+        run: |
+          git diff --check
+          if [ "$BRANCH_EXISTS" = "false" ]; then
+            node --input-type=module -e '
+              import fs from "node:fs";
+              const files = JSON.parse(fs.readFileSync(process.argv[1], "utf8"));
+              if (!Array.isArray(files) || files.length < 1 || files.length > 20) throw new Error("Invalid generated file set.");
+              fs.appendFileSync(process.env.GITHUB_OUTPUT, "changed_count=" + files.length + "\n");
+            ' "$RUNNER_TEMP/aahana/changed-files.json"
+            mapfile -t FILES < <(node --input-type=module -e 'import fs from "node:fs"; for (const p of JSON.parse(fs.readFileSync(process.argv[1],"utf8"))) console.log(p);' "$RUNNER_TEMP/aahana/changed-files.json")
+            git add -- "${FILES[@]}"
+            git diff --cached --check
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git commit -m "Aahana daily task: $(node --input-type=module -e 'import fs from "node:fs"; process.stdout.write(JSON.parse(fs.readFileSync(process.argv[1],"utf8")).task.title);' "$RUNNER_TEMP/aahana/claim.json")"
+            git remote set-url origin "https://x-access-token:${GITHUB_TOKEN}@github.com/${GITHUB_REPOSITORY}.git"
+            git push origin "HEAD:refs/heads/$BRANCH"
+          fi
+          SHA="$(git rev-parse HEAD)"
+          echo "sha=$SHA" >> "$GITHUB_OUTPUT"
+
+      - name: Prepare draft pull request metadata
+        id: metadata
+        if: steps.claim.outputs.has_task == 'true'
+        env:
+          BRANCH_EXISTS: ${{ steps.branch.outputs.exists }}
+        run: |
+          if [ "$BRANCH_EXISTS" = "true" ]; then
+            git diff --name-only origin/main..HEAD > "$RUNNER_TEMP/aahana/changed-files.txt"
+            node --input-type=module -e '
+              import fs from "node:fs";
+              const files=fs.readFileSync(process.argv[1],"utf8").split("\n").filter(Boolean);
+              fs.writeFileSync(process.argv[2],JSON.stringify(files));
+            ' "$RUNNER_TEMP/aahana/changed-files.txt" "$RUNNER_TEMP/aahana/changed-files.json"
+          fi
+          node scripts/aahana/create-pr-metadata.mjs \
+            "$RUNNER_TEMP/aahana/claim.json" \
+            "$RUNNER_TEMP/aahana/changed-files.json" \
+            "$RUNNER_TEMP/aahana/pr-body.md" \
+            "$RUNNER_TEMP/aahana/pr-meta.json"
+          node --input-type=module -e '
+            import fs from "node:fs";
+            const d=JSON.parse(fs.readFileSync(process.argv[1],"utf8"));
+            fs.appendFileSync(process.env.GITHUB_OUTPUT,"title<<EOF\n"+d.title+"\nEOF\n");
+          ' "$RUNNER_TEMP/aahana/pr-meta.json"
+
+      - name: Create or reuse draft pull request
+        id: pr
+        if: steps.claim.outputs.has_task == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          BRANCH: ${{ steps.branch.outputs.branch }}
+        run: |
+          EXISTING="$(gh pr list --head "$BRANCH" --state open --json number,url,isDraft,baseRefName --jq '.[0] // empty')"
+          if [ -n "$EXISTING" ]; then
+            IS_DRAFT="$(echo "$EXISTING" | jq -r '.isDraft')"
+            BASE="$(echo "$EXISTING" | jq -r '.baseRefName')"
+            if [ "$IS_DRAFT" != "true" ] || [ "$BASE" != "main" ]; then
+              echo "Existing pull request is not a draft against main." >&2
+              exit 1
+            fi
+            PR_NUMBER="$(echo "$EXISTING" | jq -r '.number')"
+          else
+            TITLE="$(node --input-type=module -e 'import fs from "node:fs"; process.stdout.write(JSON.parse(fs.readFileSync(process.argv[1],"utf8")).title);' "$RUNNER_TEMP/aahana/pr-meta.json")"
+            gh pr create --draft --base main --head "$BRANCH" --title "$TITLE" --body-file "$RUNNER_TEMP/aahana/pr-body.md"
+            PR_NUMBER="$(gh pr view "$BRANCH" --json number --jq '.number')"
+          fi
+          echo "number=$PR_NUMBER" >> "$GITHUB_OUTPUT"
+
+  finalize:
+    name: finalize
+    needs: coding
+    if: needs.coding.result == 'success' && needs.coding.outputs.has_task == 'true'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Require isolated Preview endpoint
+        env:
+          AAHANA_API_BASE_URL: ${{ vars.AAHANA_API_BASE_URL }}
+        run: |
+          : "${AAHANA_API_BASE_URL:?Set AAHANA_API_BASE_URL to an isolated HTTPS Preview deployment URL; production fallback is disabled.}"
+          node --input-type=module -e '
+            const value = process.env.AAHANA_API_BASE_URL;
+            let url;
+            try { url = new URL(value); } catch { throw new Error("AAHANA_API_BASE_URL must be a valid URL."); }
+            if (url.protocol !== "https:" || url.username || url.password || url.search || url.hash || !["", "/"].includes(url.pathname) || ["aahana.ai", "www.aahana.ai", "aahana-ai.vercel.app"].includes(url.hostname.toLowerCase())) {
+              throw new Error("Worker requests are restricted to a dedicated HTTPS Preview origin, never a production host.");
+            }
+          '
+      - name: Request finalization identity
+        id: oidc
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const token = await core.getIDToken("aahana-coding-worker");
+            core.setSecret(token);
+            core.setOutput("token", token);
+
+      - name: Persist verified draft PR evidence
+        env:
+          OIDC_TOKEN: ${{ steps.oidc.outputs.token }}
+          GH_TOKEN: ${{ github.token }}
+          AAHANA_API_BASE_URL: ${{ vars.AAHANA_API_BASE_URL }}
+          TASK_ID: ${{ needs.coding.outputs.task_id }}
+          BRANCH: ${{ needs.coding.outputs.branch }}
+          COMMIT_SHA: ${{ needs.coding.outputs.commit_sha }}
+          PR_NUMBER: ${{ needs.coding.outputs.pull_request_number }}
+        run: |
+          node --input-type=module -e '
+            const body = { taskId: process.env.TASK_ID, branch: process.env.BRANCH, commitSha: process.env.COMMIT_SHA, pullRequestNumber: Number(process.env.PR_NUMBER) };
+            process.stdout.write(JSON.stringify(body));
+          ' > "$RUNNER_TEMP/finalize.json"
+          curl --fail-with-body --silent --show-error -X POST \
+            "$AAHANA_API_BASE_URL/api/agent/worker/coding/finalize" \
+            -H "Authorization: Bearer $OIDC_TOKEN" \
+            -H "X-GitHub-Token: $GH_TOKEN" \
+            -H "Content-Type: application/json" \
+            --data-binary @"$RUNNER_TEMP/finalize.json"
+
+  release-on-failure:
+    name: release-on-failure
+    needs: coding
+    if: needs.coding.result == 'failure' && needs.coding.outputs.has_task == 'true'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Require isolated Preview endpoint
+        env:
+          AAHANA_API_BASE_URL: ${{ vars.AAHANA_API_BASE_URL }}
+        run: |
+          : "${AAHANA_API_BASE_URL:?Set AAHANA_API_BASE_URL to an isolated HTTPS Preview deployment URL; production fallback is disabled.}"
+          node --input-type=module -e '
+            const value = process.env.AAHANA_API_BASE_URL;
+            let url;
+            try { url = new URL(value); } catch { throw new Error("AAHANA_API_BASE_URL must be a valid URL."); }
+            if (url.protocol !== "https:" || url.username || url.password || url.search || url.hash || !["", "/"].includes(url.pathname) || ["aahana.ai", "www.aahana.ai", "aahana-ai.vercel.app"].includes(url.hostname.toLowerCase())) {
+              throw new Error("Worker requests are restricted to a dedicated HTTPS Preview origin, never a production host.");
+            }
+          '
+      - name: Request failure identity
+        id: oidc
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const token = await core.getIDToken("aahana-coding-worker");
+            core.setSecret(token);
+            core.setOutput("token", token);
+
+      - name: Release or fail the task
+        env:
+          OIDC_TOKEN: ${{ steps.oidc.outputs.token }}
+          AAHANA_API_BASE_URL: ${{ vars.AAHANA_API_BASE_URL }}
+          TASK_ID: ${{ needs.coding.outputs.task_id }}
+        run: |
+          printf '{"taskId":"%s"}' "$TASK_ID" > "$RUNNER_TEMP/fail.json"
+          curl --fail-with-body --silent --show-error -X POST \
+            "$AAHANA_API_BASE_URL/api/agent/worker/coding/fail" \
+            -H "Authorization: Bearer $OIDC_TOKEN" \
+            -H "Content-Type: application/json" \
+            --data-binary @"$RUNNER_TEMP/fail.json"

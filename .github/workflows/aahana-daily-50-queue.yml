@@ -1,0 +1,52 @@
+name: Aahana Daily 50-Task Queue
+
+on:
+  schedule:
+    - cron: "30 13 * * *"
+  workflow_dispatch:
+
+permissions:
+  id-token: write
+  contents: read
+
+concurrency:
+  group: aahana-daily-50-task-queue
+  cancel-in-progress: false
+
+jobs:
+  enqueue:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - name: Require isolated Preview endpoint
+        env:
+          AAHANA_API_BASE_URL: ${{ vars.AAHANA_API_BASE_URL }}
+        run: |
+          : "${AAHANA_API_BASE_URL:?Set AAHANA_API_BASE_URL to an isolated HTTPS Preview deployment URL; production fallback is disabled.}"
+          node --input-type=module -e '
+            const value = process.env.AAHANA_API_BASE_URL;
+            let url;
+            try { url = new URL(value); } catch { throw new Error("AAHANA_API_BASE_URL must be a valid URL."); }
+            if (url.protocol !== "https:" || url.username || url.password || url.search || url.hash || !["", "/"].includes(url.pathname) || ["aahana.ai", "www.aahana.ai", "aahana-ai.vercel.app"].includes(url.hostname.toLowerCase())) {
+              throw new Error("Queue requests are restricted to a dedicated HTTPS Preview origin, never a production host.");
+            }
+          '
+
+      - name: Request queue identity
+        id: oidc
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const token = await core.getIDToken("aahana-coding-worker");
+            core.setSecret(token);
+            core.setOutput("token", token);
+
+      - name: Persist today's 50-task backlog
+        env:
+          OIDC_TOKEN: ${{ steps.oidc.outputs.token }}
+          AAHANA_API_BASE_URL: ${{ vars.AAHANA_API_BASE_URL }}
+        run: |
+          curl --fail-with-body --silent --show-error -X POST \
+            "$AAHANA_API_BASE_URL/api/agent/tasks/daily-enqueue" \
+            -H "Authorization: Bearer $OIDC_TOKEN" \
+            -H "Accept: application/json"
