@@ -872,8 +872,8 @@ if(uSurfaceStyle<.5){
       }));
       parentEntry.axialFrame.add(orbitLine);
       const radius=Math.max(.018,.09*Math.pow(satellite.radius/6371.0084,.55));
-      const satelliteSurfaceStyle = ({Io:14,Europa:15,Ganymede:16,Callisto:17,Titan:18,Triton:19,Enceladus:20,Miranda:21,Phobos:22,Deimos:22})[satellite.name] ?? 15;
-      const satelliteTint = ({Io:0xd3a33f,Europa:0xb9d0dc,Ganymede:0x9b9a91,Callisto:0x665e56,Titan:0xd28a4b,Triton:0x9da7b5,Enceladus:0xe0e7ed,Miranda:0x9e9b94,Phobos:0x827b73,Deimos:0x77736d})[satellite.name] ?? 0xaaa7a0;
+      const satelliteSurfaceStyle = ({Io:14,Europa:15,Ganymede:16,Callisto:17,Titan:18,Triton:19,Enceladus:20,Miranda:21,Phobos:22,Deimos:22,Amalthea:22,Thebe:22,Adrastea:22,Metis:22,Janus:22,Epimetheus:22,Prometheus:22,Pandora:22,Pan:22,Naiad:22,Thalassa:22,Despina:22,Galatea:22,Larissa:22,Proteus:17,Hippocamp:22})[satellite.name] ?? 15;
+      const satelliteTint = ({Io:0xd3a33f,Europa:0xb9d0dc,Ganymede:0x9b9a91,Callisto:0x665e56,Titan:0xd28a4b,Triton:0x9da7b5,Enceladus:0xe0e7ed,Miranda:0x9e9b94,Phobos:0x827b73,Deimos:0x77736d,Amalthea:0x9a6c4b,Thebe:0x8e4c36,Adrastea:0x8c8175,Metis:0x9a8270,Janus:0xaaa69c,Epimetheus:0x9e978a,Prometheus:0xa89c8a,Pandora:0x9c9587,Pan:0x8f826f,Naiad:0x777c83,Thalassa:0x7c8288,Despina:0x777d84,Galatea:0x858a8e,Larissa:0x777b80,Proteus:0x56575a,Hippocamp:0x777b80})[satellite.name] ?? 0xaaa7a0;
       const mesh=makePlanet(radius,satelliteTint,satelliteSurfaceStyle,401+index*7);
       mesh.position.copy(satellitePosition(0));
       mesh.userData.universeName=satellite.name;
