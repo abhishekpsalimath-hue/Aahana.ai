@@ -13,6 +13,7 @@ import { prepareAssistantReplyForPersistence } from "@/lib/chat/reply-persistenc
 import { takeLastWithinUtf16Limit } from "@/lib/chat/safe-text-boundaries.mjs";
 import { shouldSearchWeb, getResearchTopic } from "@/lib/chat/research-intent.mjs";
 import { learningCategories } from "@/lib/learning/learning-catalog.js";
+import { validateLearningProfile } from "@/lib/learning/learning-profile.js";
 
 export const runtime = "nodejs";
 export const maxDuration = 60;
@@ -123,20 +124,7 @@ export async function POST(request) {
   const requestedConversationId = typeof body?.conversationId === "string" ? body.conversationId : null;
   const requestedProjectId = typeof body?.projectId === "string" ? body.projectId : null;
   const rawLearningProfile = mode === "learn" && body?.learningProfile && typeof body.learningProfile === "object" && !Array.isArray(body.learningProfile) ? body.learningProfile : null;
-  const gradeBandIds = new Set(["early-years", "primary", "middle", "secondary", "higher-secondary", "college", "postgraduate", "professional", "adult", "not-sure"]);
-  const curriculumOptions = new Set(["Not specified", "CBSE", "ICSE", "Karnataka State Board", "Other Indian State Board", "Cambridge International", "International Baccalaureate (IB)", "England National Curriculum", "US Common Core", "Other / help me choose"]);
-  const learningModeIds = new Set(["story", "visual", "play", "adventure", "talk", "experiment"]);
-  const requestedSubject = typeof rawLearningProfile?.subject === "string" ? rawLearningProfile.subject : "";
-  const matchedCategory = learningCategories.find((item) => item.subjects.includes(requestedSubject));
-  const validatedLearningProfile = rawLearningProfile && matchedCategory ? {
-    category: matchedCategory.name,
-    subject: requestedSubject,
-    gradeBand: gradeBandIds.has(rawLearningProfile.gradeBand) ? rawLearningProfile.gradeBand : "not-sure",
-    schoolGrade: typeof rawLearningProfile.schoolGrade === "string" && /^[\p{L}\p{N} .-]{0,24}$/u.test(rawLearningProfile.schoolGrade.trim()) ? rawLearningProfile.schoolGrade.trim() : "",
-    curriculum: curriculumOptions.has(rawLearningProfile.curriculum) ? rawLearningProfile.curriculum : "Not specified",
-    language: typeof rawLearningProfile.language === "string" && /^[\p{L}\p{N} .,'-]{1,35}$/u.test(rawLearningProfile.language.trim()) ? rawLearningProfile.language.trim() : "Use my language",
-    learningMode: learningModeIds.has(rawLearningProfile.learningMode) ? rawLearningProfile.learningMode : "adventure",
-  } : null;
+  const validatedLearningProfile = rawLearningProfile ? validateLearningProfile(rawLearningProfile) : null;
 
   if (!prompt || prompt.length > MAX_PROMPT_LENGTH) {
     return NextResponse.json({ error: `Your message must be between 1 and ${MAX_PROMPT_LENGTH} characters.` }, { status: 400 });
