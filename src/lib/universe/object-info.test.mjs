@@ -14,6 +14,9 @@ test("returns discovery details for every selectable celestial object", () => {
     "Spiral galaxy",
     "Sun", "Mercury", "Venus", "Earth", "Mars", "Jupiter", "Saturn", "Uranus", "Neptune",
     "Io", "Europa", "Ganymede", "Callisto", "Titan", "Triton", "Glacial ring world", "Glacial moon", "Volcanic lava world",
+    "Binary system — golden companion", "Binary system — blue companion", "Blue giant star", "Red giant star",
+    "Pulsar — rotating neutron star", "Quasar — active galactic nucleus", "Supernova remnant",
+    "Galaxy cluster — spiral member", "Galaxy cluster — irregular member", "Galaxy cluster — barred member", "Galaxy cluster — dwarf member",
   ]) {
     const info = getUniverseObjectInfo(name);
     assert.ok(info.title.length > 0);
@@ -34,4 +37,17 @@ test("real planets and artistic concepts are explicitly distinguished", () => {
   assert.equal(getUniverseObjectInfo("Violet planet").classification, "fictional-concept");
   assert.equal(getUniverseObjectInfo("Volcanic lava world").classification, "fictional-concept");
   assert.equal(getUniverseObjectInfo("Spiral galaxy").classification, "scientific-illustration");
+});
+
+test("unreferenced stellar and deep-space objects are identified as illustrations", () => {
+  for (const name of [
+    "Binary system — golden companion",
+    "Blue giant star",
+    "Pulsar — rotating neutron star",
+    "Quasar — active galactic nucleus",
+    "Supernova remnant",
+    "Galaxy cluster — spiral member",
+  ]) {
+    assert.equal(getUniverseObjectInfo(name).classification, "scientific-illustration");
+  }
 });
