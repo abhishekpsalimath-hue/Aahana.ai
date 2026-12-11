@@ -88,3 +88,34 @@ The in-product planner must separately target exactly 50 date-scoped proposals w
 4. UNIVERSE-01 / UNIVERSE-04: restore exact-head CI, then preview and authenticated desktop/mobile QA after quota reset.
 5. Continue independent file, voice, creative and assistance slices.
 
+
+
+## 11 Dec 2026 hourly external engineering checkpoint — 14:06 IST
+
+### Queue reconciliation
+- Active ledger branch `docs/canonical-50-assignment-ledger-20261210`, blob `da1fb5fc8949b8af6b847aee2b5048844010b37c`: exactly 50 assignment rows and 50 unique stable IDs across the ten permitted workstreams. No Student Mode writable task is present.
+- Reserve ledger `docs/AAHANA_NEXT_50_QUEUED_ASSIGNMENTS.md` on the same branch, blob `01a0bf6d0c8c78cc5f91c24f8f327e180b064796`: exactly 50 queued rows and 50 unique IDs. Reserve IDs CORE-06..10, CREATIVE-06..10, AGENT-06..10, FLOW-06..10, SHIELD-06..10, FILES-06..10, VOICE-06..10, ASSIST-06..10, UNIVERSE-06..10 and SIGNIN-06..10 are disjoint from active IDs CORE-01..05 through SIGNIN-01..05.
+- These two files are currently on the draft PR #466 branch; both paths return 404 on `main`. Therefore the canonical ledgers are not yet merged into the default branch. Do not report them as mainline/published repository state.
+- Historical reconciliation remains open: PR #454's 50-row successor preserves the old 25 IDs but includes protected historical `STUDENT-01`; retain its evidence in an archive and do not make it writable. PR #466's 50-row set currently does not preserve all 24 permitted historical IDs and their evidence. Neither ledger PR is ready to merge until a single reconciled successor preserves those 24 IDs, archives STUDENT-01, and keeps exactly 50 active plus 50 disjoint reserve IDs.
+
+### Existing implementation ownership and exact-head status
+- Core Assistant: PR #474 head `5d238cad5166f27501d989447d9bb70e8412211f`; exact-head workflow `48731611463` passed and exact-head Vercel preview was READY. Helper-level finalization tests pass, but actual route-level cancellation during persistence, duplicate persistence prevention, reader-lock release and request-abort behavior remain untested. Keep draft.
+- Universe: PR #472 head `bdf049c96763b33d1318b6c31f39bcbf75adf6dd`; exact-head workflow `48742213928` succeeded and exact-head Vercel deployment `dpl_GtiPB8bCQRThtrg1ubKVeKF3EMcq` is READY. PR #464 head `4195913077b0263ff6f161bfc4971043e500f211` has its own successful CI/READY preview. Both change `src/components/aahana-universe-environment.jsx`; integrate/review together and complete authenticated desktop/mobile visual and frame-pacing QA before either is promoted.
+- Flow/Shield: integration PR #347 head `efae0a2eac78809ccabbebcca2415e9dfbf1b0cb` has its recorded three exact-head workflows successful. PR #439 head `94218dcb5cc55122993ec14bdc655923a6334e64` and PR #438 head `6f0f54c263379996653b819ef3fbcec0dd8991c1` have successful recorded exact-head quality workflows. #439 remains review-request-only because the owner-accessible `flow_record_approval` RPC still accepts owner-authored approval/rejection/revocation. #438 remains pure defensive domain contracts, not authenticated tenant authorization, durable Shield evidence, or a live scanner. Keep dry-run/evidence-only; no production migration.
+- In-product planner: PR #457 head `e13161a5aec233744b6556828dac1d41b3edf673` passed exact-head runs `48455778927` and `48455778911` (707 tests; PostgreSQL lifecycle and optimized build). Vercel preview is blocked by daily deployment quota. This is 50 proposals, not persisted or executed worker tasks.
+- Worker: PR #465 head `6dd2f943097695f07a889a2d212b4eb09be5ccf9` has successful recorded exact-head checks `48606460573` and `48606460675` (737 tests and PostgreSQL lifecycle evidence). Worker remains disabled: dedicated isolated Preview database/endpoint and one end-to-end task with durable claim/event records are not verified. Passing PR checks and a READY preview do not prove autonomous operation.
+
+### Work executed in this cycle
+- Re-audited open PRs #347, #438, #439, #454, #457, #465 and #466 and exact-head CI records for the active implementation owners.
+- Recounted both draft ledger files directly: 50/50 unique active rows and 50/50 unique reserve rows; no ID overlap and no Student Mode writable task.
+- Refreshed this ledger checkpoint only; no implementation PR was duplicated and no code, production setting, secret, database, migration, customer data or deployment was changed.
+
+### Next execution order
+1. Reconcile the historical 25-task source with the active 50, preserving 24 allowed stable IDs/evidence and archiving STUDENT-01; keep reserve 50 distinct.
+2. Complete Flow reviewer authorization and migration-lineage proof in isolated test infrastructure; do not change production RPC/grants.
+3. Complete Shield trusted server actor/tenant route boundaries and durable event lifecycle without production schema changes.
+4. Add ReadableStream route-level cancellation integration tests to the existing Core Assistant PR ownership, without editing overlapping files concurrently.
+5. Integrate the shared Universe renderer changes and obtain authenticated desktop/mobile visual QA.
+6. Keep the in-product worker disabled until isolated Preview DB, endpoint, trusted identity, safe handler, scheduled trigger and durable task/event evidence are demonstrated.
+
+This is an external repository engineering checkpoint, not an Aahana in-product worker run. Student Mode remains protected; no production release is claimed.
