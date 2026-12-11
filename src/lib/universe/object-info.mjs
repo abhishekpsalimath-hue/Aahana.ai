@@ -129,6 +129,61 @@ const universeObjects = Object.freeze({
     description: "A fictional volcanic-world concept with stylized molten fissures, not a mapped real planet.",
     classification: "fictional-concept",
   }),
+  "Binary system — golden companion": Object.freeze({
+    title: "Binary-star illustration", category: "Stellar system",
+    description: "A schematic eccentric binary with mass-weighted motion around a shared barycentre. Component masses and orbital elements are illustrative, not measurements of a named system.",
+    classification: "scientific-illustration",
+  }),
+  "Binary system — blue companion": Object.freeze({
+    title: "Binary-star illustration", category: "Stellar system",
+    description: "The companion in a schematic barycentric binary. Its colour and component parameters are illustrative rather than catalogue data.",
+    classification: "scientific-illustration",
+  }),
+  "Blue giant star": Object.freeze({
+    title: "Blue giant star", category: "Stellar type",
+    description: "A generic hot, luminous blue-star illustration. It is not a named star and has no catalogue-backed position or measured parameters in this scene.",
+    classification: "scientific-illustration",
+  }),
+  "Red giant star": Object.freeze({
+    title: "Red giant star", category: "Stellar type",
+    description: "A generic evolved red-star illustration. It is not a named star and has no catalogue-backed position or measured parameters in this scene.",
+    classification: "scientific-illustration",
+  }),
+  "Pulsar — rotating neutron star": Object.freeze({
+    title: "Pulsar", category: "Neutron star",
+    description: "A schematic rotating neutron star with tilted magnetic beams. Its spin rate, magnetic inclination and position are illustrative, not tied to a discovered pulsar.",
+    classification: "scientific-illustration",
+  }),
+  "Quasar — active galactic nucleus": Object.freeze({
+    title: "Quasar", category: "Active galactic nucleus",
+    description: "A generic black-hole accretion-disk and bipolar-jet illustration. It is not a reconstruction of a specific observed quasar.",
+    classification: "scientific-illustration",
+  }),
+  "Supernova remnant": Object.freeze({
+    title: "Supernova remnant", category: "Stellar remnant",
+    description: "A schematic expanding shock shell. The age, expansion velocity, composition and location are illustrative, not a measured remnant.",
+    classification: "scientific-illustration",
+  }),
+  "Galaxy cluster — spiral member": Object.freeze({
+    title: "Galaxy-cluster member", category: "Spiral galaxy morphology",
+    description: "A generic spiral member in an illustrative galaxy group, not a specific catalogue galaxy.",
+    classification: "scientific-illustration",
+  }),
+  "Galaxy cluster — irregular member": Object.freeze({
+    title: "Galaxy-cluster member", category: "Irregular galaxy morphology",
+    description: "A generic irregular member in an illustrative galaxy group, not a specific catalogue galaxy.",
+    classification: "scientific-illustration",
+  }),
+  "Galaxy cluster — barred member": Object.freeze({
+    title: "Galaxy-cluster member", category: "Barred spiral morphology",
+    description: "A generic barred-spiral member in an illustrative galaxy group, not a specific catalogue galaxy.",
+    classification: "scientific-illustration",
+  }),
+  "Galaxy cluster — dwarf member": Object.freeze({
+    title: "Galaxy-cluster member", category: "Dwarf galaxy morphology",
+    description: "A generic dwarf-galaxy member in an illustrative galaxy group, not a specific catalogue galaxy.",
+    classification: "scientific-illustration",
+  }),
   "Spiral galaxy": Object.freeze({
     title: "Spiral galaxy", category: "Galaxy morphology",
     description: "A generic spiral-galaxy visualization showing a central bulge, disk and spiral arms; it is not a specific observed galaxy.",
