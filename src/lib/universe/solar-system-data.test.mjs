@@ -31,6 +31,9 @@ test("physical radii and rotation/orbit periods are preserved in kilometres and 
   assert.equal(earth.meanRadiusKm, 6371.0084);
   assert.equal(jupiter.equatorialRadiusKm, 71492);
   assert.equal(venus.rotationPeriodDays, -243.018, "retrograde rotation is represented by a negative period");
+  assert.equal(venus.axialTiltDeg, 177.36);
+  assert.equal(earth.axialTiltDeg, 23.44);
+  assert.equal(earth.positionReference, "Earth-Moon barycentre approximation");
 });
 
 test("all planets produce finite heliocentric positions in astronomical units", () => {
@@ -53,4 +56,19 @@ test("catalogue declares the valid fitted interval and rejects unknown names", (
   assert.deepEqual(SOLAR_SYSTEM_VALIDITY,{startYear:1800,endYear:2050});
   assert.throws(() => getSolarSystemPlanetElements("Pluto"), RangeError);
   assert.throws(() => getSolarSystemPlanetElements("Earth", Number.NaN), TypeError);
+});
+
+test("one sidereal orbital period returns a planet to its starting position", () => {
+  for (const planet of SOLAR_SYSTEM_PLANETS) {
+    const start = getSolarSystemPlanetPosition(planet.name, SOLAR_SYSTEM_EPOCH_JD);
+    const afterOneOrbit = getSolarSystemPlanetPosition(planet.name, SOLAR_SYSTEM_EPOCH_JD, planet.orbitalPeriodDays);
+    assert.ok(Math.hypot(start.x-afterOneOrbit.x,start.y-afterOneOrbit.y,start.z-afterOneOrbit.z) < 1e-7, planet.name);
+  }
+});
+
+test("JPL Table 1 fit is not contaminated by Table 2a long-period correction terms", () => {
+  // Table 1's fitted mean anomaly at J2000 is L - longitude of perihelion.
+  const jupiter = getSolarSystemPlanetElements("Jupiter", SOLAR_SYSTEM_EPOCH_JD);
+  const expected = ((34.39644051 - 14.72847983) * Math.PI / 180);
+  assert.ok(Math.abs(jupiter.meanAnomaly - expected) < 1e-10);
 });
