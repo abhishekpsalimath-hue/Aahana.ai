@@ -49,6 +49,13 @@ const universeObjects = Object.freeze({
     description: "Earth's natural satellite: a rocky, heavily cratered body that is tidally locked to Earth.",
     classification: "real-object",
   }),
+  Phobos: Object.freeze({title:"Phobos",category:"Martian natural satellite",description:"Mars's larger inner moon. Its JPL MAR099 mean orbit is shown schematically in the Martian local Laplace plane.",classification:"real-object"}),
+  Deimos: Object.freeze({title:"Deimos",category:"Martian natural satellite",description:"Mars's smaller outer moon. Its JPL MAR099 mean orbit is shown schematically in the Martian local Laplace plane.",classification:"real-object"}),
+  Mimas: Object.freeze({title:"Mimas",category:"Saturnian natural satellite",description:"A small icy moon of Saturn, known for its large Herschel impact crater. Its JPL SAT441 mean orbit is illustrated.",classification:"real-object"}),
+  Enceladus: Object.freeze({title:"Enceladus",category:"Saturnian natural satellite",description:"An icy Saturnian moon with active south-polar water-rich plumes and a subsurface ocean. Its JPL SAT441 mean orbit is illustrated.",classification:"real-object"}),
+  Tethys: Object.freeze({title:"Tethys",category:"Saturnian natural satellite",description:"An icy mid-sized moon of Saturn. Its JPL SAT441 mean orbit is illustrated.",classification:"real-object"}),
+  Dione: Object.freeze({title:"Dione",category:"Saturnian natural satellite",description:"An icy moon of Saturn with tectonic features and trailing-hemisphere wispy terrain. Its JPL SAT441 mean orbit is illustrated.",classification:"real-object"}),
+  Rhea: Object.freeze({title:"Rhea",category:"Saturnian natural satellite",description:"Saturn's second-largest moon, an ice-rich heavily cratered body. Its JPL SAT441 mean orbit is illustrated.",classification:"real-object"}),
   Io: Object.freeze({
     title: "Io", category: "Jovian moon",
     description: "Jupiter's volcanically active moon, shaped by intense tidal heating.",
