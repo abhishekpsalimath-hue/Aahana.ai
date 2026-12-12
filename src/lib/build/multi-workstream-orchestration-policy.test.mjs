@@ -19,12 +19,12 @@ const task = (workstream, overrides = {}) => ({
   ...overrides,
 });
 
-test("proposes independent candidates only across the three registered workstreams", () => {
+test("proposes independent candidates across all ten founder workstreams plus protected read-only Student Mode", () => {
   const result = selectParallelWorkstreamCandidates({
     tasks: workstreams.map((name) => task(name)), now: 500,
   });
-  assert.deepEqual(workstreams, ["core-assistant", "creative-intelligence", "autonomous-agent", "flow", "shield", "student-mode", "graphicx", "learning-videos", "games"]);
-  assert.equal(result.selected.length, 9);
+  assert.deepEqual(workstreams, ["core-assistant", "files-documents", "creative-intelligence", "multilingual-voice", "autonomous-agent", "assistance-experience", "universe", "sign-in-account", "flow", "shield", "student-mode"]);
+  assert.equal(result.selected.length, 11);
   assert.deepEqual(result.selectedWorkstreams, workstreams);
   assert.equal(result.executionStarted, false);
   assert.equal(result.atomicClaimPerformed, false);
@@ -65,10 +65,10 @@ test("rotates the starting workstream to avoid a fixed first-workstream bias", (
   const result = selectParallelWorkstreamCandidates({
     tasks: workstreams.map((name) => task(name)),
     afterWorkstream: "creative-intelligence",
-    maxWorkstreams: 9,
+    maxWorkstreams: 11,
     now: 900,
   });
-  assert.deepEqual(result.selectedWorkstreams, ["autonomous-agent", "flow", "shield", "student-mode", "graphicx", "learning-videos", "games", "core-assistant", "creative-intelligence"]);
+  assert.deepEqual(result.selectedWorkstreams, ["multilingual-voice", "autonomous-agent", "assistance-experience", "universe", "sign-in-account", "flow", "shield", "student-mode", "core-assistant", "files-documents", "creative-intelligence"]);
   assert.equal(result.nextAfterWorkstream, "creative-intelligence");
 });
 
@@ -83,7 +83,7 @@ test("fails closed on unknown workstreams, non-queued tasks, duplicate identitie
   assert.throws(() => selectParallelWorkstreamCandidates({ tasks: [task("core-assistant", { state: "claimed" })]}), /Only queued/);
   assert.throws(() => selectParallelWorkstreamCandidates({ tasks: [task("core-assistant"), task("core-assistant")]}), /Task IDs must be unique/);
   assert.throws(() => selectParallelWorkstreamCandidates({ tasks: [task("core-assistant"), task("creative-intelligence", { taskId: "second", idempotencyKey: "key-core-assistant" })]}), /Idempotency keys must be unique/);
-  assert.throws(() => selectParallelWorkstreamCandidates({ tasks: [], maxWorkstreams: 10 }), /between 1 and 9/);
+  assert.throws(() => selectParallelWorkstreamCandidates({ tasks: [], maxWorkstreams: 12 }), /between 1 and 11/);
   assert.throws(() => selectParallelWorkstreamCandidates({ tasks: [task("core-assistant", { createdAt: 901 })], now: 900 }), /cannot be in the future/);
   assert.throws(() => selectParallelWorkstreamCandidates({ tasks: [task("core-assistant")], activeWorkstreams: ["unknown"] }), /outside the approved/);
 });
