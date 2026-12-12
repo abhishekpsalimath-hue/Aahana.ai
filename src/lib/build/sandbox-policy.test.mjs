@@ -129,3 +129,13 @@ test("accepts projects without package dependencies", () => {
   }]);
   assert.equal(result.hasDependencies, false);
 });
+
+test("allows the autonomous agent's explicit build-source directory but blocks build outputs elsewhere", () => {
+  assert.equal(
+    validateWorkspacePath("src/lib/build/aahana-coding-worker.mjs"),
+    "src/lib/build/aahana-coding-worker.mjs",
+  );
+  for (const path of ["build/output.js", "src/build/output.js", "dist/output.js"]) {
+    assert.throws(() => validateWorkspacePath(path));
+  }
+});

@@ -198,7 +198,207 @@ const TASKS = Object.freeze([
     description: "Cover keyboard access, readable contrast, reduced motion and interaction responsiveness.",
     priority: 71,
     actionScope: "draft-change"
-  }
+  },
+  {
+    workstream: "core-assistant",
+    id: "core-sse-disconnect-idempotency",
+    title: "Test stream disconnect and exactly-once persistence",
+    description: "Exercise client aborts, upstream disconnects and terminal-frame idempotency without paid providers.",
+    priority: 70,
+    actionScope: "draft-change"
+  },
+  {
+    workstream: "core-assistant",
+    id: "core-retry-terminal-frame",
+    title: "Harden partial stream retry and terminal states",
+    description: "Prevent duplicate assistant messages across partial failures, retries and repeated terminal SSE events.",
+    priority: 69,
+    actionScope: "draft-change"
+  },
+  {
+    workstream: "core-assistant",
+    id: "core-auth-recovery-safety",
+    title: "Expand account recovery regression coverage",
+    description: "Verify non-enumerating recovery responses, safe callback redirects, expiry and replay handling.",
+    priority: 68,
+    actionScope: "draft-change"
+  },
+  {
+    workstream: "core-assistant",
+    id: "core-language-coverage",
+    title: "Expand mixed-language response evaluation",
+    description: "Test Kannada, Hindi, Urdu and English code-switching while preserving the requested language and script.",
+    priority: 67,
+    actionScope: "draft-change"
+  },
+  {
+    workstream: "creative-intelligence",
+    id: "creative-video-artifact-integrity",
+    title: "Validate video artifact integrity before saving",
+    description: "Cover container signatures, truncated files, duration, output-size bounds and safe playback metadata.",
+    priority: 66,
+    actionScope: "draft-change"
+  },
+  {
+    workstream: "creative-intelligence",
+    id: "creative-video-provider-readiness",
+    title: "Strengthen video provider readiness diagnostics",
+    description: "Separate disabled feature gates, missing credentials, entitlement gaps and provider failures without exposing secrets.",
+    priority: 65,
+    actionScope: "draft-change"
+  },
+  {
+    workstream: "creative-intelligence",
+    id: "creative-image-reference-evaluation",
+    title: "Add offline image reference fidelity evaluation",
+    description: "Measure subject identity, composition, prompt adherence and asset metadata using deterministic fixtures only.",
+    priority: 64,
+    actionScope: "draft-change"
+  },
+  {
+    workstream: "creative-intelligence",
+    id: "creative-export-asset-integrity",
+    title: "Harden creative export asset validation",
+    description: "Test supported image formats, pixel limits, metadata stripping and corrupt-output rejection.",
+    priority: 63,
+    actionScope: "draft-change"
+  },
+  {
+    workstream: "creative-intelligence",
+    id: "creative-voice-cancellation",
+    title: "Test creative voice interruption and cancellation",
+    description: "Cover stop, restart, stale callbacks and playback failures without requiring live speech services.",
+    priority: 62,
+    actionScope: "draft-change"
+  },
+  {
+    workstream: "autonomous-agent",
+    id: "agent-50-task-batch",
+    title: "Prepare the 50-task autonomous backlog",
+    description: "Generate exactly 50 stable, evidence-backed task proposals with dependency and idempotency checks.",
+    priority: 61,
+    actionScope: "draft-change"
+  },
+  {
+    workstream: "autonomous-agent",
+    id: "agent-owner-approval-workflow",
+    title: "Harden owner approval for draft changes",
+    description: "Require owner identity, expected revision and evidence reference before a draft task can advance.",
+    priority: 60,
+    actionScope: "draft-change"
+  },
+  {
+    workstream: "autonomous-agent",
+    id: "agent-sandbox-path-boundary",
+    title: "Enforce isolated worker path boundaries",
+    description: "Test path allowlists, protected paths, traversal rejection, time bounds and cancellation.",
+    priority: 59,
+    actionScope: "draft-change"
+  },
+  {
+    workstream: "autonomous-agent",
+    id: "agent-atomic-lease-recovery",
+    title: "Verify atomic worker lease recovery",
+    description: "Test owner-scoped claims, lease renewal, stale recovery, compare-and-swap and immutable audit events.",
+    priority: 58,
+    actionScope: "draft-change"
+  },
+  {
+    workstream: "autonomous-agent",
+    id: "agent-scheduled-trigger-readiness",
+    title: "Complete scheduled worker trigger readiness",
+    description: "Define an authenticated owner-bound trigger contract and fail closed when secrets or flags are absent.",
+    priority: 57,
+    actionScope: "draft-change"
+  },
+  {
+    workstream: "flow",
+    id: "flow-integration-scope-consent",
+    title: "Build Flow integration scope and consent checks",
+    description: "Validate provider allowlists, tenant-bound consent, vault references, scope checks and revocation.",
+    priority: 56,
+    actionScope: "draft-change"
+  },
+  {
+    workstream: "flow",
+    id: "flow-reviewer-boundary",
+    title: "Enforce independent Flow reviewer decisions",
+    description: "Separate editor requests from reviewer decisions and reject owner self-approval or forged reviewer identity.",
+    priority: 55,
+    actionScope: "draft-change"
+  },
+  {
+    workstream: "flow",
+    id: "flow-run-retry-cancel",
+    title: "Add Flow run retry and cancellation guards",
+    description: "Test bounded retries, duplicate suppression, cancellation and revision-safe step transitions in dry-run mode.",
+    priority: 54,
+    actionScope: "draft-change"
+  },
+  {
+    workstream: "flow",
+    id: "flow-tenant-isolation",
+    title: "Verify Flow owner and tenant isolation",
+    description: "Test cross-owner reads, writes, forged workspace IDs and fail-closed server-side actor resolution.",
+    priority: 53,
+    actionScope: "draft-change"
+  },
+  {
+    workstream: "shield",
+    id: "shield-actor-tenant-boundary",
+    title: "Verify Shield actor and tenant boundaries",
+    description: "Test owner-only assessment access, reviewer grants, cross-tenant denial and revoked reviewer rejection.",
+    priority: 52,
+    actionScope: "draft-change"
+  },
+  {
+    workstream: "shield",
+    id: "shield-evidence-freshness",
+    title: "Add Shield evidence freshness checks",
+    description: "Track evidence source, scope, timestamp and reviewer; expose missing and stale evidence as gaps.",
+    priority: 51,
+    actionScope: "draft-change"
+  },
+  {
+    workstream: "shield",
+    id: "shield-event-deduplication",
+    title: "Harden Shield event deduplication",
+    description: "Test immutable tenant-scoped event writes, duplicate suppression and bounded event history.",
+    priority: 50,
+    actionScope: "draft-change"
+  },
+  {
+    workstream: "shield",
+    id: "shield-reviewer-lifecycle",
+    title: "Test Shield reviewer grant lifecycle",
+    description: "Cover grant, expiry, revoke, no self-verification and immutable independent verification records.",
+    priority: 49,
+    actionScope: "draft-change"
+  },
+  {
+    workstream: "graphicx",
+    id: "graphicx-accessibility-export",
+    title: "Improve Graphicx export accessibility",
+    description: "Validate readable export dimensions, accessible labels, keyboard actions and reduced-motion behavior.",
+    priority: 48,
+    actionScope: "draft-change"
+  },
+  {
+    workstream: "learning-videos",
+    id: "learning-video-transcript-accessibility",
+    title: "Improve learning video transcript accessibility",
+    description: "Test transcript timing, captions, language metadata and accessible lesson navigation.",
+    priority: 47,
+    actionScope: "draft-change"
+  },
+  {
+    workstream: "games",
+    id: "games-offline-progress-recovery",
+    title: "Harden Games offline progress recovery",
+    description: "Test deterministic progress checkpoints, reconnect recovery and safe session resume.",
+    priority: 46,
+    actionScope: "draft-change"
+  },
 ]);
 
 function validDate(value) {
@@ -209,13 +409,13 @@ function validDate(value) {
   return value;
 }
 
-/** Return the versioned 25-item starter backlog as bounded scheduling signals. */
+/** Return the versioned 50-item starter backlog as bounded scheduling signals. */
 export function getDailyAutonomousBacklogSignals({ date, now = Date.now() } = {}) {
   const day = validDate(date);
   if (!Number.isFinite(now) || now < 0) throw new RangeError("now must be a non-negative timestamp.");
   return Object.freeze(TASKS.map((task, index) => Object.freeze({
-    id: day + ":" + task.id,
-    idempotencyKey: "daily:" + day + ":" + task.id,
+    id: task.id,
+    idempotencyKey: "backlog:v1:" + task.id,
     workstream: task.workstream,
     title: task.title,
     description: task.description,

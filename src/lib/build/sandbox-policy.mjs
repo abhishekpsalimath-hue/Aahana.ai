@@ -33,11 +33,12 @@ export function validateWorkspacePath(input) {
   }
 
   const segments = input.split("/");
+  const isAahanaBuildSourcePath = input.startsWith("src/lib/build/");
   if (segments.some((segment) =>
     !segment ||
     segment === "." ||
     segment === ".." ||
-    BLOCKED_SEGMENTS.has(segment.toLowerCase()) ||
+    (BLOCKED_SEGMENTS.has(segment.toLowerCase()) && !(segment.toLowerCase() === "build" && isAahanaBuildSourcePath)) ||
     BLOCKED_FILE_NAMES.has(segment.toLowerCase()) ||
     segment.toLowerCase().startsWith(".env.")
   )) {

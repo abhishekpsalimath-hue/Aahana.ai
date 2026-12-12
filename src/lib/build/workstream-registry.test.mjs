@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import {
   AAHANA_WORKSTREAM_IDS, AAHANA_WORKSTREAM_REGISTRY,
   getAahanaWorkstream, isAahanaWorkstreamActionAllowed,
-  isAahanaWorkstreamPathAllowed,
+  isAahanaWorkstreamPathAllowed, isAahanaAutonomousCodingPathAllowed,
 } from "./workstream-registry.mjs";
 
 test("registers all current Aahana workstreams exactly once", () => {
@@ -31,4 +31,31 @@ test("path checks fail closed and require an explicit registered prefix", () => 
   assert.equal(isAahanaWorkstreamPathAllowed("core-assistant", "/src/lib/chat/route.mjs"), false);
   assert.equal(isAahanaWorkstreamPathAllowed("core-assistant", "src\\lib\\chat\\route.mjs"), false);
   assert.equal(isAahanaWorkstreamPathAllowed("core-assistant", "src//lib/chat/route.mjs"), false);
+});
+
+test("autonomous agent can update build modules but not API routes", () => {
+  assert.equal(isAahanaWorkstreamPathAllowed("autonomous-agent", "src/lib/build/aahana-coding-worker.mjs"), true);
+  assert.equal(isAahanaWorkstreamPathAllowed("autonomous-agent", "src/app/api/agent/worker/coding/claim/route.js"), false);
+  assert.equal(isAahanaWorkstreamPathAllowed("autonomous-agent", "src/app/api/agent/worker/coding/generate/route.js"), false);
+  assert.equal(isAahanaWorkstreamPathAllowed("autonomous-agent", "src/app/api/agent/worker/coding/finalize/route.js"), false);
+  assert.equal(isAahanaWorkstreamPathAllowed("autonomous-agent", "src/app/api/agent/worker/coding/fail/route.js"), false);
+  assert.equal(isAahanaWorkstreamPathAllowed("autonomous-agent", "src/app/api/agent/tasks/daily-enqueue/route.js"), false);
+  assert.equal(isAahanaWorkstreamPathAllowed("autonomous-agent", "src/app/api/agent/worker/coding/route.js"), false);
+  assert.equal(isAahanaWorkstreamPathAllowed("autonomous-agent", "src/app/api/agent/worker/route.js"), false);
+  assert.equal(isAahanaWorkstreamPathAllowed("autonomous-agent", "src/app/api/agent/tasks/decision/route.js"), false);
+});
+
+test("autonomous coding cannot modify its authentication, queue, or policy enforcement files", () => {
+  for (const path of [
+    "src/lib/build/github-actions-oidc.mjs",
+    "src/lib/build/aahana-worker-route-runtime.mjs",
+    "src/lib/build/sandbox-policy.mjs",
+    "src/lib/build/workstream-registry.mjs",
+    "src/lib/build/aahana-coding-codegen.mjs",
+    "src/app/api/agent/worker/coding/claim/route.js",
+    "src/app/api/agent/worker/coding/finalize/route.js",
+  ]) {
+    assert.equal(isAahanaAutonomousCodingPathAllowed("autonomous-agent", path), false);
+  }
+  assert.equal(isAahanaAutonomousCodingPathAllowed("autonomous-agent", "src/lib/build/aahana-coding-worker-engine.mjs"), true);
 });
