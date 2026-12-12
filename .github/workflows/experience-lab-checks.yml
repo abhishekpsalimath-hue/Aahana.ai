@@ -15,6 +15,7 @@ on:
       - fix/build-preview-oidc-runtime-detection
       - integration/creative-continuity-mainline
       - fix/core-knowledge-intelligence-mainline
+      - feat/chat-intent-understanding-current-mainline-20261212
     paths:
       - "src/app/experience-lab/**"
       - "src/app/universe-lab/**"
@@ -56,6 +57,7 @@ on:
       - feat/creative-director-multimodel-foundation
       - release/assistance-creative-mainline
       - integration/creative-continuity-mainline
+      - fix/chat-intent-preserve-student-mode-20261212
     paths:
       - "src/app/experience-lab/**"
       - "src/app/api/build/**"
