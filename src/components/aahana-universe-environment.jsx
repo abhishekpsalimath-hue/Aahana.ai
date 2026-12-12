@@ -764,7 +764,7 @@ if(uSurfaceStyle<.5){
       setUniverseUserData(mesh, "orbitalPeriodDays", planet.orbitalPeriodDays);
       setUniverseUserData(mesh, "orbitalSemiMajorAxisAu", planet.semiMajorAxisAu);
       setUniverseUserData(mesh, "visualScaleNote", "Planet radii and orbital distances are exaggerated/compressed for legibility.");
-      setUniverseUserData(mesh, "axialTiltNote", "Axial-tilt magnitude is represented); pole longitude is schematic.";
+      setUniverseUserData(mesh, "axialTiltNote", "Axial-tilt magnitude is represented; pole longitude is schematic.";
       axialFrame.add(mesh);
 
       const ringBands = planet.name === "Saturn"
@@ -849,7 +849,7 @@ if(uSurfaceStyle<.5){
     );
     setUniverseUserData(solarMoon, "universeName", "Moon");
     setUniverseUserData(solarMoon, "universeClassification", "real-natural-satellite");
-    setUniverseUserData(solarMoon, "visualScaleNote", "Lunar orbit is compressed for legibility); mean elements are illustrative, not a Horizons ephemeris.";
+    setUniverseUserData(solarMoon, "visualScaleNote", "Lunar orbit is compressed for legibility; mean elements are illustrative, not a Horizons ephemeris.";
     solarMoonOrbit.add(solarMoon);
     const initialMoonPosition = moonToScene(getMoonMeanPosition(solarEpochJulianDate));
     // JPL's planetary Earth row is the Earth–Moon barycentre. Offset the
@@ -890,7 +890,7 @@ if(uSurfaceStyle<.5){
       setUniverseUserData(mesh, "meanOrbitalPeriodDays", satellite.period);
       setUniverseUserData(mesh, "physicalMeanRadiusKm", satellite.radius);
       setUniverseUserData(mesh, "meanRadiusSource", satellite.radiusQuality==="estimated"?"published estimate":"JPL SSD physical parameters");
-      setUniverseUserData(mesh, "visualScaleNote", "Satellite orbit and radius are exaggerated/compressed for legibility); mean elements are not a live ephemeris.";
+      setUniverseUserData(mesh, "visualScaleNote", "Satellite orbit and radius are exaggerated/compressed for legibility; mean elements are not a live ephemeris.";
       parentEntry.axialFrame.add(mesh);
       renderedSatelliteEntries.push({satellite,mesh,positionAt:satellitePosition});
     });
