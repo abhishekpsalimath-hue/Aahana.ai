@@ -1,6 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { selectAutonomousWork } from "./self-build-scheduler-policy.mjs";
+import { AAHANA_WORKSTREAM_REGISTRY } from "./workstream-registry.mjs";
 
 const signal = (overrides = {}) => ({
   id: "signal-1", idempotencyKey: "test-failure:core:1",
@@ -60,13 +61,17 @@ test("returns an explicit empty result when all signals are already known", () =
   assert.deepEqual(result, { selected: null, reason: "no-eligible-work" });
 });
 
-test("accepts every writable registered workstream but keeps Student Mode read-only", () => {
-  const workstreams = ["core-assistant", "creative-intelligence", "autonomous-agent", "flow", "shield", "graphicx", "learning-videos", "games"];
+test("accepts only write-enabled registered workstreams and excludes read-only product areas", () => {
+  const workstreams = AAHANA_WORKSTREAM_REGISTRY
+    .filter((entry) => entry.allowedActionScopes.includes("draft-change"))
+    .map((entry) => entry.id);
   for (const workstream of workstreams) {
     const result = selectAutonomousWork({ signals: [signal({ workstream, id: workstream, idempotencyKey: workstream })], now: 50_000 });
     assert.equal(result.selected.workstream, workstream);
   }
-  assert.throws(() => selectAutonomousWork({ signals: [signal({ workstream: "student-mode" })] }), /outside the approved/);
+  for (const workstream of ["files-documents", "multilingual-voice", "assistance-experience", "universe", "sign-in-account", "student-mode"]) {
+    assert.throws(() => selectAutonomousWork({ signals: [signal({ workstream })] }), /outside the approved/);
+  }
 });
 
 test("fails closed on unsupported workstreams, sources, priority and oversized signal batches", () => {

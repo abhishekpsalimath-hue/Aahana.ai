@@ -1,20 +1,22 @@
 /**
- * Aahana's explicit autonomous workstream registry.
+ * Aahana's ten founder-approved engineering workstreams.
  *
- * Registry membership is not execution authority. Workers must still pass
- * owner, task, path, approval, sandbox and quality-gate checks.
- * Student Mode is health-check/read-only only until separately authorised.
+ * Registry membership is not execution authority. Newly separated product
+ * areas remain read-only until their own path, handler and approval gates pass.
+ * Student Mode remains protected and read-only.
  */
 const entries = [
   { id: "core-assistant", label: "Core Assistant", allowedActionScopes: ["read-only", "draft-change"], writablePathPrefixes: ["src/app/api/chat/", "src/lib/chat/", "src/app/assistant-workspace.jsx"] },
+  { id: "files-documents", label: "Files and Documents", allowedActionScopes: ["read-only"], writablePathPrefixes: [] },
   { id: "creative-intelligence", label: "Creative Intelligence", allowedActionScopes: ["read-only", "draft-change"], writablePathPrefixes: ["src/lib/creative/", "src/app/api/images/", "src/app/api/videos/"] },
-  { id: "autonomous-agent", label: "Autonomous Agent", allowedActionScopes: ["read-only", "draft-change"], writablePathPrefixes: ["src/lib/build/"] },
-  { id: "flow", label: "Flow", allowedActionScopes: ["read-only", "draft-change"], writablePathPrefixes: ["src/lib/flow/", "src/app/api/flow/"] },
-  { id: "shield", label: "Shield", allowedActionScopes: ["read-only", "draft-change"], writablePathPrefixes: ["src/lib/shield/", "src/app/api/shield/"] },
+  { id: "multilingual-voice", label: "Multilingual and Voice", allowedActionScopes: ["read-only"], writablePathPrefixes: [] },
+  { id: "autonomous-agent", label: "Aahana Self-Build", allowedActionScopes: ["read-only", "draft-change"], writablePathPrefixes: ["src/lib/build/"] },
+  { id: "assistance-experience", label: "Assistance Experience", allowedActionScopes: ["read-only"], writablePathPrefixes: [] },
+  { id: "universe", label: "Universe", allowedActionScopes: ["read-only"], writablePathPrefixes: [] },
+  { id: "sign-in-account", label: "Sign-in and Account", allowedActionScopes: ["read-only"], writablePathPrefixes: [] },
+  { id: "flow", label: "Aahana Flow", allowedActionScopes: ["read-only", "draft-change"], writablePathPrefixes: ["src/lib/flow/", "src/app/api/flow/"] },
+  { id: "shield", label: "Aahana Shield", allowedActionScopes: ["read-only", "draft-change"], writablePathPrefixes: ["src/lib/shield/", "src/app/api/shield/"] },
   { id: "student-mode", label: "Student Mode", allowedActionScopes: ["read-only"], writablePathPrefixes: [] },
-  { id: "graphicx", label: "Graphicx", allowedActionScopes: ["read-only", "draft-change"], writablePathPrefixes: ["src/lib/graphicx/", "src/app/api/graphicx/"] },
-  { id: "learning-videos", label: "Learning Videos", allowedActionScopes: ["read-only", "draft-change"], writablePathPrefixes: ["src/lib/learning-videos/", "src/app/api/learning-videos/"] },
-  { id: "games", label: "Games", allowedActionScopes: ["read-only", "draft-change"], writablePathPrefixes: ["src/lib/games/", "src/app/api/games/"] },
 ];
 
 const freeze = (value) => Object.freeze(value);

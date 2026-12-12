@@ -6,13 +6,23 @@ import {
   isAahanaWorkstreamPathAllowed,
 } from "./workstream-registry.mjs";
 
-test("registers all current Aahana workstreams exactly once", () => {
+test("registers the ten founder workstreams plus protected Student Mode exactly once", () => {
   assert.deepEqual(AAHANA_WORKSTREAM_IDS, [
-    "core-assistant", "creative-intelligence", "autonomous-agent", "flow",
-    "shield", "student-mode", "graphicx", "learning-videos", "games",
+    "core-assistant", "files-documents", "creative-intelligence", "multilingual-voice",
+    "autonomous-agent", "assistance-experience", "universe", "sign-in-account",
+    "flow", "shield", "student-mode",
   ]);
   assert.equal(new Set(AAHANA_WORKSTREAM_IDS).size, AAHANA_WORKSTREAM_IDS.length);
   assert.equal(Object.isFrozen(AAHANA_WORKSTREAM_REGISTRY), true);
+});
+
+test("newly separated product areas remain read-only until their write gates are approved", () => {
+  for (const id of ["files-documents", "multilingual-voice", "assistance-experience", "universe", "sign-in-account"]) {
+    assert.equal(isAahanaWorkstreamActionAllowed(id, "read-only"), true);
+    assert.equal(isAahanaWorkstreamActionAllowed(id, "draft-change"), false);
+    assert.deepEqual(getAahanaWorkstream(id).writablePathPrefixes, []);
+    assert.equal(isAahanaWorkstreamPathAllowed(id, "src/lib/files/example.mjs"), false);
+  }
 });
 
 test("Student Mode is read-only and has no writable path prefixes", () => {
