@@ -3,7 +3,7 @@
 import { useEffect, useRef } from "react";
 import * as THREE from "three";
 import { getUniverseRenderProfile } from "@/lib/universe/render-quality.mjs";
-import { shouldRenderUniverseFrame, shouldScheduleStaticUniverseRedraw, shouldScheduleUniverseFrame } from "@/lib/universe/frame-policy.mjs";
+import { shouldRenderUniverseFrame, shouldResumeUniverseFrame, shouldScheduleStaticUniverseRedraw, shouldScheduleUniverseFrame } from "@/lib/universe/frame-policy.mjs";
 import { createCosmicDustField } from "@/lib/universe/cosmic-dust-field.mjs";
 import { createStarfieldLayerData } from "@/lib/universe/starfield-data.mjs";
 import { getKeplerianMeanMotion, getKeplerianOrbitPath, getKeplerianPosition } from "@/lib/universe/orbital-mechanics.mjs";
@@ -980,7 +980,7 @@ if(uSurfaceStyle<.5){
       contextLost = false;
       delete host.dataset.universeContext;
       resize();
-      if (inView && !document.hidden && !frame) {
+      if (shouldResumeUniverseFrame({ visible: inView, documentHidden: document.hidden, contextLost, disposed, framePending: Boolean(frame) })) {
         last = 0;
         frame = requestAnimationFrame(draw);
       }
@@ -991,7 +991,7 @@ if(uSurfaceStyle<.5){
       if (document.hidden) {
         if (frame) cancelAnimationFrame(frame);
         frame = 0;
-      } else if (!disposed && !contextLost && inView && !frame) {
+      } else if (shouldResumeUniverseFrame({ visible: inView, documentHidden: document.hidden, contextLost, disposed, framePending: Boolean(frame) })) {
         last = 0;
         frame = requestAnimationFrame(draw);
       }
