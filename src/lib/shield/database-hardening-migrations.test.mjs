@@ -4,8 +4,8 @@ import { readFile } from "node:fs/promises";
 
 const root = new URL("../../../", import.meta.url);
 const [quotaMigration, verificationMigration] = await Promise.all([
-  readFile(new URL("supabase/migrations/20261207000100_revoke_client_quota_release.sql", root), "utf8"),
-  readFile(new URL("supabase/migrations/20261207000200_lock_shield_verification_authority.sql", root), "utf8"),
+  readFile(new URL("supabase/migrations/20261207185537_revoke_client_quota_release.sql", root), "utf8"),
+  readFile(new URL("supabase/migrations/20261207185552_lock_shield_verification_authority.sql", root), "utf8"),
 ]);
 
 test("quota release helper cannot be invoked directly by browser roles", () => {
