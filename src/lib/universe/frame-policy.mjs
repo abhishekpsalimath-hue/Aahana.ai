@@ -33,3 +33,19 @@ export function shouldRenderUniverseFrame({
 export function shouldScheduleStaticUniverseRedraw(framePending = false) {
   return !framePending;
 }
+
+
+/**
+ * Resume with one fresh frame only when the scene is eligible to render.
+ * This intentionally permits a single redraw for reduced-motion users;
+ * shouldScheduleUniverseFrame decides whether animation continues afterward.
+ */
+export function shouldResumeUniverseFrame({
+  visible = true,
+  documentHidden = false,
+  contextLost = false,
+  disposed = false,
+  framePending = false,
+} = {}) {
+  return visible && !documentHidden && !contextLost && !disposed && !framePending;
+}
