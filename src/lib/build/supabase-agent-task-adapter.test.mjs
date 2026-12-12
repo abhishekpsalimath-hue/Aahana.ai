@@ -83,3 +83,17 @@ test("rejects malformed RPC responses and surfaces database errors", async () =>
   const failingAdapter = createSupabaseAgentTaskAdapter({ client: failed, verifyOwnerDecision: async () => true });
   await assert.rejects(failingAdapter.getOwned("o1", "t1"), /permission denied/);
 });
+
+test("draft-change claims use a separate owner/workstream-scoped RPC", async () => {
+  const client = makeClient({ [AAHANA_AGENT_TASK_V2_RPC_NAMES.claimDraftChange]: null });
+  const adapter = createSupabaseAgentTaskAdapter({ client, verifyOwnerDecision: async () => true });
+  const result = await adapter.claimNextDraftChangeAtomic({
+    ownerId: "o1", workerId: "coding-worker", workstream: "core-assistant",
+    now: 1000, leaseExpiresAt: 61000, auditEvent: { event: "task.claimed", executionScope: "draft-change" },
+  });
+  assert.equal(result, null);
+  assert.equal(client.calls[0].name, "aahana_claim_draft_change_agent_task_v1");
+  assert.equal(client.calls[0].args.p_owner_user_id, "o1");
+  assert.equal(client.calls[0].args.p_workstream, "core-assistant");
+  assert.equal(client.calls[0].args.p_worker_id, "coding-worker");
+});

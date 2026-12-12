@@ -14,6 +14,7 @@ const RPC = Object.freeze({
   getOwned: "aahana_get_owned_agent_task_v2",
   listOwned: "aahana_list_owned_agent_tasks_v2",
   claim: "aahana_claim_agent_task_v2",
+  claimDraftChange: "aahana_claim_draft_change_agent_task_v1",
   recover: "aahana_recover_expired_agent_tasks_v2",
   compareAndSwap: "aahana_compare_and_swap_agent_task_v2",
 });
@@ -97,6 +98,18 @@ export function createSupabaseAgentTaskAdapter({ client, verifyOwnerDecision } =
         p_audit_event: input.auditEvent,
       }), "claim RPC");
       return data === null ? null : requireObject(data, "claim record");
+    },
+
+    async claimNextDraftChangeAtomic(input) {
+      const data = one(await call(client, RPC.claimDraftChange, {
+        p_owner_user_id: input.ownerId,
+        p_worker_id: input.workerId,
+        p_workstream: input.workstream,
+        p_now: new Date(input.now).toISOString(),
+        p_lease_expires_at: new Date(input.leaseExpiresAt).toISOString(),
+        p_audit_event: input.auditEvent,
+      }), "draft-change claim RPC");
+      return data === null ? null : requireObject(data, "draft-change claim record");
     },
 
     async recoverExpiredLeases(input) {

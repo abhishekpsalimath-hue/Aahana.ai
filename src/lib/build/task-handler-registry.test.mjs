@@ -15,13 +15,13 @@ test("exposes only explicit read-only handler identifiers", () => {
   assert.equal(getAahanaTaskHandler("agent.daily-backlog.prepare").actionScope, "read-only");
 });
 
-test("prepares the bounded 25-task proposal without persistence or execution", () => {
+test("prepares the bounded 50-task proposal without persistence or execution", () => {
   const result = runAahanaTaskHandler({
     handlerId: "agent.daily-backlog.prepare",
     input: { date: "2026-12-04", now: 1000 },
   });
-  assert.equal(result.result.batch.proposedToday, 25);
-  assert.equal(result.result.batch.tasks.length, 25);
+  assert.equal(result.result.batch.proposedToday, 50);
+  assert.equal(result.result.batch.tasks.length, 50);
   assert.equal(result.result.executionStarted, false);
   assert.equal(result.result.persistencePerformed, false);
   assert.equal(result.result.ownerApprovalRequired, true);
