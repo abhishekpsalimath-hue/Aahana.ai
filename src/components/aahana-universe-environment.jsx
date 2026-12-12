@@ -1024,7 +1024,7 @@ if(uSurfaceStyle<.5){
         if (!inView) {
           if (frame) cancelAnimationFrame(frame);
           frame = 0;
-        } else if (!disposed && !contextLost && !document.hidden && !frame) {
+        } else if (shouldResumeUniverseFrame({ visible: inView, documentHidden: document.hidden, contextLost, disposed, framePending: Boolean(frame) })) {
           last = 0;
           frame = requestAnimationFrame(draw);
         }
