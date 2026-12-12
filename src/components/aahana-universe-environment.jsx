@@ -7,6 +7,7 @@ import { shouldRenderUniverseFrame, shouldScheduleStaticUniverseRedraw, shouldSc
 import { createCosmicDustField } from "@/lib/universe/cosmic-dust-field.mjs";
 import { createStarfieldLayerData } from "@/lib/universe/starfield-data.mjs";
 import { getKeplerianMeanMotion, getKeplerianOrbitPath, getKeplerianPosition } from "@/lib/universe/orbital-mechanics.mjs";
+import { classifyUniverseTouchGesture } from "@/lib/universe/touch-orbit-gesture.mjs";
 
 export default function AahanaUniverseEnvironment() {
   const hostRef = useRef(null);
@@ -33,6 +34,8 @@ export default function AahanaUniverseEnvironment() {
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
     renderer.toneMappingExposure = 1.08;
     renderer.domElement.className = "aahana-universe-canvas";
+    // Horizontal swipes orbit the scene; vertical scrolling and pinch zoom remain native.
+    renderer.domElement.style.touchAction = "pan-y pinch-zoom";
     renderer.domElement.setAttribute("aria-hidden", "true");
     host.appendChild(renderer.domElement);
 
@@ -885,6 +888,7 @@ if(uSurfaceStyle<.5){
     compactQuery?.addEventListener?.("change", onCompactChange);
     const pointer = { x: 0, y: 0, tx: 0, ty: 0 };
     let dragging = false;
+    let touchCandidate = null;
     let dragX = 0;
     let dragY = 0;
     const shell = host.closest(".shell");
@@ -913,13 +917,38 @@ if(uSurfaceStyle<.5){
       }
       // A touch miss is intentionally inert: scrolling remains native and
       // taps on empty space do not unexpectedly rotate the camera.
-      if (event.pointerType === "touch") return;
+      if (event.pointerType === "touch") {
+        // Defer the decision until movement direction is clear: vertical gestures
+        // remain page scrolling, while deliberate horizontal swipes orbit the cosmos.
+        touchCandidate = { x: event.clientX, y: event.clientY };
+        return;
+      }
       window.dispatchEvent(new CustomEvent("aahana-universe-selection", { detail: "" }));
       dragging = true;
       dragX = event.clientX;
       dragY = event.clientY;
     };
     const onPointerMove = (event) => {
+      if (touchCandidate && event.pointerType === "touch") {
+        const gesture = classifyUniverseTouchGesture({
+          startX: touchCandidate.x,
+          startY: touchCandidate.y,
+          currentX: event.clientX,
+          currentY: event.clientY,
+        });
+        if (gesture === "scroll") {
+          touchCandidate = null;
+          return;
+        }
+        if (gesture === "orbit") {
+          dragging = true;
+          dragX = touchCandidate.x;
+          dragY = touchCandidate.y;
+          touchCandidate = null;
+        } else {
+          return;
+        }
+      }
       if (dragging) {
         const dx = event.clientX - dragX;
         const dy = event.clientY - dragY;
@@ -937,7 +966,7 @@ if(uSurfaceStyle<.5){
       pointer.tx = inside ? ((event.clientX - rect.left) / Math.max(1, rect.width) - 0.5) * 0.42 : 0;
       pointer.ty = inside ? ((event.clientY - rect.top) / Math.max(1, rect.height) - 0.5) * 0.16 : 0;
     };
-    const onPointerUp = () => { dragging = false; };
+    const onPointerUp = () => { dragging = false; touchCandidate = null; };
     // Preserve normal document scrolling; use the conventional Ctrl/trackpad-pinch gesture to zoom.
     const onWheel = (event) => {
       // The listener is attached at window capture so pinch-to-zoom is observed
