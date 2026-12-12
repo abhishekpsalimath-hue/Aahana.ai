@@ -78,3 +78,19 @@ Historical evidence is preserved as historical evidence; it is not represented a
 - Preserved writable legacy IDs: 24/24.
 - Archived protected Student Mode record: 1, not writable.
 - Active workstreams: Creative Intelligence, Sign-in and account journeys, Core Assistant, Files and documents, Multilingual and voice, Aahana self-build, Assistance experience, Universe, Aahana Flow, Aahana Shield.
+
+
+## Evidence refresh — 2026-12-13 engineering cycle
+
+### AGENT-01 migration filename reconciliation
+- Existing PR #493, branch `fix/aahana-migration-ledger-alignment-20261212`, exact head `bef7e22c2c4586af16b4ea88dfbcd7c6e0e1336d`.
+- Exact-head Aahana Autonomous Self-Development Checks run `49011749826`: SUCCESS.
+- Exact-head Flow and Shield quality gate run `49011749835`: SUCCESS.
+- Exact-SHA Vercel Preview `dpl_EF4TiRwgLMo7Prg8QwhNycbix8HJ`: READY; deployment metadata SHA matches `bef7e22c2c4586af16b4ea88dfbcd7c6e0e1336d`.
+- Disposable PostgreSQL lifecycle, migration application, owner isolation, lease recovery and concurrent claim checks passed as reported by the exact-head workflow.
+- Remaining blocker: 21 production-applied migration versions still lack repository SQL. This PR does not reconstruct or apply them; worker remains disabled.
+
+### Ledger invariants
+- Active ledger: 50 records; reserve ledger: 50 records; unique IDs in each; no active/reserve overlap.
+- No assignment promoted to verified solely from CI/preview; required authenticated runtime/browser acceptance remains outstanding for affected product tasks.
+- Ledger PR #489 remains documentation-only. Its prior exact-head preview is READY for `af714b09b189a9da8779b1c0438b5b5623dfc36b`; no exact-head GitHub Actions run was returned for that SHA. This update itself requires fresh CI/preview evidence.
