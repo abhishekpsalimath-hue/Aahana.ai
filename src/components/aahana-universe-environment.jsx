@@ -3,7 +3,9 @@
 import { useEffect, useRef } from "react";
 import * as THREE from "three";
 import { getUniverseRenderProfile } from "@/lib/universe/render-quality.mjs";
+import { shouldRenderUniverseFrame, shouldScheduleStaticUniverseRedraw, shouldScheduleUniverseFrame } from "@/lib/universe/frame-policy.mjs";
 import { createCosmicDustField } from "@/lib/universe/cosmic-dust-field.mjs";
+import { createStarfieldLayerData } from "@/lib/universe/starfield-data.mjs";
 import { getKeplerianMeanMotion, getKeplerianOrbitPath, getKeplerianPosition } from "@/lib/universe/orbital-mechanics.mjs";
 
 export default function AahanaUniverseEnvironment() {
@@ -648,29 +650,41 @@ if(uSurfaceStyle<.5){
       if (!object.userData.universeName) object.userData.universeName = name;
     });
 
-    // A deliberately sparse, multi-scale starfield: preserve cosmic depth while leaving generous dark space.
-    const starLayers=[];
-    const starColors=[new THREE.Color(0xffffff),new THREE.Color(0xc9b4ff),new THREE.Color(0x8ed9ed),new THREE.Color(0xffd8ed)];
-    const addStarLayer=(count,depth,spread,size,opacity)=>{
-      const positions=new Float32Array(count*3), colors=new Float32Array(count*3), sizes=new Float32Array(count);
-      for(let i=0;i<count;i++){
-        const seed=i+depth*137,rand=(n)=>{const v=Math.sin(seed*(n*127.1+311.7))*43758.5453;return v-Math.floor(v);};
-        positions[i*3]=(rand(1)-.5)*spread; positions[i*3+1]=(rand(2)-.5)*spread*.62; positions[i*3+2]=depth-rand(3)*25;
-        const c=starColors[Math.floor(rand(4)*starColors.length)]; colors.set([c.r,c.g,c.b],i*3); sizes[i]=size*(.55+rand(5)*1.8);
-      }
-      const geometry=new THREE.BufferGeometry();
-      geometry.setAttribute("position",new THREE.BufferAttribute(positions,3)); geometry.setAttribute("color",new THREE.BufferAttribute(colors,3)); geometry.setAttribute("aSize",new THREE.BufferAttribute(sizes,1));
-      const material=new THREE.ShaderMaterial({
-        transparent:true,depthWrite:false,vertexColors:true,
-        uniforms:{uTime:{value:0},uOpacity:{value:opacity},uPixelRatio:{value:renderer.getPixelRatio()}},
-        vertexShader:"attribute float aSize; varying vec3 vColor; varying float vTwinkle; uniform float uTime; uniform float uPixelRatio; void main(){vColor=color;vec4 mv=modelViewMatrix*vec4(position,1.0);gl_Position=projectionMatrix*mv;gl_PointSize=clamp(aSize*uPixelRatio*(180.0/max(1.0,-mv.z)),1.0,7.0);vTwinkle=.58+.42*sin(uTime*1.4+position.x*3.7+position.y*5.1);}",
-        fragmentShader:"varying vec3 vColor; varying float vTwinkle; uniform float uOpacity; void main(){vec2 p=gl_PointCoord-.5;float d=length(p);float core=1.0-smoothstep(.015,.19,d);float rayX=1.0-smoothstep(.0,.055,abs(p.x))*smoothstep(.0,.46,abs(p.y));float rayY=1.0-smoothstep(.0,.055,abs(p.y))*smoothstep(.0,.46,abs(p.x));float sparkle=max(core,max(rayX,rayY)*.28);gl_FragColor=vec4(vColor,sparkle*uOpacity*(.62+.38*vTwinkle));}"
+    // A sparse, multi-scale starfield uses a stellar-magnitude-like distribution:
+    // faint stars dominate while larger, warmer/cooler stars remain uncommon.
+    const starLayers = [];
+    const addStarLayer = (count, depth, spread, size, opacity) => {
+      const catalog = createStarfieldLayerData({
+        count,
+        depth,
+        spread,
+        size,
+        seed: 314159 + Math.abs(Math.round(depth * 1000)),
       });
-      const points=new THREE.Points(geometry,material); universe.add(points); starLayers.push({points,material,depth});
+      const geometry = new THREE.BufferGeometry();
+      geometry.setAttribute("position", new THREE.BufferAttribute(catalog.positions, 3));
+      geometry.setAttribute("color", new THREE.BufferAttribute(catalog.colors, 3));
+      geometry.setAttribute("aSize", new THREE.BufferAttribute(catalog.sizes, 1));
+      const material = new THREE.ShaderMaterial({
+        transparent: true,
+        depthWrite: false,
+        vertexColors: true,
+        uniforms: {
+          uTime: { value: 0 },
+          uOpacity: { value: opacity },
+          uPixelRatio: { value: renderer.getPixelRatio() },
+        },
+        vertexShader: "attribute float aSize; varying vec3 vColor; varying float vTwinkle; varying float vBright; uniform float uTime; uniform float uPixelRatio; void main(){vColor=color;vec4 mv=modelViewMatrix*vec4(position,1.0);gl_Position=projectionMatrix*mv;gl_PointSize=clamp(aSize*uPixelRatio*(190.0/max(1.0,-mv.z)),1.0,8.5);float phase=position.x*3.7+position.y*5.1+position.z*1.9;vTwinkle=.72+.28*sin(uTime*(.55+fract(abs(position.x*7.13))*1.7)+phase);vBright=clamp(aSize*.42,0.0,1.0);}",
+        fragmentShader: "varying vec3 vColor; varying float vTwinkle; varying float vBright; uniform float uOpacity; void main(){vec2 p=gl_PointCoord-.5;float d=length(p);float halo=exp(-d*d*17.0)*(1.0-smoothstep(.22,.48,d));float core=1.0-smoothstep(.015,.13,d);float spikeX=exp(-abs(p.x)*74.0)*exp(-abs(p.y)*9.0);float spikeY=exp(-abs(p.y)*74.0)*exp(-abs(p.x)*9.0);float diffraction=(spikeX+spikeY)*vBright*.22;float alpha=(halo*.34+core*.72+diffraction)*uOpacity*vTwinkle;gl_FragColor=vec4(vColor*(1.0+vBright*.3),alpha);}",
+      });
+      const points = new THREE.Points(geometry, material);
+      universe.add(points);
+      starLayers.push({ points, material, depth });
     };
-    addStarLayer(compact?520:900,-9,58,compact?1.25:1.45,.56);
-    addStarLayer(compact?280:500,-25,76,compact?.95:1.1,.38);
-    addStarLayer(compact?120:220,-48,100,compact?.8:.9,.24);
+    addStarLayer(compact ? 760 : 1480, -9, 58, compact ? 1.55 : 1.8, 0.78);
+    addStarLayer(compact ? 440 : 820, -25, 76, compact ? 1.15 : 1.3, 0.58);
+    addStarLayer(compact ? 220 : 420, -48, 100, compact ? 0.95 : 1.05, 0.38);
+    addStarLayer(compact ? 110 : 220, -76, 118, compact ? 0.78 : 0.88, 0.28);
 
     // A restrained volumetric dust field fills the gaps between star layers.
     // One point-cloud draw call adds depth without creating hundreds of meshes.
@@ -857,7 +871,15 @@ if(uSurfaceStyle<.5){
 
     const motionQuery = window.matchMedia?.("(prefers-reduced-motion: reduce)");
     const compactQuery = window.matchMedia?.("(max-width: 760px)");
-    const onMotionChange = (event) => { reducedMotion = event.matches; };
+    let requestDraw = () => {};
+    const onMotionChange = (event) => {
+      reducedMotion = event.matches;
+      if (reducedMotion && frame) {
+        cancelAnimationFrame(frame);
+        frame = 0;
+      }
+      requestDraw();
+    };
     const onCompactChange = (event) => { compact = event.matches; resize(); };
     motionQuery?.addEventListener?.("change", onMotionChange);
     compactQuery?.addEventListener?.("change", onCompactChange);
@@ -884,6 +906,7 @@ if(uSurfaceStyle<.5){
         const objectName = hit.object.userData.universeName || "Celestial object";
         cameraDistanceGoal = objectName.toLowerCase().includes("galaxy") ? 23
           : THREE.MathUtils.clamp((hit.object.geometry?.parameters?.radius || .8) * 4.8 + 4, 9, 20);
+        requestDraw();
         window.dispatchEvent(new CustomEvent("aahana-universe-selection", { detail: objectName }));
         dragging = false;
         return;
@@ -904,6 +927,7 @@ if(uSurfaceStyle<.5){
         dragY = event.clientY;
         cameraYaw -= dx * 0.004;
         cameraPitch = THREE.MathUtils.clamp(cameraPitch + dy * 0.003, -0.7, 0.7);
+        if (reducedMotion) requestDraw();
         if (event.cancelable) event.preventDefault();
         return;
       }
@@ -922,6 +946,7 @@ if(uSurfaceStyle<.5){
         || event.target?.closest?.("input,textarea,select,[contenteditable=true]")) return;
       cameraDistanceGoal = THREE.MathUtils.clamp(cameraDistanceGoal + Math.sign(event.deltaY) * 1.4, 9, 32);
       if (event.cancelable) event.preventDefault();
+      requestDraw();
     };
     window.addEventListener("pointerdown", onPointerDown, { capture: true, passive: false });
     window.addEventListener("pointermove", onPointerMove, { capture: true, passive: false });
@@ -934,6 +959,7 @@ if(uSurfaceStyle<.5){
         window.dispatchEvent(new CustomEvent("aahana-universe-selection", { detail: "" }));
       } else if (event.detail === "zoomIn") cameraDistanceGoal = Math.max(9, cameraDistanceGoal - 2);
       else if (event.detail === "zoomOut") cameraDistanceGoal = Math.min(32, cameraDistanceGoal + 2);
+      requestDraw();
     };
     window.addEventListener("aahana-universe-control", onUniverseControl);
     let frame = 0;
@@ -987,6 +1013,8 @@ if(uSurfaceStyle<.5){
       camera.aspect = width / height;
       camera.fov = compact ? 48 : 43;
       camera.updateProjectionMatrix();
+      // Reduced-motion mode has no animation loop, so redraw the static scene after layout changes.
+      requestDraw();
     };
     const observer = new ResizeObserver(resize);
     observer.observe(host);
@@ -1007,25 +1035,36 @@ if(uSurfaceStyle<.5){
     const clock = new THREE.Clock();
     const draw = (time) => {
       if (disposed || contextLost || document.hidden || !inView) { frame = 0; return; }
-      frame = requestAnimationFrame(draw);
-      if (time - last < activeRenderProfile.frameIntervalMs) return;
+      if (shouldScheduleUniverseFrame({ reducedMotion, visible: inView, documentHidden: document.hidden, contextLost, disposed })) {
+        frame = requestAnimationFrame(draw);
+      } else {
+        frame = 0;
+      }
+      if (!shouldRenderUniverseFrame({ lastFrameTime: last, currentTime: time, frameIntervalMs: activeRenderProfile.frameIntervalMs })) return;
       last = time;
       const elapsed = clock.getElapsedTime();
-      pointer.x += (pointer.tx - pointer.x) * 0.035;
-      pointer.y += (pointer.ty - pointer.y) * 0.035;
-      cameraTarget.lerp(cameraTargetGoal, 0.045);
-      cameraDistance += (cameraDistanceGoal - cameraDistance) * 0.075;
+      if (reducedMotion) {
+        pointer.x = pointer.tx;
+        pointer.y = pointer.ty;
+        cameraTarget.copy(cameraTargetGoal);
+        cameraDistance = cameraDistanceGoal;
+      } else {
+        pointer.x += (pointer.tx - pointer.x) * 0.035;
+        pointer.y += (pointer.ty - pointer.y) * 0.035;
+        cameraTarget.lerp(cameraTargetGoal, 0.045);
+        cameraDistance += (cameraDistanceGoal - cameraDistance) * 0.075;
+      }
       camera.position.x = cameraTarget.x + Math.sin(cameraYaw) * cameraDistance;
       camera.position.y = cameraTarget.y + 1 + Math.sin(cameraPitch) * cameraDistance * 0.35;
       camera.position.z = cameraTarget.z + Math.cos(cameraYaw) * cameraDistance;
       camera.lookAt(cameraTarget);
       if (!reducedMotion) {
         // The cosmos moves around the observer: slow parallax, drifting clouds and stellar light.
-        const approach = 0.5 - 0.5 * Math.cos(elapsed * 0.075);
+        const approach = 0.5 - 0.5 * Math.cos(elapsed * 0.14);
         // A real, legible forward arrival: the complete spatial field advances toward
         // the observer, then eases back before the next approach cycle.
-        universeFlow.position.z = 1.4 + approach * 3.8;
-        universeFlow.scale.setScalar(1.025 + approach * 0.045);
+        universeFlow.position.z = 1.4 + approach * 7.2;
+        universeFlow.scale.setScalar(1.025 + approach * 0.095);
         universe.rotation.y = Math.sin(elapsed * 0.035) * 0.018 + pointer.x * 0.035;
         universe.rotation.x = Math.sin(elapsed * 0.025) * 0.009 - pointer.y * 0.025;
         nebulaMaterials.forEach((material, index) => { material.uniforms.uTime.value = elapsed + index * 7.0; });
@@ -1110,6 +1149,22 @@ if(uSurfaceStyle<.5){
         });
       }
       renderer.render(scene, camera);
+    };
+    requestDraw = () => {
+      if (disposed || contextLost || document.hidden || !inView) return;
+      if (reducedMotion) {
+        // Coalesce high-rate pointer events into one static redraw per display frame.
+        if (shouldScheduleStaticUniverseRedraw(Boolean(frame))) {
+          frame = requestAnimationFrame((time) => {
+            frame = 0;
+            last = 0;
+            draw(time);
+          });
+        }
+      } else if (!frame) {
+        last = 0;
+        frame = requestAnimationFrame(draw);
+      }
     };
     if (inView && !document.hidden) frame = requestAnimationFrame(draw);
 
