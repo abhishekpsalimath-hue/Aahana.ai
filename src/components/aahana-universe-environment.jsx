@@ -15,6 +15,13 @@ export default function AahanaUniverseEnvironment() {
   useEffect(() => {
     const host = hostRef.current;
     if (!host) return undefined;
+    // Three.js Object3D normally initializes userData, but guard every metadata write
+    // so a partially constructed/third-party scene node cannot crash workspace startup.
+    const setUniverseUserData = (object, key, value) => {
+      if (!object) return;
+      if (!object.userData || typeof object.userData !== "object") object.userData = {};
+      object.userData[key] = value;
+    };
     let reducedMotion = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches === true;
     let compact = window.matchMedia?.("(max-width: 760px)").matches === true;
     const readRenderProfile = () => getUniverseRenderProfile({ compact, devicePixelRatio: window.devicePixelRatio || 1, deviceMemory: navigator.deviceMemory, hardwareConcurrency: navigator.hardwareConcurrency });
@@ -85,7 +92,7 @@ export default function AahanaUniverseEnvironment() {
       const material = new THREE.ShaderMaterial({transparent:true,depthWrite:false,side:THREE.DoubleSide,blending:THREE.AdditiveBlending,uniforms:{uTime:{value:0},uTint:{value:new THREE.Color(tint)},uSeed:{value:seed}},vertexShader:nebulaVertex,fragmentShader:nebulaFragment});
       const cloud = new THREE.Mesh(new THREE.PlaneGeometry(w,h),material);
       cloud.position.set(x,y,z); cloud.rotation.z=seed*.13;
-      cloud.userData.universeClassification = "generic-nebula-illustration";
+      setUniverseUserData(cloud, "universeClassification", "generic-nebula-illustration");
       universe.add(cloud); nebulaMaterials.push(material);
     });
 
@@ -239,14 +246,14 @@ export default function AahanaUniverseEnvironment() {
       const mesh = new THREE.Mesh(new THREE.PlaneGeometry(size, size*.66), material);
       mesh.position.set(...position);
       mesh.rotation.z = seed*.13;
-      mesh.userData.galaxyMaterial = material;
+      setUniverseUserData(mesh, "galaxyMaterial", material);
       universe.add(mesh);
       return mesh;
     };
     const barredGalaxy = makeDistantGalaxy(0, [-17.5, 7.4, -70], 12.5, 4.8);
-    barredGalaxy.userData.universeName = "Barred spiral galaxy";
+    setUniverseUserData(barredGalaxy, "universeName", "Barred spiral galaxy");
     const irregularGalaxy = makeDistantGalaxy(1, [17.5, -8.2, -69], 11.5, 9.3);
-    irregularGalaxy.userData.universeName = "Irregular galaxy";
+    setUniverseUserData(irregularGalaxy, "universeName", "Irregular galaxy");
 
     // A compact galaxy group: several independently shaped members share a
     // common region, with varied scale, tilt and separation in 3D depth.
@@ -260,10 +267,10 @@ export default function AahanaUniverseEnvironment() {
     [clusterGalaxyA, clusterGalaxyB, clusterGalaxyC, clusterGalaxyD].forEach((member) => {
       galaxyClusterGroup.attach(member);
     });
-    clusterGalaxyA.userData.universeName = "Galaxy cluster — spiral member";
-    clusterGalaxyB.userData.universeName = "Galaxy cluster — irregular member";
-    clusterGalaxyC.userData.universeName = "Galaxy cluster — barred member";
-    clusterGalaxyD.userData.universeName = "Galaxy cluster — dwarf member";
+    setUniverseUserData(clusterGalaxyA, "universeName", "Galaxy cluster — spiral member");
+    setUniverseUserData(clusterGalaxyB, "universeName", "Galaxy cluster — irregular member");
+    setUniverseUserData(clusterGalaxyC, "universeName", "Galaxy cluster — barred member");
+    setUniverseUserData(clusterGalaxyD, "universeName", "Galaxy cluster — dwarf member");
 
     // Procedural planetary materials add moving surface structure without external textures.
     // The shader extends MeshStandardMaterial so Three.js keeps its normal lighting pipeline.
@@ -444,7 +451,7 @@ if(uSurfaceStyle<.5){
   diffuseColor.rgb=mix(vec3(.12,.12,.13),vec3(.43,.41,.38),regolith*.62+shadowedCrater*.38);
 }
 `);
-        material.userData.surfaceShader=shader;
+        setUniverseUserData(material, "surfaceShader", shader);
       };
       material.customProgramCacheKey=()=>`aahana-procedural-planet-${style}-v3`;
       return new THREE.Mesh(new THREE.SphereGeometry(radius,compact?32:64,compact?24:48),material);
@@ -534,23 +541,23 @@ if(uSurfaceStyle<.5){
     const atmosphereD=makeAtmosphere(planetD,0xc4a0ef,1.055);
     const atmosphereE=makeAtmosphere(planetE,0x9adff5,1.075);
     const atmosphereF=makeAtmosphere(planetF,0xff6b37,1.045);
-    planetA.userData.universeName = "Violet planet";
-    planetB.userData.universeName = "Ocean planet";
-    moon.userData.universeName = "Fictional exoplanet moon";
-    planetC.userData.universeName = "Azure gas giant";
-    planetD.userData.universeName = "Violet terrestrial world";
-    moonC.userData.universeName = "Outer moon";
-    moonD.userData.universeName = "Ice moon";
-    planetE.userData.universeName = "Glacial ring world";
-    planetF.userData.universeName = "Volcanic lava world";
-    moonE.userData.universeName = "Glacial moon";
+    setUniverseUserData(planetA, "universeName", "Violet planet");
+    setUniverseUserData(planetB, "universeName", "Ocean planet");
+    setUniverseUserData(moon, "universeName", "Fictional exoplanet moon");
+    setUniverseUserData(planetC, "universeName", "Azure gas giant");
+    setUniverseUserData(planetD, "universeName", "Violet terrestrial world");
+    setUniverseUserData(moonC, "universeName", "Outer moon");
+    setUniverseUserData(moonD, "universeName", "Ice moon");
+    setUniverseUserData(planetE, "universeName", "Glacial ring world");
+    setUniverseUserData(planetF, "universeName", "Volcanic lava world");
+    setUniverseUserData(moonE, "universeName", "Glacial moon");
     [planetA,planetB,moon,planetC,planetD,moonC,moonD,planetE,planetF,moonE]
-      .forEach((body) => { body.userData.universeClassification = "fictional-concept"; });
-    galaxy.userData.universeName = "Spiral galaxy";
-    ellipticalGalaxy.userData.universeName = "Elliptical galaxy";
+      .forEach((body) => { setUniverseUserData(body, "universeClassification", "fictional-concept"); });
+    setUniverseUserData(galaxy, "universeName", "Spiral galaxy");
+    setUniverseUserData(ellipticalGalaxy, "universeName", "Elliptical galaxy");
     [galaxy,ellipticalGalaxy,barredGalaxy,irregularGalaxy,
       clusterGalaxyA,clusterGalaxyB,clusterGalaxyC,clusterGalaxyD]
-      .forEach((body) => { body.userData.universeClassification = "scientific-illustration"; });
+      .forEach((body) => { setUniverseUserData(body, "universeClassification", "scientific-illustration"); });
     // Foreground stellar systems use actual 3D emissive cores and layered coronas,
     // so important stars read differently from the distant point-star background.
     const makeStellarBody = (radius, coreColor, haloColor, position) => {
@@ -599,16 +606,16 @@ if(uSurfaceStyle<.5){
     const blueGiant = makeStellarBody(.62, 0xb9dcff, 0x4d9dff, [-13.2, 5.4, -36]);
     const redGiant = makeStellarBody(.78, 0xffbd86, 0xff5b35, [14.4, -1.8, -40]);
 
-    binaryStarA.core.userData.universeName = "Binary system — golden companion";
-    binaryStarA.core.userData.universeClassification = "illustrative-binary-star";
-    binaryStarB.core.userData.universeClassification = "illustrative-binary-star";
-    binaryStarB.core.userData.universeName = "Binary system — blue companion";
-    binaryStarA.core.userData.universeClassification = "scientific-illustration";
-    binaryStarB.core.userData.universeClassification = "scientific-illustration";
-    blueGiant.core.userData.universeName = "Blue giant star";
-    blueGiant.core.userData.universeClassification = "scientific-illustration";
-    redGiant.core.userData.universeName = "Red giant star";
-    redGiant.core.userData.universeClassification = "scientific-illustration";
+    setUniverseUserData(binaryStarA.core, "universeName", "Binary system — golden companion");
+    setUniverseUserData(binaryStarA.core, "universeClassification", "illustrative-binary-star");
+    setUniverseUserData(binaryStarB.core, "universeClassification", "illustrative-binary-star");
+    setUniverseUserData(binaryStarB.core, "universeName", "Binary system — blue companion");
+    setUniverseUserData(binaryStarA.core, "universeClassification", "scientific-illustration");
+    setUniverseUserData(binaryStarB.core, "universeClassification", "scientific-illustration");
+    setUniverseUserData(blueGiant.core, "universeName", "Blue giant star");
+    setUniverseUserData(blueGiant.core, "universeClassification", "scientific-illustration");
+    setUniverseUserData(redGiant.core, "universeName", "Red giant star");
+    setUniverseUserData(redGiant.core, "universeClassification", "scientific-illustration");
 
     // A pulsar: compact neutron-star-inspired core with opposed rotating beams.
     const pulsar = new THREE.Group();
@@ -626,8 +633,8 @@ if(uSurfaceStyle<.5){
     pulsarBeamA.rotation.x = .28;
     pulsarBeamB.rotation.x = Math.PI + .28;
     pulsar.add(pulsarBeamA, pulsarBeamB);
-    pulsar.userData.universeName = "Pulsar";
-    pulsar.userData.universeClassification = "scientific-illustration";
+    setUniverseUserData(pulsar, "universeName", "Pulsar");
+    setUniverseUserData(pulsar, "universeClassification", "scientific-illustration");
 
     // Quasar nucleus and bipolar jets, rendered as a distant active galactic nucleus.
     const quasar = new THREE.Group();
@@ -645,7 +652,7 @@ if(uSurfaceStyle<.5){
     quasarJetB.position.y = -4.8;
     quasarJetB.rotation.z = Math.PI;
     quasar.add(quasarCore, quasarDisk, quasarJetA, quasarJetB);
-    quasar.userData.universeClassification = "scientific-illustration";
+    setUniverseUserData(quasar, "universeClassification", "scientific-illustration");
 
     // Expanding supernova remnant: layered shell and shock-front ring.
     const supernova = new THREE.Group();
@@ -659,7 +666,7 @@ if(uSurfaceStyle<.5){
       new THREE.MeshBasicMaterial({ color: 0xffc28c, transparent: true, opacity: .36, blending: THREE.AdditiveBlending, depthWrite: false }));
     supernovaShock.rotation.x = 1.05;
     supernova.add(supernovaCore, supernovaShell, supernovaShock);
-    supernova.userData.universeClassification = "scientific-illustration";
+    setUniverseUserData(supernova, "universeClassification", "scientific-illustration");
 
     // Solar-flare arcs around the blue giant; these are visual coronal loops.
     const solarFlareLoops = [];
@@ -685,8 +692,8 @@ if(uSurfaceStyle<.5){
     const solarRotationDaysPerSecond = .03;
     const remoteStar = makeStellarBody(.72, 0xffedc2, 0xffa34f, [0, 0, 0]);
     remoteSystem.add(remoteStar.group);
-    remoteStar.core.userData.universeName = "Sun";
-    remoteStar.core.userData.universeClassification = "real-object";
+    setUniverseUserData(remoteStar.core, "universeName", "Sun");
+    setUniverseUserData(remoteStar.core, "universeClassification", "real-object");
 
     const solarScenePosition = (position, scale) => new THREE.Vector3(
       position.x * scale, position.z * scale, position.y * scale,
@@ -750,14 +757,14 @@ if(uSurfaceStyle<.5){
       axialFrame.rotation.z = planet.axialTiltDeg * Math.PI / 180;
       orbitalFrame.add(axialFrame);
       const mesh = makePlanet(visualRadius, solarTint[planet.name], solarStyle[planet.name], 101 + solarPlanetEntries.length * 13);
-      mesh.userData.universeName = planet.name;
-      mesh.userData.universeClassification = "real-solar-system-planet";
-      mesh.userData.physicalRadiusKm = planet.meanRadiusKm;
-      mesh.userData.siderealRotationPeriodDays = planet.rotationPeriodDays;
-      mesh.userData.orbitalPeriodDays = planet.orbitalPeriodDays;
-      mesh.userData.orbitalSemiMajorAxisAu = planet.semiMajorAxisAu;
-      mesh.userData.visualScaleNote = "Planet radii and orbital distances are exaggerated/compressed for legibility.";
-      mesh.userData.axialTiltNote = "Axial-tilt magnitude is represented; pole longitude is schematic.";
+      setUniverseUserData(mesh, "universeName", planet.name);
+      setUniverseUserData(mesh, "universeClassification", "real-solar-system-planet");
+      setUniverseUserData(mesh, "physicalRadiusKm", planet.meanRadiusKm);
+      setUniverseUserData(mesh, "siderealRotationPeriodDays", planet.rotationPeriodDays);
+      setUniverseUserData(mesh, "orbitalPeriodDays", planet.orbitalPeriodDays);
+      setUniverseUserData(mesh, "orbitalSemiMajorAxisAu", planet.semiMajorAxisAu);
+      setUniverseUserData(mesh, "visualScaleNote", "Planet radii and orbital distances are exaggerated/compressed for legibility.");
+      setUniverseUserData(mesh, "axialTiltNote", "Axial-tilt magnitude is represented); pole longitude is schematic.";
       axialFrame.add(mesh);
 
       const ringBands = planet.name === "Saturn"
@@ -840,9 +847,9 @@ if(uSurfaceStyle<.5){
     const solarMoon = makePlanet(
       .09*(MOON_MEAN_ELEMENTS.meanRadiusKm/6371.0084),0x999a9d,6,219,
     );
-    solarMoon.userData.universeName = "Moon";
-    solarMoon.userData.universeClassification = "real-natural-satellite";
-    solarMoon.userData.visualScaleNote = "Lunar orbit is compressed for legibility; mean elements are illustrative, not a Horizons ephemeris.";
+    setUniverseUserData(solarMoon, "universeName", "Moon");
+    setUniverseUserData(solarMoon, "universeClassification", "real-natural-satellite");
+    setUniverseUserData(solarMoon, "visualScaleNote", "Lunar orbit is compressed for legibility); mean elements are illustrative, not a Horizons ephemeris.";
     solarMoonOrbit.add(solarMoon);
     const initialMoonPosition = moonToScene(getMoonMeanPosition(solarEpochJulianDate));
     // JPL's planetary Earth row is the Earth–Moon barycentre. Offset the
@@ -876,14 +883,14 @@ if(uSurfaceStyle<.5){
       const satelliteTint = ({Io:0xd3a33f,Europa:0xb9d0dc,Ganymede:0x9b9a91,Callisto:0x665e56,Titan:0xd28a4b,Triton:0x9da7b5,Enceladus:0xe0e7ed,Miranda:0x9e9b94,Phobos:0x827b73,Deimos:0x77736d,Amalthea:0x9a6c4b,Thebe:0x8e4c36,Adrastea:0x8c8175,Metis:0x9a8270,Janus:0xaaa69c,Epimetheus:0x9e978a,Prometheus:0xa89c8a,Pandora:0x9c9587,Pan:0x8f826f,Naiad:0x777c83,Thalassa:0x7c8288,Despina:0x777d84,Galatea:0x858a8e,Larissa:0x777b80,Proteus:0x56575a,Hippocamp:0x777b80})[satellite.name] ?? 0xaaa7a0;
       const mesh=makePlanet(radius,satelliteTint,satelliteSurfaceStyle,401+index*7);
       mesh.position.copy(satellitePosition(0));
-      mesh.userData.universeName=satellite.name;
-      mesh.userData.universeClassification="real-natural-satellite";
-      mesh.userData.parentPlanet=satellite.parent;
-      mesh.userData.meanOrbitReferenceFrame=satellite.frame;
-      mesh.userData.meanOrbitalPeriodDays=satellite.period;
-      mesh.userData.physicalMeanRadiusKm=satellite.radius;
-      mesh.userData.meanRadiusSource=satellite.radiusQuality==="estimated"?"published estimate":"JPL SSD physical parameters";
-      mesh.userData.visualScaleNote="Satellite orbit and radius are exaggerated/compressed for legibility; mean elements are not a live ephemeris.";
+      setUniverseUserData(mesh, "universeName", satellite.name);
+      setUniverseUserData(mesh, "universeClassification", "real-natural-satellite");
+      setUniverseUserData(mesh, "parentPlanet", satellite.parent);
+      setUniverseUserData(mesh, "meanOrbitReferenceFrame", satellite.frame);
+      setUniverseUserData(mesh, "meanOrbitalPeriodDays", satellite.period);
+      setUniverseUserData(mesh, "physicalMeanRadiusKm", satellite.radius);
+      setUniverseUserData(mesh, "meanRadiusSource", satellite.radiusQuality==="estimated"?"published estimate":"JPL SSD physical parameters");
+      setUniverseUserData(mesh, "visualScaleNote", "Satellite orbit and radius are exaggerated/compressed for legibility); mean elements are not a live ephemeris.";
       parentEntry.axialFrame.add(mesh);
       renderedSatelliteEntries.push({satellite,mesh,positionAt:satellitePosition});
     });
@@ -896,12 +903,12 @@ if(uSurfaceStyle<.5){
       pulsarCore, quasarCore, supernovaCore,
     ];
 
-    pulsarCore.userData.universeName = "Pulsar — rotating neutron star";
-    pulsarCore.userData.universeClassification = "illustrative-pulsar";
-    quasarCore.userData.universeName = "Quasar — active galactic nucleus";
-    quasarCore.userData.universeClassification = "illustrative-quasar";
-    supernovaCore.userData.universeName = "Supernova remnant";
-    supernovaCore.userData.universeClassification = "illustrative-supernova-remnant";
+    setUniverseUserData(pulsarCore, "universeName", "Pulsar — rotating neutron star");
+    setUniverseUserData(pulsarCore, "universeClassification", "illustrative-pulsar");
+    setUniverseUserData(quasarCore, "universeName", "Quasar — active galactic nucleus");
+    setUniverseUserData(quasarCore, "universeClassification", "illustrative-quasar");
+    setUniverseUserData(supernovaCore, "universeName", "Supernova remnant");
+    setUniverseUserData(supernovaCore, "universeClassification", "illustrative-supernova-remnant");
     // Give every raycast target a stable, meaningful name so selection never
     // falls back to the unhelpful generic "Celestial object" label.
     const selectableNames = [
@@ -929,7 +936,7 @@ if(uSurfaceStyle<.5){
       [redGiant.core, "Red giant star"],
     ];
     selectableNames.forEach(([object, name]) => {
-      if (!object.userData.universeName) object.userData.universeName = name;
+      if (!object.userData.universeName) setUniverseUserData(object, "universeName", name);
     });
 
     // A sparse synthetic starfield uses a stellar-magnitude-like distribution:
@@ -965,7 +972,7 @@ if(uSurfaceStyle<.5){
         fragmentShader: "varying vec3 vColor; varying float vTwinkle; varying float vBright; uniform float uOpacity; void main(){vec2 p=gl_PointCoord-.5;float d=length(p);float halo=exp(-d*d*17.0)*(1.0-smoothstep(.22,.48,d));float core=1.0-smoothstep(.015,.13,d);float spikeX=exp(-abs(p.x)*74.0)*exp(-abs(p.y)*9.0);float spikeY=exp(-abs(p.y)*74.0)*exp(-abs(p.x)*9.0);float diffraction=(spikeX+spikeY)*vBright*.22;float alpha=(halo*.34+core*.72+diffraction)*uOpacity*vTwinkle;gl_FragColor=vec4(vColor*(1.0+vBright*.3),alpha);}",
       });
       const points = new THREE.Points(geometry, material);
-      points.userData.universeClassification = "synthetic-starfield";
+      setUniverseUserData(points, "universeClassification", "synthetic-starfield");
       universe.add(points);
       starLayers.push({ points, material, depth });
     };
@@ -1007,7 +1014,7 @@ if(uSurfaceStyle<.5){
     const surroundingStars = new THREE.Points(surroundingGeometry, surroundingMaterial);
     surroundingStars.position.set(0, 1.3, -5.5);
     surroundingStars.frustumCulled = false;
-    surroundingStars.userData.universeClassification = "synthetic-surrounding-starfield";
+    setUniverseUserData(surroundingStars, "universeClassification", "synthetic-surrounding-starfield");
     universe.add(surroundingStars);
 
     // A restrained volumetric dust field fills the gaps between star layers.
@@ -1018,7 +1025,7 @@ if(uSurfaceStyle<.5){
       spread: 78,
       depth: -31,
     });
-    dustField.userData.universeClassification = "synthetic-cosmic-dust";
+    setUniverseUserData(dustField, "universeClassification", "synthetic-cosmic-dust");
     const dustGeometry = new THREE.BufferGeometry();
     dustGeometry.setAttribute("position", new THREE.BufferAttribute(dustField.positions, 3));
     dustGeometry.setAttribute("aSize", new THREE.BufferAttribute(dustField.sizes, 1));
@@ -1070,7 +1077,7 @@ if(uSurfaceStyle<.5){
     // Each uses a tiny emissive head and a tapered, low-opacity trail.
     const comets = Array.from({ length: 3 }, (_, index) => {
       const comet = new THREE.Group();
-      comet.userData.universeClassification = "schematic-comet";
+      setUniverseUserData(comet, "universeClassification", "schematic-comet");
       comet.userData.orbit = {
         radiusX: 9 + index * 3.2,
         radiusY: 3.8 + index * 1.15,
@@ -1176,7 +1183,7 @@ if(uSurfaceStyle<.5){
 
     // A restrained asteroid belt gives the ringed system a physical scale cue.
     const asteroidField = new THREE.Group();
-    asteroidField.userData.universeClassification = "synthetic-asteroid-belt";
+    setUniverseUserData(asteroidField, "universeClassification", "synthetic-asteroid-belt");
     asteroidField.position.copy(planetC.position);
     universe.add(asteroidField);
     const asteroidGeometry = new THREE.DodecahedronGeometry(.055, 0);
