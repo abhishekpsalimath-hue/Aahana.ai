@@ -66,3 +66,21 @@ test("allows one-shot resume redraw for reduced-motion scenes", () => {
   assert.equal(shouldResumeUniverseFrame({ visible: true }), true);
   assert.equal(shouldScheduleUniverseFrame({ reducedMotion: true }), false);
 });
+
+
+test("fails closed when multiple lifecycle blockers overlap", () => {
+  assert.equal(shouldResumeUniverseFrame({
+    visible: true,
+    documentHidden: true,
+    contextLost: true,
+    disposed: false,
+    framePending: false,
+  }), false);
+  assert.equal(shouldResumeUniverseFrame({
+    visible: true,
+    documentHidden: false,
+    contextLost: false,
+    disposed: true,
+    framePending: true,
+  }), false);
+});
