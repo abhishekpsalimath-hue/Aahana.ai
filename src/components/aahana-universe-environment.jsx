@@ -6,6 +6,7 @@ import { getUniverseRenderProfile } from "@/lib/universe/render-quality.mjs";
 import { shouldRenderUniverseFrame, shouldScheduleStaticUniverseRedraw, shouldScheduleUniverseFrame } from "@/lib/universe/frame-policy.mjs";
 import { createCosmicDustField } from "@/lib/universe/cosmic-dust-field.mjs";
 import { createStarfieldLayerData } from "@/lib/universe/starfield-data.mjs";
+import { createAllSkyStarfieldData } from "@/lib/universe/all-sky-starfield-data.mjs";
 import { getKeplerianMeanMotion, getKeplerianOrbitPath, getKeplerianPosition } from "@/lib/universe/orbital-mechanics.mjs";
 import { classifyUniverseTouchGesture } from "@/lib/universe/touch-orbit-gesture.mjs";
 
@@ -689,6 +690,31 @@ if(uSurfaceStyle<.5){
     addStarLayer(compact ? 220 : 420, -48, 100, compact ? 0.95 : 1.05, 0.38);
     addStarLayer(compact ? 110 : 220, -76, 118, compact ? 0.78 : 0.88, 0.28);
 
+    // A surrounding spherical shell keeps the star field present in every
+    // direction when the user rotates through a full 360-degree view.
+    const allSkyCatalog = createAllSkyStarfieldData({
+      count: compact ? 760 : 1500,
+      radius: 78,
+      seed: 161803,
+    });
+    const allSkyGeometry = new THREE.BufferGeometry();
+    allSkyGeometry.setAttribute("position", new THREE.BufferAttribute(allSkyCatalog.positions, 3));
+    allSkyGeometry.setAttribute("color", new THREE.BufferAttribute(allSkyCatalog.colors, 3));
+    allSkyGeometry.setAttribute("aSize", new THREE.BufferAttribute(allSkyCatalog.sizes, 1));
+    const allSkyMaterial = new THREE.PointsMaterial({
+      color: 0xffffff,
+      vertexColors: true,
+      size: compact ? 0.105 : 0.135,
+      sizeAttenuation: true,
+      transparent: true,
+      opacity: 0.82,
+      depthWrite: false,
+      blending: THREE.AdditiveBlending,
+    });
+    const allSkyStars = new THREE.Points(allSkyGeometry, allSkyMaterial);
+    allSkyStars.frustumCulled = false;
+    universe.add(allSkyStars);
+
     // A restrained volumetric dust field fills the gaps between star layers.
     // One point-cloud draw call adds depth without creating hundreds of meshes.
     const dustField = createCosmicDustField({
@@ -955,7 +981,7 @@ if(uSurfaceStyle<.5){
         dragX = event.clientX;
         dragY = event.clientY;
         cameraYaw -= dx * 0.004;
-        cameraPitch = THREE.MathUtils.clamp(cameraPitch + dy * 0.003, -0.7, 0.7);
+        cameraPitch = THREE.MathUtils.clamp(cameraPitch + dy * 0.003, -1.48, 1.48);
         if (reducedMotion) requestDraw();
         if (event.cancelable) event.preventDefault();
         return;
