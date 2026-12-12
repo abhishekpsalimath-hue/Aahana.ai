@@ -1,11 +1,11 @@
 const TASKS = Object.freeze([
   {
-    workstream: "core-assistant",
+    workstream: "multilingual-voice",
     id: "core-multilingual-regression",
-    title: "Build multilingual response regression coverage",
-    description: "Add representative Kannada, English and mixed-language prompts; verify language preservation and answer clarity.",
+    title: "Audit multilingual response and script regression",
+    description: "Read-only evaluation of Kannada, Hindi, Urdu and English code-switching without changing Student Mode.",
     priority: 95,
-    actionScope: "draft-change"
+    actionScope: "read-only"
   },
   {
     workstream: "core-assistant",
@@ -16,12 +16,12 @@ const TASKS = Object.freeze([
     actionScope: "draft-change"
   },
   {
-    workstream: "core-assistant",
+    workstream: "files-documents",
     id: "core-document-intelligence",
-    title: "Improve document intelligence extraction quality",
-    description: "Expand bounded PDF, DOCX, XLSX, CSV, Markdown and text extraction fixtures.",
+    title: "Audit owner-scoped document extraction quality",
+    description: "Read-only audit of PDF and document extraction limits, ownership checks and malformed-file handling.",
     priority: 93,
-    actionScope: "draft-change"
+    actionScope: "read-only"
   },
   {
     workstream: "core-assistant",
@@ -152,52 +152,52 @@ const TASKS = Object.freeze([
     actionScope: "draft-change"
   },
   {
-    workstream: "graphicx",
+    workstream: "assistance-experience",
     id: "graphicx-design-system",
-    title: "Build Graphicx design token foundation",
-    description: "Define reusable typography, spacing, color and layout tokens for creative surfaces.",
+    title: "Audit Assistance design-system consistency",
+    description: "Read-only audit of navigation, spacing, typography and responsive component consistency in Assistance.",
     priority: 76,
-    actionScope: "draft-change"
+    actionScope: "read-only"
   },
   {
-    workstream: "graphicx",
+    workstream: "files-documents",
     id: "graphicx-export-validation",
-    title: "Add Graphicx export validation",
-    description: "Test supported output dimensions, file types, size limits and metadata handling.",
+    title: "Audit document and media export validation",
+    description: "Read-only audit of supported formats, size ceilings and safe download responses.",
     priority: 75,
-    actionScope: "draft-change"
+    actionScope: "read-only"
   },
   {
-    workstream: "learning-videos",
+    workstream: "creative-intelligence",
     id: "learning-video-storyboard",
-    title: "Build learning-video storyboard planner",
-    description: "Validate lesson objectives, scene sequencing, narration beats and age-appropriate pacing.",
+    title: "Audit creative video storyboard fidelity",
+    description: "Read-only audit of storyboard-to-brief fidelity and scene continuity outside Student Mode.",
     priority: 74,
-    actionScope: "draft-change"
+    actionScope: "read-only"
   },
   {
-    workstream: "learning-videos",
+    workstream: "creative-intelligence",
     id: "learning-video-render",
-    title: "Add learning-video render job contract",
-    description: "Define provider-neutral job states, bounded inputs and recoverable render failures.",
+    title: "Audit creative video render-job contracts",
+    description: "Read-only audit of render-job validation, cancellation and artifact completion states outside Student Mode.",
     priority: 73,
-    actionScope: "draft-change"
+    actionScope: "read-only"
   },
   {
-    workstream: "games",
+    workstream: "universe",
     id: "games-session-state",
-    title: "Build Games session-state foundation",
-    description: "Define deterministic session lifecycle, progress persistence and safe resume behavior.",
+    title: "Audit Universe scene-state restoration",
+    description: "Read-only audit of Universe scene state, visibility restoration and context-loss recovery.",
     priority: 72,
-    actionScope: "draft-change"
+    actionScope: "read-only"
   },
   {
-    workstream: "games",
+    workstream: "universe",
     id: "games-accessibility",
-    title: "Add Games accessibility and performance checks",
-    description: "Cover keyboard access, readable contrast, reduced motion and interaction responsiveness.",
+    title: "Audit Universe accessibility and frame policy",
+    description: "Read-only audit of reduced-motion policy, keyboard access and low-power rendering behavior.",
     priority: 71,
-    actionScope: "draft-change"
+    actionScope: "read-only"
   },
   {
     workstream: "core-assistant",
@@ -216,28 +216,28 @@ const TASKS = Object.freeze([
     actionScope: "draft-change"
   },
   {
-    workstream: "core-assistant",
+    workstream: "sign-in-account",
     id: "core-auth-recovery-safety",
-    title: "Expand account recovery regression coverage",
-    description: "Verify non-enumerating recovery responses, safe callback redirects, expiry and replay handling.",
+    title: "Audit sign-in and account recovery safeguards",
+    description: "Read-only review of callback destinations, recovery responses, expiry and resend protections.",
     priority: 68,
-    actionScope: "draft-change"
+    actionScope: "read-only"
   },
   {
-    workstream: "core-assistant",
+    workstream: "multilingual-voice",
     id: "core-language-coverage",
-    title: "Expand mixed-language response evaluation",
-    description: "Test Kannada, Hindi, Urdu and English code-switching while preserving the requested language and script.",
+    title: "Audit language and script preservation",
+    description: "Read-only evaluation of requested language, transliteration and mixed-script response fidelity.",
     priority: 67,
-    actionScope: "draft-change"
+    actionScope: "read-only"
   },
   {
-    workstream: "creative-intelligence",
+    workstream: "files-documents",
     id: "creative-video-artifact-integrity",
-    title: "Validate video artifact integrity before saving",
-    description: "Cover container signatures, truncated files, duration, output-size bounds and safe playback metadata.",
+    title: "Audit persisted video artifact integrity",
+    description: "Read-only verification of container metadata, duration, size bounds and private artifact ownership.",
     priority: 66,
-    actionScope: "draft-change"
+    actionScope: "read-only"
   },
   {
     workstream: "creative-intelligence",
@@ -256,20 +256,20 @@ const TASKS = Object.freeze([
     actionScope: "draft-change"
   },
   {
-    workstream: "creative-intelligence",
+    workstream: "files-documents",
     id: "creative-export-asset-integrity",
-    title: "Harden creative export asset validation",
-    description: "Test supported image formats, pixel limits, metadata stripping and corrupt-output rejection.",
+    title: "Audit generated asset export integrity",
+    description: "Read-only review of exported file type, size, metadata and corrupt-output rejection.",
     priority: 63,
-    actionScope: "draft-change"
+    actionScope: "read-only"
   },
   {
-    workstream: "creative-intelligence",
+    workstream: "multilingual-voice",
     id: "creative-voice-cancellation",
-    title: "Test creative voice interruption and cancellation",
-    description: "Cover stop, restart, stale callbacks and playback failures without requiring live speech services.",
+    title: "Audit voice interruption and cancellation",
+    description: "Read-only regression audit of stop, restart, stale callbacks and accessible playback states.",
     priority: 62,
-    actionScope: "draft-change"
+    actionScope: "read-only"
   },
   {
     workstream: "autonomous-agent",
@@ -376,28 +376,28 @@ const TASKS = Object.freeze([
     actionScope: "draft-change"
   },
   {
-    workstream: "graphicx",
+    workstream: "assistance-experience",
     id: "graphicx-accessibility-export",
-    title: "Improve Graphicx export accessibility",
-    description: "Validate readable export dimensions, accessible labels, keyboard actions and reduced-motion behavior.",
+    title: "Audit Assistance accessibility and export flows",
+    description: "Read-only keyboard, focus, contrast and reduced-motion audit of Assistance surfaces; do not modify Student Mode.",
     priority: 48,
-    actionScope: "draft-change"
+    actionScope: "read-only"
   },
   {
-    workstream: "learning-videos",
+    workstream: "multilingual-voice",
     id: "learning-video-transcript-accessibility",
-    title: "Improve learning video transcript accessibility",
-    description: "Test transcript timing, captions, language metadata and accessible lesson navigation.",
+    title: "Audit transcript language and accessibility",
+    description: "Read-only audit of transcript language, captions and screen-reader accessibility outside Student Mode.",
     priority: 47,
-    actionScope: "draft-change"
+    actionScope: "read-only"
   },
   {
-    workstream: "games",
+    workstream: "universe",
     id: "games-offline-progress-recovery",
-    title: "Harden Games offline progress recovery",
-    description: "Test deterministic progress checkpoints, reconnect recovery and safe session resume.",
+    title: "Audit Universe scene recovery and persistence",
+    description: "Read-only audit of safe scene-state recovery after reload, offline transitions and interrupted rendering.",
     priority: 46,
-    actionScope: "draft-change"
+    actionScope: "read-only"
   },
 ]);
 
