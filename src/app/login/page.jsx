@@ -1,12 +1,14 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { createClient } from "@/lib/supabase/client";
 import AstronautCompanion from "../astronaut-companion";
 import { resolveAuthSubmissionError } from "@/lib/auth/auth-submission-error.mjs";
 
 export default function LoginPage() {
+  const router = useRouter();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
@@ -69,8 +71,8 @@ export default function LoginPage() {
         if (sessionError || !sessionData.session) {
           setMessage("Your sign-in was accepted, but the session could not be confirmed in this browser. Please try again.");
         } else {
-          // Use a full document navigation so the server receives the latest auth cookies.
-          window.location.assign("/");
+          // Continue through the App Router after confirming the browser session is available.
+          router.replace("/");
         }
       } else {
         window.location.assign("/");
