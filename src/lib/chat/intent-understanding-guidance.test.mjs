@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { INTENT_UNDERSTANDING_GUIDANCE } from "./intent-understanding-guidance.mjs";
+import { INTENT_UNDERSTANDING_GUIDANCE, getIntentUnderstandingGuidance } from "./intent-understanding-guidance.mjs";
 
 test("intent guidance accepts imperfect everyday language without demanding prompt engineering", () => {
   assert.match(INTENT_UNDERSTANDING_GUIDANCE, /fragments, very simple or childlike language/);
@@ -26,4 +26,11 @@ test("intent guidance requires outcome verification and truthful reporting", () 
   assert.match(INTENT_UNDERSTANDING_GUIDANCE, /success condition/);
   assert.match(INTENT_UNDERSTANDING_GUIDANCE, /verify the result/);
   assert.match(INTENT_UNDERSTANDING_GUIDANCE, /report accurately what was completed/);
+});
+
+test("intent guidance is excluded from Student Mode and retained for general modes", () => {
+  assert.deepEqual(getIntentUnderstandingGuidance("learn"), []);
+  for (const mode of ["solve", "create", "write", "build", "improve"]) {
+    assert.deepEqual(getIntentUnderstandingGuidance(mode), [INTENT_UNDERSTANDING_GUIDANCE]);
+  }
 });
