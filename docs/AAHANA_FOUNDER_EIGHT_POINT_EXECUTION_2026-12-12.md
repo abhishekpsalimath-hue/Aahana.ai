@@ -32,11 +32,11 @@ This addendum records the founder's original eight priorities and the latest ver
 
 - PR #479 is merged. The canonical active ledger and reserve ledger are both present on main and each contains exactly 50 records; the reserve list is disjoint from the active list according to the reconciled ledger.
 - The latest exact-head preview requests created by the release cycle were rechecked:
-  - PR #477 chat-stream cancellation: deployment `dpl_6hU4qsM8j4BwG56mG5dWXMcse5wj`, BUILDING, exact head `311c29ce415ac65fd4cefac208ce7c2461b11751`.
-  - PR #468 Flow PostgreSQL regression: deployment `dpl_2zasaJehDopsm48NNybEk3txfjKj`, QUEUED, exact head `0879a6bec305e0192d40714c1d546b99074bad93`.
-  - PR #467 Flow owner self-approval safeguard: deployment `dpl_GETk7owxKGVVL7mLkiyXrHpGxYq8`, QUEUED, exact head `b0b1b36854915560543fa9486bae318399fd5b96`.
-  - PR #462 isolated coding worker: deployment `dpl_EJuuXu749vQqqAVybjaPx4vKyKQ3`, QUEUED, exact head `b680bc8690a7ecb1105798b66ccb710fae65801e`; PR remains mergeable=false.
-- All four deployment records match their respective current PR head SHAs. BUILDING/QUEUED is not counted as READY.
+  - PR #477 chat-stream cancellation: deployment `dpl_6hU4qsM8j4BwG56mG5dWXMcse5wj`, READY, exact head `311c29ce415ac65fd4cefac208ce7c2461b11751`.
+  - PR #468 Flow PostgreSQL regression: deployment `dpl_2zasaJehDopsm48NNybEk3txfjKj`, READY, exact head `0879a6bec305e0192d40714c1d546b99074bad93`.
+  - PR #467 Flow owner self-approval safeguard: deployment `dpl_GETk7owxKGVVL7mLkiyXrHpGxYq8`, READY, exact head `b0b1b36854915560543fa9486bae318399fd5b96`.
+  - PR #462 isolated coding worker: deployment `dpl_EJuuXu749vQqqAVybjaPx4vKyKQ3`, BUILDING, exact head `b680bc8690a7ecb1105798b66ccb710fae65801e`; PR remains mergeable=false.
+- All four deployment records match their respective current PR head SHAs. #477, #468 and #467 are READY; #462 remains BUILDING. PR #488's separate exact-head preview remains QUEUED.
 - Migration lineage issue #470 remains open. Its read-only audit records 42 applied production versions, 22 timestamped SQL files in the audited repository snapshot, 26 applied versions absent from the migration directory, and six version mismatches. No production database repair or migration was attempted.
 
 
