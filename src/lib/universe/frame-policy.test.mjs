@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { shouldRenderUniverseFrame, shouldScheduleStaticUniverseRedraw, shouldScheduleUniverseFrame } from "./frame-policy.mjs";
+import { shouldRenderUniverseFrame, shouldResumeUniverseFrame, shouldScheduleStaticUniverseRedraw, shouldScheduleUniverseFrame } from "./frame-policy.mjs";
 
 test("animates the visible scene when motion is allowed", () => {
   assert.equal(shouldScheduleUniverseFrame(), true);
@@ -43,4 +43,26 @@ test("schedules a reduced-motion redraw when no frame is pending", () => {
 
 test("coalesces reduced-motion redraw requests while a frame is pending", () => {
   assert.equal(shouldScheduleStaticUniverseRedraw(true), false);
+});
+
+
+test("resumes a visible scene with one frame when the browser becomes active", () => {
+  assert.equal(shouldResumeUniverseFrame(), true);
+});
+
+test("does not resume while hidden, offscreen, context-lost, disposed or already queued", () => {
+  for (const state of [
+    { documentHidden: true },
+    { visible: false },
+    { contextLost: true },
+    { disposed: true },
+    { framePending: true },
+  ]) {
+    assert.equal(shouldResumeUniverseFrame(state), false);
+  }
+});
+
+test("allows one-shot resume redraw for reduced-motion scenes", () => {
+  assert.equal(shouldResumeUniverseFrame({ visible: true }), true);
+  assert.equal(shouldScheduleUniverseFrame({ reducedMotion: true }), false);
 });
