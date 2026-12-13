@@ -1881,3 +1881,33 @@ html, body {
 
 /* The old timed slogan overlay is intentionally retired from Core Assistant. */
 .shell .welcome-intro-toast { display: none !important; }
+
+
+/* Brief first-visit greeting: positioned immediately above the Assistant composer. */
+.shell .welcome-slogan {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0;
+  width: 100%;
+  margin: 0 auto 12px;
+  padding: 0 12px;
+  color: #f4efff;
+  font-size: clamp(27px, 5vw, 42px);
+  font-weight: 650;
+  line-height: 1.06;
+  letter-spacing: -0.045em;
+  text-align: center;
+  text-shadow: 0 2px 22px rgba(143, 92, 255, .24);
+  animation: welcome-slogan-fade 5s ease forwards;
+  pointer-events: none;
+}
+.shell .welcome-slogan em {
+  color: #c9aaff;
+  font-style: normal;
+}
+@keyframes welcome-slogan-fade {
+  0%, 82% { opacity: 1; transform: translateY(0); }
+  100% { opacity: 0; transform: translateY(-5px); }
+}
