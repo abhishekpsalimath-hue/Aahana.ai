@@ -1699,3 +1699,52 @@ html, body {
 .feedback-history-meta { display: flex; justify-content: space-between; gap: 10px; color: #c4a8ff; font-size: 10px; text-transform: capitalize; }
 .feedback-history-item p { margin: 9px 0; color: #e7dff1; white-space: pre-wrap; overflow-wrap: anywhere; }
 .feedback-history-item small { color: #8e849b; font-size: 9px; text-transform: capitalize; }
+
+
+/* Assistant mobile layout correction: keep navigation compact, feedback away
+   from the founder signature, and remove the roaming companion from the page centre. */
+@media (max-width: 900px) {
+  .shell { grid-template-columns: minmax(0, 1fr) !important; }
+  .shell > .sidebar {
+    position: relative !important;
+    top: auto !important;
+    height: auto !important;
+    min-height: 0 !important;
+    padding: 12px 16px !important;
+    flex-direction: row !important;
+    flex-wrap: nowrap !important;
+    align-items: center !important;
+    justify-content: flex-start !important;
+    gap: 12px !important;
+    overflow-x: auto !important;
+    border-right: 0 !important;
+    border-bottom: 1px solid var(--line) !important;
+  }
+  .shell > .sidebar .new-chat { margin: 0 !important; flex: 0 0 auto; }
+  .shell > .sidebar .side-label,
+  .shell > .sidebar .sidebar-bottom { display: none !important; }
+  .shell > .sidebar .side-item { display: inline-flex !important; flex: 0 0 auto; white-space: nowrap; }
+  .shell > .main-panel { min-width: 0; }
+  .shell > .main-panel > .topbar { height: 54px !important; min-height: 54px; margin: 0 !important; }
+  .shell > .main-panel > .welcome { margin-top: 20px !important; }
+  .footer { padding-bottom: 18px !important; }
+}
+.shell .feedback-launcher {
+  left: 18px !important;
+  right: auto !important;
+  bottom: 18px !important;
+}
+@media (max-width: 600px) {
+  .shell .feedback-launcher {
+    left: 12px !important;
+    right: auto !important;
+    bottom: 12px !important;
+  }
+  .shell .footer .founder-signature {
+    flex-basis: auto !important;
+    margin-left: auto !important;
+    text-align: right !important;
+  }
+}
+/* The free-roaming companion was drifting through the centre of the Assistant workspace. */
+.shell .astronaut-companion--assistant { display: none !important; }
