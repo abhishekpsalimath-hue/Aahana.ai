@@ -1636,12 +1636,64 @@ html, body {
 }
 
 
-/* Accessible, low-profile controls for the interactive Assistant universe. */
-.aahana-universe-controls{position:fixed;right:22px;top:88px;z-index:30;display:flex;align-items:center;gap:7px;padding:7px 9px;border:1px solid rgba(190,160,255,.24);border-radius:999px;background:rgba(10,7,20,.72);backdrop-filter:blur(14px);color:#e9ddff;font-size:12px;box-shadow:0 8px 28px rgba(0,0,0,.22);pointer-events:auto}
-.aahana-universe-controls button{min-width:30px;height:30px;border:1px solid rgba(190,160,255,.2);border-radius:999px;background:rgba(143,92,255,.12);color:#f0e8ff;cursor:pointer;padding:0 9px}
-.aahana-universe-controls button:hover{background:rgba(143,92,255,.28)}
-.aahana-universe-selection{max-width:190px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding:0 5px}
-@media(max-width:760px){.aahana-universe-controls{top:auto;right:12px;bottom:104px;gap:5px;padding:5px 7px}.aahana-universe-selection{max-width:132px;font-size:11px}.aahana-universe-controls button{min-width:28px;height:28px}}
+/* Minimal floating zoom controls: no top bar, no dark backdrop, no reset action. */
+.aahana-universe-controls {
+  position: fixed;
+  right: 24px;
+  bottom: 112px;
+  z-index: 30;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 9px;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  pointer-events: auto;
+}
+.aahana-universe-controls button {
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  min-width: 34px;
+  padding: 0;
+  border: 1px solid rgba(211,190,255,.32);
+  border-radius: 50%;
+  background: rgba(17,11,30,.28);
+  color: #f0e8ff;
+  font-size: 20px;
+  line-height: 1;
+  cursor: pointer;
+  box-shadow: 0 2px 14px rgba(0,0,0,.16);
+  transition: background .18s ease, border-color .18s ease, transform .18s ease;
+}
+.aahana-universe-controls button:hover {
+  background: rgba(143,92,255,.22);
+  border-color: rgba(211,190,255,.62);
+  transform: scale(1.06);
+}
+.aahana-universe-controls button:focus-visible {
+  outline: 2px solid #c4a7ff;
+  outline-offset: 3px;
+}
+@media (max-width: 760px) {
+  .aahana-universe-controls {
+    right: 12px;
+    bottom: 116px;
+    gap: 7px;
+  }
+  .aahana-universe-controls button {
+    width: 31px;
+    height: 31px;
+    min-width: 31px;
+    font-size: 18px;
+  }
+}
 
 /* Account recovery actions: compact, visible and keyboard accessible. */
 .auth-inline-link{display:flex;justify-content:flex-end;margin-top:-5px;margin-bottom:2px;font-size:11px}
