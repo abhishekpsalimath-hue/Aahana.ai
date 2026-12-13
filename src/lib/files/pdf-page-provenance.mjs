@@ -12,3 +12,42 @@ export function formatPdfPageText(pageNumber, text) {
   const normalized = text.replace(/\u0000/g, "").trim();
   return normalized ? `[PDF PAGE ${pageNumber}]\n${normalized}` : "";
 }
+
+/**
+ * Reconstruct line boundaries from PDF.js text items before page provenance
+ * is attached. PDF text items are commonly emitted in reading order, with
+ * their baseline Y coordinate in transform[5].
+ */
+export function joinPdfTextItems(items) {
+  if (!Array.isArray(items)) {
+    throw new TypeError("PDF text items must be an array.");
+  }
+
+  let text = "";
+  let previousY = null;
+  let previousHasEol = false;
+
+  for (const item of items) {
+    const value = typeof item?.str === "string" ? item.str : "";
+    if (!value) continue;
+
+    const y = Array.isArray(item.transform) && Number.isFinite(item.transform[5])
+      ? item.transform[5]
+      : null;
+
+    if (text) {
+      const lineBreak = previousHasEol || (y !== null && previousY !== null && y !== previousY);
+      if (lineBreak) {
+        text += "\\n";
+      } else if (!/\\s$/.test(text) && !/^\\s/.test(value)) {
+        text += " ";
+      }
+    }
+
+    text += value;
+    previousY = y;
+    previousHasEol = Boolean(item.hasEOL);
+  }
+
+  return text.trim();
+}
