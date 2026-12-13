@@ -222,11 +222,6 @@ export default function Home({ userEmail = "", aiEnabled = false }) {
   const [prompt, setPrompt] = useState("");
   const [imageFile, setImageFile] = useState(null);
   const [messages, setMessages] = useState([]);
-  const [welcomeIntroVisible, setWelcomeIntroVisible] = useState(true);
-  useEffect(() => {
-    const dismissTimer = window.setTimeout(() => setWelcomeIntroVisible(false), 4000);
-    return () => window.clearTimeout(dismissTimer);
-  }, []);
   const shouldAutoScrollRef = useRef(true);
   useEffect(() => {
     const onUniverseSelection = (event) => setUniverseSelection(String(event.detail || ""));
@@ -1649,16 +1644,6 @@ export default function Home({ userEmail = "", aiEnabled = false }) {
         )}
 
         <div className="welcome">
-          <div
-            className={`welcome-intro-toast ${welcomeIntroVisible ? "is-visible" : "is-dissolving"}`}
-            role="status"
-            aria-live="polite"
-            aria-hidden={!welcomeIntroVisible}
-          >
-            <strong>Good ideas<br /><em>start somewhere.</em></strong>
-            <span>Think freely. Explore ideas. Build something real.</span>
-          </div>
-
           {messages.length > 0 && (
             <div className="conversation" aria-live="polite">
               {messages.map((item, index) => (
