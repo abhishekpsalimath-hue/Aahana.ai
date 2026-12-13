@@ -6,6 +6,7 @@ import ExcelJS from "exceljs";
 import { createBoundedTextCollector } from "@/lib/files/bounded-extraction.mjs";
 import { hasExpectedFileSignature } from "@/lib/files/file-signature.mjs";
 import { normalizeExtractedDocumentText, normalizeSpreadsheetCellText } from "@/lib/files/document-text-normalization.mjs";
+import { formatSpreadsheetRow } from "@/lib/files/spreadsheet-row-format.mjs";
 
 export const runtime = "nodejs";
 export const maxDuration = 30;
@@ -80,13 +81,14 @@ export async function POST(_request, { params }) {
         const columnLimit = Math.min(sheet.columnCount || 0, 30);
         for (let rowNumber = 1; rowNumber <= rowLimit; rowNumber++) {
           const row = sheet.getRow(rowNumber);
-          const values = [];
+          const cells = [];
           for (let columnNumber = 1; columnNumber <= columnLimit; columnNumber++) {
             const cell = row.getCell(columnNumber);
             const value = cell.text || (cell.value == null ? "" : String(cell.value));
-            values.push(normalizeSpreadsheetCellText(value));
+            cells.push({ columnNumber, value: normalizeSpreadsheetCellText(value) });
           }
-          if (values.some(Boolean) && !output.append(values.join(" | "))) break;
+          const formattedRow = formatSpreadsheetRow(rowNumber, cells);
+          if (formattedRow && !output.append(formattedRow)) break;
         }
         if (output.truncated) break;
       }
