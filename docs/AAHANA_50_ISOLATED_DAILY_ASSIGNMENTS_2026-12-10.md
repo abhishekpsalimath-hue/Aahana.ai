@@ -78,3 +78,33 @@ Historical evidence is preserved as historical evidence; it is not represented a
 - Preserved writable legacy IDs: 24/24.
 - Archived protected Student Mode record: 1, not writable.
 - Active workstreams: Creative Intelligence, Sign-in and account journeys, Core Assistant, Files and documents, Multilingual and voice, Aahana self-build, Assistance experience, Universe, Aahana Flow, Aahana Shield.
+
+
+## External repository engineering cycle — 13 Dec 2026, 11:12 IST
+
+### Queue reconciliation
+- Active ledger: 50 table records / 50 unique stable IDs (recounted from `main`).
+- Reserve ledger: 50 table records / 50 unique queued IDs (recounted from `main`).
+- Active/reserve overlap: 0. All ten permitted workstreams are represented; Student Mode remains archived as a protected historical invariant only.
+- No task was promoted and no reserve replacement was invented: no new task reached the required exact-head plus runtime/browser verification threshold in this cycle.
+- Repository ledgers are not evidence of in-product planner persistence or worker execution.
+
+### P0 audit
+- PR #439 remains open/draft and review-request-only. Its exact recorded head is `94218dcb5cc55122993ec14bdc655923a6334e64`; the recorded Flow/Shield and self-development workflows succeeded on that head. Preview/browser acceptance remains outstanding.
+- PR #438 remains open/draft at `6f0f54c263379996653b819ef3fbcec0dd8991c1`; its Flow/Shield quality gate succeeded. It contains defensive domain contracts only, not authenticated server authorization, durable event storage or a live scanner.
+- PR #468 contains the fail-closed owner self-approval guard and PostgreSQL 16 regression. Exact-head run `48818470911` passed. Independent reviewer identity, production migration history and explicit migration approval remain unresolved; no production migration was applied.
+- The Aahana self-build worker remains disabled. Repository-side planner proposals are not durable claimed/executed tasks; isolated worker database, authenticated atomic claim/lease, approval, audit and scheduled-trigger proof remain missing.
+- Main is `068347e5c06e639c9766178e2d56c59505f09e84`. PR #509 starfield parallax head `d5ce9c6adeca03e581ccdba6ad90d3b70e895167` has no matching pull-request workflow run returned by the current GitHub query; it is not CI-verified in this checkpoint. No preview SHA/state or browser QA is claimed.
+- PR #400 remains closed and is not treated as merged. PR #452 remains a draft migration and does not authorize production migration application.
+
+### Work executed this cycle
+- Re-read both canonical ledgers on current main and recounted 50 active / 50 reserve, with disjoint IDs.
+- Reconciled PR #438, #439, #468 and the current main SHA; checked exact-head workflow evidence for the relevant Flow/Shield and approval slices.
+- No production changes, merges, deployments, migrations, schema/RLS/Auth/grant changes, paid provider calls, external actions or Student Mode changes were made.
+
+### Next execution order
+1. Continue Flow/Shield route and server-identity integration only where it can be proven without production schema/RLS/Auth changes; retain fail-closed review-only behavior.
+2. Resolve migration-history evidence and independent reviewer authorization design before any approval enablement.
+3. Keep self-build disabled until an isolated worker environment proves durable authenticated claims, leases, audit and scheduled execution end-to-end.
+4. Continue provider-free Core Assistant, sign-in and Files regression slices; keep paid generation disabled.
+5. Resume Universe/Assistance visual work only on isolated non-overlapping paths and require exact-head CI plus matching preview/browser evidence before verification.
