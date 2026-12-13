@@ -25,13 +25,6 @@ const modes = [
   { id: "improve", label: "Improve", hint: "Make it better" },
 ];
 
-const starters = [
-  "Help me think through a difficult decision",
-  "Turn this idea into a clear action plan",
-  "Write something thoughtful and concise",
-  "Help me design an app or website",
-];
-
 function renderInlineMarkdown(value, prefix) {
   const nodes = [];
   const pattern = /([\x60][^\x60\n]+[\x60]|\*\*[^*\n]+\*\*|\*[^*\n]+\*|\[([^\]]+)\]\((https:\/\/[^\s)]+)\))/g;
