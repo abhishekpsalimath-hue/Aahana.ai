@@ -73,16 +73,61 @@ export default function AahanaUniverseEnvironment() {
     universeFlow.add(universe);
 
     const nebulaVertex = "varying vec2 vUv; void main(){vUv=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0);}";
-    const nebulaFragment = "varying vec2 vUv; uniform float uTime; uniform vec3 uTint; uniform float uSeed; float hash(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7))+uSeed)*43758.5453);} float noise(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.0-2.0*f);return mix(mix(hash(i),hash(i+vec2(1.,0.)),f.x),mix(hash(i+vec2(0.,1.)),hash(i+vec2(1.,1.)),f.x),f.y);} float fbm(vec2 p){float v=0.,a=.52;for(int i=0;i<5;i++){v+=a*noise(p);p*=2.03;a*=.5;}return v;} void main(){vec2 p=(vUv-.5)*vec2(2.0,1.2);float n=fbm(p*3.2+vec2(uTime*.008,-uTime*.004));float cloud=smoothstep(.43,.82,n)*(1.0-smoothstep(.12,.82,length(p)));float wisps=pow(max(0.,fbm(p*6.0+4.0)-.48),2.0);float alpha=cloud*.42+wisps*.16;vec3 col=uTint*(.55+n*.9);gl_FragColor=vec4(col,alpha);}";
+    const nebulaFragment = `varying vec2 vUv;
+      uniform float uTime; uniform vec3 uTint; uniform float uSeed; uniform float uStyle;
+      float hash(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7))+uSeed)*43758.5453);}
+      float noise(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.0-2.0*f);return mix(mix(hash(i),hash(i+vec2(1.,0.)),f.x),mix(hash(i+vec2(0.,1.)),hash(i+vec2(1.,1.)),f.x),f.y);}
+      float fbm(vec2 p){float v=0.,a=.52;for(int i=0;i<5;i++){v+=a*noise(p);p*=2.03;a*=.5;}return v;}
+      void main(){
+        vec2 p=(vUv-.5)*vec2(2.0,1.2);
+        float n=fbm(p*3.2+vec2(uTime*.008,-uTime*.004));
+        float edge=1.0-smoothstep(.12,.92,length(p));
+        float cloud=smoothstep(.43,.82,n)*edge;
+        float wisps=pow(max(0.,fbm(p*6.0+4.0)-.48),2.0);
+        float alpha=cloud*.42+wisps*.16;
+        vec3 col=uTint*(.55+n*.9);
+        if(uStyle<.5){
+          // Broad diffuse emission cloud.
+          alpha=cloud*.48+wisps*.18;
+        }else if(uStyle<1.5){
+          // Filamentary nebula: narrow turbulent ridges rather than a soft blob.
+          float threads=fbm(vec2(p.x*2.1+p.y*5.8,p.y*1.7)*5.0+vec2(uTime*.012,-uTime*.006));
+          float filaments=pow(max(0.0,1.0-abs(threads-.52)*5.8),3.0);
+          alpha=(filaments*.48+wisps*.08)*edge;
+          col*=.72+filaments*1.15;
+        }else if(uStyle<2.5){
+          // Tall emission pillars with separated vertical columns.
+          float warp=fbm(p*vec2(5.0,2.2)+uTime*.006);
+          float columns=sin((p.x*3.4+warp*.9+uSeed)*3.14159);
+          float pillars=pow(max(0.0,columns),9.0)*smoothstep(-.52,-.12,p.y)*edge;
+          float caps=smoothstep(.48,.78,fbm(p*vec2(8.0,3.0)+uSeed));
+          alpha=pillars*(.34+caps*.34)+wisps*.06;
+          col*=.68+pillars*1.4;
+        }else if(uStyle<3.5){
+          // Expanding bubble/shell with a luminous, broken rim.
+          float radius=length(p*vec2(.88,1.18));
+          float shell=exp(-abs(radius-(.42+.035*sin(atan(p.y,p.x)*5.0+uSeed)))*24.0);
+          float breakup=.48+fbm(p*13.0+uSeed)*.72;
+          alpha=shell*breakup*.42+cloud*.08;
+          col*=.72+shell*.95;
+        }else{
+          // Molecular-cloud silhouette: glowing edges frame translucent dust lanes.
+          float lane=exp(-pow((p.y-.12*sin(p.x*4.0+uSeed)) * 18.0,2.0));
+          float rim=smoothstep(.48,.78,fbm(p*4.4+uSeed))*edge;
+          alpha=(cloud*.44+wisps*.12)*(1.0-lane*.82)+rim*.13;
+          col*=.58+rim*.9;
+        }
+        gl_FragColor=vec4(col,clamp(alpha,0.0,.62));
+      }`;
     const nebulaMaterials = [];
     [
-      [-5.8,2.1,-16,19,11,0x6032a0,2.1],
-      [5.4,1.2,-22,21,12,0x245c83,8.4],
-      [-1.0,-2.8,-28,24,13,0x48265f,14.2],
-      [8.0,5.2,-34,19,10,0x75406d,21.7],
-      [-9.0,4.5,-40,22,12,0x304c87,28.1],
-    ].forEach(([x,y,z,w,h,tint,seed]) => {
-      const material = new THREE.ShaderMaterial({transparent:true,depthWrite:false,side:THREE.DoubleSide,blending:THREE.AdditiveBlending,uniforms:{uTime:{value:0},uTint:{value:new THREE.Color(tint)},uSeed:{value:seed}},vertexShader:nebulaVertex,fragmentShader:nebulaFragment});
+      [-5.8,2.1,-16,19,11,0x6032a0,2.1,0],
+      [5.4,1.2,-22,21,12,0x245c83,8.4,1],
+      [-1.0,-2.8,-28,24,13,0x48265f,14.2,2],
+      [8.0,5.2,-34,19,10,0x75406d,21.7,3],
+      [-9.0,4.5,-40,22,12,0x304c87,28.1,4],
+    ].forEach(([x,y,z,w,h,tint,seed,style]) => {
+      const material = new THREE.ShaderMaterial({transparent:true,depthWrite:false,side:THREE.DoubleSide,blending:THREE.AdditiveBlending,uniforms:{uTime:{value:0},uTint:{value:new THREE.Color(tint)},uSeed:{value:seed},uStyle:{value:style}},vertexShader:nebulaVertex,fragmentShader:nebulaFragment});
       const cloud = new THREE.Mesh(new THREE.PlaneGeometry(w,h),material);
       cloud.position.set(x,y,z); cloud.rotation.z=seed*.13; universe.add(cloud); nebulaMaterials.push(material);
     });
