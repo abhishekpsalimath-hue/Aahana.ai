@@ -96,3 +96,15 @@ This library is **not an active worker endpoint**. It must not be called from a 
 - The latest verified application commit also passed the full unit suite and Experience Lab production build. The preview deployment reached READY.
 - These checks are not production activation. The migration remains unapplied in Supabase Production; the production-only service key and worker credentials/owner identity are not configured. The owner-review API also has no integrated review UI yet.
 - Do not merge or promote this batch as an active autonomous worker release until the concurrency test passes, production secrets are configured directly in the Vercel Production environment, and the owner-review workflow is operational. Student Mode remains untouched.
+
+## Current 50-proposal policy reconciliation — 2026-12-13
+
+The current repository implementation supersedes the historical 25-proposal planning target described above:
+
+- `src/lib/build/daily-autonomous-backlog.mjs` exposes exactly 50 date-scoped signals across the ten approved workstreams. Its tests assert 50 unique idempotency keys and exclude Student Mode.
+- `src/lib/build/daily-autonomous-work-batch.mjs` defaults to `AAHANA_DAILY_AUTONOMOUS_TASK_TARGET = 50`, permits at most one concurrent worker, filters known open/completed idempotency keys, and marks draft-change proposals as requiring owner review.
+- The planner explicitly reports `persistencePerformed: false` and `executionStarted: false`. A 50-item proposal batch is not a persisted queue and is not evidence of task execution.
+- The worker route remains fail-closed behind both orchestration and worker feature flags, a dedicated bearer secret, server-configured owner/worker identity and server-only Supabase credentials. Its owner-decision verifier denies approval; the worker cannot approve draft changes.
+- The v2 orchestration migration has not been approved/applied to Production. The activation runbook's prior queue inspection found zero production tasks and zero task events. No production worker invocation, scheduled trigger, or real worker logs have been verified.
+
+Accordingly, the canonical daily proposal target is **exactly 50**, while production self-build remains **disabled / not operationally verified** until staging migration compatibility, concurrency and lease-fencing tests, trusted owner verification, durable audit evidence, a reviewed schedule/trigger and owner approval are complete. This section is the current policy statement; the 25-task sections above are retained as historical evidence, not current configuration.
