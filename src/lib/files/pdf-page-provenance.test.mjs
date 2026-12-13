@@ -25,7 +25,7 @@ test("preserves PDF line breaks using text-item baselines", () => {
     { str: "by 12%", transform: [1, 0, 0, 1, 80, 680], hasEOL: true },
     { str: "year over year", transform: [1, 0, 0, 1, 10, 660] },
   ];
-  assert.equal(joinPdfTextItems(items), "Quarterly revenue\\nincreased by 12%\\nyear over year");
+  assert.equal(joinPdfTextItems(items), "Quarterly revenue\nincreased by 12%\nyear over year");
 });
 
 test("handles missing PDF.js text-item coordinates safely", () => {
