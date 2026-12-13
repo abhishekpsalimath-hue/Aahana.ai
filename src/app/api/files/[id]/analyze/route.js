@@ -6,7 +6,7 @@ import ExcelJS from "exceljs";
 import { createBoundedTextCollector } from "@/lib/files/bounded-extraction.mjs";
 import { hasExpectedFileSignature } from "@/lib/files/file-signature.mjs";
 import { normalizeExtractedDocumentText, normalizeSpreadsheetCellText } from "@/lib/files/document-text-normalization.mjs";
-import { formatPdfPageText } from "@/lib/files/pdf-page-provenance.mjs";
+import { formatPdfPageText, joinPdfTextItems } from "@/lib/files/pdf-page-provenance.mjs";
 
 export const runtime = "nodejs";
 export const maxDuration = 30;
@@ -76,7 +76,7 @@ export async function POST(_request, { params }) {
             return "";
           }
           const content = await page.getTextContent();
-          const pageText = content.items.map((item) => item.str || "").join(" ").trim();
+          const pageText = joinPdfTextItems(content.items);
           if (pageText && !output.append(formatPdfPageText(pageNumber, pageText))) {
             return "";
           }
