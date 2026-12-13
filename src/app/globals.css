@@ -1746,8 +1746,7 @@ html, body {
     text-align: right !important;
   }
 }
-/* The free-roaming companion was drifting through the centre of the Assistant workspace. */
-.shell .astronaut-companion--assistant { display: none !important; }
+/* Keep the Assistant astronaut companion visible in the universe scene. */
 
 
 /* Welcome is a brief typographic moment, not a modal or card. */
@@ -1816,4 +1815,10 @@ html, body {
   .welcome-intro-toast span {
     font-size: 11px !important;
   }
+}
+
+
+/* Remove the marked workspace breadcrumb strip; retain the main navigation above. */
+.shell > .main-panel > .topbar {
+  display: none !important;
 }
