@@ -229,6 +229,11 @@ export default function Home({ userEmail = "", aiEnabled = false }) {
   const [prompt, setPrompt] = useState("");
   const [imageFile, setImageFile] = useState(null);
   const [messages, setMessages] = useState([]);
+  const [welcomeIntroVisible, setWelcomeIntroVisible] = useState(true);
+  useEffect(() => {
+    const dismissTimer = window.setTimeout(() => setWelcomeIntroVisible(false), 4000);
+    return () => window.clearTimeout(dismissTimer);
+  }, []);
   const shouldAutoScrollRef = useRef(true);
   useEffect(() => {
     const onUniverseSelection = (event) => setUniverseSelection(String(event.detail || ""));
@@ -1657,21 +1662,14 @@ export default function Home({ userEmail = "", aiEnabled = false }) {
         )}
 
         <div className="welcome">
-          <div className="eyebrow"><span /> YOUR THINKING SPACE</div>
-          {!messages.length && <>
-            <h1>Good ideas<br /><em>start somewhere.</em></h1>
-            <p>Think freely. Explore ideas. Build something real.</p>
-          </>}
-
-          <div className="mode-row assistance-context" aria-label="Current workspace">
-            <span className="active-mode">Assistance</span>
-            <span className="assistance-context-note">Ask naturally — create, write, research, build and improve in one conversation.</span>
-          </div>
-          <div className="assistance-tool-launchers" role="group" aria-label="Assistance tools">
-            <button type="button" onClick={() => { setMode("build"); setError(""); }}>Build workspace <span aria-hidden="true">↗</span></button>
-            <button type="button" onClick={() => { setMode("create"); setError(""); }}>Creative tools <span aria-hidden="true">✧</span></button>
-            <button type="button" onClick={() => { setPrompt("Research this topic thoroughly, compare reliable sources and summarize the evidence: "); setError(""); }}>Research <span aria-hidden="true">⌕</span></button>
-            <button type="button" onClick={listening ? stopVoiceInput : startVoiceInput} disabled={busy} aria-pressed={listening}>{listening ? "Stop listening" : "Voice"} <span aria-hidden="true">◖</span></button>
+          <div
+            className={`welcome-intro-toast ${welcomeIntroVisible ? "is-visible" : "is-dissolving"}`}
+            role="status"
+            aria-live="polite"
+            aria-hidden={!welcomeIntroVisible}
+          >
+            <strong>Good ideas<br /><em>start somewhere.</em></strong>
+            <span>Think freely. Explore ideas. Build something real.</span>
           </div>
 
           {messages.length > 0 && (
@@ -1882,7 +1880,7 @@ export default function Home({ userEmail = "", aiEnabled = false }) {
                   </details>
                 </>
               )}
-              <button className="copy-message" type="button" onClick={listening ? stopVoiceInput : startVoiceInput} disabled={busy} aria-pressed={listening}>{listening ? "Stop listening" : "Speak"}</button>
+              <button className="copy-message" type="button" onClick={listening ? stopVoiceInput : startVoiceInput} disabled={busy} aria-pressed={listening}>{listening ? "Stop listening" : "Voice"}</button>
               <label className="image-attach">
                 + Add image
                 <input id="image-upload" type="file" accept="image/png,image/jpeg,image/webp" disabled={busy}
@@ -1922,15 +1920,6 @@ export default function Home({ userEmail = "", aiEnabled = false }) {
           {!messages.length && (
             <>
               <div className="notice">{aiEnabled ? "Your workspace is ready. Send a prompt to begin." : "Your workspace is ready. AI activation is pending billing and connection checks. Prompts are not sent yet."}</div>
-              <div className="starter-grid">
-                {starters.map((item, index) => (
-                  <button className="starter" type="button" key={item} onClick={() => setPrompt(item)}>
-                    <span className="starter-icon">{["◇", "↗", "✎", "⌘"][index]}</span>
-                    <span>{item}</span>
-                    <span className="starter-arrow">↗</span>
-                  </button>
-                ))}
-              </div>
             </>
           )}
         </div>
