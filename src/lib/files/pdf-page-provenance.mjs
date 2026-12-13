@@ -39,7 +39,7 @@ export function joinPdfTextItems(items) {
       const lineBreak = previousHasEol || (y !== null && previousY !== null && y !== previousY);
       if (lineBreak) {
         text += "\n";
-      } else if (!/\\s$/.test(text) && !/^\\s/.test(value)) {
+      } else if (!/\s$/.test(text) && !/^\s/.test(value)) {
         text += " ";
       }
     }
