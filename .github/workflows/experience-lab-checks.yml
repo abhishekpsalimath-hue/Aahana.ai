@@ -14,8 +14,10 @@ on:
       - fix/build-workspace-size-preflight
       - fix/build-preview-oidc-runtime-detection
       - integration/creative-continuity-mainline
+      - fix/universe-controls-discreet-floating-20261213
       - integration/universe-starfield-motion-reduced-motion-20261211
       - fix/core-knowledge-intelligence-mainline
+      - fix/restore-assistant-astronaut-remove-breadcrumb-20261213
     paths:
       - "src/app/experience-lab/**"
       - "src/app/universe-lab/**"
