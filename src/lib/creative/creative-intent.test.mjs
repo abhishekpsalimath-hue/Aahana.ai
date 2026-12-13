@@ -87,8 +87,15 @@ test("recognizes explicit video-creation commands in common Indian languages and
 test("does not turn ordinary multilingual questions into creative generation", () => {
   for (const prompt of [
     "ಚಿತ್ರವನ್ನು ಹೇಗೆ ರಚಿಸಬೇಕು?",
+    "ವೀಡಿಯೊ ಹೇಗೆ ಮಾಡುವುದು?",
+    "तस्वीर कैसे बनाते हैं?",
     "वीडियो कैसे बनाते हैं?",
     "படம் எப்படி உருவாக்குவது?",
+    "வீடியோ எவ்வாறு உருவாக்குவது?",
+    "చిత్రం ఎలా సృష్టించాలి?",
+    "వీడియో ఎలా తయారు చేస్తారు?",
+    "ചിത്രം എങ്ങനെ സൃഷ്ടിക്കാം?",
+    "വീഡിയോ എങ്ങനെ ഉണ്ടാക്കാം?",
     "How does image generation work?",
   ]) {
     assert.equal(isImageGenerationRequest(prompt), false, prompt);
