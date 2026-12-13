@@ -1348,6 +1348,7 @@ export default function Home({ userEmail = "", aiEnabled = false }) {
       // Keep the selected upload available for retry until the response succeeds.
       setImageFile(null);
     } catch (err) {
+      if (typeof promptOverride === "string") setPrompt(text);
       if (answerUpdateTimer !== null) { window.clearTimeout(answerUpdateTimer); answerUpdateTimer = null; }
       setMessages((current) => {
         const last = current[current.length - 1];
