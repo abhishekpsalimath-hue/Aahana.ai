@@ -953,15 +953,6 @@ if(uSurfaceStyle<.5){
     window.addEventListener("pointerup", onPointerUp, true);
     window.addEventListener("pointercancel", onPointerUp, true);
     window.addEventListener("wheel", onWheel, { capture: true, passive: false });
-    const onUniverseControl = (event) => {
-      if (event.detail === "reset") {
-        cameraYaw = 0; cameraPitch = 0; cameraDistance = 20; cameraDistanceGoal = 20; cameraTargetGoal.set(0, 1.3, -5.5);
-        window.dispatchEvent(new CustomEvent("aahana-universe-selection", { detail: "" }));
-      } else if (event.detail === "zoomIn") cameraDistanceGoal = Math.max(9, cameraDistanceGoal - 2);
-      else if (event.detail === "zoomOut") cameraDistanceGoal = Math.min(32, cameraDistanceGoal + 2);
-      requestDraw();
-    };
-    window.addEventListener("aahana-universe-control", onUniverseControl);
     let frame = 0;
     let last = 0;
     let disposed = false;
@@ -1184,7 +1175,6 @@ if(uSurfaceStyle<.5){
       window.removeEventListener("pointerup", onPointerUp, true);
       window.removeEventListener("pointercancel", onPointerUp, true);
       window.removeEventListener("wheel", onWheel, true);
-      window.removeEventListener("aahana-universe-control", onUniverseControl);
       scene.traverse((object) => {
         object.geometry?.dispose?.();
         if (Array.isArray(object.material)) object.material.forEach((material) => material.dispose());
