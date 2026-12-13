@@ -337,6 +337,22 @@ if(uSurfaceStyle<.5){
   vec3 brightDune=mix(vec3(.62,.31,.11),vec3(1.0,.77,.42),smoothstep(.1,.8,ridge));
   diffuseColor.rgb=mix(sand,brightDune,smoothstep(.35,.78,ridge)*.52);
   diffuseColor.rgb*=.9+fineNoise*.14;
+}else if(uSurfaceStyle<6.5){
+  float crystal=planetFbm(sphereDir*vec3(17.0,23.0,17.0)+uSurfaceSeed*5.0);
+  float facets=pow(abs(sin(sphereDir.x*19.0+crystal*8.0)*sin(sphereDir.z*17.0-crystal*6.0)),5.0);
+  float veins=smoothstep(.72,.94,planetNoise(sphereDir*vec3(38.0,13.0,38.0)+uSurfaceSeed*8.0));
+  vec3 amethyst=mix(vec3(.12,.035,.28),vec3(.39,.16,.62),crystal);
+  vec3 quartz=mix(vec3(.48,.31,.76),vec3(.86,.72,1.0),facets);
+  diffuseColor.rgb=mix(amethyst,quartz,facets*.72);
+  diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.48,.83,1.0),veins*.62);
+}else if(uSurfaceStyle<7.5){
+  float cloud=planetFbm(sphereDir*vec3(8.0,19.0,8.0)+uSurfaceSeed*6.0+vec3(0.0,uSurfaceTime*.025,0.0));
+  float bands=sin(sphereDir.y*13.0+cloud*7.0);
+  float aurora=smoothstep(.56,.82,planetFbm(sphereDir*vec3(23.0,9.0,23.0)+uSurfaceSeed*9.0));
+  vec3 atmosphere=mix(vec3(.025,.09,.22),vec3(.08,.3,.46),smoothstep(-.3,.65,bands));
+  vec3 ribbons=mix(vec3(.18,.68,.66),vec3(.62,.83,.55),cloud);
+  diffuseColor.rgb=mix(atmosphere,ribbons,aurora*.82);
+  diffuseColor.rgb*=.9+fineNoise*.18;
 }else{
   float ocean=planetFbm(sphereDir*vec3(9.0,15.0,9.0)+uSurfaceSeed*4.0);
   float current=sin(sphereDir.y*31.0+uSurfaceTime*.04+ocean*5.0);
@@ -359,10 +375,10 @@ if(uSurfaceStyle<.5){
 
     // Two monumental foreground worlds establish scale and make the scene read as a
     // navigable planetary system rather than a sparse star wallpaper.
-    const planetC = makePlanet(2.15, 0x315b70, 1, 21.4);
+    const planetC = makePlanet(2.15, 0x315b70, 5, 21.4);
     planetC.position.set(-7.2, 3.7, -23.5);
     universe.add(planetC);
-    const planetD = makePlanet(2.75, 0x74558e, 0, 34.8);
+    const planetD = makePlanet(2.75, 0x74558e, 6, 34.8);
     planetD.position.set(9.4, -4.1, -31.5);
     universe.add(planetD);
 
@@ -603,7 +619,7 @@ if(uSurfaceStyle<.5){
     makeOrbitGuide({ ...moonOrbitElements, tint: 0xa7d8e2, opacity: .24, parent: planetGMoonOrbit });
     const outerOrbit = new THREE.Group();
     remoteSystem.add(outerOrbit);
-    const planetH = makePlanet(.82, 0x398b9a, 5, 103.4);
+    const planetH = makePlanet(.82, 0x398b9a, 7, 103.4);
     planetH.position.set(5.25, .12, 0);
     outerOrbit.add(planetH);
     const planetHAtmosphere = new THREE.Mesh(new THREE.SphereGeometry(.89, compact ? 20 : 32, compact ? 16 : 24),
