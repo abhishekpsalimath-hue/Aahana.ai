@@ -220,14 +220,15 @@ export default function Home({ userEmail = "", aiEnabled = false }) {
   const selectedUniverseInfo = getUniverseObjectInfo(universeSelection);
   const [mode, setMode] = useState("solve");
   const [prompt, setPrompt] = useState("");
+  const [showWelcomeSlogan, setShowWelcomeSlogan] = useState(true);
   const [imageFile, setImageFile] = useState(null);
   const [messages, setMessages] = useState([]);
-  const [welcomeIntroVisible, setWelcomeIntroVisible] = useState(true);
-  useEffect(() => {
-    const dismissTimer = window.setTimeout(() => setWelcomeIntroVisible(false), 4000);
-    return () => window.clearTimeout(dismissTimer);
-  }, []);
   const shouldAutoScrollRef = useRef(true);
+  useEffect(() => {
+    if (messages.length > 0) return;
+    const timer = window.setTimeout(() => setShowWelcomeSlogan(false), 5000);
+    return () => window.clearTimeout(timer);
+  }, [messages.length]);
   useEffect(() => {
     const onUniverseSelection = (event) => setUniverseSelection(String(event.detail || ""));
     window.addEventListener("aahana-universe-selection", onUniverseSelection);
@@ -1404,12 +1405,6 @@ export default function Home({ userEmail = "", aiEnabled = false }) {
       <div className="space-background" aria-hidden="true">
         <AahanaUniverseEnvironment />
       </div>
-      <div className="aahana-universe-controls" aria-label="Universe camera controls">
-        <span className="aahana-universe-selection" aria-live="polite">{universeSelection || "Drag to explore · Use +/− to zoom"}</span>
-        <button type="button" aria-label="Zoom out" onClick={() => window.dispatchEvent(new CustomEvent("aahana-universe-control", { detail: "zoomOut" }))}>−</button>
-        <button type="button" aria-label="Zoom in" onClick={() => window.dispatchEvent(new CustomEvent("aahana-universe-control", { detail: "zoomIn" }))}>+</button>
-        <button type="button" onClick={() => window.dispatchEvent(new CustomEvent("aahana-universe-control", { detail: "reset" }))}>Reset view</button>
-      </div>
       {selectedUniverseInfo && (
         <section className="universe-discovery-card" aria-label="Celestial object details" aria-live="polite">
           <div className="universe-discovery-head">
@@ -1655,16 +1650,6 @@ export default function Home({ userEmail = "", aiEnabled = false }) {
         )}
 
         <div className="welcome">
-          <div
-            className={`welcome-intro-toast ${welcomeIntroVisible ? "is-visible" : "is-dissolving"}`}
-            role="status"
-            aria-live="polite"
-            aria-hidden={!welcomeIntroVisible}
-          >
-            <strong>Good ideas<br /><em>start somewhere.</em></strong>
-            <span>Think freely. Explore ideas. Build something real.</span>
-          </div>
-
           {messages.length > 0 && (
             <div className="conversation" aria-live="polite">
               {messages.map((item, index) => (
@@ -1743,6 +1728,12 @@ export default function Home({ userEmail = "", aiEnabled = false }) {
                 </section>
               )}
             </section>
+          )}
+          {!messages.length && showWelcomeSlogan && (
+            <div className="welcome-slogan" role="status" aria-live="polite">
+              <span>Good ideas</span>
+              <em>start somewhere</em>
+            </div>
           )}
           <form className="composer" onSubmit={submitPrompt}>
             <label className="sr-only" htmlFor="image-upload">Attach an image for Aahana to identify or analyse</label>

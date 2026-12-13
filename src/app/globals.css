@@ -1636,13 +1636,6 @@ html, body {
 }
 
 
-/* Accessible, low-profile controls for the interactive Assistant universe. */
-.aahana-universe-controls{position:fixed;right:22px;top:88px;z-index:30;display:flex;align-items:center;gap:7px;padding:7px 9px;border:1px solid rgba(190,160,255,.24);border-radius:999px;background:rgba(10,7,20,.72);backdrop-filter:blur(14px);color:#e9ddff;font-size:12px;box-shadow:0 8px 28px rgba(0,0,0,.22);pointer-events:auto}
-.aahana-universe-controls button{min-width:30px;height:30px;border:1px solid rgba(190,160,255,.2);border-radius:999px;background:rgba(143,92,255,.12);color:#f0e8ff;cursor:pointer;padding:0 9px}
-.aahana-universe-controls button:hover{background:rgba(143,92,255,.28)}
-.aahana-universe-selection{max-width:190px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding:0 5px}
-@media(max-width:760px){.aahana-universe-controls{top:auto;right:12px;bottom:104px;gap:5px;padding:5px 7px}.aahana-universe-selection{max-width:132px;font-size:11px}.aahana-universe-controls button{min-width:28px;height:28px}}
-
 /* Account recovery actions: compact, visible and keyboard accessible. */
 .auth-inline-link{display:flex;justify-content:flex-end;margin-top:-5px;margin-bottom:2px;font-size:11px}
 .auth-inline-link a,.auth-text-action{color:#d4c1ff;text-decoration:none}
@@ -1821,4 +1814,100 @@ html, body {
 /* Remove the marked workspace breadcrumb strip; retain the main navigation above. */
 .shell > .main-panel > .topbar {
   display: none !important;
+}
+
+
+
+
+
+/* Mobile Core Assistant: remove the oversized opaque navigation slab.
+   Keep workspace destinations accessible as a compact, transparent navigation rail. */
+@media (max-width: 900px) {
+  .shell > .sidebar {
+    position: relative !important;
+    inset: auto !important;
+    display: flex !important;
+    flex: 0 0 auto !important;
+    flex-direction: row !important;
+    flex-wrap: nowrap !important;
+    align-items: center !important;
+    justify-content: flex-start !important;
+    gap: 7px !important;
+    width: 100% !important;
+    height: auto !important;
+    min-height: 0 !important;
+    max-height: none !important;
+    margin: 0 !important;
+    padding: 12px 14px !important;
+    overflow-x: auto !important;
+    overflow-y: hidden !important;
+    border: 0 !important;
+    background: transparent !important;
+    box-shadow: none !important;
+    scrollbar-width: none;
+  }
+  .shell > .sidebar::-webkit-scrollbar { display: none; }
+  .shell > .sidebar .brand { flex: 0 0 auto !important; margin: 0 5px 0 0 !important; }
+  .shell > .sidebar .new-chat {
+    flex: 0 0 auto !important;
+    margin: 0 !important;
+    padding: 8px 10px !important;
+    background: rgba(24, 19, 35, .42) !important;
+    border-color: rgba(196, 167, 255, .18) !important;
+    backdrop-filter: blur(8px);
+  }
+  .shell > .sidebar .side-label,
+  .shell > .sidebar .sidebar-bottom { display: none !important; }
+  .shell > .sidebar .side-item {
+    display: inline-flex !important;
+    flex: 0 0 auto !important;
+    width: auto !important;
+    margin: 0 !important;
+    padding: 8px 9px !important;
+    white-space: nowrap !important;
+    border: 1px solid rgba(196, 167, 255, .10);
+    border-radius: 999px !important;
+    background: rgba(12, 10, 19, .20) !important;
+    color: rgba(226, 216, 244, .78) !important;
+    font-size: 11px !important;
+    backdrop-filter: blur(6px);
+  }
+  .shell > .sidebar .side-item.active {
+    background: rgba(143, 92, 255, .16) !important;
+    border-color: rgba(196, 167, 255, .32) !important;
+    color: #e9dcff !important;
+  }
+}
+
+/* The old timed slogan overlay is intentionally retired from Core Assistant. */
+.shell .welcome-intro-toast { display: none !important; }
+
+
+/* Brief first-visit greeting: positioned immediately above the Assistant composer. */
+.shell .welcome-slogan {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0;
+  width: 100%;
+  margin: 0 auto 12px;
+  padding: 0 12px;
+  color: #f4efff;
+  font-size: clamp(27px, 5vw, 42px);
+  font-weight: 650;
+  line-height: 1.06;
+  letter-spacing: -0.045em;
+  text-align: center;
+  text-shadow: 0 2px 22px rgba(143, 92, 255, .24);
+  animation: welcome-slogan-fade 5s ease forwards;
+  pointer-events: none;
+}
+.shell .welcome-slogan em {
+  color: #c9aaff;
+  font-style: normal;
+}
+@keyframes welcome-slogan-fade {
+  0%, 82% { opacity: 1; transform: translateY(0); }
+  100% { opacity: 0; transform: translateY(-5px); }
 }
