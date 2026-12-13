@@ -28,6 +28,7 @@ function matchesAny(text, patterns) {
 export function isVideoGenerationRequest(value) {
   const text = String(value || "").trim();
   if (!text || /^(?:how|why|when|where|what|which|who)\b/i.test(text)) return false;
+  if (matchesAny(text, MULTILINGUAL_VIDEO_CREATE)) return true;
   if (/\b(?:animate|turn|convert)\b[\s\S]{0,70}\b(?:this|the attached|my)\b[\s\S]{0,45}\b(?:image|photo|picture)\b/i.test(text)) return true;
   return /\b(?:generate|create|make|produce|animate|render)\b[\s\S]{0,100}\b(?:video|clip|animation|film)\b/i.test(text) ||
     /\b(?:video|clip|animation)\b[\s\S]{0,80}\b(?:of|showing|where)\b/i.test(text);
@@ -35,6 +36,7 @@ export function isVideoGenerationRequest(value) {
 
 export function isImageGenerationRequest(value) {
   const text = String(value || "").trim();
+  if (matchesAny(text, MULTILINGUAL_IMAGE_CREATE)) return true;
   if (!text) return false;
 
   if (/\b(?:generate|create|draw|paint|illustrate|render|make)\b[\s\S]{0,100}\b(?:shiva|mahadev|mahadeva|shankar|hanuman|anjaneya|maruti|ganesha|ganapati|vinayaka|krishna|rama|ram)\b/i.test(text)) return true;
