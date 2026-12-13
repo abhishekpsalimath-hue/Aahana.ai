@@ -730,9 +730,19 @@ export default function Home({ userEmail = "", aiEnabled = false }) {
       const instruction = isSpreadsheet
         ? `Analyse this Excel workbook: ${result.filename}. Treat each SHEET as a separate worksheet. Explain what each sheet contains, identify headers and important fields, summarise key figures, calculate useful totals or comparisons when the extracted values support them, highlight patterns, missing values and unusual entries, and clearly state any assumptions. Do not invent values or claim to have analysed rows that are not included. If the extraction is incomplete, say so.\n\nWORKBOOK DATA:\n`
         : `Please analyse the following uploaded document: ${result.filename}. Summarise its main points, explain important details, identify key facts and any action items, and answer in a clear structure. If the extracted text is incomplete, say so.\n\nDOCUMENT TEXT:\n`;
+      const preparedPrompt = instruction + result.text;
       setMode("solve");
-      setPrompt(instruction + result.text);
-      setFilesError(result.truncated ? "Text extracted. The document is long, so only its first section is included. Send the prepared prompt to analyse it." : "Text extracted. Send the prepared prompt to analyse this document.");
+      setPrompt(preparedPrompt);
+      if (aiEnabled) {
+        setFilesError(result.truncated
+          ? "Analysing the extracted first section. This document exceeded the current extraction limit."
+          : "Document extracted. Sending it to Aahana for analysis…");
+        await submitPrompt({ preventDefault() {} }, preparedPrompt);
+      } else {
+        setFilesError(result.truncated
+          ? "Text extracted, but the document is long and only its first section is included. The AI connection is not active, so the prepared analysis is waiting in the composer."
+          : "Text extracted. The AI connection is not active, so the prepared analysis is waiting in the composer.");
+      }
     } catch (err) {
       setFilesError(err.message || "Document analysis failed.");
     } finally {
@@ -1153,14 +1163,14 @@ export default function Home({ userEmail = "", aiEnabled = false }) {
     throw new Error("This image could not be optimized below the upload limit. Please choose a smaller image.");
   }
 
-  async function submitPrompt(event) {
+  async function submitPrompt(event, promptOverride) {
     event.preventDefault();
     if (voiceRecognitionRef.current) {
       stopVoiceInput();
       setError("Voice input stopped. Review the transcript before sending.");
       return;
     }
-    const text = prompt.trim();
+    const text = typeof promptOverride === "string" ? promptOverride.trim() : prompt.trim();
     if (imageUpscaleFile) { setError("Use Enhance to 4K to process the separately attached image."); return; }
     if ((!text && !imageFile) || busy || buildBusy || imageGenerating || videoGenerating || imageUpscaling) return;
 
