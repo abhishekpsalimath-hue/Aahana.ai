@@ -25,9 +25,15 @@ function matchesAny(text, patterns) {
   return patterns.some((pattern) => pattern.test(text));
 }
 
+// Questions in these scripts should stay in the assistant's explanatory path,
+// even when they contain creation verbs. Keep this conservative and explicit.
+function isMultilingualHowToQuestion(text) {
+  return /(?:ಹೇಗೆ|ಏಕೆ|ಯಾವಾಗ|ಏನು)|(?:कैसे|क्यों|कब|क्या)|(?:எப்படி|ஏன்|எவ்வாறு)|(?:ఎలా|ఎందుకు|ఎప్పుడు)|(?:എങ്ങനെ|എന്തുകൊണ്ട്|എപ്പോൾ)/u.test(text);
+}
+
 export function isVideoGenerationRequest(value) {
   const text = String(value || "").trim();
-  if (!text || /^(?:how|why|when|where|what|which|who)\b/i.test(text)) return false;
+  if (!text || /^(?:how|why|when|where|what|which|who)\b/i.test(text) || isMultilingualHowToQuestion(text)) return false;
   if (matchesAny(text, MULTILINGUAL_VIDEO_CREATE)) return true;
   if (/\b(?:animate|turn|convert)\b[\s\S]{0,70}\b(?:this|the attached|my)\b[\s\S]{0,45}\b(?:image|photo|picture)\b/i.test(text)) return true;
   return /\b(?:generate|create|make|produce|animate|render)\b[\s\S]{0,100}\b(?:video|clip|animation|film)\b/i.test(text) ||
@@ -36,8 +42,8 @@ export function isVideoGenerationRequest(value) {
 
 export function isImageGenerationRequest(value) {
   const text = String(value || "").trim();
+  if (!text || isMultilingualHowToQuestion(text)) return false;
   if (matchesAny(text, MULTILINGUAL_IMAGE_CREATE)) return true;
-  if (!text) return false;
 
   if (/\b(?:generate|create|draw|paint|illustrate|render|make)\b[\s\S]{0,100}\b(?:shiva|mahadev|mahadeva|shankar|hanuman|anjaneya|maruti|ganesha|ganapati|vinayaka|krishna|rama|ram)\b/i.test(text)) return true;
   if (/\b(?:generate|create|draw|paint|illustrate|render|make)\b[\s\S]{0,180}\b(?:image|picture|illustration|artwork|portrait|wallpaper|logo|poster|cover|banner|icon|thumbnail|scene|landscape|cityscape|character|diagram)\b/i.test(text)) return true;
