@@ -220,9 +220,15 @@ export default function Home({ userEmail = "", aiEnabled = false }) {
   const selectedUniverseInfo = getUniverseObjectInfo(universeSelection);
   const [mode, setMode] = useState("solve");
   const [prompt, setPrompt] = useState("");
+  const [showWelcomeSlogan, setShowWelcomeSlogan] = useState(true);
   const [imageFile, setImageFile] = useState(null);
   const [messages, setMessages] = useState([]);
   const shouldAutoScrollRef = useRef(true);
+  useEffect(() => {
+    if (messages.length > 0) return;
+    const timer = window.setTimeout(() => setShowWelcomeSlogan(false), 5000);
+    return () => window.clearTimeout(timer);
+  }, [messages.length]);
   useEffect(() => {
     const onUniverseSelection = (event) => setUniverseSelection(String(event.detail || ""));
     window.addEventListener("aahana-universe-selection", onUniverseSelection);
@@ -1722,6 +1728,12 @@ export default function Home({ userEmail = "", aiEnabled = false }) {
                 </section>
               )}
             </section>
+          )}
+          {!messages.length && showWelcomeSlogan && (
+            <div className="welcome-slogan" role="status" aria-live="polite">
+              <span>Good ideas</span>
+              <em>start somewhere</em>
+            </div>
           )}
           <form className="composer" onSubmit={submitPrompt}>
             <label className="sr-only" htmlFor="image-upload">Attach an image for Aahana to identify or analyse</label>
