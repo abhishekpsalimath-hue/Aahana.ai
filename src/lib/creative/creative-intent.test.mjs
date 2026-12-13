@@ -59,3 +59,39 @@ test("does not route video questions or general explanations into generation", (
     "Can you recommend video editing software?",
   ]) assert.equal(isVideoGenerationRequest(prompt), false, prompt);
 });
+
+test("recognizes explicit image-creation commands in common Indian languages and transliteration", () => {
+  for (const prompt of [
+    "ನನಗೆ ಒಂದು ಚಿತ್ರ ರಚಿಸಿ",
+    "एक सुंदर तस्वीर बनाओ",
+    "படம் உருவாக்கு",
+    "చిత్రం సృష్టించు",
+    "ചിത്രം സൃഷ്ടിക്കൂ",
+    "ond image create maadu",
+    "image maadi",
+  ]) assert.equal(isImageGenerationRequest(prompt), true, prompt);
+});
+
+test("recognizes explicit video-creation commands in common Indian languages and transliteration", () => {
+  for (const prompt of [
+    "ಒಂದು ವಿಡಿಯೋ ಮಾಡಿ",
+    "एक वीडियो बनाओ",
+    "வீடியோ உருவாக்கு",
+    "వీడియో సృష్టించు",
+    "വീഡിയോ ഉണ്ടാക്കൂ",
+    "video create maadu",
+    "video maadi",
+  ]) assert.equal(isVideoGenerationRequest(prompt), true, prompt);
+});
+
+test("does not turn ordinary multilingual questions into creative generation", () => {
+  for (const prompt of [
+    "ಚಿತ್ರ ರಚಿಸುವುದು ಹೇಗೆ?",
+    "वीडियो कैसे बनाते हैं?",
+    "படம் உருவாக்குவது எப்படி?",
+    "How does image generation work?",
+  ]) {
+    assert.equal(isImageGenerationRequest(prompt), false, prompt);
+    assert.equal(isVideoGenerationRequest(prompt), false, prompt);
+  }
+});
