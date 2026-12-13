@@ -701,15 +701,17 @@ if(uSurfaceStyle<.5){
     allSkyGeometry.setAttribute("position", new THREE.BufferAttribute(allSkyCatalog.positions, 3));
     allSkyGeometry.setAttribute("color", new THREE.BufferAttribute(allSkyCatalog.colors, 3));
     allSkyGeometry.setAttribute("aSize", new THREE.BufferAttribute(allSkyCatalog.sizes, 1));
-    const allSkyMaterial = new THREE.PointsMaterial({
-      color: 0xffffff,
-      vertexColors: true,
-      size: compact ? 0.105 : 0.135,
-      sizeAttenuation: true,
+    const allSkyMaterial = new THREE.ShaderMaterial({
       transparent: true,
-      opacity: 0.82,
+      vertexColors: true,
       depthWrite: false,
       blending: THREE.AdditiveBlending,
+      uniforms: {
+        uTime: { value: 0 },
+        uPixelRatio: { value: renderer.getPixelRatio() },
+      },
+      vertexShader: "attribute float aSize; varying vec3 vColor; varying float vTwinkle; uniform float uTime; uniform float uPixelRatio; void main(){vColor=color;float phase=position.x*2.17+position.y*3.31+position.z*1.73;float speed=.42+fract(abs(phase)*.137)*.78;float travel=mod(uTime*speed+fract(abs(phase)*.071)*66.0,66.0);float radius=length(position);vec3 direction=normalize(position);float movingRadius=78.0-travel;if(movingRadius<12.0)movingRadius+=66.0;vec3 animatedPosition=direction*movingRadius;vec4 mv=modelViewMatrix*vec4(animatedPosition,1.0);gl_Position=projectionMatrix*mv;gl_PointSize=clamp(aSize*uPixelRatio*(150.0/max(1.0,-mv.z)),.8,5.5);vTwinkle=.78+.22*sin(uTime*.7+phase);}",
+      fragmentShader: "varying vec3 vColor; varying float vTwinkle; void main(){vec2 p=gl_PointCoord-.5;float d=length(p);float halo=exp(-d*d*18.0);float core=1.0-smoothstep(.02,.19,d);float alpha=(halo*.25+core*.72)*.82*vTwinkle;gl_FragColor=vec4(vColor,alpha);}",
     });
     const allSkyStars = new THREE.Points(allSkyGeometry, allSkyMaterial);
     allSkyStars.frustumCulled = false;
@@ -1063,6 +1065,7 @@ if(uSurfaceStyle<.5){
       starLayers.forEach(({ material }) => {
         if (material.uniforms.uPixelRatio) material.uniforms.uPixelRatio.value = pixelRatio;
       });
+      allSkyMaterial.uniforms.uPixelRatio.value = pixelRatio;
       dustMaterial.uniforms.uPixelRatio.value = pixelRatio;
       renderer.setSize(width, height, false);
       camera.aspect = width / height;
@@ -1161,6 +1164,7 @@ if(uSurfaceStyle<.5){
         redGiant.corona.scale.setScalar(1 + Math.sin(elapsed * .62 + .8) * .03);
         dustMaterial.uniforms.uTime.value = elapsed;
         starLayers.forEach(({material, depth}) => { material.uniforms.uTime.value = elapsed + Math.abs(depth) * 0.04; });
+        allSkyMaterial.uniforms.uTime.value = elapsed;
         [planetA,planetB,moon,planetC,planetD,moonC,moonD,planetE,planetF,moonE,planetG,moonF,planetH].forEach((body)=>{
           const shader=body.material.userData.surfaceShader;
           if(shader) shader.uniforms.uSurfaceTime.value=elapsed;
