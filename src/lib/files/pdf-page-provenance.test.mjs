@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { formatPdfPageText } from "./pdf-page-provenance.mjs";
+import { formatPdfPageText, joinPdfTextItems } from "./pdf-page-provenance.mjs";
 
 test("adds a stable one-based page marker to extracted text", () => {
   assert.equal(formatPdfPageText(3, "  Revenue increased.  "), "[PDF PAGE 3]\nRevenue increased.");
@@ -15,4 +15,20 @@ test("rejects invalid page numbers and non-string page text", () => {
     assert.throws(() => formatPdfPageText(pageNumber, "text"), TypeError);
   }
   assert.throws(() => formatPdfPageText(1, null), TypeError);
+});
+
+test("preserves PDF line breaks using text-item baselines", () => {
+  const items = [
+    { str: "Quarterly", transform: [1, 0, 0, 1, 10, 700] },
+    { str: "revenue", transform: [1, 0, 0, 1, 70, 700] },
+    { str: "increased", transform: [1, 0, 0, 1, 10, 680] },
+    { str: "by 12%", transform: [1, 0, 0, 1, 80, 680], hasEOL: true },
+    { str: "year over year", transform: [1, 0, 0, 1, 10, 660] },
+  ];
+  assert.equal(joinPdfTextItems(items), "Quarterly revenue\\nincreased by 12%\\nyear over year");
+});
+
+test("handles missing PDF.js text-item coordinates safely", () => {
+  assert.equal(joinPdfTextItems([{ str: "one" }, { str: "two" }]), "one two");
+  assert.throws(() => joinPdfTextItems("not-an-array"), TypeError);
 });
