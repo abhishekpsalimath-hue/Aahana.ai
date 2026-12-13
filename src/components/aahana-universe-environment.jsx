@@ -750,8 +750,10 @@ if(uSurfaceStyle<.5){
           uTime: { value: 0 },
           uOpacity: { value: opacity },
           uPixelRatio: { value: renderer.getPixelRatio() },
+          uParallax: { value: new THREE.Vector2() },
+          uDepthParallax: { value: THREE.MathUtils.clamp(1 - Math.abs(depth) / 100, 0.18, 0.92) },
         },
-        vertexShader: "attribute float aSize; varying vec3 vColor; varying float vTwinkle; varying float vBright; uniform float uTime; uniform float uPixelRatio; void main(){vColor=color;vec3 animatedPosition=position;float phase=position.x*3.7+position.y*5.1+position.z*1.9;float speed=.72+fract(abs(position.x*7.13+position.y*3.11))*1.35;float travel=mod(uTime*speed+fract(abs(phase)*.173)*32.0,32.0);animatedPosition.z+=travel;if(animatedPosition.z> -2.0)animatedPosition.z-=32.0;vec4 mv=modelViewMatrix*vec4(animatedPosition,1.0);gl_Position=projectionMatrix*mv;gl_PointSize=clamp(aSize*uPixelRatio*(190.0/max(1.0,-mv.z)),1.0,8.5);vTwinkle=.72+.28*sin(uTime*(.55+fract(abs(position.x*7.13))*1.7)+phase);vBright=clamp(aSize*.42,0.0,1.0);}",
+        vertexShader: "attribute float aSize; varying vec3 vColor; varying float vTwinkle; varying float vBright; uniform float uTime; uniform float uPixelRatio; uniform float uDepthParallax; uniform vec2 uParallax; void main(){vColor=color;vec3 animatedPosition=position;float phase=position.x*3.7+position.y*5.1+position.z*1.9;float speed=.72+fract(abs(position.x*7.13+position.y*3.11))*1.35;float travel=mod(uTime*speed+fract(abs(phase)*.173)*32.0,32.0);animatedPosition.z+=travel;if(animatedPosition.z> -2.0)animatedPosition.z-=32.0;animatedPosition.xy+=uParallax*uDepthParallax;animatedPosition.x+=sin(uTime*.11+phase)*.035;animatedPosition.y+=cos(uTime*.09+phase*1.3)*.024;vec4 mv=modelViewMatrix*vec4(animatedPosition,1.0);gl_Position=projectionMatrix*mv;gl_PointSize=clamp(aSize*uPixelRatio*(190.0/max(1.0,-mv.z)),1.0,8.5);vTwinkle=.72+.28*sin(uTime*(.55+fract(abs(position.x*7.13))*1.7)+phase);vBright=clamp(aSize*.42,0.0,1.0);}",
         fragmentShader: "varying vec3 vColor; varying float vTwinkle; varying float vBright; uniform float uOpacity; void main(){vec2 p=gl_PointCoord-.5;float d=length(p);float halo=exp(-d*d*17.0)*(1.0-smoothstep(.22,.48,d));float core=1.0-smoothstep(.015,.13,d);float spikeX=exp(-abs(p.x)*74.0)*exp(-abs(p.y)*9.0);float spikeY=exp(-abs(p.y)*74.0)*exp(-abs(p.x)*9.0);float diffraction=(spikeX+spikeY)*vBright*.22;float alpha=(halo*.34+core*.72+diffraction)*uOpacity*vTwinkle;gl_FragColor=vec4(vColor*(1.0+vBright*.3),alpha);}",
       });
       const points = new THREE.Points(geometry, material);
@@ -1236,7 +1238,12 @@ if(uSurfaceStyle<.5){
         blueGiant.corona.scale.setScalar(1 + Math.sin(elapsed * .8) * .025);
         redGiant.corona.scale.setScalar(1 + Math.sin(elapsed * .62 + .8) * .03);
         dustMaterial.uniforms.uTime.value = elapsed;
-        starLayers.forEach(({material, depth}) => { material.uniforms.uTime.value = elapsed + Math.abs(depth) * 0.04; });
+        starLayers.forEach(({material, depth}) => {
+          material.uniforms.uTime.value = elapsed + Math.abs(depth) * 0.04;
+          // Nearby stars shift more against pointer-driven camera movement;
+          // distant layers remain comparatively anchored to create real depth.
+          material.uniforms.uParallax.value.set(pointer.x * 1.15, -pointer.y * 0.82);
+        });
         allSkyMaterial.uniforms.uTime.value = elapsed;
         [planetA,planetB,moon,planetC,planetD,moonC,moonD,planetE,planetF,moonE,planetG,moonF,planetH].forEach((body)=>{
           const shader=body.material.userData.surfaceShader;
