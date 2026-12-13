@@ -220,14 +220,26 @@ export default function AahanaUniverseEnvironment() {
               color=mix(color,vec3(1.0,.78,.55),max(core,bar*.78));
               color*=1.0-dust*.5;
               structure=max(structure,bar*.9);
+            }else if(${kind.toFixed(1)}<2.5){
+              // Elliptical member: smooth, old stellar halo with globular-cluster granularity.
+              float halo=exp(-r*2.8)*(1.0-smoothstep(.68,1.08,r));
+              float globes=smoothstep(.7,.96,n(p*vec2(55.0,31.0)+uSeed*3.0))*halo;
+              float coreGlow=exp(-r*r*34.0);
+              structure=globes*.72+coreGlow*.5;
+              color=mix(vec3(.25,.31,.52),vec3(.76,.68,.88),n(p*19.0+uSeed));
+              color=mix(color,vec3(1.0,.84,.67),coreGlow*.92);
+              color+=vec3(.55,.76,1.0)*globes*.48;
+              disk=halo;
             }else{
-              float clouds=n(p*vec2(8.0,13.0)+uSeed*2.0);
-              float knots=smoothstep(.48,.78,clouds)*disk;
-              float filaments=smoothstep(.68,.91,n(p*vec2(23.0,17.0)-uSeed))*disk;
-              structure=knots*.8+filaments*.45;
-              color=mix(vec3(.12,.24,.46),vec3(.64,.38,.82),clouds);
-              color=mix(color,vec3(.98,.64,.48),knots*.72);
-              color+=vec3(.36,.72,.94)*filaments*.4;
+              // Polar-ring member: a tilted luminous ring crossing a compact core.
+              float ringRadius=length(vec2(p.x*.72,p.y*1.42));
+              float ring=exp(-abs(ringRadius-.48)*34.0);
+              float crossRing=exp(-abs(p.x*.94+p.y*.58)*23.0)*smoothstep(.12,.32,r);
+              float knots=smoothstep(.55,.86,n(p*vec2(27.0,41.0)+uSeed*4.0));
+              structure=clamp(ring*.82+crossRing*.48+knots*disk*.32,0.0,1.0);
+              color=mix(vec3(.08,.23,.43),vec3(.42,.78,.88),ring);
+              color=mix(color,vec3(.83,.62,.98),crossRing*.72);
+              color=mix(color,vec3(1.0,.78,.57),core*.9);
             }
             float alpha=clamp(disk*(.12+structure*.36)+core*.55,0.0,.78);
             alpha*=1.0-smoothstep(.9,1.18,r);
@@ -253,15 +265,15 @@ export default function AahanaUniverseEnvironment() {
     universe.add(galaxyClusterGroup);
     const clusterGalaxyA = makeDistantGalaxy(0, [-7.2, 1.8, -60], 4.8, 13.1);
     const clusterGalaxyB = makeDistantGalaxy(1, [-2.4, 3.8, -64], 3.8, 17.4);
-    const clusterGalaxyC = makeDistantGalaxy(0, [2.3, .4, -61], 4.2, 21.8);
-    const clusterGalaxyD = makeDistantGalaxy(1, [-.5, -3.0, -67], 3.2, 26.2);
+    const clusterGalaxyC = makeDistantGalaxy(2, [2.3, .4, -61], 4.2, 21.8);
+    const clusterGalaxyD = makeDistantGalaxy(3, [-.5, -3.0, -67], 3.2, 26.2);
     [clusterGalaxyA, clusterGalaxyB, clusterGalaxyC, clusterGalaxyD].forEach((member) => {
       galaxyClusterGroup.attach(member);
     });
     clusterGalaxyA.userData.universeName = "Galaxy cluster — spiral member";
     clusterGalaxyB.userData.universeName = "Galaxy cluster — irregular member";
-    clusterGalaxyC.userData.universeName = "Galaxy cluster — barred member";
-    clusterGalaxyD.userData.universeName = "Galaxy cluster — dwarf member";
+    clusterGalaxyC.userData.universeName = "Galaxy cluster — elliptical member";
+    clusterGalaxyD.userData.universeName = "Galaxy cluster — polar-ring member";
 
     // Procedural planetary materials add moving surface structure without external textures.
     // The shader extends MeshStandardMaterial so Three.js keeps its normal lighting pipeline.
