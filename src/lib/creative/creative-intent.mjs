@@ -1,3 +1,30 @@
+// High-confidence creation phrases for common Indian-language scripts and
+// Kannada/Hindi transliteration. These patterns identify explicit commands;
+// they deliberately do not treat general questions about AI or image/video
+// generation as requests to invoke a provider.
+const MULTILINGUAL_IMAGE_CREATE = [
+  /(?:ಚಿತ್ರ\s*(?:ವನ್ನು)?\s*(?:ರಚಿಸು|ರಚಿಸಿ|ಮಾಡಿ|ಬಿಡಿಸಿ)|ಚಿತ್ರ\s*ಮಾಡು)/u,
+  /(?:तस्वीर|चित्र|छवि)\s*(?:बनाओ|बनाइए|बनाएं|बना दो|तैयार करो)/u,
+  /(?:படம்|புகைப்படம்)\s*(?:உருவாக்கு|உருவாக்குங்கள்|செய்|வரையு)/u,
+  /(?:చిత్రం|బొమ్మ)\s*(?:సృష్టించు|చేయి|గీయి|తయారు చేయి)/u,
+  /(?:ചിത്രം|പടം)\s*(?:സൃഷ്ടിക്കൂ|ഉണ്ടാക്കൂ|വരയ്ക്കൂ)/u,
+  /\b(?:ondoru\s+)?(?:image|photo|picture)\s+(?:create|generate|draw)\s+maadu\b|\b(?:image|photo|picture)\s+maadi\b/i,
+  /\b(?:ek|acchi|sundar)\s+(?:image|photo|tasveer)\s+(?:banao|bana do)\b/i,
+];
+const MULTILINGUAL_VIDEO_CREATE = [
+  /(?:ವೀಡಿಯೊ|ವಿಡಿಯೋ)\s*(?:ರಚಿಸು|ರಚಿಸಿ|ಮಾಡಿ|ತಯಾರಿಸು|ಮಾಡು)/u,
+  /(?:वीडियो|चलचित्र)\s*(?:बनाओ|बनाइए|बनाएं|तैयार करो)/u,
+  /(?:வீடியோ|காணொளி)\s*(?:உருவாக்கு|உருவாக்குங்கள்|செய்)/u,
+  /(?:వీడియో)\s*(?:సృష్టించు|చేయి|తయారు చేయి)/u,
+  /(?:വീഡിയോ)\s*(?:സൃഷ്ടിക്കൂ|ഉണ്ടാക്കൂ)/u,
+  /\bvideo\s+(?:create|generate|make)\s+maadu\b|\bvideo\s+maadi\b/i,
+  /\b(?:ek|chhota|accha)\s+video\s+(?:banao|bana do)\b/i,
+];
+
+function matchesAny(text, patterns) {
+  return patterns.some((pattern) => pattern.test(text));
+}
+
 export function isVideoGenerationRequest(value) {
   const text = String(value || "").trim();
   if (!text || /^(?:how|why|when|where|what|which|who)\b/i.test(text)) return false;
