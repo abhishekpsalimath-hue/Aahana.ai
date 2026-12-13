@@ -727,9 +727,12 @@ export default function Home({ userEmail = "", aiEnabled = false }) {
         return;
       }
       const isSpreadsheet = result.mimeType === "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet";
+      const isPdf = result.mimeType === "application/pdf";
       const instruction = isSpreadsheet
         ? `Analyse this Excel workbook: ${result.filename}. Treat each SHEET as a separate worksheet. Explain what each sheet contains, identify headers and important fields, summarise key figures, calculate useful totals or comparisons when the extracted values support them, highlight patterns, missing values and unusual entries, and clearly state any assumptions. Do not invent values or claim to have analysed rows that are not included. If the extraction is incomplete, say so.\n\nWORKBOOK DATA:\n`
-        : `Please analyse the following uploaded document: ${result.filename}. Summarise its main points, explain important details, identify key facts and any action items, and answer in a clear structure. If the extracted text is incomplete, say so.\n\nDOCUMENT TEXT:\n`;
+        : isPdf
+          ? `Please analyse the following uploaded PDF: ${result.filename}. Summarise its main points, explain important details, identify key facts and action items, and answer in a clear structure. Cite important factual claims using the supplied page markers exactly, such as [PDF PAGE 2]. Never invent page numbers or cite a page marker that is not present in the extracted text. If the PDF text is incomplete, page-limited, or does not support a claim, say so.\n\nPDF TEXT:\n`
+          : `Please analyse the following uploaded document: ${result.filename}. Summarise its main points, explain important details, identify key facts and any action items, and answer in a clear structure. If the extracted text is incomplete, say so.\n\nDOCUMENT TEXT:\n`;
       setMode("solve");
       setPrompt(instruction + result.text);
       setFilesError(result.truncated ? "Text extracted. The document is long, so only its first section is included. Send the prepared prompt to analyse it." : "Text extracted. Send the prepared prompt to analyse this document.");
