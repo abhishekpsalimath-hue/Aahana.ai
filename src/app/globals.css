@@ -1874,3 +1874,12 @@ html, body {
 .shell > .main-panel > .topbar {
   display: none !important;
 }
+
+
+/* Founder direction: the universe is an immersive scene, not a navigable map.
+   Remove all zoom controls from the interface; no plus, minus, or reset UI. */
+.aahana-universe-controls {
+  display: none !important;
+  visibility: hidden !important;
+  pointer-events: none !important;
+}
