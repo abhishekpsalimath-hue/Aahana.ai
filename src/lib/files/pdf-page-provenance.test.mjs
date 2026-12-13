@@ -32,3 +32,11 @@ test("handles missing PDF.js text-item coordinates safely", () => {
   assert.equal(joinPdfTextItems([{ str: "one" }, { str: "two" }]), "one two");
   assert.throws(() => joinPdfTextItems("not-an-array"), TypeError);
 });
+
+test("does not split a line for small PDF baseline rounding differences", () => {
+  const items = [
+    { str: "Gross", transform: [1, 0, 0, 1, 10, 700] },
+    { str: "margin", transform: [1, 0, 0, 1, 50, 699.6] },
+  ];
+  assert.equal(joinPdfTextItems(items), "Gross margin");
+});
