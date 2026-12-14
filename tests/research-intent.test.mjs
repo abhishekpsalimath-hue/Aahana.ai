@@ -13,6 +13,17 @@ test("live research is selected for explicit freshness and source requests", () 
   ]) assert.equal(shouldSearchWeb(prompt), true, prompt);
 });
 
+test("live research recognises natural time references and explicit online lookup requests", () => {
+  for (const prompt of [
+    "What happened in the market last night?",
+    "Give me this morning's technology updates.",
+    "What changed over the past 24 hours?",
+    "Check online whether this API version is still supported.",
+    "Look this up on the internet and include source links.",
+    "Find the latest product announcements from this week.",
+  ]) assert.equal(shouldSearchWeb(prompt), true, prompt);
+});
+
 test("live research recognises regional-language freshness requests", () => {
   for (const prompt of [
     "ಇತ್ತೀಚಿನ AI ಸಂಶೋಧನೆಗಳ ಬಗ್ಗೆ ಮೂಲಗಳೊಂದಿಗೆ ವಿವರಿಸಿ",
@@ -20,6 +31,21 @@ test("live research recognises regional-language freshness requests", () => {
     "சமீபத்திய விண்வெளி ஆராய்ச்சியைத் தேடுங்கள்",
     "తాజా సాంకేతిక వార్తలను మూలాలతో వివరించండి",
     "ഇന്നത്തെ പുതിയ വാർത്തകൾ ഉറവിടങ്ങളോടെ പറയൂ",
+  ]) assert.equal(shouldSearchWeb(prompt), true, prompt);
+});
+
+test("live research recognises temporal phrasing across regional languages", () => {
+  for (const prompt of [
+    "ನಿನ್ನೆ ನಡೆದ ಪ್ರಮುಖ ಬೆಳವಣಿಗೆಗಳನ್ನು ವಿವರಿಸಿ",
+    "कल रात क्या हुआ?",
+    "நேற்று நடந்த முக்கிய நிகழ்வுகள் என்ன?",
+    "నిన్నటి తాజా పరిణామాలు చెప్పండి",
+    "ഇന്നലെ നടന്ന പ്രധാന കാര്യങ്ങൾ എന്തൊക്കെയാണ്?",
+    "গত সপ্তাহের গুরুত্বপূর্ণ খবর কী?",
+    "昨晚有什么重要消息？",
+    "어젯밤 주요 소식 알려줘",
+    "Quelles sont les nouvelles d'hier soir ?",
+    "Was ist letzte Woche passiert?",
   ]) assert.equal(shouldSearchWeb(prompt), true, prompt);
 });
 
@@ -54,23 +80,25 @@ test("live research recognises more international languages and scripts", () => 
   ]) assert.equal(shouldSearchWeb(prompt), true, prompt);
 });
 
-test("research topic classification recognises news across supported languages", async () => {
+test("research topic classification recognises news and sports outcomes", async () => {
   const { getResearchTopic } = await import("../src/lib/chat/research-intent.mjs");
   for (const prompt of [
     "latest breaking news about AI",
-    "ಇಂದಿನ ಪ್ರಮುಖ ಸುದ್ದಿ",
-    "आज की ताज़ा खबरें",
+    "Who won last night's match?",
+    "Give me the final score and standings.",
     "இன்றைய முக்கிய செய்திகள்",
     "తాజా వార్తలు",
-    "ഇന്നത്തെ പ്രധാന വാർത്തകൾ",
+    "Последние новости сегодня",
+    "ಇಂದಿನ ಪ್ರಮುಖ ಸುದ್ದಿ",
+    "आज की ताज़ा खबरें",
     "আজকের সর্বশেষ খবর",
     "આજના તાજા સમાચાર",
     "ਅੱਜ ਦੀਆਂ ਤਾਜ਼ਾ ਖ਼ਬਰਾਂ",
+    "آج کی تازہ ترین خبریں",
     "أحدث الأخبار اليوم",
     "今天的最新新闻",
     "今日の最新ニュース",
     "오늘 최신 뉴스",
-    "Последние новости сегодня",
     "Últimas noticias de hoy",
     "Les dernières actualités",
     "Die neuesten Nachrichten",
