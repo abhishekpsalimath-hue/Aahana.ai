@@ -6,6 +6,7 @@ import ExcelJS from "exceljs";
 import { createBoundedTextCollector } from "@/lib/files/bounded-extraction.mjs";
 import { hasExpectedFileSignature } from "@/lib/files/file-signature.mjs";
 import { normalizeExtractedDocumentText, normalizeSpreadsheetCellText } from "@/lib/files/document-text-normalization.mjs";
+import { formatPdfPageText, joinPdfTextItems } from "@/lib/files/pdf-page-provenance.mjs";
 
 export const runtime = "nodejs";
 export const maxDuration = 30;
@@ -64,8 +65,27 @@ export async function POST(_request, { params }) {
     let extractionTruncated = false;
     let extractionCharacterCount;
     if (file.mime_type === "application/pdf") {
-      const parsed = await pdfParse(buffer);
-      extracted = parsed.text || "";
+      const output = createBoundedTextCollector(MAX_EXTRACTED_CHARACTERS);
+      let pageNumber = 0;
+      let pageLimitReached = false;
+      await pdfParse(buffer, {
+        pagerender: async (page) => {
+          pageNumber += 1;
+          if (pageNumber > 40) {
+            pageLimitReached = true;
+            return "";
+          }
+          const content = await page.getTextContent();
+          const pageText = joinPdfTextItems(content.items);
+          if (pageText && !output.append(formatPdfPageText(pageNumber, pageText))) {
+            return "";
+          }
+          return "";
+        },
+      });
+      extracted = output.text;
+      extractionTruncated = output.truncated || pageLimitReached;
+      extractionCharacterCount = output.totalCharacters;
     } else if (file.mime_type === "application/vnd.openxmlformats-officedocument.wordprocessingml.document") {
       const parsed = await mammoth.extractRawText({ buffer });
       extracted = parsed.value || "";
