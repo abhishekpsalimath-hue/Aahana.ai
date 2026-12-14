@@ -78,3 +78,33 @@ Historical evidence is preserved as historical evidence; it is not represented a
 - Preserved writable legacy IDs: 24/24.
 - Archived protected Student Mode record: 1, not writable.
 - Active workstreams: Creative Intelligence, Sign-in and account journeys, Core Assistant, Files and documents, Multilingual and voice, Aahana self-build, Assistance experience, Universe, Aahana Flow, Aahana Shield.
+
+
+## External repository engineering cycle — 2026-12-14 16:13 IST
+
+### Queue reconciliation
+- Active ledger: 50 assignment rows, 50 unique stable IDs.
+- Reserve ledger: 50 queued assignment rows, 50 unique stable IDs.
+- Cross-queue overlap: 0. No promotion was made because no task gained the required authenticated browser/device acceptance in this cycle.
+- Student Mode remains a protected historical invariant, not a writable workstream.
+
+### Fresh GitHub evidence refresh
+- Flow owner-self-approval guard PR #467, head `b0b1b36854915560543fa9486bae318399fd5b96`: Flow and Shield quality gate run `48618248990` SUCCESS; self-development checks `48618249212` SUCCESS.
+- Flow PostgreSQL approval regression PR #468, head `0879a6bec305e0192d40714c1d546b99074bad93`: PostgreSQL regression `48818470911` SUCCESS; Flow and Shield quality gate `48818470907` SUCCESS; self-development checks `48818470916` SUCCESS.
+- Shield evidence-route boundary PR #488, head `6f8339b67a2038776020a78c948e736982e04b68`: Flow and Shield quality gate `48999511552` SUCCESS.
+- Universe parallax PR #509, head `d5ce9c6adeca03e581ccdba6ad90d3b70e895167`: no pull-request workflow run returned for this exact head in this audit.
+- This ledger PR #512, head `ac1d11af52a52f19e4ed76967f7ae1a1718665b5`: no pull-request workflow run returned for this exact head in this audit.
+
+### Base and acceptance limitations
+- Current main remains `068347e5c06e639c9766178e2d56c59505f09e84`. PR #467 base `e2e1b54293bbad0158bcca4d22aa77af32b613b7` and PR #468 base `1a83e8e7407cc0cefa8ff7e4a9ebc8f8bbac4d64` are behind main; their historical CI success is not current-main integration evidence. PR #488 base `a13fecfd85c42efef0f6acbd549b7f49f3e83fd8` is also behind main.
+- No exact-head preview or authenticated browser/device acceptance was established by this cycle. CI success is not preview or runtime verification.
+- Flow remains review-request-only/fail-closed pending trusted independent reviewer identity and complete production migration lineage. Shield remains evidence/review-oriented; trusted actor/tenant integration and durable event persistence are not established.
+- The self-build worker remains disabled; no authenticated durable worker task/event record or scheduled worker execution was verified.
+- No code, production schema/RLS/Auth/grants/data, secrets, flags, paid providers, merge, deployment, external action, or Student Mode surface was changed.
+
+### Next execution order
+1. Reconcile current-main ancestry for Flow #467/#468 and Shield #488 in fresh isolated branches before any integration claims; preserve original branches.
+2. Keep Flow owner-self-approval and external execution fail-closed until verified server identity and migration lineage are resolved.
+3. Continue Shield trusted actor/tenant and durable event lifecycle work only where it does not require unapproved schema/RLS/Auth changes.
+4. Keep the self-build worker disabled until isolated database/endpoint, atomic durable queue, owner approval, sandbox, audit and scheduled-trigger evidence all exist.
+5. Refresh missing exact-head CI for #509 and #512; then obtain authenticated desktop/mobile acceptance before promoting Universe or UI assignments.
