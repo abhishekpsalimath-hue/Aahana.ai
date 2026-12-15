@@ -92,13 +92,61 @@ test("uses the correct output media type for each Cloudflare image model", () =>
   assert.equal(getImageOutputMimeType("unknown-model"), "image/jpeg");
 });
 
-test("detects actual PNG, JPEG, and WebP bytes instead of trusting a model label", () => {
-  const png = Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, 0x00, 0x00, 0x00, 0x0d]);
-  const jpeg = Buffer.from([0xff, 0xd8, 0xff, 0xe0, 0x00, 0x10, 0x4a, 0x46, 0x49, 0x46, 0x00, 0x01]);
-  const webp = Buffer.from("RIFF0000WEBPVP8 ", "ascii");
-  assert.equal(detectImageMimeTypeFromBase64(png.toString("base64")), "image/png");
-  assert.equal(detectImageMimeTypeFromBase64(jpeg.toString("base64")), "image/jpeg");
-  assert.equal(detectImageMimeTypeFromBase64(webp.toString("base64")), "image/webp");
+function makePngFixture() {
+  const chunk = (type, data) => {
+    const header = Buffer.alloc(8);
+    header.writeUInt32BE(data.length, 0);
+    header.write(type, 4, "ascii");
+    return Buffer.concat([header, data, Buffer.alloc(4)]);
+  };
+  const ihdr = Buffer.alloc(13);
+  ihdr.writeUInt32BE(1, 0);
+  ihdr.writeUInt32BE(1, 4);
+  ihdr[8] = 8;
+  ihdr[9] = 2;
+  return Buffer.concat([
+    Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]),
+    chunk("IHDR", ihdr),
+    chunk("IDAT", Buffer.from([0x00])),
+    chunk("IEND", Buffer.alloc(0)),
+  ]);
+}
+
+function makeJpegFixture() {
+  return Buffer.from([
+    0xff, 0xd8,
+    0xff, 0xc0, 0x00, 0x0b, 0x08, 0x00, 0x01, 0x00, 0x01, 0x01, 0x01, 0x11, 0x00,
+    0xff, 0xda, 0x00, 0x02, 0x00, 0xff, 0xd9,
+  ]);
+}
+
+function makeWebpFixture() {
+  const bytes = Buffer.alloc(30);
+  bytes.write("RIFF", 0, "ascii");
+  bytes.writeUInt32LE(22, 4);
+  bytes.write("WEBP", 8, "ascii");
+  bytes.write("VP8X", 12, "ascii");
+  bytes.writeUInt32LE(10, 16);
+  bytes[24] = 0;
+  return bytes;
+}
+
+test("accepts complete PNG, JPEG, and WebP containers rather than trusting a magic-byte prefix", () => {
+  assert.equal(detectImageMimeTypeFromBase64(makePngFixture().toString("base64")), "image/png");
+  assert.equal(detectImageMimeTypeFromBase64(makeJpegFixture().toString("base64")), "image/jpeg");
+  assert.equal(detectImageMimeTypeFromBase64(makeWebpFixture().toString("base64")), "image/webp");
+});
+
+test("rejects truncated image signatures and containers without their required end structure", () => {
+  const pngHeaderOnly = Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, 0x00, 0x00, 0x00, 0x0d]);
+  const jpegHeaderOnly = Buffer.from([0xff, 0xd8, 0xff, 0xe0, 0x00, 0x10, 0x4a, 0x46, 0x49, 0x46, 0x00, 0x01]);
+  const webpHeaderOnly = Buffer.from("RIFF0000WEBPVP8 ", "ascii");
+  const truncatedPng = makePngFixture().subarray(0, -12);
+  const truncatedJpeg = makeJpegFixture().subarray(0, -2);
+  const truncatedWebp = makeWebpFixture().subarray(0, -1);
+  for (const bytes of [pngHeaderOnly, jpegHeaderOnly, webpHeaderOnly, truncatedPng, truncatedJpeg, truncatedWebp]) {
+    assert.equal(detectImageMimeTypeFromBase64(bytes.toString("base64")), null);
+  }
 });
 
 test("rejects malformed, unsupported, and oversized provider image payloads", () => {
