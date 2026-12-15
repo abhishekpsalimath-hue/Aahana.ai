@@ -7,7 +7,7 @@ import { shouldRenderUniverseFrame, shouldScheduleStaticUniverseRedraw, shouldSc
 import { createCosmicDustField } from "@/lib/universe/cosmic-dust-field.mjs";
 import { createStarfieldLayerData } from "@/lib/universe/starfield-data.mjs";
 import { createAllSkyStarfieldData } from "@/lib/universe/all-sky-starfield-data.mjs";
-import { classifyUniverseTouchGesture } from "@/lib/universe/touch-orbit-gesture.mjs";
+import { classifyUniverseTouchGesture, classifyUniverseTouchRelease } from "@/lib/universe/touch-orbit-gesture.mjs";
 import { getKeplerianMeanMotion, getKeplerianOrbitPath, getKeplerianPosition } from "@/lib/universe/orbital-mechanics.mjs";
 
 export default function AahanaUniverseEnvironment() {
@@ -1081,13 +1081,13 @@ if(uSurfaceStyle<.5){
       if (touchCandidate && event.pointerType === "touch") {
         const candidate = touchCandidate;
         touchCandidate = null;
-        const gesture = classifyUniverseTouchGesture({
+        const gesture = classifyUniverseTouchRelease({
           startX: candidate.x,
           startY: candidate.y,
           currentX: event.clientX,
           currentY: event.clientY,
         });
-        if (gesture === "pending") {
+        if (gesture === "tap") {
           selectUniverseHit(candidate.hit);
         } else if (gesture === "orbit") {
           // Cover the case where the browser delivers pointerup without a final
