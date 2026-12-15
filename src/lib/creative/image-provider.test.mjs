@@ -93,12 +93,27 @@ test("uses the correct output media type for each Cloudflare image model", () =>
 });
 
 test("detects actual PNG, JPEG, and WebP bytes instead of trusting a model label", () => {
-  const png = Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, 0x00, 0x00, 0x00, 0x0d]);
-  const jpeg = Buffer.from([0xff, 0xd8, 0xff, 0xe0, 0x00, 0x10, 0x4a, 0x46, 0x49, 0x46, 0x00, 0x01]);
-  const webp = Buffer.from("RIFF0000WEBPVP8 ", "ascii");
+  const png = Buffer.from([
+    0x89,0x50,0x4e,0x47,0x0d,0x0a,0x1a,0x0a,
+    0,0,0,13,0x49,0x48,0x44,0x52, 0,0,0,1, 0,0,0,1, 8,2,0,0,0, 0,0,0,0,
+    0,0,0,1,0x49,0x44,0x41,0x54,0, 0,0,0,0,
+    0,0,0,0,0x49,0x45,0x4e,0x44, 0,0,0,0,
+  ]);
+  const jpeg = Buffer.from([0xff,0xd8,0xff,0xc0,0,11,8,0,1,0,1,1,1,0x11,0,0xff,0xd9]);
+  const webp = Buffer.from([0x52,0x49,0x46,0x46,17,0,0,0,0x57,0x45,0x42,0x50,0x56,0x50,0x38,0x4c,5,0,0,0,0x2f,0,0,0,0]);
   assert.equal(detectImageMimeTypeFromBase64(png.toString("base64")), "image/png");
   assert.equal(detectImageMimeTypeFromBase64(jpeg.toString("base64")), "image/jpeg");
   assert.equal(detectImageMimeTypeFromBase64(webp.toString("base64")), "image/webp");
+});
+
+test("rejects truncated image containers even when their leading signatures look valid", () => {
+  for (const bytes of [
+    Buffer.from([0x89,0x50,0x4e,0x47,0x0d,0x0a,0x1a,0x0a,0,0,0,13]),
+    Buffer.from([0xff,0xd8,0xff,0xe0]),
+    Buffer.from("RIFF0000WEBPVP8 ", "ascii"),
+  ]) {
+    assert.equal(detectImageMimeTypeFromBase64(bytes.toString("base64")), null);
+  }
 });
 
 test("rejects malformed, unsupported, and oversized provider image payloads", () => {
