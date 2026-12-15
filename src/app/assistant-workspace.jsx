@@ -224,12 +224,18 @@ export default function Home({ userEmail = "", aiEnabled = false }) {
   if (!speechSessionRef.current) speechSessionRef.current = createSpeechSessionGate();
   const speechSessionGate = speechSessionRef.current;
   const [universeSelection, setUniverseSelection] = useState("");
+  const [showWelcomeNudge, setShowWelcomeNudge] = useState(true);
   const selectedUniverseInfo = getUniverseObjectInfo(universeSelection);
   const [mode, setMode] = useState("solve");
   const [prompt, setPrompt] = useState("");
   const [imageFile, setImageFile] = useState(null);
   const [messages, setMessages] = useState([]);
   const shouldAutoScrollRef = useRef(true);
+  useEffect(() => {
+    if (!showWelcomeNudge || messages.length) return undefined;
+    const timer = window.setTimeout(() => setShowWelcomeNudge(false), 5000);
+    return () => window.clearTimeout(timer);
+  }, [showWelcomeNudge, messages.length]);
   useEffect(() => {
     const onUniverseSelection = (event) => setUniverseSelection(String(event.detail || ""));
     window.addEventListener("aahana-universe-selection", onUniverseSelection);
@@ -1679,10 +1685,6 @@ export default function Home({ userEmail = "", aiEnabled = false }) {
 
         <div className="welcome">
           <div className="eyebrow"><span /> YOUR THINKING SPACE</div>
-          {!messages.length && <>
-            <h1>Good ideas<br /><em>start somewhere.</em></h1>
-            <p>Think freely. Explore ideas. Build something real.</p>
-          </>}
 
           <div className="mode-row assistance-context" aria-label="Current workspace">
             <span className="active-mode">Assistance</span>
@@ -1774,6 +1776,7 @@ export default function Home({ userEmail = "", aiEnabled = false }) {
               )}
             </section>
           )}
+          {!messages.length && showWelcomeNudge && <div className="welcome-prompt-toast" role="status">Good ideas start somewhere.</div>}
           <form className="composer" onSubmit={submitPrompt}>
             <label className="sr-only" htmlFor="image-upload">Attach an image for Aahana to identify or analyse</label>
             {generatedImage && (
