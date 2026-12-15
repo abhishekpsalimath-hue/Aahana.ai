@@ -1004,9 +1004,19 @@ if(uSurfaceStyle<.5){
     let dragY = 0;
     const shell = host.closest(".shell");
     const isBackgroundTarget = (target) => target === shell || target?.classList?.contains("space-background") || Boolean(target?.closest?.(".main-panel"));
+    const selectCelestialObject = (hit) => {
+      if (!hit) return;
+      const worldPosition = hit.object.getWorldPosition(new THREE.Vector3());
+      cameraTargetGoal.copy(worldPosition);
+      const objectName = hit.object.userData.universeName || "Celestial object";
+      cameraDistanceGoal = objectName.toLowerCase().includes("galaxy") ? 23
+        : THREE.MathUtils.clamp((hit.object.geometry?.parameters?.radius || .8) * 4.8 + 4, 9, 20);
+      requestDraw();
+      window.dispatchEvent(new CustomEvent("aahana-universe-selection", { detail: objectName }));
+    };
     const onPointerDown = (event) => {
-      // Touch taps can select celestial objects, but never start a drag or
-      // cancel the browser's normal page-scrolling gesture.
+      // Defer touch selection until pointer-up so a horizontal swipe can orbit
+      // even when it begins directly on a planet, star, or galaxy.
       if ((event.pointerType === "touch" && !event.isPrimary)
         || (event.pointerType === "mouse" && event.button !== 0)) return;
       if (!isBackgroundTarget(event.target) || event.target?.closest?.("button,a,input,textarea,select,[contenteditable=true]")) return;
@@ -1014,24 +1024,16 @@ if(uSurfaceStyle<.5){
       if (event.clientX < rect.left || event.clientX > rect.right || event.clientY < rect.top || event.clientY > rect.bottom) return;
       pointerNdc.set(((event.clientX - rect.left) / Math.max(1, rect.width)) * 2 - 1, -((event.clientY - rect.top) / Math.max(1, rect.height)) * 2 + 1);
       raycaster.setFromCamera(pointerNdc, camera);
-      const hit = raycaster.intersectObjects(selectableObjects, false)[0];
-      if (hit) {
-        const worldPosition = hit.object.getWorldPosition(new THREE.Vector3());
-        cameraTargetGoal.copy(worldPosition);
-        const objectName = hit.object.userData.universeName || "Celestial object";
-        cameraDistanceGoal = objectName.toLowerCase().includes("galaxy") ? 23
-          : THREE.MathUtils.clamp((hit.object.geometry?.parameters?.radius || .8) * 4.8 + 4, 9, 20);
-        requestDraw();
-        window.dispatchEvent(new CustomEvent("aahana-universe-selection", { detail: objectName }));
-        dragging = false;
+      const hit = raycaster.intersectObjects(selectableObjects, false)[0] || null;
+      if (event.pointerType === "touch") {
+        // Keep the hit with the candidate; gesture classification takes
+        // precedence over selection, preserving native vertical scroll/pinch.
+        touchCandidate = { x: event.clientX, y: event.clientY, hit };
         return;
       }
-      // A touch miss is intentionally inert: scrolling remains native and
-      // taps on empty space do not unexpectedly rotate the camera.
-      if (event.pointerType === "touch") {
-        // Defer the decision until movement direction is clear: vertical gestures
-        // remain page scrolling, while deliberate horizontal swipes orbit the cosmos.
-        touchCandidate = { x: event.clientX, y: event.clientY };
+      if (hit) {
+        selectCelestialObject(hit);
+        dragging = false;
         return;
       }
       window.dispatchEvent(new CustomEvent("aahana-universe-selection", { detail: "" }));
@@ -1077,7 +1079,20 @@ if(uSurfaceStyle<.5){
       pointer.tx = inside ? ((event.clientX - rect.left) / Math.max(1, rect.width) - 0.5) * 0.42 : 0;
       pointer.ty = inside ? ((event.clientY - rect.top) / Math.max(1, rect.height) - 0.5) * 0.16 : 0;
     };
-    const onPointerUp = () => { dragging = false; touchCandidate = null; };
+    const onPointerUp = (event) => {
+      if (touchCandidate && event?.type !== "pointercancel") {
+        const gesture = classifyUniverseTouchGesture({
+          startX: touchCandidate.x,
+          startY: touchCandidate.y,
+          currentX: event.clientX,
+          currentY: event.clientY,
+        });
+        // Only a stationary touch is a tap. Orbit/scroll gestures never select.
+        if (gesture === "pending") selectCelestialObject(touchCandidate.hit);
+      }
+      dragging = false;
+      touchCandidate = null;
+    };
     // Preserve normal document scrolling; use the conventional Ctrl/trackpad-pinch gesture to zoom.
     const onWheel = (event) => {
       // The listener is attached at window capture so pinch-to-zoom is observed
