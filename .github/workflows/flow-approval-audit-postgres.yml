@@ -1,0 +1,53 @@
+name: Flow approval PostgreSQL regression
+
+on:
+  pull_request:
+    paths:
+      - "supabase/migrations/**"
+      - "supabase/tests/flow-approval-audit-guard.sql"
+      - ".github/workflows/flow-approval-audit-postgres.yml"
+  push:
+    branches: [main]
+    paths:
+      - "supabase/migrations/**"
+      - "supabase/tests/flow-approval-audit-guard.sql"
+      - ".github/workflows/flow-approval-audit-postgres.yml"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: flow-approval-postgres-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  flow-approval-postgres:
+    name: Execute Flow approval SQL regression
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: aahana_flow_ci
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres -d aahana_flow_ci"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+      - name: Install PostgreSQL client
+        run: sudo apt-get update && sudo apt-get install -y postgresql-client
+      - name: Execute real PostgreSQL role and RLS regression
+        env:
+          PGPASSWORD: postgres
+        run: >-
+          psql -v ON_ERROR_STOP=1
+          -h localhost -U postgres -d aahana_flow_ci
+          -f supabase/tests/flow-approval-audit-guard.sql
