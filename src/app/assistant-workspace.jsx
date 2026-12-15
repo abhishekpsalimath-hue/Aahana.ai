@@ -301,6 +301,7 @@ export default function Home({ userEmail = "", aiEnabled = false }) {
   const [files, setFiles] = useState([]);
   const [filesLoading, setFilesLoading] = useState(false);
   const [fileBusy, setFileBusy] = useState(false);
+  const [fileUploadStatus, setFileUploadStatus] = useState("");
   const [filesError, setFilesError] = useState("");
   const [analyzingFileId, setAnalyzingFileId] = useState(null);
   const [imageGenerating, setImageGenerating] = useState(false);
@@ -657,7 +658,10 @@ export default function Home({ userEmail = "", aiEnabled = false }) {
     event.target.value = "";
     if (!file || fileBusy) return;
     setFileBusy(true);
+    setFileUploadStatus("Checking file…");
     setFilesError("");
+    let uploadedObjectPath = null;
+    let uploadedStorage = null;
     try {
       const mimeType = getSourceFileMimeType(file.name, file.type);
       const sourceFile = isSupportedSourceFile(file.name, mimeType);
@@ -666,26 +670,34 @@ export default function Home({ userEmail = "", aiEnabled = false }) {
       if (file.size < 1 || file.size > (sourceFile ? 1024 * 1024 : 10 * 1024 * 1024)) {
         throw new Error(sourceFile ? "Project source files must be 1 MB or smaller." : "Files must be between 1 byte and 10 MB.");
       }
+      setFileUploadStatus("Preparing secure upload…");
       const supabase = createClient();
       const { data: { user }, error: authError } = await supabase.auth.getUser();
       if (authError || !user) throw new Error("Please sign in again.");
       const safeName = file.name.replace(/[^a-zA-Z0-9._-]/g, "_").slice(-100) || "upload";
       const folder = selectedProjectId || "personal";
       const objectPath = `${user.id}/${folder}/${crypto.randomUUID()}-${safeName}`;
-      const { error: storageError } = await supabase.storage.from("aahana-private").upload(objectPath, file, { contentType: mimeType, upsert: false });
+      uploadedObjectPath = objectPath;
+      uploadedStorage = supabase.storage.from("aahana-private");
+      setFileUploadStatus("Uploading file…");
+      const { error: storageError } = await uploadedStorage.upload(objectPath, file, { contentType: mimeType, upsert: false });
       if (storageError) throw new Error("Upload failed. Please try again.");
+      setFileUploadStatus("Saving file details…");
       const response = await fetch("/api/files", {
         method: "POST", headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ objectPath, originalFilename: file.name, mimeType, sizeBytes: file.size, projectId: selectedProjectId }),
       });
       const result = await response.json().catch(() => ({}));
-      if (!response.ok) {
-        await supabase.storage.from("aahana-private").remove([objectPath]);
-        throw new Error(result.error || "Could not save file details.");
-      }
+      if (!response.ok) throw new Error(result.error || "Could not save file details.");
       setFiles((items) => [result.file, ...items]);
+      uploadedObjectPath = null;
+      setFileUploadStatus("Upload complete.");
     } catch (err) {
+      if (uploadedObjectPath && uploadedStorage) {
+        try { await uploadedStorage.remove([uploadedObjectPath]); } catch { /* Preserve the original upload error. */ }
+      }
       setFilesError(err.message || "Upload failed.");
+      setFileUploadStatus("");
     } finally {
       setFileBusy(false);
     }
@@ -1574,6 +1586,7 @@ export default function Home({ userEmail = "", aiEnabled = false }) {
                 </div>
               </div>
             ))}
+            {fileUploadStatus && <div className="history-empty" role="status" aria-live="polite">{fileUploadStatus}</div>}
             <label className="project-add">
               {fileBusy ? "Uploading…" : "＋ Upload file"}
               <input type="file" hidden disabled={fileBusy} onChange={uploadFile} accept=".pdf,.txt,.md,.csv,.docx,.xlsx,.png,.jpg,.jpeg,.webp,.js,.jsx,.ts,.tsx,.mjs,.cjs,.css,.html,.htm,.json,.py,.toml,.yaml,.yml,.sql" />
