@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { classifyUniverseTouchGesture } from "./touch-orbit-gesture.mjs";
+import { classifyUniverseTouchGesture, classifyUniverseTouchRelease } from "./touch-orbit-gesture.mjs";
 
 test("horizontal touch swipes orbit the Universe", () => {
   assert.equal(classifyUniverseTouchGesture({ startX: 20, startY: 20, currentX: 48, currentY: 24 }), "orbit");
