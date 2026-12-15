@@ -34,6 +34,6 @@ test("a completed vertical gesture remains native scrolling", () => {
   assert.equal(classifyUniverseTouchRelease({ startX: 20, startY: 20, currentX: 23, currentY: 48 }), "scroll");
 });
 
-test("an invalid completed touch fails safely as a tap without orbiting", () => {
-  assert.equal(classifyUniverseTouchRelease({ startX: 20, startY: 20, currentX: NaN, currentY: 48 }), "tap");
+test("invalid completed touch coordinates are ignored without selecting an object", () => {
+  assert.equal(classifyUniverseTouchRelease({ startX: 20, startY: 20, currentX: NaN, currentY: 48 }), "ignore");
 });
