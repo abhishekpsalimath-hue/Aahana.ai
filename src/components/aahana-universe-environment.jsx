@@ -6,6 +6,8 @@ import { getUniverseRenderProfile } from "@/lib/universe/render-quality.mjs";
 import { shouldRenderUniverseFrame, shouldScheduleStaticUniverseRedraw, shouldScheduleUniverseFrame } from "@/lib/universe/frame-policy.mjs";
 import { createCosmicDustField } from "@/lib/universe/cosmic-dust-field.mjs";
 import { createStarfieldLayerData } from "@/lib/universe/starfield-data.mjs";
+import { createAllSkyStarfieldData } from "@/lib/universe/all-sky-starfield-data.mjs";
+import { classifyUniverseTouchGesture } from "@/lib/universe/touch-orbit-gesture.mjs";
 import { getKeplerianMeanMotion, getKeplerianOrbitPath, getKeplerianPosition } from "@/lib/universe/orbital-mechanics.mjs";
 
 export default function AahanaUniverseEnvironment() {
@@ -33,6 +35,7 @@ export default function AahanaUniverseEnvironment() {
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
     renderer.toneMappingExposure = 1.08;
     renderer.domElement.className = "aahana-universe-canvas";
+    renderer.domElement.style.touchAction = "pan-y pinch-zoom";
     renderer.domElement.setAttribute("aria-hidden", "true");
     host.appendChild(renderer.domElement);
 
@@ -673,8 +676,10 @@ if(uSurfaceStyle<.5){
           uTime: { value: 0 },
           uOpacity: { value: opacity },
           uPixelRatio: { value: renderer.getPixelRatio() },
+          uParallax: { value: new THREE.Vector2() },
+          uDepthParallax: { value: THREE.MathUtils.clamp(1 - Math.abs(depth) / 100, 0.18, 0.92) },
         },
-        vertexShader: "attribute float aSize; varying vec3 vColor; varying float vTwinkle; varying float vBright; uniform float uTime; uniform float uPixelRatio; void main(){vColor=color;vec4 mv=modelViewMatrix*vec4(position,1.0);gl_Position=projectionMatrix*mv;gl_PointSize=clamp(aSize*uPixelRatio*(190.0/max(1.0,-mv.z)),1.0,8.5);float phase=position.x*3.7+position.y*5.1+position.z*1.9;vTwinkle=.72+.28*sin(uTime*(.55+fract(abs(position.x*7.13))*1.7)+phase);vBright=clamp(aSize*.42,0.0,1.0);}",
+        vertexShader: "attribute float aSize; varying vec3 vColor; varying float vTwinkle; varying float vBright; uniform float uTime; uniform float uPixelRatio; uniform float uDepthParallax; uniform vec2 uParallax; void main(){vColor=color;vec3 animatedPosition=position;float phase=position.x*3.7+position.y*5.1+position.z*1.9;float speed=.72+fract(abs(position.x*7.13+position.y*3.11))*1.35;float travel=mod(uTime*speed+fract(abs(phase)*.173)*32.0,32.0);animatedPosition.z+=travel;if(animatedPosition.z> -2.0)animatedPosition.z-=32.0;animatedPosition.xy+=uParallax*uDepthParallax;animatedPosition.x+=sin(uTime*.11+phase)*.035;animatedPosition.y+=cos(uTime*.09+phase*1.3)*.024;vec4 mv=modelViewMatrix*vec4(animatedPosition,1.0);gl_Position=projectionMatrix*mv;gl_PointSize=clamp(aSize*uPixelRatio*(190.0/max(1.0,-mv.z)),1.0,8.5);vTwinkle=.72+.28*sin(uTime*(.55+fract(abs(position.x*7.13))*1.7)+phase);vBright=clamp(aSize*.42,0.0,1.0);}",
         fragmentShader: "varying vec3 vColor; varying float vTwinkle; varying float vBright; uniform float uOpacity; void main(){vec2 p=gl_PointCoord-.5;float d=length(p);float halo=exp(-d*d*17.0)*(1.0-smoothstep(.22,.48,d));float core=1.0-smoothstep(.015,.13,d);float spikeX=exp(-abs(p.x)*74.0)*exp(-abs(p.y)*9.0);float spikeY=exp(-abs(p.y)*74.0)*exp(-abs(p.x)*9.0);float diffraction=(spikeX+spikeY)*vBright*.22;float alpha=(halo*.34+core*.72+diffraction)*uOpacity*vTwinkle;gl_FragColor=vec4(vColor*(1.0+vBright*.3),alpha);}",
       });
       const points = new THREE.Points(geometry, material);
@@ -685,6 +690,34 @@ if(uSurfaceStyle<.5){
     addStarLayer(compact ? 440 : 820, -25, 76, compact ? 1.15 : 1.3, 0.58);
     addStarLayer(compact ? 220 : 420, -48, 100, compact ? 0.95 : 1.05, 0.38);
     addStarLayer(compact ? 110 : 220, -76, 118, compact ? 0.78 : 0.88, 0.28);
+
+    // A surrounding spherical shell keeps the star field present in every
+    // direction when the user rotates through a full 360-degree view.
+    const allSkyCatalog = createAllSkyStarfieldData({
+      count: compact ? 760 : 1500,
+      radius: 78,
+      seed: 161803,
+    });
+    const allSkyGeometry = new THREE.BufferGeometry();
+    allSkyGeometry.setAttribute("position", new THREE.BufferAttribute(allSkyCatalog.positions, 3));
+    allSkyGeometry.setAttribute("color", new THREE.BufferAttribute(allSkyCatalog.colors, 3));
+    allSkyGeometry.setAttribute("aSize", new THREE.BufferAttribute(allSkyCatalog.sizes, 1));
+    const allSkyMaterial = new THREE.ShaderMaterial({
+      transparent: true,
+      vertexColors: true,
+      depthWrite: false,
+      blending: THREE.AdditiveBlending,
+      uniforms: {
+        uTime: { value: 0 },
+        uPixelRatio: { value: renderer.getPixelRatio() },
+      },
+      vertexShader: "attribute float aSize; varying vec3 vColor; varying float vTwinkle; uniform float uTime; uniform float uPixelRatio; void main(){vColor=color;float phase=position.x*2.17+position.y*3.31+position.z*1.73;float speed=.42+fract(abs(phase)*.137)*.78;float travel=mod(uTime*speed+fract(abs(phase)*.071)*66.0,66.0);float radius=length(position);vec3 direction=normalize(position);float movingRadius=78.0-travel;if(movingRadius<12.0)movingRadius+=66.0;vec3 animatedPosition=direction*movingRadius;vec4 mv=modelViewMatrix*vec4(animatedPosition,1.0);gl_Position=projectionMatrix*mv;gl_PointSize=clamp(aSize*uPixelRatio*(150.0/max(1.0,-mv.z)),.8,5.5);vTwinkle=.78+.22*sin(uTime*.7+phase);}",
+      fragmentShader: "varying vec3 vColor; varying float vTwinkle; void main(){vec2 p=gl_PointCoord-.5;float d=length(p);float halo=exp(-d*d*18.0);float core=1.0-smoothstep(.02,.19,d);float alpha=(halo*.25+core*.72)*.82*vTwinkle;gl_FragColor=vec4(vColor,alpha);}",
+    });
+    const allSkyStars = new THREE.Points(allSkyGeometry, allSkyMaterial);
+    allSkyStars.frustumCulled = false;
+    universe.add(allSkyStars);
+
 
     // A restrained volumetric dust field fills the gaps between star layers.
     // One point-cloud draw call adds depth without creating hundreds of meshes.
@@ -889,6 +922,7 @@ if(uSurfaceStyle<.5){
     let dragY = 0;
     const shell = host.closest(".shell");
     const isBackgroundTarget = (target) => target === shell || target?.classList?.contains("space-background") || Boolean(target?.closest?.(".main-panel"));
+    let touchCandidate = null;
     const onPointerDown = (event) => {
       // Touch taps can select celestial objects, but never start a drag or
       // cancel the browser's normal page-scrolling gesture.
@@ -913,20 +947,45 @@ if(uSurfaceStyle<.5){
       }
       // A touch miss is intentionally inert: scrolling remains native and
       // taps on empty space do not unexpectedly rotate the camera.
-      if (event.pointerType === "touch") return;
+      if (event.pointerType === "touch") {
+        // Defer the decision until movement direction is clear: vertical gestures
+        // remain page scrolling, while deliberate horizontal swipes orbit the cosmos.
+        touchCandidate = { x: event.clientX, y: event.clientY };
+        return;
+      }
       window.dispatchEvent(new CustomEvent("aahana-universe-selection", { detail: "" }));
       dragging = true;
       dragX = event.clientX;
       dragY = event.clientY;
     };
     const onPointerMove = (event) => {
+      if (touchCandidate && event.pointerType === "touch") {
+        const gesture = classifyUniverseTouchGesture({
+          startX: touchCandidate.x,
+          startY: touchCandidate.y,
+          currentX: event.clientX,
+          currentY: event.clientY,
+        });
+        if (gesture === "scroll") {
+          touchCandidate = null;
+          return;
+        }
+        if (gesture === "orbit") {
+          dragging = true;
+          dragX = touchCandidate.x;
+          dragY = touchCandidate.y;
+          touchCandidate = null;
+        } else {
+          return;
+        }
+      }
       if (dragging) {
         const dx = event.clientX - dragX;
         const dy = event.clientY - dragY;
         dragX = event.clientX;
         dragY = event.clientY;
         cameraYaw -= dx * 0.004;
-        cameraPitch = THREE.MathUtils.clamp(cameraPitch + dy * 0.003, -0.7, 0.7);
+        cameraPitch = THREE.MathUtils.clamp(cameraPitch + dy * 0.003, -1.48, 1.48);
         if (reducedMotion) requestDraw();
         if (event.cancelable) event.preventDefault();
         return;
@@ -937,7 +996,7 @@ if(uSurfaceStyle<.5){
       pointer.tx = inside ? ((event.clientX - rect.left) / Math.max(1, rect.width) - 0.5) * 0.42 : 0;
       pointer.ty = inside ? ((event.clientY - rect.top) / Math.max(1, rect.height) - 0.5) * 0.16 : 0;
     };
-    const onPointerUp = () => { dragging = false; };
+    const onPointerUp = () => { dragging = false; touchCandidate = null; };
     // Preserve normal document scrolling; use the conventional Ctrl/trackpad-pinch gesture to zoom.
     const onWheel = (event) => {
       // The listener is attached at window capture so pinch-to-zoom is observed
@@ -1008,6 +1067,7 @@ if(uSurfaceStyle<.5){
       starLayers.forEach(({ material }) => {
         if (material.uniforms.uPixelRatio) material.uniforms.uPixelRatio.value = pixelRatio;
       });
+      allSkyMaterial.uniforms.uPixelRatio.value = pixelRatio;
       dustMaterial.uniforms.uPixelRatio.value = pixelRatio;
       renderer.setSize(width, height, false);
       camera.aspect = width / height;
@@ -1106,6 +1166,8 @@ if(uSurfaceStyle<.5){
         redGiant.corona.scale.setScalar(1 + Math.sin(elapsed * .62 + .8) * .03);
         dustMaterial.uniforms.uTime.value = elapsed;
         starLayers.forEach(({material, depth}) => { material.uniforms.uTime.value = elapsed + Math.abs(depth) * 0.04; });
+        starLayers.forEach(({ material }) => { material.uniforms.uParallax.value.set(pointer.x * 1.15, -pointer.y * 0.82); });
+        allSkyMaterial.uniforms.uTime.value = elapsed;
         [planetA,planetB,moon,planetC,planetD,moonC,moonD,planetE,planetF,moonE,planetG,moonF,planetH].forEach((body)=>{
           const shader=body.material.userData.surfaceShader;
           if(shader) shader.uniforms.uSurfaceTime.value=elapsed;
