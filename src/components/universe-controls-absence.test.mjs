@@ -19,6 +19,8 @@ test("welcome slogan is placed immediately above the composer and dismisses afte
   assert.match(workspace, /!messages\.length && showWelcomeSlogan/);
   assert.ok(workspace.indexOf("className=\"welcome-slogan\"") < workspace.indexOf("<form className=\"composer\""));
   assert.match(styles, /welcome-slogan-fade/);
+  assert.match(styles, /\.shell > \.main-panel > \.topbar\s*\{\s*display:\s*none/);
+  assert.match(styles, /\.shell > \.sidebar\s*\{[\s\S]*?background:\s*transparent !important/);
 });
 
 test("Assistant astronaut companion remains mounted", () => {
