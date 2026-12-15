@@ -18,3 +18,13 @@ export function classifyUniverseTouchGesture({
   if (Math.max(deltaX, deltaY) < safeThreshold) return "pending";
   return deltaX > deltaY * safeDominance ? "orbit" : "scroll";
 }
+
+
+/**
+ * Resolve a completed touch: movement below the gesture threshold is a tap;
+ * clear horizontal movement or vertical scrolling keeps its classified intent.
+ */
+export function classifyUniverseTouchRelease(input = {}) {
+  const gesture = classifyUniverseTouchGesture(input);
+  return gesture === "pending" ? "tap" : gesture;
+}
