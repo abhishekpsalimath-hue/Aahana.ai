@@ -21,3 +21,19 @@ test("small touch movement waits for a clear gesture", () => {
 test("invalid coordinates fail safely without starting an orbit", () => {
   assert.equal(classifyUniverseTouchGesture({ startX: 0, startY: 0, currentX: NaN, currentY: 10 }), "pending");
 });
+
+test("a short completed touch resolves to a tap for object selection", () => {
+  assert.equal(classifyUniverseTouchRelease({ startX: 20, startY: 20, currentX: 24, currentY: 22 }), "tap");
+});
+
+test("a completed horizontal swipe resolves to orbit", () => {
+  assert.equal(classifyUniverseTouchRelease({ startX: 20, startY: 20, currentX: 48, currentY: 24 }), "orbit");
+});
+
+test("a completed vertical gesture remains native scrolling", () => {
+  assert.equal(classifyUniverseTouchRelease({ startX: 20, startY: 20, currentX: 23, currentY: 48 }), "scroll");
+});
+
+test("an invalid completed touch fails safely as a tap without orbiting", () => {
+  assert.equal(classifyUniverseTouchRelease({ startX: 20, startY: 20, currentX: NaN, currentY: 48 }), "tap");
+});
