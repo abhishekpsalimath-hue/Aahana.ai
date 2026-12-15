@@ -100,7 +100,7 @@ test("detects actual PNG, JPEG, and WebP bytes instead of trusting a model label
     0,0,0,0,0x49,0x45,0x4e,0x44, 0,0,0,0,
   ]);
   const jpeg = Buffer.from([0xff,0xd8,0xff,0xc0,0,11,8,0,1,0,1,1,1,0x11,0,0xff,0xd9]);
-  const webp = Buffer.from([0x52,0x49,0x46,0x46,17,0,0,0,0x57,0x45,0x42,0x50,0x56,0x50,0x38,0x4c,5,0,0,0,0x2f,0,0,0,0]);
+  const webp = Buffer.from([0x52,0x49,0x46,0x46,18,0,0,0,0x57,0x45,0x42,0x50,0x56,0x50,0x38,0x4c,5,0,0,0,0x2f,0,0,0,0,0]);
   assert.equal(detectImageMimeTypeFromBase64(png.toString("base64")), "image/png");
   assert.equal(detectImageMimeTypeFromBase64(jpeg.toString("base64")), "image/jpeg");
   assert.equal(detectImageMimeTypeFromBase64(webp.toString("base64")), "image/webp");
