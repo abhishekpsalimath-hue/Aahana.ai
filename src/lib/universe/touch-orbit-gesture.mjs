@@ -25,6 +25,8 @@ export function classifyUniverseTouchGesture({
  * clear horizontal movement or vertical scrolling keeps its classified intent.
  */
 export function classifyUniverseTouchRelease(input = {}) {
+  const { startX, startY, currentX, currentY } = input;
+  if (![startX, startY, currentX, currentY].every(Number.isFinite)) return "ignore";
   const gesture = classifyUniverseTouchGesture(input);
   return gesture === "pending" ? "tap" : gesture;
 }
