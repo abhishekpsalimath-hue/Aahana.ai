@@ -110,3 +110,40 @@ This is a repository-side engineering cycle. It is not evidence that Aahana's pr
 3. Rebase isolated current-main slices for #529/#530/#532 without overwriting author branches; exact-head tests and SHA-matched preview required.
 4. Continue Assistant stream/recovery and file/creative reliability with provider-free fixtures; do not use paid providers.
 5. Universe visual/device acceptance: verify desktop and mid-range Android, no duplicate planetary clustering, reduced-motion and GPU recovery before claiming visual completion.
+
+
+## Hourly reconciliation — 2026-12-16 03:05 IST
+
+### Exact current-main evidence
+- Current `main`: `9a4efe91bd10f868444bd923ee90449a4b4ec5c3` (commit message: `test(universe): ensure invalid touch releases do not select`).
+- GitHub Actions push workflow run `49615682753`: completed successfully; its `Tests and production build` job and full test/build step both succeeded on that exact SHA.
+- Vercel Production deployment `dpl_AnoorzZdTcPhmYnsU1QEL8krE7y5`: `READY`, target `production`, branch `main`, exact commit SHA `9a4efe91bd10f868444bd923ee90449a4b4ec5c3`. Deployment URL: https://aahana-4x49evbq9-abhishekpsalimath-8291s-projects.vercel.app
+- Vercel runtime error scan for the selected 24-hour window: no runtime errors found.
+- This establishes CI/build and deployment readiness only; it does not establish authenticated browser or physical-device acceptance.
+
+### Queue reconciliation
+- Active ledger: 50 assignment rows, 50 unique stable IDs.
+- Reserve ledger: 50 assignment rows, 50 unique stable IDs.
+- Cross-queue overlap: 0.
+- Both counts were read from the canonical files on current `main`; this PR branch does not change either queue's task membership.
+- No task promoted to `verified`: no new task met all required exact-head and runtime/browser acceptance gates.
+- Repository ledger remains separate from the in-product `daily-autonomous-backlog` / `daily-autonomous-work-batch` and from actual worker task persistence/execution.
+
+### Current PR ownership and blockers
+- PR #532 (Universe touch-orbit gesture) remains an open draft on head `1b6734e3227f6c9a14676f7dac4729f5826dc62b`, based on `19b9aa9e29548c0c43933f284c598ad924714a3e`; it is not current-main based. Preserve its author branch; rebuild only in a separately scoped integration branch after path/conflict review.
+- PR #535 (XLSX formula/cached-value provenance) remains an open draft on head `89de806a9f181d087f1bacf0aa117ff54be4f7ea`, based on `51eb6919c888f207fcbd34f00a55f25956588b64`; exact-head interactive checks were previously reported, but this cycle did not independently establish a fresh current-head preview or browser acceptance.
+- PRs #438/#439 remain domain-contract and review-request-only work respectively, not live Shield authorization or executable Flow.
+- Migration recovery issue #470 remains open. Current repository migration folder contains 22 timestamped SQL migrations plus one migration test file; this listing alone does not resolve the reported mismatch with the 42-version Production ledger. No SQL was fabricated, replayed or applied.
+- Worker PRs #462/#465 remain gated by isolated Preview database/configuration, atomic durable lifecycle, approved execution caps and a real safe end-to-end task with durable event evidence. Worker remains disabled/unverified.
+
+### Work completed in this reconciliation
+- Re-read both canonical queue files and verified counts, uniqueness and disjoint IDs.
+- Re-read current-main commit, exact-main workflow run/jobs, current production deployment SHA/state, selected runtime error scan, open PR inventory, migration recovery issue #470, and Flow/Shield/self-build PR descriptions.
+- No application code, production schema, RLS, grants, Auth, secrets, customer data, feature flags, paid provider, external action, merge or deployment configuration was changed.
+- No product assignment is claimed as newly implemented or verified by this documentation reconciliation.
+
+### Next execution order
+1. Continue migration-lineage recovery using authoritative historical SQL artifacts and a disposable PostgreSQL replay only; do not touch Production.
+2. Keep Flow and Shield fail-closed until trusted actor/tenant identity, independent reviewer authorization, durable state and current-main route tests are proven.
+3. Keep the self-build worker disabled until dedicated isolated Preview infrastructure and one safe durable end-to-end task are evidenced.
+4. Select an independent current-main code task only after its source paths are audited against open PR ownership; require focused tests and exact-head CI.
