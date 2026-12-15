@@ -229,7 +229,13 @@ export default function Home({ userEmail = "", aiEnabled = false }) {
   const [prompt, setPrompt] = useState("");
   const [imageFile, setImageFile] = useState(null);
   const [messages, setMessages] = useState([]);
+  const [showWelcomeSlogan, setShowWelcomeSlogan] = useState(true);
   const shouldAutoScrollRef = useRef(true);
+  useEffect(() => {
+    if (messages.length > 0) return;
+    const timer = window.setTimeout(() => setShowWelcomeSlogan(false), 5000);
+    return () => window.clearTimeout(timer);
+  }, [messages.length]);
   useEffect(() => {
     const onUniverseSelection = (event) => setUniverseSelection(String(event.detail || ""));
     window.addEventListener("aahana-universe-selection", onUniverseSelection);
@@ -1420,12 +1426,6 @@ export default function Home({ userEmail = "", aiEnabled = false }) {
       <div className="space-background" aria-hidden="true">
         <AahanaUniverseEnvironment />
       </div>
-      <div className="aahana-universe-controls" aria-label="Universe camera controls">
-        <span className="aahana-universe-selection" aria-live="polite">{universeSelection || "Drag to explore · Use +/− to zoom"}</span>
-        <button type="button" aria-label="Zoom out" onClick={() => window.dispatchEvent(new CustomEvent("aahana-universe-control", { detail: "zoomOut" }))}>−</button>
-        <button type="button" aria-label="Zoom in" onClick={() => window.dispatchEvent(new CustomEvent("aahana-universe-control", { detail: "zoomIn" }))}>+</button>
-        <button type="button" onClick={() => window.dispatchEvent(new CustomEvent("aahana-universe-control", { detail: "reset" }))}>Reset view</button>
-      </div>
       {selectedUniverseInfo && (
         <section className="universe-discovery-card" aria-label="Celestial object details" aria-live="polite">
           <div className="universe-discovery-head">
@@ -1672,10 +1672,6 @@ export default function Home({ userEmail = "", aiEnabled = false }) {
 
         <div className="welcome">
           <div className="eyebrow"><span /> YOUR THINKING SPACE</div>
-          {!messages.length && <>
-            <h1>Good ideas<br /><em>start somewhere.</em></h1>
-            <p>Think freely. Explore ideas. Build something real.</p>
-          </>}
 
           <div className="mode-row assistance-context" aria-label="Current workspace">
             <span className="active-mode">Assistance</span>
@@ -1766,6 +1762,12 @@ export default function Home({ userEmail = "", aiEnabled = false }) {
                 </section>
               )}
             </section>
+          )}
+          {!messages.length && showWelcomeSlogan && (
+            <div className="welcome-slogan" role="status" aria-live="polite">
+              <span>Good ideas</span>
+              <em>start somewhere</em>
+            </div>
           )}
           <form className="composer" onSubmit={submitPrompt}>
             <label className="sr-only" htmlFor="image-upload">Attach an image for Aahana to identify or analyse</label>
