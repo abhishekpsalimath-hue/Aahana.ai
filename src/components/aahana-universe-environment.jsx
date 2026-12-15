@@ -120,12 +120,12 @@ export default function AahanaUniverseEnvironment() {
       }`;
     const nebulaMaterials = [];
     [
-      [-5.8,2.1,-16,19,11,0x6032a0,2.1],
-      [5.4,1.2,-22,21,12,0x245c83,8.4],
-      [-1.0,-2.8,-28,24,13,0x48265f,14.2],
-      [8.0,5.2,-34,19,10,0x75406d,21.7],
-      [-9.0,4.5,-40,22,12,0x304c87,28.1],
-    ].forEach(([x,y,z,w,h,tint,seed]) => {
+      [-5.8,2.1,-16,19,11,0x6032a0,2.1,0],
+      [5.4,1.2,-22,21,12,0x245c83,8.4,1],
+      [-1.0,-2.8,-28,24,13,0x48265f,14.2,2],
+      [8.0,5.2,-34,19,10,0x75406d,21.7,3],
+      [-9.0,4.5,-40,22,12,0x304c87,28.1,4],
+    ] .forEach(([x,y,z,w,h,tint,seed,style]) => {
       const material = new THREE.ShaderMaterial({transparent:true,depthWrite:false,side:THREE.DoubleSide,blending:THREE.AdditiveBlending,uniforms:{uTime:{value:0},uTint:{value:new THREE.Color(tint)},uSeed:{value:seed},uStyle:{value:style}},vertexShader:nebulaVertex,fragmentShader:nebulaFragment});
       const cloud = new THREE.Mesh(new THREE.PlaneGeometry(w,h),material);
       cloud.position.set(x,y,z); cloud.rotation.z=seed*.13; universe.add(cloud); nebulaMaterials.push(material);
