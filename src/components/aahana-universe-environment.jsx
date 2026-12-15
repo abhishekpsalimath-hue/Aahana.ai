@@ -6,6 +6,8 @@ import { getUniverseRenderProfile } from "@/lib/universe/render-quality.mjs";
 import { shouldRenderUniverseFrame, shouldScheduleStaticUniverseRedraw, shouldScheduleUniverseFrame } from "@/lib/universe/frame-policy.mjs";
 import { createCosmicDustField } from "@/lib/universe/cosmic-dust-field.mjs";
 import { createStarfieldLayerData } from "@/lib/universe/starfield-data.mjs";
+import { createAllSkyStarfieldData } from "@/lib/universe/all-sky-starfield-data.mjs";
+import { classifyUniverseTouchGesture } from "@/lib/universe/touch-orbit-gesture.mjs";
 import { getKeplerianMeanMotion, getKeplerianOrbitPath, getKeplerianPosition } from "@/lib/universe/orbital-mechanics.mjs";
 
 export default function AahanaUniverseEnvironment() {
@@ -33,6 +35,7 @@ export default function AahanaUniverseEnvironment() {
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
     renderer.toneMappingExposure = 1.08;
     renderer.domElement.className = "aahana-universe-canvas";
+    renderer.domElement.style.touchAction = "pan-y pinch-zoom";
     renderer.domElement.setAttribute("aria-hidden", "true");
     host.appendChild(renderer.domElement);
 
@@ -69,16 +72,61 @@ export default function AahanaUniverseEnvironment() {
     universeFlow.add(universe);
 
     const nebulaVertex = "varying vec2 vUv; void main(){vUv=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0);}";
-    const nebulaFragment = "varying vec2 vUv; uniform float uTime; uniform vec3 uTint; uniform float uSeed; float hash(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7))+uSeed)*43758.5453);} float noise(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.0-2.0*f);return mix(mix(hash(i),hash(i+vec2(1.,0.)),f.x),mix(hash(i+vec2(0.,1.)),hash(i+vec2(1.,1.)),f.x),f.y);} float fbm(vec2 p){float v=0.,a=.52;for(int i=0;i<5;i++){v+=a*noise(p);p*=2.03;a*=.5;}return v;} void main(){vec2 p=(vUv-.5)*vec2(2.0,1.2);float n=fbm(p*3.2+vec2(uTime*.008,-uTime*.004));float cloud=smoothstep(.43,.82,n)*(1.0-smoothstep(.12,.82,length(p)));float wisps=pow(max(0.,fbm(p*6.0+4.0)-.48),2.0);float alpha=cloud*.42+wisps*.16;vec3 col=uTint*(.55+n*.9);gl_FragColor=vec4(col,alpha);}";
+    const nebulaFragment = `varying vec2 vUv;
+      uniform float uTime; uniform vec3 uTint; uniform float uSeed; uniform float uStyle;
+      float hash(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7))+uSeed)*43758.5453);}
+      float noise(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.0-2.0*f);return mix(mix(hash(i),hash(i+vec2(1.,0.)),f.x),mix(hash(i+vec2(0.,1.)),hash(i+vec2(1.,1.)),f.x),f.y);}
+      float fbm(vec2 p){float v=0.,a=.52;for(int i=0;i<5;i++){v+=a*noise(p);p*=2.03;a*=.5;}return v;}
+      void main(){
+        vec2 p=(vUv-.5)*vec2(2.0,1.2);
+        float n=fbm(p*3.2+vec2(uTime*.008,-uTime*.004));
+        float edge=1.0-smoothstep(.12,.92,length(p));
+        float cloud=smoothstep(.43,.82,n)*edge;
+        float wisps=pow(max(0.,fbm(p*6.0+4.0)-.48),2.0);
+        float alpha=cloud*.42+wisps*.16;
+        vec3 col=uTint*(.55+n*.9);
+        if(uStyle<.5){
+          // Broad diffuse emission cloud.
+          alpha=cloud*.48+wisps*.18;
+        }else if(uStyle<1.5){
+          // Filamentary nebula: narrow turbulent ridges rather than a soft blob.
+          float threads=fbm(vec2(p.x*2.1+p.y*5.8,p.y*1.7)*5.0+vec2(uTime*.012,-uTime*.006));
+          float filaments=pow(max(0.0,1.0-abs(threads-.52)*5.8),3.0);
+          alpha=(filaments*.48+wisps*.08)*edge;
+          col*=.72+filaments*1.15;
+        }else if(uStyle<2.5){
+          // Tall emission pillars with separated vertical columns.
+          float warp=fbm(p*vec2(5.0,2.2)+uTime*.006);
+          float columns=sin((p.x*3.4+warp*.9+uSeed)*3.14159);
+          float pillars=pow(max(0.0,columns),9.0)*smoothstep(-.52,-.12,p.y)*edge;
+          float caps=smoothstep(.48,.78,fbm(p*vec2(8.0,3.0)+uSeed));
+          alpha=pillars*(.34+caps*.34)+wisps*.06;
+          col*=.68+pillars*1.4;
+        }else if(uStyle<3.5){
+          // Expanding bubble/shell with a luminous, broken rim.
+          float radius=length(p*vec2(.88,1.18));
+          float shell=exp(-abs(radius-(.42+.035*sin(atan(p.y,p.x)*5.0+uSeed)))*24.0);
+          float breakup=.48+fbm(p*13.0+uSeed)*.72;
+          alpha=shell*breakup*.42+cloud*.08;
+          col*=.72+shell*.95;
+        }else{
+          // Molecular-cloud silhouette: glowing edges frame translucent dust lanes.
+          float lane=exp(-pow((p.y-.12*sin(p.x*4.0+uSeed)) * 18.0,2.0));
+          float rim=smoothstep(.48,.78,fbm(p*4.4+uSeed))*edge;
+          alpha=(cloud*.44+wisps*.12)*(1.0-lane*.82)+rim*.13;
+          col*=.58+rim*.9;
+        }
+        gl_FragColor=vec4(col,clamp(alpha,0.0,.62));
+      }`;
     const nebulaMaterials = [];
     [
-      [-5.8,2.1,-16,19,11,0x6032a0,2.1],
-      [5.4,1.2,-22,21,12,0x245c83,8.4],
-      [-1.0,-2.8,-28,24,13,0x48265f,14.2],
-      [8.0,5.2,-34,19,10,0x75406d,21.7],
-      [-9.0,4.5,-40,22,12,0x304c87,28.1],
-    ].forEach(([x,y,z,w,h,tint,seed]) => {
-      const material = new THREE.ShaderMaterial({transparent:true,depthWrite:false,side:THREE.DoubleSide,blending:THREE.AdditiveBlending,uniforms:{uTime:{value:0},uTint:{value:new THREE.Color(tint)},uSeed:{value:seed}},vertexShader:nebulaVertex,fragmentShader:nebulaFragment});
+      [-5.8,2.1,-16,19,11,0x6032a0,2.1,0],
+      [5.4,1.2,-22,21,12,0x245c83,8.4,1],
+      [-1.0,-2.8,-28,24,13,0x48265f,14.2,2],
+      [8.0,5.2,-34,19,10,0x75406d,21.7,3],
+      [-9.0,4.5,-40,22,12,0x304c87,28.1,4],
+    ] .forEach(([x,y,z,w,h,tint,seed,style]) => {
+      const material = new THREE.ShaderMaterial({transparent:true,depthWrite:false,side:THREE.DoubleSide,blending:THREE.AdditiveBlending,uniforms:{uTime:{value:0},uTint:{value:new THREE.Color(tint)},uSeed:{value:seed},uStyle:{value:style}},vertexShader:nebulaVertex,fragmentShader:nebulaFragment});
       const cloud = new THREE.Mesh(new THREE.PlaneGeometry(w,h),material);
       cloud.position.set(x,y,z); cloud.rotation.z=seed*.13; universe.add(cloud); nebulaMaterials.push(material);
     });
@@ -216,7 +264,8 @@ export default function AahanaUniverseEnvironment() {
               color=mix(color,vec3(1.0,.78,.55),max(core,bar*.78));
               color*=1.0-dust*.5;
               structure=max(structure,bar*.9);
-            }else{
+            }else if(${kind.toFixed(1)}<1.5){
+              // Irregular member: broken star-forming knots and uneven filaments.
               float clouds=n(p*vec2(8.0,13.0)+uSeed*2.0);
               float knots=smoothstep(.48,.78,clouds)*disk;
               float filaments=smoothstep(.68,.91,n(p*vec2(23.0,17.0)-uSeed))*disk;
@@ -224,6 +273,26 @@ export default function AahanaUniverseEnvironment() {
               color=mix(vec3(.12,.24,.46),vec3(.64,.38,.82),clouds);
               color=mix(color,vec3(.98,.64,.48),knots*.72);
               color+=vec3(.36,.72,.94)*filaments*.4;
+            }else if(${kind.toFixed(1)}<2.5){
+              // Elliptical member: smooth, old stellar halo with globular-cluster granularity.
+              float halo=exp(-r*2.8)*(1.0-smoothstep(.68,1.08,r));
+              float globes=smoothstep(.7,.96,n(p*vec2(55.0,31.0)+uSeed*3.0))*halo;
+              float coreGlow=exp(-r*r*34.0);
+              structure=globes*.72+coreGlow*.5;
+              color=mix(vec3(.25,.31,.52),vec3(.76,.68,.88),n(p*19.0+uSeed));
+              color=mix(color,vec3(1.0,.84,.67),coreGlow*.92);
+              color+=vec3(.55,.76,1.0)*globes*.48;
+              disk=halo;
+            }else{
+              // Polar-ring member: a tilted luminous ring crossing a compact core.
+              float ringRadius=length(vec2(p.x*.72,p.y*1.42));
+              float ring=exp(-abs(ringRadius-.48)*34.0);
+              float crossRing=exp(-abs(p.x*.94+p.y*.58)*23.0)*smoothstep(.12,.32,r);
+              float knots=smoothstep(.55,.86,n(p*vec2(27.0,41.0)+uSeed*4.0));
+              structure=clamp(ring*.82+crossRing*.48+knots*disk*.32,0.0,1.0);
+              color=mix(vec3(.08,.23,.43),vec3(.42,.78,.88),ring);
+              color=mix(color,vec3(.83,.62,.98),crossRing*.72);
+              color=mix(color,vec3(1.0,.78,.57),core*.9);
             }
             float alpha=clamp(disk*(.12+structure*.36)+core*.55,0.0,.78);
             alpha*=1.0-smoothstep(.9,1.18,r);
@@ -249,15 +318,15 @@ export default function AahanaUniverseEnvironment() {
     universe.add(galaxyClusterGroup);
     const clusterGalaxyA = makeDistantGalaxy(0, [-7.2, 1.8, -60], 4.8, 13.1);
     const clusterGalaxyB = makeDistantGalaxy(1, [-2.4, 3.8, -64], 3.8, 17.4);
-    const clusterGalaxyC = makeDistantGalaxy(0, [2.3, .4, -61], 4.2, 21.8);
-    const clusterGalaxyD = makeDistantGalaxy(1, [-.5, -3.0, -67], 3.2, 26.2);
+    const clusterGalaxyC = makeDistantGalaxy(2, [2.3, .4, -61], 4.2, 21.8);
+    const clusterGalaxyD = makeDistantGalaxy(3, [-.5, -3.0, -67], 3.2, 26.2);
     [clusterGalaxyA, clusterGalaxyB, clusterGalaxyC, clusterGalaxyD].forEach((member) => {
       galaxyClusterGroup.attach(member);
     });
     clusterGalaxyA.userData.universeName = "Galaxy cluster — spiral member";
     clusterGalaxyB.userData.universeName = "Galaxy cluster — irregular member";
-    clusterGalaxyC.userData.universeName = "Galaxy cluster — barred member";
-    clusterGalaxyD.userData.universeName = "Galaxy cluster — dwarf member";
+    clusterGalaxyC.userData.universeName = "Galaxy cluster — elliptical member";
+    clusterGalaxyD.userData.universeName = "Galaxy cluster — polar-ring member";
 
     // Procedural planetary materials add moving surface structure without external textures.
     // The shader extends MeshStandardMaterial so Three.js keeps its normal lighting pipeline.
@@ -333,6 +402,22 @@ if(uSurfaceStyle<.5){
   vec3 brightDune=mix(vec3(.62,.31,.11),vec3(1.0,.77,.42),smoothstep(.1,.8,ridge));
   diffuseColor.rgb=mix(sand,brightDune,smoothstep(.35,.78,ridge)*.52);
   diffuseColor.rgb*=.9+fineNoise*.14;
+}else if(uSurfaceStyle<6.5){
+  float crystal=planetFbm(sphereDir*vec3(17.0,23.0,17.0)+uSurfaceSeed*5.0);
+  float facets=pow(abs(sin(sphereDir.x*19.0+crystal*8.0)*sin(sphereDir.z*17.0-crystal*6.0)),5.0);
+  float veins=smoothstep(.72,.94,planetNoise(sphereDir*vec3(38.0,13.0,38.0)+uSurfaceSeed*8.0));
+  vec3 amethyst=mix(vec3(.12,.035,.28),vec3(.39,.16,.62),crystal);
+  vec3 quartz=mix(vec3(.48,.31,.76),vec3(.86,.72,1.0),facets);
+  diffuseColor.rgb=mix(amethyst,quartz,facets*.72);
+  diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.48,.83,1.0),veins*.62);
+}else if(uSurfaceStyle<7.5){
+  float cloud=planetFbm(sphereDir*vec3(8.0,19.0,8.0)+uSurfaceSeed*6.0+vec3(0.0,uSurfaceTime*.025,0.0));
+  float bands=sin(sphereDir.y*13.0+cloud*7.0);
+  float aurora=smoothstep(.56,.82,planetFbm(sphereDir*vec3(23.0,9.0,23.0)+uSurfaceSeed*9.0));
+  vec3 atmosphere=mix(vec3(.025,.09,.22),vec3(.08,.3,.46),smoothstep(-.3,.65,bands));
+  vec3 ribbons=mix(vec3(.18,.68,.66),vec3(.62,.83,.55),cloud);
+  diffuseColor.rgb=mix(atmosphere,ribbons,aurora*.82);
+  diffuseColor.rgb*=.9+fineNoise*.18;
 }else{
   float ocean=planetFbm(sphereDir*vec3(9.0,15.0,9.0)+uSurfaceSeed*4.0);
   float current=sin(sphereDir.y*31.0+uSurfaceTime*.04+ocean*5.0);
@@ -355,10 +440,10 @@ if(uSurfaceStyle<.5){
 
     // Two monumental foreground worlds establish scale and make the scene read as a
     // navigable planetary system rather than a sparse star wallpaper.
-    const planetC = makePlanet(2.15, 0x315b70, 1, 21.4);
+    const planetC = makePlanet(2.15, 0x315b70, 5, 21.4);
     planetC.position.set(-7.2, 3.7, -23.5);
     universe.add(planetC);
-    const planetD = makePlanet(2.75, 0x74558e, 0, 34.8);
+    const planetD = makePlanet(2.75, 0x74558e, 6, 34.8);
     planetD.position.set(9.4, -4.1, -31.5);
     universe.add(planetD);
 
@@ -599,7 +684,7 @@ if(uSurfaceStyle<.5){
     makeOrbitGuide({ ...moonOrbitElements, tint: 0xa7d8e2, opacity: .24, parent: planetGMoonOrbit });
     const outerOrbit = new THREE.Group();
     remoteSystem.add(outerOrbit);
-    const planetH = makePlanet(.82, 0x398b9a, 5, 103.4);
+    const planetH = makePlanet(.82, 0x398b9a, 7, 103.4);
     planetH.position.set(5.25, .12, 0);
     outerOrbit.add(planetH);
     const planetHAtmosphere = new THREE.Mesh(new THREE.SphereGeometry(.89, compact ? 20 : 32, compact ? 16 : 24),
@@ -639,8 +724,8 @@ if(uSurfaceStyle<.5){
       [irregularGalaxy, "Irregular galaxy"],
       [clusterGalaxyA, "Galaxy cluster — spiral member"],
       [clusterGalaxyB, "Galaxy cluster — irregular member"],
-      [clusterGalaxyC, "Galaxy cluster — barred member"],
-      [clusterGalaxyD, "Galaxy cluster — dwarf member"],
+      [clusterGalaxyC, "Galaxy cluster — elliptical member"],
+      [clusterGalaxyD, "Galaxy cluster — polar-ring member"],
       [binaryStarA.core, "Binary system — blue star"],
       [binaryStarB.core, "Binary system — red star"],
       [blueGiant.core, "Blue giant star with solar-flare loops"],
@@ -673,8 +758,10 @@ if(uSurfaceStyle<.5){
           uTime: { value: 0 },
           uOpacity: { value: opacity },
           uPixelRatio: { value: renderer.getPixelRatio() },
+          uParallax: { value: new THREE.Vector2() },
+          uDepthParallax: { value: THREE.MathUtils.clamp(1 - Math.abs(depth) / 100, 0.18, 0.92) },
         },
-        vertexShader: "attribute float aSize; varying vec3 vColor; varying float vTwinkle; varying float vBright; uniform float uTime; uniform float uPixelRatio; void main(){vColor=color;vec4 mv=modelViewMatrix*vec4(position,1.0);gl_Position=projectionMatrix*mv;gl_PointSize=clamp(aSize*uPixelRatio*(190.0/max(1.0,-mv.z)),1.0,8.5);float phase=position.x*3.7+position.y*5.1+position.z*1.9;vTwinkle=.72+.28*sin(uTime*(.55+fract(abs(position.x*7.13))*1.7)+phase);vBright=clamp(aSize*.42,0.0,1.0);}",
+        vertexShader: "attribute float aSize; varying vec3 vColor; varying float vTwinkle; varying float vBright; uniform float uTime; uniform float uPixelRatio; uniform float uDepthParallax; uniform vec2 uParallax; void main(){vColor=color;vec3 animatedPosition=position;float phase=position.x*3.7+position.y*5.1+position.z*1.9;float speed=.72+fract(abs(position.x*7.13+position.y*3.11))*1.35;float travel=mod(uTime*speed+fract(abs(phase)*.173)*32.0,32.0);animatedPosition.z+=travel;if(animatedPosition.z> -2.0)animatedPosition.z-=32.0;animatedPosition.xy+=uParallax*uDepthParallax;animatedPosition.x+=sin(uTime*.11+phase)*.035;animatedPosition.y+=cos(uTime*.09+phase*1.3)*.024;vec4 mv=modelViewMatrix*vec4(animatedPosition,1.0);gl_Position=projectionMatrix*mv;gl_PointSize=clamp(aSize*uPixelRatio*(190.0/max(1.0,-mv.z)),1.0,8.5);vTwinkle=.72+.28*sin(uTime*(.55+fract(abs(position.x*7.13))*1.7)+phase);vBright=clamp(aSize*.42,0.0,1.0);}",
         fragmentShader: "varying vec3 vColor; varying float vTwinkle; varying float vBright; uniform float uOpacity; void main(){vec2 p=gl_PointCoord-.5;float d=length(p);float halo=exp(-d*d*17.0)*(1.0-smoothstep(.22,.48,d));float core=1.0-smoothstep(.015,.13,d);float spikeX=exp(-abs(p.x)*74.0)*exp(-abs(p.y)*9.0);float spikeY=exp(-abs(p.y)*74.0)*exp(-abs(p.x)*9.0);float diffraction=(spikeX+spikeY)*vBright*.22;float alpha=(halo*.34+core*.72+diffraction)*uOpacity*vTwinkle;gl_FragColor=vec4(vColor*(1.0+vBright*.3),alpha);}",
       });
       const points = new THREE.Points(geometry, material);
@@ -685,6 +772,33 @@ if(uSurfaceStyle<.5){
     addStarLayer(compact ? 440 : 820, -25, 76, compact ? 1.15 : 1.3, 0.58);
     addStarLayer(compact ? 220 : 420, -48, 100, compact ? 0.95 : 1.05, 0.38);
     addStarLayer(compact ? 110 : 220, -76, 118, compact ? 0.78 : 0.88, 0.28);
+
+    // A surrounding spherical shell keeps the star field present in every
+    // direction when the user rotates through a full 360-degree view.
+    const allSkyCatalog = createAllSkyStarfieldData({
+      count: compact ? 760 : 1500,
+      radius: 78,
+      seed: 161803,
+    });
+    const allSkyGeometry = new THREE.BufferGeometry();
+    allSkyGeometry.setAttribute("position", new THREE.BufferAttribute(allSkyCatalog.positions, 3));
+    allSkyGeometry.setAttribute("color", new THREE.BufferAttribute(allSkyCatalog.colors, 3));
+    allSkyGeometry.setAttribute("aSize", new THREE.BufferAttribute(allSkyCatalog.sizes, 1));
+    const allSkyMaterial = new THREE.ShaderMaterial({
+      transparent: true,
+      vertexColors: true,
+      depthWrite: false,
+      blending: THREE.AdditiveBlending,
+      uniforms: {
+        uTime: { value: 0 },
+        uPixelRatio: { value: renderer.getPixelRatio() },
+      },
+      vertexShader: "attribute float aSize; varying vec3 vColor; varying float vTwinkle; uniform float uTime; uniform float uPixelRatio; void main(){vColor=color;float phase=position.x*2.17+position.y*3.31+position.z*1.73;float speed=.42+fract(abs(phase)*.137)*.78;float travel=mod(uTime*speed+fract(abs(phase)*.071)*66.0,66.0);float radius=length(position);vec3 direction=normalize(position);float movingRadius=78.0-travel;if(movingRadius<12.0)movingRadius+=66.0;vec3 animatedPosition=direction*movingRadius;vec4 mv=modelViewMatrix*vec4(animatedPosition,1.0);gl_Position=projectionMatrix*mv;gl_PointSize=clamp(aSize*uPixelRatio*(150.0/max(1.0,-mv.z)),.8,5.5);vTwinkle=.78+.22*sin(uTime*.7+phase);}",
+      fragmentShader: "varying vec3 vColor; varying float vTwinkle; void main(){vec2 p=gl_PointCoord-.5;float d=length(p);float halo=exp(-d*d*18.0);float core=1.0-smoothstep(.02,.19,d);float alpha=(halo*.25+core*.72)*.82*vTwinkle;gl_FragColor=vec4(vColor,alpha);}",
+    });
+    const allSkyStars = new THREE.Points(allSkyGeometry, allSkyMaterial);
+    allSkyStars.frustumCulled = false;
+    universe.add(allSkyStars);
 
     // A restrained volumetric dust field fills the gaps between star layers.
     // One point-cloud draw call adds depth without creating hundreds of meshes.
@@ -885,6 +999,7 @@ if(uSurfaceStyle<.5){
     compactQuery?.addEventListener?.("change", onCompactChange);
     const pointer = { x: 0, y: 0, tx: 0, ty: 0 };
     let dragging = false;
+    let touchCandidate = null;
     let dragX = 0;
     let dragY = 0;
     const shell = host.closest(".shell");
@@ -913,20 +1028,45 @@ if(uSurfaceStyle<.5){
       }
       // A touch miss is intentionally inert: scrolling remains native and
       // taps on empty space do not unexpectedly rotate the camera.
-      if (event.pointerType === "touch") return;
+      if (event.pointerType === "touch") {
+        // Defer the decision until movement direction is clear: vertical gestures
+        // remain page scrolling, while deliberate horizontal swipes orbit the cosmos.
+        touchCandidate = { x: event.clientX, y: event.clientY };
+        return;
+      }
       window.dispatchEvent(new CustomEvent("aahana-universe-selection", { detail: "" }));
       dragging = true;
       dragX = event.clientX;
       dragY = event.clientY;
     };
     const onPointerMove = (event) => {
+      if (touchCandidate && event.pointerType === "touch") {
+        const gesture = classifyUniverseTouchGesture({
+          startX: touchCandidate.x,
+          startY: touchCandidate.y,
+          currentX: event.clientX,
+          currentY: event.clientY,
+        });
+        if (gesture === "scroll") {
+          touchCandidate = null;
+          return;
+        }
+        if (gesture === "orbit") {
+          dragging = true;
+          dragX = touchCandidate.x;
+          dragY = touchCandidate.y;
+          touchCandidate = null;
+        } else {
+          return;
+        }
+      }
       if (dragging) {
         const dx = event.clientX - dragX;
         const dy = event.clientY - dragY;
         dragX = event.clientX;
         dragY = event.clientY;
         cameraYaw -= dx * 0.004;
-        cameraPitch = THREE.MathUtils.clamp(cameraPitch + dy * 0.003, -0.7, 0.7);
+        cameraPitch = THREE.MathUtils.clamp(cameraPitch + dy * 0.003, -1.48, 1.48);
         if (reducedMotion) requestDraw();
         if (event.cancelable) event.preventDefault();
         return;
@@ -937,7 +1077,7 @@ if(uSurfaceStyle<.5){
       pointer.tx = inside ? ((event.clientX - rect.left) / Math.max(1, rect.width) - 0.5) * 0.42 : 0;
       pointer.ty = inside ? ((event.clientY - rect.top) / Math.max(1, rect.height) - 0.5) * 0.16 : 0;
     };
-    const onPointerUp = () => { dragging = false; };
+    const onPointerUp = () => { dragging = false; touchCandidate = null; };
     // Preserve normal document scrolling; use the conventional Ctrl/trackpad-pinch gesture to zoom.
     const onWheel = (event) => {
       // The listener is attached at window capture so pinch-to-zoom is observed
@@ -1008,6 +1148,7 @@ if(uSurfaceStyle<.5){
       starLayers.forEach(({ material }) => {
         if (material.uniforms.uPixelRatio) material.uniforms.uPixelRatio.value = pixelRatio;
       });
+      allSkyMaterial.uniforms.uPixelRatio.value = pixelRatio;
       dustMaterial.uniforms.uPixelRatio.value = pixelRatio;
       renderer.setSize(width, height, false);
       camera.aspect = width / height;
@@ -1105,7 +1246,11 @@ if(uSurfaceStyle<.5){
         blueGiant.corona.scale.setScalar(1 + Math.sin(elapsed * .8) * .025);
         redGiant.corona.scale.setScalar(1 + Math.sin(elapsed * .62 + .8) * .03);
         dustMaterial.uniforms.uTime.value = elapsed;
-        starLayers.forEach(({material, depth}) => { material.uniforms.uTime.value = elapsed + Math.abs(depth) * 0.04; });
+        starLayers.forEach(({material, depth}) => {
+          material.uniforms.uTime.value = elapsed + Math.abs(depth) * 0.04;
+          material.uniforms.uParallax.value.set(pointer.x * 1.15, -pointer.y * 0.82);
+        });
+        allSkyMaterial.uniforms.uTime.value = elapsed;
         [planetA,planetB,moon,planetC,planetD,moonC,moonD,planetE,planetF,moonE,planetG,moonF,planetH].forEach((body)=>{
           const shader=body.material.userData.surfaceShader;
           if(shader) shader.uniforms.uSurfaceTime.value=elapsed;
