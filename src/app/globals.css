@@ -26,6 +26,8 @@ button{cursor:pointer}
 .top-actions{display:flex;align-items:center;gap:8px}
 .status-dot,.eyebrow span{width:7px;height:7px;border-radius:50%;background:#a98af0;display:inline-block;box-shadow:0 0 12px #a98af077}
 .welcome{width:min(780px,calc(100% - 48px));margin:clamp(65px,10vh,110px) auto 60px}
+.welcome-prompt-toast{width:fit-content;max-width:100%;margin:0 auto 14px;color:#ddceff;font-size:13px;font-weight:600;letter-spacing:.025em;text-align:center;text-shadow:0 0 18px #9f7be866;animation:welcomeNudgeIn .24s ease-out both}
+@keyframes welcomeNudgeIn{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:translateY(0)}}
 .eyebrow{font-size:10px;letter-spacing:2px;color:#aaa0bd;display:flex;align-items:center;gap:9px}
 h1{font:600 clamp(44px,6vw,70px)/1.05 Manrope,sans-serif;letter-spacing:-3.8px;margin:24px 0 17px}
 h1 em{font-style:normal;color:var(--lilac)}
