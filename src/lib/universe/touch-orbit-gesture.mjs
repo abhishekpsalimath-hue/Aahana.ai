@@ -18,3 +18,11 @@ export function classifyUniverseTouchGesture({
   if (Math.max(deltaX, deltaY) < safeThreshold) return "pending";
   return deltaX > deltaY * safeDominance ? "orbit" : "scroll";
 }
+
+/**
+ * A selectable object is activated only by a completed, stationary touch tap.
+ * Cancellation, scrolling, and horizontal orbit gestures must never select it.
+ */
+export function shouldSelectUniverseTouchTarget({ gesture, pointerCancelled = false, hasHit = false } = {}) {
+  return gesture === "pending" && !pointerCancelled && Boolean(hasHit);
+}
