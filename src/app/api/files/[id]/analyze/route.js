@@ -7,7 +7,7 @@ import { createBoundedTextCollector } from "@/lib/files/bounded-extraction.mjs";
 import { hasExpectedFileSignature } from "@/lib/files/file-signature.mjs";
 import { normalizeExtractedDocumentText, normalizeSpreadsheetCellText } from "@/lib/files/document-text-normalization.mjs";
 import { formatPdfPageText, joinPdfTextItems } from "@/lib/files/pdf-page-provenance.mjs";
-import { formatSpreadsheetRow } from "@/lib/files/spreadsheet-row-format.mjs";
+import { extractSpreadsheetText } from "@/lib/files/spreadsheet-extraction.mjs";
 
 export const runtime = "nodejs";
 export const maxDuration = 30;
@@ -91,33 +91,15 @@ export async function POST(_request, { params }) {
       const parsed = await mammoth.extractRawText({ buffer });
       extracted = parsed.value || "";
     } else if (file.mime_type === XLSX_TYPE) {
-      const workbook = new ExcelJS.Workbook();
-      await workbook.xlsx.load(buffer);
-      const output = createBoundedTextCollector(MAX_EXTRACTED_CHARACTERS);
-      const sheets = workbook.worksheets.slice(0, 8);
-      for (const sheet of sheets) {
-        if (!output.append(`SHEET: ${sheet.name}`)) break;
-        const rowLimit = Math.min(sheet.rowCount || 0, 200);
-        const columnLimit = Math.min(sheet.columnCount || 0, 30);
-        for (let rowNumber = 1; rowNumber <= rowLimit; rowNumber++) {
-          const row = sheet.getRow(rowNumber);
-          const cells = [];
-          for (let columnNumber = 1; columnNumber <= columnLimit; columnNumber++) {
-            const cell = row.getCell(columnNumber);
-            const value = cell.text || (cell.value == null ? "" : String(cell.value));
-            cells.push({ columnNumber, value: normalizeSpreadsheetCellText(value) });
-          }
-          const formattedRow = formatSpreadsheetRow(rowNumber, cells);
-          if (formattedRow && !output.append(formattedRow)) break;
-        }
-        if (output.truncated) break;
-      }
-      if (workbook.worksheets.length > 8 && !output.truncated) {
-        output.append("[Only the first 8 worksheets were included.]");
-      }
-      extracted = output.text;
-      extractionTruncated = output.truncated || workbook.worksheets.length > 8;
-      extractionCharacterCount = output.totalCharacters;
+      const spreadsheet = await extractSpreadsheetText(buffer, {
+        maxCharacters: MAX_EXTRACTED_CHARACTERS,
+        maxWorksheets: 8,
+        maxRows: 200,
+        maxColumns: 30,
+      });
+      extracted = spreadsheet.text;
+      extractionTruncated = spreadsheet.truncated;
+      extractionCharacterCount = spreadsheet.extractedCharacters;
     } else {
       extracted = buffer.toString("utf8");
     }
