@@ -1694,3 +1694,67 @@ html, body {
 .feedback-history-meta { display: flex; justify-content: space-between; gap: 10px; color: #c4a8ff; font-size: 10px; text-transform: capitalize; }
 .feedback-history-item p { margin: 9px 0; color: #e7dff1; white-space: pre-wrap; overflow-wrap: anywhere; }
 .feedback-history-item small { color: #8e849b; font-size: 9px; text-transform: capitalize; }
+
+
+/* Remove the opaque workspace breadcrumb strip; keep navigation in the sidebar. */
+.shell > .main-panel > .topbar {
+  display: none !important;
+}
+
+/* On mobile, present navigation as a compact transparent rail rather than a slab. */
+@media (max-width: 900px) {
+  .shell > .sidebar {
+    position: relative !important;
+    inset: auto !important;
+    display: flex !important;
+    flex: 0 0 auto !important;
+    flex-direction: row !important;
+    flex-wrap: nowrap !important;
+    align-items: center !important;
+    justify-content: flex-start !important;
+    gap: 7px !important;
+    width: 100% !important;
+    height: auto !important;
+    min-height: 0 !important;
+    max-height: none !important;
+    margin: 0 !important;
+    padding: 12px 14px !important;
+    overflow-x: auto !important;
+    overflow-y: hidden !important;
+    border: 0 !important;
+    background: transparent !important;
+    box-shadow: none !important;
+    scrollbar-width: none;
+  }
+  .shell > .sidebar::-webkit-scrollbar { display: none; }
+  .shell > .sidebar .brand { flex: 0 0 auto !important; margin: 0 5px 0 0 !important; }
+  .shell > .sidebar .new-chat {
+    flex: 0 0 auto !important;
+    margin: 0 !important;
+    padding: 8px 10px !important;
+    background: rgba(24, 19, 35, .42) !important;
+    border-color: rgba(196, 167, 255, .18) !important;
+    backdrop-filter: blur(8px);
+  }
+  .shell > .sidebar .side-label,
+  .shell > .sidebar .sidebar-bottom { display: none !important; }
+  .shell > .sidebar .side-item {
+    display: inline-flex !important;
+    flex: 0 0 auto !important;
+    width: auto !important;
+    margin: 0 !important;
+    padding: 8px 9px !important;
+    white-space: nowrap !important;
+    border: 1px solid rgba(196, 167, 255, .10);
+    border-radius: 999px !important;
+    background: rgba(12, 10, 19, .20) !important;
+    color: rgba(226, 216, 244, .78) !important;
+    font-size: 11px !important;
+    backdrop-filter: blur(6px);
+  }
+  .shell > .sidebar .side-item.active {
+    background: rgba(143, 92, 255, .16) !important;
+    border-color: rgba(196, 167, 255, .32) !important;
+    color: #e9dcff !important;
+  }
+}
