@@ -7,7 +7,7 @@ import { shouldRenderUniverseFrame, shouldScheduleStaticUniverseRedraw, shouldSc
 import { createCosmicDustField } from "@/lib/universe/cosmic-dust-field.mjs";
 import { createStarfieldLayerData } from "@/lib/universe/starfield-data.mjs";
 import { createAllSkyStarfieldData } from "@/lib/universe/all-sky-starfield-data.mjs";
-import { classifyUniverseTouchGesture } from "@/lib/universe/touch-orbit-gesture.mjs";
+import { classifyUniverseTouchGesture, shouldSelectUniverseTouchTarget } from "@/lib/universe/touch-orbit-gesture.mjs";
 import { getKeplerianMeanMotion, getKeplerianOrbitPath, getKeplerianPosition } from "@/lib/universe/orbital-mechanics.mjs";
 
 export default function AahanaUniverseEnvironment() {
@@ -1088,7 +1088,7 @@ if(uSurfaceStyle<.5){
           currentY: event.clientY,
         });
         // Only a stationary touch is a tap. Orbit/scroll gestures never select.
-        if (gesture === "pending") selectCelestialObject(touchCandidate.hit);
+        if (shouldSelectUniverseTouchTarget({ gesture, pointerCancelled: event?.type === "pointercancel", hasHit: Boolean(touchCandidate.hit) })) selectCelestialObject(touchCandidate.hit);
       }
       dragging = false;
       touchCandidate = null;
