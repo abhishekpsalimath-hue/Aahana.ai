@@ -78,3 +78,35 @@ Historical evidence is preserved as historical evidence; it is not represented a
 - Preserved writable legacy IDs: 24/24.
 - Archived protected Student Mode record: 1, not writable.
 - Active workstreams: Creative Intelligence, Sign-in and account journeys, Core Assistant, Files and documents, Multilingual and voice, Aahana self-build, Assistance experience, Universe, Aahana Flow, Aahana Shield.
+
+
+## Execution reconciliation — 2026-12-15 22:14 IST
+
+This is a repository-side engineering cycle. It is not evidence that Aahana's private in-product worker persisted, claimed, or executed these assignments.
+
+### Exact current baseline
+- `main`: `9542deebe2d32e078145c317433306fd7ef2d8df` — `refactor(universe): resolve tap selection on pointer release`.
+- Active assignment records: 50 unique stable IDs (50 table rows); reserve records: 50 unique IDs, disjoint from active IDs. No assignment was promoted because none completed its full acceptance criteria with all required runtime/browser evidence.
+- Protected `STUDENT-01` remains archived only; no Student Mode files or behaviour were changed.
+- PR #531 (image-container truncation validation) merged 2026-12-15 15:43 UTC at merge commit `377ab89f8798f870f398312f409a1e11016f1eae`. This is code integration, not proof of perceptual image quality or real provider output.
+- PR #532 (360-degree orbit touch gesture) remains open and draft; it is not merged. Current main contains subsequent pointer-release tap-selection work, so the PR must be rebased/re-integrated before its head can be accepted.
+- PR #529 (Assistant controls/navigation strip) and #530 (Shield UUID boundary tests) remain open drafts on a historical base. Their changes are not considered current-main integration.
+- PR #438 Shield and #439 Flow remain open drafts. They provide defensive contracts and review-request-only UX respectively, not trusted server actor/tenant authorization, durable production event/run state, or independent owner approval.
+- Exact-main GitHub Actions run `49580118667` completed SUCCESS on this exact commit; its full test-and-production-build step succeeded. No test count is inferred from the job summary.
+- Vercel production deployment `dpl_CUuGweMC1HZuuFy3Q6wYWYFL1qhf` is READY and its source SHA exactly matches `9542deebe2d32e078145c317433306fd7ef2d8df`. This establishes deployment readiness, not authenticated browser/device acceptance.
+- Runtime error scan for the selected 24-hour window returned no errors. This is not a complete functional or security audit.
+
+### Capability and release boundary
+- Implemented/integrated: image artifact container/truncation validation; current-main touch tap selection.
+- CI-tested: exact-main quality gate and production build, run `49580118667`.
+- Preview/production deployment state: production deployment READY at the exact main SHA above.
+- Browser/device verified: not established in this cycle.
+- Provider output quality, playable video generation, Flow external execution, Shield live scanning, and Aahana's autonomous worker: not verified and remain gated.
+- No production schema, RLS, grants, Auth settings, secrets, customer data, provider spend, external actions, merge or deployment operation was performed by this cycle.
+
+### Next execution order
+1. Flow/Shield: inspect migration lineage issue and current-main route/persistence integration; retain fail-closed review-only boundaries until trusted identity, tenant scoping, durable state and independent approval are proven.
+2. Self-build: inspect planner/worker implementation and prove durable atomic claims, leases, isolation, owner approval, audit and scheduled trigger before any activation.
+3. Rebase isolated current-main slices for #529/#530/#532 without overwriting author branches; exact-head tests and SHA-matched preview required.
+4. Continue Assistant stream/recovery and file/creative reliability with provider-free fixtures; do not use paid providers.
+5. Universe visual/device acceptance: verify desktop and mid-range Android, no duplicate planetary clustering, reduced-motion and GPU recovery before claiming visual completion.
