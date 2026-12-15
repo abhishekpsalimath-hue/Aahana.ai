@@ -264,6 +264,15 @@ export default function AahanaUniverseEnvironment() {
               color=mix(color,vec3(1.0,.78,.55),max(core,bar*.78));
               color*=1.0-dust*.5;
               structure=max(structure,bar*.9);
+            }else if(${kind.toFixed(1)}<1.5){
+              // Irregular member: broken star-forming knots and uneven filaments.
+              float clouds=n(p*vec2(8.0,13.0)+uSeed*2.0);
+              float knots=smoothstep(.48,.78,clouds)*disk;
+              float filaments=smoothstep(.68,.91,n(p*vec2(23.0,17.0)-uSeed))*disk;
+              structure=knots*.8+filaments*.45;
+              color=mix(vec3(.12,.24,.46),vec3(.64,.38,.82),clouds);
+              color=mix(color,vec3(.98,.64,.48),knots*.72);
+              color+=vec3(.36,.72,.94)*filaments*.4;
             }else if(${kind.toFixed(1)}<2.5){
               // Elliptical member: smooth, old stellar halo with globular-cluster granularity.
               float halo=exp(-r*2.8)*(1.0-smoothstep(.68,1.08,r));
