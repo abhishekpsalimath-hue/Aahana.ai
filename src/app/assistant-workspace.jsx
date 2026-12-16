@@ -25,13 +25,6 @@ const modes = [
   { id: "improve", label: "Improve", hint: "Make it better" },
 ];
 
-const starters = [
-  "Help me think through a difficult decision",
-  "Turn this idea into a clear action plan",
-  "Write something thoughtful and concise",
-  "Help me design an app or website",
-];
-
 function renderInlineMarkdown(value, prefix) {
   const nodes = [];
   const pattern = /([\x60][^\x60\n]+[\x60]|\*\*[^*\n]+\*\*|\*[^*\n]+\*|\[([^\]]+)\]\((https:\/\/[^\s)]+)\))/g;
@@ -1684,19 +1677,6 @@ export default function Home({ userEmail = "", aiEnabled = false }) {
         )}
 
         <div className="welcome">
-          <div className="eyebrow"><span /> YOUR THINKING SPACE</div>
-
-          <div className="mode-row assistance-context" aria-label="Current workspace">
-            <span className="active-mode">Assistance</span>
-            <span className="assistance-context-note">Ask naturally — create, write, research, build and improve in one conversation.</span>
-          </div>
-          <div className="assistance-tool-launchers" role="group" aria-label="Assistance tools">
-            <button type="button" onClick={() => { setMode("build"); setError(""); }}>Build workspace <span aria-hidden="true">↗</span></button>
-            <button type="button" onClick={() => { setMode("create"); setError(""); }}>Creative tools <span aria-hidden="true">✧</span></button>
-            <button type="button" onClick={() => { setPrompt("Research this topic thoroughly, compare reliable sources and summarize the evidence: "); setError(""); }}>Research <span aria-hidden="true">⌕</span></button>
-            <button type="button" onClick={listening ? stopVoiceInput : startVoiceInput} disabled={busy} aria-pressed={listening}>{listening ? "Stop listening" : "Voice"} <span aria-hidden="true">◖</span></button>
-          </div>
-
           {messages.length > 0 && (
             <div className="conversation" aria-live="polite">
               {messages.map((item, index) => (
@@ -1943,20 +1923,7 @@ export default function Home({ userEmail = "", aiEnabled = false }) {
             </div>
           </form>
           {error && <div className="notice error-notice" role="alert">{error}</div>}
-          {!messages.length && (
-            <>
-              <div className="notice">{aiEnabled ? "Your workspace is ready. Send a prompt to begin." : "Your workspace is ready. AI activation is pending billing and connection checks. Prompts are not sent yet."}</div>
-              <div className="starter-grid">
-                {starters.map((item, index) => (
-                  <button className="starter" type="button" key={item} onClick={() => setPrompt(item)}>
-                    <span className="starter-icon">{["◇", "↗", "✎", "⌘"][index]}</span>
-                    <span>{item}</span>
-                    <span className="starter-arrow">↗</span>
-                  </button>
-                ))}
-              </div>
-            </>
-          )}
+          {!messages.length && <div className="notice">{aiEnabled ? "Your workspace is ready. Send a prompt to begin." : "Your workspace is ready. AI activation is pending billing and connection checks. Prompts are not sent yet."}</div>}
         </div>
         <footer className="footer"><span>Aahana</span><span>Thoughtfully made for what’s next.</span><span className="founder-signature">— Abhishekayya Salimath</span></footer>
       </section>
