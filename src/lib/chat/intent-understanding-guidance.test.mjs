@@ -8,6 +8,9 @@ test("general assistance receives everyday-language and context guidance", () =>
   assert.match(guidance, /relevant conversation context/);
   assert.match(guidance, /latest explicit instruction/);
   assert.match(guidance, /safe, reversible assumptions/);
+  assert.match(guidance, /Kannada-English and Hindi-English code-switching/);
+  assert.match(guidance, /Do not mistake a transliterated Kannada or Hindi word/);
+  assert.match(guidance, /Preserve the user's language and script preference/);
 });
 
 test("consequential actions require clarification rather than guessed permission", () => {
