@@ -72,7 +72,7 @@ test("propagates delta handler failures instead of treating them as malformed pr
   const failure = new Error("downstream enqueue failed");
   const parser = createSseContentParser(() => { throw failure; });
   assert.throws(
-    () => parser.push('data: {"choices":[{"delta":{"content":"hello"}}]}\\n\\n'),
+    () => parser.push('data: {"choices":[{"delta":{"content":"hello"}}]}\n\n'),
     (error) => error === failure,
   );
 });
