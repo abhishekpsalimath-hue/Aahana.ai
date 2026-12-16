@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { createClient } from "@/lib/supabase/server";
 import { readBoundedJsonRequest } from "@/lib/http/bounded-json-request.mjs";
+import { validateFlowApprovalSubmission } from "@/lib/flow/approval-decision.mjs";
 
 export async function GET() {
   const supabase = await createClient();
@@ -19,14 +20,11 @@ export async function POST(request) {
   if (authError || !user) return NextResponse.json({ error: "Please sign in." }, { status: 401 });
   const parsedBody = await readBoundedJsonRequest(request, 16 * 1024);
   if (!parsedBody.ok) return NextResponse.json({ error: parsedBody.error }, { status: parsedBody.status });
-  const body = parsedBody.value;
-  const { workflowId, decision, note = "" } = body || {};
-  if (typeof workflowId !== "string" || !["submitted","approved","rejected","revoked"].includes(decision) ||
-      typeof note !== "string" || note.length > 2000) {
-    return NextResponse.json({ error: "Invalid approval decision." }, { status: 400 });
-  }
+  const parsed = validateFlowApprovalSubmission(parsedBody.value);
+  if (!parsed.ok) return NextResponse.json({ error: parsed.error }, { status: 400 });
+  const { workflowId, note } = parsed.value;
   const { data, error } = await supabase.rpc("flow_record_approval", {
-    p_workflow_id: workflowId, p_decision: decision, p_note: note
+    p_workflow_id: workflowId, p_decision: "submitted", p_note: note
   });
   if (error || !data?.approval) {
     const message = error?.code === "P0002" ? "Workflow not found." :
