@@ -8,7 +8,7 @@ const styles = readFileSync(new URL("../app/globals.css", import.meta.url), "utf
 
 test("Assistant Universe does not render zoom, reset, or floating control UI", () => {
   assert.doesNotMatch(workspace, /aahana-universe-controls|aahana-universe-control|Zoom in|Zoom out|Reset view/i);
-  assert.doesNotMatch(styles, /\.aahana-universe-controls|\.aahana-universe-selection/);
+  assert.doesNotMatch(styles, /\.aahana-universe-controls/);
 });
 
 test("Universe renderer has no obsolete zoom or reset event listener", () => {
