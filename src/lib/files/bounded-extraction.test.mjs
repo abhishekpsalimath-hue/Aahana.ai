@@ -62,7 +62,7 @@ test("counts separator characters in the original size across multiple chunks", 
 
 
 test("does not split a supplementary Unicode character at the extraction boundary", () => {
-  const output = createBoundedTextCollector(2);
+  const output = createBoundedTextCollector(1);
   assert.equal(output.append("😀x"), false);
   assert.equal(output.text, "");
   assert.equal(output.length, 0);
