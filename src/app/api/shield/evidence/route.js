@@ -3,12 +3,14 @@ import { createClient } from "@/lib/supabase/server";
 import { readBoundedJsonRequest } from "@/lib/http/bounded-json-request.mjs";
 import { isValidDateOnly } from "@/lib/validation/date-only";
 
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
+
 export async function GET(request) {
   const supabase = await createClient();
   const { data: { user }, error: authError } = await supabase.auth.getUser();
   if (authError || !user) return NextResponse.json({ error: "Please sign in." }, { status: 401 });
   const assessmentId = new URL(request.url).searchParams.get("assessmentId");
-  if (!assessmentId) return NextResponse.json({ error: "Assessment ID required." }, { status: 400 });
+  if (!UUID.test(assessmentId || "")) return NextResponse.json({ error: "A valid assessment ID is required." }, { status: 400 });
   // RLS permits the owner and explicitly authorized reviewers to read evidence.
   // Do not add a client-supplied owner filter here: reviewer accounts differ from owners.
   const { data, error } = await supabase.from("shield_evidence_reviews")
@@ -26,7 +28,7 @@ export async function POST(request) {
   if (!parsedBody.ok) return NextResponse.json({ error: parsedBody.error }, { status: parsedBody.status });
   const body = parsedBody.value;
   const { assessmentId, controlId, reviewStatus, evidenceReference = "", remediationOwner = "", dueDate = null } = body || {};
-  if (typeof assessmentId !== "string" || typeof controlId !== "string" || !/^[a-z0-9_-]{1,100}$/i.test(controlId) ||
+  if (!UUID.test(assessmentId || "") || typeof controlId !== "string" || !/^[a-z0-9_-]{1,100}$/i.test(controlId) ||
       !["not_reviewed","evidence_present","gap_found"].includes(reviewStatus) ||
       typeof evidenceReference !== "string" || evidenceReference.length > 2000 ||
       typeof remediationOwner !== "string" || remediationOwner.length > 120 ||
