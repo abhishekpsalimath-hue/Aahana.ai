@@ -21,13 +21,15 @@ export function createSseContentParser(onDelta, { maxEventChars = 256_000 } = {}
     dataLines = [];
     eventChars = 0;
     if (!data || data === "[DONE]") return;
+    let payload;
     try {
-      const payload = JSON.parse(data);
-      const delta = payload?.choices?.[0]?.delta?.content;
-      if (typeof delta === "string" && delta) onDelta(delta);
+      payload = JSON.parse(data);
     } catch {
       // Ignore provider keepalives, comments, and non-JSON metadata frames.
+      return;
     }
+    const delta = payload?.choices?.[0]?.delta?.content;
+    if (typeof delta === "string" && delta) onDelta(delta);
   };
 
   const handleLine = (line) => {
