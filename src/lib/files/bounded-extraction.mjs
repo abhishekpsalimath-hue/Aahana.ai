@@ -22,7 +22,7 @@ export function createBoundedTextCollector(maxCharacters) {
       accepted = accepted.slice(0, -1);
     }
 
-    if (accepted) text += (separatorLength ? "\\n" : "") + accepted;
+    if (accepted) text += (separatorLength ? "\n" : "") + accepted;
     totalCharacters += chunk.length + separatorLength;
     if (accepted.length < chunk.length || text.length >= maxCharacters) {
       truncated = accepted.length < chunk.length || totalCharacters > text.length;
