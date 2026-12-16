@@ -1692,3 +1692,37 @@ html, body {
 .feedback-history-meta { display: flex; justify-content: space-between; gap: 10px; color: #c4a8ff; font-size: 10px; text-transform: capitalize; }
 .feedback-history-item p { margin: 9px 0; color: #e7dff1; white-space: pre-wrap; overflow-wrap: anywhere; }
 .feedback-history-item small { color: #8e849b; font-size: 9px; text-transform: capitalize; }
+
+
+/* Mobile universe polish: keep the real sky visible behind every workspace layer. */
+@media (max-width: 900px) {
+  html, body, .shell, .shell > .main-panel,
+  .shell > .main-panel > .welcome,
+  .shell > .main-panel > .conversation {
+    background: transparent !important;
+  }
+  .shell > .sidebar {
+    background: transparent !important;
+    border: 0 !important;
+    box-shadow: none !important;
+  }
+  .shell > .main-panel > .topbar {
+    display: none !important;
+  }
+  .shell .space-background {
+    mask-image: none !important;
+    -webkit-mask-image: none !important;
+  }
+}
+
+/* Keep the feedback launcher away from the right-side navigation/action area. */
+.feedback-launcher {
+  left: 18px !important;
+  right: auto !important;
+}
+@media (max-width: 600px) {
+  .feedback-launcher {
+    left: max(14px, env(safe-area-inset-left)) !important;
+    bottom: max(18px, env(safe-area-inset-bottom)) !important;
+  }
+}
