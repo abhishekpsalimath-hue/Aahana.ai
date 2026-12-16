@@ -1726,3 +1726,25 @@ html, body {
     bottom: max(18px, env(safe-area-inset-bottom)) !important;
   }
 }
+
+
+/* Remove the residual mobile black wash: the screenshot traced it to the
+   background painted by .space-background and the solid sidebar treatment. */
+@media (max-width: 900px) {
+  html, body, .shell, .shell > .sidebar, .shell > .main-panel,
+  .shell > .main-panel > .topbar,
+  .shell > .main-panel > .welcome,
+  .shell > .main-panel > .conversation,
+  .shell > .space-background {
+    background: transparent !important;
+    background-color: transparent !important;
+  }
+  .shell > .sidebar {
+    border-color: transparent !important;
+    box-shadow: none !important;
+  }
+  .shell > .space-background {
+    mask-image: none !important;
+    -webkit-mask-image: none !important;
+  }
+}
