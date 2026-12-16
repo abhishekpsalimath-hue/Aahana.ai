@@ -55,3 +55,33 @@ test("reviewer authorization mutations delegate owner checks to server-side RPCs
   assert.match(postRoute, /reviewerId === user\.id/);
   assert.match(deleteRoute, /reviewerId === user\.id/);
 });
+
+const assessmentsRoute = await readFile(new URL("../../app/api/shield/assessments/route.js", import.meta.url), "utf8");
+const verifyRoute = await readFile(new URL("../../app/api/shield/verify/route.js", import.meta.url), "utf8");
+
+test("assessment listing authenticates and scopes owner and reviewer queries to the session", () => {
+  const auth = assessmentsRoute.indexOf("await supabase.auth.getUser()");
+  const ownedQuery = assessmentsRoute.indexOf('supabase.from("shield_assessments")');
+  const ownerFilter = assessmentsRoute.indexOf('.eq("user_id", user.id)', ownedQuery);
+  const grantQuery = assessmentsRoute.indexOf('supabase.from("shield_reviewer_authorizations")');
+  const reviewerFilter = assessmentsRoute.indexOf('.eq("reviewer_id", user.id)', grantQuery);
+  assert.ok(auth >= 0 && ownedQuery > auth && ownerFilter > ownedQuery);
+  assert.ok(grantQuery > ownerFilter && reviewerFilter > grantQuery);
+  assert.doesNotMatch(assessmentsRoute, /\.eq\("(?:user_id|reviewer_id)",\s*(?:body|request|searchParams)/);
+});
+
+test("assessment creation assigns ownership from the authenticated session", () => {
+  const auth = assessmentsRoute.indexOf("await supabase.auth.getUser()");
+  const insert = assessmentsRoute.indexOf('supabase.from("shield_assessments").insert({');
+  const ownerAssignment = assessmentsRoute.indexOf("user_id: user.id", insert);
+  assert.ok(auth >= 0 && insert > auth && ownerAssignment > insert);
+  assert.doesNotMatch(assessmentsRoute, /user_id:\s*body\./);
+});
+
+test("independent verification authenticates, validates evidence UUID, then calls the guarded RPC", () => {
+  const auth = verifyRoute.indexOf("await supabase.auth.getUser()");
+  const validation = verifyRoute.indexOf('!UUID.test(evidenceReviewId || "")');
+  const rpc = verifyRoute.indexOf('supabase.rpc("record_shield_independent_verification"');
+  assert.ok(auth >= 0 && validation > auth && rpc > validation);
+  assert.match(verifyRoute, /status: denied \? 403 : 500/);
+});
