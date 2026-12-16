@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { createClient } from "@/lib/supabase/server";
-import { parseVideoGenerationInput, validateVideoReferenceImage, hasCompletedVideoProviderResult, parseTrustedVideoArtifactUrl } from "@/lib/creative/video-generation.mjs";
+import { parseVideoGenerationInput, validateVideoReferenceImage, hasCompletedVideoProviderResult, parseTrustedVideoArtifactUrl, getVideoProviderHttpStatus } from "@/lib/creative/video-generation.mjs";
 import { resolveVideoProvider, validateVideoProviderRequest } from "@/lib/creative/video-provider-registry.mjs";
 import { getVideoGenerationReadiness } from "@/lib/creative/video-generation-readiness.mjs";
 import { readBoundedRequestBody, readBoundedResponseJson } from "@/lib/http/bounded-request-body.mjs";
@@ -163,7 +163,7 @@ export async function POST(request) {
       const providerStatus = response.status;
       // Preserve actionable provider billing failures so the client can explain
       // the block accurately instead of flattening HTTP 402 into a generic 502.
-      const status = providerStatus === 402 ? 402 : providerStatus === 429 ? 429 : providerStatus >= 500 ? 503 : 502;
+      const status = getVideoProviderHttpStatus(providerStatus);
       console.error("Aahana video provider request failed:", {
         status: providerStatus,
         providerState: result?.state || "unknown",
