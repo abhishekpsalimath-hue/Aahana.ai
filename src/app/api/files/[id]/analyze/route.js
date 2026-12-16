@@ -8,6 +8,7 @@ import { hasExpectedFileSignature } from "@/lib/files/file-signature.mjs";
 import { normalizeExtractedDocumentText, normalizeSpreadsheetCellText } from "@/lib/files/document-text-normalization.mjs";
 import { formatPdfPageText, joinPdfTextItems } from "@/lib/files/pdf-page-provenance.mjs";
 import { formatSpreadsheetRow } from "@/lib/files/spreadsheet-row-format.mjs";
+import { describeSpreadsheetCellValue } from "@/lib/files/spreadsheet-cell-value.mjs";
 
 export const runtime = "nodejs";
 export const maxDuration = 30;
@@ -104,7 +105,7 @@ export async function POST(_request, { params }) {
           const cells = [];
           for (let columnNumber = 1; columnNumber <= columnLimit; columnNumber++) {
             const cell = row.getCell(columnNumber);
-            const value = cell.text || (cell.value == null ? "" : String(cell.value));
+            const value = describeSpreadsheetCellValue(cell.value, cell.text);
             cells.push({ columnNumber, value: normalizeSpreadsheetCellText(value) });
           }
           const formattedRow = formatSpreadsheetRow(rowNumber, cells);
