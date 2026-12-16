@@ -38,3 +38,18 @@ test("handles empty and non-string inputs", () => {
   assert.equal(htmlToStructuredDocumentText(null), "");
   assert.equal(htmlToStructuredDocumentText("<table></table>"), "");
 });
+
+test("retains readable text from partially malformed DOCX table HTML", () => {
+  const html = "<table><tr><td><p>Alpha <strong>bold</td><td>Beta</tr>";
+  assert.equal(
+    htmlToStructuredDocumentText(html),
+    "[TABLE ROW] Alpha bold | Beta",
+  );
+});
+
+test("leaves unknown and invalid numeric entities intact", () => {
+  assert.equal(
+    htmlToStructuredDocumentText("<p>A &unknown; B &#xZZ; C &#1114112;</p>"),
+    "A &unknown; B &#xZZ; C &#1114112;",
+  );
+});
