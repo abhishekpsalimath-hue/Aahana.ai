@@ -9,6 +9,7 @@ import { normalizeExtractedDocumentText, normalizeSpreadsheetCellText } from "@/
 import { formatPdfPageText, joinPdfTextItems } from "@/lib/files/pdf-page-provenance.mjs";
 import { formatSpreadsheetRow } from "@/lib/files/spreadsheet-row-format.mjs";
 import { describeSpreadsheetCellValue } from "@/lib/files/spreadsheet-cell-value.mjs";
+import { htmlToStructuredDocumentText } from "@/lib/files/docx-structured-text.mjs";
 
 export const runtime = "nodejs";
 export const maxDuration = 30;
@@ -89,8 +90,8 @@ export async function POST(_request, { params }) {
       extractionTruncated = output.truncated || pageLimitReached;
       extractionCharacterCount = output.totalCharacters;
     } else if (file.mime_type === "application/vnd.openxmlformats-officedocument.wordprocessingml.document") {
-      const parsed = await mammoth.extractRawText({ buffer });
-      extracted = parsed.value || "";
+      const parsed = await mammoth.convertToHtml({ buffer });
+      extracted = htmlToStructuredDocumentText(parsed.value || "");
     } else if (file.mime_type === XLSX_TYPE) {
       const workbook = new ExcelJS.Workbook();
       await workbook.xlsx.load(buffer);
