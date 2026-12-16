@@ -2,7 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 
-const route = await readFile(new URL("../../app/api/flow/runs/route.js", import.meta.url), "utf8");
+const route = await readFile(new URL("./route.js", import.meta.url), "utf8");
 
 function ordered(source, fragments) {
   let cursor = -1;
