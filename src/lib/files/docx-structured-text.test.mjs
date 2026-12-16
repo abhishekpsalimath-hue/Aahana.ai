@@ -10,6 +10,22 @@ test("preserves DOCX table rows and separates cell values", () => {
   );
 });
 
+test("preserves separate paragraphs within one table cell", () => {
+  const html = "<table><tr><td><p>First paragraph</p><p>Second paragraph</p></td><td><p>Next cell</p></td></tr></table>";
+  assert.equal(
+    htmlToStructuredDocumentText(html),
+    "[TABLE ROW] First paragraph\nSecond paragraph | Next cell",
+  );
+});
+
+test("preserves explicit line breaks within a table cell", () => {
+  const html = "<table><tr><td>Line one<br/>Line two</td><td>Other cell</td></tr></table>";
+  assert.equal(
+    htmlToStructuredDocumentText(html),
+    "[TABLE ROW] Line one\nLine two | Other cell",
+  );
+});
+
 test("decodes named and numeric entities without losing ordinary text", () => {
   assert.equal(
     htmlToStructuredDocumentText("<p>R&amp;D &lt;draft&gt; &#49; &#x32;</p>"),
