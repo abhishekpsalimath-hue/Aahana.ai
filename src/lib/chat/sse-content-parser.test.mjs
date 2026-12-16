@@ -67,3 +67,12 @@ test("rejects invalid SSE event limits", () => {
   assert.throws(() => createSseContentParser(() => {}, { maxEventChars: 0 }), /positive safe integer/);
   assert.throws(() => createSseContentParser(() => {}, { maxEventChars: Number.MAX_SAFE_INTEGER + 1 }), /positive safe integer/);
 });
+
+test("propagates delta handler failures instead of treating them as malformed provider JSON", () => {
+  const failure = new Error("downstream enqueue failed");
+  const parser = createSseContentParser(() => { throw failure; });
+  assert.throws(
+    () => parser.push('data: {"choices":[{"delta":{"content":"hello"}}]}\\n\\n'),
+    (error) => error === failure,
+  );
+});
