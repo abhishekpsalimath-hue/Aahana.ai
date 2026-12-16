@@ -13,12 +13,17 @@ export function htmlToStructuredDocumentText(html) {
 
   const text = html
     .replace(/(<t[dh]\b[^>]*>)([\s\S]*?)(<\/t[dh]\s*>)/gi, (_, open, cell, close) =>
-      open + cell.replace(/<\/?p\b[^>]*>/gi, "") + close)
+      open + cell
+        .replace(/<p\b[^>]*>/gi, "")
+        .replace(/<\/p\s*>/gi, "<br>") + close)
     .replace(/<br\s*\/?\s*>/gi, "\n")
     .replace(/<tr\b[^>]*>/gi, "\n[TABLE ROW] ")
     .replace(/<\/t[dh]\s*>/gi, " | ")
     .replace(/<\/(?:p|h[1-6]|li|div|tr|table)\s*>/gi, "\n")
     .replace(/<[^>]*>/g, "")
+    // Collapse whitespace before a cell separator without consuming the
+    // newline after the separator; that newline may mark the next table row.
+    .replace(/\n[ \t]*\|[ \t]*/g, " | ")
     .replace(/&(#x[0-9a-f]+|#\d+|[a-z]+);/gi, (entity, code) => {
       if (code[0] !== "#") return NAMED_ENTITIES[code.toLowerCase()] ?? entity;
       const hex = code[1]?.toLowerCase() === "x";
