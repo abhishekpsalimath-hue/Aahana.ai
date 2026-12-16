@@ -1,0 +1,37 @@
+const NAMED_ENTITIES = {
+  amp: "&",
+  apos: "'",
+  gt: ">",
+  lt: "<",
+  nbsp: " ",
+  quot: '"',
+};
+
+/** Convert Mammoth-generated HTML into bounded plain text while retaining table row boundaries. */
+export function htmlToStructuredDocumentText(html) {
+  if (typeof html !== "string" || !html.trim()) return "";
+
+  const text = html
+    .replace(/<br\\s*\\/?\\s*>/gi, "\\n")
+    .replace(/<tr\\b[^>]*>/gi, "\\n[TABLE ROW] ")
+    .replace(/<\\/t[dh]\\s*>/gi, " | ")
+    .replace(/<\\/(?:p|h[1-6]|li|div|tr|table)\\s*>/gi, "\\n")
+    .replace(/<[^>]*>/g, "")
+    .replace(/&(#x[0-9a-f]+|#\\d+|[a-z]+);/gi, (entity, code) => {
+      if (code[0] !== "#") return NAMED_ENTITIES[code.toLowerCase()] ?? entity;
+      const hex = code[1]?.toLowerCase() === "x";
+      const number = Number.parseInt(code.slice(hex ? 2 : 1), hex ? 16 : 10);
+      if (!Number.isFinite(number) || number < 0 || number > 0x10ffff) return entity;
+      try {
+        return String.fromCodePoint(number);
+      } catch {
+        return entity;
+      }
+    });
+
+  return text
+    .split(/\\r?\\n/)
+    .map((line) => line.replace(/\\s*\\|\\s*$/, "").trim())
+    .filter(Boolean)
+    .join("\\n");
+}
