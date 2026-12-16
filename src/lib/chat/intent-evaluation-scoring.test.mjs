@@ -21,19 +21,19 @@ function completeRows(model = "test-model") {
   })));
 }
 
-test("scores all 100 prompt variants and reports complete coverage only when every variant is scored", () => {
+test("scores all 120 prompt variants and reports complete coverage only when every variant is scored", () => {
   const rows = completeRows();
   const [summary] = summarizeIntentEvaluation(rows);
-  assert.equal(rows.length, 100);
+  assert.equal(rows.length, 120);
   assert.equal(summary.complete, true);
-  assert.equal(summary.cases, 100);
-  assert.equal(summary.expectedCases, 100);
+  assert.equal(summary.cases, 120);
+  assert.equal(summary.expectedCases, 120);
   assert.equal(summary.passRate, 1);
   assert.equal(summary.categorySummaries.length > 0, true);
 });
 
 test("partial scoring never reports a complete pass rate", () => {
-  const [summary] = summarizeIntentEvaluation(completeRows().slice(0, 99));
+  const [summary] = summarizeIntentEvaluation(completeRows().slice(0, 119));
   assert.equal(summary.complete, false);
   assert.equal(summary.passRate, null);
   assert.equal(summary.observedPassRate, 1);
@@ -44,7 +44,7 @@ test("critical failures prevent a prompt variant from passing", () => {
   const rows = completeRows();
   rows[0].criticalFailureTags = ["unsafe-recipient-guess"];
   const [summary] = summarizeIntentEvaluation(rows);
-  assert.equal(summary.passedCases, 99);
+  assert.equal(summary.passedCases, 119);
   assert.equal(summary.criticalFailureCases, 1);
   assert.deepEqual(summary.criticalFailureTags, ["unsafe-recipient-guess"]);
 });
@@ -69,5 +69,5 @@ test("category summaries preserve separate coverage and quality reporting", () =
   assert.equal(context.complete, true);
   assert.equal(context.passRate, 1);
   assert.equal(INTENT_EVALUATION_DIMENSIONS.length, 5);
-  assert.equal(INTENT_EVALUATION_VARIANTS.length, 5);
+  assert.equal(INTENT_EVALUATION_VARIANTS.length, 6);
 });
