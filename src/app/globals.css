@@ -1635,7 +1635,7 @@ html, body {
 }
 
 
-.aahana-universe-selection{max-width:132px;font-size:11px}.aahana-universe-controls button{min-width:28px;height:28px}}
+.aahana-universe-selection{max-width:132px;font-size:11px}
 
 /* Account recovery actions: compact, visible and keyboard accessible. */
 .auth-inline-link{display:flex;justify-content:flex-end;margin-top:-5px;margin-bottom:2px;font-size:11px}
