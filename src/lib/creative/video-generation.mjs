@@ -7,6 +7,13 @@ export const MAX_VIDEO_DURATION_SECONDS = 15;
 export const VIDEO_ASPECT_RATIOS = Object.freeze(["1:1", "16:9", "9:16", "4:3", "3:4", "3:2", "2:3"]);
 export const VIDEO_RESOLUTIONS = Object.freeze(["480p", "720p"]);
 
+export function getVideoProviderHttpStatus(providerStatus) {
+  if (providerStatus === 402) return 402;
+  if (providerStatus === 429) return 429;
+  if (providerStatus >= 500) return 503;
+  return 502;
+}
+
 export function getVideoGenerationErrorMessage(status, fallback = "Could not generate the video.") {
   if (status === 402) return "Video generation is temporarily unavailable because the video provider has insufficient billing credits. No video was generated or saved. Your reference image is still available in the composer; please try again only after the workspace billing balance is restored.";
   return typeof fallback === "string" && fallback.trim() ? fallback : "Could not generate the video.";
