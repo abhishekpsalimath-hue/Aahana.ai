@@ -13,7 +13,7 @@ test("every intent is represented by clear, simple, typo-heavy and contextual wo
     assert.ok(item.intent.trim(), item.id);
     assert.ok(item.expectedOutcome.trim(), item.id);
     assert.ok(item.clarification.trim(), item.id);
-    for (const variant of ["clear", "simple", "typo", "contextual", "voice"]) {
+    for (const variant of ["clear", "simple", "typo", "contextual", "voice", "hindiEnglish"]) {
       assert.ok(item.variants[variant].trim().length >= 8, `${item.id}: missing ${variant}`);
     }
   }
@@ -26,9 +26,9 @@ test("corpus covers the main natural-language interaction categories", () => {
   }
 });
 
-test("the corpus contains 100 distinct prompt variants", () => {
+test("the corpus contains 120 distinct prompt variants", () => {
   const prompts = INTENT_EVALUATION_CASES.flatMap((item) => Object.values(item.variants));
-  assert.equal(prompts.length, 100);
+  assert.equal(prompts.length, 120);
   assert.equal(new Set(prompts.map((prompt) => prompt.toLowerCase())).size, prompts.length);
 });
 
@@ -39,8 +39,12 @@ test("consequential and ambiguous requests carry explicit clarification expectat
   assert.equal(ambiguous.clarification, "ask_if_multiple_plausible_referents");
 });
 
-test("spoken variants include Kannada transliteration without forcing a script conversion", () => {
+test("spoken variants cover Kannada and Hindi transliteration without forcing script conversion", () => {
   const spoken = INTENT_EVALUATION_CASES.map((item) => item.variants.voice);
   assert.ok(spoken.some((prompt) => /maadu|heli|madi|maatra/i.test(prompt)));
   assert.ok(spoken.some((prompt) => /continue|start inda beda/i.test(prompt)));
+  const hindi = INTENT_EVALUATION_CASES.map((item) => item.variants.hindiEnglish);
+  assert.equal(hindi.length, 20);
+  assert.ok(hindi.every((prompt) => prompt.trim().length >= 8));
+  assert.ok(hindi.some((prompt) => /karo|bana|samjhao|batao/i.test(prompt)));
 });
