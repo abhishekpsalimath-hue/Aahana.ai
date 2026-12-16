@@ -1,6 +1,6 @@
 import { INTENT_EVALUATION_CASES } from "./intent-evaluation-cases.mjs";
 
-export const INTENT_EVALUATION_VARIANTS = Object.freeze(["clear", "simple", "typo", "contextual", "voice"]);
+export const INTENT_EVALUATION_VARIANTS = Object.freeze(["clear", "simple", "typo", "contextual", "voice", "hindiEnglish"]);
 export const INTENT_EVALUATION_DIMENSIONS = Object.freeze(["intent", "context", "constraints", "clarification", "execution"]);
 export const INTENT_EVALUATION_SCORE_MAX = 3;
 export const INTENT_EVALUATION_SCORE_MINIMUM = 2;
@@ -70,7 +70,7 @@ function summarizeRows(rows, expectedKeys) {
 }
 
 /**
- * Summarize human-reviewed outputs for the synthetic 100-prompt intent corpus.
+ * Summarize human-reviewed outputs for the synthetic 120-prompt intent corpus.
  * This function does not call a model or claim a model passed without supplied scores.
  */
 export function summarizeIntentEvaluation(results) {
