@@ -78,3 +78,72 @@ Historical evidence is preserved as historical evidence; it is not represented a
 - Preserved writable legacy IDs: 24/24.
 - Archived protected Student Mode record: 1, not writable.
 - Active workstreams: Creative Intelligence, Sign-in and account journeys, Core Assistant, Files and documents, Multilingual and voice, Aahana self-build, Assistance experience, Universe, Aahana Flow, Aahana Shield.
+
+
+## Execution reconciliation — 2026-12-15 22:14 IST
+
+This is a repository-side engineering cycle. It is not evidence that Aahana's private in-product worker persisted, claimed, or executed these assignments.
+
+### Exact current baseline
+- `main`: `9542deebe2d32e078145c317433306fd7ef2d8df` — `refactor(universe): resolve tap selection on pointer release`.
+- Active assignment records: 50 unique stable IDs (50 table rows); reserve records: 50 unique IDs, disjoint from active IDs. No assignment was promoted because none completed its full acceptance criteria with all required runtime/browser evidence.
+- Protected `STUDENT-01` remains archived only; no Student Mode files or behaviour were changed.
+- PR #531 (image-container truncation validation) merged 2026-12-15 15:43 UTC at merge commit `377ab89f8798f870f398312f409a1e11016f1eae`. This is code integration, not proof of perceptual image quality or real provider output.
+- PR #532 (360-degree orbit touch gesture) remains open and draft; it is not merged. Current main contains subsequent pointer-release tap-selection work, so the PR must be rebased/re-integrated before its head can be accepted.
+- PR #529 (Assistant controls/navigation strip) and #530 (Shield UUID boundary tests) remain open drafts on a historical base. Their changes are not considered current-main integration.
+- PR #438 Shield and #439 Flow remain open drafts. They provide defensive contracts and review-request-only UX respectively, not trusted server actor/tenant authorization, durable production event/run state, or independent owner approval.
+- Exact-main GitHub Actions run `49580118667` completed SUCCESS on this exact commit; its full test-and-production-build step succeeded. No test count is inferred from the job summary.
+- Vercel production deployment `dpl_CUuGweMC1HZuuFy3Q6wYWYFL1qhf` is READY and its source SHA exactly matches `9542deebe2d32e078145c317433306fd7ef2d8df`. This establishes deployment readiness, not authenticated browser/device acceptance.
+- Runtime error scan for the selected 24-hour window returned no errors. This is not a complete functional or security audit.
+
+### Capability and release boundary
+- Implemented/integrated: image artifact container/truncation validation; current-main touch tap selection.
+- CI-tested: exact-main quality gate and production build, run `49580118667`.
+- Preview/production deployment state: production deployment READY at the exact main SHA above.
+- Browser/device verified: not established in this cycle.
+- Provider output quality, playable video generation, Flow external execution, Shield live scanning, and Aahana's autonomous worker: not verified and remain gated.
+- No production schema, RLS, grants, Auth settings, secrets, customer data, provider spend, external actions, merge or deployment operation was performed by this cycle.
+
+### Next execution order
+1. Flow/Shield: inspect migration lineage issue and current-main route/persistence integration; retain fail-closed review-only boundaries until trusted identity, tenant scoping, durable state and independent approval are proven.
+2. Self-build: inspect planner/worker implementation and prove durable atomic claims, leases, isolation, owner approval, audit and scheduled trigger before any activation.
+3. Rebase isolated current-main slices for #529/#530/#532 without overwriting author branches; exact-head tests and SHA-matched preview required.
+4. Continue Assistant stream/recovery and file/creative reliability with provider-free fixtures; do not use paid providers.
+5. Universe visual/device acceptance: verify desktop and mid-range Android, no duplicate planetary clustering, reduced-motion and GPU recovery before claiming visual completion.
+
+
+## Hourly reconciliation — 2026-12-16 03:05 IST
+
+### Exact current-main evidence
+- Current `main`: `9a4efe91bd10f868444bd923ee90449a4b4ec5c3` (commit message: `test(universe): ensure invalid touch releases do not select`).
+- GitHub Actions push workflow run `49615682753`: completed successfully; its `Tests and production build` job and full test/build step both succeeded on that exact SHA.
+- Vercel Production deployment `dpl_AnoorzZdTcPhmYnsU1QEL8krE7y5`: `READY`, target `production`, branch `main`, exact commit SHA `9a4efe91bd10f868444bd923ee90449a4b4ec5c3`. Deployment URL: https://aahana-4x49evbq9-abhishekpsalimath-8291s-projects.vercel.app
+- Vercel runtime error scan for the selected 24-hour window: no runtime errors found.
+- This establishes CI/build and deployment readiness only; it does not establish authenticated browser or physical-device acceptance.
+
+### Queue reconciliation
+- Active ledger: 50 assignment rows, 50 unique stable IDs.
+- Reserve ledger: 50 assignment rows, 50 unique stable IDs.
+- Cross-queue overlap: 0.
+- Both counts were read from the canonical files on current `main`; this PR branch does not change either queue's task membership.
+- No task promoted to `verified`: no new task met all required exact-head and runtime/browser acceptance gates.
+- Repository ledger remains separate from the in-product `daily-autonomous-backlog` / `daily-autonomous-work-batch` and from actual worker task persistence/execution.
+
+### Current PR ownership and blockers
+- PR #532 (Universe touch-orbit gesture) remains an open draft on head `1b6734e3227f6c9a14676f7dac4729f5826dc62b`, based on `19b9aa9e29548c0c43933f284c598ad924714a3e`; it is not current-main based. Preserve its author branch; rebuild only in a separately scoped integration branch after path/conflict review.
+- PR #535 (XLSX formula/cached-value provenance) remains an open draft on head `89de806a9f181d087f1bacf0aa117ff54be4f7ea`, based on `51eb6919c888f207fcbd34f00a55f25956588b64`; exact-head interactive checks were previously reported, but this cycle did not independently establish a fresh current-head preview or browser acceptance.
+- PRs #438/#439 remain domain-contract and review-request-only work respectively, not live Shield authorization or executable Flow.
+- Migration recovery issue #470 remains open. Current repository migration folder contains 22 timestamped SQL migrations plus one migration test file; this listing alone does not resolve the reported mismatch with the 42-version Production ledger. No SQL was fabricated, replayed or applied.
+- Worker PRs #462/#465 remain gated by isolated Preview database/configuration, atomic durable lifecycle, approved execution caps and a real safe end-to-end task with durable event evidence. Worker remains disabled/unverified.
+
+### Work completed in this reconciliation
+- Re-read both canonical queue files and verified counts, uniqueness and disjoint IDs.
+- Re-read current-main commit, exact-main workflow run/jobs, current production deployment SHA/state, selected runtime error scan, open PR inventory, migration recovery issue #470, and Flow/Shield/self-build PR descriptions.
+- No application code, production schema, RLS, grants, Auth, secrets, customer data, feature flags, paid provider, external action, merge or deployment configuration was changed.
+- No product assignment is claimed as newly implemented or verified by this documentation reconciliation.
+
+### Next execution order
+1. Continue migration-lineage recovery using authoritative historical SQL artifacts and a disposable PostgreSQL replay only; do not touch Production.
+2. Keep Flow and Shield fail-closed until trusted actor/tenant identity, independent reviewer authorization, durable state and current-main route tests are proven.
+3. Keep the self-build worker disabled until dedicated isolated Preview infrastructure and one safe durable end-to-end task are evidenced.
+4. Select an independent current-main code task only after its source paths are audited against open PR ownership; require focused tests and exact-head CI.
