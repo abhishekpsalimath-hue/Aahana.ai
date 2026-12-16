@@ -960,7 +960,12 @@ export default function Home({ userEmail = "", aiEnabled = false }) {
         signal: controller.signal,
       });
       const result = await response.json().catch(() => ({}));
-      if (!response.ok) throw new Error(result.error || "Could not generate the video.");
+      if (!response.ok) {
+        if (response.status === 402) {
+          throw new Error("Video generation is temporarily unavailable because the video provider has insufficient billing credits. No video was generated or saved. Your reference image is still available in the composer; please try again only after the workspace billing balance is restored.");
+        }
+        throw new Error(result.error || "Could not generate the video.");
+      }
       if (typeof result.videoUrl !== "string" || !result.videoUrl.startsWith("https://")) {
         throw new Error("The video provider returned an invalid video address.");
       }
