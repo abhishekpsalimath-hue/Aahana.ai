@@ -66,6 +66,13 @@ export function isImageGenerationRequest(value) {
 export function isImageEditRequest(value) {
   const text = String(value || "").trim();
   if (!text) return false;
+
+  // This classifier is called only when a reference image is already attached
+  // or selected. Short enhancement commands must invoke the image editor.
+  if (/^(?:please\s+)?(?:enhance|improve|upscale|restore|retouch|sharpen|clean\s*up)(?:\s+(?:this|the|my)?\s*(?:image|photo|picture))?[.!]?$/i.test(text)) return true;
+  if (/\b(?:enhance|improve|upscale|restore|retouch|clean\s*up)\b[\s\S]{0,70}\b(?:image|photo|picture|it|this|attached)\b/i.test(text)) return true;
+  if (/\b(?:make\s+(?:this|it)\s+better|make\s+(?:this|the)\s+(?:image|photo|picture)\s+clearer|fix\s+(?:this|the)\s+(?:image|photo|picture))\b/i.test(text)) return true;
+
   const visualTarget = /\b(?:background|foreground|lighting|light|shadow|color|colour|sky|moon|sun|clouds?|mountains?|stars?|water|ocean|hair|clothes|outfit|face|eyes|skin|object|person|subject|trident|gada|jewelry|ornaments?|composition|framing|camera|texture|style)\b/i;
   const editAction = /\b(?:change|replace|remove|add|adjust|edit|modify|transform|put|move|brighten|darken|blur|sharpen|crop|recolor|restyle)\b/i;
   return (editAction.test(text) && visualTarget.test(text)) ||
