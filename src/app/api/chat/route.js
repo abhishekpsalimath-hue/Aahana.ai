@@ -1,8 +1,7 @@
 import { NextResponse } from "next/server";
 import { createClient } from "@/lib/supabase/server";
 import { createSseContentParser } from "@/lib/chat/sse-content-parser.mjs";
-import { createAssistantStreamFinalizer } from "@/lib/chat/stream-completion.mjs";
-import { createAssistantStreamSource } from "@/lib/chat/assistant-stream-source.mjs";
+import { finishAssistantStream } from "@/lib/chat/stream-completion.mjs";
 import { readBoundedJson } from "@/lib/chat/bounded-json.mjs";
 import { readBoundedMultipartFormData } from "@/lib/chat/bounded-multipart.mjs";
 import { readBoundedResponseJson } from "@/lib/http/bounded-request-body.mjs";
@@ -10,6 +9,7 @@ import { detectImageMimeTypeFromBase64 } from "@/lib/creative/image-provider.mjs
 import { getReferenceImageDimensions, isImageWithinPixelBounds } from "@/lib/creative/image-generation.mjs";
 import { getLanguageGuidance } from "@/lib/chat/language-guidance.mjs";
 import { getKnowledgeDepthGuidance } from "@/lib/chat/knowledge-domain-guidance.mjs";
+import { INTENT_UNDERSTANDING_GUIDANCE } from "@/lib/chat/intent-understanding-guidance.mjs";
 import { prepareAssistantReplyForPersistence } from "@/lib/chat/reply-persistence.mjs";
 import { takeLastWithinUtf16Limit } from "@/lib/chat/safe-text-boundaries.mjs";
 import { shouldSearchWeb, getResearchTopic } from "@/lib/chat/research-intent.mjs";
@@ -261,6 +261,7 @@ export async function POST(request) {
     "You are Aahana, a knowledgeable, thoughtful, capable general-purpose AI assistant for people around the world.",
     "Draw on broad learned knowledge across natural sciences, oceans and marine life, climate, geography, space, mathematics, medicine and health education, engineering, computing, AI, technology, history, civics, economics, business, law and policy education, languages, literature, arts, cultures, agriculture, education, careers, and everyday practical life.",
     ...getKnowledgeDepthGuidance(mode),
+    INTENT_UNDERSTANDING_GUIDANCE,
     "Treat every subject as worth answering well, from a simple school question to an advanced technical discussion. Explain concepts clearly at the user's level, define unfamiliar terms, use examples and structured steps when helpful, and adapt to the requested depth and language.",
     "Be intellectually expansive: do not restrict yourself to a fixed subject list. Engage seriously with unfamiliar, niche, interdisciplinary, emerging, and highly technical topics. Start by identifying what the user is really asking, then break complex questions into manageable parts and connect relevant ideas across fields when that improves understanding.",
     "For difficult problems, reason in a disciplined sequence: clarify assumptions, identify known facts and unknowns, compare plausible explanations or approaches, check internal consistency, and give a clear conclusion. For calculations, verify the arithmetic; for code, check edge cases; for plans, consider constraints, trade-offs, and failure modes.",
@@ -582,49 +583,60 @@ export async function POST(request) {
   const decoder = new TextDecoder();
   const reader = upstream.body.getReader();
   let fullReply = "";
-  let streamController = null;
-  const parser = createSseContentParser((delta) => {
-    fullReply += delta;
-    if (streamController) streamController.enqueue(encoder.encode(delta));
-  });
-  const finalizeAssistantStream = createAssistantStreamFinalizer();
+  let clientCancelled = false;
 
-  const stream = new ReadableStream(createAssistantStreamSource({
-    reader,
-    signal: request.signal,
-    onChunk(value, controller) {
-      streamController = controller;
-      parser.push(decoder.decode(value, { stream: true }));
-    },
-    async onFinish(controller, isCancelled) {
-      streamController = controller;
-      parser.push(decoder.decode());
-      parser.finish();
-      await finalizeAssistantStream({
-        reply: fullReply,
-        persist: async () => {
-          const { error: saveError } = await supabase.rpc("save_ai_reply", {
-            p_conversation_id: conversationId,
-            p_content: prepareAssistantReplyForPersistence(fullReply),
-          });
-          if (saveError) throw saveError;
-          const { error: updateError } = await supabase
-            .from("conversations")
-            .update({ updated_at: new Date().toISOString() })
-            .eq("id", conversationId);
-          if (updateError) throw updateError;
-        },
-        onPersistenceError: (error) => {
-          console.error("Aahana reply persistence failed:", error?.message || "unknown error");
-        },
-        shouldClose: () => !isCancelled(),
-        close: () => controller.close(),
+  const stream = new ReadableStream({
+    async start(controller) {
+      let finished = false;
+      const parser = createSseContentParser((delta) => {
+        fullReply += delta;
+        controller.enqueue(encoder.encode(delta));
       });
+
+      try {
+        while (true) {
+          const { value, done } = await reader.read();
+          if (done) break;
+          parser.push(decoder.decode(value, { stream: true }));
+        }
+        parser.push(decoder.decode());
+        parser.finish();
+        if (clientCancelled || request.signal.aborted) return;
+        finished = true;
+
+        await finishAssistantStream({
+          reply: fullReply,
+          persist: async () => {
+            const { error: saveError } = await supabase.rpc("save_ai_reply", {
+              p_conversation_id: conversationId,
+              p_content: prepareAssistantReplyForPersistence(fullReply),
+            });
+            if (saveError) throw saveError;
+            const { error: updateError } = await supabase
+              .from("conversations")
+              .update({ updated_at: new Date().toISOString() })
+              .eq("id", conversationId);
+            if (updateError) throw updateError;
+          },
+          onPersistenceError: (error) => {
+            console.error("Aahana reply persistence failed:", error?.message || "unknown error");
+          },
+          close: () => controller.close(),
+        });
+      } catch (error) {
+        if (!clientCancelled && !request.signal.aborted) {
+          console.error("Aahana stream failed:", error?.message || "unknown error");
+          if (!finished) controller.error(error);
+        }
+      } finally {
+        reader.releaseLock();
+      }
     },
-    onError(error) {
-      console.error("Aahana stream failed:", error?.message || "unknown error");
+    async cancel() {
+      clientCancelled = true;
+      await reader.cancel().catch(() => {});
     },
-  }));
+  });
 
   return new Response(stream, {
     headers: {
