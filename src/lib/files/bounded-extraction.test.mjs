@@ -59,3 +59,22 @@ test("counts separator characters in the original size across multiple chunks", 
   assert.equal(output.length, 13);
   assert.equal(output.truncated, false);
 });
+
+
+test("does not split a supplementary Unicode character at the extraction boundary", () => {
+  const output = createBoundedTextCollector(1);
+  assert.equal(output.append("😀x"), false);
+  assert.equal(output.text, "");
+  assert.equal(output.length, 0);
+  assert.equal(output.totalCharacters, 3);
+  assert.equal(output.truncated, true);
+});
+
+test("preserves complete Unicode characters when truncation follows them", () => {
+  const output = createBoundedTextCollector(3);
+  assert.equal(output.append("a😀x"), false);
+  assert.equal(output.text, "a😀");
+  assert.equal(output.length, 3);
+  assert.equal([...output.text].length, 2);
+  assert.equal(output.truncated, true);
+});
