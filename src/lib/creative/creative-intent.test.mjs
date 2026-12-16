@@ -39,6 +39,22 @@ test("does not mistake unrelated conversation for image editing", () => {
   assert.equal(isImageEditRequest("Explain the background of this story"), false);
 });
 
+test("routes short attached-image enhancement commands to reference editing", () => {
+  for (const prompt of [
+    "Enhance",
+    "Enhance this image",
+    "Please enhance the picture",
+    "Improve this photo",
+    "Upscale this image",
+    "Restore this picture",
+    "Retouch",
+    "Clean up this photo",
+    "Make this image clearer",
+    "Make this better",
+    "Fix this picture",
+  ]) assert.equal(isImageEditRequest(prompt), true, prompt);
+});
+
 
 test("recognizes direct natural-language video creation requests", () => {
   for (const prompt of [
