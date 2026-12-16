@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { parseVideoGenerationInput, validateVideoReferenceImage, hasCompletedVideoProviderResult, parseTrustedVideoArtifactUrl, MAX_VIDEO_REFERENCE_IMAGE_BYTES } from "./video-generation.mjs";
+import { parseVideoGenerationInput, validateVideoReferenceImage, hasCompletedVideoProviderResult, parseTrustedVideoArtifactUrl, getVideoGenerationErrorMessage, MAX_VIDEO_REFERENCE_IMAGE_BYTES } from "./video-generation.mjs";
 import { buildVideoContinuityPrompt } from "./creative-director.mjs";
 
 test("defaults to a five-second 480p widescreen video", () => {
@@ -208,4 +208,13 @@ test("exposes saved video file metadata only for a persisted MP4 artifact", asyn
   assert.equal(getPersistedVideoFile({ persisted: true, file: { ...file, id: " " } }), null);
   assert.equal(getPersistedVideoFile({ persisted: true, file: { ...file, mime_type: "text/plain" } }), null);
   assert.equal(getPersistedVideoFile({ persisted: true, file: { ...file, original_filename: "other.mp4" } }), null);
+});
+
+
+test("explains provider billing exhaustion without suggesting an automatic retry", () => {
+  const message = getVideoGenerationErrorMessage(402);
+  assert.match(message, /insufficient billing credits/);
+  assert.match(message, /No video was generated or saved/);
+  assert.match(message, /reference image is still available/);
+  assert.equal(getVideoGenerationErrorMessage(503, "Provider unavailable."), "Provider unavailable.");
 });
