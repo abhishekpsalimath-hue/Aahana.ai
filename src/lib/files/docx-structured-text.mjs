@@ -21,7 +21,9 @@ export function htmlToStructuredDocumentText(html) {
     .replace(/<\/t[dh]\s*>/gi, " | ")
     .replace(/<\/(?:p|h[1-6]|li|div|tr|table)\s*>/gi, "\n")
     .replace(/<[^>]*>/g, "")
-    .replace(/\n\s*\|\s*/g, " | ")
+    // Collapse whitespace before a cell separator without consuming the
+    // newline after the separator; that newline may mark the next table row.
+    .replace(/\n[ \t]*\|[ \t]*/g, " | ")
     .replace(/&(#x[0-9a-f]+|#\d+|[a-z]+);/gi, (entity, code) => {
       if (code[0] !== "#") return NAMED_ENTITIES[code.toLowerCase()] ?? entity;
       const hex = code[1]?.toLowerCase() === "x";
