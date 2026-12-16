@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { parseVideoGenerationInput, validateVideoReferenceImage, hasCompletedVideoProviderResult, parseTrustedVideoArtifactUrl, getVideoGenerationErrorMessage, MAX_VIDEO_REFERENCE_IMAGE_BYTES } from "./video-generation.mjs";
+import { parseVideoGenerationInput, validateVideoReferenceImage, hasCompletedVideoProviderResult, parseTrustedVideoArtifactUrl, getVideoGenerationErrorMessage, getVideoProviderHttpStatus, MAX_VIDEO_REFERENCE_IMAGE_BYTES } from "./video-generation.mjs";
 import { buildVideoContinuityPrompt } from "./creative-director.mjs";
 
 test("defaults to a five-second 480p widescreen video", () => {
@@ -217,4 +217,13 @@ test("explains provider billing exhaustion without suggesting an automatic retry
   assert.match(message, /No video was generated or saved/);
   assert.match(message, /reference image is still available/);
   assert.equal(getVideoGenerationErrorMessage(503, "Provider unavailable."), "Provider unavailable.");
+});
+
+
+test("preserves provider billing status while normalizing other upstream failures", () => {
+  assert.equal(getVideoProviderHttpStatus(402), 402);
+  assert.equal(getVideoProviderHttpStatus(429), 429);
+  assert.equal(getVideoProviderHttpStatus(500), 503);
+  assert.equal(getVideoProviderHttpStatus(524), 503);
+  assert.equal(getVideoProviderHttpStatus(400), 502);
 });
