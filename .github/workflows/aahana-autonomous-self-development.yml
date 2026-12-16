@@ -5,6 +5,8 @@ on:
     branches: [main]
     paths:
       - "src/lib/build/**"
+      - "src/lib/flow/**"
+      - "src/lib/shield/**"
       - "supabase/migrations/**"
       - "supabase/tests/**"
       - "docs/architecture/aahana-autonomous-self-development-activation-runbook.md"
