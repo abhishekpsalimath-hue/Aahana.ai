@@ -37,3 +37,24 @@ test("handles shared formulas, Excel errors, rich text and dates", () => {
     "2026-01-02T00:00:00.000Z",
   );
 });
+
+test("reads formula and cached value from an actual XLSX workbook round trip", async () => {
+  const ExcelJS = (await import("exceljs")).default;
+  const workbook = new ExcelJS.Workbook();
+  const sheet = workbook.addWorksheet("Inventory");
+  sheet.getCell("A1").value = 7;
+  sheet.getCell("A2").value = 11;
+  sheet.getCell("A3").value = { formula: "SUM(A1:A2)", result: 18 };
+
+  const bytes = await workbook.xlsx.writeBuffer();
+  const reopened = new ExcelJS.Workbook();
+  await reopened.xlsx.load(bytes);
+  const value = reopened.getWorksheet("Inventory").getCell("A3").value;
+
+  assert.equal(value.formula, "SUM(A1:A2)");
+  assert.equal(value.result, 18);
+  assert.equal(
+    describeSpreadsheetCellValue(value),
+    "formula =SUM(A1:A2); cached value 18",
+  );
+});
