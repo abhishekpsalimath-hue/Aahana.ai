@@ -21,6 +21,7 @@ export function htmlToStructuredDocumentText(html) {
     .replace(/<\/t[dh]\s*>/gi, " | ")
     .replace(/<\/(?:p|h[1-6]|li|div|tr|table)\s*>/gi, "\n")
     .replace(/<[^>]*>/g, "")
+    .replace(/\n\s*\|\s*/g, " | ")
     .replace(/&(#x[0-9a-f]+|#\d+|[a-z]+);/gi, (entity, code) => {
       if (code[0] !== "#") return NAMED_ENTITIES[code.toLowerCase()] ?? entity;
       const hex = code[1]?.toLowerCase() === "x";
