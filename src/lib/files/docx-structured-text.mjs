@@ -12,6 +12,8 @@ export function htmlToStructuredDocumentText(html) {
   if (typeof html !== "string" || !html.trim()) return "";
 
   const text = html
+    .replace(/(<t[dh]\b[^>]*>)([\s\S]*?)(<\/t[dh]\s*>)/gi, (_, open, cell, close) =>
+      open + cell.replace(/<\/?p\b[^>]*>/gi, "") + close)
     .replace(/<br\s*\/?\s*>/gi, "\n")
     .replace(/<tr\b[^>]*>/gi, "\n[TABLE ROW] ")
     .replace(/<\/t[dh]\s*>/gi, " | ")
