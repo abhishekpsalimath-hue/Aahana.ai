@@ -29,8 +29,8 @@ test("omits empty rows and rejects invalid row/cell inputs", () => {
 
 
 test("normalizes each cell onto one line without merging adjacent cells", () => {
-  const firstCell = normalizeSpreadsheetCellText("Inventory\\nturnover");
-  const secondCell = normalizeSpreadsheetCellText("₹\\t1,200\\r\\nunits");
+  const firstCell = normalizeSpreadsheetCellText("Inventory" + String.fromCharCode(10) + "turnover");
+  const secondCell = normalizeSpreadsheetCellText("₹" + String.fromCharCode(9) + "1,200" + String.fromCharCode(13, 10) + "units");
   assert.equal(formatSpreadsheetRow(2, [
     { columnNumber: 1, value: firstCell },
     { columnNumber: 2, value: secondCell },
