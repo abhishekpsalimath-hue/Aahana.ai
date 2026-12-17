@@ -198,3 +198,78 @@ test("accepts only HTTPS MP4 artifacts from documented video-provider output hos
     assert.equal(parseTrustedVideoArtifactUrl(value), null, String(value));
   }
 });
+
+
+test("CI-023: enforces exact prompt-length boundaries without truncating user input", () => {
+  for (const length of [1, 2000]) {
+    const prompt = "x".repeat(length);
+    const result = parseVideoGenerationInput({ prompt, director: "none" });
+    assert.equal(result.ok, true, `expected ${length} characters to be accepted`);
+    assert.equal(result.prompt, prompt);
+  }
+
+  for (const length of [0, 2001]) {
+    const result = parseVideoGenerationInput({ prompt: "x".repeat(length), director: "none" });
+    assert.equal(result.ok, false, `expected ${length} characters to be rejected`);
+  }
+});
+
+test("CI-023: validates every integer duration in the inclusive 1–15 second range", () => {
+  for (let duration = 1; duration <= 15; duration += 1) {
+    const result = parseVideoGenerationInput({ prompt: "A scene", duration, director: "none" });
+    assert.equal(result.ok, true, `duration ${duration} should be accepted`);
+    assert.equal(result.duration, duration);
+  }
+
+  for (const duration of [-1, 0, 16, 1.5, NaN, Infinity, -Infinity, "5", null, true, []]) {
+    assert.equal(
+      parseVideoGenerationInput({ prompt: "A scene", duration, director: "none" }).ok,
+      false,
+      `duration ${String(duration)} should be rejected`
+    );
+  }
+});
+
+test("CI-023: validates the complete supported aspect-ratio and resolution sets", () => {
+  for (const aspectRatio of ["1:1", "16:9", "9:16", "4:3", "3:4", "3:2", "2:3"]) {
+    assert.equal(
+      parseVideoGenerationInput({ prompt: "A scene", aspectRatio, director: "none" }).ok,
+      true,
+      `aspect ratio ${aspectRatio} should be accepted`
+    );
+  }
+
+  for (const aspectRatio of ["", "21:9", "16/9", null, 16, ["16:9"]]) {
+    assert.equal(
+      parseVideoGenerationInput({ prompt: "A scene", aspectRatio, director: "none" }).ok,
+      false,
+      `aspect ratio ${String(aspectRatio)} should be rejected`
+    );
+  }
+
+  for (const resolution of ["480p", "720p"]) {
+    assert.equal(
+      parseVideoGenerationInput({ prompt: "A scene", resolution, director: "none" }).ok,
+      true,
+      `resolution ${resolution} should be accepted`
+    );
+  }
+
+  for (const resolution of ["", "1080p", "4k", null, 480, ["720p"]]) {
+    assert.equal(
+      parseVideoGenerationInput({ prompt: "A scene", resolution, director: "none" }).ok,
+      false,
+      `resolution ${String(resolution)} should be rejected`
+    );
+  }
+});
+
+test("CI-023: safely rejects non-object request envelopes and non-string prompts", () => {
+  for (const body of [null, undefined, "A scene", 42, true, []]) {
+    assert.equal(parseVideoGenerationInput(body).ok, false);
+  }
+
+  for (const prompt of [null, undefined, 42, true, {}, ["A scene"]]) {
+    assert.equal(parseVideoGenerationInput({ prompt }).ok, false);
+  }
+});
