@@ -53,6 +53,11 @@ const universeObjects = Object.freeze({
   "Binary system — blue star": ["Binary-star component", "A fallback label for one component of the visualized binary star system. The colour is a design treatment."],
   "Binary system — red star": ["Binary-star component", "A fallback label for the companion in the visualized binary star system."],
   "Blue giant star with solar-flare loops": ["Blue giant-star concept", "A stylized blue giant with decorative flare loops. The loops are visual effects, not a measured stellar feature."],
+  "Violet emission nebula": ["Emission-nebula concept", "A stylized cloud of glowing gas. Real emission nebulae shine when gas is ionized by energetic nearby stars; this scene object is an artistic visualization."],
+  "Blue filamentary nebula": ["Filamentary nebula concept", "A stylized web of narrow glowing structures. Filaments in real nebulae trace complex gas and dust shaped by radiation, magnetic fields and stellar activity."],
+  "Crimson pillar nebula": ["Pillar-like nebula concept", "A visual concept inspired by tall columns of gas and dust found in some star-forming regions. The displayed pillar is not a named astronomical object."],
+  "Rose shell nebula": ["Shell-nebula concept", "A luminous shell-like cloud inspired by expanding shells and bubbles in space. Real shells can be shaped by stellar winds, radiation or stellar explosions."],
+  "Azure molecular cloud": ["Molecular-cloud concept", "A stylized cool cloud of interstellar gas and dust. Dense molecular clouds are important sites where new stars can form."],
   "Distant star": ["Background star", "One of the procedurally generated background stars in Aahana's sky. Its numbered label is a visual selection ID, not an astronomical catalogue designation."]
 });
 
