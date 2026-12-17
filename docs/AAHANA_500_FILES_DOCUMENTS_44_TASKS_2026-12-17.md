@@ -46,7 +46,7 @@ All 44 records are **proposed**. Existing helper tests and open PRs are baseline
 | `FD-024` | P2 | Scanned/image-only PDFs are identified as having no extractable text and the user receives a clear next step instead of a fabricated summary. | `api/files/[id]/analyze/route.js` | FD-021; OCR capability boundary | proposed; add empty extraction behaviour test; no paid OCR calls. |
 | `FD-025` | P2 | PDF extraction reports whether content was truncated and which page range was actually included. | `api/files/[id]/analyze/route.js; bounded-extraction.mjs; pdf-page-provenance.mjs` | FD-014; provenance metadata | proposed; define stable response fields and tests. |
 | `FD-026` | P1 | DOCX conversion preserves table row boundaries and cell separators so tabular meaning is not flattened away. | `docx-structured-text.mjs; docx-structured-text.test.mjs` | FD-027; DOCX structure | proposed; extend nested table fixtures. |
-| `FD-027` | P1 | DOCX named and numeric HTML entities decode safely; invalid code points and malformed surrogate entities do not corrupt output. | `docx-structured-text.mjs; docx-structured-text.test.mjs; PR #553` | FD-026; entity decoding | proposed; reconcile PR #553 and its current-main CI/preview state. |
+| `FD-027` | P1 | DOCX named and numeric HTML entities decode safely; invalid code points and malformed surrogate entities do not corrupt output. | `docx-structured-text.mjs; docx-structured-text.test.mjs; PR #553` | FD-026; entity decoding | production-released on main `bab4713ea13e2c26ba79f3eb4d33f0845e7d2b15`; exact regression test covers hexadecimal and decimal UTF-16 surrogate entities; Production deployment `dpl_9agSMQMqGdXG8xXDope4JhUABDAe` is READY. Redundant stale PR #553 closed. |
 | `FD-028` | P2 | DOCX headings, paragraphs, lists and tables retain readable separators without duplicate blank-line inflation. | `docx-structured-text.mjs` | FD-026; structural formatting | proposed; add representative Mammoth HTML fixtures. |
 | `FD-029` | P2 | DOCX extraction preserves Unicode, punctuation and non-Latin text across paragraphs and table cells. | `docx-structured-text.mjs; document-text-normalization.mjs` | FD-026; Unicode | proposed; add Kannada/Hindi and CJK fixtures. |
 | `FD-030` | P2 | DOCX parser warnings and unsupported structures are surfaced without exposing raw parser errors or claiming complete extraction. | `api/files/[id]/analyze/route.js` | FD-026; parser diagnostics | proposed; add controlled warning/error cases. |
@@ -69,6 +69,7 @@ All 44 records are **proposed**. Existing helper tests and open PRs are baseline
 
 - Required Files and documents allocation: 44.
 - Records in this inventory: 44.
-- Proposed: 44.
-- Assigned / implemented / CI-tested / preview-verified / browser/device-verified / production-released: 0.
+- Proposed: 43.
+- Production-released: 1 (`FD-027`).
+- Assigned / implemented-only / CI-tested / preview-verified / browser/device-verified: 0.
 - Creative Intelligence and the other seven remaining workstreams still require separate audits and 44 records each.
