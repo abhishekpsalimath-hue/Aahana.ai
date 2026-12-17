@@ -58,8 +58,10 @@ const universeObjects = Object.freeze({
 
 export function getUniverseObjectInfo(name) {
   if (typeof name !== "string") return null;
-  const match = name.match(/^Distant star #\d{4}$/);
-  const entry = universeObjects[name] || (match ? universeObjects["Distant star"] : null);
+  const match = name.match(/^Distant star #(\d{4})$/);
+  const starIndex = match ? Number(match[1]) : 0;
+  const isGeneratedStar = starIndex >= 1 && starIndex <= 1500;
+  const entry = universeObjects[name] || (isGeneratedStar ? universeObjects["Distant star"] : null);
   if (!entry) return null;
   return Object.freeze({
     title: name,
