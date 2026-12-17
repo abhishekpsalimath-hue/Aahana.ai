@@ -6,7 +6,7 @@ const stylesheet = readFileSync(new URL("../../app/globals.css", import.meta.url
 
 test("Universe space layer does not paint an opaque dark wash", () => {
   const spaceBackgroundRules = [
-    ...stylesheet.matchAll(/(?:^|})\s*\.space-background\s*\{([^}]*)\}/g),
+    ...stylesheet.matchAll(/\.space-background\s*\{([^}]*)\}/g),
   ];
   const backgroundDeclarations = spaceBackgroundRules.flatMap((match) => {
     const declaration = match[1].match(/(?:^|;)\s*background\s*:\s*([^;]+)/);
@@ -24,7 +24,7 @@ test("Universe space layer does not paint an opaque dark wash", () => {
   );
   assert.doesNotMatch(
     stylesheet,
-    /(?:^|})\s*\.space-background\s*\{[^}]*background\s*:\s*(?!transparent\b)[^;]+;/,
+    /\.space-background\s*\{[^}]*background\s*:\s*(?!transparent\b)[^;]+;/,
     "the Universe layer must not reintroduce an opaque background",
   );
 });
