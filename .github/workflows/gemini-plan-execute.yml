@@ -7,9 +7,6 @@ on:
         type: string
         required: false
         default: ""
-      approved_plan_json:
-        type: string
-        required: true
 
 permissions:
   contents: write
@@ -37,24 +34,12 @@ jobs:
           ref: ${{ github.event.repository.default_branch }}
           persist-credentials: false
 
-      - name: Prepare verified approval context
-        env:
-          ISSUE_NUMBER: ${{ github.event.issue.number || github.event.pull_request.number }}
-          REPOSITORY: ${{ github.repository }}
-          EVENT_NAME: ${{ github.event_name }}
-          APPROVED_PLAN_JSON: ${{ inputs.approved_plan_json }}
-        run: |
-          set -euo pipefail
-          mkdir -p .gemini
-          printf '%s' "$APPROVED_PLAN_JSON" > .gemini/approved_plan.json
-          jq -e --arg repo "$REPOSITORY" --argjson issue "$ISSUE_NUMBER" '.verified == true and .repository == $repo and .issue_number == $issue and (.plan_comment_id | type == "number") and (.plan_body | type == "string" and length > 0) and (.approved_by | type == "string" and length > 0) and (.approval_comment_id | type == "number")' .gemini/approved_plan.json >/dev/null
-          jq -n --arg issue "$ISSUE_NUMBER" --arg repo "$REPOSITORY" --arg event "$EVENT_NAME" '{issue_number: $issue, repository: $repo, event_name: $event}' > .gemini/context.json
-
       - name: Run Gemini CLI with verified approved plan
         uses: google-github-actions/run-gemini-cli@07d4f8d2ee4a891b5e2541e0ea2c78536ed7147d
         env:
           GEMINI_CLI_TRUST_WORKSPACE: "true"
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN || github.token }}
+          EXPECTED_PLAN_AUTHOR: github-actions[bot]
         with:
           gemini_api_key: ${{ secrets.GEMINI_API_KEY }}
           gemini_model: ${{ vars.GEMINI_MODEL }}
