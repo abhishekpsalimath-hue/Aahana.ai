@@ -19,11 +19,11 @@ Owner default: Aahana engineering; individual accountable owners remain unassign
 | Multilingual and voice | 44 | 44 | 43 | 0 | 1 | 0 | 0 |
 | Aahana self-build | 44 | 44 | 44 | 0 | 0 | 0 | 0 |
 | Assistance Experience | 44 | 44 | 44 | 0 | 0 | 0 | 0 |
-| Universe | 44 | 44 | 44 | 0 | 0 | 0 | 0 |
+| Universe | 44 | 44 | 43 | 0 | 0 | 0 | 1 |
 | Sign-in and Account | 44 | 44 | 44 | 0 | 0 | 0 | 0 |
 | Aahana Flow | 44 | 44 | 44 | 0 | 0 | 0 | 0 |
 | Aahana Shield | 44 | 44 | 43 | 0 | 1 | 0 | 0 |
-| **Total** | **500** | **500** | **488** | **0** | **10** | **0** | **2** |
+| **Total** | **500** | **500** | **487** | **0** | **10** | **0** | **3** |
 
 The inventory reconciles to exactly 500 records with 500 unique stable IDs and no duplicate IDs. This is **task inventory completion**, not implementation completion. One task (STU-033) has an implementation draft PR #593; PR #594 exact-head CI is in progress; PR #593 has no run yet. Neither is CI-tested or complete. No task is production-released by this ledger.
 
@@ -404,7 +404,7 @@ Each task status is independent: proposed, assigned, implemented, CI-tested, pre
 | `UN-018` | Universe | P1 | Desktop pointer drag orbits the full sky smoothly and releases pointer capture safely when pointer leaves the canvas. | ``aahana-universe-environment.jsx; touch-orbit-gesture.mjs`` | UN-016; pointer interaction | proposed; add browser interaction tests. |
 | `UN-019` | Universe | P1 | Mobile single-finger orbit coexists with native vertical page scrolling; gestures classify consistently at touch start and release. | ``touch-orbit-gesture.mjs; touch-orbit-gesture.test.mjs; aahana-universe-environment.jsx`` | UN-020; touch-scroll policy | proposed; existing tests baseline; mid-range Android review required. |
 | `UN-020` | Universe | P2 | Touch gesture thresholds distinguish intentional orbit from taps, vertical scroll and multi-touch without sticky capture. | ``touch-orbit-gesture.mjs`` | UN-019; gesture classification | proposed; add noisy/slow diagonal gesture fixtures. |
-| `UN-021` | Universe | P1 | No zoom-in, zoom-out or Reset View controls are rendered anywhere in the Universe experience. | ``universe-controls-absence.test.mjs; assistant-workspace.jsx; aahana-universe-environment.jsx`` | UN-022; prohibited controls | proposed; compare current main and overlapping PRs #529/#555/#508. |
+| `UN-021` | Universe | P1 | No zoom-in, zoom-out or Reset View controls are rendered anywhere in the Universe experience. | ``universe-controls-absence.test.mjs; assistant-workspace.jsx; aahana-universe-environment.jsx`` | UN-022; prohibited controls | production-released on main `bab4713ea13e2c26ba79f3eb4d33f0845e7d2b15`; source-level regression test verifies absence of controls and obsolete camera event handlers; Production deployment `dpl_9agSMQMqGdXG8xXDope4JhUABDAe` is READY. PR #529 has additional stale layout changes and remains open. |
 | `UN-022` | Universe | P1 | No opaque black wash, navigation strip or overlay obscures the Universe scene on desktop or mobile. | ``assistant-workspace.jsx; globals.css; aahana-universe-environment.jsx; PR #559`` | UN-021; overlay regression | proposed; PR #559 stale-base CSS-only and not visual accepted. |
 | `UN-023` | Universe | P1 | Universe remains a continuous 360° environment with orbit in all directions, not a rotating flat backdrop or limited carousel. | ``aahana-universe-environment.jsx; universe-scene.jsx`` | UN-001..020; 360° acceptance | proposed; founder explicitly rejected current visual design; screenshot/device proof required. |
 | `UN-024` | Universe | P2 | Camera initial orientation, orbit speed and pitch limits feel deliberate and preserve access to celestial objects across the full sphere. | ``aahana-universe-environment.jsx; orbital-mechanics.mjs`` | UN-016; camera tuning | proposed; tune only after desktop/Android visual review. |
