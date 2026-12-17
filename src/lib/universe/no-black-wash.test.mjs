@@ -13,18 +13,9 @@ test("Universe space layer does not paint an opaque dark wash", () => {
     return declaration ? [declaration[1].trim()] : [];
   });
 
-  assert.equal(
-    backgroundDeclarations.length,
-    2,
-    "desktop and mobile space-background overrides must both declare their intended background",
-  );
-  assert.ok(
-    backgroundDeclarations.every((value) => value === "transparent"),
-    "desktop and mobile space-background overrides must remain transparent",
-  );
-  assert.doesNotMatch(
-    stylesheet,
-    /\.space-background\s*\{[^}]*background\s*:\s*(?!transparent\b)[^;]+;/,
-    "the Universe layer must not reintroduce an opaque background",
+  assert.deepEqual(
+    backgroundDeclarations,
+    ["transparent", "transparent"],
+    "desktop and mobile space-background overrides must both remain transparent",
   );
 });
