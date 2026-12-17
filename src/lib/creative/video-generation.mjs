@@ -73,6 +73,13 @@ export function validateVideoReferenceImage({ bytes, imageType, imageSize } = {}
   return { ok: true, dimensions };
 }
 
+/** Identify provider billing exhaustion without misclassifying unrelated failures. */
+export function isVideoProviderBillingFailure(status, message) {
+  if (status === 402) return true;
+  if (typeof message !== "string") return false;
+  return /insufficient.{0,40}(?:credits?|balance|funds)|(?:credits?|balance|funds).{0,40}insufficient|billing.{0,40}(?:credits?|payment)|add.{0,20}(?:credits?|funds)/i.test(message);
+}
+
 export function hasCompletedVideoProviderResult(value) {
   return Boolean(value && typeof value === "object" && !Array.isArray(value) &&
     value.state === "Completed" && value.result && typeof value.result === "object" &&

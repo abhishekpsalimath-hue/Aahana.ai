@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { parseVideoGenerationInput, validateVideoReferenceImage, hasCompletedVideoProviderResult, parseTrustedVideoArtifactUrl, MAX_VIDEO_REFERENCE_IMAGE_BYTES } from "./video-generation.mjs";
+import { parseVideoGenerationInput, validateVideoReferenceImage, hasCompletedVideoProviderResult, parseTrustedVideoArtifactUrl, isVideoProviderBillingFailure, MAX_VIDEO_REFERENCE_IMAGE_BYTES } from "./video-generation.mjs";
 import { buildVideoContinuityPrompt } from "./creative-director.mjs";
 
 test("defaults to a five-second 480p widescreen video", () => {
@@ -134,6 +134,18 @@ test("rejects invalid continuity and plans that exceed the provider prompt limit
     prompt: "A".repeat(1800),
     continuity: { subject: "A stable subject", setting: "A detailed setting", action: "A carefully described action" },
   }).ok, false);
+});
+
+test("classifies provider billing exhaustion without masking other failures", () => {
+  assert.equal(isVideoProviderBillingFailure(402, ""), true);
+  assert.equal(isVideoProviderBillingFailure(400, "Insufficient credits for this request"), true);
+  assert.equal(isVideoProviderBillingFailure(400, "Your account balance is insufficient"), true);
+  assert.equal(isVideoProviderBillingFailure(400, "Please add additional credits"), true);
+  assert.equal(isVideoProviderBillingFailure(400, "Billing payment required"), true);
+  assert.equal(isVideoProviderBillingFailure(429, "Rate limit exceeded"), false);
+  assert.equal(isVideoProviderBillingFailure(500, "Internal provider error"), false);
+  assert.equal(isVideoProviderBillingFailure(400, { message: "insufficient credits" }), false);
+  assert.equal(isVideoProviderBillingFailure(400, null), false);
 });
 
 test("accepts only completed provider responses with a video URL", () => {
