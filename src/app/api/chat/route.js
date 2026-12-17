@@ -14,6 +14,7 @@ import { takeLastWithinUtf16Limit } from "@/lib/chat/safe-text-boundaries.mjs";
 import { shouldSearchWeb, getResearchTopic } from "@/lib/chat/research-intent.mjs";
 import { learningCategories } from "@/lib/learning/learning-catalog.js";
 import { validateLearningProfile } from "@/lib/learning/learning-profile.js";
+import { getAiProviderConfig } from "@/lib/chat/ai-provider-config.mjs";
 
 export const runtime = "nodejs";
 export const maxDuration = 60;
@@ -21,8 +22,8 @@ export const maxDuration = 60;
 const MAX_PROMPT_LENGTH = 8000;
 
 function gatewayError(status, provider) {
-  if (status === 401) return provider === "groq" ? "Aahana free AI provider key is invalid. Please check the server configuration." : "AI service authentication is not ready. Please try again later.";
-  if (status === 402 || status === 403) return provider === "groq" ? "Aahana free AI provider rejected this request. Please check the provider account and model access." : "AI service billing verification or credits are required before Aahana can respond.";
+  if (status === 401) return provider === "groq" ? "Aahana free AI provider key is invalid. Please check the server configuration." : provider === "gemini" ? "Aahana Gemini API key is invalid. Please check the server configuration." : "AI service authentication is not ready. Please try again later.";
+  if (status === 402 || status === 403) return provider === "groq" ? "Aahana free AI provider rejected this request. Please check the provider account and model access." : provider === "gemini" ? "Aahana Gemini API rejected this request. Check model access, quota and billing." : "AI service billing verification or credits are required before Aahana can respond.";
   if (status === 429) return "The AI service is busy. Please wait a moment and try again.";
   return "Aahana could not reach the AI service. Please try again.";
 }
@@ -41,17 +42,17 @@ export async function POST(request) {
   }
 
   // Basic mode uses Groq's no-card Free tier only. Never fall back to paid Vercel AI Gateway.
-  const provider = (process.env.AAHANA_AI_PROVIDER || "groq").toLowerCase();
-  const isGroq = provider === "groq";
+  const { provider, isGroq, isGemini, model, endpoint } = getAiProviderConfig(process.env);
   const providerKey = isGroq
     ? process.env.GROQ_API_KEY
-    : (request.headers.get("x-vercel-oidc-token") || process.env.VERCEL_OIDC_TOKEN);
-  const model = process.env.AAHANA_MODEL || (isGroq ? "openai/gpt-oss-120b" : "");
+    : isGemini
+      ? process.env.GEMINI_API_KEY
+      : (request.headers.get("x-vercel-oidc-token") || process.env.VERCEL_OIDC_TOKEN);
   if (!providerKey || !model) {
-    const code = !providerKey ? (isGroq ? "MISSING_GROQ_API_KEY" : "MISSING_GATEWAY_AUTH") : "MISSING_MODEL";
+    const code = !providerKey ? (isGroq ? "MISSING_GROQ_API_KEY" : isGemini ? "MISSING_GEMINI_API_KEY" : "MISSING_GATEWAY_AUTH") : "MISSING_MODEL";
     console.error("Aahana AI configuration missing:", { provider, keyPresent: Boolean(providerKey), modelPresent: Boolean(model) });
     return NextResponse.json({
-      error: !providerKey ? "Aahana free AI provider key is not connected yet." : "Aahana Vercel AI Gateway authentication token is missing.",
+      error: !providerKey ? (isGroq ? "Aahana free AI provider key is not connected yet." : isGemini ? "Aahana Gemini API key is not connected yet." : "Aahana Vercel AI Gateway authentication token is missing.") : "Aahana model configuration is missing.",
       code,
     }, { status: 503 });
   }
@@ -440,7 +441,7 @@ export async function POST(request) {
 
   let upstream;
   try {
-    const endpoint = isGroq ? "https://api.groq.com/openai/v1/chat/completions" : "https://ai-gateway.vercel.sh/v1/chat/completions";
+    
     upstream = await fetch(endpoint, {
       method: "POST",
       headers: {
@@ -486,7 +487,7 @@ export async function POST(request) {
     const gatewayRequestId = upstream.headers.get("x-request-id") || upstream.headers.get("x-vercel-id") || null;
     // Provider error bodies are untrusted and may echo request or account details.
     // Log only the status and opaque request ID; keep diagnostics out of application logs.
-    console.error("Aahana AI Gateway rejected request:", {
+    console.error("Aahana AI provider rejected request:", {
       status: upstream.status,
       requestId: gatewayRequestId,
     });
