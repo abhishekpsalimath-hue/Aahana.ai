@@ -1124,8 +1124,14 @@ if(uSurfaceStyle<.5){
     let dragY = 0;
     const shell = host.closest(".shell");
     const isBackgroundTarget = (target) => target === shell || target?.classList?.contains("space-background") || Boolean(target?.closest?.(".main-panel"));
+    const clearUniverseSelection = () => {
+      window.dispatchEvent(new CustomEvent("aahana-universe-selection", { detail: "" }));
+    };
     const selectUniverseHit = (hit) => {
-      if (!hit) return;
+      if (!hit) {
+        clearUniverseSelection();
+        return;
+      }
       const worldPosition = hit.object.getWorldPosition(new THREE.Vector3());
       cameraTargetGoal.copy(worldPosition);
       const objectName = hit.object.userData.universeName || "Celestial object";
@@ -1154,7 +1160,7 @@ if(uSurfaceStyle<.5){
         dragging = false;
         return;
       }
-      window.dispatchEvent(new CustomEvent("aahana-universe-selection", { detail: "" }));
+      clearUniverseSelection();
       dragging = true;
       dragX = event.clientX;
       dragY = event.clientY;
