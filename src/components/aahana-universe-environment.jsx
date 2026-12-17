@@ -9,6 +9,8 @@ import { createStarfieldLayerData } from "@/lib/universe/starfield-data.mjs";
 import { createAllSkyStarfieldData } from "@/lib/universe/all-sky-starfield-data.mjs";
 import { getAnimatedAllSkyStarPosition } from "@/lib/universe/all-sky-star-picking.mjs";
 import { getUniversePointerNdc } from "@/lib/universe/pointer-normalization.mjs";
+import { applyUniverseOrbitDrag } from "@/lib/universe/orbit-drag.mjs";
+import { isUniversePointerDrag } from "@/lib/universe/pointer-orbit-gesture.mjs";
 import { createNebulaVolumeData } from "@/lib/universe/nebula-volume-data.mjs";
 import { createGalaxyStellarDepthData } from "@/lib/universe/galaxy-stellar-depth-data.mjs";
 import { classifyUniverseTouchGesture, classifyUniverseTouchRelease } from "@/lib/universe/touch-orbit-gesture.mjs";
@@ -1122,6 +1124,7 @@ if(uSurfaceStyle<.5){
     const pointer = { x: 0, y: 0, tx: 0, ty: 0 };
     let dragging = false;
     let touchCandidate = null;
+    let mouseCandidate = null;
     let dragX = 0;
     let dragY = 0;
     const shell = host.closest(".shell");
@@ -1205,6 +1208,12 @@ if(uSurfaceStyle<.5){
         return;
       }
       if (selectedHit) {
+        // Delay mouse selection until release so a drag that starts on a planet,
+        // star or galaxy can still orbit the full scene.
+        if (event.pointerType === "mouse") {
+          mouseCandidate = { x: event.clientX, y: event.clientY, hit: selectedHit };
+          return;
+        }
         selectUniverseHit(selectedHit);
         dragging = false;
         return;
@@ -1235,14 +1244,25 @@ if(uSurfaceStyle<.5){
           return;
         }
       }
+      if (mouseCandidate && event.pointerType === "mouse" && isUniversePointerDrag({
+        startX: mouseCandidate.x, startY: mouseCandidate.y,
+        currentX: event.clientX, currentY: event.clientY,
+      })) {
+        dragging = true;
+        dragX = mouseCandidate.x;
+        dragY = mouseCandidate.y;
+        mouseCandidate = null;
+      }
       if (dragging) {
         const dx = event.clientX - dragX;
         const dy = event.clientY - dragY;
         dragX = event.clientX;
         dragY = event.clientY;
-        const nextOrbit = normalizeUniverseOrbitState({
-          yaw: cameraYaw - dx * 0.004,
-          pitch: cameraPitch + dy * 0.003,
+        const nextOrbit = applyUniverseOrbitDrag({
+          yaw: cameraYaw,
+          pitch: cameraPitch,
+          deltaX: dx,
+          deltaY: dy,
         });
         cameraYaw = nextOrbit.yaw;
         cameraPitch = nextOrbit.pitch;
@@ -1284,9 +1304,49 @@ if(uSurfaceStyle<.5){
         } else if (gesture === "orbit") {
           // Cover the case where the browser delivers pointerup without a final
           // pointermove after the gesture crosses the orbit threshold.
-          const nextOrbit = normalizeUniverseOrbitState({
-            yaw: cameraYaw - (event.clientX - candidate.x) * 0.004,
-            pitch: cameraPitch + (event.clientY - candidate.y) * 0.003,
+          const nextOrbit = applyUniverseOrbitDrag({
+            yaw: cameraYaw,
+            pitch: cameraPitch,
+            deltaX: event.clientX - candidate.x,
+            deltaY: event.clientY - candidate.y,
+          });
+          cameraYaw = nextOrbit.yaw;
+          cameraPitch = nextOrbit.pitch;
+          requestDraw();
+        }
+      }
+      if (mouseCandidate && event.pointerType === "mouse") {
+        const candidate = mouseCandidate;
+        mouseCandidate = null;
+        if (isUniversePointerDrag({
+          startX: candidate.x, startY: candidate.y,
+          currentX: event.clientX, currentY: event.clientY,
+        })) {
+          const nextOrbit = applyUniverseOrbitDrag({
+            yaw: cameraYaw,
+            pitch: cameraPitch,
+            deltaX: event.clientX - candidate.x,
+            deltaY: event.clientY - candidate.y,
+          });
+          cameraYaw = nextOrbit.yaw;
+          cameraPitch = nextOrbit.pitch;
+          requestDraw();
+        } else {
+          selectUniverseHit(candidate.hit);
+        }
+      }
+      // Pointer-up can carry a final movement that did not produce a
+      // pointermove event. Apply only the remaining delta so touch and mouse
+      // drags finish at the exact release position without double movement.
+      if (dragging) {
+        const deltaX = event.clientX - dragX;
+        const deltaY = event.clientY - dragY;
+        if (deltaX !== 0 || deltaY !== 0) {
+          const nextOrbit = applyUniverseOrbitDrag({
+            yaw: cameraYaw,
+            pitch: cameraPitch,
+            deltaX,
+            deltaY,
           });
           cameraYaw = nextOrbit.yaw;
           cameraPitch = nextOrbit.pitch;
@@ -1295,7 +1355,7 @@ if(uSurfaceStyle<.5){
       }
       dragging = false;
     };
-    const onPointerCancel = () => { dragging = false; touchCandidate = null; };
+    const onPointerCancel = () => { dragging = false; touchCandidate = null; mouseCandidate = null; };
     // Preserve normal document scrolling; use the conventional Ctrl/trackpad-pinch gesture to zoom.
     const onWheel = (event) => {
       // The listener is attached at window capture so pinch-to-zoom is observed
