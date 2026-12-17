@@ -4,6 +4,8 @@ import { readFileSync } from "node:fs";
 import { getUniverseObjectInfo } from "./object-info.mjs";
 
 const selectableObjects = [
+  "Violet emission nebula", "Blue filamentary nebula", "Crimson pillar nebula",
+  "Rose shell nebula", "Azure molecular cloud",
   "Violet planet", "Ocean planet", "Moon", "Azure gas giant",
   "Violet terrestrial world", "Outer moon", "Ice moon",
   "Glacial ring world", "Volcanic lava world", "Glacial moon",
@@ -37,7 +39,10 @@ test("every literal scene selection label has a Discovery entry", () => {
     .map((match) => match[1]);
   const fallbackNames = [...scene.matchAll(/\[[A-Za-z_$][\w$]*,\s*["']([^"']+)["']\]/g)]
     .map((match) => match[1]);
-  const sceneNames = [...new Set([...assignedNames, ...fallbackNames])];
+  const nebulaNameBlock = scene.match(/const nebulaNames = \\[([\\s\\S]*?)\\];/);
+  assert.ok(nebulaNameBlock, "scene should declare selectable nebula labels");
+  const nebulaNames = [...nebulaNameBlock[1].matchAll(/["']([^"']+)["']/g)].map((match) => match[1]);
+  const sceneNames = [...new Set([...assignedNames, ...fallbackNames, ...nebulaNames])];
   assert.ok(sceneNames.length >= 20, "scene label scan should cover the selectable catalogue");
   for (const name of sceneNames) {
     assert.ok(getUniverseObjectInfo(name), `scene selection has no Discovery entry: ${name}`);
