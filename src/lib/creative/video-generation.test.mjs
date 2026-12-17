@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { parseVideoGenerationInput, validateVideoReferenceImage, hasCompletedVideoProviderResult, parseTrustedVideoArtifactUrl, MAX_VIDEO_REFERENCE_IMAGE_BYTES } from "./video-generation.mjs";
+import { parseVideoGenerationInput, validateVideoReferenceImage, hasCompletedVideoProviderResult, parseTrustedVideoArtifactUrl, getVideoGenerationErrorMessage, getVideoProviderHttpStatus, MAX_VIDEO_REFERENCE_IMAGE_BYTES } from "./video-generation.mjs";
 import { buildVideoContinuityPrompt } from "./creative-director.mjs";
 
 test("defaults to a five-second 480p widescreen video", () => {
@@ -197,4 +197,33 @@ test("accepts only HTTPS MP4 artifacts from documented video-provider output hos
   ]) {
     assert.equal(parseTrustedVideoArtifactUrl(value), null, String(value));
   }
+});
+
+
+test("exposes saved video file metadata only for a persisted MP4 artifact", async () => {
+  const { getPersistedVideoFile } = await import("./video-generation.mjs");
+  const file = { id: "file-123", mime_type: "video/mp4", original_filename: "aahana-generated-video.mp4" };
+  assert.equal(getPersistedVideoFile({ persisted: true, file }), file);
+  assert.equal(getPersistedVideoFile({ persisted: false, file }), null);
+  assert.equal(getPersistedVideoFile({ persisted: true, file: { ...file, id: " " } }), null);
+  assert.equal(getPersistedVideoFile({ persisted: true, file: { ...file, mime_type: "text/plain" } }), null);
+  assert.equal(getPersistedVideoFile({ persisted: true, file: { ...file, original_filename: "other.mp4" } }), null);
+});
+
+
+test("explains provider billing exhaustion without suggesting an automatic retry", () => {
+  const message = getVideoGenerationErrorMessage(402);
+  assert.match(message, /insufficient billing credits/);
+  assert.match(message, /No video was generated or saved/);
+  assert.match(message, /reference image is still available/);
+  assert.equal(getVideoGenerationErrorMessage(503, "Provider unavailable."), "Provider unavailable.");
+});
+
+
+test("preserves provider billing status while normalizing other upstream failures", () => {
+  assert.equal(getVideoProviderHttpStatus(402), 402);
+  assert.equal(getVideoProviderHttpStatus(429), 429);
+  assert.equal(getVideoProviderHttpStatus(500), 503);
+  assert.equal(getVideoProviderHttpStatus(524), 503);
+  assert.equal(getVideoProviderHttpStatus(400), 502);
 });
