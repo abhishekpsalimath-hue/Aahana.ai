@@ -36,6 +36,10 @@ export function createNebulaVolumeData({
       if (radius < 1 && random() < 0.22 + Math.exp(-radius * 2.4) * 0.78) break;
     }
     const offset = index * 3;
+    const safeScale = radius > 1 ? 1 / Math.sqrt(radius) : 1;
+    x *= safeScale;
+    y *= safeScale;
+    z *= safeScale;
     positions[offset] = x * safeWidth * 0.5;
     positions[offset + 1] = y * safeHeight * 0.5;
     positions[offset + 2] = z * safeDepth * 0.5;
