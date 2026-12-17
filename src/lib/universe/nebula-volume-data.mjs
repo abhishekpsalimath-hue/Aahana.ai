@@ -36,9 +36,8 @@ export function createNebulaVolumeData({
       if (radius < 1 && random() < 0.22 + Math.exp(-radius * 2.4) * 0.78) break;
     }
     const offset = index * 3;
-    const filament = 0.78 + Math.pow(random(), 2.2) * 0.52;
-    positions[offset] = x * safeWidth * 0.5 * filament;
-    positions[offset + 1] = y * safeHeight * 0.5 * filament;
+    positions[offset] = x * safeWidth * 0.5;
+    positions[offset + 1] = y * safeHeight * 0.5;
     positions[offset + 2] = z * safeDepth * 0.5;
     const warmth = 0.82 + random() * 0.34;
     colors[offset] = Math.min(1, warmth * (0.78 + random() * 0.22));
