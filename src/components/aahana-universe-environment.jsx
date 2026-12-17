@@ -1061,6 +1061,27 @@ if(uSurfaceStyle<.5){
     );
     blackHole.add(lensHalo);
 
+    // Deep-space structures are first-class selection targets, not scenery only.
+    // Raycast visible cores, shells, jets and disks so users can inspect these
+    // phenomena directly instead of only selecting their tiny central cores.
+    const deepSpaceSelectionTargets = [
+      [eventHorizon, "Black hole — event horizon"],
+      [disk, "Black hole — outer accretion disk"],
+      [innerDisk, "Black hole — inner accretion disk"],
+      [lensHalo, "Black hole — gravitational lensing halo"],
+      [pulsarBeamA, "Pulsar — north relativistic beam"],
+      [pulsarBeamB, "Pulsar — south relativistic beam"],
+      [quasarDisk, "Quasar — accretion disk"],
+      [quasarJetA, "Quasar — north relativistic jet"],
+      [quasarJetB, "Quasar — south relativistic jet"],
+      [supernovaShell, "Supernova — expanding remnant shell"],
+      [supernovaShock, "Supernova — shock-front ring"],
+    ];
+    deepSpaceSelectionTargets.forEach(([object, name]) => {
+      object.userData.universeName = name;
+      selectableObjects.push(object);
+    });
+
     // A restrained asteroid belt gives the ringed system a physical scale cue.
     const asteroidField = new THREE.Group();
     asteroidField.position.copy(planetC.position);
