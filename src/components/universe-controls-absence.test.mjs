@@ -24,3 +24,17 @@ test("welcome slogan remains above the composer and dismisses after five seconds
 test("Assistant astronaut companion remains mounted", () => {
   assert.match(workspace, /<AstronautCompanion variant="assistant"/);
 });
+
+
+test("Planet A uses the shared layered 3D ring system instead of a flat billboard ring", () => {
+  assert.match(environment, /const ringsA = makeRingSystem\(planetA, 1\.48, 2\.05/);
+  assert.match(environment, /const outerBand = new THREE\.Mesh/);
+  assert.match(environment, /group\.rotation\.set\(tilt, \.18, -\.28\)/);
+  assert.match(environment, /ringsA\.rotation\.y = Math\.sin/);
+  assert.doesNotMatch(environment, /planetRing/);
+});
+
+test("Planet A ring geometry keeps an oblique portrait-friendly angle and visible surface lighting", () => {
+  assert.match(environment, /makeRingSystem\(planetA, 1\.48, 2\.05, 0xb69bdf, \.22, \.78\)/);
+  assert.match(environment, /planetA\.material\.emissiveIntensity =?\.?14/);
+});
