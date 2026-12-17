@@ -362,6 +362,41 @@ export default function AahanaUniverseEnvironment() {
       mesh.rotation.z = seed*.13;
       mesh.userData.galaxyMaterial = material;
       universe.add(mesh);
+
+      // Give each distant galaxy a restrained 3D stellar-depth layer so its
+      // silhouette shifts in parallax instead of remaining a flat billboard.
+      const galaxyVolumeData = createNebulaVolumeData({
+        count: compact ? 64 : 128,
+        width: size,
+        height: size * 0.66,
+        depth: compact ? 1.25 : 2.6,
+        seed: Math.round(seed * 1000) + 314159,
+      });
+      const galaxyTint = [0.78, 0.84, 1.0];
+      const galaxyColors = galaxyVolumeData.colors.map(
+        (value, index) => value * galaxyTint[index % 3],
+      );
+      const galaxyVolumeGeometry = new THREE.BufferGeometry();
+      galaxyVolumeGeometry.setAttribute("position", new THREE.Float32BufferAttribute(galaxyVolumeData.positions, 3));
+      galaxyVolumeGeometry.setAttribute("color", new THREE.Float32BufferAttribute(galaxyColors, 3));
+      galaxyVolumeGeometry.setAttribute("aSize", new THREE.Float32BufferAttribute(galaxyVolumeData.sizes, 1));
+      galaxyVolumeGeometry.setAttribute("aOpacity", new THREE.Float32BufferAttribute(
+        galaxyVolumeData.opacities.map((opacity) => opacity * 0.72), 1,
+      ));
+      const galaxyVolumeMaterial = new THREE.ShaderMaterial({
+        transparent: true,
+        depthWrite: false,
+        vertexColors: true,
+        blending: THREE.AdditiveBlending,
+        uniforms: { uTime: { value: 0 } },
+        vertexShader: nebulaVolumeVertex,
+        fragmentShader: nebulaVolumeFragment,
+      });
+      const galaxyVolume = new THREE.Points(galaxyVolumeGeometry, galaxyVolumeMaterial);
+      galaxyVolume.position.set(...position);
+      galaxyVolume.rotation.z = seed * 0.13;
+      universe.add(galaxyVolume);
+      nebulaVolumeMaterials.push(galaxyVolumeMaterial);
       return mesh;
     };
     const barredGalaxy = makeDistantGalaxy(0, [-17.5, 7.4, -70], 12.5, 4.8);
