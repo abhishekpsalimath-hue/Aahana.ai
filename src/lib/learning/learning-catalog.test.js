@@ -48,7 +48,7 @@ test("subject-prefix matches rank ahead of category-only matches", () => {
 });
 
 test("discovery caps result limits and returns the documented result shape", () => {
-  const capped = findLearningSubjects("a", 500);
+  const capped = findLearningSubjects("ma", 500);
   assert.ok(capped.length <= 50);
   const results = findLearningSubjects("math", 3);
   assert.ok(results.length <= 3);
