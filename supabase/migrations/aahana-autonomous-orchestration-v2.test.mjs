@@ -3,7 +3,7 @@ import { readFileSync } from "node:fs";
 import { describe, it } from "node:test";
 
 const migration = readFileSync(
-  new URL("./20261204000100_aahana_autonomous_orchestration_v2.sql", import.meta.url),
+  new URL("./20261204085655_aahana_autonomous_orchestration_v2.sql", import.meta.url),
   "utf8",
 );
 

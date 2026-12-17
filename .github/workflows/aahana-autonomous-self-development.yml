@@ -62,11 +62,11 @@ jobs:
       - name: Apply orchestration migration to disposable PostgreSQL
         env:
           PGPASSWORD: postgres
-        run: psql -v ON_ERROR_STOP=1 -h localhost -U postgres -d aahana_ci -f supabase/migrations/20261204000100_aahana_autonomous_orchestration_v2.sql
+        run: psql -v ON_ERROR_STOP=1 -h localhost -U postgres -d aahana_ci -f supabase/migrations/20261204085655_aahana_autonomous_orchestration_v2.sql
       - name: Apply owner task list migration to disposable PostgreSQL
         env:
           PGPASSWORD: postgres
-        run: psql -v ON_ERROR_STOP=1 -h localhost -U postgres -d aahana_ci -f supabase/migrations/20261208000100_aahana_list_owned_agent_tasks_v2.sql
+        run: psql -v ON_ERROR_STOP=1 -h localhost -U postgres -d aahana_ci -f supabase/migrations/20261208052449_aahana_list_owned_agent_tasks_v2.sql
       - name: Exercise enqueue, idempotency, owner isolation, claims and lease recovery
         env:
           PGPASSWORD: postgres
