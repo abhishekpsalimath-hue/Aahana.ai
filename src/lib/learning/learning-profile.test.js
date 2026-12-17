@@ -47,14 +47,14 @@ test("normalizes unsupported grade bands to not-sure", () => {
 
 test("accepts only school grades 1 through 10 and preserves optional empty values", () => {
   for (let grade = 1; grade <= 10; grade += 1) {
-    assert.equal(validateLearningProfile({ subject: "Mathematics", schoolGrade: String(grade) }).schoolGrade, String(grade));
+    assert.equal(validateLearningProfile({ subject: "Algebra", schoolGrade: String(grade) }).schoolGrade, String(grade));
   }
-  assert.equal(validateLearningProfile({ subject: "Mathematics", schoolGrade: "" }).schoolGrade, "");
-  assert.equal(validateLearningProfile({ subject: "Mathematics", schoolGrade: " 5 " }).schoolGrade, "5");
+  assert.equal(validateLearningProfile({ subject: "Algebra", schoolGrade: "" }).schoolGrade, "");
+  assert.equal(validateLearningProfile({ subject: "Algebra", schoolGrade: " 5 " }).schoolGrade, "5");
 });
 
 test("rejects unsupported, malformed and out-of-range school grades", () => {
   for (const schoolGrade of ["0", "11", "12", "-1", "1.5", "Class 5", "999999", " ", "<script>", 5, null]) {
-    assert.equal(validateLearningProfile({ subject: "Mathematics", schoolGrade }).schoolGrade, "");
+    assert.equal(validateLearningProfile({ subject: "Algebra", schoolGrade }).schoolGrade, "");
   }
 });
