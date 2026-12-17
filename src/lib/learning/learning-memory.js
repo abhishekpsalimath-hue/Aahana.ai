@@ -20,10 +20,14 @@ export function validateLearningJourney(input) {
   const attempts = input.attempts;
   const adaptedScenes = input.adaptedScenes;
   const exploredScenes = input.exploredScenes;
-  const scenes = Array.isArray(input.scenes) ? input.scenes.map((scene) => ({
-    caption: typeof scene?.caption === "string" ? scene.caption.trim().slice(0, 120) : "",
-    alternateExplanationUsed: scene?.alternateExplanationUsed === true,
-  })) : [];
+  if (!Array.isArray(input.scenes) || input.scenes.some((scene) =>
+    !scene || typeof scene !== "object" || Array.isArray(scene) ||
+    typeof scene.caption !== "string" || typeof scene.alternateExplanationUsed !== "boolean"
+  )) return null;
+  const scenes = input.scenes.map((scene) => ({
+    caption: scene.caption.trim().slice(0, 120),
+    alternateExplanationUsed: scene.alternateExplanationUsed,
+  }));
   if (!title || !subject || !gradeBand || !curriculum || !language) return null;
   if (!Number.isInteger(sceneCount) || sceneCount < 2 || sceneCount > 6) return null;
   if (!Number.isInteger(attempts) || attempts < sceneCount || attempts > 500) return null;
@@ -41,14 +45,9 @@ export function parseLearningJourney(content) {
   if (typeof content !== "string" || !content.startsWith(LEARNING_MEMORY_PREFIX)) return null;
   try {
     const value = JSON.parse(content.slice(LEARNING_MEMORY_PREFIX.length));
-    if (!value || typeof value !== "object" || typeof value.title !== "string" ||
-        typeof value.subject !== "string" || !value.subject.trim() || value.subject.length > MAX_SUBJECT ||
-        !Number.isInteger(value.sceneCount) ||
-        !Number.isInteger(value.attempts) || !Number.isInteger(value.adaptedScenes) ||
-        !Number.isInteger(value.exploredScenes) || !Array.isArray(value.scenes) || value.scenes.length !== value.sceneCount ||
-        value.scenes.some((scene) => typeof scene?.caption !== "string" || typeof scene?.alternateExplanationUsed !== "boolean") ||
-        typeof value.completedAt !== "string") return null;
-    return value;
+    if (!value || typeof value !== "object" || Array.isArray(value) || typeof value.completedAt !== "string") return null;
+    const validated = validateLearningJourney(value);
+    return validated ? { ...validated, completedAt: value.completedAt } : null;
   } catch {
     return null;
   }
