@@ -1,6 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { formatSpreadsheetRow, spreadsheetColumnLabel } from "./spreadsheet-row-format.mjs";
+import { normalizeSpreadsheetCellText } from "./document-text-normalization.mjs";
 
 test("converts spreadsheet column numbers to Excel labels", () => {
   assert.equal(spreadsheetColumnLabel(1), "A");
@@ -24,4 +25,14 @@ test("omits empty rows and rejects invalid row/cell inputs", () => {
   assert.throws(() => formatSpreadsheetRow(0, []), TypeError);
   assert.throws(() => formatSpreadsheetRow(1, null), TypeError);
   assert.throws(() => spreadsheetColumnLabel(0), TypeError);
+});
+
+
+test("normalizes each cell onto one line without merging adjacent cells", () => {
+  const firstCell = normalizeSpreadsheetCellText("Inventory\\nturnover");
+  const secondCell = normalizeSpreadsheetCellText("₹\\t1,200\\r\\nunits");
+  assert.equal(formatSpreadsheetRow(2, [
+    { columnNumber: 1, value: firstCell },
+    { columnNumber: 2, value: secondCell },
+  ]), "A2=Inventory turnover | B2=₹ 1,200 units");
 });
