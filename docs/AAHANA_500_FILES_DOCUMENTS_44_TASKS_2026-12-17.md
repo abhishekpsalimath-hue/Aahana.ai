@@ -34,7 +34,7 @@ All 44 records are **proposed**. Existing helper tests and open PRs are baseline
 | `FD-012` | P1 | Delete removes only the selected private object and metadata; partial failures are surfaced and safely recoverable. | `api/files/[id]/route.js` | FD-003; delete consistency | proposed; add storage/DB failure matrix. |
 | `FD-013` | P1 | Analyze endpoint requires authentication and owner-scoped file metadata before downloading object bytes. | `api/files/[id]/analyze/route.js` | FD-002; analysis auth | proposed; add unauthenticated/foreign-file no-download tests. |
 | `FD-014` | P1 | Analysis rejects files above 10 MiB and extracted content above 14,000 characters with explicit truncation metadata. | `api/files/[id]/analyze/route.js; bounded-extraction.mjs` | FD-013; extraction bounds | proposed; add exact boundary tests. |
-| `FD-015` | P1 | Stored bytes must match the declared MIME signature before any PDF, DOCX, XLSX or image parser receives them. | `file-signature.mjs; api/files/[id]/analyze/route.js` | FD-013; parser boundary | proposed; add route-level parser-not-called tests. |
+| `FD-015` | P1 | Stored bytes must match the declared MIME signature before any PDF, DOCX, XLSX or image parser receives them. | `file-signature.mjs; file-signature.test.mjs; api/files/[id]/analyze/route.js` | FD-013; parser boundary | production-released on main `bab4713ea13e2c26ba79f3eb4d33f0845e7d2b15`; tests cover PDF/Office/image/text signatures and mismatches; route checks signature before parser invocation; Production deployment `dpl_9agSMQMqGdXG8xXDope4JhUABDAe` is READY. |
 | `FD-016` | P1 | Malformed, truncated and mismatched file containers fail safely without returning partial content as a successful analysis. | `file-signature.mjs; api/files/[id]/analyze/route.js` | FD-015; parser error handling | proposed; expand corrupt fixture corpus. |
 | `FD-017` | P2 | Bounded extraction tracks accepted length, original character count and truncation accurately across multiple appended chunks. | `bounded-extraction.mjs; bounded-extraction.test.mjs` | FD-014; extraction accounting | proposed; extend separator and multi-chunk boundaries. |
 | `FD-018` | P2 | Bounded extraction never splits a UTF-16 surrogate pair at its character ceiling and remains within the configured budget. | `bounded-extraction.mjs; bounded-extraction.test.mjs` | FD-017; Unicode boundary | proposed; add emoji-at-limit matrix. |
@@ -69,7 +69,7 @@ All 44 records are **proposed**. Existing helper tests and open PRs are baseline
 
 - Required Files and documents allocation: 44.
 - Records in this inventory: 44.
-- Proposed: 43.
-- Production-released: 1 (`FD-027`).
+- Proposed: 42.
+- Production-released: 2 (`FD-015`, `FD-027`).
 - Assigned / implemented-only / CI-tested / preview-verified / browser/device-verified: 0.
 - Creative Intelligence and the other seven remaining workstreams still require separate audits and 44 records each.
