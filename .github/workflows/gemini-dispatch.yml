@@ -5,9 +5,9 @@ on:
     types: [created]
 
 permissions:
-  contents: write
+  contents: read
   issues: write
-  pull-requests: write
+  pull-requests: read
 
 jobs:
   dispatch:
@@ -33,10 +33,7 @@ jobs:
             if (!match) { core.setOutput("command", "ignore"); return; }
             const request = (match[1] || "").trim();
             if (request === "/approve" || request.startsWith("/approve ")) {
-              const planId = request.slice("/approve".length).trim();
-              if (!/^\d+$/.test(planId)) { core.setFailed("Use: @gemini-cli /approve <plan-comment-id>"); return; }
-              core.setOutput("command", "approve");
-              core.setOutput("request", planId);
+              core.setFailed("Gemini code execution is disabled until the trusted approval verifier is implemented. You can request read-only analysis or a plan.");
               return;
             }
             if (request.startsWith("/")) { core.setFailed("Unsupported Gemini CLI command."); return; }
@@ -59,19 +56,6 @@ jobs:
     secrets: inherit
     permissions:
       contents: read
-      id-token: write
-      issues: write
-      pull-requests: write
-
-  plan-execute:
-    needs: dispatch
-    if: ${{ needs.dispatch.outputs.command == 'approve' }}
-    uses: ./.github/workflows/gemini-plan-execute.yml
-    with:
-      additional_context: ${{ needs.dispatch.outputs.request }}
-    secrets: inherit
-    permissions:
-      contents: write
       id-token: write
       issues: write
       pull-requests: write
