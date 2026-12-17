@@ -22,6 +22,7 @@ jobs:
     outputs:
       command: ${{ steps.route.outputs.command }}
       request: ${{ steps.route.outputs.request }}
+      approved_plan_json: ${{ steps.verify.outputs.approved_plan_json }}
     steps:
       - name: Route the maintainer request
         id: route
@@ -42,6 +43,28 @@ jobs:
             if (request.startsWith("/")) { core.setFailed("Unsupported Gemini CLI command."); return; }
             core.setOutput("command", "invoke");
             core.setOutput("request", request);
+
+      - name: Verify the exact approved plan comment
+        id: verify
+        if: ${{ steps.route.outputs.command == 'approve' }}
+        uses: actions/github-script@60a0d83039c74a4aee543508d2ffcb1c3799cdea
+        env:
+          PLAN_COMMENT_ID: ${{ steps.route.outputs.request }}
+        with:
+          script: |
+            const planCommentId = Number(process.env.PLAN_COMMENT_ID);
+            if (!Number.isSafeInteger(planCommentId) || planCommentId <= 0) { core.setFailed("Invalid plan comment ID."); return; }
+            const approval = context.payload.comment;
+            const allowed = new Set(["OWNER", "MEMBER", "COLLABORATOR"]);
+            if (approval.user?.type !== "User" || !allowed.has(approval.author_association)) { core.setFailed("Only a repository owner, member, or collaborator can approve a plan."); return; }
+            const { data: plan } = await github.rest.issues.getComment({ ...context.repo, comment_id: planCommentId });
+            if (plan.issue_url !== approval.issue_url) { core.setFailed("Plan and approval must belong to the same issue or pull request."); return; }
+            if (plan.user?.login !== "github-actions[bot]") { core.setFailed("The referenced plan must be posted by github-actions[bot]."); return; }
+            if (!plan.body?.includes("## 🤖 AI Assistant: Plan of Action")) { core.setFailed("The referenced comment is not a recognized Gemini plan."); return; }
+            if (Date.parse(plan.created_at) >= Date.parse(approval.created_at)) { core.setFailed("A plan must exist before it can be approved."); return; }
+            if (plan.updated_at && Date.parse(plan.updated_at) > Date.parse(approval.created_at)) { core.setFailed("The plan was edited after approval. Request and approve a fresh plan."); return; }
+            const approved = { verified: true, repository: `${context.repo.owner}/${context.repo.repo}`, issue_number: context.issue.number, plan_comment_id: plan.id, plan_comment_url: plan.html_url, plan_author: plan.user.login, plan_body: plan.body, approved_by: approval.user.login, approval_comment_id: approval.id, approved_at: approval.created_at };
+            core.setOutput("approved_plan_json", JSON.stringify(approved));
 
       - name: Acknowledge request
         if: ${{ steps.route.outputs.command == 'invoke' }}
@@ -69,6 +92,7 @@ jobs:
     uses: ./.github/workflows/gemini-plan-execute.yml
     with:
       additional_context: ${{ needs.dispatch.outputs.request }}
+      approved_plan_json: ${{ needs.dispatch.outputs.approved_plan_json }}
     secrets: inherit
     permissions:
       contents: write
