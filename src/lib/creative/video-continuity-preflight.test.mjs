@@ -38,3 +38,28 @@ test("does not mistake metadata preflight for rendered video quality",()=>{
  const result=evaluateVideoContinuityPlan({caseId:"VID-001",shots});
  assert.match(result.scope,/not rendered-video or perceptual quality/);
 });
+
+test("CI-028: rejects reordered and sparse shot sequences instead of silently sorting them", () => {
+ const reordered=evaluateVideoContinuityPlan({caseId:"VID-001",shots:[shots[2],shots[0],shots[1]]});
+ assert.equal(reordered.passed,false);
+ assert.equal(reordered.issues.filter((issue)=>issue.code==="shot-order").length,3);
+
+ const sparse=new Array(3);
+ sparse[0]=shots[0];
+ sparse[2]=shots[2];
+ assert.throws(()=>evaluateVideoContinuityPlan({caseId:"VID-001",shots:sparse}),/missing entries/);
+});
+
+test("CI-028: reports movement, camera and reference metadata drift independently", () => {
+ const plan=[
+  {...shots[0],propIds:["camera-01","bag-01"]},
+  {...shots[1],propIds:["camera-01","wrong-prop"],cameraSide:"right",screenDirection:"right-to-left",directionChangeMotivated:false},
+  {...shots[2],propIds:["camera-01","bag-01"],actionProgress:9},
+ ];
+ const result=evaluateVideoContinuityPlan({caseId:"VID-001",shots:plan});
+ for(const code of ["prop-continuity","camera-axis","screen-direction","temporal-progression","unmotivated-axis-change","unmotivated-direction-change"]){
+  assert.ok(result.issues.some((issue)=>issue.code===code),code);
+ }
+ assert.match(result.scope,/metadata-only preflight/);
+ assert.doesNotMatch(result.scope,/computer vision verified/i);
+});
