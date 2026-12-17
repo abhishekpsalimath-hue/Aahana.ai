@@ -54,3 +54,22 @@ test("covers all eight sky octants and latitude bands without a front-facing bia
   for (const population of octants) assert.ok(population > count / 16);
   for (const population of latitudeBands) assert.ok(population > count / 16);
 });
+
+
+test("distributes stars around the full azimuth in both celestial hemispheres", () => {
+  const count = 1500;
+  const catalog = createAllSkyStarfieldData({ count, radius: 78, seed: 161803 });
+  const longitudeBins = Array.from({ length: 2 }, () => new Array(12).fill(0));
+  for (let index = 0; index < count; index += 1) {
+    const offset = index * 3;
+    const x = catalog.positions[offset];
+    const y = catalog.positions[offset + 1];
+    const z = catalog.positions[offset + 2];
+    const longitude = (Math.atan2(z, x) + Math.PI * 2) % (Math.PI * 2);
+    const bin = Math.min(11, Math.floor((longitude / (Math.PI * 2)) * 12));
+    longitudeBins[y >= 0 ? 0 : 1][bin] += 1;
+  }
+  for (const hemisphere of longitudeBins) {
+    for (const population of hemisphere) assert.ok(population > 35, `expected stars in every longitude sector, got ${hemisphere}`);
+  }
+});
