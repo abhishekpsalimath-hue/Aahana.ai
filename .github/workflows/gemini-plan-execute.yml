@@ -31,13 +31,14 @@ jobs:
 
       - name: Prepare immutable routing context
         env:
-          ISSUE_NUMBER: ${{ github.event.issue.number || github.event.pull_request.number }}
+          ISSUE_NUMBER: ${{ github.event.pull_request.number || github.event.issue.number }}
+          IS_PULL_REQUEST: ${{ !!(github.event.pull_request || github.event.issue.pull_request) }}
           REPOSITORY: ${{ github.repository }}
           EVENT_NAME: ${{ github.event_name }}
         run: |
           mkdir -p .gemini
-          jq -n --arg issue "$ISSUE_NUMBER" --arg repo "$REPOSITORY" --arg event "$EVENT_NAME" \
-            '{issue_number: $issue, repository: $repo, event_name: $event}' > .gemini/context.json
+          jq -n --arg issue "$ISSUE_NUMBER" --arg is_pull_request "$IS_PULL_REQUEST" --arg repo "$REPOSITORY" --arg event "$EVENT_NAME" \
+            '{issue_number: $issue, is_pull_request: $is_pull_request, repository: $repo, event_name: $event}' > .gemini/context.json
 
       - name: Run Gemini CLI with verified approved plan
         uses: google-github-actions/run-gemini-cli@f77273f4c914e4bf38440cf36a0369cb64a37489
