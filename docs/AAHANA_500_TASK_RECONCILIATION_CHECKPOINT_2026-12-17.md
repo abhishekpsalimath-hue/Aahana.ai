@@ -59,6 +59,11 @@ No task may authorize paid provider calls, spending, external side effects, prod
 - Multilingual and voice: 44 proposed records in `docs/AAHANA_500_MULTILINGUAL_VOICE_44_TASKS_2026-12-17.md`.
 - Total records currently inventoried: 280 of 500 (60 Student Mode + 5 workstreams × 44). Only 1 has an implementation PR, and it is not CI-verified. No task is production-released by this checkpoint.
 
+- Aahana self-build: 44 proposed records in `docs/AAHANA_500_SELF_BUILD_44_TASKS_2026-12-17.md`; worker remains disabled.
+- Assistance Experience: 44 proposed records in `docs/AAHANA_500_ASSISTANCE_EXPERIENCE_44_TASKS_2026-12-17.md`; registry remains read-only.
+- Universe: 44 proposed records in `docs/AAHANA_500_UNIVERSE_44_TASKS_2026-12-17.md`; founder visual acceptance remains outstanding.
+- Total records currently inventoried: 412 of 500 (60 Student Mode + 8 workstreams × 44). One task has an implementation PR; exact-head CI is still pending. No task is production-released.
+
 ## Next reconciliation steps
 
 1. Inspect the full current Student Mode source, API, catalog, learning profile, memory, quiz and assessment paths and tests; define 60 measurable tasks without altering protected UX or data boundaries.
