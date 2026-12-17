@@ -31,9 +31,9 @@ export function getAiProviderAuthHeaders(providerConfig, apiKey) {
     throw new TypeError("A non-empty provider API key is required.");
   }
   return {
-    ...(providerConfig?.isGemini
-      ? { "x-goog-api-key": apiKey }
-      : { Authorization: `Bearer ${apiKey}` }),
+    // Google's OpenAI-compatible /v1beta/openai endpoint requires Bearer auth.
+    // The x-goog-api-key header is for native Gemini REST endpoints.
+    Authorization: `Bearer ${apiKey}`,
     "Content-Type": "application/json",
   };
 }
