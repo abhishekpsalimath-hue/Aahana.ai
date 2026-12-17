@@ -1265,7 +1265,24 @@ if(uSurfaceStyle<.5){
           currentY: event.clientY,
         });
         if (gesture === "tap") {
-          selectUniverseHit(candidate.hit);
+          // Stars move in the vertex shader while the finger is down. Resolve
+          // the release point against the current frame so a short touch does
+          // not select a star using its stale pointer-down position.
+          const rect = host.getBoundingClientRect();
+          const inside = event.clientX >= rect.left && event.clientX <= rect.right
+            && event.clientY >= rect.top && event.clientY <= rect.bottom;
+          if (!inside) {
+            selectUniverseHit(null);
+          } else {
+            pointerNdc.set(
+              ((event.clientX - rect.left) / Math.max(1, rect.width)) * 2 - 1,
+              -((event.clientY - rect.top) / Math.max(1, rect.height)) * 2 + 1,
+            );
+            raycaster.setFromCamera(pointerNdc, camera);
+            const releaseHit = raycaster.intersectObjects(selectableObjects, false)[0] || null;
+            const releaseStarHit = findAnimatedAllSkyStar(event.clientX, event.clientY, rect, releaseHit);
+            selectUniverseHit(releaseStarHit || releaseHit);
+          }
         } else if (gesture === "orbit") {
           // Cover the case where the browser delivers pointerup without a final
           // pointermove after the gesture crosses the orbit threshold.
