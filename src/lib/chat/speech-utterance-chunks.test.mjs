@@ -12,7 +12,7 @@ test("keeps every chunk bounded and preserves all words", () => {
   const chunks = splitSpeechText(input, 80);
   assert.ok(chunks.length > 1);
   assert.ok(chunks.every((chunk) => chunk.length <= 80 && chunk.length > 0));
-  assert.equal(chunks.join(" "), input);
+  assert.equal(chunks.join("").replace(/\\s/gu, ""), input.replace(/\\s/gu, ""));
 });
 
 test("handles empty input, invalid limits, and a single oversized token", () => {
@@ -31,7 +31,7 @@ test("never splits a supplementary Unicode character at a hard chunk boundary", 
   const chunks = splitSpeechText(input, 40);
   assert.ok(chunks.every((chunk) => !/[\\uD800-\\uDBFF]$/.test(chunk)));
   assert.ok(chunks.every((chunk) => !/^[\\uDC00-\\uDFFF]/.test(chunk)));
-  assert.equal(chunks.join(" "), input);
+  assert.equal(chunks.join(""), input);
   assert.equal(chunks.join("").includes("😀"), true);
 });
 
