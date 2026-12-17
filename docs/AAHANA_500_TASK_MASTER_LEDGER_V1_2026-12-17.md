@@ -25,7 +25,7 @@ Owner default: Aahana engineering; individual accountable owners remain unassign
 | Aahana Shield | 44 | 44 | 43 | 0 | 1 | 0 | 0 |
 | **Total** | **500** | **500** | **474** | **0** | **17** | **0** | **9** |
 
-The inventory reconciles to exactly 500 records with 500 unique stable IDs and no duplicate IDs. This is **task inventory completion**, not implementation completion. One task (STU-033) has an implementation draft PR #593; PR #594 exact-head CI is in progress; PR #593 has no run yet. Neither is CI-tested or complete. No task is production-released by this ledger.
+The inventory reconciles to exactly 500 records with 500 unique stable IDs and no duplicate IDs. This is **task inventory completion**, not implementation completion. One task (STU-033) has an implementation draft PR #593; PR #594 exact-head CI is in progress; PR #593 has no run yet. Neither is CI-tested or complete. The nine production-released records are listed explicitly below and are covered by the release-status assertion.
 
 ## Historical preservation and status model
 
