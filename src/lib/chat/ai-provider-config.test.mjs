@@ -20,7 +20,7 @@ test("selects Gemini API endpoint and model without changing Gateway model setti
     provider: "gemini",
     isGroq: false,
     isGemini: true,
-    model: "gemini-4-hydrogen",
+    model: "gemini-3.8-flash",
     endpoint: "https://generativelanguage.googleapis.com/v1beta/openai/chat/completions",
   });
 });
