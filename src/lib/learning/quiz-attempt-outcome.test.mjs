@@ -43,3 +43,15 @@ test("rejects malformed quiz response indexes and attempt counts", () => {
     { questionIndex: 0, optionIndex: 0, correctIndex: 0, attempt: 1.5 },
   ]) assert.equal(createQuizAttemptOutcome(input), null);
 });
+
+test("first incorrect answer contributes to the learner hint-exposure summary", async () => {
+  const { summarizeLearningProgress } = await import("./learner-progress-policy.mjs");
+  const outcome = createQuizAttemptOutcome({
+    questionIndex: 1, optionIndex: 0, correctIndex: 2, attempt: 1,
+  });
+  const summary = summarizeLearningProgress([outcome]);
+  assert.equal(summary.outcomeCount, 1);
+  assert.equal(summary.concepts[0].hintsUsed, 1);
+  assert.equal(summary.concepts[0].attempts, 1);
+  assert.equal(summary.concepts[0].status, "developing");
+});
