@@ -1,12 +1,12 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { allLearningSubjects, findLearningSubjects, learningSubjectIndex } from "./learning-catalog.js";
+import { allLearningSubjects, findLearningSubjects, learningCategories, learningSubjectIndex } from "./learning-catalog.js";
 
 test("catalogue index contains one stable discovery record for every category-subject pair", () => {
   const expectedCount = learningSubjectIndex.length;
   assert.ok(expectedCount > 0);
   assert.equal(new Set(learningSubjectIndex.map((item) => item.id)).size, expectedCount);
-  assert.equal(learningSubjectIndex.length, allLearningSubjects.length + 3);
+  assert.equal(learningSubjectIndex.length, learningCategories.reduce((total, category) => total + category.subjects.length, 0));
   for (const item of learningSubjectIndex) {
     assert.ok(item.id);
     assert.ok(item.category);
@@ -26,8 +26,8 @@ test("subject discovery is case-insensitive and returns the canonical subject", 
 test("discovery rejects short queries and bounds caller-supplied result limits", () => {
   assert.deepEqual(findLearningSubjects("a"), []);
   assert.deepEqual(findLearningSubjects(""), []);
-  assert.ok(findLearningSubjects("a", 0).length <= 1);
-  assert.ok(findLearningSubjects("a", 500).length <= 50);
+  assert.ok(findLearningSubjects("science", 0).length <= 1);
+  assert.ok(findLearningSubjects("science", 500).length <= 50);
   assert.equal(findLearningSubjects("astronomy", 1).length, 1);
 });
 
