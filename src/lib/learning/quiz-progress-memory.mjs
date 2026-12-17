@@ -32,8 +32,12 @@ export function parseLearningQuizProgress(content) {
   try {
     const value = JSON.parse(content.slice(LEARNING_QUIZ_PREFIX.length));
     const validated = validateLearningQuizProgress(value);
-    return validated && typeof value.completedAt === "string"
-      ? { ...validated, completedAt: value.completedAt }
+    const completedAt = value?.completedAt;
+    const parsedAt = typeof completedAt === "string" ? Date.parse(completedAt) : NaN;
+    const hasCanonicalTimestamp = Number.isFinite(parsedAt) &&
+      new Date(parsedAt).toISOString() === completedAt;
+    return validated && hasCanonicalTimestamp
+      ? { ...validated, completedAt }
       : null;
   } catch {
     return null;
