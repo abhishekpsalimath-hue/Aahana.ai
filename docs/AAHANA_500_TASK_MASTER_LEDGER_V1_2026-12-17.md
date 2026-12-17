@@ -16,16 +16,16 @@ Owner default: Aahana engineering; individual accountable owners remain unassign
 | Core Assistant | 44 | 44 | 44 | 0 | 0 | 0 | 0 |
 | Files and documents | 44 | 44 | 44 | 0 | 0 | 0 | 0 |
 | Creative Intelligence | 44 | 44 | 44 | 0 | 0 | 0 | 0 |
-| Multilingual and voice | 44 | 44 | 44 | 0 | 0 | 0 | 0 |
+| Multilingual and voice | 44 | 44 | 43 | 1 | 0 | 0 | 0 |
 | Aahana self-build | 44 | 44 | 44 | 0 | 0 | 0 | 0 |
 | Assistance Experience | 44 | 44 | 44 | 0 | 0 | 0 | 0 |
 | Universe | 44 | 44 | 44 | 0 | 0 | 0 | 0 |
 | Sign-in and Account | 44 | 44 | 44 | 0 | 0 | 0 | 0 |
 | Aahana Flow | 44 | 44 | 44 | 0 | 0 | 0 | 0 |
 | Aahana Shield | 44 | 44 | 44 | 0 | 0 | 0 | 0 |
-| **Total** | **500** | **500** | **499** | **1** | **0** | **0** | **0** |
+| **Total** | **500** | **500** | **498** | **2** | **0** | **0** | **0** |
 
-The inventory reconciles to exactly 500 records with 500 unique stable IDs and no duplicate IDs. This is **task inventory completion**, not implementation completion. One task (STU-033) has an implementation draft PR #593; exact-head CI has not appeared, so it is not CI-tested or complete. No task is production-released by this ledger.
+The inventory reconciles to exactly 500 records with 500 unique stable IDs and no duplicate IDs. This is **task inventory completion**, not implementation completion. One task (STU-033) has an implementation draft PR #593; PR #594 exact-head CI is in progress; PR #593 has no run yet. Neither is CI-tested or complete. No task is production-released by this ledger.
 
 ## Historical preservation and status model
 
@@ -271,7 +271,7 @@ Each task status is independent: proposed, assigned, implemented, CI-tested, pre
 | `MV-017` | Multilingual and voice | P1 | Speech session gate invalidates every callback from prior sessions after cancel or restart. | ``speech-session-gate.mjs; speech-session-gate.test.mjs`` | MV-018; session identity | proposed; preserve existing monotonic gate tests. |
 | `MV-018` | Multilingual and voice | P1 | Late callbacks cannot change playback UI, restart stale speech or announce completion for a newer utterance. | ``assistant-workspace.jsx; speech-session-gate.mjs`` | MV-017; workspace integration | proposed; add component lifecycle tests. |
 | `MV-019` | Multilingual and voice | P2 | Long assistant replies split at sentence/word boundaries with no lost, duplicated or empty text chunks. | ``speech-utterance-chunks.mjs; speech-utterance-chunks.test.mjs`` | MV-020; chunking | proposed; extend punctuation and whitespace fixtures. |
-| `MV-020` | Multilingual and voice | P2 | Chunking respects configured max length for Unicode supplementary characters and pathological long tokens without splitting surrogate pairs. | ``speech-utterance-chunks.mjs`` | MV-019; Unicode chunk boundaries | proposed; add emoji-at-boundary tests and adjust splitter if required. |
+| `MV-020` | Multilingual and voice | P2 | Chunking respects configured max length for Unicode supplementary characters and pathological long tokens without splitting surrogate pairs. | `speech-utterance-chunks.mjs; speech-utterance-chunks.test.mjs` | MV-019; Unicode chunk boundaries | implemented in draft PR [#594](https://github.com/abhishekpsalimath-hue/Aahana.ai/pull/594), head `aeadd3fce07d4943c1364e756d5df5c08427c1c5`; Actions run `50012784188` in progress; next: await exact-head tests/build. |
 | `MV-021` | Multilingual and voice | P1 | Assistant workspace speaks the currently displayed assistant reply only; it never reads user messages, hidden content or stale stream fragments. | ``assistant-workspace.jsx; browser-speech-playback.mjs`` | MV-018; speech source selection | proposed; add workspace integration acceptance. |
 | `MV-022` | Multilingual and voice | P1 | Stop/cancel immediately stops the native speech engine and invalidates callbacks before a new playback session begins. | ``assistant-workspace.jsx; speech-session-gate.mjs`` | MV-017; cancellation | proposed; verify native cancel order and add tests. |
 | `MV-023` | Multilingual and voice | P2 | Speech playback can pause/resume without duplicating already-spoken chunks or skipping the next chunk. | ``assistant-workspace.jsx; speech-utterance-chunks.mjs`` | MV-019; chunk queue | proposed; inspect current controls and add queue-state tests. |
