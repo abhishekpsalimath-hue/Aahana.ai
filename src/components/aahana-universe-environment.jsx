@@ -7,7 +7,7 @@ import { shouldRenderUniverseFrame, shouldScheduleStaticUniverseRedraw, shouldSc
 import { createCosmicDustField } from "@/lib/universe/cosmic-dust-field.mjs";
 import { createStarfieldLayerData } from "@/lib/universe/starfield-data.mjs";
 import { createAllSkyStarfieldData } from "@/lib/universe/all-sky-starfield-data.mjs";
-import { getAnimatedAllSkyStarPosition } from "@/lib/universe/all-sky-star-picking.mjs";
+import { ALL_SKY_STAR_MOTION, getAnimatedAllSkyStarPosition } from "@/lib/universe/all-sky-star-picking.mjs";
 import { createNebulaVolumeData } from "@/lib/universe/nebula-volume-data.mjs";
 import { createGalaxyStellarDepthData } from "@/lib/universe/galaxy-stellar-depth-data.mjs";
 import { classifyUniverseTouchGesture, classifyUniverseTouchRelease } from "@/lib/universe/touch-orbit-gesture.mjs";
@@ -893,7 +893,7 @@ if(uSurfaceStyle<.5){
         uTime: { value: 0 },
         uPixelRatio: { value: renderer.getPixelRatio() },
       },
-      vertexShader: "attribute float aSize; varying vec3 vColor; varying float vTwinkle; uniform float uTime; uniform float uPixelRatio; void main(){vColor=color;float phase=position.x*2.17+position.y*3.31+position.z*1.73;float speed=.42+fract(abs(phase)*.137)*.78;float travel=mod(uTime*speed+fract(abs(phase)*.071)*66.0,66.0);float radius=length(position);vec3 direction=normalize(position);float movingRadius=78.0-travel;if(movingRadius<12.0)movingRadius+=66.0;vec3 animatedPosition=direction*movingRadius;vec4 mv=modelViewMatrix*vec4(animatedPosition,1.0);gl_Position=projectionMatrix*mv;gl_PointSize=clamp(aSize*uPixelRatio*(150.0/max(1.0,-mv.z)),.8,5.5);vTwinkle=.78+.22*sin(uTime*.7+phase);}",
+      vertexShader: `attribute float aSize; varying vec3 vColor; varying float vTwinkle; uniform float uTime; uniform float uPixelRatio; void main(){vColor=color;float phase=position.x*${ALL_SKY_STAR_MOTION.phaseX}+position.y*${ALL_SKY_STAR_MOTION.phaseY}+position.z*${ALL_SKY_STAR_MOTION.phaseZ};float speed=${ALL_SKY_STAR_MOTION.speedBase}+fract(abs(phase)*${ALL_SKY_STAR_MOTION.speedPhaseScale})*${ALL_SKY_STAR_MOTION.speedRange};float travel=mod(uTime*speed+fract(abs(phase)*${ALL_SKY_STAR_MOTION.travelPhaseScale})*${ALL_SKY_STAR_MOTION.travelPhaseOffset},${ALL_SKY_STAR_MOTION.travelPeriod}.0);float radius=length(position);vec3 direction=normalize(position);float movingRadius=${ALL_SKY_STAR_MOTION.outerRadius}.0-travel;if(movingRadius<${ALL_SKY_STAR_MOTION.innerRadius}.0)movingRadius+=${ALL_SKY_STAR_MOTION.outerRadius - ALL_SKY_STAR_MOTION.innerRadius}.0;vec3 animatedPosition=direction*movingRadius;vec4 mv=modelViewMatrix*vec4(animatedPosition,1.0);gl_Position=projectionMatrix*mv;gl_PointSize=clamp(aSize*uPixelRatio*(150.0/max(1.0,-mv.z)),.8,5.5);vTwinkle=.78+.22*sin(uTime*.7+phase);}`,
       fragmentShader: "varying vec3 vColor; varying float vTwinkle; void main(){vec2 p=gl_PointCoord-.5;float d=length(p);float halo=exp(-d*d*18.0);float core=1.0-smoothstep(.02,.19,d);float alpha=(halo*.25+core*.72)*.82*vTwinkle;gl_FragColor=vec4(vColor,alpha);}",
     });
     const allSkyStars = new THREE.Points(allSkyGeometry, allSkyMaterial);
