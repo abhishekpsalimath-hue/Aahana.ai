@@ -40,9 +40,9 @@ All 44 records are **proposed**. Existing helper tests and open PRs are baseline
 | `FD-018` | P2 | Bounded extraction never splits a UTF-16 surrogate pair at its character ceiling and remains within the configured budget. | `bounded-extraction.mjs; bounded-extraction.test.mjs` | FD-017; Unicode boundary | proposed; add emoji-at-limit matrix. |
 | `FD-019` | P2 | Text normalization removes NUL bytes while preserving ordinary letters, punctuation and Unicode text. | `document-text-normalization.mjs; document-text-normalization.test.mjs` | FD-020; normalization | proposed; expand multilingual fixture coverage. |
 | `FD-020` | P2 | Spreadsheet cell normalization collapses embedded tabs/newlines into one cell line without merging adjacent cells. | `document-text-normalization.mjs` | FD-019; cell normalization | proposed; add whitespace boundary tests. |
-| `FD-021` | P1 | PDF extraction retains one-based page markers for every non-empty page and omits markers only for empty pages. | `pdf-page-provenance.mjs; pdf-page-provenance.test.mjs` | FD-022; page provenance | proposed; add multi-page route fixtures. |
+| `FD-021` | P1 | PDF extraction retains one-based page markers for every non-empty page and omits markers only for empty pages. | `pdf-page-provenance.mjs; pdf-page-provenance.test.mjs` | FD-022; page provenance | production-released on main `bab4713ea13e2c26ba79f3eb4d33f0845e7d2b15`; unit tests cover one-based markers and empty-page omission; production route applies the helper to each non-empty page; READY deployment `dpl_9agSMQMqGdXG8xXDope4JhUABDAe`. |
 | `FD-022` | P1 | PDF text items are joined using baseline/EOL metadata so lines and reading order are preserved in extracted context. | `pdf-page-provenance.mjs; pdf-page-provenance.test.mjs` | FD-021; PDF layout | proposed; add multi-column and missing-transform cases. |
-| `FD-023` | P2 | PDF page numbers are validated as positive integers and invalid page metadata cannot create false citations. | `pdf-page-provenance.mjs` | FD-021; provenance validation | proposed; preserve current validation and test edge cases. |
+| `FD-023` | P2 | PDF page numbers are validated as positive integers and invalid page metadata cannot create false citations. | `pdf-page-provenance.mjs` | FD-021; provenance validation | production-released on main `bab4713ea13e2c26ba79f3eb4d33f0845e7d2b15`; unit tests reject zero, negative, fractional, string and null page numbers; production route uses the validated helper; READY deployment `dpl_9agSMQMqGdXG8xXDope4JhUABDAe`. |
 | `FD-024` | P2 | Scanned/image-only PDFs are identified as having no extractable text and the user receives a clear next step instead of a fabricated summary. | `api/files/[id]/analyze/route.js` | FD-021; OCR capability boundary | proposed; add empty extraction behaviour test; no paid OCR calls. |
 | `FD-025` | P2 | PDF extraction reports whether content was truncated and which page range was actually included. | `api/files/[id]/analyze/route.js; bounded-extraction.mjs; pdf-page-provenance.mjs` | FD-014; provenance metadata | proposed; define stable response fields and tests. |
 | `FD-026` | P1 | DOCX conversion preserves table row boundaries and cell separators so tabular meaning is not flattened away. | `docx-structured-text.mjs; docx-structured-text.test.mjs` | FD-027; DOCX structure | proposed; extend nested table fixtures. |
@@ -69,7 +69,7 @@ All 44 records are **proposed**. Existing helper tests and open PRs are baseline
 
 - Required Files and documents allocation: 44.
 - Records in this inventory: 44.
-- Proposed: 42.
-- Production-released: 2 (`FD-015`, `FD-027`).
+- Proposed: 40.
+- Production-released: 4 (`FD-015`, `FD-021`, `FD-023`, `FD-027`).
 - Assigned / implemented-only / CI-tested / preview-verified / browser/device-verified: 0.
 - Creative Intelligence and the other seven remaining workstreams still require separate audits and 44 records each.
