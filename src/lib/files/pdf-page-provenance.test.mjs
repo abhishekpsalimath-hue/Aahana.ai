@@ -40,3 +40,36 @@ test("does not split a line for small PDF baseline rounding differences", () => 
   ];
   assert.equal(joinPdfTextItems(items), "Gross margin");
 });
+
+
+test("preserves PDF.js source reading order for multi-column text items", () => {
+  const items = [
+    { str: "Left column heading", transform: [1, 0, 0, 1, 10, 700] },
+    { str: "Left column detail", transform: [1, 0, 0, 1, 10, 680] },
+    { str: "Right column heading", transform: [1, 0, 0, 1, 300, 700] },
+    { str: "Right column detail", transform: [1, 0, 0, 1, 300, 680] },
+  ];
+  assert.equal(
+    joinPdfTextItems(items),
+    "Left column heading\nLeft column detail\nRight column heading\nRight column detail",
+  );
+});
+
+test("uses EOL metadata when transform coordinates are missing", () => {
+  const items = [
+    { str: "Heading", transform: [1, 0, 0, 1, 10, 700] },
+    { str: "Body line", transform: null, hasEOL: true },
+    { str: "Next line", transform: [1, 0, 0, 1, 10, 680] },
+  ];
+  assert.equal(joinPdfTextItems(items), "Heading\nBody line\nNext line");
+});
+
+test("preserves stable input order when adjacent PDF items share a baseline", () => {
+  const items = [
+    { str: "Total", transform: [1, 0, 0, 1, 10, 700] },
+    { str: "revenue", transform: [1, 0, 0, 1, 50, 700] },
+    { str: "for", transform: [1, 0, 0, 1, 110, 700] },
+    { str: "2026", transform: [1, 0, 0, 1, 140, 700] },
+  ];
+  assert.equal(joinPdfTextItems(items), "Total revenue for 2026");
+});
