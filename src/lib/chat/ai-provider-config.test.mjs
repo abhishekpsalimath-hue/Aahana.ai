@@ -56,10 +56,10 @@ test("fails closed for unknown, empty and malformed provider values", () => {
   }
 });
 
-test("uses Google's API-key header for Gemini and never sends its key as a Bearer token", () => {
+test("uses Bearer authentication for Google's OpenAI-compatible Gemini endpoint", () => {
   const headers = getAiProviderAuthHeaders({ isGemini: true }, "synthetic-gemini-key");
-  assert.equal(headers["x-goog-api-key"], "synthetic-gemini-key");
-  assert.equal(Object.hasOwn(headers, "Authorization"), false);
+  assert.equal(headers.Authorization, "Bearer synthetic-gemini-key");
+  assert.equal(Object.hasOwn(headers, "x-goog-api-key"), false);
   assert.equal(headers["Content-Type"], "application/json");
 });
 
