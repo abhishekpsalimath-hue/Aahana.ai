@@ -28,7 +28,7 @@ export function htmlToStructuredDocumentText(html) {
       if (code[0] !== "#") return NAMED_ENTITIES[code.toLowerCase()] ?? entity;
       const hex = code[1]?.toLowerCase() === "x";
       const number = Number.parseInt(code.slice(hex ? 2 : 1), hex ? 16 : 10);
-      if (!Number.isFinite(number) || number < 0 || number > 0x10ffff) return entity;
+      if (!Number.isInteger(number) || number < 0 || number > 0x10ffff || (number >= 0xd800 && number <= 0xdfff)) return entity;
       try {
         return String.fromCodePoint(number);
       } catch {
