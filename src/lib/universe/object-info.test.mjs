@@ -57,7 +57,7 @@ test("builds an evidence-aware prompt for Aahana from a selected discovery", () 
 test("every directly named scene object has a matching discovery entry", () => {
   const sceneUrl = new URL("../../components/aahana-universe-environment.jsx", import.meta.url);
   const sceneSource = readFileSync(sceneUrl, "utf8");
-  const sceneNames = [...sceneSource.matchAll(/universeName\\s*=\\s*"([^"]+)"/g)].map((match) => match[1]);
+  const sceneNames = [...sceneSource.matchAll(/universeName\s*=\s*"([^"]+)"/g)].map((match) => match[1]);
   assert.ok(sceneNames.length >= 20, "expected the interactive scene to expose its named objects");
   for (const name of new Set(sceneNames)) {
     assert.ok(getUniverseObjectInfo(name), `missing discovery entry for scene object: ${name}`);
