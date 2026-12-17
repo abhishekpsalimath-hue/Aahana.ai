@@ -7,6 +7,7 @@ import { shouldRenderUniverseFrame, shouldScheduleStaticUniverseRedraw, shouldSc
 import { createCosmicDustField } from "@/lib/universe/cosmic-dust-field.mjs";
 import { createStarfieldLayerData } from "@/lib/universe/starfield-data.mjs";
 import { createAllSkyStarfieldData } from "@/lib/universe/all-sky-starfield-data.mjs";
+import { findNearestAnimatedAllSkyStar } from "@/lib/universe/all-sky-star-picking.mjs";
 import { createNebulaVolumeData } from "@/lib/universe/nebula-volume-data.mjs";
 import { createGalaxyStellarDepthData } from "@/lib/universe/galaxy-stellar-depth-data.mjs";
 import { classifyUniverseTouchGesture, classifyUniverseTouchRelease } from "@/lib/universe/touch-orbit-gesture.mjs";
@@ -1120,12 +1121,22 @@ if(uSurfaceStyle<.5){
     const pointer = { x: 0, y: 0, tx: 0, ty: 0 };
     let dragging = false;
     let touchCandidate = null;
+    let universeElapsed = 0;
     let dragX = 0;
     let dragY = 0;
     const shell = host.closest(".shell");
     const isBackgroundTarget = (target) => target === shell || target?.classList?.contains("space-background") || Boolean(target?.closest?.(".main-panel"));
     const clearUniverseSelection = () => {
       window.dispatchEvent(new CustomEvent("aahana-universe-selection", { detail: "" }));
+    };
+    const selectUniverseStar = (star) => {
+      if (!star) return;
+      const worldPosition = universe.localToWorld(new THREE.Vector3(...star.position));
+      cameraTargetGoal.copy(worldPosition);
+      cameraDistanceGoal = 9;
+      requestDraw();
+      const catalogId = String(star.index + 1).padStart(3, "0");
+      window.dispatchEvent(new CustomEvent("aahana-universe-selection", { detail: `Distant star ${catalogId}` }));
     };
     const selectUniverseHit = (hit) => {
       if (!hit) {
@@ -1151,8 +1162,32 @@ if(uSurfaceStyle<.5){
       pointerNdc.set(((event.clientX - rect.left) / Math.max(1, rect.width)) * 2 - 1, -((event.clientY - rect.top) / Math.max(1, rect.height)) * 2 + 1);
       raycaster.setFromCamera(pointerNdc, camera);
       const hit = raycaster.intersectObjects(selectableObjects, false)[0] || null;
+      universe.updateMatrixWorld(true);
+      const inverseUniverse = universe.matrixWorld.clone().invert();
+      const localRay = raycaster.ray.clone().applyMatrix4(inverseUniverse);
+      const star = findNearestAnimatedAllSkyStar({
+        positions: allSkyCatalog.positions,
+        elapsed: universeElapsed,
+        origin: [localRay.origin.x, localRay.origin.y, localRay.origin.z],
+        direction: [localRay.direction.x, localRay.direction.y, localRay.direction.z],
+        viewportHeight: rect.height,
+        fovRadians: THREE.MathUtils.degToRad(camera.fov),
+        pixelRadius: 5,
+      });
+      let starIsFrontmost = Boolean(star);
+      if (star && hit) {
+        const objectPoint = hit.point.clone().applyMatrix4(inverseUniverse);
+        const objectDistance = objectPoint.sub(localRay.origin).dot(localRay.direction);
+        starIsFrontmost = star.rayDistance < objectDistance;
+      }
+      const selectedStar = starIsFrontmost ? star : null;
       if (event.pointerType === "touch") {
-        touchCandidate = { x: event.clientX, y: event.clientY, hit };
+        touchCandidate = { x: event.clientX, y: event.clientY, hit, star: selectedStar };
+        return;
+      }
+      if (selectedStar) {
+        selectUniverseStar(selectedStar);
+        dragging = false;
         return;
       }
       if (hit) {
@@ -1218,7 +1253,8 @@ if(uSurfaceStyle<.5){
           currentY: event.clientY,
         });
         if (gesture === "tap") {
-          selectUniverseHit(candidate.hit);
+          if (candidate.star) selectUniverseStar(candidate.star);
+          else selectUniverseHit(candidate.hit);
         } else if (gesture === "orbit") {
           // Cover the case where the browser delivers pointerup without a final
           // pointermove after the gesture crosses the orbit threshold.
@@ -1331,6 +1367,7 @@ if(uSurfaceStyle<.5){
       if (!shouldRenderUniverseFrame({ lastFrameTime: last, currentTime: time, frameIntervalMs: activeRenderProfile.frameIntervalMs })) return;
       last = time;
       const elapsed = clock.getElapsedTime();
+      universeElapsed = elapsed;
       if (reducedMotion) {
         pointer.x = pointer.tx;
         pointer.y = pointer.ty;
