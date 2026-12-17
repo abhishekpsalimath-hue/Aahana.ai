@@ -395,9 +395,12 @@ export default function AahanaUniverseEnvironment() {
         fragmentShader: nebulaVolumeFragment,
       });
       const galaxyVolume = new THREE.Points(galaxyVolumeGeometry, galaxyVolumeMaterial);
-      galaxyVolume.position.set(...position);
-      galaxyVolume.rotation.z = seed * 0.13;
-      universe.add(galaxyVolume);
+      // Keep the stellar depth layer in the galaxy's local coordinate frame.
+      // Cluster attachment/repositioning then transforms the silhouette and
+      // its parallax particles as one object instead of leaving particles behind.
+      galaxyVolume.position.set(0, 0, 0);
+      galaxyVolume.rotation.z = 0;
+      mesh.add(galaxyVolume);
       nebulaVolumeMaterials.push(galaxyVolumeMaterial);
       return mesh;
     };
