@@ -47,7 +47,7 @@ test("normalizes supported provider names", () => {
 });
 
 test("fails closed for unknown, empty and malformed provider values", () => {
-  for (const value of ["gemnii", "gateway", "", "   ", null, 42, {}]) {
+  for (const value of ["gemnii", "gateway", "", "   ", 42, {}]) {
     if (value === null) continue;
     const config = getAiProviderConfig({ AAHANA_AI_PROVIDER: value });
     assert.equal(config.isValid, false, `expected ${String(value)} to be rejected`);
