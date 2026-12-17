@@ -21,7 +21,7 @@ No paid provider call, billing change, quota change, worker activation, credenti
 
 ## Inventory
 
-The 44 records comprise 42 proposed, one CI-tested (`CI-022`) and one production-released (`CI-008`). Existing tests and PRs are baseline evidence only.
+The 44 records comprise 40 proposed, three CI-tested (`CI-022`–`CI-024`) and one production-released (`CI-008`). Existing tests and PRs are baseline evidence only.
 
 | ID | Priority | Measurable acceptance criteria | Source paths | Dependencies / conflict key | Status, evidence, blocker and next action |
 |---|---|---|---|---|---|
@@ -47,8 +47,8 @@ The 44 records comprise 42 proposed, one CI-tested (`CI-022`) and one production
 | `CI-020` | P2 | Image benchmark scoring is reproducible and does not treat prompt presence or provider success as proof of visual quality. | `image-benchmark.mjs; image-artifact-benchmark.mjs; tests/image-quality-benchmark.test.mjs` | CI-018..019; image evaluation | proposed; separate structural checks from human visual review. |
 | `CI-021` | P1 | Video generation requires authentication and feature/provider/credential readiness before reserving quota or contacting the provider. | `api/videos/generate/route.js; video-generation-readiness.mjs` | CI-022; video safety gate | proposed; add gate-order tests with provider call counters. |
 | `CI-022` | P1 | Readiness endpoint reports feature/provider/credential configuration without contacting the provider, exposing secrets or claiming entitlement. | `video-generation-readiness.mjs; api/videos/readiness/route.js` | CI-021; readiness contract | CI-tested; PR #636 commit `38fe64ae3767aa6812dc4b708d036e9c75a9e742`; both exact-head GitHub Actions workflows passed, exact-head Preview READY, unauthenticated GET verified 401/private no-store. Authenticated response review remains outstanding. |
-| `CI-023` | P1 | Video input validates prompt length, duration 1–15 seconds, supported aspect ratios and resolutions. | `video-generation.mjs; api/videos/generate/route.js` | CI-021; input schema | proposed; add boundary matrix. |
-| `CI-024` | P1 | Reference video image validates MIME, dimensions and 2 MiB size before any provider request. | `video-generation.mjs; api/videos/generate/route.js` | CI-023; reference image | proposed; add invalid image no-provider tests. |
+| `CI-023` | P1 | Video input validates prompt length, duration 1–15 seconds, supported aspect ratios and resolutions. | `video-generation.mjs; api/videos/generate/route.js` | CI-021; input schema | CI-tested; PR #636 commit `9ad811a5da62d2fc1807d15db9ca3821bf14f82b`; exact-head creative generation and interactive experience workflows passed tests/build. Vercel Preview rate-limited. |
+| `CI-024` | P1 | Reference video image validates MIME, dimensions and 2 MiB size before any provider request. | `video-generation.mjs; api/videos/generate/route.js` | CI-023; reference image | CI-tested; PR #636 commit `9ad811a5da62d2fc1807d15db9ca3821bf14f82b`; exact-head workflows passed tests/build; PNG/JPEG/WebP, dimension and 2 MiB boundary cases covered. Vercel Preview rate-limited. |
 | `CI-025` | P1 | Video provider resolution and request validation reject unsupported providers/models/parameters without falling back silently. | `video-provider-registry.mjs; api/videos/generate/route.js` | CI-021; provider contract | proposed; add registry matrix. |
 | `CI-026` | P1 | Video request body and provider response JSON are bounded; malformed or oversized payloads fail with explicit safe errors. | `api/videos/generate/route.js; http/bounded-request-body.mjs` | CI-021; response bounds | proposed; add route streaming tests. |
 | `CI-027` | P2 | Storyboard compiler validates scene count, durations, shot prompts and total duration against the requested video length. | `video-storyboard.mjs; video-generation.mjs` | CI-023; storyboard contract | proposed; add exact duration-sum tests. |
@@ -74,8 +74,8 @@ The 44 records comprise 42 proposed, one CI-tested (`CI-022`) and one production
 
 - Required Creative Intelligence allocation: 44.
 - Records in this inventory: 44.
-- Proposed: 42.
-- CI-tested: 1 (`CI-022`).
+- Proposed: 40.
+- CI-tested: 3 (`CI-022`–`CI-024`).
 - Production-released: 1 (`CI-008`).
 - Assigned / implemented-only / preview-verified / browser/device-verified: 0.
 - Six remaining workstreams still require separate audits and 44 records each.
