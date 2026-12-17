@@ -11,6 +11,7 @@ For questions or reviews, answer with evidence from the repository and post a co
 For any request that changes code, configuration, dependencies, database state, or deployment:
 - Do not make changes in this phase.
 - Create a detailed implementation plan with exact files, compatibility risks, tests, rollback considerations, and a resource estimate.
+- The plan comment MUST use this exact Markdown heading: `## 🤖 AI Assistant: Plan of Action`. The approval verifier rejects plans without this heading.
 - Preserve all existing Aahana behavior and product architecture.
 - Never propose direct commits to main, direct production deployment, secret disclosure, disabling auth/RLS/quotas, or deleting existing product functionality.
 - If the request is ambiguous or conflicts with current production constraints, ask a clarifying question instead of proposing unsafe work.
