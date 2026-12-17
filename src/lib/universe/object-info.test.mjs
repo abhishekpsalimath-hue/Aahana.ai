@@ -39,7 +39,7 @@ test("every literal scene selection label has a Discovery entry", () => {
     .map((match) => match[1]);
   const fallbackNames = [...scene.matchAll(/\[[A-Za-z_$][\w$]*,\s*["']([^"']+)["']\]/g)]
     .map((match) => match[1]);
-  const nebulaNameBlock = scene.match(/const nebulaNames = \\[([\\s\\S]*?)\\];/);
+  const nebulaNameBlock = scene.match(/const nebulaNames = \[([\s\S]*?)\];/);
   assert.ok(nebulaNameBlock, "scene should declare selectable nebula labels");
   const nebulaNames = [...nebulaNameBlock[1].matchAll(/["']([^"']+)["']/g)].map((match) => match[1]);
   const sceneNames = [...new Set([...assignedNames, ...fallbackNames, ...nebulaNames])];
