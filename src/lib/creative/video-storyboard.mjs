@@ -44,8 +44,10 @@ export function compileVideoStoryboard(input, concept = "") {
   if (!Array.isArray(input.shots) || input.shots.length < 2 || input.shots.length > MAX_SHOTS) {
     throw new RangeError("A storyboard must contain between 2 and 6 shots.");
   }
-  if (input.shots.some((shot, index) => !Object.hasOwn(input.shots, index))) {
-    throw new TypeError("Storyboard shots must not contain missing entries.");
+  for (let index = 0; index < input.shots.length; index += 1) {
+    if (!Object.hasOwn(input.shots, index)) {
+      throw new TypeError("Storyboard shots must not contain missing entries.");
+    }
   }
   const seen = new Set();
   let durationSeconds = 0;
