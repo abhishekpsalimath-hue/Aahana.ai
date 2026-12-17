@@ -8,6 +8,7 @@ import { createCosmicDustField } from "@/lib/universe/cosmic-dust-field.mjs";
 import { createStarfieldLayerData } from "@/lib/universe/starfield-data.mjs";
 import { createAllSkyStarfieldData } from "@/lib/universe/all-sky-starfield-data.mjs";
 import { createNebulaVolumeData } from "@/lib/universe/nebula-volume-data.mjs";
+import { createGalaxyStellarDepthData } from "@/lib/universe/galaxy-stellar-depth-data.mjs";
 import { classifyUniverseTouchGesture, classifyUniverseTouchRelease } from "@/lib/universe/touch-orbit-gesture.mjs";
 import { getKeplerianMeanMotion, getKeplerianOrbitPath, getKeplerianPosition } from "@/lib/universe/orbital-mechanics.mjs";
 
@@ -365,12 +366,13 @@ export default function AahanaUniverseEnvironment() {
 
       // Give each distant galaxy a restrained 3D stellar-depth layer so its
       // silhouette shifts in parallax instead of remaining a flat billboard.
-      const galaxyVolumeData = createNebulaVolumeData({
+      const galaxyVolumeData = createGalaxyStellarDepthData({
         count: compact ? 64 : 128,
         width: size,
         height: size * 0.66,
-        depth: compact ? 1.25 : 2.6,
+        depth: compact ? 0.42 : 0.8,
         seed: Math.round(seed * 1000) + 314159,
+        arms: kind === 1 ? 3 : 4,
       });
       const galaxyTint = [0.78, 0.84, 1.0];
       const galaxyColors = galaxyVolumeData.colors.map(
