@@ -14,7 +14,7 @@ Owner default: Aahana engineering; individual accountable owners remain unassign
 |---|---:|---:|---:|---:|---:|---:|---:|
 | Student Mode | 60 | 60 | 53 | 0 | 7 | 0 | 0 |
 | Core Assistant | 44 | 44 | 43 | 0 | 1 | 0 | 0 |
-| Files and documents | 44 | 44 | 43 | 0 | 0 | 0 | 1 |
+| Files and documents | 44 | 44 | 42 | 0 | 0 | 0 | 2 |
 | Creative Intelligence | 44 | 44 | 43 | 0 | 0 | 0 | 1 |
 | Multilingual and voice | 44 | 44 | 43 | 0 | 1 | 0 | 0 |
 | Aahana self-build | 44 | 44 | 44 | 0 | 0 | 0 | 0 |
@@ -23,7 +23,7 @@ Owner default: Aahana engineering; individual accountable owners remain unassign
 | Sign-in and Account | 44 | 44 | 42 | 0 | 2 | 0 | 0 |
 | Aahana Flow | 44 | 44 | 44 | 0 | 0 | 0 | 0 |
 | Aahana Shield | 44 | 44 | 43 | 0 | 1 | 0 | 0 |
-| **Total** | **500** | **500** | **485** | **0** | **12** | **0** | **3** |
+| **Total** | **500** | **500** | **484** | **0** | **12** | **0** | **4** |
 
 The inventory reconciles to exactly 500 records with 500 unique stable IDs and no duplicate IDs. This is **task inventory completion**, not implementation completion. One task (STU-033) has an implementation draft PR #593; PR #594 exact-head CI is in progress; PR #593 has no run yet. Neither is CI-tested or complete. No task is production-released by this ledger.
 
@@ -178,7 +178,7 @@ Each task status is independent: proposed, assigned, implemented, CI-tested, pre
 | `FD-012` | Files and documents | P1 | Delete removes only the selected private object and metadata; partial failures are surfaced and safely recoverable. | ``api/files/[id]/route.js`` | FD-003; delete consistency | proposed; add storage/DB failure matrix. |
 | `FD-013` | Files and documents | P1 | Analyze endpoint requires authentication and owner-scoped file metadata before downloading object bytes. | ``api/files/[id]/analyze/route.js`` | FD-002; analysis auth | proposed; add unauthenticated/foreign-file no-download tests. |
 | `FD-014` | Files and documents | P1 | Analysis rejects files above 10 MiB and extracted content above 14,000 characters with explicit truncation metadata. | ``api/files/[id]/analyze/route.js; bounded-extraction.mjs`` | FD-013; extraction bounds | proposed; add exact boundary tests. |
-| `FD-015` | Files and documents | P1 | Stored bytes must match the declared MIME signature before any PDF, DOCX, XLSX or image parser receives them. | ``file-signature.mjs; api/files/[id]/analyze/route.js`` | FD-013; parser boundary | proposed; add route-level parser-not-called tests. |
+| `FD-015` | Files and documents | P1 | Stored bytes must match the declared MIME signature before any PDF, DOCX, XLSX or image parser receives them. | ``file-signature.mjs; api/files/[id]/analyze/route.js`` | FD-013; parser boundary | production-released on main `bab4713ea13e2c26ba79f3eb4d33f0845e7d2b15`; tests cover PDF/Office/image/text signatures and mismatches; route checks signature before parser invocation; Production deployment `dpl_9agSMQMqGdXG8xXDope4JhUABDAe` is READY. |
 | `FD-016` | Files and documents | P1 | Malformed, truncated and mismatched file containers fail safely without returning partial content as a successful analysis. | ``file-signature.mjs; api/files/[id]/analyze/route.js`` | FD-015; parser error handling | proposed; expand corrupt fixture corpus. |
 | `FD-017` | Files and documents | P2 | Bounded extraction tracks accepted length, original character count and truncation accurately across multiple appended chunks. | ``bounded-extraction.mjs; bounded-extraction.test.mjs`` | FD-014; extraction accounting | proposed; extend separator and multi-chunk boundaries. |
 | `FD-018` | Files and documents | P2 | Bounded extraction never splits a UTF-16 surrogate pair at its character ceiling and remains within the configured budget. | ``bounded-extraction.mjs; bounded-extraction.test.mjs`` | FD-017; Unicode boundary | proposed; add emoji-at-limit matrix. |
