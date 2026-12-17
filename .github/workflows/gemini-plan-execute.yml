@@ -41,7 +41,7 @@ jobs:
             '{issue_number: $issue, is_pull_request: $is_pull_request, repository: $repo, event_name: $event}' > .gemini/context.json
 
       - name: Run Gemini CLI with verified approved plan
-        uses: google-github-actions/run-gemini-cli@f77273f4c914e4bf38440cf36a0369cb64a37489
+        uses: google-github-actions/run-gemini-cli@07d4f8d2ee4a891b5e2541e0ea2c78536ed7147d
         env:
           GEMINI_CLI_TRUST_WORKSPACE: "true"
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN || github.token }}
