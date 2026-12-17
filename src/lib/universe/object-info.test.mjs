@@ -1,5 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
 import { getUniverseObjectInfo } from "./object-info.mjs";
 
 const selectableObjects = [
@@ -29,11 +30,30 @@ test("returns grounded discovery details for every named selectable celestial ob
   }
 });
 
+test("every literal scene selection label has a Discovery entry", () => {
+  const scenePath = new URL("../../components/aahana-universe-environment.jsx", import.meta.url);
+  const scene = readFileSync(scenePath, "utf8");
+  const assignedNames = [...scene.matchAll(/userData\\.universeName\\s*=\\s*["']([^"']+)["']/g)]
+    .map((match) => match[1]);
+  const fallbackNames = [...scene.matchAll(/\\[[A-Za-z_$][\\w$]*,\\s*["']([^"']+)["']\\]/g)]
+    .map((match) => match[1]);
+  const sceneNames = [...new Set([...assignedNames, ...fallbackNames])];
+  assert.ok(sceneNames.length >= 20, "scene label scan should cover the selectable catalogue");
+  for (const name of sceneNames) {
+    assert.ok(getUniverseObjectInfo(name), `scene selection has no Discovery entry: ${name}`);
+  }
+});
+
 test("supports numbered procedural stars without treating IDs as scientific catalogue names", () => {
-  const info = getUniverseObjectInfo("Distant star #0760");
-  assert.equal(info.title, "Distant star #0760");
-  assert.equal(info.category, "Background star");
-  assert.match(info.description, /visual selection ID/);
+  for (const index of [1, 760, 1500]) {
+    const name = `Distant star #${String(index).padStart(4, "0")}`;
+    const info = getUniverseObjectInfo(name);
+    assert.equal(info.title, name);
+    assert.equal(info.category, "Background star");
+    assert.match(info.description, /visual selection ID/);
+  }
+  assert.equal(getUniverseObjectInfo("Distant star #0000"), null);
+  assert.equal(getUniverseObjectInfo("Distant star #1501"), null);
   assert.equal(getUniverseObjectInfo("Distant star #7600"), null);
   assert.equal(getUniverseObjectInfo("Distant star #ABCD"), null);
 });
