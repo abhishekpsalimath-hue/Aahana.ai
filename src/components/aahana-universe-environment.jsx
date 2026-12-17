@@ -125,6 +125,14 @@ export default function AahanaUniverseEnvironment() {
       }`;
     const nebulaMaterials = [];
     const nebulaVolumeMaterials = [];
+    const selectableNebulae = [];
+    const nebulaNames = [
+      "Violet emission nebula",
+      "Blue filamentary nebula",
+      "Crimson pillar nebula",
+      "Rose shell nebula",
+      "Azure molecular cloud",
+    ];
     const nebulaVolumeVertex = `
       attribute float aSize;
       attribute float aOpacity;
@@ -157,10 +165,15 @@ export default function AahanaUniverseEnvironment() {
       [-1.0,-2.8,-28,24,13,0x48265f,14.2,2],
       [8.0,5.2,-34,19,10,0x75406d,21.7,3],
       [-9.0,4.5,-40,22,12,0x304c87,28.1,4],
-    ] .forEach(([x,y,z,w,h,tint,seed,style]) => {
+    ] .forEach(([x,y,z,w,h,tint,seed,style], index) => {
       const material = new THREE.ShaderMaterial({transparent:true,depthWrite:false,side:THREE.DoubleSide,blending:THREE.AdditiveBlending,uniforms:{uTime:{value:0},uTint:{value:new THREE.Color(tint)},uSeed:{value:seed},uStyle:{value:style}},vertexShader:nebulaVertex,fragmentShader:nebulaFragment});
       const cloud = new THREE.Mesh(new THREE.PlaneGeometry(w,h),material);
-      cloud.position.set(x,y,z); cloud.rotation.z=seed*.13; universe.add(cloud); nebulaMaterials.push(material);
+      cloud.position.set(x,y,z);
+      cloud.rotation.z=seed*.13;
+      cloud.userData.universeName = nebulaNames[index];
+      universe.add(cloud);
+      nebulaMaterials.push(material);
+      selectableNebulae.push(cloud);
 
       // A 3D dust volume gives the cloud visible parallax during camera orbit.
       const volumeData = createNebulaVolumeData({
@@ -793,6 +806,7 @@ if(uSurfaceStyle<.5){
     planetHAtmosphere.position.copy(planetH.position);
     outerOrbit.add(planetHAtmosphere);
     const selectableObjects = [
+      ...selectableNebulae,
       planetA, planetB, moon, planetC, planetD, moonC, moonD, planetE, planetF, moonE,
       planetG, moonF, planetH, galaxy, ellipticalGalaxy, barredGalaxy, irregularGalaxy,
       clusterGalaxyA, clusterGalaxyB, clusterGalaxyC, clusterGalaxyD,
