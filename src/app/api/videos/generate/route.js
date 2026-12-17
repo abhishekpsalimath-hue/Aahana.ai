@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { createClient } from "@/lib/supabase/server";
-import { parseVideoGenerationInput, validateVideoReferenceImage, hasCompletedVideoProviderResult, parseTrustedVideoArtifactUrl } from "@/lib/creative/video-generation.mjs";
+import { parseVideoGenerationInput, validateVideoReferenceImage, hasCompletedVideoProviderResult, isVideoProviderBillingFailure, parseTrustedVideoArtifactUrl } from "@/lib/creative/video-generation.mjs";
 import { resolveVideoProvider, validateVideoProviderRequest } from "@/lib/creative/video-provider-registry.mjs";
 import { getVideoGenerationReadiness } from "@/lib/creative/video-generation-readiness.mjs";
 import { readBoundedRequestBody, readBoundedResponseJson } from "@/lib/http/bounded-request-body.mjs";
@@ -162,8 +162,7 @@ export async function POST(request) {
     if (!response.ok || !hasCompletedVideoProviderResult(result) || typeof videoUrl !== "string") {
       const providerStatus = response.status;
       const providerMessage = result?.errors?.[0]?.message || "";
-      const billingRequired = providerStatus === 402 ||
-        /insufficient.*(credit|balance)|billing.*credit|add additional credits/i.test(providerMessage);
+      const billingRequired = isVideoProviderBillingFailure(providerStatus, providerMessage);
       const status = billingRequired ? 402 : providerStatus === 429 ? 429 : providerStatus >= 500 ? 503 : 502;
       console.error("Aahana video provider request failed:", {
         status: providerStatus,
