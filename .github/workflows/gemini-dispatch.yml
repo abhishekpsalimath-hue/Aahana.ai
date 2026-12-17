@@ -1,0 +1,68 @@
+name: Gemini CLI Dispatcher
+
+on:
+  issue_comment:
+    types: [created]
+
+permissions:
+  contents: read
+  issues: write
+  pull-requests: write
+
+jobs:
+  dispatch:
+    if: >-
+      ${{ github.event.sender.type == 'User' &&
+          startsWith(github.event.comment.body, '@gemini-cli') &&
+          contains(fromJSON('["OWNER","MEMBER","COLLABORATOR"]'), github.event.comment.author_association) }}
+    runs-on: ubuntu-latest
+    outputs:
+      command: ${{ steps.route.outputs.command }}
+      request: ${{ steps.route.outputs.request }}
+    steps:
+      - name: Route the maintainer request
+        id: route
+        uses: actions/github-script@60a0d83039c74a4aee543508d2ffcb1c3799cdea
+        with:
+          script: |
+            const body = context.payload.comment.body || "";
+            const request = body.replace(/^@gemini-cli\\s*/, "").trim();
+            const command = request.startsWith("/approve") ? "approve" : "invoke";
+            core.setOutput("command", command);
+            core.setOutput("request", request.replace(/^\\/approve\\s*/, ""));
+
+      - name: Acknowledge request
+        uses: actions/github-script@60a0d83039c74a4aee543508d2ffcb1c3799cdea
+        with:
+          script: |
+            await github.rest.issues.createComment({
+              ...context.repo,
+              issue_number: context.issue.number,
+              body: "Gemini received your request. Code changes require a written plan and explicit approval before execution. Track progress in the Actions tab."
+            });
+
+  invoke:
+    needs: dispatch
+    if: ${{ needs.dispatch.outputs.command == 'invoke' }}
+    uses: ./.github/workflows/gemini-invoke.yml
+    with:
+      additional_context: ${{ needs.dispatch.outputs.request }}
+    secrets: inherit
+    permissions:
+      contents: read
+      id-token: write
+      issues: write
+      pull-requests: write
+
+  plan-execute:
+    needs: dispatch
+    if: ${{ needs.dispatch.outputs.command == 'approve' }}
+    uses: ./.github/workflows/gemini-plan-execute.yml
+    with:
+      additional_context: ${{ needs.dispatch.outputs.request }}
+    secrets: inherit
+    permissions:
+      contents: write
+      id-token: write
+      issues: write
+      pull-requests: write
