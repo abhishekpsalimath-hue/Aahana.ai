@@ -69,7 +69,7 @@ No task may authorize paid provider calls, spending, external side effects, prod
 - Canonical ledger: `docs/AAHANA_500_TASK_MASTER_LEDGER_V1_2026-12-17.md`.
 - Verified inventory: exactly 500 records, 500 unique stable IDs, zero duplicate IDs.
 - Allocation: Student Mode 60; each of the other ten workstreams 44.
-- Status: 498 proposed; 1 implemented pending CI in draft PR #597; 1 CI-tested in draft PR #596 (run #50013228868 passed tests/build); 0 preview-verified/device-verified/production-released.
+- Status: 498 proposed; 2 CI-tested in draft PRs #597 (run #50013309387) and #596 (run #50013228868), both passed tests/build; 0 preview-verified/device-verified/production-released.
 - All ten workstream source inventories are included in this branch. This completes the **500-record inventory/reconciliation**, not implementation of 500 code changes.
 
 ## Next execution steps
