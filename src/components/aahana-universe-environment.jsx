@@ -11,7 +11,7 @@ import { getAnimatedAllSkyStarPosition } from "@/lib/universe/all-sky-star-picki
 import { createNebulaVolumeData } from "@/lib/universe/nebula-volume-data.mjs";
 import { createGalaxyStellarDepthData } from "@/lib/universe/galaxy-stellar-depth-data.mjs";
 import { classifyUniverseTouchGesture, classifyUniverseTouchRelease } from "@/lib/universe/touch-orbit-gesture.mjs";
-import { normalizeUniverseOrbitState } from "@/lib/universe/orbit-state.mjs";
+import { applyUniverseOrbitDrag } from "@/lib/universe/orbit-drag.mjs";
 import { isUniversePointerDrag } from "@/lib/universe/pointer-orbit-gesture.mjs";
 import { getKeplerianMeanMotion, getKeplerianOrbitPath, getKeplerianPosition } from "@/lib/universe/orbital-mechanics.mjs";
 
@@ -1255,9 +1255,11 @@ if(uSurfaceStyle<.5){
         const dy = event.clientY - dragY;
         dragX = event.clientX;
         dragY = event.clientY;
-        const nextOrbit = normalizeUniverseOrbitState({
-          yaw: cameraYaw - dx * 0.004,
-          pitch: cameraPitch + dy * 0.003,
+        const nextOrbit = applyUniverseOrbitDrag({
+          yaw: cameraYaw,
+          pitch: cameraPitch,
+          deltaX: dx,
+          deltaY: dy,
         });
         cameraYaw = nextOrbit.yaw;
         cameraPitch = nextOrbit.pitch;
@@ -1286,9 +1288,11 @@ if(uSurfaceStyle<.5){
         } else if (gesture === "orbit") {
           // Cover the case where the browser delivers pointerup without a final
           // pointermove after the gesture crosses the orbit threshold.
-          const nextOrbit = normalizeUniverseOrbitState({
-            yaw: cameraYaw - (event.clientX - candidate.x) * 0.004,
-            pitch: cameraPitch + (event.clientY - candidate.y) * 0.003,
+          const nextOrbit = applyUniverseOrbitDrag({
+            yaw: cameraYaw,
+            pitch: cameraPitch,
+            deltaX: event.clientX - candidate.x,
+            deltaY: event.clientY - candidate.y,
           });
           cameraYaw = nextOrbit.yaw;
           cameraPitch = nextOrbit.pitch;
@@ -1302,15 +1306,35 @@ if(uSurfaceStyle<.5){
           startX: candidate.x, startY: candidate.y,
           currentX: event.clientX, currentY: event.clientY,
         })) {
-          const nextOrbit = normalizeUniverseOrbitState({
-            yaw: cameraYaw - (event.clientX - candidate.x) * 0.004,
-            pitch: cameraPitch + (event.clientY - candidate.y) * 0.003,
+          const nextOrbit = applyUniverseOrbitDrag({
+            yaw: cameraYaw,
+            pitch: cameraPitch,
+            deltaX: event.clientX - candidate.x,
+            deltaY: event.clientY - candidate.y,
           });
           cameraYaw = nextOrbit.yaw;
           cameraPitch = nextOrbit.pitch;
           requestDraw();
         } else {
           selectUniverseHit(candidate.hit);
+        }
+      }
+      // Pointer-up can carry a final movement that did not produce a
+      // pointermove event. Apply only the remaining delta so touch and mouse
+      // drags finish at the exact release position without double movement.
+      if (dragging) {
+        const deltaX = event.clientX - dragX;
+        const deltaY = event.clientY - dragY;
+        if (deltaX !== 0 || deltaY !== 0) {
+          const nextOrbit = applyUniverseOrbitDrag({
+            yaw: cameraYaw,
+            pitch: cameraPitch,
+            deltaX,
+            deltaY,
+          });
+          cameraYaw = nextOrbit.yaw;
+          cameraPitch = nextOrbit.pitch;
+          requestDraw();
         }
       }
       dragging = false;
