@@ -12,6 +12,12 @@ test("general assistance understands imperfect everyday language and context", (
   assert.match(guidance, /safe, reversible assumptions/);
 });
 
+test("an explicit requested output language or script overrides detected input language", () => {
+  const [guidance] = getIntentUnderstandingGuidance("write");
+  assert.match(guidance, /unless the user explicitly requests a different response language or script/);
+  assert.match(guidance, /explicit target-language or target-script instruction always takes precedence/);
+});
+
 test("consequential actions require clarification instead of guessed permission", () => {
   const [guidance] = getIntentUnderstandingGuidance("build");
   assert.match(guidance, /Never guess permission/);
