@@ -14,7 +14,7 @@ import { createClient } from "@/lib/supabase/client";
 import { getSourceFileMimeType, isSupportedSourceFile } from "@/lib/build/source-file-policy.mjs";
 import { isImageGenerationRequest, isImageEditRequest, isVideoGenerationRequest } from "@/lib/creative/creative-intent.mjs";
 import { getGeneratedImageFileMetadata } from "@/lib/creative/image-generation.mjs";
-import { getUniverseObjectInfo } from "@/lib/universe/object-info.mjs";
+import { buildUniverseDiscoveryPrompt, getUniverseObjectInfo } from "@/lib/universe/object-info.mjs";
 import { readFileAsDataUrl } from "@/lib/creative/file-data-url.mjs";
 
 const modes = [
@@ -1447,6 +1447,18 @@ export default function Home({ userEmail = "", aiEnabled = false }) {
           </div>
           <span className="universe-discovery-category">{selectedUniverseInfo.category}</span>
           <p>{selectedUniverseInfo.description}</p>
+          <button
+            type="button"
+            className="universe-discovery-ask"
+            onClick={() => {
+              const discoveryPrompt = buildUniverseDiscoveryPrompt(universeSelection);
+              if (!discoveryPrompt) return;
+              setPrompt((current) => current ? `${current}\n\n${discoveryPrompt}` : discoveryPrompt);
+              document.getElementById("prompt")?.focus();
+            }}
+          >
+            Explore with Aahana <span aria-hidden="true">↗</span>
+          </button>
         </section>
       )}
       <AstronautCompanion variant="assistant" onPrompt={(value) => { setPrompt(value); document.getElementById("prompt")?.focus(); }} />
