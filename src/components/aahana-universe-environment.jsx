@@ -546,8 +546,6 @@ if(uSurfaceStyle<.5){
       return new THREE.Mesh(new THREE.SphereGeometry(radius,compact?32:64,compact?24:48),material);
     };
     const planetA=makePlanet(1.18,0x65518e,0,2.4); planetA.position.set(8.0,3.5,-21); universe.add(planetA);
-    const planetRing=new THREE.Mesh(new THREE.RingGeometry(1.48,2.05,96),new THREE.MeshBasicMaterial({color:0xb69bdf,transparent:true,opacity:.36,side:THREE.DoubleSide,depthWrite:false}));
-    planetRing.position.copy(planetA.position); planetRing.rotation.set(1.12,.18,-.32); universe.add(planetRing);
     const planetB=makePlanet(1.7,0x285d70,1,8.1); planetB.position.set(-10,-2.8,-34); universe.add(planetB);
     const moon=makePlanet(.34,0xc0a8d9,0,13.6); moon.position.set(-7.8,-1.5,-28); universe.add(moon);
 
@@ -591,11 +589,24 @@ if(uSurfaceStyle<.5){
       );
       fineBand.rotation.x = Math.PI / 2;
       group.add(fineBand);
+      const outerBand = new THREE.Mesh(
+        new THREE.RingGeometry(inner + (outer-inner)*.72, outer, compact ? 96 : 160),
+        new THREE.MeshStandardMaterial({
+          color: tint, roughness: 1, side: THREE.DoubleSide, transparent: true,
+          opacity: opacity*.56, depthWrite: false, emissive: tint, emissiveIntensity: .08,
+        })
+      );
+      outerBand.rotation.x = Math.PI / 2;
+      group.add(outerBand);
       group.position.copy(planet.position);
+      // Keep the ring plane visibly oblique on portrait screens; an almost
+      // edge-on ring collapses into a bright bar and hides the planet silhouette.
       group.rotation.set(tilt, .18, -.28);
+      group.renderOrder = 2;
       universe.add(group);
       return group;
     };
+    const ringsA = makeRingSystem(planetA, 1.48, 2.05, 0xb69bdf, .22, .78);
     const ringsC = makeRingSystem(planetC, 2.55, 4.05, 0x9ab5c7, .27, 1.18);
     const ringsD = makeRingSystem(planetD, 3.15, 5.1, 0xb99bcb, .2, .94);
     const ringsE = makeRingSystem(planetE, 1.12, 1.68, 0x9fd9ec, .24, 1.32);
@@ -1551,6 +1562,7 @@ if(uSurfaceStyle<.5){
         atmosphereD.rotation.y = -elapsed * 0.009;
         atmosphereE.rotation.y = elapsed * 0.017;
         atmosphereF.rotation.y = -elapsed * 0.021;
+        ringsA.rotation.y = Math.sin(elapsed * 0.031) * 0.018;
         ringsC.rotation.y = Math.sin(elapsed * 0.025) * 0.025;
         ringsD.rotation.y = Math.cos(elapsed * 0.018) * 0.02;
         ringsE.rotation.y = Math.sin(elapsed * 0.021) * 0.018;
