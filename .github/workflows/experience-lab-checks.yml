@@ -16,6 +16,7 @@ on:
       - integration/creative-continuity-mainline
       - integration/universe-starfield-motion-reduced-motion-20261211
       - fix/core-knowledge-intelligence-mainline
+      - fix/student-profile-grade-validation-20261218
     paths:
       - "src/app/experience-lab/**"
       - "src/app/universe-lab/**"
