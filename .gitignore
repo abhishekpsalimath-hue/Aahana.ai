@@ -8,3 +8,7 @@ build/
 .vercel/
 .DS_Store
 *.log
+
+# Gemini CLI runtime files
+.gemini/
+gha-creds-*.json
