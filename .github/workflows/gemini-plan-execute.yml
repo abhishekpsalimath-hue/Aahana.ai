@@ -7,6 +7,9 @@ on:
         type: string
         required: false
         default: ""
+      approved_plan_json:
+        type: string
+        required: true
 
 permissions:
   contents: write
@@ -22,6 +25,11 @@ jobs:
   execute:
     runs-on: ubuntu-latest
     timeout-minutes: 30
+    permissions:
+      contents: write
+      id-token: write
+      issues: write
+      pull-requests: write
     steps:
       - name: Checkout default branch
         uses: actions/checkout@8e8c483db84b4bee98b60c0593521ed34d9990e8
@@ -29,23 +37,24 @@ jobs:
           ref: ${{ github.event.repository.default_branch }}
           persist-credentials: false
 
-      - name: Prepare immutable routing context
+      - name: Prepare verified approval context
         env:
-          ISSUE_NUMBER: ${{ github.event.pull_request.number || github.event.issue.number }}
-          IS_PULL_REQUEST: ${{ !!(github.event.pull_request || github.event.issue.pull_request) }}
+          ISSUE_NUMBER: ${{ github.event.issue.number || github.event.pull_request.number }}
           REPOSITORY: ${{ github.repository }}
           EVENT_NAME: ${{ github.event_name }}
+          APPROVED_PLAN_JSON: ${{ inputs.approved_plan_json }}
         run: |
+          set -euo pipefail
           mkdir -p .gemini
-          jq -n --arg issue "$ISSUE_NUMBER" --arg is_pull_request "$IS_PULL_REQUEST" --arg repo "$REPOSITORY" --arg event "$EVENT_NAME" \
-            '{issue_number: $issue, is_pull_request: $is_pull_request, repository: $repo, event_name: $event}' > .gemini/context.json
+          printf '%s' "$APPROVED_PLAN_JSON" > .gemini/approved_plan.json
+          jq -e --arg repo "$REPOSITORY" --argjson issue "$ISSUE_NUMBER" '.verified == true and .repository == $repo and .issue_number == $issue and (.plan_comment_id | type == "number") and (.plan_body | type == "string" and length > 0) and (.approved_by | type == "string" and length > 0) and (.approval_comment_id | type == "number")' .gemini/approved_plan.json >/dev/null
+          jq -n --arg issue "$ISSUE_NUMBER" --arg repo "$REPOSITORY" --arg event "$EVENT_NAME" '{issue_number: $issue, repository: $repo, event_name: $event}' > .gemini/context.json
 
       - name: Run Gemini CLI with verified approved plan
         uses: google-github-actions/run-gemini-cli@07d4f8d2ee4a891b5e2541e0ea2c78536ed7147d
         env:
           GEMINI_CLI_TRUST_WORKSPACE: "true"
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN || github.token }}
-          EXPECTED_PLAN_AUTHOR: github-actions[bot]
         with:
           gemini_api_key: ${{ secrets.GEMINI_API_KEY }}
           gemini_model: ${{ vars.GEMINI_MODEL }}
@@ -60,19 +69,7 @@ jobs:
                 "github": {
                   "command": "docker",
                   "args": ["run", "-i", "--rm", "-e", "GITHUB_PERSONAL_ACCESS_TOKEN", "ghcr.io/github/github-mcp-server:v0.27.0"],
-                  "includeTools": [
-                    "add_issue_comment",
-                    "create_pull_request",
-                    "pull_request_read",
-                    "list_pull_requests",
-                    "search_pull_requests",
-                    "create_branch",
-                    "create_or_update_file",
-                    "get_commit",
-                    "get_file_contents",
-                    "list_commits",
-                    "search_code"
-                  ],
+                  "includeTools": ["add_issue_comment", "create_pull_request", "pull_request_read", "list_pull_requests", "search_pull_requests", "create_branch", "create_or_update_file", "get_commit", "get_file_contents", "list_commits", "search_code"],
                   "env": { "GITHUB_PERSONAL_ACCESS_TOKEN": "${GITHUB_TOKEN}" }
                 }
               }
