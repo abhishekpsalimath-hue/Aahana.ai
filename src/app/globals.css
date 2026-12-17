@@ -1730,7 +1730,7 @@ html, body {
 
 /* Mobile universe header: prevent desktop-height sidebar from becoming an opaque full-screen band
    when Android browsers report a wider layout viewport than the physical screen. */
-@media (max-width: 1280px) {
+@media (max-width: 1280px), (pointer: coarse) and (hover: none) {
   .shell {
     grid-template-columns: minmax(0, 1fr) !important;
   }
