@@ -14,6 +14,7 @@ on:
       - "src/lib/http/bounded-json-request*"
       - "src/lib/validation/date-only*"
       - "supabase/migrations/**"
+      - "supabase/tests/**"
       - "package.json"
       - ".github/workflows/flow-shield-quality.yml"
   push:
@@ -28,9 +29,23 @@ concurrency:
 
 jobs:
   build-and-test:
-    name: Tests and production build
+    name: PostgreSQL 16 security regression, tests and production build
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 25
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: aahana_ci
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres -d aahana_ci"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 12
     steps:
       - name: Check out source
         uses: actions/checkout@v4
@@ -38,6 +53,17 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: 22
+      - name: Install PostgreSQL client
+        run: |
+          sudo apt-get update
+          sudo apt-get install --yes postgresql-client
+      - name: Run Flow and Shield PostgreSQL security regression
+        env:
+          PGPASSWORD: postgres
+        run: >-
+          psql --host 127.0.0.1 --username postgres --dbname aahana_ci
+          --set ON_ERROR_STOP=1
+          --file supabase/tests/flow-approval-audit-guard.sql
       - name: Install locked dependencies
         run: npm ci --ignore-scripts --no-audit --no-fund
       - name: Run complete test suite and production build
