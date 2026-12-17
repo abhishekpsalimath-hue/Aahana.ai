@@ -54,3 +54,17 @@ export function getUniverseObjectInfo(name) {
     description: entry[1],
   });
 }
+
+
+export function buildUniverseDiscoveryPrompt(name) {
+  const info = getUniverseObjectInfo(name);
+  if (!info) return "";
+  return [
+    `I'm exploring "${info.title}" in Aahana's Universe.`,
+    `Its displayed category is "${info.category}".`,
+    `The current discovery note says: ${info.description}`,
+    "Explain what this object or phenomenon is, how it works, and why it matters in clear beginner-friendly language.",
+    "Separate established scientific facts from the artistic or fictional parts of this visualization. Do not invent measurements, discoveries, or catalogue names.",
+    "Give me one fascinating follow-up question to explore."
+  ].join("\\n\\n");
+}
