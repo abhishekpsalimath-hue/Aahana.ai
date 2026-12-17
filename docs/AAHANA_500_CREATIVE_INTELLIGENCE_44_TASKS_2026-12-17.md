@@ -32,7 +32,7 @@ All 44 records are **proposed**. Existing tests and PRs are baseline evidence on
 | `CI-005` | P1 | Aspect ratio and output dimensions map exactly to the supported ratio table; unsupported model/ratio combinations are rejected. | `creative/image-generation.mjs; creative/image-provider.mjs` | CI-004; aspect ratio | proposed; add exhaustive model × ratio tests. |
 | `CI-006` | P1 | Provider response JSON is bounded and rejects invalid base64, oversized payloads and malformed envelopes. | `bounded-image-generation-json.mjs; image-provider.mjs` | CI-003; provider response bound | proposed; expand malformed provider fixture corpus. |
 | `CI-007` | P1 | Generated image MIME is inferred from bytes and never trusted solely from the provider's declared content type. | `image-provider.mjs; image-generation.mjs` | CI-006; artifact type | proposed; add route-level MIME mismatch tests. |
-| `CI-008` | P1 | PNG/JPEG/WebP artifacts are structurally validated beyond magic bytes; truncated containers are rejected before delivery. | `image-generation.mjs; image-provider.mjs; PR #528` | CI-007; container integrity | proposed; reconcile #528 against merged main and exact-head evidence. |
+| `CI-008` | P1 | PNG/JPEG/WebP artifacts are structurally validated beyond magic bytes; truncated containers are rejected before delivery. | `image-provider.mjs; image-provider.test.mjs; PR #528` | CI-007; container integrity | production-released on main `bab4713ea13e2c26ba79f3eb4d33f0845e7d2b15`; tests cover complete and truncated PNG/JPEG/WebP containers; Production deployment `dpl_9agSMQMqGdXG8xXDope4JhUABDAe` is READY. Redundant stale PR #528 closed. |
 | `CI-009` | P2 | Image generation quality presets apply the selected standard/masterpiece direction without changing exact subject count or placement requirements. | `creative-director.mjs; image-generation.mjs` | CI-010; prompt composition | proposed; add prompt-contract tests. |
 | `CI-010` | P2 | Prompt construction preserves exact requested subjects, object counts, attributes, palette, camera angle and spatial relationships. | `creative-director.mjs; creative-director.test.mjs` | CI-009; composition fidelity | proposed; build reviewed prompt fixture suite. |
 | `CI-011` | P1 | Reference-based editing requires authentication, explicit feature enablement and configured credentials before quota/provider calls. | `api/images/edit/route.js` | CI-012; edit safety gate | proposed; add no-provider tests for each disabled gate. |
@@ -74,6 +74,7 @@ All 44 records are **proposed**. Existing tests and PRs are baseline evidence on
 
 - Required Creative Intelligence allocation: 44.
 - Records in this inventory: 44.
-- Proposed: 44.
-- Assigned / implemented / CI-tested / preview-verified / browser/device-verified / production-released: 0.
+- Proposed: 43.
+- Production-released: 1 (`CI-008`).
+- Assigned / implemented-only / CI-tested / preview-verified / browser/device-verified: 0.
 - Six remaining workstreams still require separate audits and 44 records each.
