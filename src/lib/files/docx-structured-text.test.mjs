@@ -53,3 +53,11 @@ test("leaves unknown and invalid numeric entities intact", () => {
     "A &unknown; B &#xZZ; C &#1114112;",
   );
 });
+
+
+test("preserves invalid numeric entities that point to UTF-16 surrogate code points", () => {
+  assert.equal(
+    htmlToStructuredDocumentText("<p>Before &#xD800; middle &#55296; after</p>"),
+    "Before &#xD800; middle &#55296; after",
+  );
+});
