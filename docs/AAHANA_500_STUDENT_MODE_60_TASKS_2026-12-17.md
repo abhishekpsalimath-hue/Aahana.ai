@@ -29,8 +29,8 @@ All 60 records below are **proposed**, not assigned, implemented, CI-tested, pre
 
 | ID | Priority | Measurable acceptance criteria | Source paths | Dependencies / conflict key | Status, evidence, blocker and next action |
 |---|---|---|---|---|---|
-| `STU-001` | P1 | Profile validation is exercised for every supported grade band; invalid values normalize to `not-sure`. | `learning-profile.js; learning-profile.test.js` | STU-002; profile contract | CI-tested on PR #638 exact head `5b0d59c306421bd1bdf4a9cb43b0ea3537ecafef`; Actions run #50131768628 passed; Preview/review/device acceptance pending. |
-| `STU-002` | P1 | School-grade values accept only supported grade numbers and reject script/markup, whitespace-only and out-of-range input. | `learning-profile.js; learning-profile.test.js` | STU-001; profile validation | CI-tested on PR #638 exact head `5b0d59c306421bd1bdf4a9cb43b0ea3537ecafef`; Actions run #50131768628 passed; Preview/review/device acceptance pending. |
+| `STU-001` | P1 | Profile validation is exercised for every supported grade band; invalid values normalize to `not-sure`. | `learning-profile.js; learning-profile.test.js` | STU-002; profile contract | CI-tested on PR #638 exact head `5b0d59c306421bd1bdf4a9cb43b0ea3537ecafef`; Actions run #50132430734 passed; Preview/review/device acceptance pending. |
+| `STU-002` | P1 | School-grade values accept only supported grade numbers and reject script/markup, whitespace-only and out-of-range input. | `learning-profile.js; learning-profile.test.js` | STU-001; profile validation | CI-tested on PR #638 exact head `5b0d59c306421bd1bdf4a9cb43b0ea3537ecafef`; Actions run #50132430734 passed; Preview/review/device acceptance pending. |
 | `STU-003` | P1 | All 10 curriculum choices round-trip; unsupported curricula normalize to `Not specified`. | `learning-studio.jsx; learning-profile.js; learning-profile.test.js` | STU-001; curriculum contract | proposed; add exhaustive option tests. |
 | `STU-004` | P1 | Language preference accepts supported names and safely falls back for empty, overlong and malformed values. | `learning-profile.js; learning-profile.test.js` | STU-001; localization contract | proposed; add validation matrix. |
 | `STU-005` | P1 | Every selected subject resolves to exactly one canonical category; client-supplied category cannot override it. | `learning-catalog.js; learning-profile.js; learning-profile.test.js` | STU-006; catalog identity | proposed; extend subject/category property tests. |
@@ -96,7 +96,7 @@ All 60 records below are **proposed**, not assigned, implemented, CI-tested, pre
 - Records in this inventory: 60.
 - Proposed: 57.
 - Implemented (draft PR, CI pending): 1 (`STU-033`).
-- CI-tested: 2 (`STU-001`, `STU-002`; PR #638 exact-head Actions run #50131768628 passed).
+- CI-tested: 2 (`STU-001`, `STU-002`; PR #638 exact-head Actions run #50132430734 passed).
 - Preview-verified / device-verified / production-released: 0.
 - These are 60 of the 500 planned records only. The remaining ten workstreams still require source/issue/PR reconciliation and 44 unique records each.
 - Do not count any task as complete until its exact branch/PR/commit and acceptance evidence are recorded.
