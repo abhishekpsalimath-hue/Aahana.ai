@@ -161,16 +161,22 @@ export async function POST(request) {
     const videoUrl = result?.result?.video;
     if (!response.ok || !hasCompletedVideoProviderResult(result) || typeof videoUrl !== "string") {
       const providerStatus = response.status;
-      const status = providerStatus === 429 ? 429 : providerStatus >= 500 ? 503 : 502;
+      const providerMessage = result?.errors?.[0]?.message || "";
+      const billingRequired = providerStatus === 402 ||
+        /insufficient.*(credit|balance)|billing.*credit|add additional credits/i.test(providerMessage);
+      const status = billingRequired ? 402 : providerStatus === 429 ? 429 : providerStatus >= 500 ? 503 : 502;
       console.error("Aahana video provider request failed:", {
         status: providerStatus,
         providerState: result?.state || "unknown",
-        providerError: result?.errors?.[0]?.message || "No video returned",
+        providerError: providerMessage || "No video returned",
       });
       return NextResponse.json({
-        error: providerStatus === 429
-          ? "The video service has reached its current usage limit. Please try again later."
-          : "Aahana could not generate that video. Please try again.",
+        error: billingRequired
+          ? "Aahana video generation is paused because the connected provider account has insufficient billing credits. Add credits to the configured provider account, then retry."
+          : providerStatus === 429
+            ? "The video service has reached its current usage limit. Please try again later."
+            : "Aahana could not generate that video. Please try again.",
+        ...(billingRequired ? { code: "VIDEO_PROVIDER_BILLING_REQUIRED" } : {}),
       }, { status });
     }
 
