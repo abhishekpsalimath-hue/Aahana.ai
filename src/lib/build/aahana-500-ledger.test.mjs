@@ -10,15 +10,20 @@ function readTaskRows(markdown) {
     .filter((line) => /^\| `[A-Z]{2,3}-\d{3}` \|/.test(line))
     .map((line) => {
       const cells = line.split("|").slice(1, -1).map((cell) => cell.trim());
-      assert.equal(cells.length, 7, "every master record must contain all seven columns");
+      assert.equal(cells.length, 12, "every master record must contain all twelve canonical fields");
       return {
         id: cells[0].replaceAll("`", ""),
         workstream: cells[1],
-        priority: cells[2],
-        acceptance: cells[3],
-        sourcePaths: cells[4],
-        dependencies: cells[5],
-        status: cells[6],
+        owner: cells[2],
+        priority: cells[3],
+        acceptance: cells[4],
+        sourcePaths: cells[5],
+        dependencies: cells[6],
+        status: cells[7],
+        branchCommit: cells[8],
+        evidence: cells[9],
+        blocker: cells[10],
+        nextAction: cells[11],
       };
     });
 }
@@ -51,10 +56,15 @@ test("every task has measurable acceptance, source paths, dependencies and an ex
   for (const record of records) {
     assert.match(record.id, /^[A-Z]{2,3}-\d{3}$/);
     assert.match(record.priority, /^P[123]$/);
+    assert.equal(record.owner, "Aahana engineering", record.id + " needs an owner");
     assert.ok(record.acceptance.length >= 30, record.id + " needs measurable acceptance criteria");
     assert.ok(record.sourcePaths.length > 0, record.id + " needs source paths");
     assert.ok(record.dependencies.length > 0, record.id + " needs dependencies/conflict key");
-    assert.ok(record.status.length > 0, record.id + " needs status/evidence/next action");
+    assert.ok(["proposed", "CI-tested", "production-released"].includes(record.status), record.id + " needs a canonical status");
+    assert.ok(record.branchCommit.length > 0, record.id + " needs branch/PR/commit or an explicit not-yet-implemented value");
+    assert.ok(record.evidence.length > 0, record.id + " needs exact-head test/build evidence or an explicit none-yet value");
+    assert.ok(record.blocker.length > 0, record.id + " needs blocker status");
+    assert.ok(record.nextAction.length > 0, record.id + " needs a next action");
   }
 });
 
@@ -65,7 +75,7 @@ test("master ledger preserves safety boundaries and records only the verified pr
   assert.match(ledger, /Shield remains evidence\/independent-review-only/i);
   assert.match(ledger, /Universe is not founder-accepted/i);
   const records = readTaskRows(ledger);
-  const productionReleased = records.filter((record) => /production-released/i.test(record.status));
+  const productionReleased = records.filter((record) => record.status === "production-released");
   assert.deepEqual(productionReleased.map((record) => record.id).sort(), ["CI-008", "FD-015", "FD-027", "UN-021"]);
-  assert.equal(records.filter((record) => /CI-tested/i.test(record.status)).length, 12);
+  assert.equal(records.filter((record) => record.status === "CI-tested").length, 12);
 });
