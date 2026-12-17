@@ -50,6 +50,12 @@ Statuses are separate: proposed, assigned, implemented, CI-tested, preview-verif
 
 No task may authorize paid provider calls, spending, external side effects, production schema/RLS/Auth/grant changes, migrations, credential changes, worker activation, merge, or Production promotion beyond the standing founder approval boundaries.
 
+## Successor inventory checkpoint
+
+- Student Mode: 60 unique records in `docs/AAHANA_500_STUDENT_MODE_60_TASKS_2026-12-17.md`; STU-033 has an isolated implementation draft PR #593 (exact-head CI pending).
+- Core Assistant: 44 unique proposed records in `docs/AAHANA_500_CORE_ASSISTANT_44_TASKS_2026-12-17.md`.
+- Total records currently inventoried: 104 of 500 (60 Student Mode + 44 Core Assistant). Only 1 has an implementation PR, and it is not CI-verified. No task is production-released by this checkpoint.
+
 ## Next reconciliation steps
 
 1. Inspect the full current Student Mode source, API, catalog, learning profile, memory, quiz and assessment paths and tests; define 60 measurable tasks without altering protected UX or data boundaries.
