@@ -12,6 +12,7 @@ import { createNebulaVolumeData } from "@/lib/universe/nebula-volume-data.mjs";
 import { createGalaxyStellarDepthData } from "@/lib/universe/galaxy-stellar-depth-data.mjs";
 import { classifyUniverseTouchGesture, classifyUniverseTouchRelease } from "@/lib/universe/touch-orbit-gesture.mjs";
 import { normalizeUniverseOrbitState } from "@/lib/universe/orbit-state.mjs";
+import { getUniverseOrbitOffset } from "@/lib/universe/orbit-position.mjs";
 import { getKeplerianMeanMotion, getKeplerianOrbitPath, getKeplerianPosition } from "@/lib/universe/orbital-mechanics.mjs";
 
 export default function AahanaUniverseEnvironment() {
@@ -1389,9 +1390,16 @@ if(uSurfaceStyle<.5){
         cameraTarget.lerp(cameraTargetGoal, 0.045);
         cameraDistance += (cameraDistanceGoal - cameraDistance) * 0.075;
       }
-      camera.position.x = cameraTarget.x + Math.sin(cameraYaw) * cameraDistance;
-      camera.position.y = cameraTarget.y + 1 + Math.sin(cameraPitch) * cameraDistance * 0.35;
-      camera.position.z = cameraTarget.z + Math.cos(cameraYaw) * cameraDistance;
+      const orbitOffset = getUniverseOrbitOffset({
+        yaw: cameraYaw,
+        pitch: cameraPitch,
+        distance: cameraDistance,
+      });
+      camera.position.set(
+        cameraTarget.x + orbitOffset.x,
+        cameraTarget.y + orbitOffset.y,
+        cameraTarget.z + orbitOffset.z,
+      );
       camera.lookAt(cameraTarget);
       if (!reducedMotion) {
         // The cosmos moves around the observer: slow parallax, drifting clouds and stellar light.
