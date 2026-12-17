@@ -10,9 +10,7 @@ on:
 
 permissions:
   contents: read
-  id-token: write
   issues: write
-  pull-requests: write
 
 concurrency:
   group: gemini-invoke-${{ github.event.issue.number || github.event.pull_request.number || github.run_id }}
