@@ -10,6 +10,7 @@ import { createAllSkyStarfieldData } from "@/lib/universe/all-sky-starfield-data
 import { createNebulaVolumeData } from "@/lib/universe/nebula-volume-data.mjs";
 import { createGalaxyStellarDepthData } from "@/lib/universe/galaxy-stellar-depth-data.mjs";
 import { classifyUniverseTouchGesture, classifyUniverseTouchRelease } from "@/lib/universe/touch-orbit-gesture.mjs";
+import { normalizeUniverseOrbitState } from "@/lib/universe/orbit-state.mjs";
 import { getKeplerianMeanMotion, getKeplerianOrbitPath, getKeplerianPosition } from "@/lib/universe/orbital-mechanics.mjs";
 
 export default function AahanaUniverseEnvironment() {
@@ -1163,8 +1164,12 @@ if(uSurfaceStyle<.5){
         const dy = event.clientY - dragY;
         dragX = event.clientX;
         dragY = event.clientY;
-        cameraYaw -= dx * 0.004;
-        cameraPitch = THREE.MathUtils.clamp(cameraPitch + dy * 0.003, -1.48, 1.48);
+        const nextOrbit = normalizeUniverseOrbitState({
+          yaw: cameraYaw - dx * 0.004,
+          pitch: cameraPitch + dy * 0.003,
+        });
+        cameraYaw = nextOrbit.yaw;
+        cameraPitch = nextOrbit.pitch;
         if (reducedMotion) requestDraw();
         if (event.cancelable) event.preventDefault();
         return;
@@ -1190,8 +1195,12 @@ if(uSurfaceStyle<.5){
         } else if (gesture === "orbit") {
           // Cover the case where the browser delivers pointerup without a final
           // pointermove after the gesture crosses the orbit threshold.
-          cameraYaw -= (event.clientX - candidate.x) * 0.004;
-          cameraPitch = THREE.MathUtils.clamp(cameraPitch + (event.clientY - candidate.y) * 0.003, -1.48, 1.48);
+          const nextOrbit = normalizeUniverseOrbitState({
+            yaw: cameraYaw - (event.clientX - candidate.x) * 0.004,
+            pitch: cameraPitch + (event.clientY - candidate.y) * 0.003,
+          });
+          cameraYaw = nextOrbit.yaw;
+          cameraPitch = nextOrbit.pitch;
           requestDraw();
         }
       }
