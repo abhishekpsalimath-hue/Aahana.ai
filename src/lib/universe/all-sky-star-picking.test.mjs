@@ -20,7 +20,7 @@ test("moves the star inward according to the shader travel phase", () => {
 test("wraps stars back to the outer shell after reaching the inner radius", () => {
   const point = getAnimatedAllSkyStarPosition({ positions, index: 0, time: 1000 });
   const radius = Math.hypot(point.x, point.y, point.z);
-  assert.ok(radius >= 12 && radius < 78);
+  assert.ok(radius >= ALL_SKY_STAR_MOTION.innerRadius && radius < ALL_SKY_STAR_MOTION.outerRadius);
 });
 
 test("rejects invalid indices and malformed positions", () => {
