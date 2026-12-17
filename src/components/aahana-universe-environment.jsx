@@ -8,6 +8,7 @@ import { createCosmicDustField } from "@/lib/universe/cosmic-dust-field.mjs";
 import { createStarfieldLayerData } from "@/lib/universe/starfield-data.mjs";
 import { createAllSkyStarfieldData } from "@/lib/universe/all-sky-starfield-data.mjs";
 import { getAnimatedAllSkyStarPosition } from "@/lib/universe/all-sky-star-picking.mjs";
+import { getUniversePointerNdc } from "@/lib/universe/pointer-normalization.mjs";
 import { createNebulaVolumeData } from "@/lib/universe/nebula-volume-data.mjs";
 import { createGalaxyStellarDepthData } from "@/lib/universe/galaxy-stellar-depth-data.mjs";
 import { classifyUniverseTouchGesture, classifyUniverseTouchRelease } from "@/lib/universe/touch-orbit-gesture.mjs";
@@ -1192,8 +1193,9 @@ if(uSurfaceStyle<.5){
         || (event.pointerType === "mouse" && event.button !== 0)) return;
       if (!isBackgroundTarget(event.target) || event.target?.closest?.("button,a,input,textarea,select,[contenteditable=true]")) return;
       const rect = host.getBoundingClientRect();
-      if (event.clientX < rect.left || event.clientX > rect.right || event.clientY < rect.top || event.clientY > rect.bottom) return;
-      pointerNdc.set(((event.clientX - rect.left) / Math.max(1, rect.width)) * 2 - 1, -((event.clientY - rect.top) / Math.max(1, rect.height)) * 2 + 1);
+      const pointerPosition = getUniversePointerNdc(event.clientX, event.clientY, rect);
+      if (!pointerPosition) return;
+      pointerNdc.set(pointerPosition.x, pointerPosition.y);
       raycaster.setFromCamera(pointerNdc, camera);
       const hit = raycaster.intersectObjects(selectableObjects, false)[0] || null;
       const starHit = findAnimatedAllSkyStar(event.clientX, event.clientY, rect, hit);
@@ -1269,15 +1271,11 @@ if(uSurfaceStyle<.5){
           // the release point against the current frame so a short touch does
           // not select a star using its stale pointer-down position.
           const rect = host.getBoundingClientRect();
-          const inside = event.clientX >= rect.left && event.clientX <= rect.right
-            && event.clientY >= rect.top && event.clientY <= rect.bottom;
-          if (!inside) {
+          const releasePosition = getUniversePointerNdc(event.clientX, event.clientY, rect);
+          if (!releasePosition) {
             selectUniverseHit(null);
           } else {
-            pointerNdc.set(
-              ((event.clientX - rect.left) / Math.max(1, rect.width)) * 2 - 1,
-              -((event.clientY - rect.top) / Math.max(1, rect.height)) * 2 + 1,
-            );
+            pointerNdc.set(releasePosition.x, releasePosition.y);
             raycaster.setFromCamera(pointerNdc, camera);
             const releaseHit = raycaster.intersectObjects(selectableObjects, false)[0] || null;
             const releaseStarHit = findAnimatedAllSkyStar(event.clientX, event.clientY, rect, releaseHit);
