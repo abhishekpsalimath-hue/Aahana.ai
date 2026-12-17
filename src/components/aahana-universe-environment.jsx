@@ -7,6 +7,7 @@ import { shouldRenderUniverseFrame, shouldScheduleStaticUniverseRedraw, shouldSc
 import { createCosmicDustField } from "@/lib/universe/cosmic-dust-field.mjs";
 import { createStarfieldLayerData } from "@/lib/universe/starfield-data.mjs";
 import { createAllSkyStarfieldData } from "@/lib/universe/all-sky-starfield-data.mjs";
+import { getAnimatedAllSkyStarPosition } from "@/lib/universe/all-sky-star-picking.mjs";
 import { createNebulaVolumeData } from "@/lib/universe/nebula-volume-data.mjs";
 import { createGalaxyStellarDepthData } from "@/lib/universe/galaxy-stellar-depth-data.mjs";
 import { classifyUniverseTouchGesture, classifyUniverseTouchRelease } from "@/lib/universe/touch-orbit-gesture.mjs";
@@ -1132,13 +1133,57 @@ if(uSurfaceStyle<.5){
         clearUniverseSelection();
         return;
       }
-      const worldPosition = hit.object.getWorldPosition(new THREE.Vector3());
+      const worldPosition = hit.worldPosition
+        ? hit.worldPosition.clone()
+        : hit.object.getWorldPosition(new THREE.Vector3());
       cameraTargetGoal.copy(worldPosition);
-      const objectName = hit.object.userData.universeName || "Celestial object";
+      const objectName = hit.object?.userData?.universeName || hit.name || "Celestial object";
       cameraDistanceGoal = objectName.toLowerCase().includes("galaxy") ? 23
-        : THREE.MathUtils.clamp((hit.object.geometry?.parameters?.radius || .8) * 4.8 + 4, 9, 20);
+        : THREE.MathUtils.clamp((hit.object?.geometry?.parameters?.radius || .08) * 4.8 + 4, 9, 20);
       requestDraw();
       window.dispatchEvent(new CustomEvent("aahana-universe-selection", { detail: objectName }));
+    };
+    // The all-sky stars are repositioned in the vertex shader each frame, so
+    // Three.js's static Points raycaster cannot hit their visible locations.
+    // Recreate the shader's radial approach on the CPU and compare projected
+    // screen positions. This loop runs only on pointer-down, not per frame.
+    const findAnimatedAllSkyStar = (clientX, clientY, rect, objectHit) => {
+      const positions = allSkyCatalog.positions;
+      const starCount = allSkyCatalog.sizes.length;
+      const elapsed = allSkyMaterial.uniforms.uTime.value;
+      const time = Number.isFinite(elapsed) ? elapsed : 0;
+      camera.updateMatrixWorld();
+      universeFlow.updateMatrixWorld(true);
+      allSkyStars.updateWorldMatrix(true, false);
+      let nearest = null;
+      let nearestPixels = 13;
+      const local = new THREE.Vector3();
+      const projected = new THREE.Vector3();
+      const world = new THREE.Vector3();
+      for (let index = 0; index < starCount; index += 1) {
+        const animated = getAnimatedAllSkyStarPosition({ positions, index, time });
+        if (!animated) continue;
+        local.set(animated.x, animated.y, animated.z);
+        world.copy(local).applyMatrix4(allSkyStars.matrixWorld);
+        projected.copy(world).project(camera);
+        if (projected.z < -1 || projected.z > 1) continue;
+        const dx = (projected.x - pointerNdc.x) * rect.width * 0.5;
+        const dy = (projected.y - pointerNdc.y) * rect.height * 0.5;
+        const pixels = Math.hypot(dx, dy);
+        if (pixels >= nearestPixels) continue;
+        const cameraDistanceToStar = camera.position.distanceTo(world);
+        if (objectHit && cameraDistanceToStar > objectHit.distance + 0.18) continue;
+        nearestPixels = pixels;
+        nearest = {
+          name: `Distant star #${String(index + 1).padStart(4, "0")}`,
+          worldPosition: world.clone(),
+        };
+      }
+      return nearest ? {
+        name: nearest.name,
+        worldPosition: nearest.worldPosition,
+        object: { userData: { universeName: nearest.name }, geometry: { parameters: { radius: 0.08 } } },
+      } : null;
     };
     const onPointerDown = (event) => {
       // Decide touch taps only on release. This lets horizontal swipes orbit even
@@ -1151,12 +1196,14 @@ if(uSurfaceStyle<.5){
       pointerNdc.set(((event.clientX - rect.left) / Math.max(1, rect.width)) * 2 - 1, -((event.clientY - rect.top) / Math.max(1, rect.height)) * 2 + 1);
       raycaster.setFromCamera(pointerNdc, camera);
       const hit = raycaster.intersectObjects(selectableObjects, false)[0] || null;
+      const starHit = findAnimatedAllSkyStar(event.clientX, event.clientY, rect, hit);
+      const selectedHit = starHit || hit;
       if (event.pointerType === "touch") {
-        touchCandidate = { x: event.clientX, y: event.clientY, hit };
+        touchCandidate = { x: event.clientX, y: event.clientY, hit: selectedHit };
         return;
       }
-      if (hit) {
-        selectUniverseHit(hit);
+      if (selectedHit) {
+        selectUniverseHit(selectedHit);
         dragging = false;
         return;
       }
