@@ -448,10 +448,9 @@ export async function POST(request) {
 
   let upstream;
   try {
-    
     upstream = await fetch(endpoint, {
       method: "POST",
-      headers: getAiProviderAuthHeaders({ isGemini }, providerKey),
+      headers: getAiProviderAuthHeaders(providerKey),
       body: JSON.stringify({
         model: image && isGroq ? (process.env.AAHANA_VISION_MODEL || "qwen/qwen3.8-27b") : model,
         stream: !requiresLiveResearch,
