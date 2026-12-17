@@ -105,9 +105,8 @@ test("CI-026: rejects non-byte request chunks and cancels malformed streams", as
   const request = {
     headers: new Headers(),
     body: new ReadableStream({
-      start(controller) {
+      pull(controller) {
         controller.enqueue("not bytes");
-        controller.close();
       },
       cancel() { canceled = true; },
     }),
