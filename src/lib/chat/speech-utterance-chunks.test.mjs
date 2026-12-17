@@ -24,3 +24,21 @@ test("handles empty input, invalid limits, and a single oversized token", () => 
 test("normalizes whitespace without losing spoken words", () => {
   assert.deepEqual(splitSpeechText("  Hello\n\tthere.   How are you? "), ["Hello there. How are you?"]);
 });
+
+
+test("never splits a supplementary Unicode character at a hard chunk boundary", () => {
+  const input = "a".repeat(39) + "😀" + " rest of the sentence continues beyond the chunk limit";
+  const chunks = splitSpeechText(input, 40);
+  assert.ok(chunks.every((chunk) => !/[\\uD800-\\uDBFF]$/.test(chunk)));
+  assert.ok(chunks.every((chunk) => !/^[\\uDC00-\\uDFFF]/.test(chunk)));
+  assert.equal(chunks.join(" "), input);
+  assert.equal(chunks.join("").includes("😀"), true);
+});
+
+test("keeps emoji and other supplementary characters intact in long single tokens", () => {
+  const input = "x".repeat(39) + "🚀" + "y".repeat(90);
+  const chunks = splitSpeechText(input, 40);
+  assert.equal(chunks.join(" "), input);
+  assert.ok(chunks.every((chunk) => !/[\\uD800-\\uDBFF]$/.test(chunk)));
+  assert.ok(chunks.every((chunk) => !/^[\\uDC00-\\uDFFF]/.test(chunk)));
+});
