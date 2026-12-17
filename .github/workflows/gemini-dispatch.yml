@@ -45,7 +45,7 @@ jobs:
         uses: actions/github-script@60a0d83039c74a4aee543508d2ffcb1c3799cdea
         with:
           script: |
-            await github.rest.issues.createComment({ ...context.repo, issue_number: context.issue.number, body: "Gemini received your request. Code changes require a written plan and explicit approval of that exact plan comment before execution. Track progress in the Actions tab." });
+            await github.rest.issues.createComment({ ...context.repo, issue_number: context.issue.number, body: "Gemini received your request. This integration is currently read-only: it can inspect the repository and propose plans, but code execution is disabled until the trusted approval and least-privilege execution controls are complete." });
 
   invoke:
     needs: dispatch
