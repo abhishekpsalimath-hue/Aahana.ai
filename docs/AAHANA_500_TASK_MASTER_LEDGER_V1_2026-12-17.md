@@ -12,7 +12,7 @@ Owner default: Aahana engineering; individual accountable owners remain unassign
 
 | Workstream | Required | Records | Proposed | Implemented (draft PR) | CI-tested | Preview/device verified | Production released |
 |---|---:|---:|---:|---:|---:|---:|---:|
-| Student Mode | 60 | 60 | 54 | 0 | 6 | 0 | 0 |
+| Student Mode | 60 | 60 | 53 | 0 | 7 | 0 | 0 |
 | Core Assistant | 44 | 44 | 43 | 0 | 1 | 0 | 0 |
 | Files and documents | 44 | 44 | 43 | 0 | 0 | 0 | 1 |
 | Creative Intelligence | 44 | 44 | 43 | 0 | 0 | 0 | 1 |
@@ -22,8 +22,8 @@ Owner default: Aahana engineering; individual accountable owners remain unassign
 | Universe | 44 | 44 | 44 | 0 | 0 | 0 | 0 |
 | Sign-in and Account | 44 | 44 | 44 | 0 | 0 | 0 | 0 |
 | Aahana Flow | 44 | 44 | 44 | 0 | 0 | 0 | 0 |
-| Aahana Shield | 44 | 44 | 44 | 0 | 0 | 0 | 0 |
-| **Total** | **500** | **500** | **490** | **0** | **8** | **0** | **2** |
+| Aahana Shield | 44 | 44 | 43 | 0 | 1 | 0 | 0 |
+| **Total** | **500** | **500** | **488** | **0** | **10** | **0** | **2** |
 
 The inventory reconciles to exactly 500 records with 500 unique stable IDs and no duplicate IDs. This is **task inventory completion**, not implementation completion. One task (STU-033) has an implementation draft PR #593; PR #594 exact-head CI is in progress; PR #593 has no run yet. Neither is CI-tested or complete. No task is production-released by this ledger.
 
@@ -108,7 +108,7 @@ Each task status is independent: proposed, assigned, implemented, CI-tested, pre
 | `STU-046` | Student Mode | P1 | POST rejects save attempts when private memory consent is disabled and performs no insert. | ``api/learning-journey/route.js`` | STU-045; consent gate | proposed; add no-insert assertion. |
 | `STU-047` | Student Mode | P1 | GET and DELETE are owner-scoped for both journey and quiz records; tests prove cross-user IDs cannot be read or deleted. | ``api/learning-journey/route.js`` | STU-045; ownership boundary | proposed; add cross-user route tests; no RLS/schema change. |
 | `STU-048` | Student Mode | P1 | Request body byte limits are enforced for declared and streamed lengths; oversized payloads return 413 and malformed JSON returns 400. | ``api/learning-journey/route.js`` | STU-045; bounded request parser | proposed; add streaming reader tests. |
-| `STU-049` | Student Mode | P2 | GET filters malformed stored journey/quiz records without breaking valid records in the same response. | ``api/learning-journey/route.js; learning-memory.js; quiz-progress-memory.mjs`` | STU-045; persisted-data parser | proposed; add mixed-record route fixtures. |
+| `STU-049` | Student Mode | P2 | GET filters malformed stored journey/quiz records without breaking valid records in the same response. | ``api/learning-journey/route.js; learning-memory.js; quiz-progress-memory.mjs`` | STU-045; persisted-data parser | CI-tested in draft PR [#610](https://github.com/abhishekpsalimath-hue/Aahana.ai/pull/610), exact head `b9ae90b6ac50524d0759d9c267cfa12cd6d3b1b0`; Actions run `50015776018` passed full tests and production build; Preview/device verification pending. |
 | `STU-050` | Student Mode | P2 | GET's 50-record limits are surfaced clearly and pagination or explicit truncation is tested before the UI implies full history. | ``api/learning-journey/route.js; learning-studio.jsx`` | STU-049; history contract | proposed; specify cursor or truncation behaviour. |
 | `STU-051` | Student Mode | P1 | DELETE removes only the selected owned journey or quiz item and the UI updates both lists without removing the other type. | ``api/learning-journey/route.js; learning-studio.jsx`` | STU-047; delete semantics | proposed; add API/UI integration tests. |
 | `STU-052` | Student Mode | P2 | Memory load/save/delete failures retain the learner's current lesson and provide retryable, non-misleading feedback. | ``learning-studio.jsx`` | STU-045..051; async UI state | proposed; add failure-path component tests. |
@@ -524,7 +524,7 @@ Each task status is independent: proposed, assigned, implemented, CI-tested, pre
 | `SH-006` | Aahana Shield | P1 | Assessment creation API authenticates the owner, bounds JSON payload and revalidates scope server-side before insert. | ``api/shield/assessments/route.js`` | SH-007; route auth | proposed; add mocked route tests. |
 | `SH-007` | Aahana Shield | P1 | Assessment insert stores the server-normalized authorization scope and rejects mismatched duplicate authorization note/expiry fields. | ``api/shield/assessments/route.js`` | SH-006; canonical scope | proposed; add normalization mismatch tests. |
 | `SH-008` | Aahana Shield | P1 | Assessment listing returns only owned assessments plus assignments from active reviewer grants, with bounded result count. | ``api/shield/assessments/route.js`` | SH-006; ownership/reviewer read | proposed; add owner/reviewer route tests. |
-| `SH-009` | Aahana Shield | P1 | Assessment ID inputs are UUID-validated before evidence/history/reviewer queries; malformed IDs cause no database call. | ``api/shield/history/route.js; api/shield/reviewers/route.js; api/shield/evidence/route.js`` | SH-010; identifier boundary | proposed; add route call-count tests. |
+| `SH-009` | Aahana Shield | P1 | Assessment ID inputs are UUID-validated before evidence/history/reviewer queries; malformed IDs cause no database call. | ``api/shield/history/route.js; api/shield/reviewers/route.js; api/shield/evidence/route.js`` | SH-010; identifier boundary | CI-tested in draft PR [#609](https://github.com/abhishekpsalimath-hue/Aahana.ai/pull/609), exact head `25a550777527e57e13ad6298c22e69127e41b4cd`; Flow/Shield quality gate run `50015617779` passed PostgreSQL security regression, full tests and production build; Preview/device verification pending. |
 | `SH-010` | Aahana Shield | P1 | Evidence GET is available only to assessment owners or explicitly authorized active reviewers under RLS; no client-supplied owner filter is trusted. | ``api/shield/evidence/route.js; reviewer-workflow.test.mjs; migrations`` | SH-009; reviewer read scope | proposed; verify policy with isolated database tests. |
 | `SH-011` | Aahana Shield | P1 | Evidence update requires assessment ownership and known control ID; reviewer accounts cannot write owner evidence. | ``api/shield/evidence/route.js`` | SH-010; write ownership | proposed; add owner/reviewer no-write tests. |
 | `SH-012` | Aahana Shield | P1 | Evidence status is restricted to not_reviewed, evidence_present or gap_found; invalid values are rejected. | ``api/shield/evidence/route.js; shield/security-controls.mjs`` | SH-011; status contract | proposed; add exhaustive status tests. |
