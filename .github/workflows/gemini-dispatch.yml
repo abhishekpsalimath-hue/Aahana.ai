@@ -26,10 +26,11 @@ jobs:
         with:
           script: |
             const body = context.payload.comment.body || "";
-            const request = body.replace(/^@gemini-cli\\s*/, "").trim();
+            const request = body.replace(/^@gemini-cli\s*/, "").trim();
+            
             const command = request.startsWith("/approve") ? "approve" : "invoke";
             core.setOutput("command", command);
-            core.setOutput("request", request.replace(/^\\/approve\\s*/, ""));
+            core.setOutput("request", request.replace(/^\/approve\s*/, ""));
 
       - name: Acknowledge request
         uses: actions/github-script@60a0d83039c74a4aee543508d2ffcb1c3799cdea
