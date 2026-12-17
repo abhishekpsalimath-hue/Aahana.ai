@@ -41,8 +41,15 @@ export async function POST(request) {
     return NextResponse.json({ error: "Aahana AI is not enabled yet." }, { status: 503 });
   }
 
-  // Basic mode uses Groq's no-card Free tier only. Never fall back to paid Vercel AI Gateway.
-  const { provider, isGroq, isGemini, model, endpoint } = getAiProviderConfig(process.env);
+  // Provider selection is server-side and must fail closed; never silently route to a paid provider.
+  const { provider, isValid, isGroq, isGemini, model, endpoint } = getAiProviderConfig(process.env);
+  if (!isValid) {
+    console.error("Aahana AI provider configuration is unsupported:", { provider });
+    return NextResponse.json({
+      error: "Aahana AI provider configuration is invalid. Please contact support.",
+      code: "UNSUPPORTED_AI_PROVIDER",
+    }, { status: 503 });
+  }
   const providerKey = isGroq
     ? process.env.GROQ_API_KEY
     : isGemini
