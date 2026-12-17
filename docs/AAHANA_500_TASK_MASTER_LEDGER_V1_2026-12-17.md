@@ -15,7 +15,7 @@ Owner default: Aahana engineering; individual accountable owners remain unassign
 | Student Mode | 60 | 60 | 54 | 0 | 6 | 0 | 0 |
 | Core Assistant | 44 | 44 | 43 | 0 | 1 | 0 | 0 |
 | Files and documents | 44 | 44 | 43 | 0 | 0 | 0 | 1 |
-| Creative Intelligence | 44 | 44 | 44 | 0 | 0 | 0 | 0 |
+| Creative Intelligence | 44 | 44 | 43 | 0 | 0 | 0 | 1 |
 | Multilingual and voice | 44 | 44 | 43 | 0 | 1 | 0 | 0 |
 | Aahana self-build | 44 | 44 | 44 | 0 | 0 | 0 | 0 |
 | Assistance Experience | 44 | 44 | 44 | 0 | 0 | 0 | 0 |
@@ -23,7 +23,7 @@ Owner default: Aahana engineering; individual accountable owners remain unassign
 | Sign-in and Account | 44 | 44 | 44 | 0 | 0 | 0 | 0 |
 | Aahana Flow | 44 | 44 | 44 | 0 | 0 | 0 | 0 |
 | Aahana Shield | 44 | 44 | 44 | 0 | 0 | 0 | 0 |
-| **Total** | **500** | **500** | **491** | **0** | **8** | **0** | **1** |
+| **Total** | **500** | **500** | **490** | **0** | **8** | **0** | **2** |
 
 The inventory reconciles to exactly 500 records with 500 unique stable IDs and no duplicate IDs. This is **task inventory completion**, not implementation completion. One task (STU-033) has an implementation draft PR #593; PR #594 exact-head CI is in progress; PR #593 has no run yet. Neither is CI-tested or complete. No task is production-released by this ledger.
 
@@ -215,7 +215,7 @@ Each task status is independent: proposed, assigned, implemented, CI-tested, pre
 | `CI-005` | Creative Intelligence | P1 | Aspect ratio and output dimensions map exactly to the supported ratio table; unsupported model/ratio combinations are rejected. | ``creative/image-generation.mjs; creative/image-provider.mjs`` | CI-004; aspect ratio | proposed; add exhaustive model × ratio tests. |
 | `CI-006` | Creative Intelligence | P1 | Provider response JSON is bounded and rejects invalid base64, oversized payloads and malformed envelopes. | ``bounded-image-generation-json.mjs; image-provider.mjs`` | CI-003; provider response bound | proposed; expand malformed provider fixture corpus. |
 | `CI-007` | Creative Intelligence | P1 | Generated image MIME is inferred from bytes and never trusted solely from the provider's declared content type. | ``image-provider.mjs; image-generation.mjs`` | CI-006; artifact type | proposed; add route-level MIME mismatch tests. |
-| `CI-008` | Creative Intelligence | P1 | PNG/JPEG/WebP artifacts are structurally validated beyond magic bytes; truncated containers are rejected before delivery. | ``image-generation.mjs; image-provider.mjs; PR #528`` | CI-007; container integrity | proposed; reconcile #528 against merged main and exact-head evidence. |
+| `CI-008` | Creative Intelligence | P1 | PNG/JPEG/WebP artifacts are structurally validated beyond magic bytes; truncated containers are rejected before delivery. | ``image-generation.mjs; image-provider.mjs; PR #528`` | CI-007; container integrity | production-released on main `bab4713ea13e2c26ba79f3eb4d33f0845e7d2b15`; tests cover complete and truncated PNG/JPEG/WebP containers; Production deployment `dpl_9agSMQMqGdXG8xXDope4JhUABDAe` is READY; redundant stale PR #528 closed. |
 | `CI-009` | Creative Intelligence | P2 | Image generation quality presets apply the selected standard/masterpiece direction without changing exact subject count or placement requirements. | ``creative-director.mjs; image-generation.mjs`` | CI-010; prompt composition | proposed; add prompt-contract tests. |
 | `CI-010` | Creative Intelligence | P2 | Prompt construction preserves exact requested subjects, object counts, attributes, palette, camera angle and spatial relationships. | ``creative-director.mjs; creative-director.test.mjs`` | CI-009; composition fidelity | proposed; build reviewed prompt fixture suite. |
 | `CI-011` | Creative Intelligence | P1 | Reference-based editing requires authentication, explicit feature enablement and configured credentials before quota/provider calls. | ``api/images/edit/route.js`` | CI-012; edit safety gate | proposed; add no-provider tests for each disabled gate. |
