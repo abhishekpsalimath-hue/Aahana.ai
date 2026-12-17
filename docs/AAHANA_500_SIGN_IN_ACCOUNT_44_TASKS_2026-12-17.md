@@ -26,8 +26,8 @@ All 44 records are **proposed**. No credentials, auth settings, grants, policies
 | `SA-004` | P1 | Invalid credentials produce a safe, actionable message without exposing provider internals or confirming account existence. | `auth-submission-error.mjs; auth-submission-error.test.mjs; app/login/page.jsx` | SA-002; error mapping | proposed; extend provider error fixture matrix. |
 | `SA-005` | P1 | Signup validates password minimum length and normalized email before submitting; duplicate/invalid addresses show safe guidance. | `app/login/page.jsx` | SA-006; signup validation | proposed; inspect full form rules and add boundary tests. |
 | `SA-006` | P1 | Signup redirects confirmation to the same-origin `/auth/callback` and never accepts a user-controlled redirect URL. | `app/login/page.jsx; auth/callback/route.js` | SA-007; confirmation redirect | proposed; add origin and redirect tests. |
-| `SA-007` | P1 | Confirmation callback accepts only canonical allowed destinations `/` and `/update-password`; all external, protocol-relative and traversal paths fall back safely. | `auth-callback-path.mjs; auth-callback-path.test.mjs; auth/callback/route.js` | SA-006; open redirect | proposed; extend encoded and mixed-case attack cases. |
-| `SA-008` | P1 | Callback exchanges a one-time auth code once, redirects only after successful exchange and returns to login on missing/failed/expired code. | `auth/callback/route.js` | SA-007; code exchange | proposed; add route tests for each branch. |
+| `SA-007` | P1 | Confirmation callback accepts only canonical allowed destinations `/` and `/update-password`; all external, protocol-relative and traversal paths fall back safely. | `auth-callback-path.mjs; auth-callback-path.test.mjs; auth/callback/route.js` | SA-006; open redirect | CI-tested in draft PR [#614](https://github.com/abhishekpsalimath-hue/Aahana.ai/pull/614), exact head `879367833a53b5337c3405fd51df8efd87dff60b`; Actions run `50016711604` passed full tests and production build; Preview/device verification pending. |
+| `SA-008` | P1 | Callback exchanges a one-time auth code once, redirects only after successful exchange and returns to login on missing/failed/expired code. | `auth/callback/route.js` | SA-007; code exchange | CI-tested in draft PR [#614](https://github.com/abhishekpsalimath-hue/Aahana.ai/pull/614), exact head `879367833a53b5337c3405fd51df8efd87dff60b`; Actions run `50016711604` passed full tests and production build; Preview/device verification pending. |
 | `SA-009` | P2 | Signup confirmation state clearly distinguishes pending confirmation from a completed signed-in session. | `app/login/page.jsx` | SA-006; signup feedback | proposed; add state transition tests. |
 | `SA-010` | P1 | Confirmation resend is available only when sign-in response indicates an unconfirmed email and respects the 60-second cooldown. | `app/login/page.jsx; auth-submission-error.mjs` | SA-009; resend policy | proposed; add countdown/click suppression tests. |
 | `SA-011` | P2 | Resend action normalizes email, disables duplicate submissions and reports provider rate limits with an accurate countdown. | `app/login/page.jsx; auth-submission-error.mjs` | SA-010; resend lifecycle | proposed; add rate-limit and double-click tests. |
@@ -69,6 +69,7 @@ All 44 records are **proposed**. No credentials, auth settings, grants, policies
 
 - Required Sign-in and Account allocation: 44.
 - Records in this inventory: 44.
-- Proposed: 44.
-- Assigned / implemented / CI-tested / preview-verified / browser/device-verified / production-released: 0.
+- Proposed: 42.
+- CI-tested: 2 (`SA-007`, `SA-008`).
+- Implemented-only / preview-verified / browser/device-verified / production-released: 0.
 - One remaining workstream still requires a separate audit and 44 records.
