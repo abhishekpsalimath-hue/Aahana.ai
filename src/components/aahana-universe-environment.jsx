@@ -348,17 +348,27 @@ export default function AahanaUniverseEnvironment() {
               color+=vec3(.55,.76,1.0)*globes*.48;
               disk=halo;
             }else{
-              // Polar-ring member: a tilted luminous ring crossing a compact core.
-              float ringRadius=length(vec2(p.x*.72,p.y*1.42));
-              float ring=exp(-abs(ringRadius-.48)*34.0);
-              float crossRing=exp(-abs(p.x*.94+p.y*.58)*23.0)*smoothstep(.12,.32,r);
-              float knots=smoothstep(.55,.86,n(p*vec2(27.0,41.0)+uSeed*4.0));
-              structure=clamp(ring*.82+crossRing*.48+knots*disk*.32,0.0,1.0);
-              color=mix(vec3(.08,.23,.43),vec3(.42,.78,.88),ring);
-              color=mix(color,vec3(.83,.62,.98),crossRing*.72);
-              color=mix(color,vec3(1.0,.78,.57),core*.9);
+              // Polar-ring galaxy: a clearly visible stellar bulge with two
+              // offset dust-and-star bands, rather than a single flat bright bar.
+              float ringRadius=length(vec2(p.x*.82,p.y*1.58));
+              float mainRing=exp(-pow((ringRadius-.48)*23.0,2.0));
+              float innerRing=exp(-pow((ringRadius-.39)*34.0,2.0));
+              float farRing=exp(-pow((ringRadius-.59)*27.0,2.0));
+              float crossRing=exp(-abs(p.x*.82+p.y*.58)*13.0)
+                *smoothstep(.10,.24,r)*(1.0-smoothstep(.78,1.02,r));
+              float bulge=exp(-r*r*10.5);
+              float stellarCore=exp(-r*r*58.0);
+              float knots=smoothstep(.52,.84,n(p*vec2(31.0,47.0)+uSeed*4.0));
+              float ringStructure=clamp(mainRing*.72+innerRing*.24+farRing*.18+crossRing*.34,0.0,1.0);
+              structure=clamp(ringStructure+knots*disk*.28,0.0,1.0);
+              color=mix(vec3(.07,.16,.34),vec3(.34,.62,.82),mainRing);
+              color=mix(color,vec3(.69,.48,.88),innerRing*.72+crossRing*.38);
+              color=mix(color,vec3(.92,.72,.57),bulge*.86);
+              color=mix(color,vec3(1.0,.91,.78),stellarCore*.96);
+              color+=vec3(.48,.68,.92)*knots*disk*.22;
             }
-            float alpha=clamp(disk*(.12+structure*.36)+core*.55,0.0,.78);
+            float alpha=clamp(disk*(.10+structure*.34)+core*.34,0.0,.72);
+            alpha=max(alpha, (bulge*.22));
             alpha*=1.0-smoothstep(.9,1.18,r);
             gl_FragColor=vec4(color,alpha);
           }`
