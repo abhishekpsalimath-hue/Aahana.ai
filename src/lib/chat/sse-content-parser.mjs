@@ -52,17 +52,35 @@ export function createSseContentParser(onDelta, { maxEventChars = 256_000 } = {}
     dataLines.push(value);
   };
 
+  const consumeLines = (final = false) => {
+    let lineStart = 0;
+    for (let index = 0; index < buffer.length; index += 1) {
+      const character = buffer[index];
+      if (character === "\n") {
+        handleLine(buffer.slice(lineStart, index));
+        lineStart = index + 1;
+      } else if (character === "\r") {
+        // Hold a trailing CR until the next chunk determines whether it is
+        // a standalone line ending or the first half of CRLF.
+        if (index === buffer.length - 1 && !final) break;
+        handleLine(buffer.slice(lineStart, index));
+        if (buffer[index + 1] === "\n") index += 1;
+        lineStart = index + 1;
+      }
+    }
+    buffer = buffer.slice(lineStart);
+  };
+
   return {
     push(chunk) {
       if (closed) throw new Error("The stream parser is already closed.");
       if (typeof chunk !== "string") throw new TypeError("Stream chunks must be strings.");
-      if (firstChunk) {
+      if (firstChunk && chunk.length > 0) {
         firstChunk = false;
         if (chunk.charCodeAt(0) === 0xfeff) chunk = chunk.slice(1);
       }
       buffer += chunk;
-      const lines = buffer.split("\n");
-      buffer = lines.pop() ?? "";
+      consumeLines();
       if (buffer.length > maxEventChars + 6) {
         closed = true;
         buffer = "";
@@ -70,12 +88,12 @@ export function createSseContentParser(onDelta, { maxEventChars = 256_000 } = {}
         eventChars = 0;
         throw new RangeError("The SSE event exceeds the configured size limit.");
       }
-      for (const line of lines) handleLine(line.replace(/\r$/, ""));
     },
     finish() {
       if (closed) return;
       closed = true;
-      if (buffer) handleLine(buffer.replace(/\r$/, ""));
+      consumeLines(true);
+      if (buffer) handleLine(buffer);
       buffer = "";
       dispatchEvent();
     },
