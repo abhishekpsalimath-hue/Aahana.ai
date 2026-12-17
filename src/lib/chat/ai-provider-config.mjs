@@ -7,7 +7,7 @@ export function getAiProviderConfig(env = {}) {
   const isGroq = provider === "groq";
   const isGemini = provider === "gemini";
   const model = isGemini
-    ? (env.AAHANA_GEMINI_MODEL || "gemini-4-hydrogen")
+    ? (env.AAHANA_GEMINI_MODEL || "gemini-3.8-flash")
     : (env.AAHANA_MODEL || (isGroq ? "openai/gpt-oss-120b" : ""));
   const endpoint = isGroq
     ? GROQ_ENDPOINT
