@@ -21,7 +21,7 @@ No paid provider call, billing change, quota change, worker activation, credenti
 
 ## Inventory
 
-All 44 records are **proposed**. Existing tests and PRs are baseline evidence only.
+The 44 records comprise 42 proposed, one CI-tested (`CI-022`) and one production-released (`CI-008`). Existing tests and PRs are baseline evidence only.
 
 | ID | Priority | Measurable acceptance criteria | Source paths | Dependencies / conflict key | Status, evidence, blocker and next action |
 |---|---|---|---|---|---|
@@ -46,7 +46,7 @@ All 44 records are **proposed**. Existing tests and PRs are baseline evidence on
 | `CI-019` | P2 | Image benchmark cases cover realistic user requests, multilingual prompts, reference edits and exact text/object constraints. | `image-benchmark-cases.mjs; image-benchmark-cases.test.mjs` | CI-018; benchmark corpus | proposed; expand reviewed representative prompts. |
 | `CI-020` | P2 | Image benchmark scoring is reproducible and does not treat prompt presence or provider success as proof of visual quality. | `image-benchmark.mjs; image-artifact-benchmark.mjs; tests/image-quality-benchmark.test.mjs` | CI-018..019; image evaluation | proposed; separate structural checks from human visual review. |
 | `CI-021` | P1 | Video generation requires authentication and feature/provider/credential readiness before reserving quota or contacting the provider. | `api/videos/generate/route.js; video-generation-readiness.mjs` | CI-022; video safety gate | proposed; add gate-order tests with provider call counters. |
-| `CI-022` | P1 | Readiness endpoint reports feature/provider/credential configuration without contacting the provider, exposing secrets or claiming entitlement. | `video-generation-readiness.mjs; api/videos/generate/route.js` | CI-021; readiness contract | proposed; add no-network and secret-redaction tests. |
+| `CI-022` | P1 | Readiness endpoint reports feature/provider/credential configuration without contacting the provider, exposing secrets or claiming entitlement. | `video-generation-readiness.mjs; api/videos/readiness/route.js` | CI-021; readiness contract | CI-tested; PR #636 commit `38fe64ae3767aa6812dc4b708d036e9c75a9e742`; both exact-head GitHub Actions workflows passed, exact-head Preview READY, unauthenticated GET verified 401/private no-store. Authenticated response review remains outstanding. |
 | `CI-023` | P1 | Video input validates prompt length, duration 1–15 seconds, supported aspect ratios and resolutions. | `video-generation.mjs; api/videos/generate/route.js` | CI-021; input schema | proposed; add boundary matrix. |
 | `CI-024` | P1 | Reference video image validates MIME, dimensions and 2 MiB size before any provider request. | `video-generation.mjs; api/videos/generate/route.js` | CI-023; reference image | proposed; add invalid image no-provider tests. |
 | `CI-025` | P1 | Video provider resolution and request validation reject unsupported providers/models/parameters without falling back silently. | `video-provider-registry.mjs; api/videos/generate/route.js` | CI-021; provider contract | proposed; add registry matrix. |
@@ -74,7 +74,8 @@ All 44 records are **proposed**. Existing tests and PRs are baseline evidence on
 
 - Required Creative Intelligence allocation: 44.
 - Records in this inventory: 44.
-- Proposed: 43.
+- Proposed: 42.
+- CI-tested: 1 (`CI-022`).
 - Production-released: 1 (`CI-008`).
-- Assigned / implemented-only / CI-tested / preview-verified / browser/device-verified: 0.
+- Assigned / implemented-only / preview-verified / browser/device-verified: 0.
 - Six remaining workstreams still require separate audits and 44 records each.
