@@ -36,5 +36,13 @@ test("bounds unsafe counts and dimensions", () => {
   assert.equal(empty.sizes.length, 0);
   const bounded = createNebulaVolumeData({ count: 5000, width: 900, height: 900, depth: 900 });
   assert.equal(bounded.sizes.length, 2400);
-  assert.ok(Math.max(...bounded.positions.filter((_, index) => index % 3 === 0).slice(0, 20)) <= 20);
+  for (let index = 0; index < bounded.sizes.length; index += 1) {
+    const offset = index * 3;
+    assert.ok(Math.abs(bounded.positions[offset]) <= 20);
+    assert.ok(Math.abs(bounded.positions[offset + 1]) <= 15);
+    assert.ok(Math.abs(bounded.positions[offset + 2]) <= 9);
+    for (let channel = 0; channel < 3; channel += 1) {
+      assert.ok(bounded.colors[offset + channel] >= 0 && bounded.colors[offset + channel] <= 1);
+    }
+  }
 });
