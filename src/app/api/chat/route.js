@@ -452,7 +452,9 @@ export async function POST(request) {
     upstream = await fetch(endpoint, {
       method: "POST",
       headers: {
-        Authorization: `Bearer ${providerKey}`,
+        ...(isGemini
+          ? { "x-goog-api-key": providerKey }
+          : { Authorization: `Bearer ${providerKey}` }),
         "Content-Type": "application/json",
       },
       body: JSON.stringify({
