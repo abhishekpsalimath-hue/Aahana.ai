@@ -40,6 +40,19 @@ const universeObjects = Object.freeze({
   "Remote system moon": ["Natural satellite concept", "A moon in a distant, fictional planetary system. Its physical properties are intentionally left unspecified."],
   "Turquoise ocean world": ["Ocean-world concept", "A stylized blue-green planet suggesting an ocean-rich environment. The appearance is artistic, not evidence of a confirmed global ocean."],
   "Remote system star": ["Distant star concept", "A star in a fictional remote planetary system. No distance, mass, age or spectral classification is assigned."],
+  "Planet A — inner rocky world": ["Rocky-planet concept", "A fallback label for the inner rocky world in the scene. It is a fictional visual object, not a named exoplanet."],
+  "Planet B — ringed gas giant": ["Ringed giant-planet concept", "A fallback label for the ringed giant planet in the scene. Its appearance is a visualization, not a measured astronomical object."],
+  "Moon — inner system": ["Natural satellite concept", "A fallback label for a moon in the inner fictional planetary system."],
+  "Planet C — blue world": ["Blue-planet concept", "A fallback label for a blue planetary body in the scene. Its colour is an artistic choice."],
+  "Planet D — outer rocky world": ["Rocky-planet concept", "A fallback label for an outer rocky planet in the fictional system."],
+  "Moon C — outer system": ["Natural satellite concept", "A fallback label for a moon in the outer fictional planetary system."],
+  "Moon D — outer system": ["Natural satellite concept", "A fallback label for another moon in the outer fictional planetary system."],
+  "Planet E — ringed world": ["Ringed-planet concept", "A fallback label for a ringed planet in the scene. The object is a creative visualization."],
+  "Planet F — distant world": ["Distant-planet concept", "A fallback label for a distant fictional planet. No real-world identity or physical measurements are implied."],
+  "Moon E — ringed planet satellite": ["Natural satellite concept", "A fallback label for a moon orbiting the fictional ringed planet."],
+  "Binary system — blue star": ["Binary-star component", "A fallback label for one component of the visualized binary star system. The colour is a design treatment."],
+  "Binary system — red star": ["Binary-star component", "A fallback label for the companion in the visualized binary star system."],
+  "Blue giant star with solar-flare loops": ["Blue giant-star concept", "A stylized blue giant with decorative flare loops. The loops are visual effects, not a measured stellar feature."],
   "Distant star": ["Background star", "One of the procedurally generated background stars in Aahana's sky. Its numbered label is a visual selection ID, not an astronomical catalogue designation."]
 });
 
