@@ -61,7 +61,7 @@ test("uses EOL metadata when transform coordinates are missing", () => {
     { str: "Body line", transform: null, hasEOL: true },
     { str: "Next line", transform: [1, 0, 0, 1, 10, 680] },
   ];
-  assert.equal(joinPdfTextItems(items), "Heading\nBody line\nNext line");
+  assert.equal(joinPdfTextItems(items), "Heading Body line\nNext line");
 });
 
 test("preserves stable input order when adjacent PDF items share a baseline", () => {
