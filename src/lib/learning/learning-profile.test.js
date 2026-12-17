@@ -25,6 +25,21 @@ test("normalizes unsupported options without trusting client category", () => {
   assert.equal(result.learningMode, "adventure");
 });
 
+
+test("preserves Indic language names that contain combining Unicode marks", () => {
+  const hindi = validateLearningProfile({ subject: "Algebra", language: "हिन्दी" });
+  const kannada = validateLearningProfile({ subject: "Algebra", language: "ಕನ್ನಡ" });
+  assert.equal(hindi.language, "हिन्दी");
+  assert.equal(kannada.language, "ಕನ್ನಡ");
+});
+
+test("accepts parenthetical and slash-separated language labels while rejecting markup", () => {
+  const result = validateLearningProfile({ subject: "Algebra", language: "English (India) / ಕನ್ನಡ" });
+  assert.equal(result.language, "English (India) / ಕನ್ನಡ");
+  const unsafe = validateLearningProfile({ subject: "Algebra", language: "<script>alert(1)</script>" });
+  assert.equal(unsafe.language, "Use my language");
+});
+
 test("accepts every supported learning mode", () => {
   for (const learningMode of ["story", "visual", "play", "adventure", "talk", "experiment"]) {
     assert.equal(validateLearningProfile({ subject: "Astronomy", learningMode }).learningMode, learningMode);
