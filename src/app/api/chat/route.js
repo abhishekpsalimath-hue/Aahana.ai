@@ -14,7 +14,7 @@ import { takeLastWithinUtf16Limit } from "@/lib/chat/safe-text-boundaries.mjs";
 import { shouldSearchWeb, getResearchTopic } from "@/lib/chat/research-intent.mjs";
 import { learningCategories } from "@/lib/learning/learning-catalog.js";
 import { validateLearningProfile } from "@/lib/learning/learning-profile.js";
-import { getAiProviderConfig } from "@/lib/chat/ai-provider-config.mjs";
+import { getAiProviderConfig, getAiProviderAuthHeaders } from "@/lib/chat/ai-provider-config.mjs";
 
 export const runtime = "nodejs";
 export const maxDuration = 60;
@@ -451,12 +451,7 @@ export async function POST(request) {
     
     upstream = await fetch(endpoint, {
       method: "POST",
-      headers: {
-        ...(isGemini
-          ? { "x-goog-api-key": providerKey }
-          : { Authorization: `Bearer ${providerKey}` }),
-        "Content-Type": "application/json",
-      },
+      headers: getAiProviderAuthHeaders({ isGemini }, providerKey),
       body: JSON.stringify({
         model: image && isGroq ? (process.env.AAHANA_VISION_MODEL || "qwen/qwen3.8-27b") : model,
         stream: !requiresLiveResearch,
