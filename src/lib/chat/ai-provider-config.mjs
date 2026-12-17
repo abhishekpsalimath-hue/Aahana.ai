@@ -26,7 +26,7 @@ export function getAiProviderConfig(env = {}) {
 
   return { provider, isValid, isGroq, isGemini, model, endpoint };
 }
-export function getAiProviderAuthHeaders(providerConfig, apiKey) {
+export function getAiProviderAuthHeaders(apiKey) {
   if (typeof apiKey !== "string" || !apiKey.trim()) {
     throw new TypeError("A non-empty provider API key is required.");
   }
