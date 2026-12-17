@@ -77,5 +77,5 @@ test("master ledger preserves safety boundaries and records only the verified pr
   const records = readTaskRows(ledger);
   const productionReleased = records.filter((record) => record.status === "production-released");
   assert.deepEqual(productionReleased.map((record) => record.id).sort(), ["CI-008", "FD-015", "FD-017", "FD-018", "FD-021", "FD-023", "FD-026", "FD-027", "UN-021"]);
-  assert.equal(records.filter((record) => record.status === "CI-tested").length, 18);
+  assert.equal(records.filter((record) => record.status === "CI-tested").length, 20);
 });
