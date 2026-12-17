@@ -1,14 +1,14 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { getAnimatedAllSkyStarPosition } from "./all-sky-star-picking.mjs";
+import { ALL_SKY_STAR_MOTION, getAnimatedAllSkyStarPosition } from "./all-sky-star-picking.mjs";
 
-const positions = new Float32Array([78, 0, 0, 0, 0, -78]);
+const positions = new Float32Array([ALL_SKY_STAR_MOTION.outerRadius, 0, 0, 0, 0, -ALL_SKY_STAR_MOTION.outerRadius]);
 
 test("reconstructs the first star on the outer shell at time zero", () => {
   const point = getAnimatedAllSkyStarPosition({ positions, index: 0, time: 0 });
   assert.ok(point);
   const radius = Math.hypot(point.x, point.y, point.z);
-  assert.ok(radius >= 12 && radius < 78);
+  assert.ok(radius >= ALL_SKY_STAR_MOTION.innerRadius && radius < ALL_SKY_STAR_MOTION.outerRadius);
 });
 
 test("moves the star inward according to the shader travel phase", () => {
@@ -45,7 +45,7 @@ test("keeps reconstructed points on the catalog star direction across time", () 
       const sourceRadius = Math.hypot(...source);
       const alignment = (point.x * source[0] + point.y * source[1] + point.z * source[2]) / (radius * sourceRadius);
       assert.ok(alignment > 0.999999999);
-      assert.ok(radius >= 12 && radius <= 78);
+      assert.ok(radius >= ALL_SKY_STAR_MOTION.innerRadius && radius <= ALL_SKY_STAR_MOTION.outerRadius);
     }
   }
 });
@@ -53,13 +53,22 @@ test("keeps reconstructed points on the catalog star direction across time", () 
 test("repeats the same radial position after one complete shader travel cycle", () => {
   const index = 0;
   const [x, y, z] = positions.slice(0, 3);
-  const phase = x * 2.17 + y * 3.31 + z * 1.73;
+  const phase = x * ALL_SKY_STAR_MOTION.phaseX + y * ALL_SKY_STAR_MOTION.phaseY + z * ALL_SKY_STAR_MOTION.phaseZ;
   const fract = (value) => value - Math.floor(value);
-  const speed = 0.42 + fract(Math.abs(phase) * 0.137) * 0.78;
-  const cycleSeconds = 66 / speed;
+  const speed = ALL_SKY_STAR_MOTION.speedBase + fract(Math.abs(phase) * ALL_SKY_STAR_MOTION.speedPhaseScale) * ALL_SKY_STAR_MOTION.speedRange;
+  const cycleSeconds = ALL_SKY_STAR_MOTION.travelPeriod / speed;
   const first = getAnimatedAllSkyStarPosition({ positions, index, time: 2 });
   const repeated = getAnimatedAllSkyStarPosition({ positions, index, time: 2 + cycleSeconds });
   assert.ok(Math.abs(first.x - repeated.x) < 1e-8);
   assert.ok(Math.abs(first.y - repeated.y) < 1e-8);
   assert.ok(Math.abs(first.z - repeated.z) < 1e-8);
+});
+
+test("shader motion constants remain centralized for CPU picking and GPU animation", async () => {
+  const { readFile } = await import("node:fs/promises");
+  const source = await readFile(new URL("../../components/aahana-universe-environment.jsx", import.meta.url), "utf8");
+  assert.match(source, /import \{ ALL_SKY_STAR_MOTION, getAnimatedAllSkyStarPosition \}/);
+  for (const key of Object.keys(ALL_SKY_STAR_MOTION)) {
+    assert.ok(source.includes(`ALL_SKY_STAR_MOTION.${key}`), `shader must use shared ${key}`);
+  }
 });
