@@ -37,6 +37,7 @@ on:
       - "src/lib/build/**"
       - "src/lib/files/**"
       - "src/lib/chat/**"
+      - "src/lib/learning/**"
       - "src/lib/creative/**"
       - "src/lib/universe/**"
       - "src/lib/security/**"
