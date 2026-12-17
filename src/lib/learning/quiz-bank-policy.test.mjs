@@ -43,11 +43,13 @@ test("rejects malformed envelopes, arrays and missing question arrays", () => {
 });
 
 test("normalizes title, question, explanation and hint without changing correct answer", () => {
-  const value = pack(10, {
+  const value = pack(10);
+  value.questions[0] = {
+    ...value.questions[0],
     question: "  Explain   the concept of number 0? ",
     explanation: "  A number   explanation. ",
     hint: "  Think   carefully. ",
-  });
+  };
   const result = validateQuizPack(value);
   assert.ok(result);
   assert.equal(result.title, "Number challenge");
