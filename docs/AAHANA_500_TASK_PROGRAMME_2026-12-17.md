@@ -1,7 +1,7 @@
 # Aahana AI — 500-task execution ledger
 Version: 2026-12-17 (successor to the preserved 50-active + 50-reserve ledgers)
 Canonical programme: GitHub issue #564
-Status: assignment ledger under construction; queued/proposed records are not implementation or completion evidence.
+Status: 500 unique assignment records reconciled and structurally validated on this branch; queued/proposed records are not implementation or completion evidence.
 
 ## Allocation contract
 
@@ -560,3 +560,14 @@ Status: assignment ledger under construction; queued/proposed records are not im
 | SHIELD-43 | Aahana Shield | Aahana engineering agent | P1 | Shield UI labels self-attested, pending review and independently verified evidence distinctly and never conflates them. | SHIELD-04; conflict:app-shield-reviewer-panel-jsx | queued | — | Not started; no exact-head run | No exact-head verification is recorded; use synthetic fixtures and disposable test infrastructure. | Inspect `src/app/shield/reviewer-panel.jsx`, add pure/negative authorization tests, and do not mutate Production data or policies. |
 | SHIELD-44 | Aahana Shield | Aahana engineering agent | P0 | CI proves Shield remains evidence/review-oriented and cannot claim live scanning, tenant assurance or independent verification without required gates. | SHIELD-01; conflict:lib-shield-independent-reviewer-security-test-mjs | queued | — | Not started; no exact-head run | No exact-head verification is recorded; use synthetic fixtures and disposable test infrastructure. | Inspect `src/lib/shield/independent-reviewer-security.test.mjs`, add pure/negative authorization tests, and do not mutate Production data or policies. |
 | SHIELD-45 | Aahana Shield | Aahana engineering agent | P0 | Tests/documentation ensure no Production schema, RLS, grants or migration is applied before lineage reconciliation and explicit approval. | SHIELD-03; conflict:lib-shield-database-hardening-migrations-test-mjs | queued | — | Not started; no exact-head run | Trusted reviewer identity or migration lineage/approval is unresolved; keep the feature fail-closed. | Inspect `src/lib/shield/database-hardening-migrations.test.mjs`, add pure/negative authorization tests, and do not mutate Production data or policies. |
+
+## Structural reconciliation — 17 Dec 2026
+
+- Assignment rows: 500.
+- Unique stable IDs: 500; duplicate IDs: 0.
+- Allocation: Student Mode 60; each of the ten other workstreams exactly 44.
+- Required columns: 11/11 populated on every row.
+- Historical source rows: all 100 original active/reserve rows retained verbatim; 100 IDs unique and disjoint before inclusion.
+- Student Mode: 60 new IDs `STUDENT-02` through `STUDENT-61`; historical `STUDENT-01` remains archived and is not a writable assignment.
+- New assignments are queued with no branch/PR/commit and no exact-head evidence; none is counted as implemented, verified or complete.
+- This structural reconciliation is a planning/assignment artifact, not evidence that Aahana's in-product worker persisted, claimed or executed the tasks.
