@@ -40,7 +40,7 @@ test("returns stable coordinates for the same star and shader time", () => {
 test("shader motion constants remain centralized for CPU picking and GPU animation", async () => {
   const { readFile } = await import("node:fs/promises");
   const source = await readFile(new URL("../../components/aahana-universe-environment.jsx", import.meta.url), "utf8");
-  assert.match(source, /import \\{ ALL_SKY_STAR_MOTION, getAnimatedAllSkyStarPosition \\}/);
+  assert.ok(source.includes('import { ALL_SKY_STAR_MOTION, getAnimatedAllSkyStarPosition }'));
   for (const key of Object.keys(ALL_SKY_STAR_MOTION)) {
     assert.ok(source.includes(`ALL_SKY_STAR_MOTION.${key}`), `shader must use shared ${key}`);
   }
