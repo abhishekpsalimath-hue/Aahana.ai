@@ -32,7 +32,7 @@ All 44 records are **proposed**. Existing tests/migrations are baseline evidence
 | `SH-006` | P1 | Assessment creation API authenticates the owner, bounds JSON payload and revalidates scope server-side before insert. | `api/shield/assessments/route.js` | SH-007; route auth | proposed; add mocked route tests. |
 | `SH-007` | P1 | Assessment insert stores the server-normalized authorization scope and rejects mismatched duplicate authorization note/expiry fields. | `api/shield/assessments/route.js` | SH-006; canonical scope | proposed; add normalization mismatch tests. |
 | `SH-008` | P1 | Assessment listing returns only owned assessments plus assignments from active reviewer grants, with bounded result count. | `api/shield/assessments/route.js` | SH-006; ownership/reviewer read | proposed; add owner/reviewer route tests. |
-| `SH-009` | P1 | Assessment ID inputs are UUID-validated before evidence/history/reviewer queries; malformed IDs cause no database call. | `api/shield/history/route.js; api/shield/reviewers/route.js; api/shield/evidence/route.js` | SH-010; identifier boundary | proposed; add route call-count tests. |
+| `SH-009` | P1 | Assessment ID inputs are UUID-validated before evidence/history/reviewer queries; malformed IDs cause no database call. | `api/shield/history/route.js; api/shield/reviewers/route.js; api/shield/evidence/route.js` | SH-010; identifier boundary | CI-tested in draft PR [#609](https://github.com/abhishekpsalimath-hue/Aahana.ai/pull/609), exact head `25a550777527e57e13ad6298c22e69127e41b4cd`; Flow/Shield quality gate run `50015617779` passed PostgreSQL security regression, full tests and production build; Preview/device verification pending. |
 | `SH-010` | P1 | Evidence GET is available only to assessment owners or explicitly authorized active reviewers under RLS; no client-supplied owner filter is trusted. | `api/shield/evidence/route.js; reviewer-workflow.test.mjs; migrations` | SH-009; reviewer read scope | proposed; verify policy with isolated database tests. |
 | `SH-011` | P1 | Evidence update requires assessment ownership and known control ID; reviewer accounts cannot write owner evidence. | `api/shield/evidence/route.js` | SH-010; write ownership | proposed; add owner/reviewer no-write tests. |
 | `SH-012` | P1 | Evidence status is restricted to not_reviewed, evidence_present or gap_found; invalid values are rejected. | `api/shield/evidence/route.js; shield/security-controls.mjs` | SH-011; status contract | proposed; add exhaustive status tests. |
@@ -73,6 +73,7 @@ All 44 records are **proposed**. Existing tests/migrations are baseline evidence
 
 - Required Aahana Shield allocation: 44.
 - Records in this inventory: 44.
-- Proposed: 44.
-- Assigned / implemented / CI-tested / preview-verified / browser/device-verified / production-released: 0.
+- Proposed: 43.
+- CI-tested: 1 (`SH-009`).
+- Implemented-only / preview-verified / browser/device-verified / production-released: 0.
 - All ten workstreams now have their assigned task counts represented in separate versioned inventories. Reconcile stable IDs, dependencies and duplicates into the canonical 500-task master ledger before calling the programme complete.
