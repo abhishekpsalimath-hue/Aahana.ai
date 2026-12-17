@@ -1,5 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
 import { buildUniverseDiscoveryPrompt, getUniverseObjectInfo } from "./object-info.mjs";
 
 const selectableObjects = [
@@ -51,4 +52,14 @@ test("builds an evidence-aware prompt for Aahana from a selected discovery", () 
   assert.match(prompt, /Separate established scientific facts/);
   assert.match(prompt, /Do not invent measurements/);
   assert.equal(buildUniverseDiscoveryPrompt("Unknown object"), "");
+});
+
+test("every directly named scene object has a matching discovery entry", () => {
+  const sceneUrl = new URL("../../components/aahana-universe-environment.jsx", import.meta.url);
+  const sceneSource = readFileSync(sceneUrl, "utf8");
+  const sceneNames = [...sceneSource.matchAll(/universeName\\s*=\\s*"([^"]+)"/g)].map((match) => match[1]);
+  assert.ok(sceneNames.length >= 20, "expected the interactive scene to expose its named objects");
+  for (const name of new Set(sceneNames)) {
+    assert.ok(getUniverseObjectInfo(name), `missing discovery entry for scene object: ${name}`);
+  }
 });
