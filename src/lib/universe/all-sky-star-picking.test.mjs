@@ -1,8 +1,8 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { getAnimatedAllSkyStarPosition } from "./all-sky-star-picking.mjs";
+import { ALL_SKY_STAR_MOTION, getAnimatedAllSkyStarPosition } from "./all-sky-star-picking.mjs";
 
-const positions = new Float32Array([78, 0, 0, 0, 0, -78]);
+const positions = new Float32Array([ALL_SKY_STAR_MOTION.outerRadius, 0, 0, 0, 0, -ALL_SKY_STAR_MOTION.outerRadius]);
 
 test("reconstructs the first star on the outer shell at time zero", () => {
   const point = getAnimatedAllSkyStarPosition({ positions, index: 0, time: 0 });
@@ -34,4 +34,14 @@ test("returns stable coordinates for the same star and shader time", () => {
   const first = getAnimatedAllSkyStarPosition({ positions, index: 1, time: 14.25 });
   const second = getAnimatedAllSkyStarPosition({ positions, index: 1, time: 14.25 });
   assert.deepEqual(first, second);
+});
+
+
+test("shader motion constants remain centralized for CPU picking and GPU animation", async () => {
+  const { readFile } = await import("node:fs/promises");
+  const source = await readFile(new URL("../../components/aahana-universe-environment.jsx", import.meta.url), "utf8");
+  assert.match(source, /import \\{ ALL_SKY_STAR_MOTION, getAnimatedAllSkyStarPosition \\}/);
+  for (const key of Object.keys(ALL_SKY_STAR_MOTION)) {
+    assert.ok(source.includes(`ALL_SKY_STAR_MOTION.${key}`), `shader must use shared ${key}`);
+  }
 });
