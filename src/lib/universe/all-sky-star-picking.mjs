@@ -3,9 +3,11 @@
  * Keep the constants and phase calculation aligned with the shader in the
  * Universe renderer so pointer picking follows the currently visible stars.
  */
-export function getAnimatedAllSkyStarPosition({ positions, index, time = 0, innerRadius = 12, outerRadius = 78 } = {}) {
+export function getAnimatedAllSkyStarPosition({ positions, index, time = 0 } = {}) {
   if (!positions || !Number.isInteger(index) || index < 0 || index * 3 + 2 >= positions.length) return null;
-  if (!Number.isFinite(time) || !Number.isFinite(innerRadius) || !Number.isFinite(outerRadius) || innerRadius <= 0 || outerRadius <= innerRadius) return null;
+  if (!Number.isFinite(time)) return null;
+  const innerRadius = 12;
+  const outerRadius = 78;
   const x = positions[index * 3];
   const y = positions[index * 3 + 1];
   const z = positions[index * 3 + 2];
