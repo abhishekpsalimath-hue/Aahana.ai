@@ -44,6 +44,6 @@ Solve · Create · Write · Build · Improve
 
 Aahana keeps provider selection server-side. Set `AAHANA_AI_PROVIDER` to `groq`, `gemini`, or `vercel`; keep `AAHANA_AI_ENABLED=false` until credentials and signed-in end-to-end tests are verified.
 
-For the direct Gemini Developer API, set `GEMINI_API_KEY` as a server-only Vercel environment variable and optionally set `AAHANA_GEMINI_MODEL` (default: `gemini-4-hydrogen`). Do not use a `NEXT_PUBLIC_` variable for this key. The Gemini provider uses Google's documented OpenAI-compatible streaming endpoint, preserving Aahana's existing chat streaming and conversation persistence contract.
+For the direct Gemini Developer API, set `GEMINI_API_KEY` as a server-only Vercel environment variable and optionally set `AAHANA_GEMINI_MODEL` (default: `gemini-3.8-flash`). Do not use a `NEXT_PUBLIC_` variable for this key. The Gemini provider uses Google's documented OpenAI-compatible streaming endpoint, preserving Aahana's existing chat streaming and conversation persistence contract.
 
 For Gemini's GitHub coding agent, add the same key as a GitHub Actions repository secret named `GEMINI_API_KEY`. Maintainers can comment `@gemini-cli <request>` on an issue or pull request to request an analysis and plan. Code execution requires approval of the exact plan using `@gemini-cli /approve <plan-comment-id-or-url>`. Gemini opens a pull request; it never merges or deploys.
