@@ -64,7 +64,20 @@ No task may authorize paid provider calls, spending, external side effects, prod
 - Universe: 44 proposed records in `docs/AAHANA_500_UNIVERSE_44_TASKS_2026-12-17.md`; founder visual acceptance remains outstanding.
 - Total records currently inventoried: 412 of 500 (60 Student Mode + 8 workstreams × 44). One task has an implementation PR; exact-head CI is still pending. No task is production-released.
 
-## Next reconciliation steps
+## Canonical master ledger completed
+
+- Canonical ledger: `docs/AAHANA_500_TASK_MASTER_LEDGER_V1_2026-12-17.md`.
+- Verified inventory: exactly 500 records, 500 unique stable IDs, zero duplicate IDs.
+- Allocation: Student Mode 60; each of the other ten workstreams 44.
+- Status: 499 proposed; 1 implemented in draft PR #593 with exact-head CI pending; 0 CI-tested/preview-verified/device-verified/production-released as of this checkpoint.
+- All ten workstream source inventories are included in this branch. This completes the **500-record inventory/reconciliation**, not implementation of 500 code changes.
+
+## Next execution steps
+
+1. Verify the canonical ledger and checkpoint PR #589 with exact-head CI; keep it draft until independent review.
+2. Continue isolated implementation slices from the inventory, starting with STU-033 once its exact-head CI appears.
+3. Reconcile overlapping/stale PRs against the 500 IDs before touching shared paths.
+4. Keep production unchanged until each code slice passes the full release gates.
 
 1. Inspect the full current Student Mode source, API, catalog, learning profile, memory, quiz and assessment paths and tests; define 60 measurable tasks without altering protected UX or data boundaries.
 2. Inspect the ten other workstreams' current source, tests, open issues, and PR diffs; map existing work and stale candidates to the successor IDs.
