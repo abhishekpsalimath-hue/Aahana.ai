@@ -64,11 +64,9 @@ test("uses Bearer authentication for Google's OpenAI-compatible Gemini endpoint"
 });
 
 test("preserves Bearer authentication for Groq and Vercel Gateway", () => {
-  for (const providerConfig of [{ isGemini: false }, {}]) {
-    const headers = getAiProviderAuthHeaders("synthetic-provider-key");
-    assert.equal(headers.Authorization, "Bearer synthetic-provider-key");
-    assert.equal(Object.hasOwn(headers, "x-goog-api-key"), false);
-  }
+  const headers = getAiProviderAuthHeaders("synthetic-provider-key");
+  assert.equal(headers.Authorization, "Bearer synthetic-provider-key");
+  assert.equal(Object.hasOwn(headers, "x-goog-api-key"), false);
 });
 
 test("rejects empty provider credentials before constructing headers", () => {
