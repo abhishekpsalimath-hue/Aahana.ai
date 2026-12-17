@@ -34,3 +34,14 @@ test("discovery rejects short queries and bounds caller-supplied result limits",
 test("discovery returns no records for unrelated queries", () => {
   assert.deepEqual(findLearningSubjects("zzqv-not-a-subject"), []);
 });
+
+test("category discovery returns only canonical subjects from that category in stable order", () => {
+  const results = findLearningSubjects("mathematics", 50);
+  assert.ok(results.length > 0);
+  assert.ok(results.every((item) => item.category === "Mathematics"));
+  assert.deepEqual(
+    results.map((item) => item.subject),
+    [...results.map((item) => item.subject)].sort((a, b) => a.localeCompare(b))
+  );
+  assert.deepEqual(results, findLearningSubjects("mathematics", 50));
+});
