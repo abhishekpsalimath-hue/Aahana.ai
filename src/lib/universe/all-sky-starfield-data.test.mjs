@@ -32,3 +32,44 @@ test("clamps invalid counts and radius safely", () => {
   assert.equal(bounded.sizes.length, 5000);
   assert.ok(Math.hypot(bounded.positions[0], bounded.positions[1], bounded.positions[2]) <= 181);
 });
+
+
+test("covers all eight sky octants and latitude bands without a front-facing bias", () => {
+  const count = 2048;
+  const catalog = createAllSkyStarfieldData({ count, radius: 78, seed: 161803 });
+  const octants = new Array(8).fill(0);
+  const latitudeBands = new Array(8).fill(0);
+
+  for (let index = 0; index < count; index += 1) {
+    const offset = index * 3;
+    const x = catalog.positions[offset];
+    const y = catalog.positions[offset + 1];
+    const z = catalog.positions[offset + 2];
+    const octant = (x >= 0 ? 1 : 0) | (y >= 0 ? 2 : 0) | (z >= 0 ? 4 : 0);
+    octants[octant] += 1;
+    const latitudeBand = Math.min(7, Math.floor(((y / Math.hypot(x, y, z)) + 1) * 4));
+    latitudeBands[latitudeBand] += 1;
+  }
+
+  for (const population of octants) assert.ok(population > count / 16);
+  for (const population of latitudeBands) assert.ok(population > count / 16);
+});
+
+
+test("distributes stars around the full azimuth in both celestial hemispheres", () => {
+  const count = 1500;
+  const catalog = createAllSkyStarfieldData({ count, radius: 78, seed: 161803 });
+  const longitudeBins = Array.from({ length: 2 }, () => new Array(12).fill(0));
+  for (let index = 0; index < count; index += 1) {
+    const offset = index * 3;
+    const x = catalog.positions[offset];
+    const y = catalog.positions[offset + 1];
+    const z = catalog.positions[offset + 2];
+    const longitude = (Math.atan2(z, x) + Math.PI * 2) % (Math.PI * 2);
+    const bin = Math.min(11, Math.floor((longitude / (Math.PI * 2)) * 12));
+    longitudeBins[y >= 0 ? 0 : 1][bin] += 1;
+  }
+  for (const hemisphere of longitudeBins) {
+    for (const population of hemisphere) assert.ok(population > 35, `expected stars in every longitude sector, got ${hemisphere}`);
+  }
+});
