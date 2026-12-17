@@ -20,10 +20,14 @@ export function validateLearningJourney(input) {
   const attempts = input.attempts;
   const adaptedScenes = input.adaptedScenes;
   const exploredScenes = input.exploredScenes;
-  const scenes = Array.isArray(input.scenes) ? input.scenes.map((scene) => ({
-    caption: typeof scene?.caption === "string" ? scene.caption.trim().slice(0, 120) : "",
-    alternateExplanationUsed: scene?.alternateExplanationUsed === true,
-  })) : [];
+  if (!Array.isArray(input.scenes) || input.scenes.some((scene) =>
+    !scene || typeof scene !== "object" || Array.isArray(scene) ||
+    typeof scene.caption !== "string" || typeof scene.alternateExplanationUsed !== "boolean"
+  )) return null;
+  const scenes = input.scenes.map((scene) => ({
+    caption: scene.caption.trim().slice(0, 120),
+    alternateExplanationUsed: scene.alternateExplanationUsed,
+  }));
   if (!title || !subject || !gradeBand || !curriculum || !language) return null;
   if (!Number.isInteger(sceneCount) || sceneCount < 2 || sceneCount > 6) return null;
   if (!Number.isInteger(attempts) || attempts < sceneCount || attempts > 500) return null;
