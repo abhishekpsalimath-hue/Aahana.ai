@@ -66,5 +66,5 @@ export function buildUniverseDiscoveryPrompt(name) {
     "Explain what this object or phenomenon is, how it works, and why it matters in clear beginner-friendly language.",
     "Separate established scientific facts from the artistic or fictional parts of this visualization. Do not invent measurements, discoveries, or catalogue names.",
     "Give me one fascinating follow-up question to explore."
-  ].join("\\n\\n");
+  ].join("\n\n");
 }
