@@ -58,13 +58,15 @@ test("every task has measurable acceptance, source paths, dependencies and an ex
   }
 });
 
-test("master ledger preserves safety boundaries and does not mark unverified tasks as released", () => {
+test("master ledger preserves safety boundaries and records only the verified production release", () => {
   assert.match(ledger, /Student Mode.*protected/i);
   assert.match(ledger, /worker remains disabled/i);
   assert.match(ledger, /Flow remains dry-run\/review-request-only/i);
   assert.match(ledger, /Shield remains evidence\/independent-review-only/i);
   assert.match(ledger, /Universe is not founder-accepted/i);
   const records = readTaskRows(ledger);
-  assert.equal(records.filter((record) => /production-released/i.test(record.status)).length, 0);
+  const productionReleased = records.filter((record) => /production-released/i.test(record.status));
+  assert.equal(productionReleased.length, 1);
+  assert.equal(productionReleased[0].id, "FD-027");
   assert.equal(records.filter((record) => /CI-tested/i.test(record.status)).length, 7);
 });
