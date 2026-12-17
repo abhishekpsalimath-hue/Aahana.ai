@@ -12,7 +12,7 @@ Owner default: Aahana engineering; individual accountable owners remain unassign
 
 | Workstream | Required | Records | Proposed | Implemented (draft PR) | CI-tested | Preview/device verified | Production released |
 |---|---:|---:|---:|---:|---:|---:|---:|
-| Student Mode | 60 | 60 | 59 | 1 | 0 | 0 | 0 |
+| Student Mode | 60 | 60 | 59 | 0 | 1 | 0 | 0 |
 | Core Assistant | 44 | 44 | 44 | 0 | 0 | 0 | 0 |
 | Files and documents | 44 | 44 | 44 | 0 | 0 | 0 | 0 |
 | Creative Intelligence | 44 | 44 | 44 | 0 | 0 | 0 | 0 |
@@ -23,7 +23,7 @@ Owner default: Aahana engineering; individual accountable owners remain unassign
 | Sign-in and Account | 44 | 44 | 44 | 0 | 0 | 0 | 0 |
 | Aahana Flow | 44 | 44 | 44 | 0 | 0 | 0 | 0 |
 | Aahana Shield | 44 | 44 | 44 | 0 | 0 | 0 | 0 |
-| **Total** | **500** | **500** | **498** | **1** | **1** | **0** | **0** |
+| **Total** | **500** | **500** | **498** | **0** | **2** | **0** | **0** |
 
 The inventory reconciles to exactly 500 records with 500 unique stable IDs and no duplicate IDs. This is **task inventory completion**, not implementation completion. One task (STU-033) has an implementation draft PR #593; PR #594 exact-head CI is in progress; PR #593 has no run yet. Neither is CI-tested or complete. No task is production-released by this ledger.
 
@@ -92,7 +92,7 @@ Each task status is independent: proposed, assigned, implemented, CI-tested, pre
 | `STU-030` | Student Mode | P2 | Quiz pack fingerprints are stable under documented normalization and change when meaningful question content changes. | ``quiz-bank-policy.mjs`` | STU-028; fingerprint contract | proposed; add deterministic fingerprint tests. |
 | `STU-031` | Student Mode | P2 | Duplicate quiz packs are removed against prior fingerprints while preserving the first-seen order of distinct packs. | ``quiz-bank-policy.mjs`` | STU-030; duplicate pack policy | proposed; add order and collision fixtures. |
 | `STU-032` | Student Mode | P1 | Invalid or truncated model quiz JSON is never shown as a playable quiz; UI presents a recoverable explanation and retry path. | ``learning-studio.jsx; quiz-bank-policy.mjs`` | STU-025; response handling | proposed; add component/request failure test. |
-| `STU-033` | Student Mode | P1 | A wrong first answer reveals the hint and records `hintUsed` accurately on that same attempt; retry count is not used as a proxy for hint exposure. | `learning-studio.jsx; quiz-attempt-outcome.mjs; quiz-attempt-outcome.test.mjs` | STU-034; attempt telemetry | implemented in draft PR [#597](https://github.com/abhishekpsalimath-hue/Aahana.ai/pull/597), head `285ca28c483557e16fc9cd6dd80cc23cb1c10201`; Actions run `50013309387` in progress; next: await tests/build. |
+| `STU-033` | Student Mode | P1 | A wrong first answer reveals the hint and records `hintUsed` accurately on that same attempt; retry count is not used as a proxy for hint exposure. | `learning-studio.jsx; quiz-attempt-outcome.mjs; quiz-attempt-outcome.test.mjs` | STU-034; attempt telemetry | CI-tested in draft PR [#597](https://github.com/abhishekpsalimath-hue/Aahana.ai/pull/597), exact head `285ca28c483557e16fc9cd6dd80cc23cb1c10201`; Actions run `50013309387` passed tests and production build; preview/device verification pending. |
 | `STU-034` | Student Mode | P1 | A question can be retried after an incorrect answer and becomes locked only after a correct answer; attempts and score remain consistent. | ``learning-studio.jsx`` | STU-033; quiz state machine | proposed; add sequence tests for wrong/wrong/correct. |
 | `STU-035` | Student Mode | P2 | Restart clears answers, selected options, attempts, outcomes, current index and save state without changing the validated quiz pack. | ``learning-studio.jsx`` | STU-034; reset state | proposed; add restart state test. |
 | `STU-036` | Student Mode | P2 | Completed quiz score, first-try score, review list and progress bar agree for all-correct, all-retry and mixed attempts. | ``learning-studio.jsx`` | STU-034; scoring semantics | proposed; add deterministic scoring matrix. |
