@@ -31,14 +31,17 @@ jobs:
 
       - name: Prepare request context
         env:
+          TITLE: ${{ github.event.pull_request.title || github.event.issue.title }}
+          DESCRIPTION: ${{ github.event.pull_request.body || github.event.issue.body }}
           REQUEST: ${{ inputs.additional_context }}
-          ISSUE_NUMBER: ${{ github.event.issue.number || github.event.pull_request.number }}
+          ISSUE_NUMBER: ${{ github.event.pull_request.number || github.event.issue.number }}
+          IS_PULL_REQUEST: ${{ !!(github.event.pull_request || github.event.issue.pull_request) }}
           REPOSITORY: ${{ github.repository }}
           EVENT_NAME: ${{ github.event_name }}
         run: |
           mkdir -p .gemini
-          jq -n --arg request "$REQUEST" --arg issue "$ISSUE_NUMBER" --arg repo "$REPOSITORY" --arg event "$EVENT_NAME" \
-            '{request: $request, issue_number: $issue, repository: $repo, event_name: $event}' > .gemini/context.json
+          jq -n --arg title "$TITLE" --arg description "$DESCRIPTION" --arg request "$REQUEST" --arg issue "$ISSUE_NUMBER" --arg is_pull_request "$IS_PULL_REQUEST" --arg repo "$REPOSITORY" --arg event "$EVENT_NAME" \
+            '{title: $title, description: $description, additional_context: $request, issue_number: $issue, is_pull_request: $is_pull_request, repository: $repo, event_name: $event}' > .gemini/context.json
 
       - name: Run Gemini CLI
         uses: google-github-actions/run-gemini-cli@f77273f4c914e4bf38440cf36a0369cb64a37489
