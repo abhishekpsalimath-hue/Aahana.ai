@@ -52,14 +52,23 @@ test("CI-028: rejects reordered and sparse shot sequences instead of silently so
 
 test("CI-028: reports movement, camera and reference metadata drift independently", () => {
  const plan=[
-  {...shots[0],propIds:["camera-01","bag-01"]},
-  {...shots[1],propIds:["camera-01","wrong-prop"],cameraSide:"right",screenDirection:"right-to-left",directionChangeMotivated:false},
-  {...shots[2],propIds:["camera-01","bag-01"],actionProgress:9},
+  shots[0],
+  {...shots[1],cameraSide:"right",screenDirection:"right-to-left",directionChangeMotivated:false},
+  {...shots[2],actionProgress:9},
  ];
  const result=evaluateVideoContinuityPlan({caseId:"VID-001",shots:plan});
- for(const code of ["prop-continuity","camera-axis","screen-direction","temporal-progression","unmotivated-axis-change","unmotivated-direction-change"]){
+ for(const code of ["camera-axis","screen-direction","temporal-progression","unmotivated-axis-change","unmotivated-direction-change"]){
   assert.ok(result.issues.some((issue)=>issue.code===code),code);
  }
+
+ const props=[
+  {shotNumber:1,subjectId:"cyclist-01",wardrobeId:"cycling-kit-01",propIds:["bicycle-01","helmet-01"],cameraSide:"right",actionProgress:0},
+  {shotNumber:2,subjectId:"cyclist-01",wardrobeId:"cycling-kit-01",propIds:["bicycle-01","wrong-helmet"],cameraSide:"right",actionProgress:1},
+  {shotNumber:3,subjectId:"cyclist-01",wardrobeId:"cycling-kit-01",propIds:["bicycle-01","helmet-01"],cameraSide:"right",actionProgress:2},
+ ];
+ const propResult=evaluateVideoContinuityPlan({caseId:"VID-004",shots:props});
+ assert.ok(propResult.issues.some((issue)=>issue.code==="prop-continuity"));
+
  assert.match(result.scope,/metadata-only preflight/);
  assert.doesNotMatch(result.scope,/computer vision verified/i);
 });
