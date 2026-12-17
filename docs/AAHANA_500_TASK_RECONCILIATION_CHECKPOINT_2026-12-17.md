@@ -54,7 +54,10 @@ No task may authorize paid provider calls, spending, external side effects, prod
 
 - Student Mode: 60 unique records in `docs/AAHANA_500_STUDENT_MODE_60_TASKS_2026-12-17.md`; STU-033 has an isolated implementation draft PR #593 (exact-head CI pending).
 - Core Assistant: 44 unique proposed records in `docs/AAHANA_500_CORE_ASSISTANT_44_TASKS_2026-12-17.md`.
-- Total records currently inventoried: 104 of 500 (60 Student Mode + 44 Core Assistant). Only 1 has an implementation PR, and it is not CI-verified. No task is production-released by this checkpoint.
+- Files and documents: 44 proposed records in `docs/AAHANA_500_FILES_DOCUMENTS_44_TASKS_2026-12-17.md`.
+- Creative Intelligence: 44 proposed records in `docs/AAHANA_500_CREATIVE_INTELLIGENCE_44_TASKS_2026-12-17.md`.
+- Multilingual and voice: 44 proposed records in `docs/AAHANA_500_MULTILINGUAL_VOICE_44_TASKS_2026-12-17.md`.
+- Total records currently inventoried: 280 of 500 (60 Student Mode + 5 workstreams × 44). Only 1 has an implementation PR, and it is not CI-verified. No task is production-released by this checkpoint.
 
 ## Next reconciliation steps
 
