@@ -67,3 +67,23 @@ test("rejects invalid SSE event limits", () => {
   assert.throws(() => createSseContentParser(() => {}, { maxEventChars: 0 }), /positive safe integer/);
   assert.throws(() => createSseContentParser(() => {}, { maxEventChars: Number.MAX_SAFE_INTEGER + 1 }), /positive safe integer/);
 });
+
+
+test("parses standalone CR line endings and CRLF split across network chunks", () => {
+  const output = [];
+  const parser = createSseContentParser((delta) => output.push(delta));
+  parser.push('data: {"choices":[{"delta":{"content":"A"}}]}\\r');
+  parser.push('\\rdata: {"choices":[{"delta":{"content":"B"}}]}\\r\\r');
+  parser.push('data: {"choices":[{"delta":{"content":"C"}}]}\\r');
+  parser.push('\\n\\r\\n');
+  parser.finish();
+  assert.deepEqual(output, ["A", "B", "C"]);
+});
+
+test("finishes a final data line terminated by a standalone CR", () => {
+  const output = [];
+  const parser = createSseContentParser((delta) => output.push(delta));
+  parser.push('data: {"choices":[{"delta":{"content":"final"}}]}\\r');
+  parser.finish();
+  assert.deepEqual(output, ["final"]);
+});
