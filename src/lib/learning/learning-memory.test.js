@@ -43,9 +43,14 @@ test("rejects stored journeys with invalid counters or incomplete exploration", 
     { ...validJourney, scenes: [{ caption: "", alternateExplanationUsed: false }, validJourney.scenes[1]] },
     { ...validJourney, scenes: [{ caption: "Scene one", alternateExplanationUsed: "yes" }, validJourney.scenes[1]] },
   ];
-  for (const value of invalidCases) {
+  const labels = ["negative scene count", "too few attempts", "excessive attempts", "too many adapted scenes", "incomplete exploration", "scene count mismatch", "empty scene caption", "non-boolean scene flag"];
+  for (const [index, value] of invalidCases.entries()) {
     const stored = { ...value, completedAt: "2026-12-17T00:00:00.000Z" };
-    assert.equal(parseLearningJourney(LEARNING_MEMORY_PREFIX + JSON.stringify(stored)), null);
+    assert.equal(
+      parseLearningJourney(LEARNING_MEMORY_PREFIX + JSON.stringify(stored)),
+      null,
+      `rejects persisted journey with ${labels[index]}`,
+    );
   }
 });
 
