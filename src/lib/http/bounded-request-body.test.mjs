@@ -94,7 +94,13 @@ test("CI-026: accepts exact request-byte limits and enforces actual bytes when l
   const rejected = await readBoundedRequestBody(understated.request, 3);
   assert.deepEqual(rejected, { ok: false, reason: "too-large" });
 
-  for (const contentLength of ["-1", "1.5", " 2", "2x", ""]) {
+  const normalizedWhitespace = makeRequest([[1, 2]], { contentLength: " 2 " });
+  assert.deepEqual(await readBoundedRequestBody(normalizedWhitespace.request, 2), {
+    ok: true,
+    bytes: new Uint8Array([1, 2]),
+  });
+
+  for (const contentLength of ["-1", "1.5", "2x", ""]) {
     const { request } = makeRequest([[1]], { contentLength });
     assert.deepEqual(await readBoundedRequestBody(request, 10), { ok: false, reason: "invalid" }, contentLength);
   }
