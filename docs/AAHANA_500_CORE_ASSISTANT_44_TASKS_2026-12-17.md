@@ -50,7 +50,7 @@ All 44 records are **proposed**. Existing helper tests and open PRs are baseline
 | `CA-021` | P1 | Continuation requests preserve the active task context and do not restart or replace the user's existing work. | `api/chat/route.js; assistant-workspace.jsx; intent-understanding-guidance.mjs (PR #576)` | CA-020; context continuity | proposed; add multi-turn acceptance cases. |
 | `CA-022` | P1 | Short imperative prompts and colloquial English are interpreted against the active conversation without inventing missing inputs. | `intent-understanding-guidance.mjs (PR #576); api/chat/route.js` | CA-020; ambiguity handling | proposed; test concise prompts and missing-data behaviour. |
 | `CA-023` | P2 | Intent evaluation includes multilingual and code-switched prompts, with no unsupported claim of model accuracy from synthetic-only tests. | `intent-understanding-guidance.mjs (PR #576); language-guidance.mjs` | CA-020; multilingual evaluation | proposed; define human-rated evaluation corpus. |
-| `CA-024` | P1 | SSE parser handles fragmented events, CRLF/LF boundaries, multi-line data, comments and `[DONE]` without dropping valid deltas. | `sse-content-parser.mjs; sse-content-parser.test.mjs` | CA-025; SSE parser | proposed; add protocol edge-case fixtures. |
+| `CA-024` | P1 | SSE parser handles fragmented events, CR/LF/CRLF boundaries, multi-line data, comments and `[DONE]` without dropping valid deltas. | `sse-content-parser.mjs; sse-content-parser.test.mjs` | CA-025; SSE parser | CI-tested in draft PR [#605](https://github.com/abhishekpsalimath-hue/Aahana.ai/pull/605), exact head `bcb789caa97a6ef075bcb38601a8297c6edbb8bc`; Actions run `50015133137` passed full tests and production build; Preview/device verification pending. |
 | `CA-025` | P1 | Oversized SSE event closes parser safely and subsequent pushes fail deterministically without unbounded buffer growth. | `sse-content-parser.mjs; sse-content-parser.test.mjs` | CA-024; event bound | proposed; add limit boundary and post-close tests. |
 | `CA-026` | P1 | Provider stream completion persists only non-empty replies and closes exactly once even when persistence or diagnostics fail. | `stream-completion.mjs; stream-completion.test.mjs; api/chat/route.js` | CA-027; stream finalization | proposed; existing helper tests baseline; add route integration assertions. |
 | `CA-027` | P1 | Client cancellation aborts upstream work promptly and does not persist a partial assistant response as a completed answer. | `api/chat/route.js; assistant-workspace.jsx; chat-route-persistence.test.mjs` | CA-026; cancellation lifecycle | proposed; reconcile overlapping stale PRs #552/#477 before touching stream paths. |
@@ -76,6 +76,7 @@ All 44 records are **proposed**. Existing helper tests and open PRs are baseline
 
 - Required Core Assistant allocation: 44.
 - Records in this inventory: 44.
-- Proposed: 44.
-- Assigned / implemented / CI-tested / preview-verified / browser/device-verified / production-released: 0.
+- Proposed: 43.
+- CI-tested: 1 (`CA-024`).
+- Implemented-only / preview-verified / browser/device-verified / production-released: 0.
 - The remaining nine workstreams still require source/issue/PR reconciliation and 44 unique records each (Student Mode already has its separate 60-record inventory).
