@@ -545,7 +545,7 @@ if(uSurfaceStyle<.5){
       material.customProgramCacheKey=()=>`aahana-procedural-planet-${style}-v1`;
       return new THREE.Mesh(new THREE.SphereGeometry(radius,compact?32:64,compact?24:48),material);
     };
-    const planetA=makePlanet(1.18,0x65518e,0,2.4); planetA.position.set(8.0,3.5,-21); universe.add(planetA);
+    const planetA=makePlanet(1.18,0x65518e,0,2.4); planetA.material.emissiveIntensity=.14; planetA.position.set(8.0,3.5,-21); universe.add(planetA);
     const planetB=makePlanet(1.7,0x285d70,1,8.1); planetB.position.set(-10,-2.8,-34); universe.add(planetB);
     const moon=makePlanet(.34,0xc0a8d9,0,13.6); moon.position.set(-7.8,-1.5,-28); universe.add(moon);
 
@@ -1566,7 +1566,7 @@ if(uSurfaceStyle<.5){
         ringsC.rotation.y = Math.sin(elapsed * 0.025) * 0.025;
         ringsD.rotation.y = Math.cos(elapsed * 0.018) * 0.02;
         ringsE.rotation.y = Math.sin(elapsed * 0.021) * 0.018;
-        planetRing.rotation.z = -0.32 + Math.sin(elapsed * 0.08) * 0.025;
+        ringsA.rotation.z = -.28 + Math.sin(elapsed * 0.08) * .018;
         clusters.rotation.y = Math.sin(elapsed * 0.06) * 0.025;
         cosmicWeb.rotation.y = Math.sin(elapsed * 0.018) * 0.012;
         disk.rotation.z = -.2 + elapsed * .018;
