@@ -20,10 +20,10 @@ Owner default: Aahana engineering; individual accountable owners remain unassign
 | Aahana self-build | 44 | 44 | 44 | 0 | 0 | 0 | 0 |
 | Assistance Experience | 44 | 44 | 44 | 0 | 0 | 0 | 0 |
 | Universe | 44 | 44 | 43 | 0 | 0 | 0 | 1 |
-| Sign-in and Account | 44 | 44 | 44 | 0 | 0 | 0 | 0 |
+| Sign-in and Account | 44 | 44 | 42 | 0 | 2 | 0 | 0 |
 | Aahana Flow | 44 | 44 | 44 | 0 | 0 | 0 | 0 |
 | Aahana Shield | 44 | 44 | 43 | 0 | 1 | 0 | 0 |
-| **Total** | **500** | **500** | **487** | **0** | **10** | **0** | **3** |
+| **Total** | **500** | **500** | **485** | **0** | **12** | **0** | **3** |
 
 The inventory reconciles to exactly 500 records with 500 unique stable IDs and no duplicate IDs. This is **task inventory completion**, not implementation completion. One task (STU-033) has an implementation draft PR #593; PR #594 exact-head CI is in progress; PR #593 has no run yet. Neither is CI-tested or complete. No task is production-released by this ledger.
 
@@ -434,8 +434,8 @@ Each task status is independent: proposed, assigned, implemented, CI-tested, pre
 | `SA-004` | Sign-in and Account | P1 | Invalid credentials produce a safe, actionable message without exposing provider internals or confirming account existence. | ``auth-submission-error.mjs; auth-submission-error.test.mjs; app/login/page.jsx`` | SA-002; error mapping | proposed; extend provider error fixture matrix. |
 | `SA-005` | Sign-in and Account | P1 | Signup validates password minimum length and normalized email before submitting; duplicate/invalid addresses show safe guidance. | ``app/login/page.jsx`` | SA-006; signup validation | proposed; inspect full form rules and add boundary tests. |
 | `SA-006` | Sign-in and Account | P1 | Signup redirects confirmation to the same-origin `/auth/callback` and never accepts a user-controlled redirect URL. | ``app/login/page.jsx; auth/callback/route.js`` | SA-007; confirmation redirect | proposed; add origin and redirect tests. |
-| `SA-007` | Sign-in and Account | P1 | Confirmation callback accepts only canonical allowed destinations `/` and `/update-password`; all external, protocol-relative and traversal paths fall back safely. | ``auth-callback-path.mjs; auth-callback-path.test.mjs; auth/callback/route.js`` | SA-006; open redirect | proposed; extend encoded and mixed-case attack cases. |
-| `SA-008` | Sign-in and Account | P1 | Callback exchanges a one-time auth code once, redirects only after successful exchange and returns to login on missing/failed/expired code. | ``auth/callback/route.js`` | SA-007; code exchange | proposed; add route tests for each branch. |
+| `SA-007` | Sign-in and Account | P1 | Confirmation callback accepts only canonical allowed destinations `/` and `/update-password`; all external, protocol-relative and traversal paths fall back safely. | ``auth-callback-path.mjs; auth-callback-path.test.mjs; auth/callback/route.js`` | SA-006; open redirect | CI-tested in draft PR [#614](https://github.com/abhishekpsalimath-hue/Aahana.ai/pull/614), exact head `879367833a53b5337c3405fd51df8efd87dff60b`; Actions run `50016711604` passed full tests and production build; Preview/device verification pending. |
+| `SA-008` | Sign-in and Account | P1 | Callback exchanges a one-time auth code once, redirects only after successful exchange and returns to login on missing/failed/expired code. | ``auth/callback/route.js`` | SA-007; code exchange | CI-tested in draft PR [#614](https://github.com/abhishekpsalimath-hue/Aahana.ai/pull/614), exact head `879367833a53b5337c3405fd51df8efd87dff60b`; Actions run `50016711604` passed full tests and production build; Preview/device verification pending. |
 | `SA-009` | Sign-in and Account | P2 | Signup confirmation state clearly distinguishes pending confirmation from a completed signed-in session. | ``app/login/page.jsx`` | SA-006; signup feedback | proposed; add state transition tests. |
 | `SA-010` | Sign-in and Account | P1 | Confirmation resend is available only when sign-in response indicates an unconfirmed email and respects the 60-second cooldown. | ``app/login/page.jsx; auth-submission-error.mjs`` | SA-009; resend policy | proposed; add countdown/click suppression tests. |
 | `SA-011` | Sign-in and Account | P2 | Resend action normalizes email, disables duplicate submissions and reports provider rate limits with an accurate countdown. | ``app/login/page.jsx; auth-submission-error.mjs`` | SA-010; resend lifecycle | proposed; add rate-limit and double-click tests. |
