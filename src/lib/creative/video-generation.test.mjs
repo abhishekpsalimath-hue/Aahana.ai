@@ -273,3 +273,125 @@ test("CI-023: safely rejects non-object request envelopes and non-string prompts
     assert.equal(parseVideoGenerationInput({ prompt }).ok, false);
   }
 });
+
+
+function videoReferenceJpeg(width, height) {
+  return new Uint8Array([
+    0xff, 0xd8, 0xff, 0xc0, 0x00, 0x07, 0x08,
+    (height >> 8) & 0xff, height & 0xff,
+    (width >> 8) & 0xff, width & 0xff,
+    0xff, 0xd9,
+  ]);
+}
+
+function videoReferenceWebp(width, height) {
+  const bytes = new Uint8Array(30);
+  bytes.set(new TextEncoder().encode("RIFF"), 0);
+  bytes.set(new TextEncoder().encode("WEBP"), 8);
+  bytes.set(new TextEncoder().encode("VP8X"), 12);
+  const w = width - 1;
+  const h = height - 1;
+  bytes[24] = w & 0xff;
+  bytes[25] = (w >> 8) & 0xff;
+  bytes[26] = (w >> 16) & 0xff;
+  bytes[27] = h & 0xff;
+  bytes[28] = (h >> 8) & 0xff;
+  bytes[29] = (h >> 16) & 0xff;
+  return bytes;
+}
+
+test("CI-024: validates PNG, JPEG and WebP reference-image MIME against decoded signatures and dimensions", () => {
+  const fixtures = [
+    { imageType: "image/png", bytes: pngHeader(1920, 1080), dimensions: { width: 1920, height: 1080 } },
+    { imageType: "image/jpeg", bytes: videoReferenceJpeg(1920, 1080), dimensions: { width: 1920, height: 1080 } },
+    { imageType: "image/webp", bytes: videoReferenceWebp(1920, 1080), dimensions: { width: 1920, height: 1080 } },
+  ];
+
+  for (const fixture of fixtures) {
+    const result = validateVideoReferenceImage({
+      bytes: fixture.bytes,
+      imageType: fixture.imageType,
+      imageSize: fixture.bytes.byteLength,
+    });
+    assert.equal(result.ok, true, fixture.imageType);
+    assert.deepEqual(result.dimensions, fixture.dimensions, fixture.imageType);
+  }
+
+  assert.equal(validateVideoReferenceImage({
+    bytes: fixtures[0].bytes,
+    imageType: "image/jpeg",
+    imageSize: fixtures[0].bytes.byteLength,
+  }).ok, false);
+  assert.equal(validateVideoReferenceImage({
+    bytes: fixtures[1].bytes,
+    imageType: "image/webp",
+    imageSize: fixtures[1].bytes.byteLength,
+  }).ok, false);
+});
+
+test("CI-024: enforces the exact 2 MiB upload boundary and rejects inconsistent byte counts", () => {
+  const bytes = new Uint8Array(2 * 1024 * 1024);
+  bytes.set(pngHeader(4096, 4096));
+  assert.equal(validateVideoReferenceImage({
+    bytes,
+    imageType: "image/png",
+    imageSize: 2 * 1024 * 1024,
+  }).ok, true);
+
+  const oversized = new Uint8Array(2 * 1024 * 1024 + 1);
+  oversized.set(pngHeader(1920, 1080));
+  assert.equal(validateVideoReferenceImage({
+    bytes: oversized,
+    imageType: "image/png",
+    imageSize: oversized.byteLength,
+  }).ok, false);
+  assert.equal(validateVideoReferenceImage({
+    bytes,
+    imageType: "image/png",
+    imageSize: bytes.byteLength - 1,
+  }).ok, false);
+  assert.equal(validateVideoReferenceImage({
+    bytes,
+    imageType: "image/png",
+    imageSize: 0,
+  }).ok, false);
+  assert.equal(validateVideoReferenceImage({
+    bytes,
+    imageType: "image/png",
+    imageSize: 1.5,
+  }).ok, false);
+});
+
+test("CI-024: rejects zero, oversized, excessive-pixel and malformed reference dimensions", () => {
+  for (const [width, height] of [
+    [0, 1080],
+    [1920, 0],
+    [4097, 1080],
+    [1080, 4097],
+    [4096, 4097],
+  ]) {
+    const bytes = pngHeader(width, height);
+    assert.equal(validateVideoReferenceImage({
+      bytes,
+      imageType: "image/png",
+      imageSize: bytes.byteLength,
+    }).ok, false, `${width}x${height} should be rejected`);
+  }
+
+  const malformed = new Uint8Array(33);
+  assert.equal(validateVideoReferenceImage({
+    bytes: malformed,
+    imageType: "image/png",
+    imageSize: malformed.byteLength,
+  }).ok, false);
+  assert.equal(validateVideoReferenceImage({
+    bytes: pngHeader(1920, 1080),
+    imageType: "image/gif",
+    imageSize: 33,
+  }).ok, false);
+  assert.equal(validateVideoReferenceImage({
+    bytes: new Uint8Array(33),
+    imageType: "image/png",
+    imageSize: 33,
+  }).ok, false);
+});
