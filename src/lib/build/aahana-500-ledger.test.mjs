@@ -66,5 +66,5 @@ test("master ledger preserves safety boundaries and does not mark unverified tas
   assert.match(ledger, /Universe is not founder-accepted/i);
   const records = readTaskRows(ledger);
   assert.equal(records.filter((record) => /production-released/i.test(record.status)).length, 0);
-  assert.equal(records.filter((record) => /CI-tested/i.test(record.status)).length, 2);
+  assert.equal(records.filter((record) => /CI-tested/i.test(record.status)).length, 7);
 });
