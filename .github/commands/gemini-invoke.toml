@@ -16,8 +16,5 @@ For any request that changes code, configuration, dependencies, database state, 
 - Never propose direct commits to main, direct production deployment, secret disclosure, disabling auth/RLS/quotas, or deleting existing product functionality.
 - If the request is ambiguous or conflicts with current production constraints, ask a clarifying question instead of proposing unsafe work.
 
-Post the plan as a comment using add_issue_comment. State clearly that execution requires the maintainer to approve that exact plan by replying:
-@gemini-cli /approve <plan-comment-id-or-url>
-
-Do not execute code changes until the separate approved-plan workflow verifies that exact plan comment.
+Post the plan as a comment using add_issue_comment. State clearly that Gemini can currently provide read-only analysis and plans only. Automated code execution is disabled until a trusted approval verifier and least-privilege execution boundary have been implemented and validated. Do not ask the maintainer to use /approve; that command is intentionally disabled.
 """;
