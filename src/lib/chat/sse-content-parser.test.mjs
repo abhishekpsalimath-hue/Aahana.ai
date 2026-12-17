@@ -72,10 +72,12 @@ test("rejects invalid SSE event limits", () => {
 test("parses standalone CR line endings and CRLF split across network chunks", () => {
   const output = [];
   const parser = createSseContentParser((delta) => output.push(delta));
-  parser.push('data: {"choices":[{"delta":{"content":"A"}}]}\\r');
-  parser.push('\\rdata: {"choices":[{"delta":{"content":"B"}}]}\\r\\r');
-  parser.push('data: {"choices":[{"delta":{"content":"C"}}]}\\r');
-  parser.push('\\n\\r\\n');
+  const cr = String.fromCharCode(13);
+  const lf = String.fromCharCode(10);
+  parser.push('data: {"choices":[{"delta":{"content":"A"}}]}' + cr);
+  parser.push(cr + 'data: {"choices":[{"delta":{"content":"B"}}]}' + cr + cr);
+  parser.push('data: {"choices":[{"delta":{"content":"C"}}]}' + cr);
+  parser.push(lf + cr + lf);
   parser.finish();
   assert.deepEqual(output, ["A", "B", "C"]);
 });
@@ -83,7 +85,8 @@ test("parses standalone CR line endings and CRLF split across network chunks", (
 test("finishes a final data line terminated by a standalone CR", () => {
   const output = [];
   const parser = createSseContentParser((delta) => output.push(delta));
-  parser.push('data: {"choices":[{"delta":{"content":"final"}}]}\\r');
+  const cr = String.fromCharCode(13);
+  parser.push('data: {"choices":[{"delta":{"content":"final"}}]}' + cr);
   parser.finish();
   assert.deepEqual(output, ["final"]);
 });
