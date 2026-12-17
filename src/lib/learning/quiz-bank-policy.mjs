@@ -54,11 +54,14 @@ export function createQuizPackFingerprint(questions) {
   if (!Array.isArray(questions) || questions.length < 10 || questions.length > 20) return null;
   const normalized = questions.map((question) => {
     const stem = normalizeQuestionText(question?.question ?? question?.prompt ?? question?.text);
-    const options = Array.isArray(question?.options)
-      ? question.options.map(normalizeQuestionText).filter(Boolean).sort()
-      : [];
-    if (!stem) return null;
-    return `${stem}::${options.join("~")}`;
+    const rawOptions = Array.isArray(question?.options) ? question.options : [];
+    const options = rawOptions.map(normalizeQuestionText).filter(Boolean).sort();
+    const correctIndex = question?.correctIndex;
+    const correctAnswer = Number.isInteger(correctIndex) && correctIndex >= 0 && correctIndex < rawOptions.length
+      ? normalizeQuestionText(rawOptions[correctIndex])
+      : "";
+    if (!stem || options.length !== 4 || new Set(options).size !== 4 || !correctAnswer) return null;
+    return `${stem}::${options.join("~")}::answer:${correctAnswer}`;
   });
   if (normalized.some((item) => !item)) return null;
   return fingerprintText(normalized.join("\n---\n"));
