@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { getUniverseObjectInfo } from "./object-info.mjs";
+import { buildUniverseDiscoveryPrompt, getUniverseObjectInfo } from "./object-info.mjs";
 
 const selectableObjects = [
   "Violet planet", "Ocean planet", "Moon", "Azure gas giant",
@@ -42,4 +42,13 @@ test("unknown or malformed selections do not create invented object details", ()
   assert.equal(getUniverseObjectInfo("Unknown object"), null);
   assert.equal(getUniverseObjectInfo(""), null);
   assert.equal(getUniverseObjectInfo(null), null);
+});
+
+test("builds an evidence-aware prompt for Aahana from a selected discovery", () => {
+  const prompt = buildUniverseDiscoveryPrompt("Black hole — event horizon");
+  assert.match(prompt, /Black hole — event horizon/);
+  assert.match(prompt, /beginner-friendly language/);
+  assert.match(prompt, /Separate established scientific facts/);
+  assert.match(prompt, /Do not invent measurements/);
+  assert.equal(buildUniverseDiscoveryPrompt("Unknown object"), "");
 });
