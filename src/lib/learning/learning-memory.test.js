@@ -2,6 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import {
   LEARNING_MEMORY_PREFIX,
+  normalizeLearningSubject,
   parseLearningJourney,
   serializeLearningJourney,
   validateLearningJourney,
@@ -30,6 +31,11 @@ test("accepts and round-trips a valid completed learning journey", () => {
   assert.equal(parsed.title, validJourney.title);
   assert.equal(parsed.sceneCount, 2);
   assert.equal(parsed.scenes.length, 2);
+});
+
+test("normalizes whitespace and Unicode consistently in learning subjects", () => {
+  assert.equal(normalizeLearningSubject("  Fractions   and   Decimals  "), "Fractions and Decimals");
+  assert.equal(normalizeLearningSubject("  Ｍａｔｈｅｍａｔｉｃｓ  "), "Mathematics");
 });
 
 test("rejects stored journeys with invalid counters or incomplete exploration", () => {
