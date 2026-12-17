@@ -12,6 +12,7 @@ import { createNebulaVolumeData } from "@/lib/universe/nebula-volume-data.mjs";
 import { createGalaxyStellarDepthData } from "@/lib/universe/galaxy-stellar-depth-data.mjs";
 import { classifyUniverseTouchGesture, classifyUniverseTouchRelease } from "@/lib/universe/touch-orbit-gesture.mjs";
 import { normalizeUniverseOrbitState } from "@/lib/universe/orbit-state.mjs";
+import { isUniversePointerDrag } from "@/lib/universe/pointer-orbit-gesture.mjs";
 import { getKeplerianMeanMotion, getKeplerianOrbitPath, getKeplerianPosition } from "@/lib/universe/orbital-mechanics.mjs";
 
 export default function AahanaUniverseEnvironment() {
@@ -1121,6 +1122,7 @@ if(uSurfaceStyle<.5){
     const pointer = { x: 0, y: 0, tx: 0, ty: 0 };
     let dragging = false;
     let touchCandidate = null;
+    let mouseCandidate = null;
     let dragX = 0;
     let dragY = 0;
     const shell = host.closest(".shell");
@@ -1203,6 +1205,12 @@ if(uSurfaceStyle<.5){
         return;
       }
       if (selectedHit) {
+        // Delay mouse selection until release so a drag that starts on a planet,
+        // star or galaxy can still orbit the full scene.
+        if (event.pointerType === "mouse") {
+          mouseCandidate = { x: event.clientX, y: event.clientY, hit: selectedHit };
+          return;
+        }
         selectUniverseHit(selectedHit);
         dragging = false;
         return;
@@ -1232,6 +1240,15 @@ if(uSurfaceStyle<.5){
         } else {
           return;
         }
+      }
+      if (mouseCandidate && event.pointerType === "mouse" && isUniversePointerDrag({
+        startX: mouseCandidate.x, startY: mouseCandidate.y,
+        currentX: event.clientX, currentY: event.clientY,
+      })) {
+        dragging = true;
+        dragX = mouseCandidate.x;
+        dragY = mouseCandidate.y;
+        mouseCandidate = null;
       }
       if (dragging) {
         const dx = event.clientX - dragX;
@@ -1278,9 +1295,27 @@ if(uSurfaceStyle<.5){
           requestDraw();
         }
       }
+      if (mouseCandidate && event.pointerType === "mouse") {
+        const candidate = mouseCandidate;
+        mouseCandidate = null;
+        if (isUniversePointerDrag({
+          startX: candidate.x, startY: candidate.y,
+          currentX: event.clientX, currentY: event.clientY,
+        })) {
+          const nextOrbit = normalizeUniverseOrbitState({
+            yaw: cameraYaw - (event.clientX - candidate.x) * 0.004,
+            pitch: cameraPitch + (event.clientY - candidate.y) * 0.003,
+          });
+          cameraYaw = nextOrbit.yaw;
+          cameraPitch = nextOrbit.pitch;
+          requestDraw();
+        } else {
+          selectUniverseHit(candidate.hit);
+        }
+      }
       dragging = false;
     };
-    const onPointerCancel = () => { dragging = false; touchCandidate = null; };
+    const onPointerCancel = () => { dragging = false; touchCandidate = null; mouseCandidate = null; };
     // Preserve normal document scrolling; use the conventional Ctrl/trackpad-pinch gesture to zoom.
     const onWheel = (event) => {
       // The listener is attached at window capture so pinch-to-zoom is observed
