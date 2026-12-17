@@ -31,10 +31,14 @@ export function parseLearningQuizProgress(content) {
   if (typeof content !== "string" || !content.startsWith(LEARNING_QUIZ_PREFIX)) return null;
   try {
     const value = JSON.parse(content.slice(LEARNING_QUIZ_PREFIX.length));
+    if (!value || typeof value !== "object" || Array.isArray(value)) return null;
+    const completedAt = value.completedAt;
+    const parsedAt = typeof completedAt === "string" ? Date.parse(completedAt) : NaN;
+    const hasCanonicalTimestamp = Number.isFinite(parsedAt) &&
+      new Date(parsedAt).toISOString() === completedAt;
+    if (!hasCanonicalTimestamp) return null;
     const validated = validateLearningQuizProgress(value);
-    return validated && typeof value.completedAt === "string"
-      ? { ...validated, completedAt: value.completedAt }
-      : null;
+    return validated ? { ...validated, completedAt } : null;
   } catch {
     return null;
   }
