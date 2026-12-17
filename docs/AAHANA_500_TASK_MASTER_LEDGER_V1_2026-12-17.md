@@ -16,14 +16,14 @@ Owner default: Aahana engineering; individual accountable owners remain unassign
 | Core Assistant | 44 | 44 | 44 | 0 | 0 | 0 | 0 |
 | Files and documents | 44 | 44 | 44 | 0 | 0 | 0 | 0 |
 | Creative Intelligence | 44 | 44 | 44 | 0 | 0 | 0 | 0 |
-| Multilingual and voice | 44 | 44 | 43 | 1 | 0 | 0 | 0 |
+| Multilingual and voice | 44 | 44 | 43 | 0 | 1 | 0 | 0 |
 | Aahana self-build | 44 | 44 | 44 | 0 | 0 | 0 | 0 |
 | Assistance Experience | 44 | 44 | 44 | 0 | 0 | 0 | 0 |
 | Universe | 44 | 44 | 44 | 0 | 0 | 0 | 0 |
 | Sign-in and Account | 44 | 44 | 44 | 0 | 0 | 0 | 0 |
 | Aahana Flow | 44 | 44 | 44 | 0 | 0 | 0 | 0 |
 | Aahana Shield | 44 | 44 | 44 | 0 | 0 | 0 | 0 |
-| **Total** | **500** | **500** | **498** | **2** | **0** | **0** | **0** |
+| **Total** | **500** | **500** | **498** | **1** | **1** | **0** | **0** |
 
 The inventory reconciles to exactly 500 records with 500 unique stable IDs and no duplicate IDs. This is **task inventory completion**, not implementation completion. One task (STU-033) has an implementation draft PR #593; PR #594 exact-head CI is in progress; PR #593 has no run yet. Neither is CI-tested or complete. No task is production-released by this ledger.
 
