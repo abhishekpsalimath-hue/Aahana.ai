@@ -13,7 +13,7 @@ Owner default: Aahana engineering; individual accountable owners remain unassign
 | Workstream | Required | Records | Proposed | Implemented (draft PR) | CI-tested | Preview/device verified | Production released |
 |---|---:|---:|---:|---:|---:|---:|---:|
 | Student Mode | 60 | 60 | 54 | 0 | 6 | 0 | 0 |
-| Core Assistant | 44 | 44 | 44 | 0 | 0 | 0 | 0 |
+| Core Assistant | 44 | 44 | 43 | 0 | 1 | 0 | 0 |
 | Files and documents | 44 | 44 | 43 | 0 | 0 | 0 | 1 |
 | Creative Intelligence | 44 | 44 | 44 | 0 | 0 | 0 | 0 |
 | Multilingual and voice | 44 | 44 | 43 | 0 | 1 | 0 | 0 |
@@ -23,7 +23,7 @@ Owner default: Aahana engineering; individual accountable owners remain unassign
 | Sign-in and Account | 44 | 44 | 44 | 0 | 0 | 0 | 0 |
 | Aahana Flow | 44 | 44 | 44 | 0 | 0 | 0 | 0 |
 | Aahana Shield | 44 | 44 | 44 | 0 | 0 | 0 | 0 |
-| **Total** | **500** | **500** | **492** | **0** | **7** | **0** | **1** |
+| **Total** | **500** | **500** | **491** | **0** | **8** | **0** | **1** |
 
 The inventory reconciles to exactly 500 records with 500 unique stable IDs and no duplicate IDs. This is **task inventory completion**, not implementation completion. One task (STU-033) has an implementation draft PR #593; PR #594 exact-head CI is in progress; PR #593 has no run yet. Neither is CI-tested or complete. No task is production-released by this ledger.
 
@@ -143,7 +143,7 @@ Each task status is independent: proposed, assigned, implemented, CI-tested, pre
 | `CA-021` | Core Assistant | P1 | Continuation requests preserve the active task context and do not restart or replace the user's existing work. | ``api/chat/route.js; assistant-workspace.jsx; intent-understanding-guidance.mjs (PR #576)`` | CA-020; context continuity | proposed; add multi-turn acceptance cases. |
 | `CA-022` | Core Assistant | P1 | Short imperative prompts and colloquial English are interpreted against the active conversation without inventing missing inputs. | ``intent-understanding-guidance.mjs (PR #576); api/chat/route.js`` | CA-020; ambiguity handling | proposed; test concise prompts and missing-data behaviour. |
 | `CA-023` | Core Assistant | P2 | Intent evaluation includes multilingual and code-switched prompts, with no unsupported claim of model accuracy from synthetic-only tests. | ``intent-understanding-guidance.mjs (PR #576); language-guidance.mjs`` | CA-020; multilingual evaluation | proposed; define human-rated evaluation corpus. |
-| `CA-024` | Core Assistant | P1 | SSE parser handles fragmented events, CRLF/LF boundaries, multi-line data, comments and `[DONE]` without dropping valid deltas. | ``sse-content-parser.mjs; sse-content-parser.test.mjs`` | CA-025; SSE parser | proposed; add protocol edge-case fixtures. |
+| `CA-024` | Core Assistant | P1 | SSE parser handles fragmented events, CRLF/LF boundaries, multi-line data, comments and `[DONE]` without dropping valid deltas. | ``sse-content-parser.mjs; sse-content-parser.test.mjs`` | CA-025; SSE parser | CI-tested in draft PR [#605](https://github.com/abhishekpsalimath-hue/Aahana.ai/pull/605), exact head `bcb789caa97a6ef075bcb38601a8297c6edbb8bc`; Actions run `50015133137` passed full tests and production build; Preview/device verification pending. |
 | `CA-025` | Core Assistant | P1 | Oversized SSE event closes parser safely and subsequent pushes fail deterministically without unbounded buffer growth. | ``sse-content-parser.mjs; sse-content-parser.test.mjs`` | CA-024; event bound | proposed; add limit boundary and post-close tests. |
 | `CA-026` | Core Assistant | P1 | Provider stream completion persists only non-empty replies and closes exactly once even when persistence or diagnostics fail. | ``stream-completion.mjs; stream-completion.test.mjs; api/chat/route.js`` | CA-027; stream finalization | proposed; existing helper tests baseline; add route integration assertions. |
 | `CA-027` | Core Assistant | P1 | Client cancellation aborts upstream work promptly and does not persist a partial assistant response as a completed answer. | ``api/chat/route.js; assistant-workspace.jsx; chat-route-persistence.test.mjs`` | CA-026; cancellation lifecycle | proposed; reconcile overlapping stale PRs #552/#477 before touching stream paths. |
