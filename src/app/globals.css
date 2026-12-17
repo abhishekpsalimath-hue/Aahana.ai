@@ -1653,6 +1653,9 @@ html, body {
 .universe-discovery-close{flex:0 0 28px;width:28px;height:28px;border:1px solid rgba(210,190,255,.2);border-radius:50%;background:rgba(143,92,255,.12);color:#f0e8ff;font-size:19px;line-height:1;cursor:pointer}
 .universe-discovery-category{display:inline-flex;margin-top:10px;padding:4px 8px;border:1px solid rgba(190,160,255,.18);border-radius:999px;color:#d9c8ff;font-size:10px}
 .universe-discovery-card p{margin:10px 0 0;color:rgba(238,231,250,.78);font-size:12px;line-height:1.55}
+.universe-discovery-ask{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;margin-top:13px;padding:10px 12px;border:1px solid rgba(205,180,255,.36);border-radius:11px;background:linear-gradient(110deg,rgba(143,92,255,.28),rgba(191,162,255,.13));color:#f4edff;font-size:11px;font-weight:650;letter-spacing:.02em;cursor:pointer;transition:background .18s ease,border-color .18s ease,transform .18s ease}
+.universe-discovery-ask:hover{background:linear-gradient(110deg,rgba(143,92,255,.42),rgba(191,162,255,.2));border-color:rgba(220,202,255,.62);transform:translateY(-1px)}
+.universe-discovery-ask:focus-visible{outline:2px solid #cbb5ff;outline-offset:3px}
 @keyframes universe-discovery-enter{from{opacity:0;transform:translateY(-5px)}to{opacity:1;transform:translateY(0)}}
 @media(max-width:760px){.universe-discovery-card{top:72px;right:12px;width:min(250px,calc(100vw - 24px));padding:12px 13px}.universe-discovery-head h2{font-size:14px}.universe-discovery-card p{font-size:11px}}
 @media(prefers-reduced-motion:reduce){.universe-discovery-card{animation:none}}
