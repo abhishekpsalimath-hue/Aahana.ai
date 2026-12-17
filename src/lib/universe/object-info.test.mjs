@@ -33,9 +33,9 @@ test("returns grounded discovery details for every named selectable celestial ob
 test("every literal scene selection label has a Discovery entry", () => {
   const scenePath = new URL("../../components/aahana-universe-environment.jsx", import.meta.url);
   const scene = readFileSync(scenePath, "utf8");
-  const assignedNames = [...scene.matchAll(/userData\\.universeName\\s*=\\s*["']([^"']+)["']/g)]
+  const assignedNames = [...scene.matchAll(/userData\.universeName\s*=\s*["']([^"']+)["']/g)]
     .map((match) => match[1]);
-  const fallbackNames = [...scene.matchAll(/\\[[A-Za-z_$][\\w$]*,\\s*["']([^"']+)["']\\]/g)]
+  const fallbackNames = [...scene.matchAll(/\[[A-Za-z_$][\w$]*,\s*["']([^"']+)["']\]/g)]
     .map((match) => match[1]);
   const sceneNames = [...new Set([...assignedNames, ...fallbackNames])];
   assert.ok(sceneNames.length >= 20, "scene label scan should cover the selectable catalogue");
