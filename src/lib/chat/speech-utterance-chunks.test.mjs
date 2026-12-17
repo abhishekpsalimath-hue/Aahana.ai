@@ -26,19 +26,33 @@ test("normalizes whitespace without losing spoken words", () => {
 });
 
 
+
+function hasUnpairedSurrogate(value) {
+  for (let index = 0; index < value.length; index += 1) {
+    const code = value.charCodeAt(index);
+    if (code >= 0xd800 && code <= 0xdbff) {
+      const next = value.charCodeAt(index + 1);
+      if (!(next >= 0xdc00 && next <= 0xdfff)) return true;
+      index += 1;
+    } else if (code >= 0xdc00 && code <= 0xdfff) {
+      return true;
+    }
+  }
+  return false;
+}
+
 test("never splits a supplementary Unicode character at a hard chunk boundary", () => {
   const input = "a".repeat(39) + "😀" + " rest of the sentence continues beyond the chunk limit";
   const chunks = splitSpeechText(input, 40);
-  assert.ok(chunks.every((chunk) => !/[\\uD800-\\uDBFF]$/.test(chunk)));
-  assert.ok(chunks.every((chunk) => !/^[\\uDC00-\\uDFFF]/.test(chunk)));
+  assert.ok(chunks.every((chunk) => !hasUnpairedSurrogate(chunk)));
   assert.equal(chunks.join(""), input);
-  assert.equal(chunks.join("").includes("😀"), true);
+  assert.ok(chunks.some((chunk) => chunk.includes("😀")));
 });
 
 test("keeps emoji and other supplementary characters intact in long single tokens", () => {
   const input = "x".repeat(39) + "🚀" + "y".repeat(90);
   const chunks = splitSpeechText(input, 40);
-  assert.equal(chunks.join(" "), input);
-  assert.ok(chunks.every((chunk) => !/[\\uD800-\\uDBFF]$/.test(chunk)));
-  assert.ok(chunks.every((chunk) => !/^[\\uDC00-\\uDFFF]/.test(chunk)));
+  assert.equal(chunks.join(""), input);
+  assert.ok(chunks.every((chunk) => !hasUnpairedSurrogate(chunk)));
+  assert.ok(chunks.every((chunk) => chunk.length <= 40));
 });
