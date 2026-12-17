@@ -16,8 +16,10 @@ export function evaluateVideoContinuityPlan(input) {
   if (!Array.isArray(input.shots) || input.shots.length !== benchmarkCase.shotCount) {
     throw new RangeError(`Case ${benchmarkCase.id} requires exactly ${benchmarkCase.shotCount} shots.`);
   }
-  if (input.shots.some((shot, index) => !Object.hasOwn(input.shots, index))) {
-    throw new TypeError("Video continuity shots must not contain missing entries.");
+  for (let index = 0; index < input.shots.length; index += 1) {
+    if (!Object.hasOwn(input.shots, index)) {
+      throw new TypeError("Video continuity shots must not contain missing entries.");
+    }
   }
   const issues = [];
   const add = (code,severity,shotNumber,message) => issues.push({code,severity,shotNumber,message});
