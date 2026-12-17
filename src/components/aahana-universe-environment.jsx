@@ -119,17 +119,106 @@ export default function AahanaUniverseEnvironment() {
         gl_FragColor=vec4(col,clamp(alpha,0.0,.62));
       }`;
     const nebulaMaterials = [];
+    // Nebulae are volumetric point clouds, not camera-facing cards. Each cloud
+    // has a distinct 3D density profile so orbiting reveals depth and parallax.
+    const createNebulaVolume = ([cx, cy, cz, width, height, tint, seed, style]) => {
+      const count = compact ? 760 : 1680;
+      const positions = new Float32Array(count * 3);
+      const seeds = new Float32Array(count);
+      let state = Math.floor(seed * 100003) >>> 0;
+      const random = () => {
+        state = (state * 1664525 + 1013904223) >>> 0;
+        return state / 4294967296;
+      };
+      let written = 0;
+      while (written < count) {
+        const u = random() * 2 - 1;
+        const v = random() * 2 - 1;
+        const w = random() * 2 - 1;
+        let x = u * width * .5;
+        let y = v * height * .5;
+        let z = w * Math.min(width, height) * .22;
+        const radius = Math.sqrt(u*u + v*v + w*w);
+        if (style === 1) {
+          // Long, broken filaments with turbulent depth offsets.
+          y = Math.sin(u * 7.2 + w * 2.1 + seed) * height * .17 + v * height * .12;
+          z = w * Math.min(width, height) * .3;
+        } else if (style === 2) {
+          // Separated vertical emission pillars.
+          const pillar = Math.round((u + 1) * 2.1) / 2.1 - 1;
+          x = pillar * width * .42 + (random() - .5) * width * .1;
+          y = v * height * .5;
+          z = w * Math.min(width, height) * .18;
+        } else if (style === 3) {
+          // A broken spherical shell, with particles concentrated on its rim.
+          const shellRadius = .68 + (random() - .5) * .2;
+          const azimuth = Math.atan2(v, u);
+          const elevation = Math.asin(Math.max(-1, Math.min(1, w)));
+          x = Math.cos(elevation) * Math.cos(azimuth) * width * .5 * shellRadius;
+          y = Math.sin(elevation) * height * .5 * shellRadius;
+          z = Math.cos(elevation) * Math.sin(azimuth) * Math.min(width, height) * .22 * shellRadius;
+        } else if (style === 4) {
+          // Molecular cloud with a ragged dust lane and clumpy outer mass.
+          y += Math.sin(u * 5.0 + seed) * height * .13;
+          z = w * Math.min(width, height) * .32;
+          if (Math.abs(v - .16 * Math.sin(u * 5.0 + seed)) < .12 && random() < .82) continue;
+        }
+        if (style !== 3 && radius > 1) continue;
+        positions[written * 3] = x;
+        positions[written * 3 + 1] = y;
+        positions[written * 3 + 2] = z;
+        seeds[written] = random();
+        written += 1;
+      }
+      const geometry = new THREE.BufferGeometry();
+      geometry.setAttribute("position", new THREE.BufferAttribute(positions, 3));
+      geometry.setAttribute("aSeed", new THREE.BufferAttribute(seeds, 1));
+      const material = new THREE.ShaderMaterial({
+        transparent: true,
+        depthWrite: false,
+        blending: THREE.AdditiveBlending,
+        uniforms: { uTime: { value: 0 }, uTint: { value: new THREE.Color(tint) } },
+        vertexShader: `attribute float aSeed;
+          uniform float uTime;
+          varying float vSeed;
+          varying float vDepth;
+          void main() {
+            vec3 p = position;
+            p.x += sin(uTime * .035 + aSeed * 18.0) * .035;
+            p.y += cos(uTime * .027 + aSeed * 13.0) * .028;
+            vec4 mv = modelViewMatrix * vec4(p, 1.0);
+            vSeed = aSeed;
+            vDepth = clamp((-mv.z) / 75.0, .12, 1.0);
+            gl_PointSize = clamp((1.4 + aSeed * 2.8) * (34.0 / max(1.0, -mv.z)), 1.0, 6.5);
+            gl_Position = projectionMatrix * mv;
+          }`,
+        fragmentShader: `uniform vec3 uTint;
+          uniform float uTime;
+          varying float vSeed;
+          varying float vDepth;
+          void main() {
+            vec2 p = gl_PointCoord - .5;
+            float r = length(p) * 2.0;
+            float core = exp(-r * r * 5.5);
+            float haze = exp(-r * r * 2.0);
+            float shimmer = .88 + .12 * sin(uTime * .22 + vSeed * 31.0);
+            float alpha = (core * .24 + haze * .10) * shimmer * vDepth;
+            vec3 color = uTint * (.62 + vSeed * .72);
+            gl_FragColor = vec4(color, alpha);
+          }`
+      });
+      const cloud = new THREE.Points(geometry, material);
+      cloud.position.set(cx, cy, cz);
+      universe.add(cloud);
+      nebulaMaterials.push(material);
+    };
     [
       [-5.8,2.1,-16,19,11,0x6032a0,2.1,0],
       [5.4,1.2,-22,21,12,0x245c83,8.4,1],
       [-1.0,-2.8,-28,24,13,0x48265f,14.2,2],
       [8.0,5.2,-34,19,10,0x75406d,21.7,3],
       [-9.0,4.5,-40,22,12,0x304c87,28.1,4],
-    ] .forEach(([x,y,z,w,h,tint,seed,style]) => {
-      const material = new THREE.ShaderMaterial({transparent:true,depthWrite:false,side:THREE.DoubleSide,blending:THREE.AdditiveBlending,uniforms:{uTime:{value:0},uTint:{value:new THREE.Color(tint)},uSeed:{value:seed},uStyle:{value:style}},vertexShader:nebulaVertex,fragmentShader:nebulaFragment});
-      const cloud = new THREE.Mesh(new THREE.PlaneGeometry(w,h),material);
-      cloud.position.set(x,y,z); cloud.rotation.z=seed*.13; universe.add(cloud); nebulaMaterials.push(material);
-    });
+    ].forEach(createNebulaVolume);
 
     // A distant spiral galaxy: four logarithmic arms, a bright stellar bulge,
     // turbulent star-forming knots and dark dust lanes give it a layered silhouette.
