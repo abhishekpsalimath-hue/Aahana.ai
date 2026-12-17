@@ -42,7 +42,7 @@ All 44 records are **proposed**. Existing helper tests are baseline evidence onl
 | `MV-017` | P1 | Speech session gate invalidates every callback from prior sessions after cancel or restart. | `speech-session-gate.mjs; speech-session-gate.test.mjs` | MV-018; session identity | proposed; preserve existing monotonic gate tests. |
 | `MV-018` | P1 | Late callbacks cannot change playback UI, restart stale speech or announce completion for a newer utterance. | `assistant-workspace.jsx; speech-session-gate.mjs` | MV-017; workspace integration | proposed; add component lifecycle tests. |
 | `MV-019` | P2 | Long assistant replies split at sentence/word boundaries with no lost, duplicated or empty text chunks. | `speech-utterance-chunks.mjs; speech-utterance-chunks.test.mjs` | MV-020; chunking | proposed; extend punctuation and whitespace fixtures. |
-| `MV-020` | P2 | Chunking respects configured max length for Unicode supplementary characters and pathological long tokens without splitting surrogate pairs. | `speech-utterance-chunks.mjs; speech-utterance-chunks.test.mjs` | MV-019; Unicode chunk boundaries | implemented in draft PR [#596](https://github.com/abhishekpsalimath-hue/Aahana.ai/pull/596), head `afca6a88587a1ad31d08955f2be4a681368d3755`; exact-head CI run `50013228868` in progress; next: await tests/build. |
+| `MV-020` | P2 | Chunking respects configured max length for Unicode supplementary characters and pathological long tokens without splitting surrogate pairs. | `speech-utterance-chunks.mjs; speech-utterance-chunks.test.mjs` | MV-019; Unicode chunk boundaries | CI-tested in draft PR [#596](https://github.com/abhishekpsalimath-hue/Aahana.ai/pull/596), exact head `afca6a88587a1ad31d08955f2be4a681368d3755`; workflow run `50013228868` passed tests and production build; preview/device verification pending. |
 | `MV-021` | P1 | Assistant workspace speaks the currently displayed assistant reply only; it never reads user messages, hidden content or stale stream fragments. | `assistant-workspace.jsx; browser-speech-playback.mjs` | MV-018; speech source selection | proposed; add workspace integration acceptance. |
 | `MV-022` | P1 | Stop/cancel immediately stops the native speech engine and invalidates callbacks before a new playback session begins. | `assistant-workspace.jsx; speech-session-gate.mjs` | MV-017; cancellation | proposed; verify native cancel order and add tests. |
 | `MV-023` | P2 | Speech playback can pause/resume without duplicating already-spoken chunks or skipping the next chunk. | `assistant-workspace.jsx; speech-utterance-chunks.mjs` | MV-019; chunk queue | proposed; inspect current controls and add queue-state tests. |
@@ -73,6 +73,6 @@ All 44 records are **proposed**. Existing helper tests are baseline evidence onl
 - Required Multilingual and voice allocation: 44.
 - Records in this inventory: 44.
 - Proposed: 43.
-- Implemented (draft PR, CI in progress): 1 (`MV-020`).
-- Assigned / CI-tested / preview-verified / browser/device-verified / production-released: 0.
+- CI-tested (draft PR): 1 (`MV-020`).
+- Implemented-only / preview-verified / browser/device-verified / production-released: 0.
 - Five remaining workstreams still require separate audits and 44 records each.
