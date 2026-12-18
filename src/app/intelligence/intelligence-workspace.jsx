@@ -39,7 +39,7 @@ function Metric({ label, value, note }) {
 
 export default function IntelligenceWorkspace() {
   const [domain, setDomain] = useState("business");
-  const [dataset, setDataset] = useState(EMPTY);
+  const [dataset, setDataset] = useState(EXAMPLE);
   const [raw, setRaw] = useState(JSON.stringify(EXAMPLE, null, 2));
   const [showImport, setShowImport] = useState(false);
   const [error, setError] = useState("");
