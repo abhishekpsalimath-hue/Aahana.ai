@@ -46,7 +46,7 @@ function samplePlacement(panelOpen = false) {
   };
 }
 
-export default function AstronautCompanion({ variant = "assistant", onPrompt }) {
+export default function AstronautCompanion({ variant = "assistant", onPrompt, passwordProgress = 0, launching = false }) {
   const [open, setOpen] = useState(false);
   const [gesture, setGesture] = useState("float");
   const [placement, setPlacement] = useState({ left: 12, top: 100, width: 132, visible: true, align: "right" });
@@ -224,7 +224,7 @@ export default function AstronautCompanion({ variant = "assistant", onPrompt }) 
 
   return (
     <aside
-      className={`astronaut-companion astronaut-companion--roaming ${open ? "is-open" : ""} astronaut-companion--${variant}`}
+      className={`astronaut-companion astronaut-companion--roaming ${open ? "is-open" : ""} astronaut-companion--${variant} ${variant === "login" && passwordProgress > 0 ? `auth-password-step-${passwordProgress % 4}` : ""} ${launching ? "auth-astronaut-launching" : ""}`}
       style={{
         "--astronaut-left": `${placement.left}px`,
         "--astronaut-top": `${placement.top}px`,
