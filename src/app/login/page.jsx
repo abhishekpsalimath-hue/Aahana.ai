@@ -3,7 +3,6 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { createClient } from "@/lib/supabase/client";
-import AstronautCompanion from "../astronaut-companion";
 import { resolveAuthSubmissionError } from "@/lib/auth/auth-submission-error.mjs";
 
 export default function LoginPage() {
@@ -184,7 +183,7 @@ export default function LoginPage() {
           <div className="auth-bottom-note"><span>✦</span> Your data stays yours. Our aliens have signed an NDA.</div>
         </section>
       </div>
-      <footer className="auth-chaos-footer"><span>MADE OF STARDUST & QUESTIONABLE CURIOSITY</span><span>© AAHANA AI · <Link href="/privacy">PRIVACY</Link></span></footer>
+      <footer className="auth-chaos-footer"><span>MADE OF STARDUST & QUESTIONABLE CURIOSITY</span><span>© AAHANA AI · BUILT FOR CURIOUS MINDS</span></footer>
     </main>
   );
 }
