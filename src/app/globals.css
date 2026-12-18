@@ -2073,3 +2073,68 @@ html, body {
 @keyframes auth-bubble-in { from{opacity:0;transform:translate(-50%,-7px) scale(.96)} to{opacity:1;transform:translate(-50%,0) scale(1)} }
 @media(max-width:680px){.auth-astronaut-bubble{top:12px;font-size:10px}}
 @media(prefers-reduced-motion:reduce){.auth-chaos .astronaut-companion--login .astronaut-character,.auth-astronaut-bubble{animation:none!important;transition:none!important}}
+
+
+/* Login astronaut flight choreography: distinct flying orientations, not one
+   repeated hover. Gestures are selected by the companion's existing cycle. */
+.auth-chaos .astronaut-companion--login .astronaut-character.gesture-float {
+  animation:auth-flight-drift 4.8s ease-in-out infinite !important;
+}
+.auth-chaos .astronaut-companion--login .astronaut-character.gesture-wave {
+  animation:auth-flight-wave 1.45s cubic-bezier(.22,.72,.28,1) 1 !important;
+}
+.auth-chaos .astronaut-companion--login .astronaut-character.gesture-salute {
+  animation:auth-flight-salute 1.8s cubic-bezier(.2,.7,.25,1) 1 !important;
+}
+.auth-chaos .astronaut-companion--login .astronaut-character.gesture-bank {
+  animation:auth-flight-bank 2.1s ease-in-out 1 !important;
+}
+.auth-chaos .astronaut-companion--login .astronaut-character.gesture-cheer {
+  animation:auth-flight-cheer 1.55s cubic-bezier(.2,.8,.2,1) 1 !important;
+}
+.auth-chaos .astronaut-companion--login .astronaut-character.gesture-spin {
+  animation:auth-flight-spin 1.9s cubic-bezier(.3,.05,.2,1) 1 !important;
+}
+@keyframes auth-flight-drift {
+  0%,100% { transform:translate3d(0,0,0) rotate(-3deg); }
+  28% { transform:translate3d(9px,-15px,0) rotate(4deg); }
+  62% { transform:translate3d(-7px,-7px,0) rotate(-2deg); }
+}
+@keyframes auth-flight-wave {
+  0%,100% { transform:translate3d(0,0,0) rotate(0) scale(1); }
+  24% { transform:translate3d(-13px,-18px,0) rotate(-18deg) scale(1.04); }
+  52% { transform:translate3d(8px,-12px,0) rotate(13deg) scale(1.06); }
+  78% { transform:translate3d(-4px,-7px,0) rotate(-7deg); }
+}
+@keyframes auth-flight-salute {
+  0%,100% { transform:translate3d(0,0,0) rotate(0); }
+  30% { transform:translate3d(13px,-20px,0) rotate(24deg) scale(1.05); }
+  62% { transform:translate3d(5px,-12px,0) rotate(13deg) scale(1.02); }
+}
+@keyframes auth-flight-bank {
+  0%,100% { transform:translate3d(0,0,0) rotate(0); }
+  35% { transform:translate3d(-20px,-13px,0) rotate(-32deg) scale(1.06); }
+  70% { transform:translate3d(14px,-8px,0) rotate(18deg) scale(1.02); }
+}
+@keyframes auth-flight-cheer {
+  0%,100% { transform:translate3d(0,0,0) rotate(0) scale(1); }
+  32% { transform:translate3d(0,-29px,0) rotate(-13deg) scale(1.12); }
+  58% { transform:translate3d(7px,-18px,0) rotate(12deg) scale(1.06); }
+  82% { transform:translate3d(-3px,-6px,0) rotate(-5deg); }
+}
+@keyframes auth-flight-spin {
+  0% { transform:translate3d(0,0,0) rotate(0) scale(1); }
+  35% { transform:translate3d(8px,-18px,0) rotate(125deg) scale(1.08); }
+  72% { transform:translate3d(-7px,-9px,0) rotate(285deg) scale(1.04); }
+  100% { transform:translate3d(0,0,0) rotate(360deg) scale(1); }
+}
+@media(prefers-reduced-motion:reduce) {
+  .auth-chaos .astronaut-companion--login .astronaut-character.gesture-float,
+  .auth-chaos .astronaut-companion--login .astronaut-character.gesture-wave,
+  .auth-chaos .astronaut-companion--login .astronaut-character.gesture-salute,
+  .auth-chaos .astronaut-companion--login .astronaut-character.gesture-bank,
+  .auth-chaos .astronaut-companion--login .astronaut-character.gesture-cheer,
+  .auth-chaos .astronaut-companion--login .astronaut-character.gesture-spin {
+    animation:none!important;
+  }
+}
