@@ -65,7 +65,7 @@ export function buildIntelligenceInsights({ business = [], work = [], operations
     severity: b.revenueChangePct < 0 ? "warning" : "positive",
     title: b.revenueChangePct < 0 ? "Revenue is declining" : "Revenue is growing",
     detail: `Revenue changed by ${b.revenueChangePct}% against the supplied comparison period.`,
-    evidence: { revenue: b.revenue, previousRevenue: b.revenue - (b.revenue - sum(business, "previousRevenue")) },
+    evidence: { revenue: b.revenue, previousRevenue: sum(business, "previousRevenue") },
   });
   if (w.overdue > 0) insights.push({
     id: "work-overdue", domain: "work", severity: "warning",
