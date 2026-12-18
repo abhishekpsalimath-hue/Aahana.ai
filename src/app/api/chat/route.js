@@ -13,6 +13,9 @@ import { prepareAssistantReplyForPersistence } from "@/lib/chat/reply-persistenc
 import { takeLastWithinUtf16Limit } from "@/lib/chat/safe-text-boundaries.mjs";
 import { shouldSearchWeb, getResearchTopic } from "@/lib/chat/research-intent.mjs";
 import { normalizeResearchCitations } from "@/lib/chat/research-citations.mjs";
+import { learningCategories } from "@/lib/learning/learning-catalog.js";
+import { validateLearningProfile } from "@/lib/learning/learning-profile.js";
+import { getAiProviderConfig, getAiProviderAuthHeaders } from "@/lib/chat/ai-provider-config.mjs";
 
 export const runtime = "nodejs";
 export const maxDuration = 60;
@@ -20,8 +23,8 @@ export const maxDuration = 60;
 const MAX_PROMPT_LENGTH = 8000;
 
 function gatewayError(status, provider) {
-  if (status === 401) return provider === "groq" ? "Aahana free AI provider key is invalid. Please check the server configuration." : "AI service authentication is not ready. Please try again later.";
-  if (status === 402 || status === 403) return provider === "groq" ? "Aahana free AI provider rejected this request. Please check the provider account and model access." : "AI service billing verification or credits are required before Aahana can respond.";
+  if (status === 401) return provider === "groq" ? "Aahana free AI provider key is invalid. Please check the server configuration." : provider === "gemini" ? "Aahana Gemini API key is invalid. Please check the server configuration." : "AI service authentication is not ready. Please try again later.";
+  if (status === 402 || status === 403) return provider === "groq" ? "Aahana free AI provider rejected this request. Please check the provider account and model access." : provider === "gemini" ? "Aahana Gemini API rejected this request. Check model access, quota and billing." : "AI service billing verification or credits are required before Aahana can respond.";
   if (status === 429) return "The AI service is busy. Please wait a moment and try again.";
   return "Aahana could not reach the AI service. Please try again.";
 }
@@ -39,18 +42,25 @@ export async function POST(request) {
     return NextResponse.json({ error: "Aahana AI is not enabled yet." }, { status: 503 });
   }
 
-  // Basic mode uses Groq's no-card Free tier only. Never fall back to paid Vercel AI Gateway.
-  const provider = (process.env.AAHANA_AI_PROVIDER || "groq").toLowerCase();
-  const isGroq = provider === "groq";
+  // Provider selection is server-side and must fail closed; never silently route to a paid provider.
+  const { provider, isValid, isGroq, isGemini, model, endpoint } = getAiProviderConfig(process.env);
+  if (!isValid) {
+    console.error("Aahana AI provider configuration is unsupported:", { provider });
+    return NextResponse.json({
+      error: "Aahana AI provider configuration is invalid. Please contact support.",
+      code: "UNSUPPORTED_AI_PROVIDER",
+    }, { status: 503 });
+  }
   const providerKey = isGroq
     ? process.env.GROQ_API_KEY
-    : (request.headers.get("x-vercel-oidc-token") || process.env.VERCEL_OIDC_TOKEN);
-  const model = process.env.AAHANA_MODEL || (isGroq ? "openai/gpt-oss-120b" : "");
+    : isGemini
+      ? process.env.GEMINI_API_KEY
+      : (request.headers.get("x-vercel-oidc-token") || process.env.VERCEL_OIDC_TOKEN);
   if (!providerKey || !model) {
-    const code = !providerKey ? (isGroq ? "MISSING_GROQ_API_KEY" : "MISSING_GATEWAY_AUTH") : "MISSING_MODEL";
+    const code = !providerKey ? (isGroq ? "MISSING_GROQ_API_KEY" : isGemini ? "MISSING_GEMINI_API_KEY" : "MISSING_GATEWAY_AUTH") : "MISSING_MODEL";
     console.error("Aahana AI configuration missing:", { provider, keyPresent: Boolean(providerKey), modelPresent: Boolean(model) });
     return NextResponse.json({
-      error: !providerKey ? "Aahana free AI provider key is not connected yet." : "Aahana Vercel AI Gateway authentication token is missing.",
+      error: !providerKey ? (isGroq ? "Aahana free AI provider key is not connected yet." : isGemini ? "Aahana Gemini API key is not connected yet." : "Aahana Vercel AI Gateway authentication token is missing.") : "Aahana model configuration is missing.",
       code,
     }, { status: 503 });
   }
@@ -122,6 +132,8 @@ export async function POST(request) {
   const mode = ["solve", "create", "write", "build", "improve", "learn"].includes(body?.mode) ? body.mode : "solve";
   const requestedConversationId = typeof body?.conversationId === "string" ? body.conversationId : null;
   const requestedProjectId = typeof body?.projectId === "string" ? body.projectId : null;
+  const rawLearningProfile = mode === "learn" && body?.learningProfile && typeof body.learningProfile === "object" && !Array.isArray(body.learningProfile) ? body.learningProfile : null;
+  const validatedLearningProfile = rawLearningProfile ? validateLearningProfile(rawLearningProfile) : null;
 
   if (!prompt || prompt.length > MAX_PROMPT_LENGTH) {
     return NextResponse.json({ error: `Your message must be between 1 and ${MAX_PROMPT_LENGTH} characters.` }, { status: 400 });
@@ -437,13 +449,9 @@ export async function POST(request) {
 
   let upstream;
   try {
-    const endpoint = isGroq ? "https://api.groq.com/openai/v1/chat/completions" : "https://ai-gateway.vercel.sh/v1/chat/completions";
     upstream = await fetch(endpoint, {
       method: "POST",
-      headers: {
-        Authorization: `Bearer ${providerKey}`,
-        "Content-Type": "application/json",
-      },
+      headers: getAiProviderAuthHeaders(providerKey),
       body: JSON.stringify({
         model: image && isGroq ? (process.env.AAHANA_VISION_MODEL || "qwen/qwen3.8-27b") : model,
         stream: !requiresLiveResearch,
@@ -455,6 +463,12 @@ export async function POST(request) {
             content: [
               "STUDENT MODE: You are Aahana's patient, rigorous, age-aware learning tutor.",
               "Teach the learner's selected subject, grade band, curriculum and language. Explain concepts accurately in clear steps, use examples and check understanding without shaming mistakes.",
+              ...(validatedLearningProfile ? [
+                "Validated learner profile: " + JSON.stringify(validatedLearningProfile) + ". Keep every lesson aligned to the selected category, subject, grade band, curriculum and language.",
+                "CATEGORY-SPECIFIC TEACHING: Mathematics: show worked reasoning, visual models, progressively harder problems and checks for misconceptions. Natural sciences: explain evidence and mechanisms; use safe demonstrations, labelled structures and simulations where useful. Engineering: teach design constraints, systems, trade-offs, failure analysis and build challenges. Computing & technology: use runnable or traceable examples, pseudocode, debugging and responsible-use context. Languages & communication: practise listening, speaking, reading and writing with corrections and examples. Humanities & social sciences: use primary-source thinking, timelines, maps, perspectives and cause/effect. Business & commerce: use realistic case studies, calculations, decisions and ethical trade-offs. Health & wellbeing education: keep guidance age-appropriate, evidence-based and educational; never diagnose. Agriculture & food systems: connect soil, crops, climate, animals, food safety and sustainable systems. Arts, design & creativity: teach through making, critique, composition and iterative briefs. Literature & media: develop close reading, interpretation, narrative craft and media literacy. Law, society & citizenship: use jurisdiction-aware civic scenarios and clearly distinguish education from legal advice. School learning: scaffold prerequisites and syllabus concepts without claiming official alignment unless verified. Competitive exams: teach concepts, exam strategy and original practice questions; never claim questions are official or leaked. Vocational & professional skills: use realistic workflows, checklists, role-play and performance criteria. Practical life skills: use safe step-by-step scenarios and explain real-world trade-offs. Nature, planet & exploration: use spatial exploration, systems models and observation. Sports & games: teach rules, tactics, movement principles and safe practice. Global systems & world affairs: connect institutions, geography, economics and multiple perspectives. Cultures & civilisations: teach respectfully with historical context and avoid stereotypes. Earth systems & sustainability: model interconnected systems, evidence, uncertainty and practical interventions. Research & advanced learning: teach source evaluation, methodology, reproducibility, limitations and responsible citation. For Explore anything, identify the best-fitting disciplines and connect them clearly.",
+              ] : []),
+              "LEARNING MODE EXECUTION: Story Mode must teach through a coherent narrative, then explicitly unpack the real concepts. Visual Explainer must provide a structured visual explanation using labelled text diagrams, comparisons, spatial relationships or step sequences; do not merely say to imagine a picture. Play & Solve must use the validated 10-question interactive quiz JSON contract when the learner starts a challenge, with distinct questions, four plausible options, accurate explanations, helpful hints and a category-relevant visual for each. Adventure Mode must create a mission with stages, meaningful learner choices, checkpoints and a clear learning objective. Talk & Learn must be genuinely Socratic: ask one focused question, wait for the learner, then adapt instead of dumping a full lesson. Create & Experiment must give a safe, feasible project or simulation with materials, steps, variables, observations, explanation and safety boundaries; if physical activity is unsuitable, use a thought experiment. Never claim a real-world experiment, simulation or 3D interaction is running unless the interface actually provides it.",
+              "For every mode, adapt complexity to the learner profile, introduce prerequisite ideas when needed, use examples from the selected subject, check understanding, respond constructively to mistakes, and finish with a small transfer task or reflection. Do not force every subject into the same science example or generic lesson template.",
               "When the learner asks for Play & Solve, return ONLY valid JSON with type aahana_quiz_v1, a short title, and exactly 10 distinct questions. Each question must have question, exactly four distinct options, correctIndex (0-3), explanation, hint, and visual chosen from: fraction, orbit, water-cycle, plant-growth, number-line, molecule, concept-map, timeline, bar-chart, anatomy, circuit, code-flow, sound-wave, map, 3d-solar-system, 3d-planet, 3d-molecule, 3d-atom, 3d-dna, 3d-geometry, 3d-terrain, 3d-plant-cell, 3d-heart, 3d-pyramid, 3d-ecosystem, 3d-engine, 3d-cart, 3d-bridge. Do not wrap the JSON in markdown.",
               "When a motion lesson is requested, return ONLY valid JSON with type aahana_motion_lesson_v1, a title, and 2 to 6 scenes. Every scene must include caption (max 120 chars), narration (max 1200 chars), visual, visualData {label,value,unit,comparison,progress}, support {visual,visualData,explanation}, action, and challenge {question,options (exactly 3 distinct strings),correctIndex (0-2),hints (exactly 2 strings),hint,explanation}. Use only the supported visual identifiers listed above. visualData must use string label/value/unit/comparison and integer progress from 0 to 100. The support visual must differ from the main visual. Never fabricate curriculum facts or claim a lesson is official. Do not wrap JSON in markdown.",
               "For ordinary tutoring, answer naturally and conversationally. Never reveal quiz answer keys before the learner attempts a question unless they ask for the explanation. Keep the learner safe, age-appropriate and encouraged.",
@@ -477,7 +491,7 @@ export async function POST(request) {
     const gatewayRequestId = upstream.headers.get("x-request-id") || upstream.headers.get("x-vercel-id") || null;
     // Provider error bodies are untrusted and may echo request or account details.
     // Log only the status and opaque request ID; keep diagnostics out of application logs.
-    console.error("Aahana AI Gateway rejected request:", {
+    console.error("Aahana AI provider rejected request:", {
       status: upstream.status,
       requestId: gatewayRequestId,
     });
@@ -535,9 +549,7 @@ export async function POST(request) {
     }
     const { error: timestampError } = await supabase
       .from("conversations")
-      .update({ updated_at: new Date().toISOString() })
-      .eq("id", conversationId)
-      .eq("user_id", user.id);
+      .update({ updated_at: new Date().toISOString() })\n      .eq("id", conversationId)\n      .eq("user_id", user.id);
     if (timestampError) {
       // The reply itself is already saved; timestamp maintenance must not hide it.
       console.error("Aahana research conversation timestamp update failed:", timestampError.message);
@@ -587,9 +599,7 @@ export async function POST(request) {
             if (saveError) throw saveError;
             const { error: updateError } = await supabase
               .from("conversations")
-              .update({ updated_at: new Date().toISOString() })
-              .eq("id", conversationId)
-              .eq("user_id", user.id);
+              .update({ updated_at: new Date().toISOString() })\n      .eq("id", conversationId)\n      .eq("user_id", user.id);
             if (updateError) throw updateError;
           },
           onPersistenceError: (error) => {
