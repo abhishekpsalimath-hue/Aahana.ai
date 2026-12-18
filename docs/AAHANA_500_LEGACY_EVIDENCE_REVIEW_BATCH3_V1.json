@@ -1,0 +1,112 @@
+{
+  "schema_version": 1,
+  "reviewed_against_main": "131882918961a540619d85d4ba5f5bf9f13c6062",
+  "review_type": "conservative_legacy_candidate_evidence_review",
+  "policy": "Source and unit-test evidence establishes only the implemented slice. Open/closed-unmerged PRs, simulated fixtures, structural preflight and browser API adapters do not establish end-to-end acceptance. Keep unresolved candidates unaccepted.",
+  "reviews": [
+    {
+      "legacy_id": "CORE-01",
+      "disposition": "partially_implemented_not_accepted",
+      "verified": [
+        "Current main scopes conversation reads, updates, cleanup and project access to the authenticated user.",
+        "Current main reserves the fixed server-side daily request allowance before conversation/message writes and fails closed when quota verification is unavailable.",
+        "Regression tests cover conversation update failure, owner-scoped cleanup and quota ordering."
+      ],
+      "unresolved": [
+        "The legacy acceptance criterion also requires cancellation, retries and persistence failures to settle without message loss or duplication.",
+        "Draft PR #652 carries forward owner-scoped persistence and research-citation validation, but this review does not establish signed-in multi-session fault injection or browser reconnect/retry/cancellation behavior.",
+        "No exact-head browser acceptance is recorded for this candidate."
+      ],
+      "sources": [
+        "src/app/api/chat/route.js",
+        "src/lib/chat/chat-route-persistence.test.mjs",
+        "src/lib/chat/research-citations.mjs (in draft PR #652; not present as a current-main path at review time)"
+      ],
+      "next": "Add route-level fault-injection tests for stream cancellation, reconnect/retry and persistence failure; verify no duplicate or lost user/assistant messages in authenticated multi-session tests."
+    },
+    {
+      "legacy_id": "FILE-01",
+      "disposition": "bounded_extraction_present_fixture_and_browser_acceptance_pending",
+      "verified": [
+        "Current main enforces a 10 MiB source-file limit and a 14,000-character extracted-text ceiling.",
+        "PDF extraction tracks page numbers, marks truncation and stops collecting after 40 pages; the shared collector avoids splitting supplementary Unicode characters.",
+        "The bounded collector has focused tests for exact limits, truncation, invalid limits, empty chunks and Unicode boundaries."
+      ],
+      "unresolved": [
+        "The legacy PDF-specific helper/PR #449 is closed unmerged; current main implements related bounds directly in the analysis route rather than that helper.",
+        "No retained real malformed, encrypted or partial PDF fixture corpus was established by the inspected tests.",
+        "Signed-in browser acceptance and deterministic behavior across malformed/encrypted PDFs remain unverified."
+      ],
+      "sources": [
+        "src/app/api/files/[id]/analyze/route.js",
+        "src/lib/files/bounded-extraction.mjs",
+        "src/lib/files/bounded-extraction.test.mjs"
+      ],
+      "next": "Add small real PDF fixtures for malformed, encrypted, truncated and high-page-count inputs; assert bounded response metadata and safe errors, then run authenticated browser acceptance."
+    },
+    {
+      "legacy_id": "VID-03",
+      "disposition": "planning_and_review_contracts_present_rendered_output_continuity_unverified",
+      "verified": [
+        "Current main validates a 2–6-shot storyboard with a 15-second total ceiling, stable subject/wardrobe/prop identifiers, shot actions, camera descriptions and transitions.",
+        "Continuity preflight checks planned metadata such as identity, wardrobe, props, camera axis, screen direction and temporal progression.",
+        "Offline sample-review validation defines five human-scored dimensions and validates reviewer submissions."
+      ],
+      "unresolved": [
+        "The continuity preflight explicitly evaluates planned metadata and does not inspect rendered video.",
+        "The review validator checks submission structure; no retained generated multi-shot samples or independent completed human score set was demonstrated.",
+        "The active provider's native multi-shot continuity capability and end-to-end playable output remain unverified."
+      ],
+      "sources": [
+        "src/lib/creative/video-storyboard.mjs",
+        "src/lib/creative/video-continuity-preflight.mjs",
+        "src/lib/creative/video-sample-review.mjs"
+      ],
+      "next": "Keep provider calls disabled; define provider-free synthetic rendered-sequence fixtures for the review pipeline, and require retained real samples plus independent human review before accepting output continuity."
+    },
+    {
+      "legacy_id": "LANG-01",
+      "disposition": "partial_script_inference_present_mixed_language_threshold_pending",
+      "verified": [
+        "Current main maps a broad set of writing systems to browser speech locale hints and includes conservative Urdu/Persian and Latin-script heuristics.",
+        "Unit tests cover Indian and international scripts, common Latin-language hints and validated device-locale fallback."
+      ],
+      "unresolved": [
+        "Current main selects the script with the highest raw count without requiring that script to represent a minimum share of all letters.",
+        "The 25-percent mixed-script dominance safeguard is in open draft PR #437 and is not present in the inspected current-main implementation.",
+        "Native-speaker review and browser/device voice behavior remain unverified; script inference is not translation or reliable language identification."
+      ],
+      "sources": [
+        "src/lib/chat/speech-language.mjs",
+        "src/lib/chat/speech-language.test.mjs",
+        "PR #437: test/multilingual-speech-mixed-language-detection-20261209 (open draft, unmerged)"
+      ],
+      "next": "Review and validate the mixed-script dominance patch on its exact head; add Kannada/Hindi/Urdu and transliteration fixtures with native-speaker review before merging."
+    },
+    {
+      "legacy_id": "LANG-02",
+      "disposition": "speech_primitives_present_assistant_integration_and_device_acceptance_pending",
+      "verified": [
+        "Current main contains bounded utterance chunking, locale-matched voice selection and a monotonic session gate that invalidates stale callbacks.",
+        "A browser speech adapter reports unavailable APIs and playback errors rather than claiming success, with injected-API unit tests.",
+        "The assistant workspace currently uses native browser speech APIs and cancels speech on unmount/restart."
+      ],
+      "unresolved": [
+        "The reusable browser-speech-playback adapter is not imported by the current assistant workspace, so its existence does not prove the complete chunked playback lifecycle is integrated.",
+        "PR #388 remains open and unmerged; its long-response playback, abort and unmount wiring is not accepted here.",
+        "Physical-device/browser start-stop-restart, locale fallback and playback completion behavior remain unverified."
+      ],
+      "sources": [
+        "src/app/assistant-workspace.jsx",
+        "src/lib/chat/browser-speech-playback.mjs",
+        "src/lib/chat/browser-speech-playback.test.mjs",
+        "src/lib/chat/speech-session-gate.mjs",
+        "src/lib/chat/speech-session-gate.test.mjs",
+        "src/lib/chat/speech-utterance-chunks.mjs",
+        "src/lib/chat/speech-utterance-chunks.test.mjs",
+        "PR #388: fix/speech-playback-current-main (open draft, unmerged)"
+      ],
+      "next": "Reconcile PR #388 against current main without changing Student Mode; wire the tested adapter into the assistant workspace, then verify chunk sequencing, cancellation, restart and locale fallback in browser/device tests."
+    }
+  ]
+}
