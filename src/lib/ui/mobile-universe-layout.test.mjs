@@ -44,7 +44,7 @@ test("compact sidebar preserves Assistant and Student Mode entry points", () => 
   assert.match(coarsePointerMobileBlock, /\.side-item\[href="\/flow"\]/);
   assert.match(coarsePointerMobileBlock, /\.side-item\[href="\/shield"\]/);
   assert.match(coarsePointerMobileBlock, /\.side-item\[href="\/agent"\]/);
-  assert.match(coarsePointerMobileBlock, /a\\.side-item\\[href="\\/flow"\\][\\s\\S]*?display:\\s*inline-flex/);
-  assert.match(coarsePointerMobileBlock, /a\\.side-item\\[href="\\/shield"\\][\\s\\S]*?display:\\s*inline-flex/);
-  assert.match(coarsePointerMobileBlock, /a\\.side-item\\[href="\\/agent"\\][\\s\\S]*?display:\\s*inline-flex/);
+  assert.match(coarsePointerMobileBlock, /a\.side-item\[href="\/flow"\][\s\S]*?display:\s*inline-flex/);
+  assert.match(coarsePointerMobileBlock, /a\.side-item\[href="\/shield"\][\s\S]*?display:\s*inline-flex/);
+  assert.match(coarsePointerMobileBlock, /a\.side-item\[href="\/agent"\][\s\S]*?display:\s*inline-flex/);
 });
