@@ -1,0 +1,96 @@
+{
+  "schema_version": 1,
+  "reviewed_against_main": "131882918961a540619d85d4ba5f5bf9f13c6062",
+  "review_type": "conservative_legacy_candidate_evidence_review",
+  "policy": "A merged PR, helper test, specification or integrity check is not by itself evidence that the full legacy acceptance criteria are met. Unresolved items keep candidates open.",
+  "reviews": [
+    {
+      "legacy_id": "VID-01",
+      "disposition": "partially_implemented_not_accepted",
+      "verified": [
+        "Readiness helper reports feature flag, provider configuration and credential presence without exposing credential values.",
+        "Provider entitlement and real playable output are explicitly reported as unverified.",
+        "Tests cover disabled-by-default inference, missing credentials and unknown provider fail-closed behavior."
+      ],
+      "unresolved": [
+        "Draft PR #442 contains additional diagnostic/handler work and is not merged.",
+        "Real provider entitlement, generated MP4 and signed-in browser playback remain unverified."
+      ],
+      "sources": [
+        "src/lib/creative/video-generation-readiness.mjs",
+        "src/lib/creative/video-generation-readiness.test.mjs"
+      ],
+      "next": "Keep paid inference disabled; complete exact-head review of #442 and provider-free browser checks before any separately approved paid inference."
+    },
+    {
+      "legacy_id": "AUTH-01",
+      "disposition": "partially_implemented_not_accepted",
+      "verified": [
+        "Safe sign-in/signup error mapping is present, including non-enumerating signup errors and signup email rate-limit cooldown.",
+        "Tests cover invalid credentials, unconfirmed email, rate limits and unexpected provider errors."
+      ],
+      "unresolved": [
+        "Resend cooldown/reliability changes are in open draft PR #447, not merged.",
+        "Real email delivery, signed-in browser flow and mobile accessibility are not established by this helper test."
+      ],
+      "sources": [
+        "src/lib/auth/auth-submission-error.mjs",
+        "src/lib/auth/auth-submission-error.test.mjs"
+      ],
+      "next": "Keep resend implementation pending #447 review and signed-in email/browser/mobile acceptance."
+    },
+    {
+      "legacy_id": "FILE-02",
+      "disposition": "partially_implemented_not_accepted",
+      "verified": [
+        "Spreadsheet cell normalization replaces tabs/newlines with spaces and preserves ordinary letters.",
+        "Tests cover text preservation and literal backslash-u sequences."
+      ],
+      "unresolved": [
+        "This helper does not establish DOCX/XLSX round-trip preservation of tables, formulas or workbook structure.",
+        "Additional DOCX/XLSX structure work is not accepted by this narrow evidence review."
+      ],
+      "sources": [
+        "src/lib/files/document-text-normalization.mjs",
+        "src/lib/files/document-text-normalization.test.mjs"
+      ],
+      "next": "Add fixture-based DOCX/XLSX import/export round-trip tests for tables, formulas, merged cells and workbook structure."
+    },
+    {
+      "legacy_id": "IMG-02",
+      "disposition": "integrity_scope_present_perceptual_acceptance_pending",
+      "verified": [
+        "Offline artifact scorer checks non-empty bytes, MIME allowlist, dimensions, prompt/model/provenance and hashes the artifact bytes.",
+        "The scorer explicitly labels itself offline-integrity-only and perceptualQualityEvaluated=false.",
+        "Tests verify deterministic hashes and reject empty artifacts, unsupported MIME and invalid dimensions."
+      ],
+      "unresolved": [
+        "Integrity checks do not prove image correctness, safe persistence or perceptual quality.",
+        "Draft PR #453 remains separate and has not been accepted in this review."
+      ],
+      "sources": [
+        "src/lib/creative/image-artifact-benchmark.mjs",
+        "src/lib/creative/image-artifact-benchmark.test.mjs"
+      ],
+      "next": "Keep perceptual quality claims blocked; review #453 exact diff and add retained artifact/browser persistence evidence separately."
+    },
+    {
+      "legacy_id": "CREATIVE-01",
+      "disposition": "evaluation_specification_present_no_scored_outputs",
+      "verified": [
+        "Scoring protocol defines reproducibility metadata, artifact hashes, blind scoring and independent reviewers.",
+        "Protocol explicitly states the catalog is synthetic and no model output has been scored or approved."
+      ],
+      "unresolved": [
+        "No real retained output score set is demonstrated by the protocol document.",
+        "An integrity benchmark is not a substitute for blind human perceptual scoring."
+      ],
+      "sources": [
+        "docs/IMAGE_BENCHMARK_SCORING_PROTOCOL.md",
+        "src/lib/creative/image-benchmark.mjs",
+        "src/lib/creative/image-benchmark.test.mjs"
+      ],
+      "next": "Collect retained provider output artifacts and blind independent human scores before claiming model quality or benchmark readiness."
+    }
+  ]
+}
