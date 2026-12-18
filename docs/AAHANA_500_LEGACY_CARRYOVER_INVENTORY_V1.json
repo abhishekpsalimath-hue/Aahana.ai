@@ -1,0 +1,1926 @@
+{
+  "schema_version": 1,
+  "generated_from_main_sha": "6499412443fb9876c0b99e01af6df7acad99e962",
+  "purpose": "Preserve exact 50 active and 50 reserve legacy rows as unreviewed carryover candidates; this is not an acceptance decision or the canonical 500-task ledger.",
+  "acceptance_policy": "Each candidate must be independently checked against current main for unique intent, current paths, measurable criteria, dependencies/conflict scope, original status/evidence and next action. Preserve history if rejected or replaced.",
+  "source_files": [
+    "docs/AAHANA_50_ISOLATED_DAILY_ASSIGNMENTS_2026-12-10.md",
+    "docs/AAHANA_NEXT_50_QUEUED_ASSIGNMENTS.md"
+  ],
+  "record_count": 100,
+  "unique_id_count": 100,
+  "workstream_counts": {
+    "Creative Intelligence": 14,
+    "Sign-in and account journeys": 10,
+    "Core Assistant": 9,
+    "Files and documents": 12,
+    "Multilingual and voice": 10,
+    "Aahana self-build": 9,
+    "Assistance experience": 10,
+    "Universe": 8,
+    "Aahana Flow": 9,
+    "Aahana Shield": 9
+  },
+  "records": [
+    {
+      "legacy_id": "VID-01",
+      "source_file": "docs/AAHANA_50_ISOLATED_DAILY_ASSIGNMENTS_2026-12-10.md",
+      "source_line": 25,
+      "carryover_status": "unreviewed_candidate",
+      "original_fields": {
+        "Stable ID": "VID-01",
+        "Workstream": "Creative Intelligence",
+        "Owner": "Aahana engineering agent",
+        "Priority": "P0",
+        "Measurable acceptance criteria": "Readiness independently reports code, feature gate, credential presence, entitlement and real output; provider failure logs expose only bounded diagnostics.",
+        "Dependencies / conflict key": "legacy-25 continuity; conflict:vid-01",
+        "Status": "in progress",
+        "Branch / PR / commit": "Readiness #389 implemented; diagnostic redaction and handler hardening #442 draft on `fix/video-provider-diagnostic-redaction-20261209`, current head `49020c6e160cce0c5ba43978b9e997c18f7d4c8f`.",
+        "Exact-head test/build evidence": "#389 previously had 38 focused tests, 689 full tests, optimized build and READY preview on its recorded head. #442 current exact-head GitHub interactive and creative workflows both passed 728/728 tests, 0 failures; optimized Next.js build compiled successfully.",
+        "Remaining blocker": "Provider entitlement and playable output remain unverified; Vercel preview blocked by daily build quota. Paid inference requires explicit approval.",
+        "Next action": "Preserve provider/model and disabled paid inference; after Vercel quota reset, inspect exact-head preview and continue provider-free browser contract verification."
+      }
+    },
+    {
+      "legacy_id": "VID-02",
+      "source_file": "docs/AAHANA_50_ISOLATED_DAILY_ASSIGNMENTS_2026-12-10.md",
+      "source_line": 26,
+      "carryover_status": "unreviewed_candidate",
+      "original_fields": {
+        "Stable ID": "VID-02",
+        "Workstream": "Creative Intelligence",
+        "Owner": "Aahana engineering agent",
+        "Priority": "P0",
+        "Measurable acceptance criteria": "Authenticated request produces a verified playable MP4 and safely delivers/persists it.",
+        "Dependencies / conflict key": "legacy-25 continuity; conflict:vid-02",
+        "Status": "in progress",
+        "Branch / PR / commit": "Mocked endpoint journey implemented on `fix/video-provider-diagnostic-redaction-20261209`, draft PR #442, head `49020c6e160cce0c5ba43978b9e997c18f7d4c8f`.",
+        "Exact-head test/build evidence": "19 endpoint contract tests added; exact-head GitHub interactive run `48316426387` and creative run `48316426485` both passed 728/728, 0 failures; both optimized Next.js builds compiled. Covers auth, gate, bounds, validation, quota, text/image requests, upload/signing, cleanup, provider errors, untrusted URL, persistence and cancellation.",
+        "Remaining blocker": "Vercel preview blocked by `api-deployments-free-per-day`; provider entitlement, real MP4 output and signed-in browser playback remain unverified.",
+        "Next action": "After preview quota reset, inspect exact-head preview and execute provider-free authenticated browser/API verification; request explicit provider and budget approval before any paid output attempt."
+      }
+    },
+    {
+      "legacy_id": "AUTH-01",
+      "source_file": "docs/AAHANA_50_ISOLATED_DAILY_ASSIGNMENTS_2026-12-10.md",
+      "source_line": 27,
+      "carryover_status": "unreviewed_candidate",
+      "original_fields": {
+        "Stable ID": "AUTH-01",
+        "Workstream": "Sign-in and account journeys",
+        "Owner": "Aahana engineering agent",
+        "Priority": "P0",
+        "Measurable acceptance criteria": "Existing accounts sign in with safe errors and accessible mobile controls; resend/recovery work.",
+        "Dependencies / conflict key": "legacy-25 continuity; conflict:auth-01",
+        "Status": "in progress",
+        "Branch / PR / commit": "Existing #391 merged; resend reliability improvement plus CI path-trigger correction in draft PR #447, branch fix/auth-confirmation-resend-cooldown-20261209, latest head f90b9fff71d18946a747de164d5a273076ac62b6.",
+        "Exact-head test/build evidence": "Added pure confirmation resend feedback helper and 4 tests for generic success, provider rate-limit errors, unexpected errors and immutable results. Exact-head GitHub Actions run `48320568041` on the latest PR #447 head completed SUCCESS, including dependency installation, full tests and production build. The separate workflow-coverage PR #448 was closed unmerged, so its path-filter change is not counted as merged coverage; Vercel remains rate-limited.",
+        "Remaining blocker": "Real email delivery, signed-in browser journey and mobile accessibility QA absent; Supabase Auth/SMTP settings protected.",
+        "Next action": "Keep draft pending signed-in browser/email and mobile accessibility acceptance when preview is available. Keep server-side Supabase rate limiting authoritative."
+      }
+    },
+    {
+      "legacy_id": "CORE-01",
+      "source_file": "docs/AAHANA_50_ISOLATED_DAILY_ASSIGNMENTS_2026-12-10.md",
+      "source_line": 28,
+      "carryover_status": "unreviewed_candidate",
+      "original_fields": {
+        "Stable ID": "CORE-01",
+        "Workstream": "Core Assistant",
+        "Owner": "Aahana engineering agent",
+        "Priority": "P0",
+        "Measurable acceptance criteria": "Stream cancellation, retries and persistence failures settle without message loss or duplication.",
+        "Dependencies / conflict key": "legacy-25 continuity; conflict:core-01",
+        "Status": "in progress",
+        "Branch / PR / commit": "Owner-scope hardening in draft PR #446, branch fix/core-chat-owner-scoped-persistence-20261209, latest head 9696a0ad432a5522d0318ca03606d62dea2e6a4b.",
+        "Exact-head test/build evidence": "Added authenticated owner filters to both research and streamed assistant-reply timestamp writes and a regression assertion for both. First exact-head workflow caught a malformed query chain (707 passed, 1 failed); fixed the chain on latest head. Exact-head workflow run 48318502219 completed SUCCESS (test and production-build step passed); Vercel check fails with api-deployments-free-per-day.",
+        "Remaining blocker": "Signed-in multi-session route fault-injection, reconnect/retry and full stream cancellation browser tests absent.",
+        "Next action": "Add route-level fault injection without changing provider or quota behaviour."
+      }
+    },
+    {
+      "legacy_id": "FILE-01",
+      "source_file": "docs/AAHANA_50_ISOLATED_DAILY_ASSIGNMENTS_2026-12-10.md",
+      "source_line": 29,
+      "carryover_status": "unreviewed_candidate",
+      "original_fields": {
+        "Stable ID": "FILE-01",
+        "Workstream": "Files and documents",
+        "Owner": "Aahana engineering agent",
+        "Priority": "P1",
+        "Measurable acceptance criteria": "PDF import is bounded, page-aware and safely handles malformed/encrypted/partial files.",
+        "Dependencies / conflict key": "legacy-25 continuity; conflict:file-01",
+        "Status": "in progress",
+        "Branch / PR / commit": "Draft PR #449 on feat/pdf-extraction-bounds-20261209, latest head 681cf0eb0c14cd523d892f7e41e402a153d8f56a.",
+        "Exact-head test/build evidence": "Added 50-page parser ceiling, 14,000-character cap, truncation metadata and Unicode-safe truncation; eight injected-parser tests. Exact-head workflow run 48325140515 completed SUCCESS: 716 tests passed, 0 failed; optimized Next.js production build compiled and generated all 32 static pages.",
+        "Remaining blocker": "Real malformed/encrypted fixture corpus and signed-in browser QA pending; Vercel preview rate-limited.",
+        "Next action": "Complete exact-head CI; add representative real PDF fixtures and browser acceptance when preview quota permits."
+      }
+    },
+    {
+      "legacy_id": "FILE-02",
+      "source_file": "docs/AAHANA_50_ISOLATED_DAILY_ASSIGNMENTS_2026-12-10.md",
+      "source_line": 30,
+      "carryover_status": "unreviewed_candidate",
+      "original_fields": {
+        "Stable ID": "FILE-02",
+        "Workstream": "Files and documents",
+        "Owner": "Aahana engineering agent",
+        "Priority": "P1",
+        "Measurable acceptance criteria": "DOCX/XLSX round trips preserve text, tables, formulas and workbook structure.",
+        "Dependencies / conflict key": "legacy-25 continuity; conflict:file-02",
+        "Status": "in progress",
+        "Branch / PR / commit": "Partial; #392 merged; draft PR #436 latest head 01fe5170bbfbae7022438effdc2b270a54eeca9f.",
+        "Exact-head test/build evidence": "#436 exact-head workflow run 48318411036 completed SUCCESS, including the full test suite and optimized production build.",
+        "Remaining blocker": "Full DOCX/XLSX round-trip fixtures and browser QA absent.",
+        "Next action": "Add DOCX and XLSX round-trip fixtures."
+      }
+    },
+    {
+      "legacy_id": "IMG-01",
+      "source_file": "docs/AAHANA_50_ISOLATED_DAILY_ASSIGNMENTS_2026-12-10.md",
+      "source_line": 31,
+      "carryover_status": "unreviewed_candidate",
+      "original_fields": {
+        "Stable ID": "IMG-01",
+        "Workstream": "Creative Intelligence",
+        "Owner": "Aahana engineering agent",
+        "Priority": "P1",
+        "Measurable acceptance criteria": "Image prompts and references preserve subject/composition and obey provider limits.",
+        "Dependencies / conflict key": "legacy-25 continuity; conflict:img-01",
+        "Status": "in progress",
+        "Branch / PR / commit": "Partial; legacy #355; current main e2e1b54.",
+        "Exact-head test/build evidence": "Prompt-budget regression coverage exists; main 710-test suite passed.",
+        "Remaining blocker": "Real output fidelity/quota not verified; paid inference approval required.",
+        "Next action": "Build offline prompt/reference evaluation set; no provider call."
+      }
+    },
+    {
+      "legacy_id": "VID-03",
+      "source_file": "docs/AAHANA_50_ISOLATED_DAILY_ASSIGNMENTS_2026-12-10.md",
+      "source_line": 32,
+      "carryover_status": "unreviewed_candidate",
+      "original_fields": {
+        "Stable ID": "VID-03",
+        "Workstream": "Creative Intelligence",
+        "Owner": "Aahana engineering agent",
+        "Priority": "P1",
+        "Measurable acceptance criteria": "Storyboard continuity tracks subject, wardrobe, props, action and camera across shots.",
+        "Dependencies / conflict key": "legacy-25 continuity; conflict:vid-03",
+        "Status": "in progress",
+        "Branch / PR / commit": "Partial; main e2e1b54.",
+        "Exact-head test/build evidence": "Storyboard, continuity preflight and sample-review tests exist on main.",
+        "Remaining blocker": "No generated sample artifacts; current provider's multi-shot capabilities not verified.",
+        "Next action": "Expand offline continuity rubric and mocked fixtures."
+      }
+    },
+    {
+      "legacy_id": "LANG-01",
+      "source_file": "docs/AAHANA_50_ISOLATED_DAILY_ASSIGNMENTS_2026-12-10.md",
+      "source_line": 33,
+      "carryover_status": "unreviewed_candidate",
+      "original_fields": {
+        "Stable ID": "LANG-01",
+        "Workstream": "Multilingual and voice",
+        "Owner": "Aahana engineering agent",
+        "Priority": "P1",
+        "Measurable acceptance criteria": "Mixed scripts and transliteration preserve meaning across supported languages.",
+        "Dependencies / conflict key": "legacy-25 continuity; conflict:lang-01",
+        "Status": "in progress",
+        "Branch / PR / commit": "Partial; #437 head 8097931.",
+        "Exact-head test/build evidence": "#437 workflow reported 710 passed and optimized build.",
+        "Remaining blocker": "Native-speaker review incomplete; exact-head Vercel preview blocked by rate limit.",
+        "Next action": "Add Kannada/Hindi/Urdu mixed-script fixtures and native-speaker review."
+      }
+    },
+    {
+      "legacy_id": "LANG-02",
+      "source_file": "docs/AAHANA_50_ISOLATED_DAILY_ASSIGNMENTS_2026-12-10.md",
+      "source_line": 34,
+      "carryover_status": "unreviewed_candidate",
+      "original_fields": {
+        "Stable ID": "LANG-02",
+        "Workstream": "Multilingual and voice",
+        "Owner": "Aahana engineering agent",
+        "Priority": "P1",
+        "Measurable acceptance criteria": "Speech locale selection/fallback avoids false script switches and stale callbacks.",
+        "Dependencies / conflict key": "legacy-25 continuity; conflict:lang-02",
+        "Status": "in progress",
+        "Branch / PR / commit": "Partial; #388 and #437.",
+        "Exact-head test/build evidence": "Speech adapter tests in main; #437 exact-head workflow passed 710 tests.",
+        "Remaining blocker": "Real mobile OS/browser playback unverified.",
+        "Next action": "Test start/stop/restart and locale fallback on physical devices."
+      }
+    },
+    {
+      "legacy_id": "BUILD-01",
+      "source_file": "docs/AAHANA_50_ISOLATED_DAILY_ASSIGNMENTS_2026-12-10.md",
+      "source_line": 35,
+      "carryover_status": "unreviewed_candidate",
+      "original_fields": {
+        "Stable ID": "BUILD-01",
+        "Workstream": "Aahana self-build",
+        "Owner": "Aahana engineering agent",
+        "Priority": "P1",
+        "Measurable acceptance criteria": "Self-build executes isolated, bounded, owner-approved tasks with durable audit state.",
+        "Dependencies / conflict key": "legacy-25 continuity; conflict:build-01",
+        "Status": "in progress",
+        "Branch / PR / commit": "Partial; legacy #287; main e2e1b54.",
+        "Exact-head test/build evidence": "Worker policy/contract tests exist in repository.",
+        "Remaining blocker": "Worker route gated; durable worker task records and logs not verified.",
+        "Next action": "Keep repository ledger as source; audit worker dry-run contract."
+      }
+    },
+    {
+      "legacy_id": "MOTION-01",
+      "source_file": "docs/AAHANA_50_ISOLATED_DAILY_ASSIGNMENTS_2026-12-10.md",
+      "source_line": 36,
+      "carryover_status": "unreviewed_candidate",
+      "original_fields": {
+        "Stable ID": "MOTION-01",
+        "Workstream": "Assistance experience",
+        "Owner": "Aahana engineering agent",
+        "Priority": "P2",
+        "Measurable acceptance criteria": "Assistance animations respect reduced motion and avoid layout shift/hydration mismatch.",
+        "Dependencies / conflict key": "legacy-25 continuity; conflict:motion-01",
+        "Status": "queued",
+        "Branch / PR / commit": "Queued; no branch/PR.",
+        "Exact-head test/build evidence": "No scoped visual regression evidence.",
+        "Remaining blocker": "Assistance baseline captures and reduced-motion acceptance absent.",
+        "Next action": "Capture Assistance-only baseline and add reduced-motion tests."
+      }
+    },
+    {
+      "legacy_id": "MOTION-02",
+      "source_file": "docs/AAHANA_50_ISOLATED_DAILY_ASSIGNMENTS_2026-12-10.md",
+      "source_line": 37,
+      "carryover_status": "unreviewed_candidate",
+      "original_fields": {
+        "Stable ID": "MOTION-02",
+        "Workstream": "Assistance experience",
+        "Owner": "Aahana engineering agent",
+        "Priority": "P2",
+        "Measurable acceptance criteria": "Motion/interactions remain responsive, keyboard accessible and touch safe.",
+        "Dependencies / conflict key": "legacy-25 continuity; conflict:motion-02",
+        "Status": "in progress",
+        "Branch / PR / commit": "Partial; no dedicated current PR.",
+        "Exact-head test/build evidence": "Existing interaction tests only; no device acceptance.",
+        "Remaining blocker": "Real device interaction QA absent.",
+        "Next action": "Add focus, touch and viewport regression tests."
+      }
+    },
+    {
+      "legacy_id": "UNIV-01",
+      "source_file": "docs/AAHANA_50_ISOLATED_DAILY_ASSIGNMENTS_2026-12-10.md",
+      "source_line": 38,
+      "carryover_status": "unreviewed_candidate",
+      "original_fields": {
+        "Stable ID": "UNIV-01",
+        "Workstream": "Universe",
+        "Owner": "Aahana engineering agent",
+        "Priority": "P1",
+        "Measurable acceptance criteria": "Universe planetary systems are spatially legible and render efficiently.",
+        "Dependencies / conflict key": "legacy-25 continuity; conflict:univ-01",
+        "Status": "in progress",
+        "Branch / PR / commit": "PR #475, head `8e3906d956646cfda189bf428a9bf98b975c67a5`; seeded four-layer starfield, reduced-motion redraw policy and NASA/JPL-sourced mean-radius foundation.",
+        "Exact-head test/build evidence": "Exact-head interactive lab workflow `48823507775` SUCCESS. Earlier exact-head preview for prior head was READY; no verified preview for current head.",
+        "Remaining blocker": "Authenticated desktop and mid-range Android visual/performance QA, WebGL context-loss recovery, background pause/resume and scaled-distance labelling remain outstanding.",
+        "Next action": "Keep out of Production until reproducible device evidence and independent visual acceptance are attached."
+      }
+    },
+    {
+      "legacy_id": "FLOW-01",
+      "source_file": "docs/AAHANA_50_ISOLATED_DAILY_ASSIGNMENTS_2026-12-10.md",
+      "source_line": 39,
+      "carryover_status": "unreviewed_candidate",
+      "original_fields": {
+        "Stable ID": "FLOW-01",
+        "Workstream": "Aahana Flow",
+        "Owner": "Aahana engineering agent",
+        "Priority": "P1",
+        "Measurable acceptance criteria": "Flow review requests cannot self-approve or trigger external execution.",
+        "Dependencies / conflict key": "legacy-25 continuity; conflict:flow-01",
+        "Status": "in progress",
+        "Branch / PR / commit": "Partial; #439 head b107815.",
+        "Exact-head test/build evidence": "#439 reports full suite and optimized build success.",
+        "Remaining blocker": "Owner-only approval RPC boundary remains; Vercel preview API limit reported.",
+        "Next action": "Reconcile migration history; keep external execution disabled."
+      }
+    },
+    {
+      "legacy_id": "SHIELD-01",
+      "source_file": "docs/AAHANA_50_ISOLATED_DAILY_ASSIGNMENTS_2026-12-10.md",
+      "source_line": 40,
+      "carryover_status": "unreviewed_candidate",
+      "original_fields": {
+        "Stable ID": "SHIELD-01",
+        "Workstream": "Aahana Shield",
+        "Owner": "Aahana engineering agent",
+        "Priority": "P1",
+        "Measurable acceptance criteria": "Shield evidence/incident review is bounded, tenant-isolated and independently authorized.",
+        "Dependencies / conflict key": "legacy-25 continuity; conflict:shield-01",
+        "Status": "in progress",
+        "Branch / PR / commit": "PR #438 contract/test slice, exact head `6f0f54c263379996653b819ef3fbcec0dd8991c1`.",
+        "Exact-head test/build evidence": "Exact-head Flow and Shield quality gate succeeded; policy contracts remain domain-only.",
+        "Remaining blocker": "Trusted server actor/tenant resolution, durable event persistence and authenticated route integration are not implemented.",
+        "Next action": "Keep review/evidence-only; define trusted server integration without weakening tenant boundaries."
+      }
+    },
+    {
+      "legacy_id": "VOICE-01",
+      "source_file": "docs/AAHANA_50_ISOLATED_DAILY_ASSIGNMENTS_2026-12-10.md",
+      "source_line": 41,
+      "carryover_status": "unreviewed_candidate",
+      "original_fields": {
+        "Stable ID": "VOICE-01",
+        "Workstream": "Multilingual and voice",
+        "Owner": "Aahana engineering agent",
+        "Priority": "P1",
+        "Measurable acceptance criteria": "Voice interruption, cancellation and playback errors recover predictably.",
+        "Dependencies / conflict key": "legacy-25 continuity; conflict:voice-01",
+        "Status": "in progress",
+        "Branch / PR / commit": "Combined voice/video integration PR #480, head `89f438ce8e3e24aade204600eb619bf9a4ae9e6e`.",
+        "Exact-head test/build evidence": "Exact-head application tests/optimized build, private image-upscale checks and interactive lab checks passed (runs `48812455943`, `48812456141`, `48812456146`).",
+        "Remaining blocker": "Authenticated desktop/mobile start-stop-restart, stale completion and unsupported-browser acceptance outstanding.",
+        "Next action": "Keep draft until authenticated device acceptance and independent review."
+      }
+    },
+    {
+      "legacy_id": "CORE-02",
+      "source_file": "docs/AAHANA_50_ISOLATED_DAILY_ASSIGNMENTS_2026-12-10.md",
+      "source_line": 42,
+      "carryover_status": "unreviewed_candidate",
+      "original_fields": {
+        "Stable ID": "CORE-02",
+        "Workstream": "Core Assistant",
+        "Owner": "Aahana engineering agent",
+        "Priority": "P0",
+        "Measurable acceptance criteria": "Conversation metadata/reply persistence failures do not lose or misorder messages.",
+        "Dependencies / conflict key": "legacy-25 continuity; conflict:core-02",
+        "Status": "in progress",
+        "Branch / PR / commit": "Partial; main e2e1b54.",
+        "Exact-head test/build evidence": "Existing persistence helpers and regression tests in main 710-test run.",
+        "Remaining blocker": "Signed-in route-level fault injection absent.",
+        "Next action": "Add owner-scoped metadata update failure regression tests."
+      }
+    },
+    {
+      "legacy_id": "IMG-02",
+      "source_file": "docs/AAHANA_50_ISOLATED_DAILY_ASSIGNMENTS_2026-12-10.md",
+      "source_line": 43,
+      "carryover_status": "unreviewed_candidate",
+      "original_fields": {
+        "Stable ID": "IMG-02",
+        "Workstream": "Creative Intelligence",
+        "Owner": "Aahana engineering agent",
+        "Priority": "P1",
+        "Measurable acceptance criteria": "Image artifacts have validated MIME, dimensions, integrity and safe persistence.",
+        "Dependencies / conflict key": "legacy-25 continuity; conflict:img-02",
+        "Status": "in progress",
+        "Branch / PR / commit": "Existing offline benchmark #433 plus draft PR #453 `fix/img-artifact-container-validation-20261210`, head `4d04b2a5205e3062dc469a17d91bcbc8691a16da`.",
+        "Exact-head test/build evidence": "Added PNG/JPEG/WebP container signature and truncation-envelope validation before artifact assessment; deterministic tests cover valid, corrupted, truncated and MIME-mismatched fixtures. Exact-head GitHub Actions runs `48452839967` and `48452840049` both completed SUCCESS; exact-head Vercel preview `dpl_ErJ7r8AQqaS1TRd8hjb2j6bVGqwb` reports READY.",
+        "Remaining blocker": "Container checks are not full decoding/CRC/pixel validation; authenticated browser acceptance remains outstanding.",
+        "Next action": "Retain draft until review and any required browser acceptance; keep provider-free and do not claim perceptual quality."
+      }
+    },
+    {
+      "legacy_id": "VID-04",
+      "source_file": "docs/AAHANA_50_ISOLATED_DAILY_ASSIGNMENTS_2026-12-10.md",
+      "source_line": 44,
+      "carryover_status": "unreviewed_candidate",
+      "original_fields": {
+        "Stable ID": "VID-04",
+        "Workstream": "Creative Intelligence",
+        "Owner": "Aahana engineering agent",
+        "Priority": "P0",
+        "Measurable acceptance criteria": "Completed video artifact appears in Files and reopens via fresh authenticated URL.",
+        "Dependencies / conflict key": "legacy-25 continuity; conflict:vid-04",
+        "Status": "in progress",
+        "Branch / PR / commit": "Combined integration PR #480, head `89f438ce8e3e24aade204600eb619bf9a4ae9e6e`; guarded UI only exposes Open saved file for explicitly persisted, validated MP4 metadata.",
+        "Exact-head test/build evidence": "Exact-head application tests/optimized build, private image-upscale checks and interactive lab checks passed (runs `48812455943`, `48812456141`, `48812456146`).",
+        "Remaining blocker": "No actual provider-generated MP4 or authenticated Files reopen/refresh QA; provider use remains unapproved.",
+        "Next action": "Keep provider-free; perform authenticated save → Files list → fresh Open → refresh/reopen acceptance before release."
+      }
+    },
+    {
+      "legacy_id": "FILE-03",
+      "source_file": "docs/AAHANA_50_ISOLATED_DAILY_ASSIGNMENTS_2026-12-10.md",
+      "source_line": 45,
+      "carryover_status": "unreviewed_candidate",
+      "original_fields": {
+        "Stable ID": "FILE-03",
+        "Workstream": "Files and documents",
+        "Owner": "Aahana engineering agent",
+        "Priority": "P1",
+        "Measurable acceptance criteria": "File read/delete/analyze enforces ownership and strict type/size bounds.",
+        "Dependencies / conflict key": "legacy-25 continuity; conflict:file-03",
+        "Status": "in progress",
+        "Branch / PR / commit": "Existing analyze hardening in draft PR #436; new draft PR #450 `test/files-owner-scoped-access-20261209`, latest head `c5afea34fc7fcf4ab1706bf40898d39d59af7971`.",
+        "Exact-head test/build evidence": "#436 workflow reported 713 passed and optimized build. #450 adds nine mocked access tests for auth-first, owner-filtered GET/DELETE, foreign-owner 404, signed URL gating, storage/delete failure ordering and thrown auth failure. Exact-head GitHub Actions run `48326482774` completed SUCCESS.",
+        "Remaining blocker": "Two-account signed-in browser/storage-policy denial test absent; Vercel preview rate-limited.",
+        "Next action": "Await exact-head CI, then complete two-account browser acceptance when preview quota permits."
+      }
+    },
+    {
+      "legacy_id": "AUTH-02",
+      "source_file": "docs/AAHANA_50_ISOLATED_DAILY_ASSIGNMENTS_2026-12-10.md",
+      "source_line": 46,
+      "carryover_status": "unreviewed_candidate",
+      "original_fields": {
+        "Stable ID": "AUTH-02",
+        "Workstream": "Sign-in and account journeys",
+        "Owner": "Aahana engineering agent",
+        "Priority": "P0",
+        "Measurable acceptance criteria": "Confirmation resend is rate-limited, non-enumerating and accessible.",
+        "Dependencies / conflict key": "legacy-25 continuity; conflict:auth-02",
+        "Status": "in progress",
+        "Branch / PR / commit": "Partial; main e2e1b54.",
+        "Exact-head test/build evidence": "Existing resend error helper tests present.",
+        "Remaining blocker": "Real SMTP delivery protected and unverified.",
+        "Next action": "Add mocked resend lifecycle tests; do not change email settings."
+      }
+    },
+    {
+      "legacy_id": "AUTH-03",
+      "source_file": "docs/AAHANA_50_ISOLATED_DAILY_ASSIGNMENTS_2026-12-10.md",
+      "source_line": 47,
+      "carryover_status": "unreviewed_candidate",
+      "original_fields": {
+        "Stable ID": "AUTH-03",
+        "Workstream": "Sign-in and account journeys",
+        "Owner": "Aahana engineering agent",
+        "Priority": "P0",
+        "Measurable acceptance criteria": "Callback exchange exceptions fail closed to generic same-origin recovery.",
+        "Dependencies / conflict key": "legacy-25 continuity; conflict:auth-03",
+        "Status": "in progress",
+        "Branch / PR / commit": "Implemented; branch fix/auth-callback-exception-safety-20261209; draft PR #441; latest head d3d41619e8df979122e8e855d2ff722dc316386d.",
+        "Exact-head test/build evidence": "Exact-head GitHub Actions run 48314231198 completed SUCCESS.",
+        "Remaining blocker": "Real code expiry/replay and signed-in session QA absent; Vercel exact-head preview unavailable due build-rate limit.",
+        "Next action": "Keep draft; complete owner-authorized callback expiry/replay and signed-in session QA when preview is available."
+      }
+    },
+    {
+      "legacy_id": "REL-01",
+      "source_file": "docs/AAHANA_50_ISOLATED_DAILY_ASSIGNMENTS_2026-12-10.md",
+      "source_line": 48,
+      "carryover_status": "unreviewed_candidate",
+      "original_fields": {
+        "Stable ID": "REL-01",
+        "Workstream": "Assistance experience",
+        "Owner": "Aahana engineering agent",
+        "Priority": "P0",
+        "Measurable acceptance criteria": "Release evidence separates exact-head CI, preview, production, runtime, device and provider proof.",
+        "Dependencies / conflict key": "legacy-25 continuity; conflict:rel-01",
+        "Status": "in progress",
+        "Branch / PR / commit": "Production alias `https://aahana-ai.vercel.app`, deployment `dpl_12S8JGeL557DtSWnke5zab59fJLG`, main commit `7bec1aaeb94df1478303ca0bc156a93d2d23d7e2`.",
+        "Exact-head test/build evidence": "Vercel production deployment state READY; build compiled, TypeScript passed and 32/32 static pages generated.",
+        "Remaining blocker": "No authenticated browser/device QA; provider artifacts and incomplete Flow/Shield/worker features remain gated.",
+        "Next action": "Maintain live planner release; only promote feature work after exact-head, preview, authenticated QA and applicable safety approvals."
+      }
+    },
+    {
+      "legacy_id": "CORE-03",
+      "source_file": "docs/AAHANA_50_ISOLATED_DAILY_ASSIGNMENTS_2026-12-10.md",
+      "source_line": 49,
+      "carryover_status": "unreviewed_candidate",
+      "original_fields": {
+        "Stable ID": "CORE-03",
+        "Workstream": "Files and documents",
+        "Owner": "Aahana engineering agent",
+        "Priority": "P1",
+        "Measurable acceptance criteria": "PDF/DOCX/XLSX/CSV/text extraction rejects malformed, oversized and unsupported inputs with bounded output.",
+        "Dependencies / conflict key": "conflict:file-extraction",
+        "Status": "queued",
+        "Branch / PR / commit": "—",
+        "Exact-head test/build evidence": "Not started; no exact-head run",
+        "Remaining blocker": "Runtime ownership and extraction limits need source audit",
+        "Next action": "Map actual supported paths"
+      }
+    },
+    {
+      "legacy_id": "CORE-04",
+      "source_file": "docs/AAHANA_50_ISOLATED_DAILY_ASSIGNMENTS_2026-12-10.md",
+      "source_line": 50,
+      "carryover_status": "unreviewed_candidate",
+      "original_fields": {
+        "Stable ID": "CORE-04",
+        "Workstream": "Core Assistant",
+        "Owner": "Aahana engineering agent",
+        "Priority": "P1",
+        "Measurable acceptance criteria": "Tool router rejects unknown, unauthorized and malformed tool calls; emits deterministic safe errors.",
+        "Dependencies / conflict key": "CORE-01; conflict:tool-routing",
+        "Status": "queued",
+        "Branch / PR / commit": "—",
+        "Exact-head test/build evidence": "Not started; no exact-head run",
+        "Remaining blocker": "Need current router path inventory",
+        "Next action": "Audit route and add synthetic matrix"
+      }
+    },
+    {
+      "legacy_id": "CORE-05",
+      "source_file": "docs/AAHANA_50_ISOLATED_DAILY_ASSIGNMENTS_2026-12-10.md",
+      "source_line": 51,
+      "carryover_status": "unreviewed_candidate",
+      "original_fields": {
+        "Stable ID": "CORE-05",
+        "Workstream": "Core Assistant",
+        "Owner": "Aahana engineering agent",
+        "Priority": "P1",
+        "Measurable acceptance criteria": "Conversation persistence tests prove ordering, ownership checks and duplicate-send idempotency.",
+        "Dependencies / conflict key": "CORE-01; conflict:conversation-persistence",
+        "Status": "queued",
+        "Branch / PR / commit": "—",
+        "Exact-head test/build evidence": "Not started; no exact-head run",
+        "Remaining blocker": "Authenticated multi-session test environment",
+        "Next action": "Add pure persistence contract tests first"
+      }
+    },
+    {
+      "legacy_id": "CREATIVE-01",
+      "source_file": "docs/AAHANA_50_ISOLATED_DAILY_ASSIGNMENTS_2026-12-10.md",
+      "source_line": 52,
+      "carryover_status": "unreviewed_candidate",
+      "original_fields": {
+        "Stable ID": "CREATIVE-01",
+        "Workstream": "Creative Intelligence",
+        "Owner": "Aahana engineering agent",
+        "Priority": "P0",
+        "Measurable acceptance criteria": "Benchmark runner verifies artifact bytes/hashes and records provenance; no quality claim without blind human scores.",
+        "Dependencies / conflict key": "conflict:image-benchmark",
+        "Status": "in progress",
+        "Branch / PR / commit": "PR #297 / historical head 1740b95",
+        "Exact-head test/build evidence": "Historical CI noted in 2026-12-01 ledger",
+        "Remaining blocker": "Real scored provider outputs require approval and budget",
+        "Next action": "Recheck current PR head and test runs"
+      }
+    },
+    {
+      "legacy_id": "CREATIVE-02",
+      "source_file": "docs/AAHANA_50_ISOLATED_DAILY_ASSIGNMENTS_2026-12-10.md",
+      "source_line": 53,
+      "carryover_status": "unreviewed_candidate",
+      "original_fields": {
+        "Stable ID": "CREATIVE-02",
+        "Workstream": "Creative Intelligence",
+        "Owner": "Aahana engineering agent",
+        "Priority": "P1",
+        "Measurable acceptance criteria": "Synthetic edit cases score identity, edit locality, composition and object-count separately.",
+        "Dependencies / conflict key": "CREATIVE-01; conflict:image-evaluation",
+        "Status": "queued",
+        "Branch / PR / commit": "—",
+        "Exact-head test/build evidence": "Not started; no exact-head run",
+        "Remaining blocker": "Human-reviewed output corpus not yet approved",
+        "Next action": "Build deterministic rubric fixtures"
+      }
+    },
+    {
+      "legacy_id": "CREATIVE-03",
+      "source_file": "docs/AAHANA_50_ISOLATED_DAILY_ASSIGNMENTS_2026-12-10.md",
+      "source_line": 54,
+      "carryover_status": "unreviewed_candidate",
+      "original_fields": {
+        "Stable ID": "CREATIVE-03",
+        "Workstream": "Creative Intelligence",
+        "Owner": "Aahana engineering agent",
+        "Priority": "P1",
+        "Measurable acceptance criteria": "Video lifecycle rejects stale transitions, duplicate jobs and invalid capabilities across 7 states.",
+        "Dependencies / conflict key": "conflict:video-lifecycle",
+        "Status": "queued",
+        "Branch / PR / commit": "—",
+        "Exact-head test/build evidence": "Not started; no exact-head run",
+        "Remaining blocker": "Durable adapter remains unverified",
+        "Next action": "Audit current pure lifecycle contracts"
+      }
+    },
+    {
+      "legacy_id": "AGENT-01",
+      "source_file": "docs/AAHANA_50_ISOLATED_DAILY_ASSIGNMENTS_2026-12-10.md",
+      "source_line": 55,
+      "carryover_status": "unreviewed_candidate",
+      "original_fields": {
+        "Stable ID": "AGENT-01",
+        "Workstream": "Aahana self-build",
+        "Owner": "Aahana engineering agent",
+        "Priority": "P0",
+        "Measurable acceptance criteria": "Worker contract tests cover lease, fencing, cancellation, timeout, retry and crash recovery without production adapter.",
+        "Dependencies / conflict key": "PR #296 ancestry; conflict:selfbuild-contracts",
+        "Status": "in progress",
+        "Branch / PR / commit": "PR #465 / head 6dd2f943097695f07a889a2d212b4eb09be5ccf9",
+        "Exact-head test/build evidence": "Exact-head self-development and Flow/Shield workflows succeeded; 737 tests passed, TypeScript passed, Next build compiled, 32/32 static pages generated",
+        "Remaining blocker": "Isolated Preview DB, worker activation and one durable end-to-end task still unverified",
+        "Next action": "Keep disabled; validate one safe task only after isolated environment exists"
+      }
+    },
+    {
+      "legacy_id": "AGENT-02",
+      "source_file": "docs/AAHANA_50_ISOLATED_DAILY_ASSIGNMENTS_2026-12-10.md",
+      "source_line": 56,
+      "carryover_status": "unreviewed_candidate",
+      "original_fields": {
+        "Stable ID": "AGENT-02",
+        "Workstream": "Aahana self-build",
+        "Owner": "Aahana engineering agent",
+        "Priority": "P0",
+        "Measurable acceptance criteria": "Planner emits exactly 50 date-scoped deduplicated proposals and rejects protected/conflicting paths.",
+        "Dependencies / conflict key": "AGENT-01; conflict:task-planner",
+        "Status": "in progress",
+        "Branch / PR / commit": "Planner expansion PR #457 and ten-workstream policy PR #484 merged to main; production commit `7bec1aaeb94df1478303ca0bc156a93d2d23d7e2`.",
+        "Exact-head test/build evidence": "Main production build READY; repository tests enforce exactly 50 proposals, ten founder workstreams and read-only protected scopes.",
+        "Remaining blocker": "In-product durable persistence/claim/lease/execution proof absent; isolated worker database unavailable.",
+        "Next action": "Keep worker disabled; verify durable lifecycle in isolated environment before activation."
+      }
+    },
+    {
+      "legacy_id": "AGENT-03",
+      "source_file": "docs/AAHANA_50_ISOLATED_DAILY_ASSIGNMENTS_2026-12-10.md",
+      "source_line": 57,
+      "carryover_status": "unreviewed_candidate",
+      "original_fields": {
+        "Stable ID": "AGENT-03",
+        "Workstream": "Aahana self-build",
+        "Owner": "Aahana engineering agent",
+        "Priority": "P1",
+        "Measurable acceptance criteria": "Task report separates proposed, persisted, claimed, executed, reviewed and verified states with evidence links.",
+        "Dependencies / conflict key": "AGENT-01; conflict:task-report",
+        "Status": "queued",
+        "Branch / PR / commit": "—",
+        "Exact-head test/build evidence": "Not started; no exact-head run",
+        "Remaining blocker": "No verified in-product worker logs",
+        "Next action": "Implement report formatter tests"
+      }
+    },
+    {
+      "legacy_id": "FLOW-02",
+      "source_file": "docs/AAHANA_50_ISOLATED_DAILY_ASSIGNMENTS_2026-12-10.md",
+      "source_line": 58,
+      "carryover_status": "unreviewed_candidate",
+      "original_fields": {
+        "Stable ID": "FLOW-02",
+        "Workstream": "Aahana Flow",
+        "Owner": "Aahana engineering agent",
+        "Priority": "P0",
+        "Measurable acceptance criteria": "Only authenticated owner/authorized reviewer can decide approval for exact workflow revision; forged client decisions fail.",
+        "Dependencies / conflict key": "FLOW-01; conflict:flow-approval",
+        "Status": "blocked",
+        "Branch / PR / commit": "PR #468 integrated fail-closed owner self-approval migration and PostgreSQL regression; exact head `0879a6bec305e0192d40714c1d546b99074bad93`.",
+        "Exact-head test/build evidence": "Exact-head PostgreSQL 16 regression `48818470911`, Flow/Shield quality gate `48818470907` and self-development checks `48818470916` all SUCCESS.",
+        "Remaining blocker": "Production migration not applied; independent reviewer identity/authorization and migration lineage remain unresolved; no authenticated two-account acceptance.",
+        "Next action": "Keep fail-closed and review-only; obtain explicit migration approval and complete independent reviewer integration before enabling decisions."
+      }
+    },
+    {
+      "legacy_id": "FLOW-03",
+      "source_file": "docs/AAHANA_50_ISOLATED_DAILY_ASSIGNMENTS_2026-12-10.md",
+      "source_line": 59,
+      "carryover_status": "unreviewed_candidate",
+      "original_fields": {
+        "Stable ID": "FLOW-03",
+        "Workstream": "Aahana Flow",
+        "Owner": "Aahana engineering agent",
+        "Priority": "P1",
+        "Measurable acceptance criteria": "Run/event lifecycle is durable, tenant-scoped and concurrency-safe with idempotent transitions.",
+        "Dependencies / conflict key": "FLOW-02; conflict:flow-persistence",
+        "Status": "blocked",
+        "Branch / PR / commit": "—",
+        "Exact-head test/build evidence": "Not started; no exact-head run",
+        "Remaining blocker": "No approved schema/RLS migration",
+        "Next action": "Implement pure repository contract tests"
+      }
+    },
+    {
+      "legacy_id": "FLOW-04",
+      "source_file": "docs/AAHANA_50_ISOLATED_DAILY_ASSIGNMENTS_2026-12-10.md",
+      "source_line": 60,
+      "carryover_status": "unreviewed_candidate",
+      "original_fields": {
+        "Stable ID": "FLOW-04",
+        "Workstream": "Aahana Flow",
+        "Owner": "Aahana engineering agent",
+        "Priority": "P1",
+        "Measurable acceptance criteria": "Integration scope preview displays least-privilege scopes and refuses unapproved scopes.",
+        "Dependencies / conflict key": "FLOW-02; conflict:flow-integrations",
+        "Status": "in progress",
+        "Branch / PR / commit": "PR #455 (reported)",
+        "Exact-head test/build evidence": "Exact-head CI refresh required",
+        "Remaining blocker": "No external integration execution authorized",
+        "Next action": "Audit scope contract and tests"
+      }
+    },
+    {
+      "legacy_id": "SHIELD-02",
+      "source_file": "docs/AAHANA_50_ISOLATED_DAILY_ASSIGNMENTS_2026-12-10.md",
+      "source_line": 61,
+      "carryover_status": "unreviewed_candidate",
+      "original_fields": {
+        "Stable ID": "SHIELD-02",
+        "Workstream": "Aahana Shield",
+        "Owner": "Aahana engineering agent",
+        "Priority": "P0",
+        "Measurable acceptance criteria": "Tenant and actor identity originate only from verified server session; cross-tenant reads return no data.",
+        "Dependencies / conflict key": "SHIELD-01; conflict:shield-identity",
+        "Status": "blocked",
+        "Branch / PR / commit": "—",
+        "Exact-head test/build evidence": "Not started; no exact-head run",
+        "Remaining blocker": "Trusted server identity integration not proven",
+        "Next action": "Map routes and add negative authorization tests"
+      }
+    },
+    {
+      "legacy_id": "SHIELD-03",
+      "source_file": "docs/AAHANA_50_ISOLATED_DAILY_ASSIGNMENTS_2026-12-10.md",
+      "source_line": 62,
+      "carryover_status": "unreviewed_candidate",
+      "original_fields": {
+        "Stable ID": "SHIELD-03",
+        "Workstream": "Aahana Shield",
+        "Owner": "Aahana engineering agent",
+        "Priority": "P1",
+        "Measurable acceptance criteria": "Security events persist durably with immutable evidence, dedupe and tenant filtering.",
+        "Dependencies / conflict key": "SHIELD-02; conflict:shield-events",
+        "Status": "blocked",
+        "Branch / PR / commit": "PR #438 domain contract only",
+        "Exact-head test/build evidence": "Exact-head gate success #48284586912",
+        "Remaining blocker": "No durable event store or migration approval",
+        "Next action": "Define repository adapter contract only"
+      }
+    },
+    {
+      "legacy_id": "SHIELD-04",
+      "source_file": "docs/AAHANA_50_ISOLATED_DAILY_ASSIGNMENTS_2026-12-10.md",
+      "source_line": 63,
+      "carryover_status": "unreviewed_candidate",
+      "original_fields": {
+        "Stable ID": "SHIELD-04",
+        "Workstream": "Aahana Shield",
+        "Owner": "Aahana engineering agent",
+        "Priority": "P1",
+        "Measurable acceptance criteria": "Incident lifecycle enforces monotonic review transitions and reviewer evidence requirements.",
+        "Dependencies / conflict key": "SHIELD-01; conflict:shield-incidents",
+        "Status": "in progress",
+        "Branch / PR / commit": "PR #438 domain contract",
+        "Exact-head test/build evidence": "Exact-head gate success #48284586912",
+        "Remaining blocker": "Authenticated reviewer identity not integrated",
+        "Next action": "Recheck lifecycle tests"
+      }
+    },
+    {
+      "legacy_id": "FILES-01",
+      "source_file": "docs/AAHANA_50_ISOLATED_DAILY_ASSIGNMENTS_2026-12-10.md",
+      "source_line": 64,
+      "carryover_status": "unreviewed_candidate",
+      "original_fields": {
+        "Stable ID": "FILES-01",
+        "Workstream": "Files and documents",
+        "Owner": "Aahana engineering agent",
+        "Priority": "P0",
+        "Measurable acceptance criteria": "Every uploaded file has bounded size/type validation and deterministic rejection cases.",
+        "Dependencies / conflict key": "conflict:file-ingest",
+        "Status": "in progress",
+        "Branch / PR / commit": "PR #450 (reported)",
+        "Exact-head test/build evidence": "Exact-head CI refresh required",
+        "Remaining blocker": "Two-account authenticated storage acceptance missing",
+        "Next action": "Recheck PR #450"
+      }
+    },
+    {
+      "legacy_id": "FILES-02",
+      "source_file": "docs/AAHANA_50_ISOLATED_DAILY_ASSIGNMENTS_2026-12-10.md",
+      "source_line": 65,
+      "carryover_status": "unreviewed_candidate",
+      "original_fields": {
+        "Stable ID": "FILES-02",
+        "Workstream": "Files and documents",
+        "Owner": "Aahana engineering agent",
+        "Priority": "P1",
+        "Measurable acceptance criteria": "PDF extraction caps pages, text and time; malformed/encrypted PDFs fail safely.",
+        "Dependencies / conflict key": "FILES-01; conflict:pdf-parser",
+        "Status": "in progress",
+        "Branch / PR / commit": "PR #451 (reported)",
+        "Exact-head test/build evidence": "Exact-head CI refresh required",
+        "Remaining blocker": "Large PDF and owner isolation tests outstanding",
+        "Next action": "Recheck PR #451"
+      }
+    },
+    {
+      "legacy_id": "FILES-03",
+      "source_file": "docs/AAHANA_50_ISOLATED_DAILY_ASSIGNMENTS_2026-12-10.md",
+      "source_line": 66,
+      "carryover_status": "unreviewed_candidate",
+      "original_fields": {
+        "Stable ID": "FILES-03",
+        "Workstream": "Files and documents",
+        "Owner": "Aahana engineering agent",
+        "Priority": "P1",
+        "Measurable acceptance criteria": "DOCX/XLSX parsing preserves tables/sheets and rejects corrupt archives without unbounded expansion.",
+        "Dependencies / conflict key": "FILES-01; conflict:office-parser",
+        "Status": "queued",
+        "Branch / PR / commit": "—",
+        "Exact-head test/build evidence": "Not started; no exact-head run",
+        "Remaining blocker": "Format-specific runtime evidence missing",
+        "Next action": "Audit parsers and add fixtures"
+      }
+    },
+    {
+      "legacy_id": "VOICE-02",
+      "source_file": "docs/AAHANA_50_ISOLATED_DAILY_ASSIGNMENTS_2026-12-10.md",
+      "source_line": 67,
+      "carryover_status": "unreviewed_candidate",
+      "original_fields": {
+        "Stable ID": "VOICE-02",
+        "Workstream": "Multilingual and voice",
+        "Owner": "Aahana engineering agent",
+        "Priority": "P1",
+        "Measurable acceptance criteria": "Transliteration round-trip preserves user-visible text and marks uncertain conversions.",
+        "Dependencies / conflict key": "VOICE-01; conflict:transliteration",
+        "Status": "queued",
+        "Branch / PR / commit": "—",
+        "Exact-head test/build evidence": "Not started; no exact-head run",
+        "Remaining blocker": "Language-specific quality requires human review",
+        "Next action": "Define deterministic helper tests"
+      }
+    },
+    {
+      "legacy_id": "VOICE-03",
+      "source_file": "docs/AAHANA_50_ISOLATED_DAILY_ASSIGNMENTS_2026-12-10.md",
+      "source_line": 68,
+      "carryover_status": "unreviewed_candidate",
+      "original_fields": {
+        "Stable ID": "VOICE-03",
+        "Workstream": "Multilingual and voice",
+        "Owner": "Aahana engineering agent",
+        "Priority": "P1",
+        "Measurable acceptance criteria": "Speech stream handles interruption, cancel and duplicate final events without double playback.",
+        "Dependencies / conflict key": "VOICE-04; conflict:speech-stream",
+        "Status": "in progress",
+        "Branch / PR / commit": "PR #444 (reported)",
+        "Exact-head test/build evidence": "Exact-head CI refresh required",
+        "Remaining blocker": "Authenticated device speech acceptance outstanding",
+        "Next action": "Recheck PR #444"
+      }
+    },
+    {
+      "legacy_id": "ASSIST-01",
+      "source_file": "docs/AAHANA_50_ISOLATED_DAILY_ASSIGNMENTS_2026-12-10.md",
+      "source_line": 69,
+      "carryover_status": "unreviewed_candidate",
+      "original_fields": {
+        "Stable ID": "ASSIST-01",
+        "Workstream": "Assistance experience",
+        "Owner": "Aahana engineering agent",
+        "Priority": "P1",
+        "Measurable acceptance criteria": "Top-level navigation exposes only Assistance and Student; nested tools remain within Assistance.",
+        "Dependencies / conflict key": "conflict:assistance-nav",
+        "Status": "in progress",
+        "Branch / PR / commit": "PR #439 related workspace only",
+        "Exact-head test/build evidence": "Exact-head tests required",
+        "Remaining blocker": "Student Mode protected; verify no route/layout edits",
+        "Next action": "Audit nav tree and route tests"
+      }
+    },
+    {
+      "legacy_id": "ASSIST-02",
+      "source_file": "docs/AAHANA_50_ISOLATED_DAILY_ASSIGNMENTS_2026-12-10.md",
+      "source_line": 70,
+      "carryover_status": "unreviewed_candidate",
+      "original_fields": {
+        "Stable ID": "ASSIST-02",
+        "Workstream": "Assistance experience",
+        "Owner": "Aahana engineering agent",
+        "Priority": "P1",
+        "Measurable acceptance criteria": "Post-login handoff avoids full reload while preserving verified session and redirect safety.",
+        "Dependencies / conflict key": "conflict:login-handoff",
+        "Status": "in progress",
+        "Branch / PR / commit": "PR #463",
+        "Exact-head test/build evidence": "Exact-head workflows success #48507503703/#48507503774/#48507503852",
+        "Remaining blocker": "Authenticated cold/warm browser timings outstanding",
+        "Next action": "Recheck current head and measure"
+      }
+    },
+    {
+      "legacy_id": "UNIVERSE-01",
+      "source_file": "docs/AAHANA_50_ISOLATED_DAILY_ASSIGNMENTS_2026-12-10.md",
+      "source_line": 71,
+      "carryover_status": "unreviewed_candidate",
+      "original_fields": {
+        "Stable ID": "UNIVERSE-01",
+        "Workstream": "Universe",
+        "Owner": "Aahana engineering agent",
+        "Priority": "P0",
+        "Measurable acceptance criteria": "Starfield has visible multi-depth layers at desktop/mobile with no clipped or invisible points.",
+        "Dependencies / conflict key": "conflict:universe-renderer",
+        "Status": "in progress",
+        "Branch / PR / commit": "PR #464 / head 540d89e73481c79a3afad7fb66604413b6bf69eb",
+        "Exact-head test/build evidence": "GitHub push validation #48721172295 and pull-request validation #48721179750 succeeded; exact-head Preview READY",
+        "Remaining blocker": "Authenticated desktop/mobile visual QA and low-power frame-pacing evidence still missing",
+        "Next action": "Complete visual acceptance; do not promote without it"
+      }
+    },
+    {
+      "legacy_id": "UNIVERSE-02",
+      "source_file": "docs/AAHANA_50_ISOLATED_DAILY_ASSIGNMENTS_2026-12-10.md",
+      "source_line": 72,
+      "carryover_status": "unreviewed_candidate",
+      "original_fields": {
+        "Stable ID": "UNIVERSE-02",
+        "Workstream": "Universe",
+        "Owner": "Aahana engineering agent",
+        "Priority": "P0",
+        "Measurable acceptance criteria": "Planet distribution has unique positions/scales and no unintended overlap or duplicate clustering.",
+        "Dependencies / conflict key": "UNIVERSE-01; conflict:universe-layout",
+        "Status": "queued",
+        "Branch / PR / commit": "—",
+        "Exact-head test/build evidence": "Not started; no exact-head run",
+        "Remaining blocker": "No current visual baseline captured",
+        "Next action": "Audit procedural placement and add deterministic geometry tests"
+      }
+    },
+    {
+      "legacy_id": "SIGNIN-01",
+      "source_file": "docs/AAHANA_50_ISOLATED_DAILY_ASSIGNMENTS_2026-12-10.md",
+      "source_line": 73,
+      "carryover_status": "unreviewed_candidate",
+      "original_fields": {
+        "Stable ID": "SIGNIN-01",
+        "Workstream": "Sign-in and account journeys",
+        "Owner": "Aahana engineering agent",
+        "Priority": "P0",
+        "Measurable acceptance criteria": "Login rejects invalid credentials safely and routes only after verified session state.",
+        "Dependencies / conflict key": "conflict:auth-login",
+        "Status": "in progress",
+        "Branch / PR / commit": "PR #463 related",
+        "Exact-head test/build evidence": "Three exact-head workflows success reported",
+        "Remaining blocker": "Authenticated browser acceptance outstanding",
+        "Next action": "Recheck login path and session tests"
+      }
+    },
+    {
+      "legacy_id": "SIGNIN-02",
+      "source_file": "docs/AAHANA_50_ISOLATED_DAILY_ASSIGNMENTS_2026-12-10.md",
+      "source_line": 74,
+      "carryover_status": "unreviewed_candidate",
+      "original_fields": {
+        "Stable ID": "SIGNIN-02",
+        "Workstream": "Sign-in and account journeys",
+        "Owner": "Aahana engineering agent",
+        "Priority": "P1",
+        "Measurable acceptance criteria": "Auth callback handles missing/expired code, provider error and replay without leaking tokens.",
+        "Dependencies / conflict key": "conflict:auth-callback",
+        "Status": "in progress",
+        "Branch / PR / commit": "PR #441 (reported)",
+        "Exact-head test/build evidence": "Exact-head CI refresh required",
+        "Remaining blocker": "Browser callback matrix outstanding",
+        "Next action": "Recheck PR #441"
+      }
+    },
+    {
+      "legacy_id": "CORE-06",
+      "source_file": "docs/AAHANA_NEXT_50_QUEUED_ASSIGNMENTS.md",
+      "source_line": 12,
+      "carryover_status": "unreviewed_candidate",
+      "original_fields": {
+        "Stable ID": "CORE-06",
+        "Workstream": "Core Assistant",
+        "Owner": "Aahana engineering agent",
+        "Priority": "P1",
+        "Measurable acceptance criteria": "Assistant answers that rely on retrieved sources preserve source-to-claim references; unsupported claims are explicitly marked and citation links are validated.",
+        "Dependencies / conflict key": "CORE-01; conflict:answer-provenance",
+        "Status": "queued",
+        "Branch / PR / commit": "—",
+        "Exact-head test/build evidence": "Not started",
+        "Remaining blocker": "Authenticated retrieval corpus and browser acceptance",
+        "Next action": "Audit retrieval/citation pipeline and define fixtures"
+      }
+    },
+    {
+      "legacy_id": "CORE-07",
+      "source_file": "docs/AAHANA_NEXT_50_QUEUED_ASSIGNMENTS.md",
+      "source_line": 13,
+      "carryover_status": "unreviewed_candidate",
+      "original_fields": {
+        "Stable ID": "CORE-07",
+        "Workstream": "Core Assistant",
+        "Owner": "Aahana engineering agent",
+        "Priority": "P1",
+        "Measurable acceptance criteria": "Long conversations compact deterministically while preserving pinned user constraints, unresolved tasks and source references; tests prove no cross-conversation leakage.",
+        "Dependencies / conflict key": "CORE-05; conflict:context-compaction",
+        "Status": "queued",
+        "Branch / PR / commit": "—",
+        "Exact-head test/build evidence": "Not started",
+        "Remaining blocker": "Context policy and multi-session test fixtures",
+        "Next action": "Map conversation context assembly and write invariants"
+      }
+    },
+    {
+      "legacy_id": "CORE-08",
+      "source_file": "docs/AAHANA_NEXT_50_QUEUED_ASSIGNMENTS.md",
+      "source_line": 14,
+      "carryover_status": "unreviewed_candidate",
+      "original_fields": {
+        "Stable ID": "CORE-08",
+        "Workstream": "Core Assistant",
+        "Owner": "Aahana engineering agent",
+        "Priority": "P1",
+        "Measurable acceptance criteria": "Tool calls enforce per-tool deadlines, bounded retries and cancellation propagation; timed-out calls cannot append late results to a closed turn.",
+        "Dependencies / conflict key": "CORE-04; conflict:tool-lifecycle",
+        "Status": "queued",
+        "Branch / PR / commit": "—",
+        "Exact-head test/build evidence": "Not started",
+        "Remaining blocker": "Tool adapter inventory and deterministic fake tools",
+        "Next action": "Audit tool invocation lifecycle and add timeout tests"
+      }
+    },
+    {
+      "legacy_id": "CORE-09",
+      "source_file": "docs/AAHANA_NEXT_50_QUEUED_ASSIGNMENTS.md",
+      "source_line": 15,
+      "carryover_status": "unreviewed_candidate",
+      "original_fields": {
+        "Stable ID": "CORE-09",
+        "Workstream": "Core Assistant",
+        "Owner": "Aahana engineering agent",
+        "Priority": "P2",
+        "Measurable acceptance criteria": "Provider/model capability metadata is validated centrally; unsupported modalities and parameter combinations fail before provider invocation.",
+        "Dependencies / conflict key": "CORE-04; conflict:model-capabilities",
+        "Status": "queued",
+        "Branch / PR / commit": "—",
+        "Exact-head test/build evidence": "Not started",
+        "Remaining blocker": "Current provider registry and mock coverage",
+        "Next action": "Inventory provider adapters and define capability matrix"
+      }
+    },
+    {
+      "legacy_id": "CORE-10",
+      "source_file": "docs/AAHANA_NEXT_50_QUEUED_ASSIGNMENTS.md",
+      "source_line": 16,
+      "carryover_status": "unreviewed_candidate",
+      "original_fields": {
+        "Stable ID": "CORE-10",
+        "Workstream": "Core Assistant",
+        "Owner": "Aahana engineering agent",
+        "Priority": "P0",
+        "Measurable acceptance criteria": "Untrusted retrieved text and tool output cannot override system/developer policy; adversarial fixtures prove instruction/data separation and safe refusal paths.",
+        "Dependencies / conflict key": "CORE-04; conflict:prompt-injection-boundary",
+        "Status": "queued",
+        "Branch / PR / commit": "—",
+        "Exact-head test/build evidence": "Not started",
+        "Remaining blocker": "Threat model and representative fixtures",
+        "Next action": "Trace trust boundaries and add offline adversarial tests"
+      }
+    },
+    {
+      "legacy_id": "CREATIVE-06",
+      "source_file": "docs/AAHANA_NEXT_50_QUEUED_ASSIGNMENTS.md",
+      "source_line": 17,
+      "carryover_status": "unreviewed_candidate",
+      "original_fields": {
+        "Stable ID": "CREATIVE-06",
+        "Workstream": "Creative Intelligence",
+        "Owner": "Aahana engineering agent",
+        "Priority": "P1",
+        "Measurable acceptance criteria": "Multi-asset creative projects retain immutable input/output lineage, edit parameters and artifact hashes across revisions.",
+        "Dependencies / conflict key": "CREATIVE-04; conflict:creative-lineage",
+        "Status": "queued",
+        "Branch / PR / commit": "—",
+        "Exact-head test/build evidence": "Not started",
+        "Remaining blocker": "Owner-scoped artifact store and approved metadata schema",
+        "Next action": "Map artifact persistence and define lineage contract"
+      }
+    },
+    {
+      "legacy_id": "CREATIVE-07",
+      "source_file": "docs/AAHANA_NEXT_50_QUEUED_ASSIGNMENTS.md",
+      "source_line": 18,
+      "carryover_status": "unreviewed_candidate",
+      "original_fields": {
+        "Stable ID": "CREATIVE-07",
+        "Workstream": "Creative Intelligence",
+        "Owner": "Aahana engineering agent",
+        "Priority": "P1",
+        "Measurable acceptance criteria": "Synthetic video fixtures detect discontinuous timestamps, missing frames, invalid duration and inconsistent dimensions without claiming perceptual quality.",
+        "Dependencies / conflict key": "CREATIVE-03; conflict:video-integrity",
+        "Status": "queued",
+        "Branch / PR / commit": "—",
+        "Exact-head test/build evidence": "Not started",
+        "Remaining blocker": "Deterministic video fixture corpus",
+        "Next action": "Audit video artifact validators and add offline fixtures"
+      }
+    },
+    {
+      "legacy_id": "CREATIVE-08",
+      "source_file": "docs/AAHANA_NEXT_50_QUEUED_ASSIGNMENTS.md",
+      "source_line": 19,
+      "carryover_status": "unreviewed_candidate",
+      "original_fields": {
+        "Stable ID": "CREATIVE-08",
+        "Workstream": "Creative Intelligence",
+        "Owner": "Aahana engineering agent",
+        "Priority": "P2",
+        "Measurable acceptance criteria": "Image/video request options are checked against a typed output specification; unsupported aspect ratios, durations and formats are rejected before paid provider calls.",
+        "Dependencies / conflict key": "CREATIVE-05; conflict:generation-spec",
+        "Status": "queued",
+        "Branch / PR / commit": "—",
+        "Exact-head test/build evidence": "Not started",
+        "Remaining blocker": "Provider capability matrix; no paid calls",
+        "Next action": "Define request/output schema and mocked rejection tests"
+      }
+    },
+    {
+      "legacy_id": "CREATIVE-09",
+      "source_file": "docs/AAHANA_NEXT_50_QUEUED_ASSIGNMENTS.md",
+      "source_line": 20,
+      "carryover_status": "unreviewed_candidate",
+      "original_fields": {
+        "Stable ID": "CREATIVE-09",
+        "Workstream": "Creative Intelligence",
+        "Owner": "Aahana engineering agent",
+        "Priority": "P1",
+        "Measurable acceptance criteria": "Cancelling a creative job releases local resources, marks terminal state once and prevents late provider callbacks from overwriting cancellation.",
+        "Dependencies / conflict key": "CREATIVE-03; conflict:creative-cancel",
+        "Status": "queued",
+        "Branch / PR / commit": "—",
+        "Exact-head test/build evidence": "Not started",
+        "Remaining blocker": "Durable job adapter and deterministic callback harness",
+        "Next action": "Trace cancellation path and add race-condition tests"
+      }
+    },
+    {
+      "legacy_id": "CREATIVE-10",
+      "source_file": "docs/AAHANA_NEXT_50_QUEUED_ASSIGNMENTS.md",
+      "source_line": 21,
+      "carryover_status": "unreviewed_candidate",
+      "original_fields": {
+        "Stable ID": "CREATIVE-10",
+        "Workstream": "Creative Intelligence",
+        "Owner": "Aahana engineering agent",
+        "Priority": "P2",
+        "Measurable acceptance criteria": "Generated media library entries expose meaningful title, media type, dimensions/duration and accessible descriptions without inventing metadata.",
+        "Dependencies / conflict key": "CREATIVE-04; conflict:creative-library-metadata",
+        "Status": "queued",
+        "Branch / PR / commit": "—",
+        "Exact-head test/build evidence": "Not started",
+        "Remaining blocker": "Artifact metadata contract and UI accessibility review",
+        "Next action": "Audit creative library cards and write component tests"
+      }
+    },
+    {
+      "legacy_id": "AGENT-06",
+      "source_file": "docs/AAHANA_NEXT_50_QUEUED_ASSIGNMENTS.md",
+      "source_line": 22,
+      "carryover_status": "unreviewed_candidate",
+      "original_fields": {
+        "Stable ID": "AGENT-06",
+        "Workstream": "Aahana self-build",
+        "Owner": "Aahana engineering agent",
+        "Priority": "P0",
+        "Measurable acceptance criteria": "Owner-review screen shows exact changed paths, diff summary, test evidence and protected-path violations; approval is impossible when evidence is stale or incomplete.",
+        "Dependencies / conflict key": "AGENT-05; conflict:draft-review-ui",
+        "Status": "queued",
+        "Branch / PR / commit": "—",
+        "Exact-head test/build evidence": "Not started",
+        "Remaining blocker": "Authenticated reviewer identity and draft-change persistence",
+        "Next action": "Audit current draft review path and define fail-closed states"
+      }
+    },
+    {
+      "legacy_id": "AGENT-07",
+      "source_file": "docs/AAHANA_NEXT_50_QUEUED_ASSIGNMENTS.md",
+      "source_line": 23,
+      "carryover_status": "unreviewed_candidate",
+      "original_fields": {
+        "Stable ID": "AGENT-07",
+        "Workstream": "Aahana self-build",
+        "Owner": "Aahana engineering agent",
+        "Priority": "P1",
+        "Measurable acceptance criteria": "Every worker task records a reproducible sandbox manifest (runtime, dependency lock hash, allowed paths and resource limits) and rejects manifest drift.",
+        "Dependencies / conflict key": "AGENT-05; conflict:sandbox-manifest",
+        "Status": "queued",
+        "Branch / PR / commit": "—",
+        "Exact-head test/build evidence": "Not started",
+        "Remaining blocker": "Isolated sandbox runtime and artifact retention",
+        "Next action": "Define manifest schema and deterministic validation tests"
+      }
+    },
+    {
+      "legacy_id": "AGENT-08",
+      "source_file": "docs/AAHANA_NEXT_50_QUEUED_ASSIGNMENTS.md",
+      "source_line": 24,
+      "carryover_status": "unreviewed_candidate",
+      "original_fields": {
+        "Stable ID": "AGENT-08",
+        "Workstream": "Aahana self-build",
+        "Owner": "Aahana engineering agent",
+        "Priority": "P1",
+        "Measurable acceptance criteria": "Task lifecycle audit events form a verifiable append-only sequence with actor, task, transition, timestamp and evidence hash; tampering is detectable.",
+        "Dependencies / conflict key": "AGENT-03; conflict:worker-audit-chain",
+        "Status": "queued",
+        "Branch / PR / commit": "—",
+        "Exact-head test/build evidence": "Not started",
+        "Remaining blocker": "Durable audit store and trusted server identity",
+        "Next action": "Specify event envelope and pure hash-chain tests"
+      }
+    },
+    {
+      "legacy_id": "AGENT-09",
+      "source_file": "docs/AAHANA_NEXT_50_QUEUED_ASSIGNMENTS.md",
+      "source_line": 25,
+      "carryover_status": "unreviewed_candidate",
+      "original_fields": {
+        "Stable ID": "AGENT-09",
+        "Workstream": "Aahana self-build",
+        "Owner": "Aahana engineering agent",
+        "Priority": "P2",
+        "Measurable acceptance criteria": "Scheduler orders ready tasks by dependency, priority and conflict key; tasks with overlapping write scopes cannot execute concurrently.",
+        "Dependencies / conflict key": "AGENT-02; conflict:worker-scheduler",
+        "Status": "queued",
+        "Branch / PR / commit": "—",
+        "Exact-head test/build evidence": "Not started",
+        "Remaining blocker": "Canonical dependency graph and worker lease proof",
+        "Next action": "Build deterministic scheduler fixtures and conflict tests"
+      }
+    },
+    {
+      "legacy_id": "AGENT-10",
+      "source_file": "docs/AAHANA_NEXT_50_QUEUED_ASSIGNMENTS.md",
+      "source_line": 26,
+      "carryover_status": "unreviewed_candidate",
+      "original_fields": {
+        "Stable ID": "AGENT-10",
+        "Workstream": "Aahana self-build",
+        "Owner": "Aahana engineering agent",
+        "Priority": "P1",
+        "Measurable acceptance criteria": "Worker exposes bounded execution budgets, pause/kill switch and safe drain semantics; stopping a worker prevents new claims and safely releases unstarted work.",
+        "Dependencies / conflict key": "AGENT-04; conflict:worker-control-plane",
+        "Status": "queued",
+        "Branch / PR / commit": "—",
+        "Exact-head test/build evidence": "Not started",
+        "Remaining blocker": "Verified worker lifecycle and operator authorization",
+        "Next action": "Audit worker controls and add state-transition tests"
+      }
+    },
+    {
+      "legacy_id": "FLOW-06",
+      "source_file": "docs/AAHANA_NEXT_50_QUEUED_ASSIGNMENTS.md",
+      "source_line": 27,
+      "carryover_status": "unreviewed_candidate",
+      "original_fields": {
+        "Stable ID": "FLOW-06",
+        "Workstream": "Aahana Flow",
+        "Owner": "Aahana engineering agent",
+        "Priority": "P1",
+        "Measurable acceptance criteria": "Workflow graph schema is versioned and validates node types, edges, cycles and required inputs before dry-run; invalid graphs never create runs.",
+        "Dependencies / conflict key": "FLOW-01; conflict:flow-graph-schema",
+        "Status": "queued",
+        "Branch / PR / commit": "—",
+        "Exact-head test/build evidence": "Not started",
+        "Remaining blocker": "Stable node catalog and schema ownership",
+        "Next action": "Inventory builder graph model and add schema fixtures"
+      }
+    },
+    {
+      "legacy_id": "FLOW-07",
+      "source_file": "docs/AAHANA_NEXT_50_QUEUED_ASSIGNMENTS.md",
+      "source_line": 28,
+      "carryover_status": "unreviewed_candidate",
+      "original_fields": {
+        "Stable ID": "FLOW-07",
+        "Workstream": "Aahana Flow",
+        "Owner": "Aahana engineering agent",
+        "Priority": "P1",
+        "Measurable acceptance criteria": "Dry-run preview shows the data shape and affected records using synthetic/redacted values only; preview cannot invoke external integrations.",
+        "Dependencies / conflict key": "FLOW-01; conflict:flow-dry-run-preview",
+        "Status": "queued",
+        "Branch / PR / commit": "—",
+        "Exact-head test/build evidence": "Not started",
+        "Remaining blocker": "Approved synthetic fixtures and UI route coverage",
+        "Next action": "Define preview contract and prove no side effects"
+      }
+    },
+    {
+      "legacy_id": "FLOW-08",
+      "source_file": "docs/AAHANA_NEXT_50_QUEUED_ASSIGNMENTS.md",
+      "source_line": 29,
+      "carryover_status": "unreviewed_candidate",
+      "original_fields": {
+        "Stable ID": "FLOW-08",
+        "Workstream": "Aahana Flow",
+        "Owner": "Aahana engineering agent",
+        "Priority": "P0",
+        "Measurable acceptance criteria": "Approval expires on revision change, expiry or revocation; a decision for one workflow revision cannot authorize a different revision.",
+        "Dependencies / conflict key": "FLOW-02; conflict:flow-approval-version",
+        "Status": "queued",
+        "Branch / PR / commit": "—",
+        "Exact-head test/build evidence": "Not started",
+        "Remaining blocker": "Independent reviewer identity and safe migration lineage",
+        "Next action": "Add pure revision-bound approval tests"
+      }
+    },
+    {
+      "legacy_id": "FLOW-09",
+      "source_file": "docs/AAHANA_NEXT_50_QUEUED_ASSIGNMENTS.md",
+      "source_line": 30,
+      "carryover_status": "unreviewed_candidate",
+      "original_fields": {
+        "Stable ID": "FLOW-09",
+        "Workstream": "Aahana Flow",
+        "Owner": "Aahana engineering agent",
+        "Priority": "P1",
+        "Measurable acceptance criteria": "Integration credential references are tenant-scoped and never expose secret material to browser payloads, logs or workflow exports.",
+        "Dependencies / conflict key": "FLOW-04; conflict:flow-credential-reference",
+        "Status": "queued",
+        "Branch / PR / commit": "—",
+        "Exact-head test/build evidence": "Not started",
+        "Remaining blocker": "Server-side credential vault and consent model",
+        "Next action": "Map integration settings and add redaction contract tests"
+      }
+    },
+    {
+      "legacy_id": "FLOW-10",
+      "source_file": "docs/AAHANA_NEXT_50_QUEUED_ASSIGNMENTS.md",
+      "source_line": 31,
+      "carryover_status": "unreviewed_candidate",
+      "original_fields": {
+        "Stable ID": "FLOW-10",
+        "Workstream": "Aahana Flow",
+        "Owner": "Aahana engineering agent",
+        "Priority": "P2",
+        "Measurable acceptance criteria": "Dry-run lifecycle handles user cancellation, execution timeout and retry exhaustion with monotonic states and an auditable terminal reason.",
+        "Dependencies / conflict key": "FLOW-03; conflict:flow-run-terminal-state",
+        "Status": "queued",
+        "Branch / PR / commit": "—",
+        "Exact-head test/build evidence": "Not started",
+        "Remaining blocker": "Durable run adapter and approved execution semantics",
+        "Next action": "Define terminal state machine and concurrency tests"
+      }
+    },
+    {
+      "legacy_id": "SHIELD-06",
+      "source_file": "docs/AAHANA_NEXT_50_QUEUED_ASSIGNMENTS.md",
+      "source_line": 32,
+      "carryover_status": "unreviewed_candidate",
+      "original_fields": {
+        "Stable ID": "SHIELD-06",
+        "Workstream": "Aahana Shield",
+        "Owner": "Aahana engineering agent",
+        "Priority": "P1",
+        "Measurable acceptance criteria": "Control inventory entries have stable IDs, owner, scope, version and review cadence; stale or unowned controls are visibly distinguished.",
+        "Dependencies / conflict key": "SHIELD-01; conflict:shield-control-inventory",
+        "Status": "queued",
+        "Branch / PR / commit": "—",
+        "Exact-head test/build evidence": "Not started",
+        "Remaining blocker": "Trusted control metadata source",
+        "Next action": "Define inventory schema and deterministic status tests"
+      }
+    },
+    {
+      "legacy_id": "SHIELD-07",
+      "source_file": "docs/AAHANA_NEXT_50_QUEUED_ASSIGNMENTS.md",
+      "source_line": 33,
+      "carryover_status": "unreviewed_candidate",
+      "original_fields": {
+        "Stable ID": "SHIELD-07",
+        "Workstream": "Aahana Shield",
+        "Owner": "Aahana engineering agent",
+        "Priority": "P1",
+        "Measurable acceptance criteria": "Evidence records include collection time, source, expiry/freshness and integrity hash; expired evidence cannot satisfy a current review.",
+        "Dependencies / conflict key": "SHIELD-03; conflict:shield-evidence-freshness",
+        "Status": "queued",
+        "Branch / PR / commit": "—",
+        "Exact-head test/build evidence": "Not started",
+        "Remaining blocker": "Durable evidence store and trusted timestamps",
+        "Next action": "Extend evidence contract and add expiry boundary tests"
+      }
+    },
+    {
+      "legacy_id": "SHIELD-08",
+      "source_file": "docs/AAHANA_NEXT_50_QUEUED_ASSIGNMENTS.md",
+      "source_line": 34,
+      "carryover_status": "unreviewed_candidate",
+      "original_fields": {
+        "Stable ID": "SHIELD-08",
+        "Workstream": "Aahana Shield",
+        "Owner": "Aahana engineering agent",
+        "Priority": "P1",
+        "Measurable acceptance criteria": "Incident timeline preserves event order, source references and reviewer annotations; edits are append-only and detectable.",
+        "Dependencies / conflict key": "SHIELD-04; conflict:shield-incident-timeline",
+        "Status": "queued",
+        "Branch / PR / commit": "—",
+        "Exact-head test/build evidence": "Not started",
+        "Remaining blocker": "Authenticated reviewer identity and durable event store",
+        "Next action": "Define timeline event model and immutability tests"
+      }
+    },
+    {
+      "legacy_id": "SHIELD-09",
+      "source_file": "docs/AAHANA_NEXT_50_QUEUED_ASSIGNMENTS.md",
+      "source_line": 35,
+      "carryover_status": "unreviewed_candidate",
+      "original_fields": {
+        "Stable ID": "SHIELD-09",
+        "Workstream": "Aahana Shield",
+        "Owner": "Aahana engineering agent",
+        "Priority": "P2",
+        "Measurable acceptance criteria": "Risk summary is deterministic and explainable from declared evidence inputs; missing evidence lowers confidence and never silently becomes a pass.",
+        "Dependencies / conflict key": "SHIELD-06; conflict:shield-risk-explanation",
+        "Status": "queued",
+        "Branch / PR / commit": "—",
+        "Exact-head test/build evidence": "Not started",
+        "Remaining blocker": "Approved risk rubric and evidence taxonomy",
+        "Next action": "Draft rubric and add boundary/negative tests"
+      }
+    },
+    {
+      "legacy_id": "SHIELD-10",
+      "source_file": "docs/AAHANA_NEXT_50_QUEUED_ASSIGNMENTS.md",
+      "source_line": 36,
+      "carryover_status": "unreviewed_candidate",
+      "original_fields": {
+        "Stable ID": "SHIELD-10",
+        "Workstream": "Aahana Shield",
+        "Owner": "Aahana engineering agent",
+        "Priority": "P1",
+        "Measurable acceptance criteria": "Restricted evidence export produces a manifest of included records, redactions and hashes and fails closed without server-verified approval.",
+        "Dependencies / conflict key": "SHIELD-05; conflict:shield-export-manifest",
+        "Status": "queued",
+        "Branch / PR / commit": "—",
+        "Exact-head test/build evidence": "Not started",
+        "Remaining blocker": "Approval authority and owner-scoped export adapter",
+        "Next action": "Define export manifest contract and redaction fixtures"
+      }
+    },
+    {
+      "legacy_id": "FILES-06",
+      "source_file": "docs/AAHANA_NEXT_50_QUEUED_ASSIGNMENTS.md",
+      "source_line": 37,
+      "carryover_status": "unreviewed_candidate",
+      "original_fields": {
+        "Stable ID": "FILES-06",
+        "Workstream": "Files and documents",
+        "Owner": "Aahana engineering agent",
+        "Priority": "P2",
+        "Measurable acceptance criteria": "Duplicate uploads are detected by content hash within the same owner scope; cross-owner existence is never disclosed.",
+        "Dependencies / conflict key": "FILES-01; conflict:file-deduplication",
+        "Status": "queued",
+        "Branch / PR / commit": "—",
+        "Exact-head test/build evidence": "Not started",
+        "Remaining blocker": "Owner-scoped metadata index",
+        "Next action": "Define dedupe contract and cross-owner negative tests"
+      }
+    },
+    {
+      "legacy_id": "FILES-07",
+      "source_file": "docs/AAHANA_NEXT_50_QUEUED_ASSIGNMENTS.md",
+      "source_line": 38,
+      "carryover_status": "unreviewed_candidate",
+      "original_fields": {
+        "Stable ID": "FILES-07",
+        "Workstream": "Files and documents",
+        "Owner": "Aahana engineering agent",
+        "Priority": "P1",
+        "Measurable acceptance criteria": "File previews neutralize active content and reject unsafe embedded resources while preserving safe document rendering.",
+        "Dependencies / conflict key": "FILES-01; conflict:file-preview-safety",
+        "Status": "queued",
+        "Branch / PR / commit": "—",
+        "Exact-head test/build evidence": "Not started",
+        "Remaining blocker": "Preview renderer inventory and browser sandbox policy",
+        "Next action": "Audit preview components and add hostile fixture tests"
+      }
+    },
+    {
+      "legacy_id": "FILES-08",
+      "source_file": "docs/AAHANA_NEXT_50_QUEUED_ASSIGNMENTS.md",
+      "source_line": 39,
+      "carryover_status": "unreviewed_candidate",
+      "original_fields": {
+        "Stable ID": "FILES-08",
+        "Workstream": "Files and documents",
+        "Owner": "Aahana engineering agent",
+        "Priority": "P2",
+        "Measurable acceptance criteria": "OCR output records page coordinates, confidence and source-page provenance; low-confidence text is surfaced as uncertain rather than silently corrected.",
+        "Dependencies / conflict key": "FILES-02; conflict:document-ocr",
+        "Status": "queued",
+        "Branch / PR / commit": "—",
+        "Exact-head test/build evidence": "Not started",
+        "Remaining blocker": "OCR engine choice and representative scan fixtures",
+        "Next action": "Inventory OCR support and define adapter-neutral tests"
+      }
+    },
+    {
+      "legacy_id": "FILES-09",
+      "source_file": "docs/AAHANA_NEXT_50_QUEUED_ASSIGNMENTS.md",
+      "source_line": 40,
+      "carryover_status": "unreviewed_candidate",
+      "original_fields": {
+        "Stable ID": "FILES-09",
+        "Workstream": "Files and documents",
+        "Owner": "Aahana engineering agent",
+        "Priority": "P0",
+        "Measurable acceptance criteria": "Archive extraction enforces entry-count, expanded-size, nesting and path-traversal limits; malicious archives fail before writing outside an owner-scoped temp area.",
+        "Dependencies / conflict key": "FILES-01; conflict:archive-extraction",
+        "Status": "queued",
+        "Branch / PR / commit": "—",
+        "Exact-head test/build evidence": "Not started",
+        "Remaining blocker": "Archive parser inventory and isolated temp storage",
+        "Next action": "Audit archive handling and add adversarial archive fixtures"
+      }
+    },
+    {
+      "legacy_id": "FILES-10",
+      "source_file": "docs/AAHANA_NEXT_50_QUEUED_ASSIGNMENTS.md",
+      "source_line": 41,
+      "carryover_status": "unreviewed_candidate",
+      "original_fields": {
+        "Stable ID": "FILES-10",
+        "Workstream": "Files and documents",
+        "Owner": "Aahana engineering agent",
+        "Priority": "P2",
+        "Measurable acceptance criteria": "Supported document export/import round-trips preserve declared text, table and sheet content within documented fidelity limits.",
+        "Dependencies / conflict key": "FILES-03; FILES-05; conflict:document-roundtrip",
+        "Status": "queued",
+        "Branch / PR / commit": "—",
+        "Exact-head test/build evidence": "Not started",
+        "Remaining blocker": "Format-specific fixtures and fidelity rubric",
+        "Next action": "Define round-trip corpus and deterministic comparisons"
+      }
+    },
+    {
+      "legacy_id": "VOICE-06",
+      "source_file": "docs/AAHANA_NEXT_50_QUEUED_ASSIGNMENTS.md",
+      "source_line": 42,
+      "carryover_status": "unreviewed_candidate",
+      "original_fields": {
+        "Stable ID": "VOICE-06",
+        "Workstream": "Multilingual and voice",
+        "Owner": "Aahana engineering agent",
+        "Priority": "P1",
+        "Measurable acceptance criteria": "Streaming speech recognition preserves partial/final ordering, deduplicates final events and discards stale events after cancellation.",
+        "Dependencies / conflict key": "VOICE-03; conflict:asr-stream-order",
+        "Status": "queued",
+        "Branch / PR / commit": "—",
+        "Exact-head test/build evidence": "Not started",
+        "Remaining blocker": "ASR adapter mocks and browser event fixtures",
+        "Next action": "Map speech recognition lifecycle and add race tests"
+      }
+    },
+    {
+      "legacy_id": "VOICE-07",
+      "source_file": "docs/AAHANA_NEXT_50_QUEUED_ASSIGNMENTS.md",
+      "source_line": 43,
+      "carryover_status": "unreviewed_candidate",
+      "original_fields": {
+        "Stable ID": "VOICE-07",
+        "Workstream": "Multilingual and voice",
+        "Owner": "Aahana engineering agent",
+        "Priority": "P2",
+        "Measurable acceptance criteria": "User voice preferences persist per account with accessible preview controls; unavailable voices fall back without changing unrelated settings.",
+        "Dependencies / conflict key": "VOICE-04; conflict:voice-preferences",
+        "Status": "queued",
+        "Branch / PR / commit": "—",
+        "Exact-head test/build evidence": "Not started",
+        "Remaining blocker": "Account preference contract and voice catalogue",
+        "Next action": "Audit preference storage and add fallback tests"
+      }
+    },
+    {
+      "legacy_id": "VOICE-08",
+      "source_file": "docs/AAHANA_NEXT_50_QUEUED_ASSIGNMENTS.md",
+      "source_line": 44,
+      "carryover_status": "unreviewed_candidate",
+      "original_fields": {
+        "Stable ID": "VOICE-08",
+        "Workstream": "Multilingual and voice",
+        "Owner": "Aahana engineering agent",
+        "Priority": "P1",
+        "Measurable acceptance criteria": "Captions remain synchronized with generated speech segments and preserve script, punctuation and segment boundaries in multilingual fixtures.",
+        "Dependencies / conflict key": "VOICE-03; conflict:voice-caption-sync",
+        "Status": "queued",
+        "Branch / PR / commit": "—",
+        "Exact-head test/build evidence": "Not started",
+        "Remaining blocker": "Segment timing contract and synthetic audio fixtures",
+        "Next action": "Define transcript segment model and synchronization tests"
+      }
+    },
+    {
+      "legacy_id": "VOICE-09",
+      "source_file": "docs/AAHANA_NEXT_50_QUEUED_ASSIGNMENTS.md",
+      "source_line": 45,
+      "carryover_status": "unreviewed_candidate",
+      "original_fields": {
+        "Stable ID": "VOICE-09",
+        "Workstream": "Multilingual and voice",
+        "Owner": "Aahana engineering agent",
+        "Priority": "P2",
+        "Measurable acceptance criteria": "Microphone permission denial, device removal and audio-route changes recover to a clear user-controlled state without repeated permission loops.",
+        "Dependencies / conflict key": "VOICE-04; conflict:audio-device-recovery",
+        "Status": "queued",
+        "Branch / PR / commit": "—",
+        "Exact-head test/build evidence": "Not started",
+        "Remaining blocker": "Cross-browser device test matrix",
+        "Next action": "Audit device lifecycle handlers and add state tests"
+      }
+    },
+    {
+      "legacy_id": "VOICE-10",
+      "source_file": "docs/AAHANA_NEXT_50_QUEUED_ASSIGNMENTS.md",
+      "source_line": 46,
+      "carryover_status": "unreviewed_candidate",
+      "original_fields": {
+        "Stable ID": "VOICE-10",
+        "Workstream": "Multilingual and voice",
+        "Owner": "Aahana engineering agent",
+        "Priority": "P2",
+        "Measurable acceptance criteria": "Voice controls expose keyboard-operable start/stop, readable live status and screen-reader announcements without duplicate announcements.",
+        "Dependencies / conflict key": "VOICE-05; conflict:voice-a11y",
+        "Status": "queued",
+        "Branch / PR / commit": "—",
+        "Exact-head test/build evidence": "Not started",
+        "Remaining blocker": "Accessibility component inventory",
+        "Next action": "Add automated accessibility and interaction tests"
+      }
+    },
+    {
+      "legacy_id": "ASSIST-06",
+      "source_file": "docs/AAHANA_NEXT_50_QUEUED_ASSIGNMENTS.md",
+      "source_line": 47,
+      "carryover_status": "unreviewed_candidate",
+      "original_fields": {
+        "Stable ID": "ASSIST-06",
+        "Workstream": "Assistance experience",
+        "Owner": "Aahana engineering agent",
+        "Priority": "P2",
+        "Measurable acceptance criteria": "Modal, popover and route transitions restore keyboard focus to the invoking control and trap focus only while appropriate.",
+        "Dependencies / conflict key": "ASSIST-01; conflict:assistance-focus",
+        "Status": "queued",
+        "Branch / PR / commit": "—",
+        "Exact-head test/build evidence": "Not started",
+        "Remaining blocker": "Shared interaction primitives",
+        "Next action": "Audit focus management and add component tests"
+      }
+    },
+    {
+      "legacy_id": "ASSIST-07",
+      "source_file": "docs/AAHANA_NEXT_50_QUEUED_ASSIGNMENTS.md",
+      "source_line": 48,
+      "carryover_status": "unreviewed_candidate",
+      "original_fields": {
+        "Stable ID": "ASSIST-07",
+        "Workstream": "Assistance experience",
+        "Owner": "Aahana engineering agent",
+        "Priority": "P2",
+        "Measurable acceptance criteria": "Core Assistance surfaces provide consistent empty, loading, retry and terminal-error states with no misleading success indicators.",
+        "Dependencies / conflict key": "ASSIST-01; conflict:assistance-states",
+        "Status": "queued",
+        "Branch / PR / commit": "—",
+        "Exact-head test/build evidence": "Not started",
+        "Remaining blocker": "Surface inventory and shared status language",
+        "Next action": "Inventory Assistance states and add UI contract tests"
+      }
+    },
+    {
+      "legacy_id": "ASSIST-08",
+      "source_file": "docs/AAHANA_NEXT_50_QUEUED_ASSIGNMENTS.md",
+      "source_line": 49,
+      "carryover_status": "unreviewed_candidate",
+      "original_fields": {
+        "Stable ID": "ASSIST-08",
+        "Workstream": "Assistance experience",
+        "Owner": "Aahana engineering agent",
+        "Priority": "P2",
+        "Measurable acceptance criteria": "Key interactive controls meet documented contrast, label, keyboard and target-size checks across desktop and mobile viewports.",
+        "Dependencies / conflict key": "ASSIST-03; conflict:assistance-accessibility",
+        "Status": "queued",
+        "Branch / PR / commit": "—",
+        "Exact-head test/build evidence": "Not started",
+        "Remaining blocker": "Approved accessibility thresholds and browser harness",
+        "Next action": "Add automated axe/DOM checks where supported"
+      }
+    },
+    {
+      "legacy_id": "ASSIST-09",
+      "source_file": "docs/AAHANA_NEXT_50_QUEUED_ASSIGNMENTS.md",
+      "source_line": 50,
+      "carryover_status": "unreviewed_candidate",
+      "original_fields": {
+        "Stable ID": "ASSIST-09",
+        "Workstream": "Assistance experience",
+        "Owner": "Aahana engineering agent",
+        "Priority": "P1",
+        "Measurable acceptance criteria": "Network loss and recovery preserve unsent user input, clearly distinguish stale data and prevent duplicate submissions after reconnect.",
+        "Dependencies / conflict key": "CORE-05; ASSIST-01; conflict:assistance-network-state",
+        "Status": "queued",
+        "Branch / PR / commit": "—",
+        "Exact-head test/build evidence": "Not started",
+        "Remaining blocker": "Persistence strategy and deterministic network harness",
+        "Next action": "Audit request lifecycle and add reconnect tests"
+      }
+    },
+    {
+      "legacy_id": "ASSIST-10",
+      "source_file": "docs/AAHANA_NEXT_50_QUEUED_ASSIGNMENTS.md",
+      "source_line": 51,
+      "carryover_status": "unreviewed_candidate",
+      "original_fields": {
+        "Stable ID": "ASSIST-10",
+        "Workstream": "Assistance experience",
+        "Owner": "Aahana engineering agent",
+        "Priority": "P2",
+        "Measurable acceptance criteria": "Refreshing or deep-linking into an allowed Assistance tool restores a valid route and rejects stale or unauthorized destinations safely.",
+        "Dependencies / conflict key": "ASSIST-01; SIGNIN-02; conflict:assistance-deep-link",
+        "Status": "queued",
+        "Branch / PR / commit": "—",
+        "Exact-head test/build evidence": "Not started",
+        "Remaining blocker": "Route inventory and session-state fixtures",
+        "Next action": "Map nested Assistance routes and add redirect tests"
+      }
+    },
+    {
+      "legacy_id": "UNIVERSE-06",
+      "source_file": "docs/AAHANA_NEXT_50_QUEUED_ASSIGNMENTS.md",
+      "source_line": 52,
+      "carryover_status": "unreviewed_candidate",
+      "original_fields": {
+        "Stable ID": "UNIVERSE-06",
+        "Workstream": "Universe",
+        "Owner": "Aahana engineering agent",
+        "Priority": "P1",
+        "Measurable acceptance criteria": "Scene uses adaptive level-of-detail based on viewport/device capability while retaining a recognizable starfield and avoiding sudden visual pops.",
+        "Dependencies / conflict key": "UNIVERSE-05; conflict:universe-lod",
+        "Status": "queued",
+        "Branch / PR / commit": "—",
+        "Exact-head test/build evidence": "Not started",
+        "Remaining blocker": "Device capability policy and renderer metrics",
+        "Next action": "Audit scene complexity controls and add deterministic LOD tests"
+      }
+    },
+    {
+      "legacy_id": "UNIVERSE-07",
+      "source_file": "docs/AAHANA_NEXT_50_QUEUED_ASSIGNMENTS.md",
+      "source_line": 53,
+      "carryover_status": "unreviewed_candidate",
+      "original_fields": {
+        "Stable ID": "UNIVERSE-07",
+        "Workstream": "Universe",
+        "Owner": "Aahana engineering agent",
+        "Priority": "P1",
+        "Measurable acceptance criteria": "WebGL context loss restores a usable scene or accessible fallback without crashing the surrounding Assistance workspace.",
+        "Dependencies / conflict key": "UNIVERSE-01; conflict:universe-context-recovery",
+        "Status": "queued",
+        "Branch / PR / commit": "—",
+        "Exact-head test/build evidence": "Not started",
+        "Remaining blocker": "Browser context-loss harness",
+        "Next action": "Add context-loss/recovery tests and fallback states"
+      }
+    },
+    {
+      "legacy_id": "UNIVERSE-08",
+      "source_file": "docs/AAHANA_NEXT_50_QUEUED_ASSIGNMENTS.md",
+      "source_line": 54,
+      "carryover_status": "unreviewed_candidate",
+      "original_fields": {
+        "Stable ID": "UNIVERSE-08",
+        "Workstream": "Universe",
+        "Owner": "Aahana engineering agent",
+        "Priority": "P2",
+        "Measurable acceptance criteria": "Procedural scene generation supports seeded deterministic layouts for reproducible visual regression and bug reports.",
+        "Dependencies / conflict key": "UNIVERSE-02; conflict:universe-seeded-layout",
+        "Status": "queued",
+        "Branch / PR / commit": "—",
+        "Exact-head test/build evidence": "Not started",
+        "Remaining blocker": "Current randomization entry points",
+        "Next action": "Introduce seeded PRNG contract and snapshot tests"
+      }
+    },
+    {
+      "legacy_id": "UNIVERSE-09",
+      "source_file": "docs/AAHANA_NEXT_50_QUEUED_ASSIGNMENTS.md",
+      "source_line": 55,
+      "carryover_status": "unreviewed_candidate",
+      "original_fields": {
+        "Stable ID": "UNIVERSE-09",
+        "Workstream": "Universe",
+        "Owner": "Aahana engineering agent",
+        "Priority": "P2",
+        "Measurable acceptance criteria": "Scene assets and shader variants stay within declared download/GPU budgets; oversized assets select documented fallbacks.",
+        "Dependencies / conflict key": "UNIVERSE-05; conflict:universe-asset-budget",
+        "Status": "queued",
+        "Branch / PR / commit": "—",
+        "Exact-head test/build evidence": "Not started",
+        "Remaining blocker": "Asset inventory and target device budgets",
+        "Next action": "Measure current assets and add budget validation"
+      }
+    },
+    {
+      "legacy_id": "UNIVERSE-10",
+      "source_file": "docs/AAHANA_NEXT_50_QUEUED_ASSIGNMENTS.md",
+      "source_line": 56,
+      "carryover_status": "unreviewed_candidate",
+      "original_fields": {
+        "Stable ID": "UNIVERSE-10",
+        "Workstream": "Universe",
+        "Owner": "Aahana engineering agent",
+        "Priority": "P2",
+        "Measurable acceptance criteria": "Desktop/mobile visual regression captures compare the Assistance universe at fixed viewports and seeds without touching Student Mode routes or assets.",
+        "Dependencies / conflict key": "UNIVERSE-08; conflict:universe-visual-regression",
+        "Status": "queued",
+        "Branch / PR / commit": "—",
+        "Exact-head test/build evidence": "Not started",
+        "Remaining blocker": "Browser screenshot runner and accepted visual baselines",
+        "Next action": "Define Assistance-only visual fixtures and review thresholds"
+      }
+    },
+    {
+      "legacy_id": "SIGNIN-06",
+      "source_file": "docs/AAHANA_NEXT_50_QUEUED_ASSIGNMENTS.md",
+      "source_line": 57,
+      "carryover_status": "unreviewed_candidate",
+      "original_fields": {
+        "Stable ID": "SIGNIN-06",
+        "Workstream": "Sign-in and account journeys",
+        "Owner": "Aahana engineering agent",
+        "Priority": "P1",
+        "Measurable acceptance criteria": "Password-reset tokens are single-use, expiry-bound and redirect-safe; replay and expired-token attempts fail without leaking account existence.",
+        "Dependencies / conflict key": "SIGNIN-04; conflict:auth-password-reset",
+        "Status": "queued",
+        "Branch / PR / commit": "—",
+        "Exact-head test/build evidence": "Not started",
+        "Remaining blocker": "Auth provider configuration and mock token fixtures",
+        "Next action": "Audit reset route and add replay/expiry tests"
+      }
+    },
+    {
+      "legacy_id": "SIGNIN-07",
+      "source_file": "docs/AAHANA_NEXT_50_QUEUED_ASSIGNMENTS.md",
+      "source_line": 58,
+      "carryover_status": "unreviewed_candidate",
+      "original_fields": {
+        "Stable ID": "SIGNIN-07",
+        "Workstream": "Sign-in and account journeys",
+        "Owner": "Aahana engineering agent",
+        "Priority": "P2",
+        "Measurable acceptance criteria": "If MFA is supported, enrollment, challenge and recovery-code lifecycle are tested; if unsupported, UI and API reject the unsupported path clearly.",
+        "Dependencies / conflict key": "SIGNIN-01; conflict:auth-mfa",
+        "Status": "queued",
+        "Branch / PR / commit": "—",
+        "Exact-head test/build evidence": "Not started",
+        "Remaining blocker": "Product decision and provider capability confirmation",
+        "Next action": "Verify provider support before implementation"
+      }
+    },
+    {
+      "legacy_id": "SIGNIN-08",
+      "source_file": "docs/AAHANA_NEXT_50_QUEUED_ASSIGNMENTS.md",
+      "source_line": 59,
+      "carryover_status": "unreviewed_candidate",
+      "original_fields": {
+        "Stable ID": "SIGNIN-08",
+        "Workstream": "Sign-in and account journeys",
+        "Owner": "Aahana engineering agent",
+        "Priority": "P1",
+        "Measurable acceptance criteria": "Account linking requires proof of control of both identities and prevents silent takeover or unintended account merge.",
+        "Dependencies / conflict key": "SIGNIN-01; conflict:auth-account-linking",
+        "Status": "queued",
+        "Branch / PR / commit": "—",
+        "Exact-head test/build evidence": "Not started",
+        "Remaining blocker": "Auth provider linking policy and threat model",
+        "Next action": "Map account-linking support and write negative tests"
+      }
+    },
+    {
+      "legacy_id": "SIGNIN-09",
+      "source_file": "docs/AAHANA_NEXT_50_QUEUED_ASSIGNMENTS.md",
+      "source_line": 60,
+      "carryover_status": "unreviewed_candidate",
+      "original_fields": {
+        "Stable ID": "SIGNIN-09",
+        "Workstream": "Sign-in and account journeys",
+        "Owner": "Aahana engineering agent",
+        "Priority": "P1",
+        "Measurable acceptance criteria": "User-initiated session revocation invalidates the selected session and prevents stale refresh from restoring it.",
+        "Dependencies / conflict key": "SIGNIN-05; conflict:auth-session-revocation",
+        "Status": "queued",
+        "Branch / PR / commit": "—",
+        "Exact-head test/build evidence": "Not started",
+        "Remaining blocker": "Server-side session inventory and authenticated test accounts",
+        "Next action": "Audit session revocation capabilities and define adapter tests"
+      }
+    },
+    {
+      "legacy_id": "SIGNIN-10",
+      "source_file": "docs/AAHANA_NEXT_50_QUEUED_ASSIGNMENTS.md",
+      "source_line": 61,
+      "carryover_status": "unreviewed_candidate",
+      "original_fields": {
+        "Stable ID": "SIGNIN-10",
+        "Workstream": "Sign-in and account journeys",
+        "Owner": "Aahana engineering agent",
+        "Priority": "P2",
+        "Measurable acceptance criteria": "Authentication rate-limit telemetry records privacy-safe aggregate outcomes and never logs credentials, tokens or raw reset links.",
+        "Dependencies / conflict key": "SIGNIN-03; conflict:auth-rate-limit-observability",
+        "Status": "queued",
+        "Branch / PR / commit": "—",
+        "Exact-head test/build evidence": "Not started",
+        "Remaining blocker": "Approved telemetry policy and test sink",
+        "Next action": "Audit auth logging and add redaction tests"
+      }
+    }
+  ]
+}
