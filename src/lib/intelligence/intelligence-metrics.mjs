@@ -17,7 +17,7 @@ export function calculateBusinessMetrics(rows = []) {
   const previousRevenue = sum(rows, "previousRevenue");
   return {
     revenue, costs, grossProfit: revenue - costs,
-    grossMarginPct: ratio(revenue, revenue) == null ? null : round(ratio(revenue - costs, revenue) * 100),
+    grossMarginPct: round(ratio(revenue - costs, revenue) == null ? null : ratio(revenue - costs, revenue) * 100),
     orders, customers,
     averageOrderValue: round(ratio(revenue, orders), 2),
     revenueChangePct: previousRevenue > 0 ? round(((revenue - previousRevenue) / previousRevenue) * 100) : null,
