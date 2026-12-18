@@ -1,0 +1,35 @@
+{
+  "schema_version": 1,
+  "reviewed_against_main": "131882918961a540619d85d4ba5f5bf9f13c6062",
+  "review_type": "conservative_legacy_candidate_evidence_review",
+  "policy": "Client-visible reset flow and a safe redirect allowlist do not prove provider token expiry, single-use replay rejection, email delivery, or account-enumeration resistance under live provider configuration. Keep provider-owned security properties unaccepted until documented configuration and negative tests prove them.",
+  "reviews": [
+    {
+      "legacy_id": "SIGNIN-06",
+      "disposition": "safe_callback_and_session_guard_present_provider_token_lifecycle_unverified",
+      "verified": [
+        "Current main contains a forgot-password page that sends resetPasswordForEmail to a same-origin /auth/callback?next=%2Fupdate-password destination.",
+        "The auth callback exchanges the supplied authorization code with Supabase exchangeCodeForSession and redirects to the allowlisted destination only after successful exchange.",
+        "resolveAuthCallbackPath permits only / and /update-password; unit tests reject absolute, protocol-relative, javascript, unexpected and nested redirect destinations.",
+        "The update-password page requires an active session before calling updateUser and tells the user to request a new link when no session is present.",
+        "The reset request's successful response uses generic account-existence-neutral wording."
+      ],
+      "unresolved": [
+        "The application does not implement its own reset-token store or replay/expiry verifier; those properties are delegated to the configured Supabase Auth provider.",
+        "No inspected repository evidence proves the deployed provider's reset-token expiry configuration or single-use/replay semantics.",
+        "No mock provider tests exercise expired, replayed, malformed or exchanged-twice reset codes through the callback route.",
+        "No live email-delivery, account-enumeration, or signed-in browser acceptance evidence is recorded.",
+        "The client-side 60-second cooldown is only a UX guard and is not evidence of authoritative server-side email rate limiting."
+      ],
+      "sources": [
+        "docs/AAHANA_NEXT_50_QUEUED_ASSIGNMENTS.md:57",
+        "src/app/forgot-password/page.jsx",
+        "src/app/auth/callback/route.js",
+        "src/app/update-password/page.jsx",
+        "src/lib/auth/auth-callback-path.mjs",
+        "src/lib/auth/auth-callback-path.test.mjs"
+      ],
+      "next": "Keep the candidate partial. Add route-level mocked Supabase tests for valid, expired, replayed, malformed and failed code exchanges; verify provider expiry and single-use guarantees from the actual project configuration without exposing secrets; then perform email and signed-in browser acceptance."
+    }
+  ]
+}
