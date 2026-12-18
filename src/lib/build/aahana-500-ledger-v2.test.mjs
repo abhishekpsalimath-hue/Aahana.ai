@@ -97,6 +97,6 @@ test("V2 preserves production release evidence and all safety boundaries", () =>
     "Flow remains dry-run/review-request-only",
     "Shield remains evidence/independent-review-only",
     "Universe is not founder-accepted",
-    "No deployment retry was made",
+    "no deployment retry was made",
   ]) assert.ok(ledger.includes(phrase), "missing safety or evidence phrase: " + phrase);
 });
