@@ -132,7 +132,7 @@ export default function IntelligenceWorkspace() {
       </section>
 
       {showImport && <section className={styles.importPanel}>
-        <div><span className={styles.eyebrow}>DATA WORKSPACE</span><h2>Bring your own data</h2><p>Paste a JSON dataset. Records stay in this browser session; this first release does not upload or persist them.</p></div>
+        <div><span className={styles.eyebrow}>DATA WORKSPACE</span><h2>Bring your own data</h2><p>Paste a JSON dataset. It is sent to Aahana’s authenticated analysis endpoint for validation; this release does not save records to a database.</p></div>
         <form onSubmit={loadData}>
           <textarea value={raw} onChange={(event) => setRaw(event.target.value)} spellCheck="false" aria-label="JSON dataset"/>
           {error && <p role="alert" className={styles.error}>{error}</p>}
