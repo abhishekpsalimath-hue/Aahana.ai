@@ -38,3 +38,30 @@ test("accepts source-N parenthetical citation format", () => {
   assert.equal(result.ok, true);
   assert.equal(result.content, "The report confirms this [1](https://example.com/one).");
 });
+
+
+test("rejects an unverified bare URL even when a valid citation is present", () => {
+  const result = normalizeResearchCitations(
+    "Verified [1], but see https://attacker.example/unsupported for more.",
+    sources,
+  );
+  assert.equal(result.ok, false);
+  assert.equal(result.reason, "unverified-link");
+});
+
+test("accepts a bare URL only when it exactly matches a retrieved source", () => {
+  const result = normalizeResearchCitations(
+    "Verified [1], with source https://example.org/two.",
+    sources,
+  );
+  assert.equal(result.ok, true);
+});
+
+test("rejects an unverified HTML href URL", () => {
+  const result = normalizeResearchCitations(
+    'Verified [1], but <a href="https://attacker.example/unsupported">another source</a>.',
+    sources,
+  );
+  assert.equal(result.ok, false);
+  assert.equal(result.reason, "unverified-link");
+});
