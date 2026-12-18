@@ -2060,3 +2060,16 @@ html, body {
     animation:none!important;
   }
 }
+
+
+/* Login-only astronaut personality: reveal peek + friendly auth-error reactions. */
+.auth-chaos .astronaut-companion--login .astronaut-character { transform-origin:50% 78%; transition:filter .22s ease,transform .22s ease; }
+.auth-chaos .astronaut-companion--login.auth-astronaut-peeking .astronaut-character { transform:translateX(-10px) rotate(-13deg) scale(1.07); filter:drop-shadow(0 0 22px #d9bdff88); }
+.auth-chaos .astronaut-companion--login.auth-astronaut-reaction-nope .astronaut-character { animation:auth-astronaut-nope .62s ease-in-out 1; filter:drop-shadow(0 0 18px #ffb1c788); }
+.auth-chaos .astronaut-companion--login.auth-astronaut-reaction-signal .astronaut-character { animation:auth-astronaut-signal .8s ease-in-out 1; }
+@keyframes auth-astronaut-nope { 0%,100%{transform:translateX(0) rotate(0)} 22%,66%{transform:translateX(-9px) rotate(-9deg)} 44%,82%{transform:translateX(8px) rotate(8deg)} }
+@keyframes auth-astronaut-signal { 0%,100%{opacity:1;filter:none} 35%{opacity:.45;filter:blur(1px);transform:translateY(-7px)} 65%{opacity:1;filter:drop-shadow(0 0 18px #9ce8ff)} }
+.auth-astronaut-bubble { position:fixed;z-index:5;left:50%;top:clamp(18px,7vh,70px);transform:translateX(-50%);max-width:min(320px,calc(100vw - 34px));padding:11px 16px;border:1px solid #c7a8ff55;border-radius:14px 14px 14px 4px;color:#f2eaff;background:#171321ed;box-shadow:0 12px 34px #0007,0 0 24px #a77bff22;font-size:11px;text-align:center;backdrop-filter:blur(14px);animation:auth-bubble-in .2s ease-out;pointer-events:none; }
+@keyframes auth-bubble-in { from{opacity:0;transform:translate(-50%,-7px) scale(.96)} to{opacity:1;transform:translate(-50%,0) scale(1)} }
+@media(max-width:680px){.auth-astronaut-bubble{top:12px;font-size:10px}}
+@media(prefers-reduced-motion:reduce){.auth-chaos .astronaut-companion--login .astronaut-character,.auth-astronaut-bubble{animation:none!important;transition:none!important}}
