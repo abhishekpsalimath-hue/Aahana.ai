@@ -22,6 +22,22 @@ test("calculates work completion and hour variance", () => {
   assert.equal(result.open, 1);
 });
 
+test("excludes cancelled work from open, completion and overdue metrics", () => {
+  const now = Date.parse("2026-12-18T12:00:00.000Z");
+  const result = calculateWorkMetrics([
+    { status: "completed" },
+    { status: "open", dueAt: "2026-12-17T12:00:00.000Z" },
+    { status: "cancelled", dueAt: "2026-12-16T12:00:00.000Z" },
+  ], { now });
+  assert.equal(result.total, 3);
+  assert.equal(result.active, 2);
+  assert.equal(result.completed, 1);
+  assert.equal(result.cancelled, 1);
+  assert.equal(result.open, 1);
+  assert.equal(result.completionPct, 50);
+  assert.equal(result.overdue, 1);
+});
+
 test("calculates operational quality, service and unit costs", () => {
   const result = calculateOperationsMetrics([{ unitsProcessed: 100, unitsDefective: 5, unitsOnTime: 90, unitsDue: 100, operatingCost: 250 }]);
   assert.equal(result.defectRatePct, 5);
@@ -46,6 +62,7 @@ test("evaluates overdue work against an explicit reference time", () => {
     { status: "open", dueAt: "2026-12-17T23:59:59.000Z" },
     { status: "in-progress", dueAt: "2026-12-18T00:00:00.000Z" },
     { status: "completed", dueAt: "2026-12-16T00:00:00.000Z" },
+    { status: "cancelled", dueAt: "2026-12-15T00:00:00.000Z" },
     { status: "open", dueAt: "2026-12-19T00:00:00.000Z" },
   ];
   const beforeBoundary = calculateWorkMetrics(rows, { now: Date.parse("2026-12-18T00:00:00.000Z") });
