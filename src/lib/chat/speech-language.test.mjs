@@ -30,6 +30,21 @@ test("uses language-specific Latin-script hints where detectable", () => {
   assert.equal(inferSpeechLanguage("İyi günler"), "tr-TR");
 });
 
+test("does not let a small foreign-script fragment override a longer Latin message", () => {
+  assert.equal(inferSpeechLanguage("Please explain this sentence to me: नमस्ते", "en-US"), "en-US");
+  assert.equal(inferSpeechLanguage("Can you help me understand this? مرحبا", "en-GB"), "en-GB");
+});
+
+test("keeps the script-derived locale when it is a substantial part of a mixed message", () => {
+  assert.equal(inferSpeechLanguage("ನಮಸ್ಕಾರ, help me"), "kn-IN");
+  assert.equal(inferSpeechLanguage("नमस्ते, please help"), "hi-IN");
+});
+
+test("does not claim a locale from Latin transliteration alone", () => {
+  assert.equal(inferSpeechLanguage("Namaskara, hegiddira?", "en-IN"), "en-IN");
+  assert.equal(inferSpeechLanguage("Vanakkam, eppadi irukkeenga?", "en-GB"), "en-GB");
+});
+
 test("uses a validated device locale when script detection is inconclusive", () => {
   assert.equal(inferSpeechLanguage("Hello there", "en-GB"), "en-GB");
   assert.equal(inferSpeechLanguage("Ciao", "it-IT"), "it-IT");
