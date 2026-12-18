@@ -48,3 +48,15 @@ test("compact sidebar preserves Assistant and Student Mode entry points", () => 
   assert.match(coarsePointerMobileBlock, /a\.side-item\[href="\/shield"\][\s\S]*?display:\s*inline-flex/);
   assert.match(coarsePointerMobileBlock, /a\.side-item\[href="\/agent"\][\s\S]*?display:\s*inline-flex/);
 });
+
+const workspace = readFileSync(new URL("../../app/assistant-workspace.jsx", import.meta.url), "utf8");
+
+test("tablet-visible workspace destinations exist in the actual navigation JSX", () => {
+  for (const route of ["learn", "flow", "shield", "agent"]) {
+    assert.match(
+      workspace,
+      new RegExp(String.raw`<a className="side-item muted" href="/${route}">`),
+      `the sidebar renders the ${route} destination`
+    );
+  }
+});
