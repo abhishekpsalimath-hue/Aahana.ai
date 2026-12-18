@@ -24,10 +24,10 @@ export function calculateBusinessMetrics(rows = []) {
   };
 }
 
-export function calculateWorkMetrics(rows = []) {
+export function calculateWorkMetrics(rows = [], { now = Date.now() } = {}) {
   const total = rows.length;
   const completed = rows.filter((row) => row?.status === "completed").length;
-  const overdue = rows.filter((row) => row?.status !== "completed" && row?.dueAt && Date.parse(row.dueAt) < Date.now()).length;
+  const overdue = rows.filter((row) => row?.status !== "completed" && row?.dueAt && Date.parse(row.dueAt) < now).length;
   const estimates = sum(rows, "estimatedHours");
   const actuals = sum(rows, "actualHours");
   return {
@@ -53,9 +53,9 @@ export function calculateOperationsMetrics(rows = []) {
   };
 }
 
-export function buildIntelligenceInsights({ business = [], work = [], operations = [] } = {}) {
+export function buildIntelligenceInsights({ business = [], work = [], operations = [] } = {}, { now = Date.now() } = {}) {
   const b = calculateBusinessMetrics(business);
-  const w = calculateWorkMetrics(work);
+  const w = calculateWorkMetrics(work, { now });
   const o = calculateOperationsMetrics(operations);
   const insights = [];
   if (b.revenueChangePct != null) insights.push({
