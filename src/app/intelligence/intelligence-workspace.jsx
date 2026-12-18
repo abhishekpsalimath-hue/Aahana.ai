@@ -44,6 +44,7 @@ export default function IntelligenceWorkspace() {
   const [showImport, setShowImport] = useState(false);
   const [error, setError] = useState("");
   const [loaded, setLoaded] = useState(false);
+  const [analyzing, setAnalyzing] = useState(false);
   const metrics = useMemo(() => ({
     business: calculateBusinessMetrics(dataset.business),
     work: calculateWorkMetrics(dataset.work),
@@ -53,20 +54,31 @@ export default function IntelligenceWorkspace() {
   const current = metrics[domain];
   const count = dataset[domain].length;
 
-  function loadData(event) {
+  async function loadData(event) {
     event.preventDefault();
+    setAnalyzing(true);
     try {
       const parsed = JSON.parse(raw);
       if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) throw new Error("The dataset must be a JSON object.");
       for (const key of ["business", "work", "operations"]) {
         if (parsed[key] !== undefined && !Array.isArray(parsed[key])) throw new Error(key + " must be an array.");
       }
+      const response = await fetch("/api/intelligence/analyze", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", Accept: "application/json" },
+        body: JSON.stringify(parsed),
+        cache: "no-store",
+      });
+      const result = await response.json().catch(() => ({}));
+      if (!response.ok) throw new Error(result.error || "Aahana could not validate this dataset.");
       setDataset({ ...EMPTY, ...parsed });
       setLoaded(true);
       setError("");
       setShowImport(false);
     } catch (problem) {
       setError(problem.message || "Could not read this dataset.");
+    } finally {
+      setAnalyzing(false);
     }
   }
 
@@ -124,7 +136,7 @@ export default function IntelligenceWorkspace() {
         <form onSubmit={loadData}>
           <textarea value={raw} onChange={(event) => setRaw(event.target.value)} spellCheck="false" aria-label="JSON dataset"/>
           {error && <p role="alert" className={styles.error}>{error}</p>}
-          <button type="submit">Analyze dataset</button>
+          <button type="submit" disabled={analyzing}>{analyzing ? "Validating securely…" : "Analyze dataset"}</button>
         </form>
       </section>}
 
