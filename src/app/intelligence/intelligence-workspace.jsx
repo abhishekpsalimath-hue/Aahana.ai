@@ -45,12 +45,13 @@ export default function IntelligenceWorkspace() {
   const [error, setError] = useState("");
   const [loaded, setLoaded] = useState(false);
   const [analyzing, setAnalyzing] = useState(false);
-  const metrics = useMemo(() => ({
+  const [serverAnalysis, setServerAnalysis] = useState(null);
+  const metrics = useMemo(() => serverAnalysis?.metrics ?? ({
     business: calculateBusinessMetrics(dataset.business),
     work: calculateWorkMetrics(dataset.work),
     operations: calculateOperationsMetrics(dataset.operations)
-  }), [dataset]);
-  const insights = useMemo(() => buildIntelligenceInsights(dataset), [dataset]);
+  }), [dataset, serverAnalysis]);
+  const insights = useMemo(() => serverAnalysis?.insights ?? buildIntelligenceInsights(dataset), [dataset, serverAnalysis]);
   const current = metrics[domain];
   const count = dataset[domain].length;
 
@@ -72,6 +73,7 @@ export default function IntelligenceWorkspace() {
       const result = await response.json().catch(() => ({}));
       if (!response.ok) throw new Error(result.error || "Aahana could not validate this dataset.");
       setDataset({ ...EMPTY, ...parsed });
+      setServerAnalysis(result);
       setLoaded(true);
       setError("");
       setShowImport(false);
@@ -85,6 +87,7 @@ export default function IntelligenceWorkspace() {
   function loadExample() {
     setRaw(JSON.stringify(EXAMPLE, null, 2));
     setDataset(EXAMPLE);
+    setServerAnalysis(null);
     setLoaded(false);
     setError("");
   }
