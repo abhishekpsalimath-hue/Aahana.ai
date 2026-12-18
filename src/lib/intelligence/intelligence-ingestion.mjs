@@ -51,6 +51,12 @@ export function validateIntelligenceDataset(input) {
       if (domain === "work" && clean.dueAt && !Number.isFinite(Date.parse(clean.dueAt))) {
         return { ok: false, error: "work.dueAt must be a valid date." };
       }
+      if (domain === "operations" && clean.unitsProcessed !== undefined && clean.unitsDefective !== undefined && clean.unitsDefective > clean.unitsProcessed) {
+        return { ok: false, error: "operations.unitsDefective cannot exceed unitsProcessed." };
+      }
+      if (domain === "operations" && clean.unitsDue !== undefined && clean.unitsOnTime !== undefined && clean.unitsOnTime > clean.unitsDue) {
+        return { ok: false, error: "operations.unitsOnTime cannot exceed unitsDue." };
+      }
       dataset[domain].push(clean);
     }
   }
