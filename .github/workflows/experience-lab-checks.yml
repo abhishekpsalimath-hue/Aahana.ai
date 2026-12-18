@@ -16,6 +16,7 @@ on:
       - integration/creative-continuity-mainline
       - integration/universe-starfield-motion-reduced-motion-20261211
       - fix/core-knowledge-intelligence-mainline
+      - test/student-learning-catalog-discovery-20261218
     paths:
       - "src/app/experience-lab/**"
       - "src/app/universe-lab/**"
@@ -37,6 +38,7 @@ on:
       - "src/lib/build/**"
       - "src/lib/files/**"
       - "src/lib/chat/**"
+      - "src/lib/learning/**"
       - "src/lib/creative/**"
       - "src/lib/universe/**"
       - "src/lib/security/**"
