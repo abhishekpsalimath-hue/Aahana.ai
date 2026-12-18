@@ -1,0 +1,203 @@
+{
+  "schema_version": 1,
+  "review_type": "legacy_candidate_adjudication",
+  "batch": 3,
+  "source_main_sha": "131882918961a540619d85d4ba5f5bf9f13c6062",
+  "source_inventory": "docs/AAHANA_500_LEGACY_CARRYOVER_INVENTORY_V1.json",
+  "reviewed_candidate_count": 15,
+  "accepted_count": 0,
+  "partial_count": 4,
+  "unverified_count": 11,
+  "policy": "Accept only complete measurable criteria implemented on current main with exact-head evidence. Open PRs, historical workflow success and proposal-planner readiness do not establish production execution, identity enforcement or durable state.",
+  "records": [
+    {
+      "legacy_id": "AGENT-01",
+      "review_status": "retain_unverified",
+      "decision": "not_accepted",
+      "review_basis": "Compared acceptance criterion against current-main source and cited PR state. Domain contracts, planner output and CI results are not treated as durable runtime acceptance.",
+      "current_main_evidence": "PR #465 remains open/unmerged. Its worker contract is not on current main; isolated Preview DB, worker activation and durable end-to-end task are explicitly unverified.",
+      "inspected_paths": [
+        "src/lib/build/"
+      ],
+      "pull_request_evidence": "PR #465 open/unmerged.",
+      "next_action": "Keep worker disabled; do not activate until isolated database, fencing/lease/cancellation tests and one approved durable task are verified."
+    },
+    {
+      "legacy_id": "AGENT-02",
+      "review_status": "partial_keep_open",
+      "decision": "not_accepted",
+      "review_basis": "Compared acceptance criterion against current-main source and cited PR state. Domain contracts, planner output and CI results are not treated as durable runtime acceptance.",
+      "current_main_evidence": "Planner expansion PR #457 and workstream alignment PR #484 are merged, and the source record reports production build readiness. This satisfies proposal planning only; durable in-product persistence, claim/lease/execution and isolated worker database remain unproven.",
+      "inspected_paths": [
+        "src/lib/build/"
+      ],
+      "pull_request_evidence": "PR #457 merged; PR #484 merged; worker activation not evidenced.",
+      "next_action": "Retain as partial; keep worker disabled and verify durable lifecycle in an isolated environment."
+    },
+    {
+      "legacy_id": "AGENT-03",
+      "review_status": "retain_unverified",
+      "decision": "not_accepted",
+      "review_basis": "Compared acceptance criterion against current-main source and cited PR state. Domain contracts, planner output and CI results are not treated as durable runtime acceptance.",
+      "current_main_evidence": "No implementation or exact-head evidence is cited for a report separating proposed, persisted, claimed, executed, reviewed and verified states; durable worker logs are explicitly absent.",
+      "inspected_paths": [
+        "src/lib/build/"
+      ],
+      "pull_request_evidence": "No PR or exact-head evidence cited.",
+      "next_action": "Retain as unverified; add a report formatter with state-specific evidence links and tests."
+    },
+    {
+      "legacy_id": "FLOW-02",
+      "review_status": "retain_unverified",
+      "decision": "not_accepted",
+      "review_basis": "Compared acceptance criterion against current-main source and cited PR state. Domain contracts, planner output and CI results are not treated as durable runtime acceptance.",
+      "current_main_evidence": "PR #468 remains open/unmerged despite successful PostgreSQL regression and quality-gate runs. Production migration, independent reviewer authorization, migration lineage and authenticated two-account acceptance remain unresolved.",
+      "inspected_paths": [
+        "src/lib/flow/",
+        "supabase/migrations/"
+      ],
+      "pull_request_evidence": "PR #468 open/unmerged.",
+      "next_action": "Keep review-only and fail-closed; require explicit migration approval and independent reviewer integration before enabling decisions."
+    },
+    {
+      "legacy_id": "FLOW-03",
+      "review_status": "retain_unverified",
+      "decision": "not_accepted",
+      "review_basis": "Compared acceptance criterion against current-main source and cited PR state. Domain contracts, planner output and CI results are not treated as durable runtime acceptance.",
+      "current_main_evidence": "No approved schema/RLS migration or implementation evidence is cited for durable, tenant-scoped, concurrency-safe run/event transitions.",
+      "inspected_paths": [
+        "src/lib/flow/",
+        "supabase/migrations/"
+      ],
+      "pull_request_evidence": "No PR or exact-head evidence cited.",
+      "next_action": "Retain as unverified; begin with pure repository contract tests, then seek schema/RLS approval."
+    },
+    {
+      "legacy_id": "FLOW-04",
+      "review_status": "retain_unverified",
+      "decision": "not_accepted",
+      "review_basis": "Compared acceptance criterion against current-main source and cited PR state. Domain contracts, planner output and CI results are not treated as durable runtime acceptance.",
+      "current_main_evidence": "PR #455 remains open/unmerged. No external integration execution is authorized, so least-privilege scope preview and refusal of unapproved scopes are not accepted as production behavior.",
+      "inspected_paths": [
+        "src/lib/flow/"
+      ],
+      "pull_request_evidence": "PR #455 open/unmerged.",
+      "next_action": "Retain as unverified; audit scope contracts and ensure no external action runs without explicit authorization."
+    },
+    {
+      "legacy_id": "SHIELD-02",
+      "review_status": "retain_unverified",
+      "decision": "not_accepted",
+      "review_basis": "Compared acceptance criterion against current-main source and cited PR state. Domain contracts, planner output and CI results are not treated as durable runtime acceptance.",
+      "current_main_evidence": "PR #438 contains domain-only Shield policy contracts and remains open/unmerged. Trusted server identity and cross-tenant route enforcement are not integrated on current main.",
+      "inspected_paths": [
+        "src/lib/shield/"
+      ],
+      "pull_request_evidence": "PR #438 open/unmerged; Shield source modules absent from main.",
+      "next_action": "Retain as unverified; map protected routes and add negative cross-tenant authorization tests using server-derived identity."
+    },
+    {
+      "legacy_id": "SHIELD-03",
+      "review_status": "retain_unverified",
+      "decision": "not_accepted",
+      "review_basis": "Compared acceptance criterion against current-main source and cited PR state. Domain contracts, planner output and CI results are not treated as durable runtime acceptance.",
+      "current_main_evidence": "PR #438's domain contract is not a durable event store. No approved migration, immutable persisted evidence, deduplication or tenant-filtered repository is present on current main.",
+      "inspected_paths": [
+        "src/lib/shield/",
+        "supabase/migrations/"
+      ],
+      "pull_request_evidence": "PR #438 open/unmerged; no durable adapter evidence.",
+      "next_action": "Retain as unverified; define repository adapter contract only until migration and identity approvals exist."
+    },
+    {
+      "legacy_id": "SHIELD-04",
+      "review_status": "retain_unverified",
+      "decision": "not_accepted",
+      "review_basis": "Compared acceptance criterion against current-main source and cited PR state. Domain contracts, planner output and CI results are not treated as durable runtime acceptance.",
+      "current_main_evidence": "PR #438 remains open/unmerged and its own source row says authenticated reviewer identity is not integrated. Domain transition tests alone do not prove reviewer-authorized incident lifecycle.",
+      "inspected_paths": [
+        "src/lib/shield/"
+      ],
+      "pull_request_evidence": "PR #438 open/unmerged.",
+      "next_action": "Retain as unverified; verify monotonic transitions and reviewer evidence only after trusted reviewer identity is integrated."
+    },
+    {
+      "legacy_id": "FILES-01",
+      "review_status": "partial_keep_open",
+      "decision": "not_accepted",
+      "review_basis": "Compared acceptance criterion against current-main source and cited PR state. Domain contracts, planner output and CI results are not treated as durable runtime acceptance.",
+      "current_main_evidence": "Current main upload/open/analyze paths have owner checks and analysis enforces supported MIME types and size ceilings. PR #450 remains open/unmerged and two-account storage-policy denial acceptance is outstanding.",
+      "inspected_paths": [
+        "src/app/api/files/route.js",
+        "src/app/api/files/[id]/route.js",
+        "src/app/api/files/[id]/analyze/route.js"
+      ],
+      "pull_request_evidence": "PR #450 open/unmerged.",
+      "next_action": "Retain as partial; add upload-level MIME/size rejection matrix and two-account storage-policy denial acceptance."
+    },
+    {
+      "legacy_id": "FILES-02",
+      "review_status": "partial_keep_open",
+      "decision": "not_accepted",
+      "review_basis": "Compared acceptance criterion against current-main source and cited PR state. Domain contracts, planner output and CI results are not treated as durable runtime acceptance.",
+      "current_main_evidence": "Current main PDF analysis caps output at 14,000 characters and stops page rendering after 40 pages. PR #451 remains open/unmerged; malformed/encrypted/large-file and owner-isolation fixtures are not yet established as accepted.",
+      "inspected_paths": [
+        "src/app/api/files/[id]/analyze/route.js",
+        "src/lib/files/bounded-extraction.mjs"
+      ],
+      "pull_request_evidence": "PR #451 open/unmerged.",
+      "next_action": "Retain as partial; add malformed/encrypted and oversized PDF fixtures plus time-bound and owner-isolation tests."
+    },
+    {
+      "legacy_id": "FILES-03",
+      "review_status": "partial_keep_open",
+      "decision": "not_accepted",
+      "review_basis": "Compared acceptance criterion against current-main source and cited PR state. Domain contracts, planner output and CI results are not treated as durable runtime acceptance.",
+      "current_main_evidence": "Current main uses Mammoth structured DOCX extraction and ExcelJS XLSX parsing, but this review found no format-specific corrupt-archive rejection or bounded-expansion fixtures proving the complete acceptance criterion.",
+      "inspected_paths": [
+        "src/app/api/files/[id]/analyze/route.js",
+        "src/lib/files/docx-structured-text.mjs",
+        "src/lib/files/spreadsheet-row-format.mjs"
+      ],
+      "pull_request_evidence": "No dedicated PR cited.",
+      "next_action": "Retain as partial; add DOCX/XLSX fixtures for tables/sheets, corrupt archives and expansion limits."
+    },
+    {
+      "legacy_id": "VOICE-02",
+      "review_status": "retain_unverified",
+      "decision": "not_accepted",
+      "review_basis": "Compared acceptance criterion against current-main source and cited PR state. Domain contracts, planner output and CI results are not treated as durable runtime acceptance.",
+      "current_main_evidence": "No current-main transliteration round-trip helper or uncertainty-marking tests were identified in the cited source set. Language-specific quality requires human review, which is not recorded.",
+      "inspected_paths": [
+        "src/lib/chat/"
+      ],
+      "pull_request_evidence": "No PR or exact-head evidence cited.",
+      "next_action": "Retain as unverified; define supported-language transliteration fixtures and uncertainty policy before implementation."
+    },
+    {
+      "legacy_id": "VOICE-03",
+      "review_status": "retain_unverified",
+      "decision": "not_accepted",
+      "review_basis": "Compared acceptance criterion against current-main source and cited PR state. Domain contracts, planner output and CI results are not treated as durable runtime acceptance.",
+      "current_main_evidence": "PR #444 remains open/unmerged. Current main browser speech adapter lacks the proposed cancellation integration; authenticated device acceptance for interruption, duplicate final events and double-playback prevention is outstanding.",
+      "inspected_paths": [
+        "src/lib/chat/browser-speech-playback.mjs",
+        "src/app/assistant-workspace.jsx"
+      ],
+      "pull_request_evidence": "PR #444 open/unmerged.",
+      "next_action": "Retain as unverified; add interruption/cancel/duplicate-event tests and authenticated device playback acceptance."
+    },
+    {
+      "legacy_id": "ASSIST-01",
+      "review_status": "retain_unverified",
+      "decision": "not_accepted",
+      "review_basis": "Compared acceptance criterion against current-main source and cited PR state. Domain contracts, planner output and CI results are not treated as durable runtime acceptance.",
+      "current_main_evidence": "PR #439 is an Assistance/Flow workspace change and remains open/unmerged; it does not itself prove the top-level navigation boundary. No dedicated current-main nav-tree assertion was established in this review.",
+      "inspected_paths": [
+        "src/app/"
+      ],
+      "pull_request_evidence": "PR #439 open/unmerged; no dedicated nav test cited.",
+      "next_action": "Retain as unverified; inspect the current navigation tree and add a route/nav contract test without changing Student Mode."
+    }
+  ]
+}
