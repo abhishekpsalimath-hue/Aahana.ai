@@ -28,7 +28,13 @@ export function normalizeResearchCitations(reply, allowedUrls = []) {
   );
   const unlinkedMarkers = /\[(\d{1,2})\](?!\s*\()|【(\d{1,2})】|\(source\s+(\d{1,2})\)/gi;
   if (unlinkedMarkers.test(content)) invalidMarker = true;
-  const citationMatches = [...content.matchAll(/\[(\d+)\]\(([^)\s]+)\)/g)];
+  const urlTokens = [...content.matchAll(/https?:\\/\\/[^\\s<>"')\\]]+/gi)];
+  for (const match of urlTokens) {
+    const url = match[0].replace(/[.,!?;:]+$/, "");
+    if (!allowedUrls.includes(url)) invalidLink = true;
+  }
+
+  const citationMatches = [...content.matchAll(/\\[(\\d+)\\]\\(([^)\\s]+)\\)/g)];
   const hasVerifiedCitation = citationMatches.some((match) => allowedUrls.includes(match[2]));
   if (invalidMarker || invalidLink || !hasVerifiedCitation) {
     return { ok: false, content, reason: invalidLink ? "unverified-link" : invalidMarker ? "unverified-marker" : "missing-verified-citation" };
