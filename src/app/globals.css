@@ -2164,7 +2164,9 @@ html, body {
     height: auto !important;
     max-height: none !important;
     padding: 10px 14px !important;
-    overflow: hidden !important;
+    overflow-x: auto !important;
+    overflow-y: hidden !important;
+    scrollbar-width: none !important;
     background: transparent !important;
     border: 0 !important;
     box-shadow: none !important;
@@ -2173,10 +2175,7 @@ html, body {
   .shell > .sidebar .history-toggle,
   .shell > .sidebar .project-toggle,
   .shell > .sidebar .history-list,
-  .shell > .sidebar .sidebar-bottom,
-  .shell > .sidebar a.side-item[href="/flow"],
-  .shell > .sidebar a.side-item[href="/shield"],
-  .shell > .sidebar a.side-item[href="/agent"] {
+  .shell > .sidebar .sidebar-bottom {
     display: none !important;
   }
   /* Keep every workspace destination reachable in the compact tablet header. */
@@ -2200,7 +2199,10 @@ html, body {
     width: auto !important;
     margin: 0 !important;
     white-space: nowrap !important;
+    padding: 8px 10px !important;
+    font-size: 12px !important;
   }
+  .shell > .sidebar::-webkit-scrollbar { display: none !important; }
   .shell > .main-panel {
     display: flex !important;
     flex: 1 1 auto !important;
