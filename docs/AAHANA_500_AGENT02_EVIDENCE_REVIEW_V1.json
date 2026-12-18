@@ -1,0 +1,48 @@
+{
+  "schema_version": 1,
+  "review_id": "AGENT-02",
+  "reviewed_against_main": "131882918961a540619d85d4ba5f5bf9f13c6062",
+  "source_file": "docs/AAHANA_50_ISOLATED_DAILY_ASSIGNMENTS_2026-12-10.md",
+  "legacy_status": "in progress",
+  "disposition": "planner_controls_present_broader_acceptance_pending",
+  "acceptance_criteria": "Planner emits exactly 50 date-scoped deduplicated proposals and rejects protected/conflicting paths.",
+  "evidence": [
+    {
+      "source": "src/lib/build/daily-autonomous-backlog.mjs",
+      "claim": "Main defines a 50-item daily proposal backlog and derives idempotency keys from a canonical date.",
+      "verification": "Current main source inspected."
+    },
+    {
+      "source": "src/lib/build/daily-autonomous-backlog.test.mjs",
+      "claim": "Tests assert exactly 50 proposals, 50 unique idempotency keys, all ten founder workstreams, Student Mode exclusion, and date-separated idempotency.",
+      "verification": "Current main test source inspected; not executed during this review."
+    },
+    {
+      "source": "src/lib/build/daily-autonomous-work-batch.mjs",
+      "claim": "Batch validation rejects protected Student Mode, unknown workstreams, unapproved action scopes, duplicate IDs and duplicate idempotency keys.",
+      "verification": "Current main source inspected."
+    },
+    {
+      "source": "src/lib/build/workstream-registry.mjs",
+      "claim": "Workstream-specific writable path prefixes are explicit; Student Mode has no writable paths and is read-only.",
+      "verification": "Current main source inspected."
+    },
+    {
+      "source": "src/lib/build/workstream-registry.test.mjs",
+      "claim": "Tests assert Student Mode is read-only and path checks fail closed for traversal, unknown streams and unapproved paths.",
+      "verification": "Current main test source inspected; not executed during this review."
+    },
+    {
+      "source": "src/lib/build/self-build-scheduler-policy.mjs",
+      "claim": "Autonomous scheduling is limited to one task per cycle and excludes workstreams without approved draft-change scope.",
+      "verification": "Current main source inspected."
+    }
+  ],
+  "unresolved": [
+    "No test execution was performed on the exact current main SHA as part of this review.",
+    "Per-workstream path allowlists are present, but a complete concurrent-worker conflict-lock/lease lifecycle is not proven by this planner evidence.",
+    "Worker activation, durable execution, atomic claims, recovery and production operation remain separate acceptance gates."
+  ],
+  "next_action": "Keep the planner sub-scope evidence-backed but do not mark the full AGENT-02 candidate complete until exact-head CI and conflict/lease lifecycle evidence are attached.",
+  "safety": "No worker activation, database write, production setting, runtime code, provider call or deployment was performed."
+}
