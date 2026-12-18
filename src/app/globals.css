@@ -1894,3 +1894,169 @@ html, body {
   .shell .welcome { width: calc(100% - 24px) !important; margin: 22px auto 20px !important; }
   .shell .composer { border-radius: 18px; }
 }
+
+
+/* Aahana login: playful mission-control portal. Scoped to /login only. */
+.auth-chaos {
+  min-height: 100svh;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding: clamp(22px,4vw,58px) clamp(16px,5vw,76px) 24px;
+  background: #080711;
+}
+.auth-chaos .auth-universe { background: radial-gradient(ellipse at 18% 28%,#302044 0%,transparent 34%),radial-gradient(ellipse at 84% 72%,#18384a 0%,transparent 35%),#080711; }
+.auth-chaos .auth-universe::after { opacity:.38; }
+.auth-chaos-grid {
+  position:relative; z-index:2; width:min(1240px,100%); margin:auto;
+  display:grid; grid-template-columns:minmax(0,1.12fr) minmax(390px,.88fr);
+  align-items:center; gap:clamp(36px,7vw,112px);
+}
+.auth-showcase { position:relative; min-width:0; min-height:680px; display:flex; flex-direction:column; justify-content:space-between; padding:8px 0 4px; }
+.auth-showcase .auth-brand { display:inline-flex; align-items:center; gap:8px; width:max-content; margin:0; }
+.auth-live-pill { display:inline-flex; align-items:center; gap:9px; width:max-content; margin-top:66px; padding:9px 13px; border:1px solid #b99cff38; border-radius:99px; background:#211a2c99; color:#d9c9f5; font-size:9px; letter-spacing:.16em; }
+.auth-live-dot { width:7px; height:7px; border-radius:50%; background:#b6ffcb; box-shadow:0 0 13px #8dffc0; animation:auth-live-pulse 1.8s ease-in-out infinite; }
+@keyframes auth-live-pulse { 50% { opacity:.35; transform:scale(.7); } }
+.auth-showcase-copy { margin-top:28px; }
+.auth-kicker { color:#c7a8ff; font-size:10px; letter-spacing:.2em; font-weight:700; }
+.auth-showcase-copy h1 { margin:18px 0 16px; font:800 clamp(54px,6.2vw,88px)/.94 "Syne","Space Grotesk",sans-serif; letter-spacing:-.085em; color:#f4efff; }
+.auth-showcase-copy h1 em { color:#c7a4ff; font-style:normal; text-shadow:0 0 35px #a47bff66; }
+.auth-showcase-lead { max-width:430px; color:#b4aabe; font-size:15px; line-height:1.75; }
+.auth-orbit-stage { position:relative; width:min(100%,530px); height:280px; margin:4px auto 0; perspective:900px; }
+.auth-stage-ring { position:absolute; left:50%; top:48%; width:78%; height:45%; border:1px solid #c6a9ff55; border-radius:50%; transform:translate(-50%,-50%) rotate(-19deg) rotateX(64deg); box-shadow:0 0 30px #a78aff18; }
+.auth-stage-ring-b { width:96%; height:66%; border-color:#9be4ff35; transform:translate(-50%,-50%) rotate(27deg) rotateX(68deg); }
+.auth-stage-planet { position:absolute; left:50%; top:48%; width:148px; height:148px; border-radius:50%; transform:translate(-50%,-50%); background:radial-gradient(circle at 30% 25%,#fff2d4 0%,#f1a7a0 12%,#a779c6 38%,#3b346e 68%,#101329 100%); box-shadow:inset -24px -18px 35px #080713cc,0 0 55px #b17aff55; animation:auth-stage-float 6s ease-in-out infinite; }
+.auth-stage-planet span { position:absolute; left:-19%; top:44%; width:138%; height:22%; border:11px solid #e3c9ff; border-left-color:#9e8bce; border-right-color:#f1d5c5; border-radius:50%; transform:rotate(-17deg) rotateX(62deg); box-shadow:0 0 22px #c9aaff55; }
+.auth-stage-moon { position:absolute; left:18%; top:20%; width:28px; height:28px; border-radius:50%; background:radial-gradient(circle at 30% 28%,#fef0d0,#ad8cc8 65%,#34304c); box-shadow:0 0 24px #caaaff66; }
+.auth-stage-astronaut { position:absolute; left:24%; top:43%; font-size:56px; filter:drop-shadow(0 10px 12px #0009); transform:rotate(-13deg); animation:auth-astronaut-float 5s ease-in-out infinite; }
+.auth-stage-comet { position:absolute; right:18%; top:15%; color:#f4dcff; font-size:28px; text-shadow:0 0 22px #d5aaff; animation:auth-comet-spin 8s linear infinite; }
+.auth-stage-caption { position:absolute; left:50%; bottom:2px; transform:translateX(-50%); color:#9e91b4; font-size:8px; letter-spacing:.25em; white-space:nowrap; }
+.auth-floating-note { position:absolute; z-index:2; max-width:180px; padding:9px 12px; border:1px solid #bba4e638; border-radius:12px; background:#171321d9; color:#e2d7f4; font-size:10px; line-height:1.4; box-shadow:0 12px 30px #0005; backdrop-filter:blur(12px); }
+.auth-note-one { right:0; top:30%; transform:rotate(3deg); }
+.auth-note-two { left:2%; bottom:15%; transform:rotate(-4deg); }
+@keyframes auth-stage-float { 50% { translate:0 -12px; } }
+@keyframes auth-astronaut-float { 50% { translate:8px -14px; rotate:8deg; } }
+@keyframes auth-comet-spin { to { rotate:360deg; } }
+.auth-showcase-foot { display:flex; flex-wrap:wrap; gap:14px 22px; color:#8e829f; font-size:8px; letter-spacing:.16em; }
+.auth-chaos-card { width:100%; max-width:470px; justify-self:end; padding:clamp(25px,3vw,38px); border:1px solid #b69ad34a; border-radius:28px; background:linear-gradient(150deg,#1b1725f5,#100f18f5 65%,#141723f5); box-shadow:0 34px 110px #0009,0 0 70px #a57bff18; backdrop-filter:blur(24px); }
+.auth-card-topline { display:flex; justify-content:space-between; gap:10px; color:#bda2e8; font-size:8px; letter-spacing:.16em; }
+.auth-secure { color:#91cdb4; font-size:7px; white-space:nowrap; }
+.auth-mobile-brand { display:none; }
+.auth-form-intro { margin:34px 0 25px; }
+.auth-form-emoji { display:grid; place-items:center; width:54px; height:54px; margin-bottom:22px; border:1px solid #c3a4f54d; border-radius:17px; background:linear-gradient(145deg,#392a50,#1b1b2b); font-size:27px; box-shadow:0 10px 32px #a67aff22; transform:rotate(-6deg); }
+.auth-chaos-card .eyebrow { color:#c7a7ff; font-size:9px; letter-spacing:.18em; }
+.auth-chaos-card .auth-form-intro h2 { margin:12px 0 8px; color:#f5efff; font:750 clamp(28px,3vw,36px)/1.08 "Syne","Space Grotesk",sans-serif; letter-spacing:-.06em; }
+.auth-chaos-card .auth-copy { margin:0; font-size:12px; }
+.auth-chaos-card .auth-form { gap:9px; }
+.auth-chaos-card .auth-form label { margin-top:8px; color:#d7cbe7; font-size:11px; }
+.auth-chaos-card .auth-form input { height:49px; border-radius:12px; border-color:#514361; background:#0b0a12bb; font-size:12px; }
+.auth-chaos-card .auth-form input:focus { border-color:#c6a4ff; box-shadow:0 0 0 3px #b58cff1c; }
+.auth-chaos-card .auth-inline-link { margin:-4px 0 0; text-align:right; font-size:9px; }
+.auth-chaos-card .auth-inline-link a { color:#c9adff; }
+.auth-chaos-card .password-field { position:relative; }
+.auth-chaos-card .password-field input { padding-right:62px; }
+.auth-chaos-card .password-toggle { position:absolute; right:9px; top:50%; transform:translateY(-50%); border:0; background:transparent; color:#c5a9ef; font-size:10px; }
+.auth-chaos-card .auth-password-hint { margin:0; font-size:10px; }
+.auth-chaos-card .auth-submit { display:flex; justify-content:center; align-items:center; gap:14px; height:52px; margin-top:15px; border-radius:13px; background:linear-gradient(105deg,#d8c1ff,#b999f5 55%,#f0c7d5); color:#1b1426; font-size:12px; box-shadow:0 10px 28px #a77bff2d; transition:transform .2s ease,box-shadow .2s ease; }
+.auth-chaos-card .auth-submit:hover { transform:translateY(-2px); box-shadow:0 15px 36px #a77bff45; }
+.auth-chaos-card .auth-submit span:last-child { font-size:18px; }
+.auth-chaos-card .auth-switch { margin:21px 0 17px; color:#a89db6; font-size:11px; }
+.auth-chaos-card .auth-switch button { color:#d5bdff; }
+.auth-bottom-note { display:flex; align-items:center; justify-content:center; gap:7px; padding-top:15px; border-top:1px solid #ffffff12; color:#82778f; font-size:9px; }
+.auth-bottom-note span { color:#d1b5ff; }
+.auth-chaos-footer { position:relative; z-index:2; display:flex; justify-content:space-between; gap:14px; width:min(1240px,100%); margin:25px auto 0; color:#746b82; font-size:8px; letter-spacing:.13em; }
+.auth-chaos-footer span:last-child { text-align:right; }
+@media(max-width:900px) {
+  .auth-chaos { padding:20px 20px 18px; }
+  .auth-chaos-grid { grid-template-columns:minmax(0,1fr) minmax(340px,.9fr); gap:24px; }
+  .auth-showcase { min-height:620px; }
+  .auth-showcase-copy h1 { font-size:clamp(48px,7vw,68px); }
+  .auth-floating-note { max-width:140px; font-size:9px; }
+}
+@media(max-width:680px) {
+  .auth-chaos { min-height:100svh; padding:16px 14px max(16px,env(safe-area-inset-bottom)); justify-content:flex-start; }
+  .auth-chaos-grid { width:100%; grid-template-columns:minmax(0,1fr); gap:8px; }
+  .auth-showcase { min-height:0; padding:0; }
+  .auth-showcase>.auth-brand,.auth-live-pill,.auth-showcase-copy,.auth-showcase-foot { display:none; }
+  .auth-orbit-stage { order:0; width:100%; height:170px; max-width:420px; margin:-8px auto 0; }
+  .auth-stage-planet { width:104px; height:104px; }
+  .auth-stage-planet span { border-width:8px; }
+  .auth-stage-astronaut { left:23%; top:42%; font-size:39px; }
+  .auth-stage-moon { left:16%; top:14%; width:19px; height:19px; }
+  .auth-stage-comet { right:15%; top:8%; font-size:20px; }
+  .auth-stage-caption { bottom:0; font-size:7px; }
+  .auth-floating-note { max-width:122px; padding:7px 9px; font-size:8px; }
+  .auth-note-one { right:0; top:20%; }
+  .auth-note-two { left:0; bottom:7%; }
+  .auth-chaos-card { max-width:480px; justify-self:center; padding:22px 19px 18px; border-radius:23px; }
+  .auth-card-topline { font-size:7px; }
+  .auth-mobile-brand { display:block; margin-top:18px; }
+  .auth-mobile-brand .auth-brand { display:inline-flex; gap:7px; margin:0; }
+  .auth-form-intro { margin:19px 0 18px; }
+  .auth-form-emoji { width:43px; height:43px; margin-bottom:15px; border-radius:14px; font-size:22px; }
+  .auth-chaos-card .auth-form-intro h2 { font-size:29px; }
+  .auth-chaos-card .auth-copy { font-size:11px; }
+  .auth-chaos-card .auth-form input { height:47px; }
+  .auth-chaos-footer { margin-top:15px; font-size:7px; letter-spacing:.08em; }
+}
+@media(max-width:380px) {
+  .auth-orbit-stage { height:145px; }
+  .auth-chaos-card { padding:18px 15px 16px; }
+  .auth-chaos-footer { flex-direction:column; gap:5px; }
+  .auth-chaos-footer span:last-child { text-align:left; }
+}
+@media(prefers-reduced-motion:reduce) {
+  .auth-live-dot,.auth-stage-planet,.auth-stage-astronaut,.auth-stage-comet { animation:none!important; }
+  .auth-chaos-card .auth-submit { transition:none!important; }
+}
+
+/* Preserve Aahana's original astronaut artwork and companion interaction on login. */
+.auth-chaos .astronaut-companion--login { z-index: 3; }
+.auth-chaos .auth-stage-astronaut { display:none !important; }
+@media(max-width:680px) {
+  .auth-chaos .astronaut-companion--login { z-index: 4; }
+}
+
+
+/* Login astronaut reactions: one little hop per password character, then a
+   full-screen takeoff only after Supabase confirms the credentials. */
+.auth-chaos .astronaut-companion--login.auth-password-step-1 .astronaut-character,
+.auth-chaos .astronaut-companion--login.auth-password-step-2 .astronaut-character,
+.auth-chaos .astronaut-companion--login.auth-password-step-3 .astronaut-character,
+.auth-chaos .astronaut-companion--login.auth-password-step-0 .astronaut-character {
+  animation: auth-password-hop .34s cubic-bezier(.2,.8,.25,1) 1 !important;
+}
+@keyframes auth-password-hop {
+  0% { transform:translate3d(0,0,0) rotate(0) scale(1); }
+  42% { transform:translate3d(0,-25px,0) rotate(-7deg) scale(1.09); }
+  72% { transform:translate3d(0,2px,0) rotate(5deg) scale(.98); }
+  100% { transform:translate3d(0,0,0) rotate(0) scale(1); }
+}
+.auth-chaos .astronaut-companion--login.auth-astronaut-launching {
+  z-index:20 !important;
+  pointer-events:none !important;
+  animation:auth-astronaut-takeoff 1.08s cubic-bezier(.16,.72,.22,1) forwards !important;
+}
+.auth-chaos .auth-chaos-card:has(.auth-submit:disabled) { transition:filter .2s ease; }
+@keyframes auth-astronaut-takeoff {
+  0% { opacity:1; transform:translate3d(0,0,0) scale(1) rotate(0); }
+  24% { opacity:1; transform:translate3d(0,-28px,0) scale(1.2) rotate(-8deg); }
+  100% { opacity:0; transform:translate3d(35vw,-125vh,0) scale(2.7) rotate(28deg); }
+}
+.auth-chaos .auth-astronaut-launching .astronaut-character {
+  animation:auth-astronaut-boost .48s ease-in-out infinite alternate !important;
+}
+@keyframes auth-astronaut-boost {
+  from { filter:drop-shadow(0 8px 18px #b68bff66); }
+  to { filter:drop-shadow(0 0 35px #e4c8ff); }
+}
+@media(prefers-reduced-motion:reduce) {
+  .auth-chaos .astronaut-companion--login.auth-password-step-1 .astronaut-character,
+  .auth-chaos .astronaut-companion--login.auth-password-step-2 .astronaut-character,
+  .auth-chaos .astronaut-companion--login.auth-password-step-3 .astronaut-character,
+  .auth-chaos .astronaut-companion--login.auth-password-step-0 .astronaut-character,
+  .auth-chaos .astronaut-companion--login.auth-astronaut-launching,
+  .auth-chaos .auth-astronaut-launching .astronaut-character {
+    animation:none!important;
+  }
+}
