@@ -12,7 +12,14 @@ test("calculates business totals and guards zero denominators", () => {
   assert.equal(result.grossMarginPct, 41.7);
   assert.equal(result.averageOrderValue, 120);
   assert.equal(result.revenueChangePct, 20);
-  assert.equal(calculateBusinessMetrics([]).averageOrderValue, null);
+  const emptyBusiness = calculateBusinessMetrics([]);
+  assert.equal(emptyBusiness.averageOrderValue, null);
+  assert.equal(emptyBusiness.grossMarginPct, null);
+  assert.equal(calculateWorkMetrics([]).completionPct, null);
+  const emptyOperations = calculateOperationsMetrics([]);
+  assert.equal(emptyOperations.defectRatePct, null);
+  assert.equal(emptyOperations.onTimeRatePct, null);
+  assert.equal(emptyOperations.costPerUnit, null);
 });
 
 test("calculates work completion and hour variance", () => {
@@ -39,6 +46,16 @@ test("builds evidence-backed insights only when denominators exist", () => {
   assert.ok(insights.some((item) => item.id === "operations-quality"));
   assert.ok(insights.some((item) => item.id === "operations-service-level"));
   assert.ok(insights.every((item) => item.evidence && item.detail));
+});
+
+test("does not emit quality or service insights without valid denominators", () => {
+  const insights = buildIntelligenceInsights({
+    business: [],
+    work: [],
+    operations: [{ unitsDefective: 0, unitsOnTime: 0 }],
+  });
+  assert.equal(insights.some((item) => item.id === "operations-quality"), false);
+  assert.equal(insights.some((item) => item.id === "operations-service-level"), false);
 });
 
 test("evaluates overdue work against an explicit reference time", () => {
