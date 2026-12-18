@@ -2,7 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 
-const review = JSON.parse(await readFile(new URL("../../docs/AAHANA_500_IMG01_EVIDENCE_REVIEW_V1.json", import.meta.url), "utf8"));
+const review = JSON.parse(await readFile(new URL("../../../docs/AAHANA_500_IMG01_EVIDENCE_REVIEW_V1.json", import.meta.url), "utf8"));
 
 test("IMG-01 evidence review remains partial until perceptual and reference evidence exists", () => {
   assert.equal(review.review_id, "IMG-01");
