@@ -1,0 +1,594 @@
+{
+  "schema_version": 1,
+  "review_batch": "legacy-carryover-001",
+  "reviewed_against_main_sha": "131882918961a540619d85d4ba5f5bf9f13c6062",
+  "reviewed_count": 20,
+  "source_inventory_count": 100,
+  "purpose": "First evidence-based reconciliation pass for the first 20 legacy rows. Review does not itself accept a row into the canonical 500-task ledger or mark it complete.",
+  "allowed_statuses": [
+    "retain_candidate_partial",
+    "retain_candidate_blocked",
+    "retain_candidate_active_gap",
+    "retain_candidate_queued"
+  ],
+  "records": [
+    {
+      "review_id": "LEGACY-REVIEW-001",
+      "legacy_id": "VID-01",
+      "source_file": "docs/AAHANA_50_ISOLATED_DAILY_ASSIGNMENTS_2026-12-10.md",
+      "source_line": 25,
+      "original_fields": {
+        "Stable ID": "VID-01",
+        "Workstream": "Creative Intelligence",
+        "Owner": "Aahana engineering agent",
+        "Priority": "P0",
+        "Measurable acceptance criteria": "Readiness independently reports code, feature gate, credential presence, entitlement and real output; provider failure logs expose only bounded diagnostics.",
+        "Dependencies / conflict key": "legacy-25 continuity; conflict:vid-01",
+        "Status": "in progress",
+        "Branch / PR / commit": "Readiness #389 implemented; diagnostic redaction and handler hardening #442 draft on `fix/video-provider-diagnostic-redaction-20261209`, current head `49020c6e160cce0c5ba43978b9e997c18f7d4c8f`.",
+        "Exact-head test/build evidence": "#389 previously had 38 focused tests, 689 full tests, optimized build and READY preview on its recorded head. #442 current exact-head GitHub interactive and creative workflows both passed 728/728 tests, 0 failures; optimized Next.js build compiled successfully.",
+        "Remaining blocker": "Provider entitlement and playable output remain unverified; Vercel preview blocked by daily build quota. Paid inference requires explicit approval.",
+        "Next action": "Preserve provider/model and disabled paid inference; after Vercel quota reset, inspect exact-head preview and continue provider-free browser contract verification."
+      },
+      "review_status": "retain_candidate_partial",
+      "reviewed_against_main_sha": "131882918961a540619d85d4ba5f5bf9f13c6062",
+      "review_date": "2026-12-18",
+      "review_basis": "PR #389 is merged; PR #442 remains open. Readiness is implemented but the later diagnostic/handler hardening and real provider entitlement/output remain unresolved.",
+      "disposition": "Keep as a distinct candidate for readiness diagnostics and safe failure handling; verify exact current main behavior and real output only after approved provider access.",
+      "evidence_urls": [
+        "https://github.com/abhishekpsalimath-hue/Aahana.ai/pull/389",
+        "https://github.com/abhishekpsalimath-hue/Aahana.ai/pull/442"
+      ],
+      "canonical_task_acceptance": false,
+      "completion_claim": false
+    },
+    {
+      "review_id": "LEGACY-REVIEW-002",
+      "legacy_id": "VID-02",
+      "source_file": "docs/AAHANA_50_ISOLATED_DAILY_ASSIGNMENTS_2026-12-10.md",
+      "source_line": 26,
+      "original_fields": {
+        "Stable ID": "VID-02",
+        "Workstream": "Creative Intelligence",
+        "Owner": "Aahana engineering agent",
+        "Priority": "P0",
+        "Measurable acceptance criteria": "Authenticated request produces a verified playable MP4 and safely delivers/persists it.",
+        "Dependencies / conflict key": "legacy-25 continuity; conflict:vid-02",
+        "Status": "in progress",
+        "Branch / PR / commit": "Mocked endpoint journey implemented on `fix/video-provider-diagnostic-redaction-20261209`, draft PR #442, head `49020c6e160cce0c5ba43978b9e997c18f7d4c8f`.",
+        "Exact-head test/build evidence": "19 endpoint contract tests added; exact-head GitHub interactive run `48316426387` and creative run `48316426485` both passed 728/728, 0 failures; both optimized Next.js builds compiled. Covers auth, gate, bounds, validation, quota, text/image requests, upload/signing, cleanup, provider errors, untrusted URL, persistence and cancellation.",
+        "Remaining blocker": "Vercel preview blocked by `api-deployments-free-per-day`; provider entitlement, real MP4 output and signed-in browser playback remain unverified.",
+        "Next action": "After preview quota reset, inspect exact-head preview and execute provider-free authenticated browser/API verification; request explicit provider and budget approval before any paid output attempt."
+      },
+      "review_status": "retain_candidate_blocked",
+      "reviewed_against_main_sha": "131882918961a540619d85d4ba5f5bf9f13c6062",
+      "review_date": "2026-12-18",
+      "review_basis": "PR #442 remains open and its reported coverage is mocked. Provider entitlement, real MP4 output and signed-in browser playback are explicitly unverified.",
+      "disposition": "Keep provider-free contract coverage separate from the gated real-provider acceptance; no paid inference or production claim.",
+      "evidence_urls": [
+        "https://github.com/abhishekpsalimath-hue/Aahana.ai/pull/442"
+      ],
+      "canonical_task_acceptance": false,
+      "completion_claim": false
+    },
+    {
+      "review_id": "LEGACY-REVIEW-003",
+      "legacy_id": "AUTH-01",
+      "source_file": "docs/AAHANA_50_ISOLATED_DAILY_ASSIGNMENTS_2026-12-10.md",
+      "source_line": 27,
+      "original_fields": {
+        "Stable ID": "AUTH-01",
+        "Workstream": "Sign-in and account journeys",
+        "Owner": "Aahana engineering agent",
+        "Priority": "P0",
+        "Measurable acceptance criteria": "Existing accounts sign in with safe errors and accessible mobile controls; resend/recovery work.",
+        "Dependencies / conflict key": "legacy-25 continuity; conflict:auth-01",
+        "Status": "in progress",
+        "Branch / PR / commit": "Existing #391 merged; resend reliability improvement plus CI path-trigger correction in draft PR #447, branch fix/auth-confirmation-resend-cooldown-20261209, latest head f90b9fff71d18946a747de164d5a273076ac62b6.",
+        "Exact-head test/build evidence": "Added pure confirmation resend feedback helper and 4 tests for generic success, provider rate-limit errors, unexpected errors and immutable results. Exact-head GitHub Actions run `48320568041` on the latest PR #447 head completed SUCCESS, including dependency installation, full tests and production build. The separate workflow-coverage PR #448 was closed unmerged, so its path-filter change is not counted as merged coverage; Vercel remains rate-limited.",
+        "Remaining blocker": "Real email delivery, signed-in browser journey and mobile accessibility QA absent; Supabase Auth/SMTP settings protected.",
+        "Next action": "Keep draft pending signed-in browser/email and mobile accessibility acceptance when preview is available. Keep server-side Supabase rate limiting authoritative."
+      },
+      "review_status": "retain_candidate_partial",
+      "reviewed_against_main_sha": "131882918961a540619d85d4ba5f5bf9f13c6062",
+      "review_date": "2026-12-18",
+      "review_basis": "PR #391 is merged and current login code imports the auth-submission error helper. PR #447 remains open; current main does not import the confirmation-resend result helper, so its resend reliability slice is not merged.",
+      "disposition": "Retain only the resend/recovery and authenticated mobile journey gaps; do not duplicate already-merged sign-in error normalization.",
+      "evidence_urls": [
+        "https://github.com/abhishekpsalimath-hue/Aahana.ai/pull/391",
+        "https://github.com/abhishekpsalimath-hue/Aahana.ai/pull/447"
+      ],
+      "canonical_task_acceptance": false,
+      "completion_claim": false
+    },
+    {
+      "review_id": "LEGACY-REVIEW-004",
+      "legacy_id": "CORE-01",
+      "source_file": "docs/AAHANA_50_ISOLATED_DAILY_ASSIGNMENTS_2026-12-10.md",
+      "source_line": 28,
+      "original_fields": {
+        "Stable ID": "CORE-01",
+        "Workstream": "Core Assistant",
+        "Owner": "Aahana engineering agent",
+        "Priority": "P0",
+        "Measurable acceptance criteria": "Stream cancellation, retries and persistence failures settle without message loss or duplication.",
+        "Dependencies / conflict key": "legacy-25 continuity; conflict:core-01",
+        "Status": "in progress",
+        "Branch / PR / commit": "Owner-scope hardening in draft PR #446, branch fix/core-chat-owner-scoped-persistence-20261209, latest head 9696a0ad432a5522d0318ca03606d62dea2e6a4b.",
+        "Exact-head test/build evidence": "Added authenticated owner filters to both research and streamed assistant-reply timestamp writes and a regression assertion for both. First exact-head workflow caught a malformed query chain (707 passed, 1 failed); fixed the chain on latest head. Exact-head workflow run 48318502219 completed SUCCESS (test and production-build step passed); Vercel check fails with api-deployments-free-per-day.",
+        "Remaining blocker": "Signed-in multi-session route fault-injection, reconnect/retry and full stream cancellation browser tests absent.",
+        "Next action": "Add route-level fault injection without changing provider or quota behaviour."
+      },
+      "review_status": "retain_candidate_active_gap",
+      "reviewed_against_main_sha": "131882918961a540619d85d4ba5f5bf9f13c6062",
+      "review_date": "2026-12-18",
+      "review_basis": "PR #446 is closed unmerged. Current main has owner-scoped conversation lookup and stream-completion helpers, but the full cancellation/retry/persistence fault-injection acceptance is not demonstrated by main evidence.",
+      "disposition": "Retain route-level cancellation, retry and persistence fault tests; do not count the closed PR as merged.",
+      "evidence_urls": [
+        "https://github.com/abhishekpsalimath-hue/Aahana.ai/pull/446"
+      ],
+      "canonical_task_acceptance": false,
+      "completion_claim": false
+    },
+    {
+      "review_id": "LEGACY-REVIEW-005",
+      "legacy_id": "FILE-01",
+      "source_file": "docs/AAHANA_50_ISOLATED_DAILY_ASSIGNMENTS_2026-12-10.md",
+      "source_line": 29,
+      "original_fields": {
+        "Stable ID": "FILE-01",
+        "Workstream": "Files and documents",
+        "Owner": "Aahana engineering agent",
+        "Priority": "P1",
+        "Measurable acceptance criteria": "PDF import is bounded, page-aware and safely handles malformed/encrypted/partial files.",
+        "Dependencies / conflict key": "legacy-25 continuity; conflict:file-01",
+        "Status": "in progress",
+        "Branch / PR / commit": "Draft PR #449 on feat/pdf-extraction-bounds-20261209, latest head 681cf0eb0c14cd523d892f7e41e402a153d8f56a.",
+        "Exact-head test/build evidence": "Added 50-page parser ceiling, 14,000-character cap, truncation metadata and Unicode-safe truncation; eight injected-parser tests. Exact-head workflow run 48325140515 completed SUCCESS: 716 tests passed, 0 failed; optimized Next.js production build compiled and generated all 32 static pages.",
+        "Remaining blocker": "Real malformed/encrypted fixture corpus and signed-in browser QA pending; Vercel preview rate-limited.",
+        "Next action": "Complete exact-head CI; add representative real PDF fixtures and browser acceptance when preview quota permits."
+      },
+      "review_status": "retain_candidate_partial",
+      "reviewed_against_main_sha": "131882918961a540619d85d4ba5f5bf9f13c6062",
+      "review_date": "2026-12-18",
+      "review_basis": "PR #449 is closed unmerged. Current main already uses a bounded collector, 14,000-character ceiling, page-aware PDF rendering and a 40-page cap; malformed/encrypted/partial fixture and browser acceptance remain unproven.",
+      "disposition": "Do not duplicate existing bounds. Narrow follow-up to adversarial real PDF fixtures, truncation metadata correctness and authenticated browser behavior.",
+      "evidence_urls": [
+        "https://github.com/abhishekpsalimath-hue/Aahana.ai/pull/449"
+      ],
+      "canonical_task_acceptance": false,
+      "completion_claim": false
+    },
+    {
+      "review_id": "LEGACY-REVIEW-006",
+      "legacy_id": "FILE-02",
+      "source_file": "docs/AAHANA_50_ISOLATED_DAILY_ASSIGNMENTS_2026-12-10.md",
+      "source_line": 30,
+      "original_fields": {
+        "Stable ID": "FILE-02",
+        "Workstream": "Files and documents",
+        "Owner": "Aahana engineering agent",
+        "Priority": "P1",
+        "Measurable acceptance criteria": "DOCX/XLSX round trips preserve text, tables, formulas and workbook structure.",
+        "Dependencies / conflict key": "legacy-25 continuity; conflict:file-02",
+        "Status": "in progress",
+        "Branch / PR / commit": "Partial; #392 merged; draft PR #436 latest head 01fe5170bbfbae7022438effdc2b270a54eeca9f.",
+        "Exact-head test/build evidence": "#436 exact-head workflow run 48318411036 completed SUCCESS, including the full test suite and optimized production build.",
+        "Remaining blocker": "Full DOCX/XLSX round-trip fixtures and browser QA absent.",
+        "Next action": "Add DOCX and XLSX round-trip fixtures."
+      },
+      "review_status": "retain_candidate_active_gap",
+      "reviewed_against_main_sha": "131882918961a540619d85d4ba5f5bf9f13c6062",
+      "review_date": "2026-12-18",
+      "review_basis": "PR #392 is merged; PR #436 is closed unmerged. Current main has spreadsheet extraction and document parsing paths, but no evidence of DOCX/XLSX round-trip preservation of formulas, tables and workbook structure.",
+      "disposition": "Retain round-trip fixture coverage as a separate gap; don't treat extraction as round-trip validation.",
+      "evidence_urls": [
+        "https://github.com/abhishekpsalimath-hue/Aahana.ai/pull/392",
+        "https://github.com/abhishekpsalimath-hue/Aahana.ai/pull/436"
+      ],
+      "canonical_task_acceptance": false,
+      "completion_claim": false
+    },
+    {
+      "review_id": "LEGACY-REVIEW-007",
+      "legacy_id": "IMG-01",
+      "source_file": "docs/AAHANA_50_ISOLATED_DAILY_ASSIGNMENTS_2026-12-10.md",
+      "source_line": 31,
+      "original_fields": {
+        "Stable ID": "IMG-01",
+        "Workstream": "Creative Intelligence",
+        "Owner": "Aahana engineering agent",
+        "Priority": "P1",
+        "Measurable acceptance criteria": "Image prompts and references preserve subject/composition and obey provider limits.",
+        "Dependencies / conflict key": "legacy-25 continuity; conflict:img-01",
+        "Status": "in progress",
+        "Branch / PR / commit": "Partial; legacy #355; current main e2e1b54.",
+        "Exact-head test/build evidence": "Prompt-budget regression coverage exists; main 710-test suite passed.",
+        "Remaining blocker": "Real output fidelity/quota not verified; paid inference approval required.",
+        "Next action": "Build offline prompt/reference evaluation set; no provider call."
+      },
+      "review_status": "retain_candidate_partial",
+      "reviewed_against_main_sha": "131882918961a540619d85d4ba5f5bf9f13c6062",
+      "review_date": "2026-12-18",
+      "review_basis": "PR #355 is merged and current main defines a 2,048-character image prompt limit. Existing prompt-budget tests do not prove visual fidelity or reference/composition preservation across real provider outputs.",
+      "disposition": "Retain offline evaluation and mocked reference-fidelity cases; provider output evaluation remains gated by explicit budget/entitlement approval.",
+      "evidence_urls": [
+        "https://github.com/abhishekpsalimath-hue/Aahana.ai/pull/355"
+      ],
+      "canonical_task_acceptance": false,
+      "completion_claim": false
+    },
+    {
+      "review_id": "LEGACY-REVIEW-008",
+      "legacy_id": "VID-03",
+      "source_file": "docs/AAHANA_50_ISOLATED_DAILY_ASSIGNMENTS_2026-12-10.md",
+      "source_line": 32,
+      "original_fields": {
+        "Stable ID": "VID-03",
+        "Workstream": "Creative Intelligence",
+        "Owner": "Aahana engineering agent",
+        "Priority": "P1",
+        "Measurable acceptance criteria": "Storyboard continuity tracks subject, wardrobe, props, action and camera across shots.",
+        "Dependencies / conflict key": "legacy-25 continuity; conflict:vid-03",
+        "Status": "in progress",
+        "Branch / PR / commit": "Partial; main e2e1b54.",
+        "Exact-head test/build evidence": "Storyboard, continuity preflight and sample-review tests exist on main.",
+        "Remaining blocker": "No generated sample artifacts; current provider's multi-shot capabilities not verified.",
+        "Next action": "Expand offline continuity rubric and mocked fixtures."
+      },
+      "review_status": "retain_candidate_active_gap",
+      "reviewed_against_main_sha": "131882918961a540619d85d4ba5f5bf9f13c6062",
+      "review_date": "2026-12-18",
+      "review_basis": "Legacy inventory reports storyboard/continuity preflight tests on main, but no generated sample artifacts or verified multi-shot provider capability. No independent sample-review evidence was found in this pass.",
+      "disposition": "Retain offline continuity rubric and mocked fixtures; keep provider execution disabled pending approval.",
+      "evidence_urls": [
+        "https://github.com/abhishekpsalimath-hue/Aahana.ai/pull/442"
+      ],
+      "canonical_task_acceptance": false,
+      "completion_claim": false
+    },
+    {
+      "review_id": "LEGACY-REVIEW-009",
+      "legacy_id": "LANG-01",
+      "source_file": "docs/AAHANA_50_ISOLATED_DAILY_ASSIGNMENTS_2026-12-10.md",
+      "source_line": 33,
+      "original_fields": {
+        "Stable ID": "LANG-01",
+        "Workstream": "Multilingual and voice",
+        "Owner": "Aahana engineering agent",
+        "Priority": "P1",
+        "Measurable acceptance criteria": "Mixed scripts and transliteration preserve meaning across supported languages.",
+        "Dependencies / conflict key": "legacy-25 continuity; conflict:lang-01",
+        "Status": "in progress",
+        "Branch / PR / commit": "Partial; #437 head 8097931.",
+        "Exact-head test/build evidence": "#437 workflow reported 710 passed and optimized build.",
+        "Remaining blocker": "Native-speaker review incomplete; exact-head Vercel preview blocked by rate limit.",
+        "Next action": "Add Kannada/Hindi/Urdu mixed-script fixtures and native-speaker review."
+      },
+      "review_status": "retain_candidate_active_gap",
+      "reviewed_against_main_sha": "131882918961a540619d85d4ba5f5bf9f13c6062",
+      "review_date": "2026-12-18",
+      "review_basis": "PR #437 remains open. Current main speech-language helper lacks the proposed 25% foreign-script share threshold, so the anti-fragment locale change is not merged; native-speaker review is also outstanding.",
+      "disposition": "Retain mixed-script threshold tests and native-speaker review; do not mark PR #437 implementation as mainline.",
+      "evidence_urls": [
+        "https://github.com/abhishekpsalimath-hue/Aahana.ai/pull/437"
+      ],
+      "canonical_task_acceptance": false,
+      "completion_claim": false
+    },
+    {
+      "review_id": "LEGACY-REVIEW-010",
+      "legacy_id": "LANG-02",
+      "source_file": "docs/AAHANA_50_ISOLATED_DAILY_ASSIGNMENTS_2026-12-10.md",
+      "source_line": 34,
+      "original_fields": {
+        "Stable ID": "LANG-02",
+        "Workstream": "Multilingual and voice",
+        "Owner": "Aahana engineering agent",
+        "Priority": "P1",
+        "Measurable acceptance criteria": "Speech locale selection/fallback avoids false script switches and stale callbacks.",
+        "Dependencies / conflict key": "legacy-25 continuity; conflict:lang-02",
+        "Status": "in progress",
+        "Branch / PR / commit": "Partial; #388 and #437.",
+        "Exact-head test/build evidence": "Speech adapter tests in main; #437 exact-head workflow passed 710 tests.",
+        "Remaining blocker": "Real mobile OS/browser playback unverified.",
+        "Next action": "Test start/stop/restart and locale fallback on physical devices."
+      },
+      "review_status": "retain_candidate_active_gap",
+      "reviewed_against_main_sha": "131882918961a540619d85d4ba5f5bf9f13c6062",
+      "review_date": "2026-12-18",
+      "review_basis": "PR #388 remains open. Existing speech locale/session helpers exist, but authenticated physical-device start/stop/restart and unsupported-browser acceptance remain unverified.",
+      "disposition": "Retain mobile/browser acceptance and stale-callback tests; don't equate adapter tests with device acceptance.",
+      "evidence_urls": [
+        "https://github.com/abhishekpsalimath-hue/Aahana.ai/pull/388"
+      ],
+      "canonical_task_acceptance": false,
+      "completion_claim": false
+    },
+    {
+      "review_id": "LEGACY-REVIEW-011",
+      "legacy_id": "BUILD-01",
+      "source_file": "docs/AAHANA_50_ISOLATED_DAILY_ASSIGNMENTS_2026-12-10.md",
+      "source_line": 35,
+      "original_fields": {
+        "Stable ID": "BUILD-01",
+        "Workstream": "Aahana self-build",
+        "Owner": "Aahana engineering agent",
+        "Priority": "P1",
+        "Measurable acceptance criteria": "Self-build executes isolated, bounded, owner-approved tasks with durable audit state.",
+        "Dependencies / conflict key": "legacy-25 continuity; conflict:build-01",
+        "Status": "in progress",
+        "Branch / PR / commit": "Partial; legacy #287; main e2e1b54.",
+        "Exact-head test/build evidence": "Worker policy/contract tests exist in repository.",
+        "Remaining blocker": "Worker route gated; durable worker task records and logs not verified.",
+        "Next action": "Keep repository ledger as source; audit worker dry-run contract."
+      },
+      "review_status": "retain_candidate_active_gap",
+      "reviewed_against_main_sha": "131882918961a540619d85d4ba5f5bf9f13c6062",
+      "review_date": "2026-12-18",
+      "review_basis": "PR #287 is closed unmerged. Repository evidence does not establish a live worker route with durable worker task records and audited execution.",
+      "disposition": "Retain bounded dry-run/worker audit work; do not claim autonomous execution from policy tests alone.",
+      "evidence_urls": [
+        "https://github.com/abhishekpsalimath-hue/Aahana.ai/pull/287"
+      ],
+      "canonical_task_acceptance": false,
+      "completion_claim": false
+    },
+    {
+      "review_id": "LEGACY-REVIEW-012",
+      "legacy_id": "MOTION-01",
+      "source_file": "docs/AAHANA_50_ISOLATED_DAILY_ASSIGNMENTS_2026-12-10.md",
+      "source_line": 36,
+      "original_fields": {
+        "Stable ID": "MOTION-01",
+        "Workstream": "Assistance experience",
+        "Owner": "Aahana engineering agent",
+        "Priority": "P2",
+        "Measurable acceptance criteria": "Assistance animations respect reduced motion and avoid layout shift/hydration mismatch.",
+        "Dependencies / conflict key": "legacy-25 continuity; conflict:motion-01",
+        "Status": "queued",
+        "Branch / PR / commit": "Queued; no branch/PR.",
+        "Exact-head test/build evidence": "No scoped visual regression evidence.",
+        "Remaining blocker": "Assistance baseline captures and reduced-motion acceptance absent.",
+        "Next action": "Capture Assistance-only baseline and add reduced-motion tests."
+      },
+      "review_status": "retain_candidate_queued",
+      "reviewed_against_main_sha": "131882918961a540619d85d4ba5f5bf9f13c6062",
+      "review_date": "2026-12-18",
+      "review_basis": "No dedicated PR or scoped visual regression evidence is recorded. Reduced-motion, layout-shift and hydration acceptance remain outstanding.",
+      "disposition": "Retain as queued; create isolated Assistance-only baselines and reduced-motion tests without touching Student Mode.",
+      "evidence_urls": [],
+      "canonical_task_acceptance": false,
+      "completion_claim": false
+    },
+    {
+      "review_id": "LEGACY-REVIEW-013",
+      "legacy_id": "MOTION-02",
+      "source_file": "docs/AAHANA_50_ISOLATED_DAILY_ASSIGNMENTS_2026-12-10.md",
+      "source_line": 37,
+      "original_fields": {
+        "Stable ID": "MOTION-02",
+        "Workstream": "Assistance experience",
+        "Owner": "Aahana engineering agent",
+        "Priority": "P2",
+        "Measurable acceptance criteria": "Motion/interactions remain responsive, keyboard accessible and touch safe.",
+        "Dependencies / conflict key": "legacy-25 continuity; conflict:motion-02",
+        "Status": "in progress",
+        "Branch / PR / commit": "Partial; no dedicated current PR.",
+        "Exact-head test/build evidence": "Existing interaction tests only; no device acceptance.",
+        "Remaining blocker": "Real device interaction QA absent.",
+        "Next action": "Add focus, touch and viewport regression tests."
+      },
+      "review_status": "retain_candidate_active_gap",
+      "reviewed_against_main_sha": "131882918961a540619d85d4ba5f5bf9f13c6062",
+      "review_date": "2026-12-18",
+      "review_basis": "No dedicated current PR or device acceptance is recorded; existing interaction tests do not establish focus, touch and viewport behavior on physical devices.",
+      "disposition": "Retain focus, touch, viewport and reduced-motion regression coverage; collect device evidence separately.",
+      "evidence_urls": [],
+      "canonical_task_acceptance": false,
+      "completion_claim": false
+    },
+    {
+      "review_id": "LEGACY-REVIEW-014",
+      "legacy_id": "UNIV-01",
+      "source_file": "docs/AAHANA_50_ISOLATED_DAILY_ASSIGNMENTS_2026-12-10.md",
+      "source_line": 38,
+      "original_fields": {
+        "Stable ID": "UNIV-01",
+        "Workstream": "Universe",
+        "Owner": "Aahana engineering agent",
+        "Priority": "P1",
+        "Measurable acceptance criteria": "Universe planetary systems are spatially legible and render efficiently.",
+        "Dependencies / conflict key": "legacy-25 continuity; conflict:univ-01",
+        "Status": "in progress",
+        "Branch / PR / commit": "PR #475, head `8e3906d956646cfda189bf428a9bf98b975c67a5`; seeded four-layer starfield, reduced-motion redraw policy and NASA/JPL-sourced mean-radius foundation.",
+        "Exact-head test/build evidence": "Exact-head interactive lab workflow `48823507775` SUCCESS. Earlier exact-head preview for prior head was READY; no verified preview for current head.",
+        "Remaining blocker": "Authenticated desktop and mid-range Android visual/performance QA, WebGL context-loss recovery, background pause/resume and scaled-distance labelling remain outstanding.",
+        "Next action": "Keep out of Production until reproducible device evidence and independent visual acceptance are attached."
+      },
+      "review_status": "retain_candidate_partial",
+      "reviewed_against_main_sha": "131882918961a540619d85d4ba5f5bf9f13c6062",
+      "review_date": "2026-12-18",
+      "review_basis": "PR #475 is merged, so its starfield/reduced-motion implementation is mainline. The candidate still has explicit desktop and mid-range Android visual/performance, WebGL context-loss, background pause/resume and scale-label acceptance gaps.",
+      "disposition": "Retain only the outstanding device/performance and visual acceptance; do not duplicate the merged starfield implementation.",
+      "evidence_urls": [
+        "https://github.com/abhishekpsalimath-hue/Aahana.ai/pull/475"
+      ],
+      "canonical_task_acceptance": false,
+      "completion_claim": false
+    },
+    {
+      "review_id": "LEGACY-REVIEW-015",
+      "legacy_id": "FLOW-01",
+      "source_file": "docs/AAHANA_50_ISOLATED_DAILY_ASSIGNMENTS_2026-12-10.md",
+      "source_line": 39,
+      "original_fields": {
+        "Stable ID": "FLOW-01",
+        "Workstream": "Aahana Flow",
+        "Owner": "Aahana engineering agent",
+        "Priority": "P1",
+        "Measurable acceptance criteria": "Flow review requests cannot self-approve or trigger external execution.",
+        "Dependencies / conflict key": "legacy-25 continuity; conflict:flow-01",
+        "Status": "in progress",
+        "Branch / PR / commit": "Partial; #439 head b107815.",
+        "Exact-head test/build evidence": "#439 reports full suite and optimized build success.",
+        "Remaining blocker": "Owner-only approval RPC boundary remains; Vercel preview API limit reported.",
+        "Next action": "Reconcile migration history; keep external execution disabled."
+      },
+      "review_status": "retain_candidate_active_gap",
+      "reviewed_against_main_sha": "131882918961a540619d85d4ba5f5bf9f13c6062",
+      "review_date": "2026-12-18",
+      "review_basis": "PR #439 remains open. Legacy evidence says the review-request UI exists on the branch, but owner-only approval RPC/migration reconciliation remains blocked and external execution must remain disabled.",
+      "disposition": "Retain server-side authorization/migration reconciliation as a separate task; no external action execution.",
+      "evidence_urls": [
+        "https://github.com/abhishekpsalimath-hue/Aahana.ai/pull/439"
+      ],
+      "canonical_task_acceptance": false,
+      "completion_claim": false
+    },
+    {
+      "review_id": "LEGACY-REVIEW-016",
+      "legacy_id": "SHIELD-01",
+      "source_file": "docs/AAHANA_50_ISOLATED_DAILY_ASSIGNMENTS_2026-12-10.md",
+      "source_line": 40,
+      "original_fields": {
+        "Stable ID": "SHIELD-01",
+        "Workstream": "Aahana Shield",
+        "Owner": "Aahana engineering agent",
+        "Priority": "P1",
+        "Measurable acceptance criteria": "Shield evidence/incident review is bounded, tenant-isolated and independently authorized.",
+        "Dependencies / conflict key": "legacy-25 continuity; conflict:shield-01",
+        "Status": "in progress",
+        "Branch / PR / commit": "PR #438 contract/test slice, exact head `6f0f54c263379996653b819ef3fbcec0dd8991c1`.",
+        "Exact-head test/build evidence": "Exact-head Flow and Shield quality gate succeeded; policy contracts remain domain-only.",
+        "Remaining blocker": "Trusted server actor/tenant resolution, durable event persistence and authenticated route integration are not implemented.",
+        "Next action": "Keep review/evidence-only; define trusted server integration without weakening tenant boundaries."
+      },
+      "review_status": "retain_candidate_active_gap",
+      "reviewed_against_main_sha": "131882918961a540619d85d4ba5f5bf9f13c6062",
+      "review_date": "2026-12-18",
+      "review_basis": "PR #438 remains open and its policy contracts are domain-only. Trusted server actor/tenant resolution, durable event persistence and authenticated route integration remain unimplemented.",
+      "disposition": "Retain integration and tenant-isolation work; keep evidence/review-only until trusted server authorization exists.",
+      "evidence_urls": [
+        "https://github.com/abhishekpsalimath-hue/Aahana.ai/pull/438"
+      ],
+      "canonical_task_acceptance": false,
+      "completion_claim": false
+    },
+    {
+      "review_id": "LEGACY-REVIEW-017",
+      "legacy_id": "VOICE-01",
+      "source_file": "docs/AAHANA_50_ISOLATED_DAILY_ASSIGNMENTS_2026-12-10.md",
+      "source_line": 41,
+      "original_fields": {
+        "Stable ID": "VOICE-01",
+        "Workstream": "Multilingual and voice",
+        "Owner": "Aahana engineering agent",
+        "Priority": "P1",
+        "Measurable acceptance criteria": "Voice interruption, cancellation and playback errors recover predictably.",
+        "Dependencies / conflict key": "legacy-25 continuity; conflict:voice-01",
+        "Status": "in progress",
+        "Branch / PR / commit": "Combined voice/video integration PR #480, head `89f438ce8e3e24aade204600eb619bf9a4ae9e6e`.",
+        "Exact-head test/build evidence": "Exact-head application tests/optimized build, private image-upscale checks and interactive lab checks passed (runs `48812455943`, `48812456141`, `48812456146`).",
+        "Remaining blocker": "Authenticated desktop/mobile start-stop-restart, stale completion and unsupported-browser acceptance outstanding.",
+        "Next action": "Keep draft until authenticated device acceptance and independent review."
+      },
+      "review_status": "retain_candidate_active_gap",
+      "reviewed_against_main_sha": "131882918961a540619d85d4ba5f5bf9f13c6062",
+      "review_date": "2026-12-18",
+      "review_basis": "PR #480 remains open. Exact-head tests/build are reported, but authenticated desktop/mobile start-stop-restart, stale completion and unsupported-browser acceptance remain outstanding.",
+      "disposition": "Retain device acceptance and cancellation race coverage; do not treat merged status or CI-only evidence as browser/device acceptance.",
+      "evidence_urls": [
+        "https://github.com/abhishekpsalimath-hue/Aahana.ai/pull/480"
+      ],
+      "canonical_task_acceptance": false,
+      "completion_claim": false
+    },
+    {
+      "review_id": "LEGACY-REVIEW-018",
+      "legacy_id": "CORE-02",
+      "source_file": "docs/AAHANA_50_ISOLATED_DAILY_ASSIGNMENTS_2026-12-10.md",
+      "source_line": 42,
+      "original_fields": {
+        "Stable ID": "CORE-02",
+        "Workstream": "Core Assistant",
+        "Owner": "Aahana engineering agent",
+        "Priority": "P0",
+        "Measurable acceptance criteria": "Conversation metadata/reply persistence failures do not lose or misorder messages.",
+        "Dependencies / conflict key": "legacy-25 continuity; conflict:core-02",
+        "Status": "in progress",
+        "Branch / PR / commit": "Partial; main e2e1b54.",
+        "Exact-head test/build evidence": "Existing persistence helpers and regression tests in main 710-test run.",
+        "Remaining blocker": "Signed-in route-level fault injection absent.",
+        "Next action": "Add owner-scoped metadata update failure regression tests."
+      },
+      "review_status": "retain_candidate_active_gap",
+      "reviewed_against_main_sha": "131882918961a540619d85d4ba5f5bf9f13c6062",
+      "review_date": "2026-12-18",
+      "review_basis": "Current main has bounded stream completion and persistence helpers, but the legacy record explicitly lacks signed-in route-level fault injection for metadata/reply persistence failures.",
+      "disposition": "Retain isolated route fault-injection tests for message ordering and no-loss behavior; ensure no overlap with CORE-01 by using distinct conflict scopes.",
+      "evidence_urls": [],
+      "canonical_task_acceptance": false,
+      "completion_claim": false
+    },
+    {
+      "review_id": "LEGACY-REVIEW-019",
+      "legacy_id": "IMG-02",
+      "source_file": "docs/AAHANA_50_ISOLATED_DAILY_ASSIGNMENTS_2026-12-10.md",
+      "source_line": 43,
+      "original_fields": {
+        "Stable ID": "IMG-02",
+        "Workstream": "Creative Intelligence",
+        "Owner": "Aahana engineering agent",
+        "Priority": "P1",
+        "Measurable acceptance criteria": "Image artifacts have validated MIME, dimensions, integrity and safe persistence.",
+        "Dependencies / conflict key": "legacy-25 continuity; conflict:img-02",
+        "Status": "in progress",
+        "Branch / PR / commit": "Existing offline benchmark #433 plus draft PR #453 `fix/img-artifact-container-validation-20261210`, head `4d04b2a5205e3062dc469a17d91bcbc8691a16da`.",
+        "Exact-head test/build evidence": "Added PNG/JPEG/WebP container signature and truncation-envelope validation before artifact assessment; deterministic tests cover valid, corrupted, truncated and MIME-mismatched fixtures. Exact-head GitHub Actions runs `48452839967` and `48452840049` both completed SUCCESS; exact-head Vercel preview `dpl_ErJ7r8AQqaS1TRd8hjb2j6bVGqwb` reports READY.",
+        "Remaining blocker": "Container checks are not full decoding/CRC/pixel validation; authenticated browser acceptance remains outstanding.",
+        "Next action": "Retain draft until review and any required browser acceptance; keep provider-free and do not claim perceptual quality."
+      },
+      "review_status": "retain_candidate_partial",
+      "reviewed_against_main_sha": "131882918961a540619d85d4ba5f5bf9f13c6062",
+      "review_date": "2026-12-18",
+      "review_basis": "PR #433 is merged and PR #453 remains open. Current evidence covers container signature/truncation/MIME checks but explicitly does not establish full decoding, CRC or pixel validation; browser acceptance remains outstanding.",
+      "disposition": "Retain the incremental full-decoder/integrity decision and authenticated browser acceptance; do not overstate container checks as complete image validation.",
+      "evidence_urls": [
+        "https://github.com/abhishekpsalimath-hue/Aahana.ai/pull/433",
+        "https://github.com/abhishekpsalimath-hue/Aahana.ai/pull/453"
+      ],
+      "canonical_task_acceptance": false,
+      "completion_claim": false
+    },
+    {
+      "review_id": "LEGACY-REVIEW-020",
+      "legacy_id": "VID-04",
+      "source_file": "docs/AAHANA_50_ISOLATED_DAILY_ASSIGNMENTS_2026-12-10.md",
+      "source_line": 44,
+      "original_fields": {
+        "Stable ID": "VID-04",
+        "Workstream": "Creative Intelligence",
+        "Owner": "Aahana engineering agent",
+        "Priority": "P0",
+        "Measurable acceptance criteria": "Completed video artifact appears in Files and reopens via fresh authenticated URL.",
+        "Dependencies / conflict key": "legacy-25 continuity; conflict:vid-04",
+        "Status": "in progress",
+        "Branch / PR / commit": "Combined integration PR #480, head `89f438ce8e3e24aade204600eb619bf9a4ae9e6e`; guarded UI only exposes Open saved file for explicitly persisted, validated MP4 metadata.",
+        "Exact-head test/build evidence": "Exact-head application tests/optimized build, private image-upscale checks and interactive lab checks passed (runs `48812455943`, `48812456141`, `48812456146`).",
+        "Remaining blocker": "No actual provider-generated MP4 or authenticated Files reopen/refresh QA; provider use remains unapproved.",
+        "Next action": "Keep provider-free; perform authenticated save → Files list → fresh Open → refresh/reopen acceptance before release."
+      },
+      "review_status": "retain_candidate_blocked",
+      "reviewed_against_main_sha": "131882918961a540619d85d4ba5f5bf9f13c6062",
+      "review_date": "2026-12-18",
+      "review_basis": "PR #480 remains open and the current branch only exposes Open saved file for explicitly persisted validated MP4 metadata. No actual provider-generated MP4 or authenticated Files reopen/refresh evidence exists.",
+      "disposition": "Retain provider-free save/list/open contract tests; defer real artifact acceptance until approved provider output is available.",
+      "evidence_urls": [
+        "https://github.com/abhishekpsalimath-hue/Aahana.ai/pull/480"
+      ],
+      "canonical_task_acceptance": false,
+      "completion_claim": false
+    }
+  ]
+}
