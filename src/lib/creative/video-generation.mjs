@@ -102,3 +102,13 @@ export function parseTrustedVideoArtifactUrl(value) {
   );
   return trusted ? url : null;
 }
+
+/** Return only verified persisted-file metadata from a successful generation response. */
+export function getPersistedVideoFile(result) {
+  const file = result?.file;
+  if (result?.persisted !== true || !file || typeof file !== "object" ||
+      typeof file.id !== "string" || !file.id.trim() ||
+      file.mime_type !== "video/mp4" ||
+      file.original_filename !== "aahana-generated-video.mp4") return null;
+  return file;
+}
