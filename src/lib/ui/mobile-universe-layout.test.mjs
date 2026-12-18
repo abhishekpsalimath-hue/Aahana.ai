@@ -44,8 +44,7 @@ test("compact sidebar preserves Assistant and Student Mode entry points", () => 
   assert.match(coarsePointerMobileBlock, /\.side-item\[href="\/flow"\]/);
   assert.match(coarsePointerMobileBlock, /\.side-item\[href="\/shield"\]/);
   assert.match(coarsePointerMobileBlock, /\.side-item\[href="\/agent"\]/);
-  for (const route of ["flow", "shield", "agent"]) {
-    const rule = new RegExp(`a\\\\.side-item\\\\[href="\\\\/${route}"\\\\][\\\\s\\\\S]*?display:\\\\s*inline-flex`);
-    assert.match(coarsePointerMobileBlock, rule, `keep /${route} reachable on touch tablets`);
-  }
+  assert.match(coarsePointerMobileBlock, /a\\.side-item\\[href="\\/flow"\\][\\s\\S]*?display:\\s*inline-flex/);
+  assert.match(coarsePointerMobileBlock, /a\\.side-item\\[href="\\/shield"\\][\\s\\S]*?display:\\s*inline-flex/);
+  assert.match(coarsePointerMobileBlock, /a\\.side-item\\[href="\\/agent"\\][\\s\\S]*?display:\\s*inline-flex/);
 });
