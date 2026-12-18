@@ -9,6 +9,7 @@ import { resolveAuthSubmissionError } from "@/lib/auth/auth-submission-error.mjs
 export default function LoginPage() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [launching, setLaunching] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
   const [mode, setMode] = useState("signin");
   const [busy, setBusy] = useState(false);
@@ -70,7 +71,8 @@ export default function LoginPage() {
           setMessage("Your sign-in was accepted, but the session could not be confirmed in this browser. Please try again.");
         } else {
           // Use a full document navigation so the server receives the latest auth cookies.
-          window.location.assign("/");
+          setLaunching(true);
+          window.setTimeout(() => window.location.assign("/"), 1150);
         }
       } else {
         window.location.assign("/");
@@ -132,7 +134,7 @@ export default function LoginPage() {
         <span className="auth-planet auth-planet-one" />
         <span className="auth-planet auth-planet-two" />
       </div>
-      <AstronautCompanion variant="login" />
+      <AstronautCompanion variant="login" passwordProgress={password.length} launching={launching} />
       <div className="auth-chaos-grid">
         <section className="auth-showcase" aria-label="Aahana introduction">
           <Link className="brand auth-brand" href="/"><span className="brand-word">Aahana</span><span className="brand-ai">AI</span></Link>
