@@ -28,7 +28,7 @@ function parseCrosswalk(markdown) {
   for (const line of lines.slice(start + 2)) {
     if (!line.startsWith("|")) break;
     const cells = line.split("|").slice(1, -1).map((cell) => cell.trim());
-    if (cells.length !== 5 || !/^\d+$/.test(cells[1])) continue;
+    if (cells.length !== 5 || !/^\d+$/.test(cells[1]) || ["Ten non-Student workstreams", "Programme total"].includes(cells[0])) continue;
     result.set(cells[0], {
       active: Number(cells[1]),
       reserve: Number(cells[2]),
