@@ -84,3 +84,13 @@ test("rejects relative HTML hrefs that are not retrieved sources", () => {
   assert.equal(result.ok, false);
   assert.equal(result.reason, "unverified-link");
 });
+
+
+test("rejects an unquoted unsafe HTML href", () => {
+  const result = normalizeResearchCitations(
+    "Verified [1], but <a href=javascript:alert(1)>unsafe</a>.",
+    sources,
+  );
+  assert.equal(result.ok, false);
+  assert.equal(result.reason, "unverified-link");
+});
