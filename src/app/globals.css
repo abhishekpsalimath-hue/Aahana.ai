@@ -1726,3 +1726,19 @@ html, body {
     bottom: max(18px, env(safe-area-inset-bottom)) !important;
   }
 }
+
+
+/* Mobile production fix: keep the interactive workspace above the ambient WebGL scene.
+   The scene is decorative and must never cover navigation, composer, or workspace controls. */
+.shell {
+  position: relative;
+  isolation: isolate;
+}
+.shell > .space-background {
+  z-index: 0;
+}
+.shell > .sidebar,
+.shell > .main-panel {
+  position: relative;
+  z-index: 1;
+}
