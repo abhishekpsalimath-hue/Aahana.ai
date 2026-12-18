@@ -12,7 +12,14 @@ test("calculates business totals and guards zero denominators", () => {
   assert.equal(result.grossMarginPct, 41.7);
   assert.equal(result.averageOrderValue, 120);
   assert.equal(result.revenueChangePct, 20);
-  assert.equal(calculateBusinessMetrics([]).averageOrderValue, null);
+  const emptyBusiness = calculateBusinessMetrics([]);
+  assert.equal(emptyBusiness.averageOrderValue, null);
+  assert.equal(emptyBusiness.grossMarginPct, null);
+  assert.equal(calculateWorkMetrics([]).completionPct, null);
+  const emptyOperations = calculateOperationsMetrics([]);
+  assert.equal(emptyOperations.defectRatePct, null);
+  assert.equal(emptyOperations.onTimeRatePct, null);
+  assert.equal(emptyOperations.costPerUnit, null);
 });
 
 test("calculates work completion and hour variance", () => {
@@ -29,6 +36,32 @@ test("calculates operational quality, service and unit costs", () => {
   assert.equal(result.costPerUnit, 2.5);
 });
 
+test("excludes incomplete numerator/denominator pairs from operational rates and their evidence", () => {
+  const rows = [
+    { unitsProcessed: 100 },
+    { unitsDefective: 50 },
+    { unitsProcessed: 100, unitsDefective: 2 },
+    { unitsDue: 100, unitsOnTime: 95 },
+    { unitsDue: 100 },
+    { unitsOnTime: 0 },
+    { operatingCost: 100 },
+    { unitsProcessed: 100 },
+    { operatingCost: 250, unitsProcessed: 100 },
+  ];
+  const result = calculateOperationsMetrics(rows);
+  assert.equal(result.unitsProcessed, 400);
+  assert.equal(result.unitsDefective, 52);
+  assert.equal(result.defectRatePct, 2);
+  assert.equal(result.onTimeRatePct, 95);
+  assert.equal(result.costPerUnit, 2.5);
+  assert.deepEqual(result.qualitySample, { unitsProcessed: 100, unitsDefective: 2 });
+  assert.deepEqual(result.serviceSample, { unitsDue: 100, unitsOnTime: 95 });
+  const insights = buildIntelligenceInsights({ operations: rows });
+  const quality = insights.find((item) => item.id === "operations-quality");
+  assert.deepEqual(quality.evidence, { unitsProcessed: 100, unitsDefective: 2 });
+  assert.equal(insights.some((item) => item.id === "operations-service-level"), false);
+});
+
 test("builds evidence-backed insights only when denominators exist", () => {
   const insights = buildIntelligenceInsights({
     business: [{ revenue: 80, previousRevenue: 100 }],
@@ -39,6 +72,16 @@ test("builds evidence-backed insights only when denominators exist", () => {
   assert.ok(insights.some((item) => item.id === "operations-quality"));
   assert.ok(insights.some((item) => item.id === "operations-service-level"));
   assert.ok(insights.every((item) => item.evidence && item.detail));
+});
+
+test("does not emit quality or service insights without valid denominators", () => {
+  const insights = buildIntelligenceInsights({
+    business: [],
+    work: [],
+    operations: [{ unitsDefective: 0, unitsOnTime: 0 }],
+  });
+  assert.equal(insights.some((item) => item.id === "operations-quality"), false);
+  assert.equal(insights.some((item) => item.id === "operations-service-level"), false);
 });
 
 test("evaluates overdue work against an explicit reference time", () => {
@@ -54,4 +97,28 @@ test("evaluates overdue work against an explicit reference time", () => {
   assert.equal(afterBoundary.overdue, 2);
   assert.equal(buildIntelligenceInsights({ work: rows }, { now: Date.parse("2026-12-18T00:00:01.000Z") })
     .find((item) => item.id === "work-overdue").evidence.overdue, 2);
+});
+
+
+test("excludes cancelled work from active, completion and overdue calculations", () => {
+  const rows = [
+    { status: "completed", dueAt: "2026-12-16T00:00:00.000Z" },
+    { status: "open", dueAt: "2026-12-17T00:00:00.000Z" },
+    { status: "blocked", dueAt: "2026-12-17T00:00:00.000Z" },
+    { status: "cancelled", dueAt: "2026-12-16T00:00:00.000Z" },
+  ];
+  const result = calculateWorkMetrics(rows, { now: Date.parse("2026-12-18T00:00:00.000Z") });
+  assert.equal(result.total, 4);
+  assert.equal(result.completed, 1);
+  assert.equal(result.cancelled, 1);
+  assert.equal(result.open, 2);
+  assert.equal(result.completionPct, 33.3);
+  assert.equal(result.overdue, 2);
+});
+
+test("returns unavailable completion when every work item is cancelled", () => {
+  const result = calculateWorkMetrics([{ status: "cancelled" }]);
+  assert.equal(result.cancelled, 1);
+  assert.equal(result.open, 0);
+  assert.equal(result.completionPct, null);
 });
