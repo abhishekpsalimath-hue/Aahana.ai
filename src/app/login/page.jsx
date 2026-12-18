@@ -114,7 +114,7 @@ export default function LoginPage() {
 
   return (
     <main
-      className="auth-shell"
+      className="auth-shell auth-chaos"
       onPointerMove={(event) => {
         const bounds = event.currentTarget.getBoundingClientRect();
         const x = ((event.clientX - bounds.left) / Math.max(1, bounds.width) - 0.5) * 18;
@@ -132,31 +132,59 @@ export default function LoginPage() {
         <span className="auth-planet auth-planet-one" />
         <span className="auth-planet auth-planet-two" />
       </div>
-      <AstronautCompanion variant="login" />
-      <section className="auth-card">
-        <Link className="brand auth-brand" href="/"><span className="brand-word">Aahana</span><span className="brand-ai">AI</span></Link>
-        <div className="eyebrow"><span /> YOUR THINKING SPACE</div>
-        <h1>{mode === "signin" ? "Welcome back." : "Start with Aahana."}</h1>
-        <p className="auth-copy">{mode === "signin" ? "Sign in to return to your workspace." : "Create your account to set up your workspace."}</p>
-        <form className="auth-form" onSubmit={submit}>
-          <label htmlFor="email">Email address</label>
-          <input id="email" type="email" autoComplete="email" autoCapitalize="none" spellCheck="false" required value={email} onChange={e => setEmail(e.target.value)} placeholder="you@example.com" />
-          <label htmlFor="password">Password</label>
-          {mode === "signin" && <div className="auth-inline-link"><Link href="/forgot-password">Forgot password?</Link></div>}
-          <div className="password-field">
-            <input id="password" type={showPassword ? "text" : "password"} autoComplete={mode === "signin" ? "current-password" : "new-password"} minLength={mode === "signup" ? 8 : undefined} required value={password} onChange={e => setPassword(e.target.value)} placeholder={mode === "signup" ? "At least 8 characters" : "Enter your password"} />
-            <button className="password-toggle" type="button" onClick={() => setShowPassword(value => !value)} aria-label={showPassword ? "Hide password" : "Show password"} aria-pressed={showPassword}>{showPassword ? "Hide" : "Show"}</button>
+      <div className="auth-chaos-grid">
+        <section className="auth-showcase" aria-label="Aahana introduction">
+          <Link className="brand auth-brand" href="/"><span className="brand-word">Aahana</span><span className="brand-ai">AI</span></Link>
+          <div className="auth-live-pill"><span className="auth-live-dot" /> THE UNIVERSE IS QUESTIONING ITSELF</div>
+          <div className="auth-showcase-copy">
+            <p className="auth-kicker">YOUR BRAIN CALLED. IT WANTS A BETTER WI-FI.</p>
+            <h1>Big ideas.<br /><em>Zero</em> boring logins.</h1>
+            <p className="auth-showcase-lead">A little cosmic chaos. A lot of intelligence. Your personal universe is one sign-in away.</p>
           </div>
-          {mode === "signup" && <p className="auth-copy">Use at least 8 characters for your password.</p>}
-          {message && <p className="auth-message" role="status" aria-live="polite">{message}</p>}
-          {canResendConfirmation && <button className="auth-text-action" type="button" onClick={resendConfirmation} disabled={resending || resendCooldown > 0 || !email.trim()}>{resending ? "Sending link…" : resendCooldown > 0 ? `Resend in ${resendCooldown}s` : "Resend confirmation email"}</button>}
-          <button className="auth-submit" type="submit" disabled={busy || (mode === "signup" && signupCooldown > 0)}>
-            {busy ? "Please wait…" : mode === "signin" ? "Sign in" : signupCooldown > 0 ? `Try again in ${signupCooldown}s` : "Create account"}
-          </button>
-        </form>
-        <p className="auth-switch">{mode === "signin" ? "New to Aahana?" : "Already have an account?"} <button type="button" onClick={() => { setMode(mode === "signin" ? "signup" : "signin"); setMessage(""); setShowPassword(false); setSignupCooldown(0); setCanResendConfirmation(false); setResendCooldown(0); }}>{mode === "signin" ? "Create account" : "Sign in"}</button></p>
-        <p className="auth-legal">Your account and workspace are protected by Supabase authentication.</p>
-      </section>
+          <div className="auth-orbit-stage" aria-hidden="true">
+            <div className="auth-stage-ring auth-stage-ring-a" />
+            <div className="auth-stage-ring auth-stage-ring-b" />
+            <div className="auth-stage-planet"><span /></div>
+            <div className="auth-stage-moon" />
+            <div className="auth-stage-astronaut">🧑‍🚀</div>
+            <div className="auth-stage-comet">✦</div>
+            <div className="auth-stage-caption">MISSION CONTROL: YOUR MIND</div>
+            <div className="auth-floating-note auth-note-one">Overthinking? We call that brainstorming.</div>
+            <div className="auth-floating-note auth-note-two">Earth called. You missed the meeting.</div>
+          </div>
+          <div className="auth-showcase-foot"><span>✳ THINK DIFFERENTLY</span><span>✳ STAY CURIOUS</span><span>✳ BE A LITTLE WEIRD</span></div>
+        </section>
+
+        <section className="auth-card auth-chaos-card">
+          <div className="auth-card-topline"><span>✦ PORTAL ACCESS</span><span className="auth-secure">● SECURE-ish. VERY SECURE.</span></div>
+          <div className="auth-mobile-brand"><Link className="brand auth-brand" href="/"><span className="brand-word">Aahana</span><span className="brand-ai">AI</span></Link></div>
+          <div className="auth-form-intro">
+            <div className="auth-form-emoji" aria-hidden="true">{mode === "signin" ? "🛸" : "👽"}</div>
+            <div className="eyebrow"><span /> {mode === "signin" ? "WELCOME BACK, EARTHLING" : "NEW LIFE-FORM DETECTED"}</div>
+            <h2>{mode === "signin" ? "You again. Excellent." : "Come on in, legend."}</h2>
+            <p className="auth-copy">{mode === "signin" ? "Your universe missed you. The stars were being dramatic." : "Let's get your corner of the universe set up. No paperwork from aliens. Promise."}</p>
+          </div>
+          <form className="auth-form" onSubmit={submit}>
+            <label htmlFor="email">Your email coordinates</label>
+            <input id="email" type="email" autoComplete="email" autoCapitalize="none" spellCheck="false" required value={email} onChange={e => setEmail(e.target.value)} placeholder="you@somewhere.in.the.universe" />
+            <label htmlFor="password">Secret launch code</label>
+            {mode === "signin" && <div className="auth-inline-link"><Link href="/forgot-password">Forgot password? Happens to the best astronauts.</Link></div>}
+            <div className="password-field">
+              <input id="password" type={showPassword ? "text" : "password"} autoComplete={mode === "signin" ? "current-password" : "new-password"} minLength={mode === "signup" ? 8 : undefined} required value={password} onChange={e => setPassword(e.target.value)} placeholder={mode === "signup" ? "8+ characters. Make it mysterious." : "Shhh… it's a secret"} />
+              <button className="password-toggle" type="button" onClick={() => setShowPassword(value => !value)} aria-label={showPassword ? "Hide password" : "Show password"} aria-pressed={showPassword}>{showPassword ? "Hide" : "Show"}</button>
+            </div>
+            {mode === "signup" && <p className="auth-copy auth-password-hint">At least 8 characters. Your cat's name plus 123 is not a strategy.</p>}
+            {message && <p className="auth-message" role="status" aria-live="polite">{message}</p>}
+            {canResendConfirmation && <button className="auth-text-action" type="button" onClick={resendConfirmation} disabled={resending || resendCooldown > 0 || !email.trim()}>{resending ? "Sending link…" : resendCooldown > 0 ? `Resend in ${resendCooldown}s` : "Resend confirmation email"}</button>}
+            <button className="auth-submit" type="submit" disabled={busy || (mode === "signup" && signupCooldown > 0)}>
+              <span>{busy ? "Calibrating the spaceship…" : mode === "signin" ? "Beam me into Aahana" : signupCooldown > 0 ? `Try again in ${signupCooldown}s` : "Create my universe"}</span><span aria-hidden="true">↗</span>
+            </button>
+          </form>
+          <p className="auth-switch">{mode === "signin" ? "First time in this galaxy?" : "Already have a spaceship?"} <button type="button" onClick={() => { setMode(mode === "signin" ? "signup" : "signin"); setMessage(""); setShowPassword(false); setSignupCooldown(0); setCanResendConfirmation(false); setResendCooldown(0); }}>{mode === "signin" ? "Create an account" : "Sign in"}</button></p>
+          <div className="auth-bottom-note"><span>✦</span> Your data stays yours. Our aliens have signed an NDA.</div>
+        </section>
+      </div>
+      <footer className="auth-chaos-footer"><span>MADE OF STARDUST & QUESTIONABLE CURIOSITY</span><span>© AAHANA AI · <Link href="/privacy">PRIVACY</Link></span></footer>
     </main>
   );
 }
