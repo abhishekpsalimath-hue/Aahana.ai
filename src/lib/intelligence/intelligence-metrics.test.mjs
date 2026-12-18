@@ -44,12 +44,16 @@ test("excludes incomplete numerator/denominator pairs from operational rates and
     { unitsDue: 100, unitsOnTime: 95 },
     { unitsDue: 100 },
     { unitsOnTime: 0 },
+    { operatingCost: 100 },
+    { unitsProcessed: 100 },
+    { operatingCost: 250, unitsProcessed: 100 },
   ];
   const result = calculateOperationsMetrics(rows);
   assert.equal(result.unitsProcessed, 200);
   assert.equal(result.unitsDefective, 52);
   assert.equal(result.defectRatePct, 2);
   assert.equal(result.onTimeRatePct, 95);
+  assert.equal(result.costPerUnit, 2.5);
   assert.deepEqual(result.qualitySample, { unitsProcessed: 100, unitsDefective: 2 });
   assert.deepEqual(result.serviceSample, { unitsDue: 100, unitsOnTime: 95 });
   const insights = buildIntelligenceInsights({ operations: rows });
