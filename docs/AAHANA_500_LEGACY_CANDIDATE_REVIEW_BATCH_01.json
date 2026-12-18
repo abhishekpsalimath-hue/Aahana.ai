@@ -1,0 +1,201 @@
+{
+  "schema_version": 1,
+  "review_type": "legacy_candidate_adjudication",
+  "source_main_sha": "131882918961a540619d85d4ba5f5bf9f13c6062",
+  "source_inventory": "docs/AAHANA_500_LEGACY_CARRYOVER_INVENTORY_V1.json",
+  "reviewed_candidate_count": 15,
+  "accepted_count": 0,
+  "partial_count": 5,
+  "unverified_count": 10,
+  "policy": "A legacy candidate is not accepted merely because a PR exists, a workflow passed, or a related change merged. Acceptance requires its complete measurable acceptance criteria to be satisfied on current main with exact-head evidence; external/provider/device requirements remain open until directly verified.",
+  "records": [
+    {
+      "legacy_id": "VID-01",
+      "review_status": "partial_keep_open",
+      "decision": "not_accepted",
+      "review_basis": "Compared preserved legacy claim against current main and the cited pull-request state; PR presence or CI success is not treated as merge or production acceptance.",
+      "current_main_evidence": "PR #389 is merged and main contains readiness helper/tests that distinguish feature gate, provider configuration and real output. PR #442 remains open; safe diagnostics and handler hardening are not on main. Provider entitlement and a real playable artifact remain unverified.",
+      "inspected_paths": [
+        "src/lib/creative/video-generation-readiness.mjs",
+        "src/lib/creative/video-generation-readiness.test.mjs"
+      ],
+      "pull_request_evidence": "PR #389 merged; PR #442 open/unmerged.",
+      "next_action": "Retain as partial; do not accept until diagnostic hardening, exact-head preview and entitlement/output evidence are verified."
+    },
+    {
+      "legacy_id": "VID-02",
+      "review_status": "retain_unverified",
+      "decision": "not_accepted",
+      "review_basis": "Compared preserved legacy claim against current main and the cited pull-request state; PR presence or CI success is not treated as merge or production acceptance.",
+      "current_main_evidence": "The authenticated endpoint contract work is in open PR #442, not current main. Its tests are mocked; they do not prove a real provider-generated playable MP4 or signed-in browser playback.",
+      "inspected_paths": [
+        "src/app/api/videos/generate/route.js",
+        "src/lib/creative/video-generation-handler.mjs"
+      ],
+      "pull_request_evidence": "PR #442 open/unmerged; current main does not contain handler module.",
+      "next_action": "Retain as unverified; provider and budget approval plus real artifact and browser playback evidence remain required."
+    },
+    {
+      "legacy_id": "AUTH-01",
+      "review_status": "partial_keep_open",
+      "decision": "not_accepted",
+      "review_basis": "Compared preserved legacy claim against current main and the cited pull-request state; PR presence or CI success is not treated as merge or production acceptance.",
+      "current_main_evidence": "PR #391 merged basic auth error handling. Resend cooldown behavior and its tests are in open PR #447; signed-in email delivery and mobile accessibility are not proven by the merged change.",
+      "inspected_paths": [
+        "src/app/login/page.jsx",
+        "src/lib/auth/confirmation-resend-result.mjs"
+      ],
+      "pull_request_evidence": "PR #391 merged; PR #447 open/unmerged.",
+      "next_action": "Retain as partial; require merged resend contract, real email delivery and signed-in mobile QA."
+    },
+    {
+      "legacy_id": "CORE-01",
+      "review_status": "retain_unverified",
+      "decision": "not_accepted",
+      "review_basis": "Compared preserved legacy claim against current main and the cited pull-request state; PR presence or CI success is not treated as merge or production acceptance.",
+      "current_main_evidence": "PR #446 closed unmerged. Current main chat route has two assistant timestamp updates but neither query is owner-scoped at those write sites; existing persistence tests do not assert the proposed two owner filters.",
+      "inspected_paths": [
+        "src/app/api/chat/route.js",
+        "src/lib/chat/chat-route-persistence.test.mjs"
+      ],
+      "pull_request_evidence": "PR #446 closed unmerged.",
+      "next_action": "Retain as unverified; implement/test owner filters and add cancellation/retry fault-injection before acceptance."
+    },
+    {
+      "legacy_id": "FILE-01",
+      "review_status": "retain_unverified",
+      "decision": "not_accepted",
+      "review_basis": "Compared preserved legacy claim against current main and the cited pull-request state; PR presence or CI success is not treated as merge or production acceptance.",
+      "current_main_evidence": "PR #449 closed unmerged. Current main analysis route still invokes pdfParse directly with a page limit option but does not import the bounded extraction helper or enforce the proposed explicit character/truncation contract.",
+      "inspected_paths": [
+        "src/app/api/files/[id]/analyze/route.js"
+      ],
+      "pull_request_evidence": "PR #449 closed unmerged.",
+      "next_action": "Retain as unverified; add bounded parser contract, malformed/encrypted fixtures and signed-in browser QA."
+    },
+    {
+      "legacy_id": "FILE-02",
+      "review_status": "partial_keep_open",
+      "decision": "not_accepted",
+      "review_basis": "Compared preserved legacy claim against current main and the cited pull-request state; PR presence or CI success is not treated as merge or production acceptance.",
+      "current_main_evidence": "PR #392 merged and current main contains spreadsheet text normalization and structured spreadsheet extraction. The proposed complete DOCX/XLSX round-trip guarantee is not evidenced. PR #436 closed unmerged and its policy extraction is not on main.",
+      "inspected_paths": [
+        "src/app/api/files/[id]/analyze/route.js",
+        "src/lib/files/document-text-normalization.mjs"
+      ],
+      "pull_request_evidence": "PR #392 merged; PR #436 closed unmerged.",
+      "next_action": "Retain as partial; add DOCX/XLSX fixtures proving text, tables, formulas and workbook structure round-trip."
+    },
+    {
+      "legacy_id": "IMG-01",
+      "review_status": "partial_keep_open",
+      "decision": "not_accepted",
+      "review_basis": "Compared preserved legacy claim against current main and the cited pull-request state; PR presence or CI success is not treated as merge or production acceptance.",
+      "current_main_evidence": "PR #355 merged and current main enforces the 2,048-character image prompt limit. That does not prove reference-image subject/composition fidelity or provider output quality; no real-output evaluation is present.",
+      "inspected_paths": [
+        "src/lib/creative/image-generation.mjs"
+      ],
+      "pull_request_evidence": "PR #355 merged.",
+      "next_action": "Retain as partial; create offline reference-fidelity fixtures and rubric; no paid provider calls without approval."
+    },
+    {
+      "legacy_id": "VID-03",
+      "review_status": "retain_unverified",
+      "decision": "not_accepted",
+      "review_basis": "Compared preserved legacy claim against current main and the cited pull-request state; PR presence or CI success is not treated as merge or production acceptance.",
+      "current_main_evidence": "The legacy note cites storyboard/continuity coverage, but no exact source path or test evidence was independently located on current main for the claimed multi-shot subject, wardrobe, prop, action and camera contract. Real sample artifacts/provider capability remain unverified.",
+      "inspected_paths": [
+        "src/lib/creative/"
+      ],
+      "pull_request_evidence": "No matching merged PR evidence established in this review.",
+      "next_action": "Retain as unverified; locate current continuity implementation and add deterministic mocked multi-shot fixtures."
+    },
+    {
+      "legacy_id": "LANG-01",
+      "review_status": "retain_unverified",
+      "decision": "not_accepted",
+      "review_basis": "Compared preserved legacy claim against current main and the cited pull-request state; PR presence or CI success is not treated as merge or production acceptance.",
+      "current_main_evidence": "PR #437 is open/unmerged. Current main speech-language helper still selects a script locale whenever any script character is found, without the proposed minimum-share threshold. Native-speaker validation is also outstanding.",
+      "inspected_paths": [
+        "src/lib/chat/speech-language.mjs"
+      ],
+      "pull_request_evidence": "PR #437 open/unmerged.",
+      "next_action": "Retain as unverified; merge/replace threshold tests and add Kannada/Hindi/Urdu mixed-script fixtures plus native-speaker review."
+    },
+    {
+      "legacy_id": "LANG-02",
+      "review_status": "retain_unverified",
+      "decision": "not_accepted",
+      "review_basis": "Compared preserved legacy claim against current main and the cited pull-request state; PR presence or CI success is not treated as merge or production acceptance.",
+      "current_main_evidence": "PR #388 is open/unmerged. Current assistant workspace uses speech-language inference, but the proposed cancellable browser speech playback adapter is not evidenced on main. Physical-device playback is unverified.",
+      "inspected_paths": [
+        "src/app/assistant-workspace.jsx",
+        "src/lib/chat/speech-language.mjs"
+      ],
+      "pull_request_evidence": "PR #388 open/unmerged.",
+      "next_action": "Retain as unverified; verify current speech session lifecycle and test start/stop/restart, stale callbacks and mobile browser playback."
+    },
+    {
+      "legacy_id": "BUILD-01",
+      "review_status": "retain_unverified",
+      "decision": "not_accepted",
+      "review_basis": "Compared preserved legacy claim against current main and the cited pull-request state; PR presence or CI success is not treated as merge or production acceptance.",
+      "current_main_evidence": "PR #287 is closed unmerged and its self-build worker cycle module is absent from current main. Existing worker policy/contract tests alone do not establish a running worker, durable task records or audit logs.",
+      "inspected_paths": [
+        "src/lib/build/"
+      ],
+      "pull_request_evidence": "PR #287 closed unmerged; worker cycle source path absent on main.",
+      "next_action": "Retain as unverified; audit current gated worker path, dry-run behavior, durable task state and owner approval boundary."
+    },
+    {
+      "legacy_id": "MOTION-01",
+      "review_status": "retain_unverified",
+      "decision": "not_accepted",
+      "review_basis": "Compared preserved legacy claim against current main and the cited pull-request state; PR presence or CI success is not treated as merge or production acceptance.",
+      "current_main_evidence": "No dedicated PR or scoped visual regression evidence is cited in the source row. Reduced-motion and layout-shift acceptance cannot be inferred from unrelated motion work.",
+      "inspected_paths": [
+        "src/app/assistant-workspace.jsx"
+      ],
+      "pull_request_evidence": "No dedicated PR cited in source row.",
+      "next_action": "Retain as unverified; define Assistance-only reduced-motion, hydration and layout-shift tests."
+    },
+    {
+      "legacy_id": "MOTION-02",
+      "review_status": "retain_unverified",
+      "decision": "not_accepted",
+      "review_basis": "Compared preserved legacy claim against current main and the cited pull-request state; PR presence or CI success is not treated as merge or production acceptance.",
+      "current_main_evidence": "The source row itself records no dedicated current PR and no device acceptance. Existing interaction tests do not establish keyboard focus, touch target or viewport responsiveness.",
+      "inspected_paths": [
+        "src/app/assistant-workspace.jsx"
+      ],
+      "pull_request_evidence": "No dedicated PR cited in source row.",
+      "next_action": "Retain as unverified; add focus, touch and viewport regression tests and record device QA."
+    },
+    {
+      "legacy_id": "UNIV-01",
+      "review_status": "partial_keep_open",
+      "decision": "not_accepted",
+      "review_basis": "Compared preserved legacy claim against current main and the cited pull-request state; PR presence or CI success is not treated as merge or production acceptance.",
+      "current_main_evidence": "PR #475 merged and its title/record indicate starfield motion and reduced-motion rendering landed. The source row still records missing authenticated desktop/mid-range Android QA, WebGL context-loss recovery, background pause/resume and scaled-distance labels; none is proven by merge alone.",
+      "inspected_paths": [
+        "src/components/aahana-universe-environment",
+        "src/app/assistant-workspace.jsx"
+      ],
+      "pull_request_evidence": "PR #475 merged; remaining device and resilience acceptance explicitly outstanding.",
+      "next_action": "Retain as partial; require reproducible device/performance evidence and independent visual acceptance."
+    },
+    {
+      "legacy_id": "FLOW-01",
+      "review_status": "retain_unverified",
+      "decision": "not_accepted",
+      "review_basis": "Compared preserved legacy claim against current main and the cited pull-request state; PR presence or CI success is not treated as merge or production acceptance.",
+      "current_main_evidence": "PR #439 remains open/unmerged. The legacy record explicitly leaves the owner-only approval RPC boundary unresolved and external execution disabled; no acceptance evidence closes that security requirement.",
+      "inspected_paths": [
+        "src/app/api/",
+        "src/lib/"
+      ],
+      "pull_request_evidence": "PR #439 open/unmerged.",
+      "next_action": "Retain as unverified; reconcile migration/RPC ownership boundary and prove self-approval and external execution are impossible."
+    }
+  ]
+}
