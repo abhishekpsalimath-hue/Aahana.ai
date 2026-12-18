@@ -2081,19 +2081,19 @@ html, body {
   animation:auth-flight-drift 4.8s ease-in-out infinite !important;
 }
 .auth-chaos .astronaut-companion--login .astronaut-character.gesture-wave {
-  animation:auth-flight-wave 1.45s cubic-bezier(.22,.72,.28,1) 1 !important;
+  animation:auth-flight-wave 3.2s ease-in-out infinite alternate !important;
 }
 .auth-chaos .astronaut-companion--login .astronaut-character.gesture-salute {
-  animation:auth-flight-salute 1.8s cubic-bezier(.2,.7,.25,1) 1 !important;
+  animation:auth-flight-salute 3.6s ease-in-out infinite alternate !important;
 }
 .auth-chaos .astronaut-companion--login .astronaut-character.gesture-bank {
-  animation:auth-flight-bank 2.1s ease-in-out 1 !important;
+  animation:auth-flight-bank 3.8s ease-in-out infinite alternate !important;
 }
 .auth-chaos .astronaut-companion--login .astronaut-character.gesture-cheer {
-  animation:auth-flight-cheer 1.55s cubic-bezier(.2,.8,.2,1) 1 !important;
+  animation:auth-flight-cheer 2.8s ease-in-out infinite alternate !important;
 }
 .auth-chaos .astronaut-companion--login .astronaut-character.gesture-spin {
-  animation:auth-flight-spin 1.9s cubic-bezier(.3,.05,.2,1) 1 !important;
+  animation:auth-flight-spin 4.2s linear infinite !important;
 }
 @keyframes auth-flight-drift {
   0%,100% { transform:translate3d(0,0,0) rotate(-3deg); }
