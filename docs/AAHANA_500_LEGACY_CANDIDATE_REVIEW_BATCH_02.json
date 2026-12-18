@@ -1,0 +1,207 @@
+{
+  "schema_version": 1,
+  "review_type": "legacy_candidate_adjudication",
+  "batch": 2,
+  "source_main_sha": "131882918961a540619d85d4ba5f5bf9f13c6062",
+  "source_inventory": "docs/AAHANA_500_LEGACY_CARRYOVER_INVENTORY_V1.json",
+  "reviewed_candidate_count": 15,
+  "accepted_count": 0,
+  "partial_count": 8,
+  "unverified_count": 7,
+  "policy": "A candidate is accepted only when its full measurable criterion is implemented on current main with exact-head evidence. Related features, PR presence, and historical CI do not satisfy unproven provider, security, production, or device requirements.",
+  "records": [
+    {
+      "legacy_id": "SHIELD-01",
+      "review_status": "retain_unverified",
+      "decision": "not_accepted",
+      "review_basis": "Compared the stated criterion with current-main source and cited pull-request state; open/closed-unmerged work is not counted as implemented.",
+      "current_main_evidence": "PR #438 remains open/unmerged. Its policy and incident-review modules are absent from current main; its own record says trusted server actor/tenant resolution, durable event persistence and authenticated route integration are not implemented.",
+      "inspected_paths": [
+        "src/lib/shield/"
+      ],
+      "pull_request_evidence": "PR #438 open/unmerged; source modules not present on main.",
+      "next_action": "Keep review/evidence-only. Do not claim tenant-isolated runtime enforcement until authenticated server integration and durable persistence are implemented and tested."
+    },
+    {
+      "legacy_id": "VOICE-01",
+      "review_status": "partial_keep_open",
+      "decision": "not_accepted",
+      "review_basis": "Compared the stated criterion with current-main source and cited pull-request state; open/closed-unmerged work is not counted as implemented.",
+      "current_main_evidence": "Current main contains browser speech playback, but the cancellation/signal integration and recovery hardening proposed in PR #480 are not on main. Authenticated desktop/mobile lifecycle acceptance remains absent.",
+      "inspected_paths": [
+        "src/lib/chat/browser-speech-playback.mjs",
+        "src/app/assistant-workspace.jsx"
+      ],
+      "pull_request_evidence": "PR #480 open/unmerged.",
+      "next_action": "Retain as partial; add cancellation/stale-callback coverage and perform authenticated desktop/mobile start-stop-restart acceptance."
+    },
+    {
+      "legacy_id": "CORE-02",
+      "review_status": "partial_keep_open",
+      "decision": "not_accepted",
+      "review_basis": "Compared the stated criterion with current-main source and cited pull-request state; open/closed-unmerged work is not counted as implemented.",
+      "current_main_evidence": "Current main has conversation persistence error handling and regression tests, but the cited source row still requires signed-in route-level fault injection for metadata/reply ordering and failure recovery.",
+      "inspected_paths": [
+        "src/app/api/chat/route.js",
+        "src/lib/chat/chat-route-persistence.test.mjs"
+      ],
+      "pull_request_evidence": "No dedicated PR cited; current-main tests cover selected persistence contracts only.",
+      "next_action": "Retain as partial; add deterministic route-level fault injection for update/insert failures, retries and ordering."
+    },
+    {
+      "legacy_id": "IMG-02",
+      "review_status": "partial_keep_open",
+      "decision": "not_accepted",
+      "review_basis": "Compared the stated criterion with current-main source and cited pull-request state; open/closed-unmerged work is not counted as implemented.",
+      "current_main_evidence": "Current main has byte-backed generated-image assessment and reference scoring. The proposed PNG/JPEG/WebP container integrity/truncation validator in PR #453 is open/unmerged; full decoding/CRC and authenticated browser acceptance remain outstanding.",
+      "inspected_paths": [
+        "src/lib/creative/generated-image-artifact-evaluation.mjs",
+        "src/lib/creative/image-generation.mjs"
+      ],
+      "pull_request_evidence": "PR #453 open/unmerged.",
+      "next_action": "Retain as partial; land container checks, then add decoder-level integrity and authenticated artifact persistence acceptance."
+    },
+    {
+      "legacy_id": "VID-04",
+      "review_status": "retain_unverified",
+      "decision": "not_accepted",
+      "review_basis": "Compared the stated criterion with current-main source and cited pull-request state; open/closed-unmerged work is not counted as implemented.",
+      "current_main_evidence": "PR #480 remains open/unmerged. Current main has trusted video URL validation and persistence helpers, but no evidence here proves a real generated MP4 is saved, listed in Files and reopened through a fresh authenticated URL.",
+      "inspected_paths": [
+        "src/lib/creative/video-generation.mjs",
+        "src/app/api/files/[id]/route.js"
+      ],
+      "pull_request_evidence": "PR #480 open/unmerged.",
+      "next_action": "Retain as unverified; require provider-approved real artifact and authenticated save → Files list → open → refresh/reopen test."
+    },
+    {
+      "legacy_id": "FILE-03",
+      "review_status": "partial_keep_open",
+      "decision": "not_accepted",
+      "review_basis": "Compared the stated criterion with current-main source and cited pull-request state; open/closed-unmerged work is not counted as implemented.",
+      "current_main_evidence": "Current main GET and DELETE file routes authenticate first and filter file metadata by user_id; analysis route also filters by owner and enforces 10 MB total, 2 MB image, supported MIME and bounded text/page extraction. The proposed injected owner-access handler/tests in PR #450 are open/unmerged; two-account storage-policy denial acceptance is outstanding.",
+      "inspected_paths": [
+        "src/app/api/files/[id]/route.js",
+        "src/app/api/files/[id]/analyze/route.js"
+      ],
+      "pull_request_evidence": "PR #450 open/unmerged; PR #436 closed unmerged.",
+      "next_action": "Retain as partial; add route-level foreign-owner/storage failure tests and two-account browser/storage-policy denial acceptance."
+    },
+    {
+      "legacy_id": "AUTH-02",
+      "review_status": "partial_keep_open",
+      "decision": "not_accepted",
+      "review_basis": "Compared the stated criterion with current-main source and cited pull-request state; open/closed-unmerged work is not counted as implemented.",
+      "current_main_evidence": "Current main login flow has resend cooldown and generic user-facing responses, but PR #447's extracted immutable result contract and exact focused tests are not merged. Real SMTP delivery remains unverified.",
+      "inspected_paths": [
+        "src/app/login/page.jsx"
+      ],
+      "pull_request_evidence": "PR #447 open/unmerged.",
+      "next_action": "Retain as partial; add focused resend result tests and verify actual email delivery only with authorized SMTP configuration."
+    },
+    {
+      "legacy_id": "AUTH-03",
+      "review_status": "retain_unverified",
+      "decision": "not_accepted",
+      "review_basis": "Compared the stated criterion with current-main source and cited pull-request state; open/closed-unmerged work is not counted as implemented.",
+      "current_main_evidence": "PR #441 is closed unmerged. Current main callback catches Supabase exchange errors returned as values but does not guard thrown exceptions from client creation or exchange; proposed fail-closed exception handling is absent.",
+      "inspected_paths": [
+        "src/app/auth/callback/route.js",
+        "src/lib/auth/auth-callback-path.mjs"
+      ],
+      "pull_request_evidence": "PR #441 closed unmerged.",
+      "next_action": "Retain as unverified; add thrown-exception handling and tests for exchange throw, expiry, replay and same-origin recovery."
+    },
+    {
+      "legacy_id": "REL-01",
+      "review_status": "retain_unverified",
+      "decision": "not_accepted",
+      "review_basis": "Compared the stated criterion with current-main source and cited pull-request state; open/closed-unmerged work is not counted as implemented.",
+      "current_main_evidence": "The cited production deployment belongs to an older main commit and is not sufficient evidence for the current release state. It proves only a prior deployment build; authenticated browser/device QA and gated feature acceptance remain outstanding.",
+      "inspected_paths": [
+        "docs/"
+      ],
+      "pull_request_evidence": "Historical deployment dpl_12S8JGeL557DtSWnke5zab59fJLG; not established as current production head in this review.",
+      "next_action": "Retain as unverified; refresh deployment-to-main mapping and maintain separate exact-head CI, preview, production, runtime and device evidence."
+    },
+    {
+      "legacy_id": "CORE-03",
+      "review_status": "partial_keep_open",
+      "decision": "not_accepted",
+      "review_basis": "Compared the stated criterion with current-main source and cited pull-request state; open/closed-unmerged work is not counted as implemented.",
+      "current_main_evidence": "Current main analysis route supports PDF, DOCX, XLSX, TXT, Markdown and CSV; caps stored file size at 10 MB, output at 14,000 characters and PDF rendering at 40 pages. It still uses inline PDF extraction rather than a separately tested bounded parser; malformed/encrypted/partial fixture coverage is not established here.",
+      "inspected_paths": [
+        "src/app/api/files/[id]/analyze/route.js",
+        "src/lib/files/bounded-extraction.mjs",
+        "src/lib/files/pdf-page-provenance.mjs"
+      ],
+      "pull_request_evidence": "No dedicated PR cited for this broader extraction contract; PR #449 closed unmerged.",
+      "next_action": "Retain as partial; add isolated malformed/encrypted/partial PDF and Office fixture tests with explicit truncation metadata."
+    },
+    {
+      "legacy_id": "CORE-04",
+      "review_status": "retain_unverified",
+      "decision": "not_accepted",
+      "review_basis": "Compared the stated criterion with current-main source and cited pull-request state; open/closed-unmerged work is not counted as implemented.",
+      "current_main_evidence": "No exact router path or source-level test matrix was established in this batch. The task remains unverified; do not infer router safety from unrelated chat route validation.",
+      "inspected_paths": [
+        "src/app/api/chat/route.js",
+        "src/lib/chat/"
+      ],
+      "pull_request_evidence": "No dedicated PR or exact-head evidence cited.",
+      "next_action": "Retain as unverified; locate the actual tool router and test unknown, malformed, unauthorized and disabled tool requests."
+    },
+    {
+      "legacy_id": "CORE-05",
+      "review_status": "partial_keep_open",
+      "decision": "not_accepted",
+      "review_basis": "Compared the stated criterion with current-main source and cited pull-request state; open/closed-unmerged work is not counted as implemented.",
+      "current_main_evidence": "Current main persistence tests cover selected update failures, quota ordering and owner-scoped cleanup, but do not establish idempotent duplicate-send handling or authenticated multi-session ordering under retries.",
+      "inspected_paths": [
+        "src/app/api/chat/route.js",
+        "src/lib/chat/chat-route-persistence.test.mjs"
+      ],
+      "pull_request_evidence": "No dedicated PR cited.",
+      "next_action": "Retain as partial; add deterministic idempotency and concurrent/multi-session ordering tests."
+    },
+    {
+      "legacy_id": "CREATIVE-01",
+      "review_status": "partial_keep_open",
+      "decision": "not_accepted",
+      "review_basis": "Compared the stated criterion with current-main source and cited pull-request state; open/closed-unmerged work is not counted as implemented.",
+      "current_main_evidence": "Current main has byte-backed image artifact evaluation and reference score validation, but no verified benchmark runner that hashes artifacts and records provenance, nor blind human score records. Historical PR #297 is merged but its iconography scoring does not prove this benchmark criterion.",
+      "inspected_paths": [
+        "src/lib/creative/generated-image-artifact-evaluation.mjs",
+        "src/lib/creative/reference-image-evaluation.mjs"
+      ],
+      "pull_request_evidence": "PR #297 merged but does not establish the full acceptance criteria.",
+      "next_action": "Retain as partial; add deterministic byte hashes/provenance records and a blinded human-evaluation protocol; no paid generation without approval."
+    },
+    {
+      "legacy_id": "CREATIVE-02",
+      "review_status": "retain_unverified",
+      "decision": "not_accepted",
+      "review_basis": "Compared the stated criterion with current-main source and cited pull-request state; open/closed-unmerged work is not counted as implemented.",
+      "current_main_evidence": "Current image evaluation scores some reference-edit dimensions, but no evidence establishes the requested synthetic edit-case corpus scoring identity, edit locality, composition and object count separately with approved human-reviewed fixtures.",
+      "inspected_paths": [
+        "src/lib/creative/generated-image-artifact-evaluation.mjs",
+        "src/lib/creative/reference-image-evaluation.mjs"
+      ],
+      "pull_request_evidence": "No dedicated PR cited.",
+      "next_action": "Retain as unverified; define a synthetic offline rubric and fixture corpus before claiming benchmark coverage."
+    },
+    {
+      "legacy_id": "CREATIVE-03",
+      "review_status": "retain_unverified",
+      "decision": "not_accepted",
+      "review_basis": "Compared the stated criterion with current-main source and cited pull-request state; open/closed-unmerged work is not counted as implemented.",
+      "current_main_evidence": "Current video input policy and storyboard compiler exist, but this review did not establish a seven-state durable lifecycle validator that rejects stale transitions, duplicate jobs and invalid capabilities.",
+      "inspected_paths": [
+        "src/lib/creative/video-generation.mjs",
+        "src/lib/creative/video-storyboard.mjs"
+      ],
+      "pull_request_evidence": "No dedicated PR cited.",
+      "next_action": "Retain as unverified; locate lifecycle source and add a deterministic seven-state transition/capability matrix."
+    }
+  ]
+}
