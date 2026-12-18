@@ -1,0 +1,772 @@
+{
+  "schema_version": 1,
+  "batch": "legacy-candidate-review-003",
+  "source_main_sha": "131882918961a540619d85d4ba5f5bf9f13c6062",
+  "source_inventory_ref": "docs/500-legacy-carryover-inventory-20261218",
+  "source_inventory_record_range": {
+    "first": 41,
+    "last": 60
+  },
+  "reviewed_candidate_count": 20,
+  "partial_count": 7,
+  "unverified_count": 13,
+  "accepted_count": 0,
+  "completed_count": 0,
+  "policy": "This is an evidence-limited review of preserved legacy candidates, not canonical 500-task assignment or completion. PR state, old CI, old preview and task-plan presence never establish completion. Preserve all original fields and source locators. Do not infer implementation where current-main source and exact acceptance evidence were not established. Student Mode protected boundaries remain unchanged.",
+  "records": [
+    {
+      "legacy_id": "FILES-02",
+      "source_file": "docs/AAHANA_50_ISOLATED_DAILY_ASSIGNMENTS_2026-12-10.md",
+      "source_line": 65,
+      "workstream": "Files and documents",
+      "priority": "P1",
+      "original_fields": {
+        "Stable ID": "FILES-02",
+        "Workstream": "Files and documents",
+        "Owner": "Aahana engineering agent",
+        "Priority": "P1",
+        "Measurable acceptance criteria": "PDF extraction caps pages, text and time; malformed/encrypted PDFs fail safely.",
+        "Dependencies / conflict key": "FILES-01; conflict:pdf-parser",
+        "Status": "in progress",
+        "Branch / PR / commit": "PR #451 (reported)",
+        "Exact-head test/build evidence": "Exact-head CI refresh required",
+        "Remaining blocker": "Large PDF and owner isolation tests outstanding",
+        "Next action": "Recheck PR #451"
+      },
+      "prior_pr_reference_triage": {
+        "legacy_id": "FILES-02",
+        "source_file": "docs/AAHANA_50_ISOLATED_DAILY_ASSIGNMENTS_2026-12-10.md",
+        "source_line": 65,
+        "referenced_prs": [
+          {
+            "number": 451,
+            "observed_status": "open"
+          }
+        ],
+        "disposition": "open_pr_reference_not_complete",
+        "task_completion": "not_assessed",
+        "required_next_review": "Compare exact PR diff and commit against current main, then validate acceptance criteria; PR state alone never proves task completion."
+      },
+      "review_status": "partial_keep_open",
+      "decision": "not_accepted",
+      "current_main_evidence": "Current main analysis route at c5ef9d14dbe8f712348456145f98dc26f91f517b imports pdf-parse, bounded text collection, file-signature checks, document normalization and PDF page provenance. This establishes existing bounded-extraction components, not acceptance of malformed/encrypted/large-PDF behaviour or owner-isolation fixtures. PR #451 remains open; its full acceptance is not established.",
+      "inspected_paths": [
+        "src/app/api/files/[id]/analyze/route.js",
+        "src/lib/files/bounded-extraction.mjs",
+        "src/lib/files/file-signature.mjs"
+      ],
+      "pull_request_evidence": "PR #451 open; no independent review recorded.",
+      "next_action": "Inspect exact PR #451 head/diff against current main; add malformed, encrypted, large-file and owner-isolation fixtures without changing storage/auth configuration."
+    },
+    {
+      "legacy_id": "FILES-03",
+      "source_file": "docs/AAHANA_50_ISOLATED_DAILY_ASSIGNMENTS_2026-12-10.md",
+      "source_line": 66,
+      "workstream": "Files and documents",
+      "priority": "P1",
+      "original_fields": {
+        "Stable ID": "FILES-03",
+        "Workstream": "Files and documents",
+        "Owner": "Aahana engineering agent",
+        "Priority": "P1",
+        "Measurable acceptance criteria": "DOCX/XLSX parsing preserves tables/sheets and rejects corrupt archives without unbounded expansion.",
+        "Dependencies / conflict key": "FILES-01; conflict:office-parser",
+        "Status": "queued",
+        "Branch / PR / commit": "—",
+        "Exact-head test/build evidence": "Not started; no exact-head run",
+        "Remaining blocker": "Format-specific runtime evidence missing",
+        "Next action": "Audit parsers and add fixtures"
+      },
+      "prior_pr_reference_triage": {
+        "legacy_id": "FILES-03",
+        "source_file": "docs/AAHANA_50_ISOLATED_DAILY_ASSIGNMENTS_2026-12-10.md",
+        "source_line": 66,
+        "referenced_prs": [],
+        "disposition": "no_pr_reference_recorded",
+        "task_completion": "not_assessed",
+        "required_next_review": "Compare exact PR diff and commit against current main, then validate acceptance criteria; PR state alone never proves task completion."
+      },
+      "review_status": "retain_unverified",
+      "decision": "not_accepted",
+      "current_main_evidence": "This batch did not establish sufficient current-main source-path or exact-head acceptance evidence for this candidate. No implementation, test, preview, browser or production status is inferred from its legacy planning row or absence of a recorded PR.",
+      "inspected_paths": [],
+      "pull_request_evidence": "No verified PR/diff evidence was established in this batch.",
+      "next_action": "Perform a focused current-main source audit, identify exact implementation and regression-test paths, and define a measurable acceptance matrix before changing code."
+    },
+    {
+      "legacy_id": "VOICE-02",
+      "source_file": "docs/AAHANA_50_ISOLATED_DAILY_ASSIGNMENTS_2026-12-10.md",
+      "source_line": 67,
+      "workstream": "Multilingual and voice",
+      "priority": "P1",
+      "original_fields": {
+        "Stable ID": "VOICE-02",
+        "Workstream": "Multilingual and voice",
+        "Owner": "Aahana engineering agent",
+        "Priority": "P1",
+        "Measurable acceptance criteria": "Transliteration round-trip preserves user-visible text and marks uncertain conversions.",
+        "Dependencies / conflict key": "VOICE-01; conflict:transliteration",
+        "Status": "queued",
+        "Branch / PR / commit": "—",
+        "Exact-head test/build evidence": "Not started; no exact-head run",
+        "Remaining blocker": "Language-specific quality requires human review",
+        "Next action": "Define deterministic helper tests"
+      },
+      "prior_pr_reference_triage": {
+        "legacy_id": "VOICE-02",
+        "source_file": "docs/AAHANA_50_ISOLATED_DAILY_ASSIGNMENTS_2026-12-10.md",
+        "source_line": 67,
+        "referenced_prs": [],
+        "disposition": "no_pr_reference_recorded",
+        "task_completion": "not_assessed",
+        "required_next_review": "Compare exact PR diff and commit against current main, then validate acceptance criteria; PR state alone never proves task completion."
+      },
+      "review_status": "retain_unverified",
+      "decision": "not_accepted",
+      "current_main_evidence": "This batch did not establish sufficient current-main source-path or exact-head acceptance evidence for this candidate. No implementation, test, preview, browser or production status is inferred from its legacy planning row or absence of a recorded PR.",
+      "inspected_paths": [],
+      "pull_request_evidence": "No verified PR/diff evidence was established in this batch.",
+      "next_action": "Perform a focused current-main source audit, identify exact implementation and regression-test paths, and define a measurable acceptance matrix before changing code."
+    },
+    {
+      "legacy_id": "VOICE-03",
+      "source_file": "docs/AAHANA_50_ISOLATED_DAILY_ASSIGNMENTS_2026-12-10.md",
+      "source_line": 68,
+      "workstream": "Multilingual and voice",
+      "priority": "P1",
+      "original_fields": {
+        "Stable ID": "VOICE-03",
+        "Workstream": "Multilingual and voice",
+        "Owner": "Aahana engineering agent",
+        "Priority": "P1",
+        "Measurable acceptance criteria": "Speech stream handles interruption, cancel and duplicate final events without double playback.",
+        "Dependencies / conflict key": "VOICE-04; conflict:speech-stream",
+        "Status": "in progress",
+        "Branch / PR / commit": "PR #444 (reported)",
+        "Exact-head test/build evidence": "Exact-head CI refresh required",
+        "Remaining blocker": "Authenticated device speech acceptance outstanding",
+        "Next action": "Recheck PR #444"
+      },
+      "prior_pr_reference_triage": {
+        "legacy_id": "VOICE-03",
+        "source_file": "docs/AAHANA_50_ISOLATED_DAILY_ASSIGNMENTS_2026-12-10.md",
+        "source_line": 68,
+        "referenced_prs": [
+          {
+            "number": 444,
+            "observed_status": "open"
+          }
+        ],
+        "disposition": "open_pr_reference_not_complete",
+        "task_completion": "not_assessed",
+        "required_next_review": "Compare exact PR diff and commit against current main, then validate acceptance criteria; PR state alone never proves task completion."
+      },
+      "review_status": "partial_keep_open",
+      "decision": "not_accepted",
+      "current_main_evidence": "Current main browser speech adapter exists at 12d9bd7eec5781c2243756f0b05a4e5d89680ef0 and Assistant workspace contains speech-session integration. PR #444 proposes cancellable playback and remains open; authenticated desktop/mobile interruption and duplicate-final-event acceptance is not evidenced.",
+      "inspected_paths": [
+        "src/lib/chat/browser-speech-playback.mjs",
+        "src/app/assistant-workspace.jsx"
+      ],
+      "pull_request_evidence": "PR #444 open; no independent review recorded.",
+      "next_action": "Compare exact PR #444 diff with current main and add deterministic interruption, cancellation, duplicate-final and stale-callback tests; retain device acceptance blocker."
+    },
+    {
+      "legacy_id": "ASSIST-01",
+      "source_file": "docs/AAHANA_50_ISOLATED_DAILY_ASSIGNMENTS_2026-12-10.md",
+      "source_line": 69,
+      "workstream": "Assistance experience",
+      "priority": "P1",
+      "original_fields": {
+        "Stable ID": "ASSIST-01",
+        "Workstream": "Assistance experience",
+        "Owner": "Aahana engineering agent",
+        "Priority": "P1",
+        "Measurable acceptance criteria": "Top-level navigation exposes only Assistance and Student; nested tools remain within Assistance.",
+        "Dependencies / conflict key": "conflict:assistance-nav",
+        "Status": "in progress",
+        "Branch / PR / commit": "PR #439 related workspace only",
+        "Exact-head test/build evidence": "Exact-head tests required",
+        "Remaining blocker": "Student Mode protected; verify no route/layout edits",
+        "Next action": "Audit nav tree and route tests"
+      },
+      "prior_pr_reference_triage": {
+        "legacy_id": "ASSIST-01",
+        "source_file": "docs/AAHANA_50_ISOLATED_DAILY_ASSIGNMENTS_2026-12-10.md",
+        "source_line": 69,
+        "referenced_prs": [
+          {
+            "number": 439,
+            "observed_status": "open"
+          }
+        ],
+        "disposition": "open_pr_reference_not_complete",
+        "task_completion": "not_assessed",
+        "required_next_review": "Compare exact PR diff and commit against current main, then validate acceptance criteria; PR state alone never proves task completion."
+      },
+      "review_status": "partial_keep_open",
+      "decision": "not_accepted",
+      "current_main_evidence": "Assistant workspace source was inspected at 1ee5eddb2474f362eb3fffd22a7bd52c88c88624, but this pass did not establish a complete navigation-tree/route-boundary audit. Related PR #439 remains open and is not evidence that the navigation criterion is satisfied.",
+      "inspected_paths": [
+        "src/app/assistant-workspace.jsx"
+      ],
+      "pull_request_evidence": "PR #439 open; no independent review recorded.",
+      "next_action": "Trace the actual top-level navigation and nested route definitions, then add route/layout invariants while preserving Student Mode."
+    },
+    {
+      "legacy_id": "ASSIST-02",
+      "source_file": "docs/AAHANA_50_ISOLATED_DAILY_ASSIGNMENTS_2026-12-10.md",
+      "source_line": 70,
+      "workstream": "Assistance experience",
+      "priority": "P1",
+      "original_fields": {
+        "Stable ID": "ASSIST-02",
+        "Workstream": "Assistance experience",
+        "Owner": "Aahana engineering agent",
+        "Priority": "P1",
+        "Measurable acceptance criteria": "Post-login handoff avoids full reload while preserving verified session and redirect safety.",
+        "Dependencies / conflict key": "conflict:login-handoff",
+        "Status": "in progress",
+        "Branch / PR / commit": "PR #463",
+        "Exact-head test/build evidence": "Exact-head workflows success #48507503703/#48507503774/#48507503852",
+        "Remaining blocker": "Authenticated cold/warm browser timings outstanding",
+        "Next action": "Recheck current head and measure"
+      },
+      "prior_pr_reference_triage": {
+        "legacy_id": "ASSIST-02",
+        "source_file": "docs/AAHANA_50_ISOLATED_DAILY_ASSIGNMENTS_2026-12-10.md",
+        "source_line": 70,
+        "referenced_prs": [
+          {
+            "number": 463,
+            "observed_status": "open"
+          }
+        ],
+        "disposition": "open_pr_reference_not_complete",
+        "task_completion": "not_assessed",
+        "required_next_review": "Compare exact PR diff and commit against current main, then validate acceptance criteria; PR state alone never proves task completion."
+      },
+      "review_status": "partial_keep_open",
+      "decision": "not_accepted",
+      "current_main_evidence": "PR #463 documents App Router sign-in handoff and deferred Universe renderer with historical exact-head CI/preview evidence. It remains open and requires authenticated cold/warm browser timings; that user-journey acceptance is not evidenced on production.",
+      "inspected_paths": [
+        "src/app/auth/callback/route.js",
+        "src/app/assistant-workspace.jsx"
+      ],
+      "pull_request_evidence": "PR #463 open; no independent review recorded.",
+      "next_action": "Recheck current PR head/base and combined diff, then record authenticated cold/warm desktop/mobile handoff timings before any integration."
+    },
+    {
+      "legacy_id": "UNIVERSE-01",
+      "source_file": "docs/AAHANA_50_ISOLATED_DAILY_ASSIGNMENTS_2026-12-10.md",
+      "source_line": 71,
+      "workstream": "Universe",
+      "priority": "P0",
+      "original_fields": {
+        "Stable ID": "UNIVERSE-01",
+        "Workstream": "Universe",
+        "Owner": "Aahana engineering agent",
+        "Priority": "P0",
+        "Measurable acceptance criteria": "Starfield has visible multi-depth layers at desktop/mobile with no clipped or invisible points.",
+        "Dependencies / conflict key": "conflict:universe-renderer",
+        "Status": "in progress",
+        "Branch / PR / commit": "PR #464 / head 540d89e73481c79a3afad7fb66604413b6bf69eb",
+        "Exact-head test/build evidence": "GitHub push validation #48721172295 and pull-request validation #48721179750 succeeded; exact-head Preview READY",
+        "Remaining blocker": "Authenticated desktop/mobile visual QA and low-power frame-pacing evidence still missing",
+        "Next action": "Complete visual acceptance; do not promote without it"
+      },
+      "prior_pr_reference_triage": {
+        "legacy_id": "UNIVERSE-01",
+        "source_file": "docs/AAHANA_50_ISOLATED_DAILY_ASSIGNMENTS_2026-12-10.md",
+        "source_line": 71,
+        "referenced_prs": [
+          {
+            "number": 464,
+            "observed_status": "open"
+          }
+        ],
+        "disposition": "open_pr_reference_not_complete",
+        "task_completion": "not_assessed",
+        "required_next_review": "Compare exact PR diff and commit against current main, then validate acceptance criteria; PR state alone never proves task completion."
+      },
+      "review_status": "partial_keep_open",
+      "decision": "not_accepted",
+      "current_main_evidence": "PR #464 documents a successful workflow and READY preview for head 4195913077b0263ff6f161bfc4971043e500f211. The PR is stacked on an older base and overlaps shared renderer work in PR #472. Authenticated desktop/mobile visual QA and low-power frame-pacing acceptance remain outstanding.",
+      "inspected_paths": [
+        "src/components/aahana-universe-environment.jsx"
+      ],
+      "pull_request_evidence": "PR #464 open/draft; shared-renderer integration with #472 unresolved; no independent review recorded.",
+      "next_action": "Consolidate shared renderer changes on current main, inspect combined diff, and obtain authenticated desktop plus mid-range Android visual/performance evidence."
+    },
+    {
+      "legacy_id": "UNIVERSE-02",
+      "source_file": "docs/AAHANA_50_ISOLATED_DAILY_ASSIGNMENTS_2026-12-10.md",
+      "source_line": 72,
+      "workstream": "Universe",
+      "priority": "P0",
+      "original_fields": {
+        "Stable ID": "UNIVERSE-02",
+        "Workstream": "Universe",
+        "Owner": "Aahana engineering agent",
+        "Priority": "P0",
+        "Measurable acceptance criteria": "Planet distribution has unique positions/scales and no unintended overlap or duplicate clustering.",
+        "Dependencies / conflict key": "UNIVERSE-01; conflict:universe-layout",
+        "Status": "queued",
+        "Branch / PR / commit": "—",
+        "Exact-head test/build evidence": "Not started; no exact-head run",
+        "Remaining blocker": "No current visual baseline captured",
+        "Next action": "Audit procedural placement and add deterministic geometry tests"
+      },
+      "prior_pr_reference_triage": {
+        "legacy_id": "UNIVERSE-02",
+        "source_file": "docs/AAHANA_50_ISOLATED_DAILY_ASSIGNMENTS_2026-12-10.md",
+        "source_line": 72,
+        "referenced_prs": [],
+        "disposition": "no_pr_reference_recorded",
+        "task_completion": "not_assessed",
+        "required_next_review": "Compare exact PR diff and commit against current main, then validate acceptance criteria; PR state alone never proves task completion."
+      },
+      "review_status": "retain_unverified",
+      "decision": "not_accepted",
+      "current_main_evidence": "This batch did not establish sufficient current-main source-path or exact-head acceptance evidence for this candidate. No implementation, test, preview, browser or production status is inferred from its legacy planning row or absence of a recorded PR.",
+      "inspected_paths": [],
+      "pull_request_evidence": "No verified PR/diff evidence was established in this batch.",
+      "next_action": "Perform a focused current-main source audit, identify exact implementation and regression-test paths, and define a measurable acceptance matrix before changing code."
+    },
+    {
+      "legacy_id": "SIGNIN-01",
+      "source_file": "docs/AAHANA_50_ISOLATED_DAILY_ASSIGNMENTS_2026-12-10.md",
+      "source_line": 73,
+      "workstream": "Sign-in and account journeys",
+      "priority": "P0",
+      "original_fields": {
+        "Stable ID": "SIGNIN-01",
+        "Workstream": "Sign-in and account journeys",
+        "Owner": "Aahana engineering agent",
+        "Priority": "P0",
+        "Measurable acceptance criteria": "Login rejects invalid credentials safely and routes only after verified session state.",
+        "Dependencies / conflict key": "conflict:auth-login",
+        "Status": "in progress",
+        "Branch / PR / commit": "PR #463 related",
+        "Exact-head test/build evidence": "Three exact-head workflows success reported",
+        "Remaining blocker": "Authenticated browser acceptance outstanding",
+        "Next action": "Recheck login path and session tests"
+      },
+      "prior_pr_reference_triage": {
+        "legacy_id": "SIGNIN-01",
+        "source_file": "docs/AAHANA_50_ISOLATED_DAILY_ASSIGNMENTS_2026-12-10.md",
+        "source_line": 73,
+        "referenced_prs": [
+          {
+            "number": 463,
+            "observed_status": "open"
+          }
+        ],
+        "disposition": "open_pr_reference_not_complete",
+        "task_completion": "not_assessed",
+        "required_next_review": "Compare exact PR diff and commit against current main, then validate acceptance criteria; PR state alone never proves task completion."
+      },
+      "review_status": "partial_keep_open",
+      "decision": "not_accepted",
+      "current_main_evidence": "PR #463 contains a sign-in handoff proposal and historical CI/preview evidence, but remains open and has no authenticated desktop/mobile session acceptance. The exact current production login journey is not independently accepted by this review.",
+      "inspected_paths": [
+        "src/app/auth/callback/route.js"
+      ],
+      "pull_request_evidence": "PR #463 open; no independent review recorded.",
+      "next_action": "Recheck current sign-in implementation and add/execute authenticated invalid-credential, session-confirmation and safe-return-path browser cases without changing auth settings."
+    },
+    {
+      "legacy_id": "SIGNIN-02",
+      "source_file": "docs/AAHANA_50_ISOLATED_DAILY_ASSIGNMENTS_2026-12-10.md",
+      "source_line": 74,
+      "workstream": "Sign-in and account journeys",
+      "priority": "P1",
+      "original_fields": {
+        "Stable ID": "SIGNIN-02",
+        "Workstream": "Sign-in and account journeys",
+        "Owner": "Aahana engineering agent",
+        "Priority": "P1",
+        "Measurable acceptance criteria": "Auth callback handles missing/expired code, provider error and replay without leaking tokens.",
+        "Dependencies / conflict key": "conflict:auth-callback",
+        "Status": "in progress",
+        "Branch / PR / commit": "PR #441 (reported)",
+        "Exact-head test/build evidence": "Exact-head CI refresh required",
+        "Remaining blocker": "Browser callback matrix outstanding",
+        "Next action": "Recheck PR #441"
+      },
+      "prior_pr_reference_triage": {
+        "legacy_id": "SIGNIN-02",
+        "source_file": "docs/AAHANA_50_ISOLATED_DAILY_ASSIGNMENTS_2026-12-10.md",
+        "source_line": 74,
+        "referenced_prs": [
+          {
+            "number": 441,
+            "observed_status": "closed_unmerged"
+          }
+        ],
+        "disposition": "closed_unmerged_pr_requires_replacement_or_rejection",
+        "task_completion": "not_assessed",
+        "required_next_review": "Compare exact PR diff and commit against current main, then validate acceptance criteria; PR state alone never proves task completion."
+      },
+      "review_status": "partial_keep_open",
+      "decision": "not_accepted",
+      "current_main_evidence": "PR #441 is closed unmerged. Its replacement PR #614 is open/draft and describes callback exception handling, but its exact-head CI and independent review remain pending in the recorded PR body. No completion is inferred.",
+      "inspected_paths": [
+        "src/app/auth/callback/route.js",
+        "src/lib/auth/auth-callback-path.mjs"
+      ],
+      "pull_request_evidence": "PR #441 closed unmerged; replacement PR #614 open/draft.",
+      "next_action": "Verify PR #614 exact head, CI, preview and review; retain callback browser expiry/replay acceptance as a separate gate."
+    },
+    {
+      "legacy_id": "CORE-06",
+      "source_file": "docs/AAHANA_NEXT_50_QUEUED_ASSIGNMENTS.md",
+      "source_line": 12,
+      "workstream": "Core Assistant",
+      "priority": "P1",
+      "original_fields": {
+        "Stable ID": "CORE-06",
+        "Workstream": "Core Assistant",
+        "Owner": "Aahana engineering agent",
+        "Priority": "P1",
+        "Measurable acceptance criteria": "Assistant answers that rely on retrieved sources preserve source-to-claim references; unsupported claims are explicitly marked and citation links are validated.",
+        "Dependencies / conflict key": "CORE-01; conflict:answer-provenance",
+        "Status": "queued",
+        "Branch / PR / commit": "—",
+        "Exact-head test/build evidence": "Not started",
+        "Remaining blocker": "Authenticated retrieval corpus and browser acceptance",
+        "Next action": "Audit retrieval/citation pipeline and define fixtures"
+      },
+      "prior_pr_reference_triage": {
+        "legacy_id": "CORE-06",
+        "source_file": "docs/AAHANA_NEXT_50_QUEUED_ASSIGNMENTS.md",
+        "source_line": 12,
+        "referenced_prs": [],
+        "disposition": "no_pr_reference_recorded",
+        "task_completion": "not_assessed",
+        "required_next_review": "Compare exact PR diff and commit against current main, then validate acceptance criteria; PR state alone never proves task completion."
+      },
+      "review_status": "retain_unverified",
+      "decision": "not_accepted",
+      "current_main_evidence": "This batch did not establish sufficient current-main source-path or exact-head acceptance evidence for this candidate. No implementation, test, preview, browser or production status is inferred from its legacy planning row or absence of a recorded PR.",
+      "inspected_paths": [],
+      "pull_request_evidence": "No verified PR/diff evidence was established in this batch.",
+      "next_action": "Perform a focused current-main source audit, identify exact implementation and regression-test paths, and define a measurable acceptance matrix before changing code."
+    },
+    {
+      "legacy_id": "CORE-07",
+      "source_file": "docs/AAHANA_NEXT_50_QUEUED_ASSIGNMENTS.md",
+      "source_line": 13,
+      "workstream": "Core Assistant",
+      "priority": "P1",
+      "original_fields": {
+        "Stable ID": "CORE-07",
+        "Workstream": "Core Assistant",
+        "Owner": "Aahana engineering agent",
+        "Priority": "P1",
+        "Measurable acceptance criteria": "Long conversations compact deterministically while preserving pinned user constraints, unresolved tasks and source references; tests prove no cross-conversation leakage.",
+        "Dependencies / conflict key": "CORE-05; conflict:context-compaction",
+        "Status": "queued",
+        "Branch / PR / commit": "—",
+        "Exact-head test/build evidence": "Not started",
+        "Remaining blocker": "Context policy and multi-session test fixtures",
+        "Next action": "Map conversation context assembly and write invariants"
+      },
+      "prior_pr_reference_triage": {
+        "legacy_id": "CORE-07",
+        "source_file": "docs/AAHANA_NEXT_50_QUEUED_ASSIGNMENTS.md",
+        "source_line": 13,
+        "referenced_prs": [],
+        "disposition": "no_pr_reference_recorded",
+        "task_completion": "not_assessed",
+        "required_next_review": "Compare exact PR diff and commit against current main, then validate acceptance criteria; PR state alone never proves task completion."
+      },
+      "review_status": "retain_unverified",
+      "decision": "not_accepted",
+      "current_main_evidence": "This batch did not establish sufficient current-main source-path or exact-head acceptance evidence for this candidate. No implementation, test, preview, browser or production status is inferred from its legacy planning row or absence of a recorded PR.",
+      "inspected_paths": [],
+      "pull_request_evidence": "No verified PR/diff evidence was established in this batch.",
+      "next_action": "Perform a focused current-main source audit, identify exact implementation and regression-test paths, and define a measurable acceptance matrix before changing code."
+    },
+    {
+      "legacy_id": "CORE-08",
+      "source_file": "docs/AAHANA_NEXT_50_QUEUED_ASSIGNMENTS.md",
+      "source_line": 14,
+      "workstream": "Core Assistant",
+      "priority": "P1",
+      "original_fields": {
+        "Stable ID": "CORE-08",
+        "Workstream": "Core Assistant",
+        "Owner": "Aahana engineering agent",
+        "Priority": "P1",
+        "Measurable acceptance criteria": "Tool calls enforce per-tool deadlines, bounded retries and cancellation propagation; timed-out calls cannot append late results to a closed turn.",
+        "Dependencies / conflict key": "CORE-04; conflict:tool-lifecycle",
+        "Status": "queued",
+        "Branch / PR / commit": "—",
+        "Exact-head test/build evidence": "Not started",
+        "Remaining blocker": "Tool adapter inventory and deterministic fake tools",
+        "Next action": "Audit tool invocation lifecycle and add timeout tests"
+      },
+      "prior_pr_reference_triage": {
+        "legacy_id": "CORE-08",
+        "source_file": "docs/AAHANA_NEXT_50_QUEUED_ASSIGNMENTS.md",
+        "source_line": 14,
+        "referenced_prs": [],
+        "disposition": "no_pr_reference_recorded",
+        "task_completion": "not_assessed",
+        "required_next_review": "Compare exact PR diff and commit against current main, then validate acceptance criteria; PR state alone never proves task completion."
+      },
+      "review_status": "retain_unverified",
+      "decision": "not_accepted",
+      "current_main_evidence": "This batch did not establish sufficient current-main source-path or exact-head acceptance evidence for this candidate. No implementation, test, preview, browser or production status is inferred from its legacy planning row or absence of a recorded PR.",
+      "inspected_paths": [],
+      "pull_request_evidence": "No verified PR/diff evidence was established in this batch.",
+      "next_action": "Perform a focused current-main source audit, identify exact implementation and regression-test paths, and define a measurable acceptance matrix before changing code."
+    },
+    {
+      "legacy_id": "CORE-09",
+      "source_file": "docs/AAHANA_NEXT_50_QUEUED_ASSIGNMENTS.md",
+      "source_line": 15,
+      "workstream": "Core Assistant",
+      "priority": "P2",
+      "original_fields": {
+        "Stable ID": "CORE-09",
+        "Workstream": "Core Assistant",
+        "Owner": "Aahana engineering agent",
+        "Priority": "P2",
+        "Measurable acceptance criteria": "Provider/model capability metadata is validated centrally; unsupported modalities and parameter combinations fail before provider invocation.",
+        "Dependencies / conflict key": "CORE-04; conflict:model-capabilities",
+        "Status": "queued",
+        "Branch / PR / commit": "—",
+        "Exact-head test/build evidence": "Not started",
+        "Remaining blocker": "Current provider registry and mock coverage",
+        "Next action": "Inventory provider adapters and define capability matrix"
+      },
+      "prior_pr_reference_triage": {
+        "legacy_id": "CORE-09",
+        "source_file": "docs/AAHANA_NEXT_50_QUEUED_ASSIGNMENTS.md",
+        "source_line": 15,
+        "referenced_prs": [],
+        "disposition": "no_pr_reference_recorded",
+        "task_completion": "not_assessed",
+        "required_next_review": "Compare exact PR diff and commit against current main, then validate acceptance criteria; PR state alone never proves task completion."
+      },
+      "review_status": "retain_unverified",
+      "decision": "not_accepted",
+      "current_main_evidence": "This batch did not establish sufficient current-main source-path or exact-head acceptance evidence for this candidate. No implementation, test, preview, browser or production status is inferred from its legacy planning row or absence of a recorded PR.",
+      "inspected_paths": [],
+      "pull_request_evidence": "No verified PR/diff evidence was established in this batch.",
+      "next_action": "Perform a focused current-main source audit, identify exact implementation and regression-test paths, and define a measurable acceptance matrix before changing code."
+    },
+    {
+      "legacy_id": "CORE-10",
+      "source_file": "docs/AAHANA_NEXT_50_QUEUED_ASSIGNMENTS.md",
+      "source_line": 16,
+      "workstream": "Core Assistant",
+      "priority": "P0",
+      "original_fields": {
+        "Stable ID": "CORE-10",
+        "Workstream": "Core Assistant",
+        "Owner": "Aahana engineering agent",
+        "Priority": "P0",
+        "Measurable acceptance criteria": "Untrusted retrieved text and tool output cannot override system/developer policy; adversarial fixtures prove instruction/data separation and safe refusal paths.",
+        "Dependencies / conflict key": "CORE-04; conflict:prompt-injection-boundary",
+        "Status": "queued",
+        "Branch / PR / commit": "—",
+        "Exact-head test/build evidence": "Not started",
+        "Remaining blocker": "Threat model and representative fixtures",
+        "Next action": "Trace trust boundaries and add offline adversarial tests"
+      },
+      "prior_pr_reference_triage": {
+        "legacy_id": "CORE-10",
+        "source_file": "docs/AAHANA_NEXT_50_QUEUED_ASSIGNMENTS.md",
+        "source_line": 16,
+        "referenced_prs": [],
+        "disposition": "no_pr_reference_recorded",
+        "task_completion": "not_assessed",
+        "required_next_review": "Compare exact PR diff and commit against current main, then validate acceptance criteria; PR state alone never proves task completion."
+      },
+      "review_status": "retain_unverified",
+      "decision": "not_accepted",
+      "current_main_evidence": "This batch did not establish sufficient current-main source-path or exact-head acceptance evidence for this candidate. No implementation, test, preview, browser or production status is inferred from its legacy planning row or absence of a recorded PR.",
+      "inspected_paths": [],
+      "pull_request_evidence": "No verified PR/diff evidence was established in this batch.",
+      "next_action": "Perform a focused current-main source audit, identify exact implementation and regression-test paths, and define a measurable acceptance matrix before changing code."
+    },
+    {
+      "legacy_id": "CREATIVE-06",
+      "source_file": "docs/AAHANA_NEXT_50_QUEUED_ASSIGNMENTS.md",
+      "source_line": 17,
+      "workstream": "Creative Intelligence",
+      "priority": "P1",
+      "original_fields": {
+        "Stable ID": "CREATIVE-06",
+        "Workstream": "Creative Intelligence",
+        "Owner": "Aahana engineering agent",
+        "Priority": "P1",
+        "Measurable acceptance criteria": "Multi-asset creative projects retain immutable input/output lineage, edit parameters and artifact hashes across revisions.",
+        "Dependencies / conflict key": "CREATIVE-04; conflict:creative-lineage",
+        "Status": "queued",
+        "Branch / PR / commit": "—",
+        "Exact-head test/build evidence": "Not started",
+        "Remaining blocker": "Owner-scoped artifact store and approved metadata schema",
+        "Next action": "Map artifact persistence and define lineage contract"
+      },
+      "prior_pr_reference_triage": {
+        "legacy_id": "CREATIVE-06",
+        "source_file": "docs/AAHANA_NEXT_50_QUEUED_ASSIGNMENTS.md",
+        "source_line": 17,
+        "referenced_prs": [],
+        "disposition": "no_pr_reference_recorded",
+        "task_completion": "not_assessed",
+        "required_next_review": "Compare exact PR diff and commit against current main, then validate acceptance criteria; PR state alone never proves task completion."
+      },
+      "review_status": "retain_unverified",
+      "decision": "not_accepted",
+      "current_main_evidence": "This batch did not establish sufficient current-main source-path or exact-head acceptance evidence for this candidate. No implementation, test, preview, browser or production status is inferred from its legacy planning row or absence of a recorded PR.",
+      "inspected_paths": [],
+      "pull_request_evidence": "No verified PR/diff evidence was established in this batch.",
+      "next_action": "Perform a focused current-main source audit, identify exact implementation and regression-test paths, and define a measurable acceptance matrix before changing code."
+    },
+    {
+      "legacy_id": "CREATIVE-07",
+      "source_file": "docs/AAHANA_NEXT_50_QUEUED_ASSIGNMENTS.md",
+      "source_line": 18,
+      "workstream": "Creative Intelligence",
+      "priority": "P1",
+      "original_fields": {
+        "Stable ID": "CREATIVE-07",
+        "Workstream": "Creative Intelligence",
+        "Owner": "Aahana engineering agent",
+        "Priority": "P1",
+        "Measurable acceptance criteria": "Synthetic video fixtures detect discontinuous timestamps, missing frames, invalid duration and inconsistent dimensions without claiming perceptual quality.",
+        "Dependencies / conflict key": "CREATIVE-03; conflict:video-integrity",
+        "Status": "queued",
+        "Branch / PR / commit": "—",
+        "Exact-head test/build evidence": "Not started",
+        "Remaining blocker": "Deterministic video fixture corpus",
+        "Next action": "Audit video artifact validators and add offline fixtures"
+      },
+      "prior_pr_reference_triage": {
+        "legacy_id": "CREATIVE-07",
+        "source_file": "docs/AAHANA_NEXT_50_QUEUED_ASSIGNMENTS.md",
+        "source_line": 18,
+        "referenced_prs": [],
+        "disposition": "no_pr_reference_recorded",
+        "task_completion": "not_assessed",
+        "required_next_review": "Compare exact PR diff and commit against current main, then validate acceptance criteria; PR state alone never proves task completion."
+      },
+      "review_status": "retain_unverified",
+      "decision": "not_accepted",
+      "current_main_evidence": "This batch did not establish sufficient current-main source-path or exact-head acceptance evidence for this candidate. No implementation, test, preview, browser or production status is inferred from its legacy planning row or absence of a recorded PR.",
+      "inspected_paths": [],
+      "pull_request_evidence": "No verified PR/diff evidence was established in this batch.",
+      "next_action": "Perform a focused current-main source audit, identify exact implementation and regression-test paths, and define a measurable acceptance matrix before changing code."
+    },
+    {
+      "legacy_id": "CREATIVE-08",
+      "source_file": "docs/AAHANA_NEXT_50_QUEUED_ASSIGNMENTS.md",
+      "source_line": 19,
+      "workstream": "Creative Intelligence",
+      "priority": "P2",
+      "original_fields": {
+        "Stable ID": "CREATIVE-08",
+        "Workstream": "Creative Intelligence",
+        "Owner": "Aahana engineering agent",
+        "Priority": "P2",
+        "Measurable acceptance criteria": "Image/video request options are checked against a typed output specification; unsupported aspect ratios, durations and formats are rejected before paid provider calls.",
+        "Dependencies / conflict key": "CREATIVE-05; conflict:generation-spec",
+        "Status": "queued",
+        "Branch / PR / commit": "—",
+        "Exact-head test/build evidence": "Not started",
+        "Remaining blocker": "Provider capability matrix; no paid calls",
+        "Next action": "Define request/output schema and mocked rejection tests"
+      },
+      "prior_pr_reference_triage": {
+        "legacy_id": "CREATIVE-08",
+        "source_file": "docs/AAHANA_NEXT_50_QUEUED_ASSIGNMENTS.md",
+        "source_line": 19,
+        "referenced_prs": [],
+        "disposition": "no_pr_reference_recorded",
+        "task_completion": "not_assessed",
+        "required_next_review": "Compare exact PR diff and commit against current main, then validate acceptance criteria; PR state alone never proves task completion."
+      },
+      "review_status": "retain_unverified",
+      "decision": "not_accepted",
+      "current_main_evidence": "This batch did not establish sufficient current-main source-path or exact-head acceptance evidence for this candidate. No implementation, test, preview, browser or production status is inferred from its legacy planning row or absence of a recorded PR.",
+      "inspected_paths": [],
+      "pull_request_evidence": "No verified PR/diff evidence was established in this batch.",
+      "next_action": "Perform a focused current-main source audit, identify exact implementation and regression-test paths, and define a measurable acceptance matrix before changing code."
+    },
+    {
+      "legacy_id": "CREATIVE-09",
+      "source_file": "docs/AAHANA_NEXT_50_QUEUED_ASSIGNMENTS.md",
+      "source_line": 20,
+      "workstream": "Creative Intelligence",
+      "priority": "P1",
+      "original_fields": {
+        "Stable ID": "CREATIVE-09",
+        "Workstream": "Creative Intelligence",
+        "Owner": "Aahana engineering agent",
+        "Priority": "P1",
+        "Measurable acceptance criteria": "Cancelling a creative job releases local resources, marks terminal state once and prevents late provider callbacks from overwriting cancellation.",
+        "Dependencies / conflict key": "CREATIVE-03; conflict:creative-cancel",
+        "Status": "queued",
+        "Branch / PR / commit": "—",
+        "Exact-head test/build evidence": "Not started",
+        "Remaining blocker": "Durable job adapter and deterministic callback harness",
+        "Next action": "Trace cancellation path and add race-condition tests"
+      },
+      "prior_pr_reference_triage": {
+        "legacy_id": "CREATIVE-09",
+        "source_file": "docs/AAHANA_NEXT_50_QUEUED_ASSIGNMENTS.md",
+        "source_line": 20,
+        "referenced_prs": [],
+        "disposition": "no_pr_reference_recorded",
+        "task_completion": "not_assessed",
+        "required_next_review": "Compare exact PR diff and commit against current main, then validate acceptance criteria; PR state alone never proves task completion."
+      },
+      "review_status": "retain_unverified",
+      "decision": "not_accepted",
+      "current_main_evidence": "This batch did not establish sufficient current-main source-path or exact-head acceptance evidence for this candidate. No implementation, test, preview, browser or production status is inferred from its legacy planning row or absence of a recorded PR.",
+      "inspected_paths": [],
+      "pull_request_evidence": "No verified PR/diff evidence was established in this batch.",
+      "next_action": "Perform a focused current-main source audit, identify exact implementation and regression-test paths, and define a measurable acceptance matrix before changing code."
+    },
+    {
+      "legacy_id": "CREATIVE-10",
+      "source_file": "docs/AAHANA_NEXT_50_QUEUED_ASSIGNMENTS.md",
+      "source_line": 21,
+      "workstream": "Creative Intelligence",
+      "priority": "P2",
+      "original_fields": {
+        "Stable ID": "CREATIVE-10",
+        "Workstream": "Creative Intelligence",
+        "Owner": "Aahana engineering agent",
+        "Priority": "P2",
+        "Measurable acceptance criteria": "Generated media library entries expose meaningful title, media type, dimensions/duration and accessible descriptions without inventing metadata.",
+        "Dependencies / conflict key": "CREATIVE-04; conflict:creative-library-metadata",
+        "Status": "queued",
+        "Branch / PR / commit": "—",
+        "Exact-head test/build evidence": "Not started",
+        "Remaining blocker": "Artifact metadata contract and UI accessibility review",
+        "Next action": "Audit creative library cards and write component tests"
+      },
+      "prior_pr_reference_triage": {
+        "legacy_id": "CREATIVE-10",
+        "source_file": "docs/AAHANA_NEXT_50_QUEUED_ASSIGNMENTS.md",
+        "source_line": 21,
+        "referenced_prs": [],
+        "disposition": "no_pr_reference_recorded",
+        "task_completion": "not_assessed",
+        "required_next_review": "Compare exact PR diff and commit against current main, then validate acceptance criteria; PR state alone never proves task completion."
+      },
+      "review_status": "retain_unverified",
+      "decision": "not_accepted",
+      "current_main_evidence": "This batch did not establish sufficient current-main source-path or exact-head acceptance evidence for this candidate. No implementation, test, preview, browser or production status is inferred from its legacy planning row or absence of a recorded PR.",
+      "inspected_paths": [],
+      "pull_request_evidence": "No verified PR/diff evidence was established in this batch.",
+      "next_action": "Perform a focused current-main source audit, identify exact implementation and regression-test paths, and define a measurable acceptance matrix before changing code."
+    }
+  ]
+}
