@@ -4,8 +4,20 @@ export const INTELLIGENCE_DOMAINS = [
   { id: "operations", label: "Operations intelligence", description: "Understand throughput, quality, inventory, service and cost." },
 ];
 
-const finite = (value) => Number.isFinite(Number(value)) ? Number(value) : 0;
+const finite = (value) => {
+  if (typeof value !== "number" && typeof value !== "string") return 0;
+  if (typeof value === "string" && value.trim() === "") return 0;
+  const numeric = Number(value);
+  return Number.isFinite(numeric) ? numeric : 0;
+};
+const hasNumericValue = (value) =>
+  (typeof value === "number" || typeof value === "string") &&
+  !(typeof value === "string" && value.trim() === "") &&
+  Number.isFinite(Number(value));
 const sum = (rows, key) => rows.reduce((total, row) => total + finite(row?.[key]), 0);
+const completePairs = (rows, numeratorKey, denominatorKey) => rows.filter((row) =>
+  hasNumericValue(row?.[numeratorKey]) && hasNumericValue(row?.[denominatorKey])
+);
 const ratio = (numerator, denominator) => denominator > 0 ? numerator / denominator : null;
 const round = (value, digits = 1) => value == null ? null : Number(value.toFixed(digits));
 
@@ -28,13 +40,17 @@ export function calculateWorkMetrics(rows = [], { now = Date.now() } = {}) {
   const total = rows.length;
   const completed = rows.filter((row) => row?.status === "completed").length;
   const cancelled = rows.filter((row) => row?.status === "cancelled").length;
-  const active = total - cancelled;
-  const overdue = rows.filter((row) => !["completed", "cancelled"].includes(row?.status) && row?.dueAt && Date.parse(row.dueAt) < now).length;
+  const activeTotal = total - cancelled;
+  const open = activeTotal - completed;
+  const overdue = rows.filter((row) =>
+    row?.status !== "completed" && row?.status !== "cancelled" &&
+    row?.dueAt && Date.parse(row.dueAt) < now
+  ).length;
   const estimates = sum(rows, "estimatedHours");
   const actuals = sum(rows, "actualHours");
   return {
-    total, active, completed, cancelled, open: active - completed, overdue,
-    completionPct: round(ratio(completed, active) * 100),
+    total, completed, cancelled, open, overdue,
+    completionPct: round(ratio(completed, activeTotal) == null ? null : ratio(completed, activeTotal) * 100),
     estimatedHours: estimates, actualHours: actuals,
     hoursVariance: round(actuals - estimates, 1),
   };
@@ -46,12 +62,21 @@ export function calculateOperationsMetrics(rows = []) {
   const unitsOnTime = sum(rows, "unitsOnTime");
   const unitsDue = sum(rows, "unitsDue");
   const operatingCost = sum(rows, "operatingCost");
+  const qualityRows = completePairs(rows, "unitsDefective", "unitsProcessed");
+  const serviceRows = completePairs(rows, "unitsOnTime", "unitsDue");
+  const costRows = completePairs(rows, "operatingCost", "unitsProcessed");
+  const qualityUnitsProcessed = sum(qualityRows, "unitsProcessed");
+  const qualityUnitsDefective = sum(qualityRows, "unitsDefective");
+  const serviceUnitsDue = sum(serviceRows, "unitsDue");
+  const serviceUnitsOnTime = sum(serviceRows, "unitsOnTime");
   return {
     unitsProcessed, unitsDefective,
-    defectRatePct: round(ratio(unitsDefective, unitsProcessed) * 100),
-    onTimeRatePct: round(ratio(unitsOnTime, unitsDue) * 100),
+    defectRatePct: round(ratio(qualityUnitsDefective, qualityUnitsProcessed) == null ? null : ratio(qualityUnitsDefective, qualityUnitsProcessed) * 100),
+    onTimeRatePct: round(ratio(serviceUnitsOnTime, serviceUnitsDue) == null ? null : ratio(serviceUnitsOnTime, serviceUnitsDue) * 100),
+    qualitySample: { unitsProcessed: qualityUnitsProcessed, unitsDefective: qualityUnitsDefective },
+    serviceSample: { unitsDue: serviceUnitsDue, unitsOnTime: serviceUnitsOnTime },
     operatingCost,
-    costPerUnit: round(ratio(operatingCost, unitsProcessed), 2),
+    costPerUnit: round(ratio(sum(costRows, "operatingCost"), sum(costRows, "unitsProcessed")), 2),
   };
 }
 
@@ -65,7 +90,7 @@ export function buildIntelligenceInsights({ business = [], work = [], operations
     severity: b.revenueChangePct < 0 ? "warning" : "positive",
     title: b.revenueChangePct < 0 ? "Revenue is declining" : "Revenue is growing",
     detail: `Revenue changed by ${b.revenueChangePct}% against the supplied comparison period.`,
-    evidence: { revenue: b.revenue, previousRevenue: b.revenue - (b.revenue - sum(business, "previousRevenue")) },
+    evidence: { revenue: b.revenue, previousRevenue: sum(business, "previousRevenue") },
   });
   if (w.overdue > 0) insights.push({
     id: "work-overdue", domain: "work", severity: "warning",
@@ -78,13 +103,13 @@ export function buildIntelligenceInsights({ business = [], work = [], operations
     severity: o.defectRatePct > 3 ? "warning" : "positive",
     title: o.defectRatePct > 3 ? "Quality needs attention" : "Quality is within the 3% reference threshold",
     detail: `Observed defect rate: ${o.defectRatePct}% of processed units.`,
-    evidence: { unitsProcessed: o.unitsProcessed, unitsDefective: o.unitsDefective },
+    evidence: o.qualitySample,
   });
   if (o.onTimeRatePct != null && o.onTimeRatePct < 95) insights.push({
     id: "operations-service-level", domain: "operations", severity: "warning",
     title: "On-time service is below 95%",
     detail: `On-time rate is ${o.onTimeRatePct}%. Investigate capacity and bottlenecks.`,
-    evidence: { unitsOnTime: o.unitsOnTime, unitsDue: o.unitsDue },
+    evidence: o.serviceSample,
   });
   return insights;
 }
