@@ -40,7 +40,7 @@ export function normalizeResearchCitations(reply, allowedUrls = []) {
   if (unlinkedMarkers.test(content)) invalidMarker = true;
 
   // HTML hrefs must use the exact retrieved-source allowlist, including scheme validation.
-  const htmlHrefs = [...content.matchAll(/\\bhref\\s*=\\s*(["'])(.*?)\\1/gi)];
+  const htmlHrefs = [...content.matchAll(/\bhref\s*=\s*(["'])(.*?)\1/gi)];
   for (const match of htmlHrefs) {
     if (!allowedUrls.includes(match[2])) invalidLink = true;
   }
