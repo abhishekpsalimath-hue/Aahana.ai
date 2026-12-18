@@ -39,6 +39,12 @@ export function normalizeResearchCitations(reply, allowedUrls = []) {
   const unlinkedMarkers = /\[(\d{1,2})\](?!\s*\()|【(\d{1,2})】|\(source\s+(\d{1,2})\)/gi;
   if (unlinkedMarkers.test(content)) invalidMarker = true;
 
+  // HTML hrefs must use the exact retrieved-source allowlist, including scheme validation.
+  const htmlHrefs = [...content.matchAll(/\\bhref\\s*=\\s*(["'])(.*?)\\1/gi)];
+  for (const match of htmlHrefs) {
+    if (!allowedUrls.includes(match[2])) invalidLink = true;
+  }
+
   // Markdown links, bare URLs and HTML href attributes are all covered.
   // Strip only sentence punctuation before exact allowlist comparison.
   const urlTokens = [...content.matchAll(/https?:\/\/[^\s<>"')\]]+/gi)];
