@@ -81,3 +81,74 @@ test("bounds prompt size and returns immutable normalized metadata", () => {
   assert.ok(Object.isFrozen(result.continuity.propIds));
   assert.equal(VIDEO_STORYBOARD_LIMITS.maxDurationSeconds, 15);
 });
+
+
+test("CI-027: accepts the minimum and maximum shot counts with an exact 15-second total", () => {
+  const minimum = storyboard();
+  minimum.shots = minimum.shots.slice(0, 2);
+  minimum.shots[0].durationSeconds = 1;
+  minimum.shots[1].durationSeconds = 1;
+  assert.equal(compileVideoStoryboard(minimum).durationSeconds, 2);
+
+  const maximum = storyboard();
+  maximum.shots = Array.from({ length: 6 }, (_, index) => ({
+    id: `shot-${index + 1}`,
+    durationSeconds: index === 0 ? 10 : 1,
+    scene: `Scene ${index + 1}`,
+    action: `Action ${index + 1}`,
+    camera: `Camera ${index + 1}`,
+    transition: index === 0 ? "start" : "cut",
+  }));
+  const result = compileVideoStoryboard(maximum);
+  assert.equal(result.shots.length, 6);
+  assert.equal(result.durationSeconds, 15);
+  assert.match(result.prompt, /SHOT 6 \(14–15s; 1s\)/);
+});
+
+test("CI-027: rejects too few, too many, sparse and non-object storyboard shots", () => {
+  const tooFew = storyboard();
+  tooFew.shots = [tooFew.shots[0]];
+  assert.throws(() => compileVideoStoryboard(tooFew), /between 2 and 6/);
+
+  const tooMany = storyboard();
+  tooMany.shots = Array.from({ length: 7 }, (_, index) => ({
+    id: `shot-${index + 1}`, durationSeconds: 1, scene: "Scene", action: "Action", camera: "Camera",
+    transition: index === 0 ? "start" : "cut",
+  }));
+  assert.throws(() => compileVideoStoryboard(tooMany), /between 2 and 6/);
+
+  const sparse = storyboard();
+  sparse.shots = new Array(2);
+  sparse.shots[1] = { id: "shot-02", durationSeconds: 1, scene: "Scene", action: "Action", camera: "Camera", transition: "cut" };
+  assert.throws(() => compileVideoStoryboard(sparse), /missing entries/);
+
+  const malformed = storyboard();
+  malformed.shots[0] = null;
+  assert.throws(() => compileVideoStoryboard(malformed), /must be an object/);
+});
+
+test("CI-027: enforces shot text boundaries and exact cumulative timing", () => {
+  const input = storyboard();
+  input.shots = [
+    { id: "opening", durationSeconds: 7, scene: "s".repeat(180), action: "a".repeat(180), camera: "c".repeat(180), transition: "start" },
+    { id: "closing", durationSeconds: 8, scene: "Final scene", action: "Final action", camera: "Final camera", transition: "match-cut" },
+  ];
+  const result = compileVideoStoryboard(input);
+  assert.equal(result.durationSeconds, 15);
+  assert.match(result.prompt, /SHOT 1 \(0–7s; 7s\)/);
+  assert.match(result.prompt, /SHOT 2 \(7–15s; 8s\)/);
+
+  for (const field of ["scene", "action", "camera"]) {
+    const invalid = storyboard();
+    invalid.shots[0][field] = "x".repeat(181);
+    assert.throws(() => compileVideoStoryboard(invalid), /1–180 characters/);
+  }
+
+  const invalidTitle = storyboard();
+  invalidTitle.title = "x".repeat(81);
+  assert.throws(() => compileVideoStoryboard(invalidTitle), /1–80 characters/);
+
+  const invalidStyle = storyboard();
+  invalidStyle.visualStyle = "x".repeat(161);
+  assert.throws(() => compileVideoStoryboard(invalidStyle), /1–160 characters/);
+});

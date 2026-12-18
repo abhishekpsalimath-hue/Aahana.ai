@@ -45,6 +45,7 @@ export async function POST(request) {
 
   let input;
   let imageFile = null;
+  let requestedModel;
   try {
     const form = await new Response(boundedBody.bytes, { headers: { "content-type": contentType } }).formData();
     input = parseVideoGenerationInput({
@@ -67,6 +68,7 @@ export async function POST(request) {
       })(),
     });
     imageFile = form.get("image");
+    requestedModel = form.get("model") ?? undefined;
   } catch {
     return NextResponse.json({ error: "Invalid video request." }, { status: 400 });
   }
@@ -79,6 +81,7 @@ export async function POST(request) {
   }
   const provider = providerResolution.provider;
   const capabilityCheck = validateVideoProviderRequest(provider, {
+    model: requestedModel,
     prompt: input.prompt, duration: input.duration, aspectRatio: input.aspectRatio,
     resolution: input.resolution, hasReferenceImage: Boolean(imageFile),
   });

@@ -16,6 +16,11 @@ export function evaluateVideoContinuityPlan(input) {
   if (!Array.isArray(input.shots) || input.shots.length !== benchmarkCase.shotCount) {
     throw new RangeError(`Case ${benchmarkCase.id} requires exactly ${benchmarkCase.shotCount} shots.`);
   }
+  for (let index = 0; index < input.shots.length; index += 1) {
+    if (!Object.hasOwn(input.shots, index)) {
+      throw new TypeError("Video continuity shots must not contain missing entries.");
+    }
+  }
   const issues = [];
   const add = (code,severity,shotNumber,message) => issues.push({code,severity,shotNumber,message});
   const seenNumbers = new Set();
@@ -36,9 +41,10 @@ export function evaluateVideoContinuityPlan(input) {
     if (shot.cameraSide !== undefined && !SIDES.has(shot.cameraSide)) throw new TypeError(`Shot ${shotNumber} has invalid cameraSide.`);
     if (shot.screenDirection !== undefined && !DIRECTIONS.has(shot.screenDirection)) throw new TypeError(`Shot ${shotNumber} has invalid screenDirection.`);
     return shot;
-  }).sort((a,b)=>a.shotNumber-b.shotNumber);
+  });
   for (let i=0;i<shots.length;i++) {
     const shot=shots[i], expected=benchmarkCase.expected;
+    if (shot.shotNumber !== i + 1) add("shot-order","critical",shot.shotNumber,"Shots must be supplied in sequential shot-number order.");
     if (shot.subjectId !== expected.subjectId) add("subject-identity","critical",shot.shotNumber,"Subject identity differs from the benchmark contract.");
     if (expected.wardrobeId && shot.wardrobeId !== expected.wardrobeId) add("wardrobe-drift","major",shot.shotNumber,"Wardrobe identity differs from the benchmark contract.");
     if (expected.propIds && !sameArray(shot.propIds,expected.propIds)) add("prop-continuity","major",shot.shotNumber,"Required props are missing, added, or changed.");
