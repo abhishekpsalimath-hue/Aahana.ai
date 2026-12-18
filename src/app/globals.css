@@ -1742,3 +1742,155 @@ html, body {
   position: relative;
   z-index: 1;
 }
+
+
+/* Mobile navigation correction: the tablet fallback above intentionally keeps
+   a compact brand row, but its desktop navigation links must not compete for
+   the phone's narrow width. Put all destinations in the scrollable workspace
+   action rail and keep the main workspace at the device viewport width. */
+@media (max-width: 1024px) {
+  .shell {
+    display: flex !important;
+    flex-direction: column !important;
+    grid-template-columns: minmax(0, 1fr) !important;
+    width: 100% !important;
+    max-width: 100vw !important;
+    min-width: 0 !important;
+  }
+  .shell > .sidebar {
+    display: flex !important;
+    flex: 0 0 auto !important;
+    flex-direction: row !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+    gap: 10px !important;
+    width: 100% !important;
+    min-width: 0 !important;
+    min-height: 58px !important;
+    height: auto !important;
+    max-height: none !important;
+    padding: 10px max(14px, env(safe-area-inset-left)) !important;
+    overflow: hidden !important;
+  }
+  .shell > .sidebar .side-label,
+  .shell > .sidebar .side-item,
+  .shell > .sidebar .sidebar-bottom {
+    display: none !important;
+  }
+  .shell > .sidebar .brand {
+    flex: 0 0 auto !important;
+    padding: 0 !important;
+  }
+  .shell > .sidebar .new-chat {
+    flex: 0 0 auto !important;
+    margin: 0 !important;
+    min-height: 40px;
+    white-space: nowrap;
+  }
+  .shell > .main-panel {
+    display: flex !important;
+    flex: 1 1 auto !important;
+    width: 100% !important;
+    min-width: 0 !important;
+    max-width: 100% !important;
+  }
+  .shell > .main-panel > .topbar {
+    display: flex !important;
+    flex: 0 0 auto !important;
+    width: 100% !important;
+    min-width: 0 !important;
+    min-height: 50px !important;
+    height: auto !important;
+    gap: 10px !important;
+    padding: 7px 14px !important;
+  }
+  .shell .top-actions {
+    display: flex !important;
+    flex: 1 1 auto !important;
+    min-width: 0 !important;
+    max-width: 72vw !important;
+    gap: 6px !important;
+    overflow-x: auto !important;
+    overscroll-behavior-x: contain;
+    scrollbar-width: none;
+  }
+  .shell .top-actions::-webkit-scrollbar { display: none; }
+  .shell .top-actions .mobile-history-toggle {
+    display: inline-flex !important;
+    flex: 0 0 auto !important;
+    align-items: center;
+    min-height: 34px;
+    padding: 7px 10px !important;
+    font-size: 11px !important;
+    white-space: nowrap !important;
+  }
+  .shell .top-actions > span { display: none !important; }
+  .shell .breadcrumb {
+    flex: 0 1 auto !important;
+    min-width: 0 !important;
+    max-width: 32vw;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-size: 11px !important;
+  }
+  .shell .welcome {
+    width: calc(100% - 28px) !important;
+    max-width: 780px !important;
+    min-width: 0 !important;
+    margin: 28px auto 26px !important;
+  }
+  .shell .composer,
+  .shell .conversation,
+  .shell .starter-grid,
+  .shell .notice {
+    width: 100% !important;
+    max-width: 100% !important;
+    min-width: 0 !important;
+  }
+  .shell .composer { padding: 14px !important; }
+  .shell .composer textarea,
+  .shell #prompt {
+    width: 100% !important;
+    min-width: 0 !important;
+    min-height: 84px;
+    font-size: 16px !important;
+  }
+  .shell .composer-footer {
+    min-width: 0;
+    flex-wrap: wrap;
+    gap: 9px;
+  }
+  .shell .composer-mode {
+    flex: 1 1 160px;
+    min-width: 0;
+    font-size: 10px;
+    line-height: 1.4;
+  }
+  .shell .footer {
+    flex-wrap: wrap;
+    gap: 10px;
+    padding: 18px 16px max(22px, env(safe-area-inset-bottom));
+  }
+}
+@media (max-width: 600px) {
+  .shell > .sidebar {
+    min-height: 54px !important;
+    padding-inline: max(12px, env(safe-area-inset-left)) !important;
+  }
+  .shell .brand { font-size: 19px !important; }
+  .shell .new-chat { padding: 8px 10px !important; font-size: 11px !important; }
+  .shell > .main-panel > .topbar {
+    align-items: center !important;
+    padding-inline: 10px !important;
+  }
+  .shell .breadcrumb { max-width: 26vw; font-size: 10px !important; }
+  .shell .top-actions { max-width: 74vw !important; }
+  .shell .top-actions .mobile-history-toggle {
+    min-height: 32px;
+    padding: 6px 8px !important;
+    font-size: 10px !important;
+  }
+  .shell .welcome { width: calc(100% - 24px) !important; margin: 22px auto 20px !important; }
+  .shell .composer { border-radius: 18px; }
+}
