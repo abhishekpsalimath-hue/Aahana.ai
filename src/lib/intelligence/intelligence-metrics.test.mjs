@@ -36,6 +36,28 @@ test("calculates operational quality, service and unit costs", () => {
   assert.equal(result.costPerUnit, 2.5);
 });
 
+test("excludes incomplete numerator/denominator pairs from operational rates and their evidence", () => {
+  const rows = [
+    { unitsProcessed: 100 },
+    { unitsDefective: 50 },
+    { unitsProcessed: 100, unitsDefective: 2 },
+    { unitsDue: 100, unitsOnTime: 95 },
+    { unitsDue: 100 },
+    { unitsOnTime: 0 },
+  ];
+  const result = calculateOperationsMetrics(rows);
+  assert.equal(result.unitsProcessed, 200);
+  assert.equal(result.unitsDefective, 52);
+  assert.equal(result.defectRatePct, 2);
+  assert.equal(result.onTimeRatePct, 95);
+  assert.deepEqual(result.qualitySample, { unitsProcessed: 100, unitsDefective: 2 });
+  assert.deepEqual(result.serviceSample, { unitsDue: 100, unitsOnTime: 95 });
+  const insights = buildIntelligenceInsights({ operations: rows });
+  const quality = insights.find((item) => item.id === "operations-quality");
+  assert.deepEqual(quality.evidence, { unitsProcessed: 100, unitsDefective: 2 });
+  assert.equal(insights.some((item) => item.id === "operations-service-level"), false);
+});
+
 test("builds evidence-backed insights only when denominators exist", () => {
   const insights = buildIntelligenceInsights({
     business: [{ revenue: 80, previousRevenue: 100 }],
