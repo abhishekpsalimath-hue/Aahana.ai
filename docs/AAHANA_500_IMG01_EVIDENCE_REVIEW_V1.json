@@ -1,0 +1,38 @@
+{
+  "schema_version": 1,
+  "review_id": "IMG-01",
+  "reviewed_against_main": "131882918961a540619d85d4ba5f5bf9f13c6062",
+  "source_file": "docs/AAHANA_50_ISOLATED_DAILY_ASSIGNMENTS_2026-12-10.md",
+  "legacy_status": "in progress",
+  "disposition": "partially_implemented_not_accepted",
+  "acceptance_criteria": "Image prompts and references preserve subject/composition and obey provider limits.",
+  "evidence": [
+    {
+      "claim": "Compiled image prompts are bounded to the provider's 2,048-character limit; oversized compiled prompts fail closed.",
+      "source": "src/lib/creative/image-generation.mjs",
+      "verification": "Current main implementation inspected; MAX_IMAGE_PROMPT_LENGTH is 2048 and final compiled prompt length is checked."
+    },
+    {
+      "claim": "Regression tests cover compiled prompt overflow and ensure returned prompts remain within the provider limit.",
+      "source": "src/lib/creative/image-generation.test.mjs",
+      "verification": "Current main test file contains explicit over-limit rejection and successful-output bound assertions."
+    },
+    {
+      "claim": "Creative direction explicitly instructs subject identity, count, composition, pose, spatial relationship and style preservation.",
+      "source": "src/lib/creative/creative-director.mjs",
+      "verification": "Current main prompt guidance inspected; this is instruction coverage, not proof of generated-output fidelity."
+    },
+    {
+      "claim": "Historical PR #355 merged and its merge commit is an ancestor of current main.",
+      "source": "https://github.com/abhishekpsalimath-hue/Aahana.ai/pull/355",
+      "verification": "GitHub PR reports merged at ce603676552e70f5a43bed383c8f4a12a03dc252; compare against current main reports 96 commits ahead, 0 behind."
+    }
+  ],
+  "unresolved": [
+    "No retained, blind-scored output corpus establishes actual subject or composition fidelity.",
+    "Reference-image preservation is not proven by PR #355's prompt-length tests.",
+    "No current exact-head browser/provider run was performed as part of this review."
+  ],
+  "next_action": "Keep IMG-01 open. Add a provider-free reference-image and prompt regression corpus with exact subject counts, spatial constraints and reference-preservation assertions; do not claim perceptual quality without retained artifacts and blind human scoring.",
+  "safety": "No provider call, paid inference, production setting, credential, database or runtime code was changed."
+}
