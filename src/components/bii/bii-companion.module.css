@@ -1,0 +1,182 @@
+.root {
+  --bii-lilac: #bfa2ff;
+  --bii-violet: #8f5cff;
+  --bii-gold: #e8c98b;
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: #f3efff;
+  isolation: isolate;
+}
+
+.companion {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  gap: 7px;
+  padding: 12px;
+  border: 0;
+  border-radius: 24px;
+  color: inherit;
+  background: transparent;
+  cursor: pointer;
+  font: inherit;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.companion:focus-visible,
+.dismiss:focus-visible {
+  outline: 2px solid var(--bii-gold);
+  outline-offset: 5px;
+}
+
+.aura {
+  position: absolute;
+  top: 5px;
+  width: 92px;
+  height: 76px;
+  border-radius: 50%;
+  background: radial-gradient(ellipse, #8f5cff55 0%, #8f5cff18 48%, transparent 74%);
+  filter: blur(8px);
+  z-index: -1;
+}
+
+.body {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 72px;
+  height: 58px;
+  border: 1px solid #e8c98b99;
+  border-radius: 45% 45% 42% 42%;
+  background: linear-gradient(145deg, #fff8ff, #cbb7ef 55%, #8f78bd);
+  box-shadow: inset -7px -8px 15px #3c246b55, 0 0 22px #a77cff66;
+  animation: bii-hover 3.6s ease-in-out infinite;
+}
+
+.face {
+  display: grid;
+  place-items: center;
+  width: 49px;
+  height: 35px;
+  border: 1px solid #e8c98b99;
+  border-radius: 45%;
+  background: radial-gradient(ellipse at 50% 35%, #30244a, #100d1c 78%);
+  box-shadow: inset 0 0 10px #8f5cff66;
+}
+
+.eyes {
+  color: #ffd98e;
+  font-size: 15px;
+  font-weight: 800;
+  letter-spacing: 2px;
+  text-shadow: 0 0 9px #ffcf79;
+}
+
+.antenna {
+  position: absolute;
+  top: -13px;
+  display: flex;
+  gap: 24px;
+}
+
+.antenna i {
+  width: 2px;
+  height: 14px;
+  border-radius: 2px;
+  background: var(--bii-gold);
+  transform: rotate(-18deg);
+}
+
+.antenna i:last-child { transform: rotate(18deg); }
+
+.antenna i::after {
+  content: "";
+  display: block;
+  width: 6px;
+  height: 6px;
+  margin: -3px 0 0 -2px;
+  border-radius: 50%;
+  background: #fff0c9;
+  box-shadow: 0 0 9px #ffd98e;
+}
+
+.wings {
+  position: absolute;
+  inset: 7px -20px auto;
+  display: flex;
+  justify-content: space-between;
+  pointer-events: none;
+}
+
+.wings i {
+  width: 25px;
+  height: 35px;
+  border: 1px solid #e4caffcc;
+  border-radius: 70% 30% 70% 30%;
+  background: linear-gradient(135deg, #e8dcff88, #9f75ff33);
+  box-shadow: 0 0 12px #a77cff66;
+  transform: rotate(-25deg);
+  transform-origin: bottom center;
+}
+
+.wings i:last-child { transform: scaleX(-1) rotate(-25deg); }
+
+.core {
+  position: absolute;
+  bottom: -5px;
+  width: 13px;
+  height: 13px;
+  border: 1px solid #fff1c7;
+  border-radius: 50%;
+  background: radial-gradient(circle, #fff9dd, #e8c98b 60%, #9f6c31);
+  box-shadow: 0 0 12px #ffd98e;
+}
+
+.name { font-size: 15px; font-weight: 700; letter-spacing: .02em; }
+.status { color: #d8c9f3; font-size: 11px; }
+
+.dismiss {
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: 25px;
+  height: 25px;
+  border: 1px solid #ffffff30;
+  border-radius: 50%;
+  color: #f3efff;
+  background: #171126dd;
+  cursor: pointer;
+}
+
+.compact .body { transform: scale(.82); }
+.compact .companion { gap: 2px; padding: 6px; }
+.compact .status { font-size: 10px; }
+
+.root[data-bii-state="wake"] .body,
+.root[data-bii-state="researching"] .body,
+.root[data-bii-state="executing"] .body { animation-duration: 1.5s; }
+
+.root[data-bii-state="listening"] .aura,
+.root[data-bii-state="thinking"] .aura,
+.root[data-bii-state="creating"] .aura { opacity: .95; transform: scale(1.18); }
+
+.root[data-bii-state="success"] .core { box-shadow: 0 0 18px #ffe6a6; }
+.root[data-bii-state="recovery"] .aura { opacity: .45; }
+
+.reducedMotion *,
+.reducedMotion *::before,
+.reducedMotion *::after {
+  animation: none !important;
+  transition: none !important;
+}
+
+@keyframes bii-hover {
+  0%, 100% { transform: translateY(0) rotate(-1deg); }
+  50% { transform: translateY(-5px) rotate(1deg); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .body { animation: none; }
+}
