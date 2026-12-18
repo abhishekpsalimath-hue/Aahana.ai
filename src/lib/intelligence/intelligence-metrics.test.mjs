@@ -122,3 +122,26 @@ test("returns unavailable completion when every work item is cancelled", () => {
   assert.equal(result.open, 0);
   assert.equal(result.completionPct, null);
 });
+
+
+test("excludes blank and non-numeric fields from operational numerator/denominator samples", () => {
+  const rows = [
+    { unitsProcessed: 100, unitsDefective: "" },
+    { unitsProcessed: " ", unitsDefective: 10 },
+    { unitsProcessed: 100, unitsDefective: "N/A" },
+    { unitsProcessed: "not-a-number", unitsDefective: 5 },
+    { unitsProcessed: 100, unitsDefective: 1 },
+    { unitsDue: 100, unitsOnTime: "" },
+    { unitsDue: "unknown", unitsOnTime: 80 },
+    { unitsDue: 100, unitsOnTime: 95 },
+    { operatingCost: "", unitsProcessed: 100 },
+    { operatingCost: "N/A", unitsProcessed: 100 },
+    { operatingCost: 250, unitsProcessed: 100 },
+  ];
+  const result = calculateOperationsMetrics(rows);
+  assert.equal(result.defectRatePct, 1);
+  assert.equal(result.onTimeRatePct, 95);
+  assert.equal(result.costPerUnit, 2.5);
+  assert.deepEqual(result.qualitySample, { unitsProcessed: 100, unitsDefective: 1 });
+  assert.deepEqual(result.serviceSample, { unitsDue: 100, unitsOnTime: 95 });
+});
