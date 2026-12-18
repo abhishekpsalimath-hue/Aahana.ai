@@ -27,6 +27,7 @@ on:
       - "src/app/api/images/**"
       - "src/app/api/memories/**"
       - "src/app/api/projects/**"
+      - "src/app/api/intelligence/**"
       - "src/app/api/videos/**"
       - "src/app/assistant-workspace.jsx"
       - "src/app/astronaut-companion.jsx"
@@ -35,6 +36,7 @@ on:
       - "src/components/aahana-universe-environment.jsx"
       - "src/app/globals.css"
       - "src/lib/build/**"
+      - "src/lib/intelligence/**"
       - "src/lib/files/**"
       - "src/lib/chat/**"
       - "src/lib/creative/**"
@@ -43,6 +45,7 @@ on:
       - "next.config.js"
       - ".github/workflows/experience-lab-checks.yml"
       - "package.json"
+      - ".env.example"
   push:
     branches:
       - feat/interactive-experience-lab
