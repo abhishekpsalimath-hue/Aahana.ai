@@ -83,3 +83,10 @@ test("evaluates overdue work against an explicit reference time", () => {
   assert.equal(buildIntelligenceInsights({ work: rows }, { now: Date.parse("2026-12-18T00:00:01.000Z") })
     .find((item) => item.id === "work-overdue").evidence.overdue, 2);
 });
+
+test("keeps percentage metrics unavailable when their denominators are zero", () => {
+  assert.equal(calculateWorkMetrics([{ status: "cancelled" }]).completionPct, null);
+  const operations = calculateOperationsMetrics([{ unitsProcessed: 0, unitsDefective: 0, unitsDue: 0, unitsOnTime: 0 }]);
+  assert.equal(operations.defectRatePct, null);
+  assert.equal(operations.onTimeRatePct, null);
+});
