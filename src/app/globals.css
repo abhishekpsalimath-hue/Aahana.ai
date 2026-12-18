@@ -2016,3 +2016,47 @@ html, body {
 @media(max-width:680px) {
   .auth-chaos .astronaut-companion--login { z-index: 4; }
 }
+
+
+/* Login astronaut reactions: one little hop per password character, then a
+   full-screen takeoff only after Supabase confirms the credentials. */
+.auth-chaos .astronaut-companion--login.auth-password-step-1 .astronaut-character,
+.auth-chaos .astronaut-companion--login.auth-password-step-2 .astronaut-character,
+.auth-chaos .astronaut-companion--login.auth-password-step-3 .astronaut-character,
+.auth-chaos .astronaut-companion--login.auth-password-step-0 .astronaut-character {
+  animation: auth-password-hop .34s cubic-bezier(.2,.8,.25,1) 1 !important;
+}
+@keyframes auth-password-hop {
+  0% { transform:translate3d(0,0,0) rotate(0) scale(1); }
+  42% { transform:translate3d(0,-25px,0) rotate(-7deg) scale(1.09); }
+  72% { transform:translate3d(0,2px,0) rotate(5deg) scale(.98); }
+  100% { transform:translate3d(0,0,0) rotate(0) scale(1); }
+}
+.auth-chaos .astronaut-companion--login.auth-astronaut-launching {
+  z-index:20 !important;
+  pointer-events:none !important;
+  animation:auth-astronaut-takeoff 1.08s cubic-bezier(.16,.72,.22,1) forwards !important;
+}
+.auth-chaos .auth-chaos-card:has(.auth-submit:disabled) { transition:filter .2s ease; }
+@keyframes auth-astronaut-takeoff {
+  0% { opacity:1; transform:translate3d(0,0,0) scale(1) rotate(0); }
+  24% { opacity:1; transform:translate3d(0,-28px,0) scale(1.2) rotate(-8deg); }
+  100% { opacity:0; transform:translate3d(35vw,-125vh,0) scale(2.7) rotate(28deg); }
+}
+.auth-chaos .auth-astronaut-launching .astronaut-character {
+  animation:auth-astronaut-boost .48s ease-in-out infinite alternate !important;
+}
+@keyframes auth-astronaut-boost {
+  from { filter:drop-shadow(0 8px 18px #b68bff66); }
+  to { filter:drop-shadow(0 0 35px #e4c8ff); }
+}
+@media(prefers-reduced-motion:reduce) {
+  .auth-chaos .astronaut-companion--login.auth-password-step-1 .astronaut-character,
+  .auth-chaos .astronaut-companion--login.auth-password-step-2 .astronaut-character,
+  .auth-chaos .astronaut-companion--login.auth-password-step-3 .astronaut-character,
+  .auth-chaos .astronaut-companion--login.auth-password-step-0 .astronaut-character,
+  .auth-chaos .astronaut-companion--login.auth-astronaut-launching,
+  .auth-chaos .auth-astronaut-launching .astronaut-character {
+    animation:none!important;
+  }
+}
