@@ -1,0 +1,70 @@
+{
+  "schema_version": 1,
+  "reviewed_against_main": "131882918961a540619d85d4ba5f5bf9f13c6062",
+  "review_type": "conservative_legacy_candidate_evidence_review",
+  "policy": "Exact-head CI establishes only the checks it executes. Open draft PRs, CI-only SQL migrations, and preview builds do not establish production, authenticated browser, device or visual acceptance. Preserve unresolved candidates as pending.",
+  "reviews": [
+    {
+      "legacy_id": "FLOW-02",
+      "disposition": "fail_closed_regression_verified_independent_reviewer_and_production_acceptance_pending",
+      "verified": [
+        "PR #468 remains open and draft, not merged; its exact head is 0879a6bec305e0192d40714c1d546b99074bad93.",
+        "Exact-head GitHub Actions run 48818470911 passed the PostgreSQL 16 approval regression; runs 48818470907 and 48818470916 also passed.",
+        "The proposed migration blocks owner self-approval and checks that blocked approval does not mutate workflow status or create a forged approval event; SQL regression also covers submission/rejection/resubmission, archived workflow rejection, cross-owner denial and direct event-insert denial.",
+        "PR description explicitly states independent reviewer identity/RPC is not implemented and approval remains disabled."
+      ],
+      "unresolved": [
+        "The inventory wording 'integrated' is inaccurate: PR #468 is still draft/open and its migration is not in production.",
+        "The regression runs in disposable PostgreSQL CI; production migration history/lineage and deployment approval remain unresolved.",
+        "No authenticated two-account browser acceptance proves independent reviewer authorization against the deployed application."
+      ],
+      "sources": [
+        "docs/AAHANA_50_ISOLATED_DAILY_ASSIGNMENTS_2026-12-10.md:58",
+        "PR #468 exact head 0879a6bec305e0192d40714c1d546b99074bad93",
+        "Workflow runs 48818470911, 48818470907, 48818470916"
+      ],
+      "next": "Keep approval fail-closed. Reconcile migration lineage and obtain explicit database migration approval; implement a server-authenticated independent reviewer identity/RPC, then perform two-account browser acceptance before considering production enablement."
+    },
+    {
+      "legacy_id": "ASSIST-02",
+      "disposition": "implementation_and_exact_head_ci_verified_authenticated_navigation_acceptance_pending",
+      "verified": [
+        "PR #463 remains open and draft; current PR head is 99105d5e3f08cad9c4dcd3bf90467b0f14010568.",
+        "The PR proposes App Router navigation after verified Supabase sign-in rather than a full document reload, and defers the Three.js Universe renderer from the initial Assistant workspace bundle.",
+        "Exact-head workflow runs 48723960617, 48723960639 and 48723960807 all completed successfully."
+      ],
+      "unresolved": [
+        "PR #463 is not merged, so this change is not on current main.",
+        "Authenticated desktop/mobile cold- and warm-session navigation timings, workspace first paint, WebGL readiness and real-device acceptance are still explicitly outstanding.",
+        "Student Mode shell/layout/learning non-regression has not been established by the listed unit/quality workflows."
+      ],
+      "sources": [
+        "docs/AAHANA_50_ISOLATED_DAILY_ASSIGNMENTS_2026-12-10.md:70",
+        "PR #463 exact head 99105d5e3f08cad9c4dcd3bf90467b0f14010568",
+        "Workflow runs 48723960617, 48723960639, 48723960807"
+      ],
+      "next": "Keep draft until authenticated desktop/mobile cold/warm navigation timings, session/redirect safety, WebGL initialization and Student Mode non-regression are recorded on the preview."
+    },
+    {
+      "legacy_id": "UNIV-01",
+      "disposition": "starfield_and_reduced_motion_merged_visual_device_acceptance_pending",
+      "verified": [
+        "PR #475 is merged; merge commit 068347e5c06e639c9766178e2d56c59505f09e84 is an ancestor of current main.",
+        "The merged work adds deterministic seeded star data, four star layers, subtle twinkle/diffraction detail, stronger forward motion and reduced-motion redraw behavior.",
+        "The PR records exact-head GitHub Actions run 48812878901 as successful for tests and production build, and a Vercel preview was READY for a prior verified head."
+      ],
+      "unresolved": [
+        "Authenticated desktop and mid-range Android visual/performance acceptance is outstanding, including star/nebula legibility, frame pacing, CPU/GPU, memory and thermal behavior.",
+        "WebGL context-loss recovery and background/tab-hidden pause/resume have not been demonstrated.",
+        "The source review identifies compact-device star counts as a performance risk; scaled-distance labels and independent visual acceptance remain open.",
+        "A prior preview READY status does not prove the merged current production deployment or current-head device acceptance."
+      ],
+      "sources": [
+        "docs/AAHANA_50_ISOLATED_DAILY_ASSIGNMENTS_2026-12-10.md:38",
+        "PR #475 merge commit 068347e5c06e639c9766178e2d56c59505f09e84",
+        "Workflow run 48812878901"
+      ],
+      "next": "Do not promote visual completion from CI alone. Capture reproducible desktop and mid-range Android device evidence for visual legibility, sustained performance, reduced-motion behavior, context loss and background pause/resume."
+    }
+  ]
+}
