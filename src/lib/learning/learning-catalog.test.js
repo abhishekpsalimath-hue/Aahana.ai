@@ -42,3 +42,16 @@ test("category discovery returns only canonical subjects from that category in s
   assert.ok(results.every((item) => item.subject));
   assert.deepEqual(results, findLearningSubjects("mathematics", 50));
 });
+
+
+test("search normalization treats punctuation as word separators", () => {
+  const results = findLearningSubjects("ui ux design");
+  assert.ok(results.some((item) => item.subject === "UI/UX design"));
+});
+
+test("the same subject may appear in distinct canonical categories without ID collisions", () => {
+  const matches = learningSubjectIndex.filter((item) => item.subject === "International relations");
+  assert.ok(matches.length >= 2);
+  assert.equal(new Set(matches.map((item) => item.id)).size, matches.length);
+  assert.equal(new Set(matches.map((item) => item.category)).size, matches.length);
+});
