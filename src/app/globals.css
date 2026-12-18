@@ -2009,3 +2009,10 @@ html, body {
   .auth-live-dot,.auth-stage-planet,.auth-stage-astronaut,.auth-stage-comet { animation:none!important; }
   .auth-chaos-card .auth-submit { transition:none!important; }
 }
+
+/* Preserve Aahana's original astronaut artwork and companion interaction on login. */
+.auth-chaos .astronaut-companion--login { z-index: 3; }
+.auth-chaos .auth-stage-astronaut { display:none !important; }
+@media(max-width:680px) {
+  .auth-chaos .astronaut-companion--login { z-index: 4; }
+}
