@@ -2179,6 +2179,16 @@ html, body {
   .shell > .sidebar a.side-item[href="/agent"] {
     display: none !important;
   }
+  /* Keep every workspace destination reachable in the compact tablet header. */
+  .shell > .sidebar a.side-item[href="/flow"],
+  .shell > .sidebar a.side-item[href="/shield"],
+  .shell > .sidebar a.side-item[href="/agent"] {
+    display: inline-flex !important;
+    flex: 0 0 auto !important;
+    width: auto !important;
+    margin: 0 !important;
+    white-space: nowrap !important;
+  }
   .shell > .sidebar .brand,
   .shell > .sidebar .new-chat {
     flex: 0 0 auto !important;
