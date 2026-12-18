@@ -124,23 +124,23 @@ export default function IntelligenceWorkspace() {
         <h1>See the whole picture.<br/><em>Know what to do next.</em></h1>
         <p>One intelligence layer across your business, your work and your operations.</p>
         <div className={styles.actions}>
-          <button type="button" onClick={() => setShowImport((value) => !value)}>Load your dataset</button>
+          <button type="button" aria-expanded={showImport} aria-controls="intelligence-import-panel" onClick={() => setShowImport((value) => !value)}>Load your dataset</button>
           <button type="button" className={styles.secondary} onClick={loadExample}>View sample dashboard</button>
         </div>
       </header>
 
       <section className={styles.domains} aria-label="Intelligence domains">
-        {DOMAINS.map((item) => <button key={item.id} type="button" className={domain === item.id ? styles.activeDomain : ""} onClick={() => setDomain(item.id)}>
+        {DOMAINS.map((item) => <button key={item.id} type="button" className={domain === item.id ? styles.activeDomain : ""} aria-pressed={domain === item.id} onClick={() => setDomain(item.id)}>
           <span>{item.name}</span><small>{item.sub}</small><b>↗</b>
         </button>)}
       </section>
 
-      {showImport && <section className={styles.importPanel}>
-        <div><span className={styles.eyebrow}>DATA WORKSPACE</span><h2>Bring your own data</h2><p>Paste a JSON dataset. It is sent to Aahana’s authenticated analysis endpoint for validation; this release does not save records to a database.</p></div>
+      {showImport && <section id="intelligence-import-panel" className={styles.importPanel} aria-labelledby="intelligence-import-title">
+        <div><span className={styles.eyebrow}>DATA WORKSPACE</span><h2 id="intelligence-import-title">Bring your own data</h2><p>Paste a JSON dataset. It is sent to Aahana’s authenticated analysis endpoint for validation; this release does not save records to a database.</p></div>
         <form onSubmit={loadData}>
           <textarea value={raw} onChange={(event) => setRaw(event.target.value)} spellCheck="false" aria-label="JSON dataset"/>
           {error && <p role="alert" className={styles.error}>{error}</p>}
-          <button type="submit" disabled={analyzing}>{analyzing ? "Validating securely…" : "Analyze dataset"}</button>
+          <button type="submit" disabled={analyzing} aria-busy={analyzing}>{analyzing ? "Validating securely…" : "Analyze dataset"}</button>
         </form>
       </section>}
 
