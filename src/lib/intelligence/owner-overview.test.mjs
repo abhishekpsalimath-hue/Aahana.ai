@@ -47,6 +47,15 @@ test("summarizes task states, workstreams and operational queues", () => {
   });
 });
 
+test("calculates the statistical median for an even number of completion durations", () => {
+  const taskRecords = [
+    { task: { state: "completed", createdAt: now, updatedAt: now + 2 * day } },
+    { task: { state: "completed", createdAt: now, updatedAt: now + 6 * day } },
+  ];
+  const result = buildOwnerIntelligenceOverview({ now, projects: [], taskRecords });
+  assert.equal(result.work.medianCompletionMs, 4 * day);
+});
+
 test("keeps unavailable task analytics distinct from an empty queue", () => {
   const result = buildOwnerIntelligenceOverview({ now, projects: [], taskRecords: null });
   assert.equal(result.sources.tasks, "not_configured");
