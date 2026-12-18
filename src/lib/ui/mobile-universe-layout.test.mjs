@@ -3,10 +3,24 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 
 const styles = readFileSync(new URL("../../app/globals.css", import.meta.url), "utf8");
+const mediaQuery = "@media (min-width: 1025px) and (max-width: 1280px) and (pointer: coarse) and (hover: none)";
+const mediaStart = styles.indexOf(mediaQuery);
+const openBrace = mediaStart < 0 ? -1 : styles.indexOf("{", mediaStart);
 
-const coarsePointerMobileBlock = styles.match(
-  /@media\s*\(min-width:\s*1025px\)\s*and\s*\(max-width:\s*1280px\)\s*and\s*\(pointer:\s*coarse\)\s*and\s*\(hover:\s*none\)\s*\{([\s\S]*?)\n\}/,
-)?.[1];
+function readBalancedBlock(source, start) {
+  if (start < 0) return "";
+  let depth = 0;
+  for (let index = start; index < source.length; index += 1) {
+    if (source[index] === "{") depth += 1;
+    if (source[index] === "}") {
+      depth -= 1;
+      if (depth === 0) return source.slice(start + 1, index);
+    }
+  }
+  return "";
+}
+
+const coarsePointerMobileBlock = readBalancedBlock(styles, openBrace);
 
 test("coarse-pointer Android/tablet viewport receives the compact workspace layout", () => {
   assert.ok(coarsePointerMobileBlock, "keep a dedicated fallback for touch-only 1025–1280px layout viewports");
