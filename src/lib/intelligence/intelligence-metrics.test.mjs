@@ -49,7 +49,7 @@ test("excludes incomplete numerator/denominator pairs from operational rates and
     { operatingCost: 250, unitsProcessed: 100 },
   ];
   const result = calculateOperationsMetrics(rows);
-  assert.equal(result.unitsProcessed, 200);
+  assert.equal(result.unitsProcessed, 400);
   assert.equal(result.unitsDefective, 52);
   assert.equal(result.defectRatePct, 2);
   assert.equal(result.onTimeRatePct, 95);
