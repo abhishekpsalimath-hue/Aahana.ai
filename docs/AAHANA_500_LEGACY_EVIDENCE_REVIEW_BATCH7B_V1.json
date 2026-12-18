@@ -1,0 +1,32 @@
+{
+  "schema_version": 1,
+  "reviewed_against_main": "89f7c4419ad531bb91e70c65b220a408fc8552d8",
+  "review_type": "conservative_legacy_candidate_evidence_review",
+  "policy": "Do not infer MFA support from an identity provider's general capabilities. Product acceptance requires explicit support decision, provider configuration, implemented enrollment/challenge/recovery flows, server-side enforcement and negative acceptance evidence. If unsupported, UI and API must reject the path clearly.",
+  "reviews": [{
+    "legacy_id": "SIGNIN-07",
+    "disposition": "no_application_mfa_journey_found_provider_capability_and_explicit_rejection_unverified",
+    "verified": [
+      "Current-main auth source tree contains the auth callback route and auth helper modules, but no MFA enrollment, challenge, recovery or factor-specific application route/module.",
+      "The login page implements password sign-in, signup, email confirmation and resend handling; no MFA enrollment or challenge step is present in that flow.",
+      "The browser Supabase client is initialized from the public project URL and publishable key; this does not establish enabled factors or project-level assurance policy."
+    ],
+    "unresolved": [
+      "No explicit product/security decision states whether Aahana supports MFA or intentionally does not support it.",
+      "No authenticated Supabase project configuration evidence establishes whether provider MFA factors are enabled.",
+      "No application enrollment, challenge, recovery-code issuance, rotation or consumption flow was found in the inspected auth source tree.",
+      "No server-side assurance-level enforcement, UI/API unsupported-path rejection tests or authenticated MFA browser acceptance evidence was found.",
+      "Absence of an application MFA flow is not evidence that MFA is disabled at the provider level."
+    ],
+    "sources": [
+      "docs/AAHANA_NEXT_50_QUEUED_ASSIGNMENTS.md:58",
+      "src/app/login/page.jsx",
+      "src/lib/supabase/client.js",
+      "src/app/auth/callback/route.js",
+      "src/lib/auth/auth-callback-path.mjs",
+      "src/lib/auth/auth-submission-error.mjs",
+      "Current-main recursive source tree at 89f7c4419ad531bb91e70c65b220a408fc8552d8"
+    ],
+    "next": "Keep unaccepted. Obtain an explicit product/security decision and inspect non-secret Supabase authentication settings. If supported, implement enrollment, challenge, recovery and server-side step-up assurance with takeover/recovery negative tests. If unsupported, add explicit UI/API rejection and tests. Do not represent provider capability as shipped product functionality."
+  }]
+}
