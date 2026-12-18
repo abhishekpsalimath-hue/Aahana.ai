@@ -6,7 +6,7 @@ import {
   isAahanaWorkstreamPathAllowed,
 } from "./workstream-registry.mjs";
 
-test("registers the ten founder workstreams plus protected Student Mode exactly once", () => {
+test("registers eleven founder-approved workstreams and reconciles exactly 500 tasks", () => {
   assert.deepEqual(AAHANA_WORKSTREAM_IDS, [
     "core-assistant", "files-documents", "creative-intelligence", "multilingual-voice",
     "autonomous-agent", "assistance-experience", "universe", "sign-in-account",
@@ -14,6 +14,17 @@ test("registers the ten founder workstreams plus protected Student Mode exactly 
   ]);
   assert.equal(new Set(AAHANA_WORKSTREAM_IDS).size, AAHANA_WORKSTREAM_IDS.length);
   assert.equal(Object.isFrozen(AAHANA_WORKSTREAM_REGISTRY), true);
+  const expectedAllocation = {
+    "core-assistant": 44, "files-documents": 44, "creative-intelligence": 44,
+    "multilingual-voice": 44, "autonomous-agent": 44, "assistance-experience": 44,
+    "universe": 44, "sign-in-account": 44, "flow": 44, "shield": 44,
+    "student-mode": 60,
+  };
+  assert.deepEqual(
+    Object.fromEntries(AAHANA_WORKSTREAM_REGISTRY.map((entry) => [entry.id, entry.taskAllocation])),
+    expectedAllocation,
+  );
+  assert.equal(AAHANA_WORKSTREAM_REGISTRY.reduce((total, entry) => total + entry.taskAllocation, 0), 500);
 });
 
 test("newly separated product areas remain read-only until their write gates are approved", () => {
@@ -25,10 +36,12 @@ test("newly separated product areas remain read-only until their write gates are
   }
 });
 
-test("Student Mode is read-only and has no writable path prefixes", () => {
+test("Student Mode is allocated exactly 60 tasks but remains read-only with no writable paths", () => {
+  const student = getAahanaWorkstream("student-mode");
+  assert.equal(student.taskAllocation, 60);
   assert.equal(isAahanaWorkstreamActionAllowed("student-mode", "read-only"), true);
   assert.equal(isAahanaWorkstreamActionAllowed("student-mode", "draft-change"), false);
-  assert.deepEqual(getAahanaWorkstream("student-mode").writablePathPrefixes, []);
+  assert.deepEqual(student.writablePathPrefixes, []);
 });
 
 test("path checks fail closed and require an explicit registered prefix", () => {
