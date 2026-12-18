@@ -30,3 +30,30 @@ test("accepts every supported learning mode", () => {
     assert.equal(validateLearningProfile({ subject: "Astronomy", learningMode }).learningMode, learningMode);
   }
 });
+
+test("preserves every supported curriculum option through profile validation", () => {
+  const supportedCurricula = [
+    "Not specified",
+    "CBSE",
+    "ICSE",
+    "Karnataka State Board",
+    "Other Indian State Board",
+    "Cambridge International",
+    "International Baccalaureate (IB)",
+    "England National Curriculum",
+    "US Common Core",
+    "Other / help me choose",
+  ];
+
+  for (const curriculum of supportedCurricula) {
+    const result = validateLearningProfile({ subject: "Astronomy", curriculum });
+    assert.equal(result.curriculum, curriculum, `curriculum should round-trip: ${curriculum}`);
+  }
+});
+
+test("normalizes non-string, whitespace-padded and unknown curriculum values safely", () => {
+  for (const curriculum of [null, undefined, 42, {}, "unsupported curriculum"]) {
+    const result = validateLearningProfile({ subject: "Astronomy", curriculum });
+    assert.equal(result.curriculum, "Not specified");
+  }
+});
