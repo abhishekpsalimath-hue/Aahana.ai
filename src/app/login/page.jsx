@@ -10,6 +10,7 @@ export default function LoginPage() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [launching, setLaunching] = useState(false);
+  const [astronautReaction, setAstronautReaction] = useState("");
   const [showPassword, setShowPassword] = useState(false);
   const [mode, setMode] = useState("signin");
   const [busy, setBusy] = useState(false);
@@ -58,6 +59,7 @@ export default function LoginPage() {
         const authError = resolveAuthSubmissionError(mode, result.error);
         if (authError?.cooldownSeconds) setSignupCooldown(authError.cooldownSeconds);
         setMessage(authError?.message || "We couldn't complete that request. Please try again.");
+        if (mode === "signin") setAstronautReaction("nope");
         setCanResendConfirmation(Boolean(authError?.canResendConfirmation));
       } else if (mode === "signup" && !result.data.session) {
         setSignupCooldown(60);
@@ -65,6 +67,7 @@ export default function LoginPage() {
         setCanResendConfirmation(true);
         setResendCooldown(60);
       } else if (mode === "signin") {
+        setAstronautReaction("");
         // Verify the browser has persisted the Supabase session before leaving login.
         const { data: sessionData, error: sessionError } = await supabase.auth.getSession();
         if (sessionError || !sessionData.session) {
@@ -79,6 +82,7 @@ export default function LoginPage() {
       }
     } catch {
       setMessage("Connection problem. Check your internet connection and try again.");
+      setAstronautReaction("signal");
     } finally {
       setBusy(false);
     }
@@ -134,7 +138,7 @@ export default function LoginPage() {
         <span className="auth-planet auth-planet-one" />
         <span className="auth-planet auth-planet-two" />
       </div>
-      <AstronautCompanion variant="login" passwordProgress={password.length} launching={launching} />
+      <AstronautCompanion variant="login" passwordProgress={password.length} launching={launching} showPassword={showPassword} reaction={astronautReaction} />
       <div className="auth-chaos-grid">
         <section className="auth-showcase" aria-label="Aahana introduction">
           <Link className="brand auth-brand" href="/"><span className="brand-word">Aahana</span><span className="brand-ai">AI</span></Link>
@@ -172,8 +176,8 @@ export default function LoginPage() {
             <label htmlFor="password">Secret launch code</label>
             {mode === "signin" && <div className="auth-inline-link"><Link href="/forgot-password">Forgot password? Happens to the best astronauts.</Link></div>}
             <div className="password-field">
-              <input id="password" type={showPassword ? "text" : "password"} autoComplete={mode === "signin" ? "current-password" : "new-password"} minLength={mode === "signup" ? 8 : undefined} required value={password} onChange={e => setPassword(e.target.value)} placeholder={mode === "signup" ? "8+ characters. Make it mysterious." : "Shhh… it's a secret"} />
-              <button className="password-toggle" type="button" onClick={() => setShowPassword(value => !value)} aria-label={showPassword ? "Hide password" : "Show password"} aria-pressed={showPassword}>{showPassword ? "Hide" : "Show"}</button>
+              <input id="password" type={showPassword ? "text" : "password"} autoComplete={mode === "signin" ? "current-password" : "new-password"} minLength={mode === "signup" ? 8 : undefined} required value={password} onChange={e => { setPassword(e.target.value); setAstronautReaction(""); }} placeholder={mode === "signup" ? "8+ characters. Make it mysterious." : "Shhh… it's a secret"} />
+              <button className="password-toggle" type="button" onClick={() => { setShowPassword(value => !value); setAstronautReaction(showPassword ? "" : "peek"); }} aria-label={showPassword ? "Hide password" : "Show password"} aria-pressed={showPassword}>{showPassword ? "Hide" : "Show"}</button>
             </div>
             {mode === "signup" && <p className="auth-copy auth-password-hint">At least 8 characters. Your cat's name plus 123 is not a strategy.</p>}
             {message && <p className="auth-message" role="status" aria-live="polite">{message}</p>}
