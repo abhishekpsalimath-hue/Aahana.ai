@@ -7,6 +7,7 @@ import { createSpeechSessionGate } from "@/lib/chat/speech-session-gate.mjs";
 import { splitSpeechText } from "@/lib/chat/speech-utterance-chunks.mjs";
 import AahanaUniverseEnvironment from "@/components/aahana-universe-environment";
 import AstronautCompanion from "./astronaut-companion";
+import BiiCompanion from "@/components/bii/bii-companion";
 
 import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
@@ -218,6 +219,7 @@ export default function Home({ userEmail = "", aiEnabled = false }) {
   const speechSessionGate = speechSessionRef.current;
   const [universeSelection, setUniverseSelection] = useState("");
   const [showWelcomeNudge, setShowWelcomeNudge] = useState(true);
+  const [showBiiCompanion, setShowBiiCompanion] = useState(true);
   const selectedUniverseInfo = getUniverseObjectInfo(universeSelection);
   const [mode, setMode] = useState("solve");
   const [prompt, setPrompt] = useState("");
@@ -1450,6 +1452,15 @@ export default function Home({ userEmail = "", aiEnabled = false }) {
         </section>
       )}
       <AstronautCompanion variant="assistant" onPrompt={(value) => { setPrompt(value); document.getElementById("prompt")?.focus(); }} />
+      {showBiiCompanion && (
+        <BiiCompanion
+          compact
+          state={busy ? "thinking" : "idle"}
+          label={busy ? "Bii is thinking" : "Bii is ready"}
+          onActivate={() => document.getElementById("prompt")?.focus()}
+          onDismiss={() => setShowBiiCompanion(false)}
+        />
+      )}
       <button className="feedback-launcher" type="button" onClick={() => { setFeedbackOpen(true); setFeedbackNotice(""); }}>Share feedback</button>
       {feedbackOpen && (
         <div className="feedback-overlay" role="presentation" onMouseDown={(event) => { if (event.target === event.currentTarget) setFeedbackOpen(false); }}>
