@@ -67,6 +67,14 @@ export function buildOwnerIntelligenceOverview({
   const completedCount = states.completed;
   const waitingCount = states.queued + states.checkpointed + states["awaiting-owner-review"];
   const blockedCount = states.blocked + states.failed;
+  const activeLeaseCount = tasks.filter((task) => {
+    const expiresAt = timestamp(task.lease?.expiresAt);
+    return task.state === "claimed" && expiresAt !== null && expiresAt > now;
+  }).length;
+  const expiredLeaseCount = tasks.filter((task) => {
+    const expiresAt = timestamp(task.lease?.expiresAt);
+    return task.state === "claimed" && expiresAt !== null && expiresAt <= now;
+  }).length;
   const durations = tasks
     .filter((task) => task.state === "completed")
     .map((task) => {
@@ -99,7 +107,8 @@ export function buildOwnerIntelligenceOverview({
     operations: {
       queueDepth: states.queued + states.checkpointed,
       awaitingOwnerReview: states["awaiting-owner-review"],
-      activeLeases: states.claimed,
+      activeLeases: activeLeaseCount,
+      expiredLeases: expiredLeaseCount,
       blocked: states.blocked,
       failed: states.failed,
       cancelled: states.cancelled,
