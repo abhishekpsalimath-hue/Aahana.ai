@@ -178,8 +178,8 @@ export default function LoginPage() {
             {mode === "signup" && <p className="auth-copy auth-password-hint">At least 8 characters. Your cat's name plus 123 is not a strategy.</p>}
             {message && <p className="auth-message" role="status" aria-live="polite">{message}</p>}
             {canResendConfirmation && <button className="auth-text-action" type="button" onClick={resendConfirmation} disabled={resending || resendCooldown > 0 || !email.trim()}>{resending ? "Sending link…" : resendCooldown > 0 ? `Resend in ${resendCooldown}s` : "Resend confirmation email"}</button>}
-            <button className="auth-submit" type="submit" disabled={busy || (mode === "signup" && signupCooldown > 0)}>
-              <span>{busy ? "Calibrating the spaceship…" : mode === "signin" ? "Beam me into Aahana" : signupCooldown > 0 ? `Try again in ${signupCooldown}s` : "Create my universe"}</span><span aria-hidden="true">↗</span>
+            <button className="auth-submit" type="submit" disabled={busy || launching || (mode === "signup" && signupCooldown > 0)}>
+              <span>{launching ? "3… 2… 1… LIFTOFF!" : busy ? "Calibrating the spaceship…" : mode === "signin" ? "Beam me into Aahana" : signupCooldown > 0 ? `Try again in ${signupCooldown}s` : "Create my universe"}</span><span aria-hidden="true">↗</span>
             </button>
           </form>
           <p className="auth-switch">{mode === "signin" ? "First time in this galaxy?" : "Already have a spaceship?"} <button type="button" onClick={() => { setMode(mode === "signin" ? "signup" : "signin"); setMessage(""); setShowPassword(false); setSignupCooldown(0); setCanResendConfirmation(false); setResendCooldown(0); }}>{mode === "signin" ? "Create an account" : "Sign in"}</button></p>
