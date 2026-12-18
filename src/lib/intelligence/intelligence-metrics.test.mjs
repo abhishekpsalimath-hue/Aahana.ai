@@ -40,3 +40,18 @@ test("builds evidence-backed insights only when denominators exist", () => {
   assert.ok(insights.some((item) => item.id === "operations-service-level"));
   assert.ok(insights.every((item) => item.evidence && item.detail));
 });
+
+test("evaluates overdue work against an explicit reference time", () => {
+  const rows = [
+    { status: "open", dueAt: "2026-12-17T23:59:59.000Z" },
+    { status: "in-progress", dueAt: "2026-12-18T00:00:00.000Z" },
+    { status: "completed", dueAt: "2026-12-16T00:00:00.000Z" },
+    { status: "open", dueAt: "2026-12-19T00:00:00.000Z" },
+  ];
+  const beforeBoundary = calculateWorkMetrics(rows, { now: Date.parse("2026-12-18T00:00:00.000Z") });
+  const afterBoundary = calculateWorkMetrics(rows, { now: Date.parse("2026-12-18T00:00:01.000Z") });
+  assert.equal(beforeBoundary.overdue, 1);
+  assert.equal(afterBoundary.overdue, 2);
+  assert.equal(buildIntelligenceInsights({ work: rows }, { now: Date.parse("2026-12-18T00:00:01.000Z") })
+    .find((item) => item.id === "work-overdue").evidence.overdue, 2);
+});
