@@ -25,7 +25,7 @@ test("reports project mix and freshness without leaking project rows", () => {
 test("summarizes task states, workstreams and operational queues", () => {
   const taskRecords = [
     { task: { state: "completed", workstream: "creative-intelligence", createdAt: now - 4 * day, updatedAt: now } },
-    { task: { state: "claimed", workstream: "autonomous-agent" } },
+    { task: { state: "claimed", workstream: "autonomous-agent", lease: { expiresAt: now + day } } },
     { task: { state: "queued", workstream: "autonomous-agent" } },
     { task: { state: "awaiting-owner-review", workstream: "flow" } },
     { task: { state: "blocked", workstream: "flow" } },
@@ -42,6 +42,7 @@ test("summarizes task states, workstreams and operational queues", () => {
   assert.equal(result.operations.queueDepth, 1);
   assert.equal(result.operations.awaitingOwnerReview, 1);
   assert.equal(result.operations.activeLeases, 1);
+  assert.equal(result.operations.expiredLeases, 0);
   assert.deepEqual(result.work.byWorkstream, {
     "creative-intelligence": 1, "autonomous-agent": 2, flow: 2, shield: 2,
   });
@@ -54,6 +55,17 @@ test("calculates the statistical median for an even number of completion duratio
   ];
   const result = buildOwnerIntelligenceOverview({ now, projects: [], taskRecords });
   assert.equal(result.work.medianCompletionMs, 4 * day);
+});
+
+test("does not count expired claimed-task leases as active", () => {
+  const taskRecords = [
+    { task: { state: "claimed", lease: { expiresAt: now - 1 } } },
+    { task: { state: "claimed", lease: { expiresAt: now + day } } },
+  ];
+  const result = buildOwnerIntelligenceOverview({ now, projects: [], taskRecords });
+  assert.equal(result.work.inProgress, 2);
+  assert.equal(result.operations.activeLeases, 1);
+  assert.equal(result.operations.expiredLeases, 1);
 });
 
 test("keeps unavailable task analytics distinct from an empty queue", () => {
