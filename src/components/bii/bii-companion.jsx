@@ -51,19 +51,21 @@ export default function BiiCompanion({
         aria-haspopup="dialog"
       >
         <span className={styles.aura} aria-hidden="true" />
-        <span className={styles.body} aria-hidden="true">
-          <span className={styles.antenna}>
-            <i />
-            <i />
+        <span className={styles.character} aria-hidden="true">
+          <span className={styles.wings}><i /><i /></span>
+          <span className={styles.antenna}><i /><i /></span>
+          <span className={styles.head}>
+            <span className={styles.face}>
+              <span className={styles.eyes}>{expressions[safeState]}</span>
+              <span className={styles.smile} />
+            </span>
+            <span className={styles.earMark}>ai</span>
           </span>
-          <span className={styles.face}>
-            <span className={styles.eyes}>{expressions[safeState]}</span>
+          <span className={styles.body}>
+            <span className={styles.bodyBand} />
+            <span className={styles.neckCloth}><i>A</i></span>
           </span>
-          <span className={styles.wings}>
-            <i />
-            <i />
-          </span>
-          <span className={styles.core} />
+          <span className={styles.feet}><i /><i /></span>
         </span>
         <span className={styles.name}>Bii</span>
         <span className={styles.status} role="status" aria-live="polite">{status}</span>
