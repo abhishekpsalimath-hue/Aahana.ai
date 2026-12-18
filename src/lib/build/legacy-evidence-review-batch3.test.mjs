@@ -2,7 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 
-const review = JSON.parse(await readFile(new URL("../../docs/AAHANA_500_LEGACY_EVIDENCE_REVIEW_BATCH3_V1.json", import.meta.url), "utf8"));
+const review = JSON.parse(await readFile(new URL("../../../docs/AAHANA_500_LEGACY_EVIDENCE_REVIEW_BATCH3_V1.json", import.meta.url), "utf8"));
 
 test("batch three contains five unique legacy candidate reviews", () => {
   assert.deepEqual(review.reviews.map((item) => item.legacy_id), ["CORE-01", "FILE-01", "VID-03", "LANG-01", "LANG-02"]);
