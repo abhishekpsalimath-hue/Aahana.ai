@@ -23,7 +23,12 @@ test("roaming astronaut uses sustained, distinct flight choreography for every g
   const styles = await readFile(new URL("../../app/globals.css", import.meta.url), "utf8");
   const roaming = styles.slice(styles.indexOf(".astronaut-companion.astronaut-companion--roaming"));
   for (const gesture of ["float", "salute", "bank", "spin", "cheer", "wave"]) {
-    assert.match(roaming, new RegExp(String.raw`\\.astronaut-companion--roaming \\.gesture-${gesture}\\s*\\{?[^\\n]*animation:[^;]*(?:infinite)`), `keep ${gesture} visibly animated`);
+    const selector = `.astronaut-companion--roaming .gesture-${gesture}{`;
+    const start = roaming.indexOf(selector);
+    assert.notEqual(start, -1, `keep the ${gesture} gesture selector`);
+    const end = roaming.indexOf("}", start);
+    const rule = roaming.slice(start, end + 1);
+    assert.match(rule, /animation:[^;]*infinite/, `keep ${gesture} visibly animated`);
   }
   assert.match(roaming, /@keyframes astronaut-roaming-drift/);
   assert.match(roaming, /@keyframes astronaut-salute/);
