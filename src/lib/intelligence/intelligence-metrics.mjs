@@ -50,6 +50,7 @@ export function calculateOperationsMetrics(rows = []) {
   const operatingCost = sum(rows, "operatingCost");
   const qualityRows = completePairs(rows, "unitsDefective", "unitsProcessed");
   const serviceRows = completePairs(rows, "unitsOnTime", "unitsDue");
+  const costRows = completePairs(rows, "operatingCost", "unitsProcessed");
   const qualityUnitsProcessed = sum(qualityRows, "unitsProcessed");
   const qualityUnitsDefective = sum(qualityRows, "unitsDefective");
   const serviceUnitsDue = sum(serviceRows, "unitsDue");
@@ -61,7 +62,7 @@ export function calculateOperationsMetrics(rows = []) {
     qualitySample: { unitsProcessed: qualityUnitsProcessed, unitsDefective: qualityUnitsDefective },
     serviceSample: { unitsDue: serviceUnitsDue, unitsOnTime: serviceUnitsOnTime },
     operatingCost,
-    costPerUnit: round(ratio(operatingCost, unitsProcessed), 2),
+    costPerUnit: round(ratio(sum(costRows, "operatingCost"), sum(costRows, "unitsProcessed")), 2),
   };
 }
 
