@@ -91,7 +91,9 @@ export function buildOwnerIntelligenceOverview({
       states,
       byWorkstream: workstreams,
       medianCompletionMs: durations.length
-        ? durations[Math.floor((durations.length - 1) / 2)]
+        ? durations.length % 2
+          ? durations[Math.floor(durations.length / 2)]
+          : (durations[durations.length / 2 - 1] + durations[durations.length / 2]) / 2
         : null,
     },
     operations: {
