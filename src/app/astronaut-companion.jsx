@@ -46,7 +46,7 @@ function samplePlacement(panelOpen = false) {
   };
 }
 
-export default function AstronautCompanion({ variant = "assistant", onPrompt, passwordProgress = 0, launching = false }) {
+export default function AstronautCompanion({ variant = "assistant", onPrompt, passwordProgress = 0, launching = false, showPassword = false, reaction = "" }) {
   const [open, setOpen] = useState(false);
   const [gesture, setGesture] = useState("float");
   const [placement, setPlacement] = useState({ left: 12, top: 100, width: 132, visible: true, align: "right" });
@@ -224,7 +224,7 @@ export default function AstronautCompanion({ variant = "assistant", onPrompt, pa
 
   return (
     <aside
-      className={`astronaut-companion astronaut-companion--roaming ${open ? "is-open" : ""} astronaut-companion--${variant} ${variant === "login" && passwordProgress > 0 ? `auth-password-step-${passwordProgress % 4}` : ""} ${launching ? "auth-astronaut-launching" : ""}`}
+      className={`astronaut-companion astronaut-companion--roaming ${open ? "is-open" : ""} astronaut-companion--${variant} ${variant === "login" && passwordProgress > 0 ? `auth-password-step-${passwordProgress % 4}` : ""} ${launching ? "auth-astronaut-launching" : ""} ${showPassword ? "auth-astronaut-peeking" : ""} ${reaction ? "auth-astronaut-reaction-" + reaction : ""}`}
       style={{
         "--astronaut-left": `${placement.left}px`,
         "--astronaut-top": `${placement.top}px`,
@@ -248,6 +248,7 @@ export default function AstronautCompanion({ variant = "assistant", onPrompt, pa
           <p className="astronaut-panel-foot">Tap a suggestion to send it to your workspace.</p>
         </div>
       )}
+      {variant === "login" && reaction && <div className="auth-astronaut-bubble" role="status">{reaction === "peek" ? "No peeking… okay, just a little." : reaction === "nope" ? "Houston, that code didn't work." : "Lost signal. Try that again?"}</div>}
       <div className="astronaut-stage">
         <button
           className={`astronaut-character gesture-${gesture}`}
