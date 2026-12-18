@@ -270,3 +270,45 @@ test("bounds assistant image dimensions by edge and total pixel count", () => {
   assert.equal(MAX_CHAT_IMAGE_EDGE, 12000);
   assert.equal(MAX_CHAT_IMAGE_PIXELS, 40_000_000);
 });
+
+
+test("reference-image regression corpus preserves exact subject counts, spatial constraints and requested edit scope", () => {
+  const corpus = [
+    {
+      id: "portrait-two-subjects",
+      sourceBrief: "Exactly two people: a woman with short curly hair on the viewer-left and a man with round glasses on the viewer-right; both face the camera, standing shoulder-to-shoulder.",
+      refinement: "Replace only the background with a quiet Kyoto street at dawn.",
+      invariants: ["Exactly two people", "viewer-left", "viewer-right", "standing shoulder-to-shoulder"],
+    },
+    {
+      id: "product-layout",
+      sourceBrief: "One amber perfume bottle centered on a pale stone plinth; a single white flower sits behind it on the viewer-right; keep generous negative space above.",
+      refinement: "Change only the lighting to warm late-afternoon sunlight.",
+      invariants: ["One amber perfume bottle", "centered", "viewer-right", "negative space above"],
+    },
+    {
+      id: "character-pose",
+      sourceBrief: "One small astronaut mascot with a cream suit and teal visor, floating horizontally with the left arm extended and knees bent; a tiny orange satellite remains behind the character.",
+      refinement: "Change only the nebula color to soft rose and lavender.",
+      invariants: ["One small astronaut mascot", "floating horizontally", "left arm extended", "tiny orange satellite remains behind"],
+    },
+    {
+      id: "apparel-identity",
+      sourceBrief: "One adult dancer wearing the same emerald-green embroidered jacket, black trousers and silver ankle bells; full-body three-quarter view, right foot forward, both hands visible.",
+      refinement: "Replace only the studio background with a warm sandstone courtyard.",
+      invariants: ["One adult dancer", "emerald-green embroidered jacket", "right foot forward", "both hands visible"],
+    },
+  ];
+
+  for (const entry of corpus) {
+    const prompt = buildImageEditPrompt(entry.sourceBrief, entry.refinement);
+    assert.ok(prompt, entry.id);
+    assert.ok(prompt.includes(`Original image brief: ${entry.sourceBrief}`), entry.id);
+    assert.ok(prompt.includes(`Requested refinement: ${entry.refinement}`), entry.id);
+    assert.match(prompt, /Use the supplied reference image as the source of truth/i, entry.id);
+    assert.match(prompt, /Preserve the exact main subject, identity, face, anatomy, pose, clothing/i, entry.id);
+    assert.match(prompt, /Make only the requested refinement/i, entry.id);
+    assert.match(prompt, /Do not replace, reinterpret, or redesign the subject/i, entry.id);
+    for (const invariant of entry.invariants) assert.ok(prompt.includes(invariant), `${entry.id}: missing invariant ${invariant}`);
+  }
+});
