@@ -1,0 +1,51 @@
+{
+  "schema_version": 1,
+  "reviewed_against_main": "131882918961a540619d85d4ba5f5bf9f13c6062",
+  "review_type": "conservative_legacy_candidate_evidence_review",
+  "policy": "Pure policy contracts and passing unit/quality gates do not establish trusted server identity, authenticated tenant isolation, durable persistence, or deployed security enforcement. Preserve these as unresolved until route/database tests and authenticated cross-tenant evidence exist.",
+  "reviews": [
+    {
+      "legacy_id": "SHIELD-01",
+      "disposition": "domain_contracts_and_quality_gate_present_server_enforcement_pending",
+      "verified": [
+        "PR #438 remains open and draft; exact head is 6f0f54c263379996653b819ef3fbcec0dd8991c1.",
+        "Its changes add bounded data-classification/protection-control policy, event triage metadata, an immutable bounded tenant-filtered in-memory ledger, and a human incident-review lifecycle.",
+        "Exact-head Flow and Shield quality gate run 48284586912 completed successfully.",
+        "The PR explicitly describes these changes as pure domain contracts, not authenticated authorization decisions or a live scanner."
+      ],
+      "unresolved": [
+        "No trusted server-side actor or tenant identity resolution is integrated; the ledger's tenant scope is an adapter input, not proof of authenticated identity.",
+        "No durable database event persistence, authenticated route integration, RLS policy, cross-tenant database isolation or production security enforcement is demonstrated.",
+        "No signed-in multi-tenant browser acceptance or independent security review is recorded.",
+        "PR #438 is not merged and its exact-head preview/device acceptance is not established."
+      ],
+      "sources": [
+        "docs/AAHANA_50_ISOLATED_DAILY_ASSIGNMENTS_2026-12-10.md:40",
+        "PR #438 exact head 6f0f54c263379996653b819ef3fbcec0dd8991c1",
+        "Workflow run 48284586912"
+      ],
+      "next": "Keep Shield review/evidence-only. Design a trusted server adapter deriving actor and tenant from verified session claims, then add route/database negative tests and authenticated cross-tenant acceptance before any persistence or enforcement rollout."
+    },
+    {
+      "legacy_id": "SHIELD-02",
+      "disposition": "trusted_session_identity_and_cross_tenant_authorization_not_implemented",
+      "verified": [
+        "The candidate acceptance requires tenant and actor identity to originate only from a verified server session, with cross-tenant reads returning no data.",
+        "PR #438's domain contracts explicitly defer tenant and actor resolution to trusted server-side code before future route or persistence integration.",
+        "The exact-head Shield quality gate passed, but it covers domain contracts rather than authenticated tenant identity."
+      ],
+      "unresolved": [
+        "No verified server-session adapter or authenticated Shield route was demonstrated in the reviewed PR.",
+        "No database/RLS integration or cross-tenant read-denial test is present in the reviewed evidence.",
+        "No two-tenant, two-account browser or route-level negative authorization evidence is recorded.",
+        "The legacy candidate is not complete; no trusted identity integration is established by PR #438."
+      ],
+      "sources": [
+        "docs/AAHANA_50_ISOLATED_DAILY_ASSIGNMENTS_2026-12-10.md:61",
+        "PR #438 body and exact head 6f0f54c263379996653b819ef3fbcec0dd8991c1",
+        "Workflow run 48284586912"
+      ],
+      "next": "Map all Shield route and storage entry points, derive actor/tenant only from the verified server session, enforce owner/tenant predicates at the data boundary, and test forged tenant IDs plus cross-tenant reads before acceptance."
+    }
+  ]
+}
