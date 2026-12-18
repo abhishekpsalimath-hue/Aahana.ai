@@ -1,0 +1,39 @@
+name: Gemini Integration Checks
+
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - "src/app/api/chat/route.js"
+      - "src/lib/chat/ai-provider-config.*"
+      - ".github/workflows/gemini-*.yml"
+      - ".github/commands/gemini-*.toml"
+      - "GEMINI.md"
+      - ".env.example"
+      - "package.json"
+      - "package-lock.json"
+      - "README.md"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: gemini-integration-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Checkout
+        uses: actions/checkout@8e8c483db84b4bee98b60c0593521ed34d9990e8
+      - name: Setup Node.js
+        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: 22
+          cache: npm
+      - name: Install dependencies
+        run: npm ci --no-audit --no-fund
+      - name: Run tests and production build
+        run: npm run build

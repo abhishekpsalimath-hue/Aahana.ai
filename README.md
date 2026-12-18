@@ -38,3 +38,12 @@ Aahana is a standalone general-purpose AI assistant product. It is separate from
 
 ## Product modes
 Solve · Create · Write · Build · Improve
+
+
+## AI provider configuration
+
+Aahana keeps provider selection server-side. Set `AAHANA_AI_PROVIDER` to `groq`, `gemini`, or `vercel`; keep `AAHANA_AI_ENABLED=false` until credentials and signed-in end-to-end tests are verified.
+
+For the direct Gemini Developer API, set `GEMINI_API_KEY` as a server-only Vercel environment variable and optionally set `AAHANA_GEMINI_MODEL` (default: `gemini-3.8-flash`). Do not use a `NEXT_PUBLIC_` variable for this key. The Gemini provider uses Google's documented OpenAI-compatible streaming endpoint, preserving Aahana's existing chat streaming and conversation persistence contract.
+
+For Gemini's GitHub coding assistant, add `GEMINI_API_KEY` as a GitHub Actions repository secret. Maintainers can comment `@gemini-cli <request>` on an issue or pull request to request read-only repository analysis and an implementation plan. Automated code execution and the `/approve` command are intentionally disabled until the approval verifier and least-privilege execution boundary are fully validated.

@@ -1,0 +1,60 @@
+name: Gemini CLI Dispatcher
+
+on:
+  issue_comment:
+    types: [created]
+
+permissions:
+  contents: read
+  issues: write
+  pull-requests: read
+
+jobs:
+  dispatch:
+    if: >-
+      ${{ github.event.sender.type == 'User' &&
+          contains(fromJSON('["OWNER","MEMBER","COLLABORATOR"]'), github.event.comment.author_association) }}
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      issues: write
+      pull-requests: read
+    outputs:
+      command: ${{ steps.route.outputs.command }}
+      request: ${{ steps.route.outputs.request }}
+    steps:
+      - name: Route the maintainer request
+        id: route
+        uses: actions/github-script@60a0d83039c74a4aee543508d2ffcb1c3799cdea
+        with:
+          script: |
+            const body = context.payload.comment.body || "";
+            const match = body.match(/^@gemini-cli(?:\s+([\s\S]*))?$/);
+            if (!match) { core.setOutput("command", "ignore"); return; }
+            const request = (match[1] || "").trim();
+            if (request === "/approve" || request.startsWith("/approve ")) {
+              core.setFailed("Gemini code execution is disabled until the trusted approval verifier is implemented. You can request read-only analysis or a plan.");
+              return;
+            }
+            if (request.startsWith("/")) { core.setFailed("Unsupported Gemini CLI command."); return; }
+            core.setOutput("command", "invoke");
+            core.setOutput("request", request);
+
+      - name: Acknowledge request
+        if: ${{ steps.route.outputs.command == 'invoke' }}
+        uses: actions/github-script@60a0d83039c74a4aee543508d2ffcb1c3799cdea
+        with:
+          script: |
+            await github.rest.issues.createComment({ ...context.repo, issue_number: context.issue.number, body: "Gemini received your request. This integration is currently read-only: it can inspect the repository and propose plans, but code execution is disabled until the trusted approval and least-privilege execution controls are complete." });
+
+  invoke:
+    needs: dispatch
+    if: ${{ needs.dispatch.outputs.command == 'invoke' }}
+    uses: ./.github/workflows/gemini-invoke.yml
+    with:
+      additional_context: ${{ needs.dispatch.outputs.request }}
+    secrets: inherit
+    permissions:
+      contents: read
+      issues: write
+      pull-requests: read
