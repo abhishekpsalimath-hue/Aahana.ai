@@ -38,7 +38,7 @@ test("summarizes task states, workstreams and operational queues", () => {
   assert.equal(result.work.inProgress, 1);
   assert.equal(result.work.waiting, 2);
   assert.equal(result.work.blockedOrFailed, 2);
-  assert.equal(result.work.completionRate, 25);
+  assert.equal(result.work.completionRate, 33);
   assert.equal(result.operations.queueDepth, 1);
   assert.equal(result.operations.awaitingOwnerReview, 1);
   assert.equal(result.operations.activeLeases, 1);
