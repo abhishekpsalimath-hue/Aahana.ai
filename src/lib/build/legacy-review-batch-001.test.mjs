@@ -2,7 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 
-const review = JSON.parse(readFileSync(new URL("../../docs/AAHANA_500_LEGACY_REVIEW_BATCH_001.json", import.meta.url), "utf8"));
+const review = JSON.parse(readFileSync(new URL("../../../docs/AAHANA_500_LEGACY_REVIEW_BATCH_001.json", import.meta.url), "utf8"));
 
 test("legacy review batch preserves exactly 20 unique source candidates", () => {
   assert.equal(review.reviewed_count, 20);
