@@ -41,6 +41,22 @@ test("builds evidence-backed insights only when denominators exist", () => {
   assert.ok(insights.every((item) => item.evidence && item.detail));
 });
 
+test("excludes cancelled work from open, completion and overdue calculations", () => {
+  const rows = [
+    { status: "completed", dueAt: "2026-12-16T00:00:00.000Z" },
+    { status: "open", dueAt: "2026-12-17T00:00:00.000Z" },
+    { status: "blocked", dueAt: "2026-12-17T00:00:00.000Z" },
+    { status: "cancelled", dueAt: "2026-12-16T00:00:00.000Z" },
+  ];
+  const result = calculateWorkMetrics(rows, { now: Date.parse("2026-12-18T00:00:00.000Z") });
+  assert.equal(result.total, 4);
+  assert.equal(result.completed, 1);
+  assert.equal(result.cancelled, 1);
+  assert.equal(result.open, 2);
+  assert.equal(result.completionPct, 33.3);
+  assert.equal(result.overdue, 2);
+});
+
 test("evaluates overdue work against an explicit reference time", () => {
   const rows = [
     { status: "open", dueAt: "2026-12-17T23:59:59.000Z" },
