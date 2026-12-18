@@ -4,6 +4,7 @@ on:
   pull_request:
     branches:
       - main
+      - feat/intelligence-suite-foundation-20261218
       - feat/assistance-integrated-tools
       - feat/assistance-live-preview
       - feat/creative-image-video-foundation
@@ -18,6 +19,8 @@ on:
       - fix/core-knowledge-intelligence-mainline
     paths:
       - "src/app/experience-lab/**"
+      - "src/app/intelligence/**"
+      - "src/lib/intelligence/**"
       - "src/app/universe-lab/**"
       - "src/app/api/build/**"
       - "src/app/api/chat/**"
@@ -57,6 +60,7 @@ on:
       - feat/creative-director-multimodel-foundation
       - release/assistance-creative-mainline
       - integration/creative-continuity-mainline
+      - feat/intelligence-suite-foundation-20261218
     paths:
       - "src/app/experience-lab/**"
       - "src/app/api/build/**"
@@ -67,6 +71,7 @@ on:
       - "src/components/universe-scene.jsx"
       - "src/lib/build/**"
       - "src/lib/creative/**"
+      - "src/lib/intelligence/**"
       - "src/lib/security/**"
       - "next.config.js"
       - ".github/workflows/experience-lab-checks.yml"
