@@ -32,6 +32,14 @@ test("rejects oversized datasets and invalid work states or dates", () => {
   assert.equal(validateIntelligenceDataset({ work: [{ dueAt: "not-a-date" }] }).ok, false);
 });
 
+test("rejects impossible ISO calendar dates while accepting valid leap days", () => {
+  for (const dueAt of ["2026-02-30", "2026-04-31", "2026-02-30T12:00:00.000Z"]) {
+    assert.equal(validateIntelligenceDataset({ work: [{ dueAt }] }).ok, false, dueAt);
+  }
+  assert.equal(validateIntelligenceDataset({ work: [{ dueAt: "2024-02-29" }] }).ok, true);
+  assert.equal(validateIntelligenceDataset({ work: [{ dueAt: "2026-02-28T12:00:00.000Z" }] }).ok, true);
+});
+
 test("trims bounded text and ignores absent optional values", () => {
   const result = validateIntelligenceDataset({ work: [{ title: "  Plan  ", status: "open" }] });
   assert.equal(result.ok, true);

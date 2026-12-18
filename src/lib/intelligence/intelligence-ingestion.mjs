@@ -8,6 +8,18 @@ const DOMAIN_FIELDS = {
 const MAX_ROWS = 500;
 const MAX_NUMBER = 1e12;
 
+function hasValidIsoCalendarDate(value) {
+  const match = /^(\d{4})-(\d{2})-(\d{2})(?:$|T)/.exec(value);
+  if (!match) return true;
+  const year = Number(match[1]);
+  const month = Number(match[2]);
+  const day = Number(match[3]);
+  if (month < 1 || month > 12 || day < 1) return false;
+  const leapYear = year % 4 === 0 && (year % 100 !== 0 || year % 400 === 0);
+  const daysInMonth = [31, leapYear ? 29 : 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31];
+  return day <= daysInMonth[month - 1];
+}
+
 export function validateIntelligenceDataset(input) {
   if (!input || typeof input !== "object" || Array.isArray(input)) {
     return { ok: false, error: "Dataset must be a JSON object." };
@@ -48,7 +60,8 @@ export function validateIntelligenceDataset(input) {
       if (domain === "work" && clean.status && !["completed", "open", "in-progress", "blocked", "cancelled"].includes(clean.status)) {
         return { ok: false, error: "work.status must be completed, open, in-progress, blocked or cancelled." };
       }
-      if (domain === "work" && clean.dueAt && !Number.isFinite(Date.parse(clean.dueAt))) {
+      if (domain === "work" && clean.dueAt &&
+        (!Number.isFinite(Date.parse(clean.dueAt)) || !hasValidIsoCalendarDate(clean.dueAt))) {
         return { ok: false, error: "work.dueAt must be a valid date." };
       }
       if (domain === "operations" && clean.unitsProcessed !== undefined && clean.unitsDefective !== undefined && clean.unitsDefective > clean.unitsProcessed) {
