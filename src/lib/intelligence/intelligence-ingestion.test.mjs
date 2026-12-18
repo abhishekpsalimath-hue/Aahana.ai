@@ -37,3 +37,9 @@ test("trims bounded text and ignores absent optional values", () => {
   assert.equal(result.ok, true);
   assert.deepEqual(result.dataset.work[0], { title: "Plan", status: "open" });
 });
+
+test("rejects impossible operations quality and service counts", () => {
+  assert.equal(validateIntelligenceDataset({ operations: [{ unitsProcessed: 10, unitsDefective: 11 }] }).ok, false);
+  assert.equal(validateIntelligenceDataset({ operations: [{ unitsDue: 10, unitsOnTime: 11 }] }).ok, false);
+  assert.equal(validateIntelligenceDataset({ operations: [{ unitsProcessed: 10, unitsDefective: 10, unitsDue: 10, unitsOnTime: 10 }] }).ok, true);
+});
