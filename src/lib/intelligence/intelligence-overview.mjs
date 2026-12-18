@@ -10,7 +10,19 @@ function countBy(items, keyOf) {
   const counts = {};
   for (const item of items) {
     const key = keyOf(item);
-    if (typeof key === "string" && key) counts[key] = (counts[key] || 0) + 1;
+    if (typeof key !== "string" || !key) continue;
+
+    // Define untrusted grouping keys as own data properties. Assignment to
+    // "__proto__" on a normal object mutates its prototype instead of counting it.
+    if (!Object.hasOwn(counts, key)) {
+      Object.defineProperty(counts, key, {
+        value: 0,
+        enumerable: true,
+        configurable: true,
+        writable: true,
+      });
+    }
+    counts[key] += 1;
   }
   return counts;
 }
