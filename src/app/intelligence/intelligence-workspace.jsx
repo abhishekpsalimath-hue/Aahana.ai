@@ -100,11 +100,12 @@ export default function IntelligenceWorkspace() {
     ["Orders", current.orders.toLocaleString("en-IN"), "Total orders"],
     ["Average order value", money(current.averageOrderValue), "Revenue / orders"]
   ] : domain === "work" ? [
-    ["Work items", current.total, "All supplied items"],
+    ["Active items", current.active, "Excludes cancelled items"],
     ["Completed", current.completed, "Marked completed"],
-    ["Open", current.open, "Not completed"],
-    ["Overdue", current.overdue, "Open items past due date"],
-    ["Completion", pct(current.completionPct), "Completed / total"],
+    ["Open", current.open, "Active items not completed"],
+    ["Cancelled", current.cancelled, "Excluded from completion rate"],
+    ["Overdue", current.overdue, "Active items past due date"],
+    ["Completion", pct(current.completionPct), "Completed / active items"],
     ["Hours variance", current.hoursVariance == null ? "—" : current.hoursVariance + "h", "Actual minus estimated"]
   ] : [
     ["Units processed", current.unitsProcessed.toLocaleString("en-IN"), "Total throughput"],
