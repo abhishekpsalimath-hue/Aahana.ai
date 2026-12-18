@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
+import AstronautCompanion from "../astronaut-companion";
 import { createClient } from "@/lib/supabase/client";
 import { resolveAuthSubmissionError } from "@/lib/auth/auth-submission-error.mjs";
 
@@ -131,6 +132,7 @@ export default function LoginPage() {
         <span className="auth-planet auth-planet-one" />
         <span className="auth-planet auth-planet-two" />
       </div>
+      <AstronautCompanion variant="login" />
       <div className="auth-chaos-grid">
         <section className="auth-showcase" aria-label="Aahana introduction">
           <Link className="brand auth-brand" href="/"><span className="brand-word">Aahana</span><span className="brand-ai">AI</span></Link>
@@ -145,7 +147,6 @@ export default function LoginPage() {
             <div className="auth-stage-ring auth-stage-ring-b" />
             <div className="auth-stage-planet"><span /></div>
             <div className="auth-stage-moon" />
-            <div className="auth-stage-astronaut">🧑‍🚀</div>
             <div className="auth-stage-comet">✦</div>
             <div className="auth-stage-caption">MISSION CONTROL: YOUR MIND</div>
             <div className="auth-floating-note auth-note-one">Overthinking? We call that brainstorming.</div>
