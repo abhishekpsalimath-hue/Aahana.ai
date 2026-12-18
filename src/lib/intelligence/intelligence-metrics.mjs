@@ -32,7 +32,7 @@ export function calculateWorkMetrics(rows = [], { now = Date.now() } = {}) {
   const actuals = sum(rows, "actualHours");
   return {
     total, completed, open: total - completed, overdue,
-    completionPct: round(ratio(completed, total) * 100),
+    completionPct: round(ratio(completed, total) == null ? null : ratio(completed, total) * 100),
     estimatedHours: estimates, actualHours: actuals,
     hoursVariance: round(actuals - estimates, 1),
   };
@@ -46,8 +46,8 @@ export function calculateOperationsMetrics(rows = []) {
   const operatingCost = sum(rows, "operatingCost");
   return {
     unitsProcessed, unitsDefective,
-    defectRatePct: round(ratio(unitsDefective, unitsProcessed) * 100),
-    onTimeRatePct: round(ratio(unitsOnTime, unitsDue) * 100),
+    defectRatePct: round(ratio(unitsDefective, unitsProcessed) == null ? null : ratio(unitsDefective, unitsProcessed) * 100),
+    onTimeRatePct: round(ratio(unitsOnTime, unitsDue) == null ? null : ratio(unitsOnTime, unitsDue) * 100),
     operatingCost,
     costPerUnit: round(ratio(operatingCost, unitsProcessed), 2),
   };
@@ -63,7 +63,7 @@ export function buildIntelligenceInsights({ business = [], work = [], operations
     severity: b.revenueChangePct < 0 ? "warning" : "positive",
     title: b.revenueChangePct < 0 ? "Revenue is declining" : "Revenue is growing",
     detail: `Revenue changed by ${b.revenueChangePct}% against the supplied comparison period.`,
-    evidence: { revenue: b.revenue, previousRevenue: b.revenue - (b.revenue - sum(business, "previousRevenue")) },
+    evidence: { revenue: b.revenue, previousRevenue: sum(business, "previousRevenue") },
   });
   if (w.overdue > 0) insights.push({
     id: "work-overdue", domain: "work", severity: "warning",
