@@ -132,3 +132,106 @@
   50% { transform: translateY(-5px) rotate(1deg); }
 }
 @media (prefers-reduced-motion: reduce) { .character { animation: none; } }
+
+
+/* Bii visual refinement: softer, warmer, less mechanical. */
+.head {
+  left: 13px;
+  top: 12px;
+  width: 78px;
+  height: 65px;
+  border: 1px solid #d9b98c;
+  border-radius: 49% 49% 45% 45%;
+  background: linear-gradient(145deg, #8058ad 0%, #65418f 58%, #50306f 100%);
+  box-shadow: inset 5px 6px 12px #e2ceff44, inset -4px -6px 10px #3a225566, 0 5px 12px #49305d22;
+}
+.face {
+  width: 62px;
+  height: 51px;
+  border: 1px solid #ead5bd;
+  border-radius: 48%;
+  background: linear-gradient(145deg, #fffaf2 0%, #f6e8d7 100%);
+  box-shadow: inset 0 2px 5px #fff;
+}
+.eyes {
+  margin-top: -5px;
+  color: #493653;
+  font-size: 15px;
+  letter-spacing: 5px;
+}
+.smile {
+  left: 26px;
+  bottom: 9px;
+  width: 10px;
+  height: 5px;
+  border-bottom: 1.5px solid #986d80;
+}
+.earMark {
+  right: -8px;
+  top: 22px;
+  width: 19px;
+  height: 25px;
+  border-radius: 9px;
+  color: #fff4df;
+  background: linear-gradient(145deg, #b58bda, #77549d);
+  box-shadow: 0 2px 5px #39214c22;
+}
+.wings {
+  top: 32px;
+  width: 108px;
+}
+.wings i {
+  width: 32px;
+  height: 43px;
+  border-color: #e2d1f3;
+  border-radius: 78% 24% 72% 30%;
+  background: linear-gradient(145deg, #fff8ffbb, #d9c4f288 62%, #bda3df66);
+  box-shadow: inset 0 0 9px #fff9, 0 2px 7px #795c9a18;
+}
+.body {
+  left: 27px;
+  top: 70px;
+  width: 51px;
+  height: 31px;
+  border-color: #d9b98c;
+  background: linear-gradient(145deg, #fff4e6, #f0d7bd 70%, #d2b8df);
+}
+.bodyBand {
+  top: 12px;
+  height: 7px;
+  border-color: #a78abd;
+  background: linear-gradient(90deg, #9673b4, #72518f);
+}
+.neckCloth {
+  left: 7px;
+  top: -7px;
+  width: 37px;
+  height: 25px;
+  border: 1px solid #e5c99d;
+  background: linear-gradient(145deg, #a982c7, #72508f 82%);
+}
+.neckCloth i {
+  color: #fff0ce;
+  font-size: 16px;
+  text-shadow: none;
+}
+.aura {
+  background: radial-gradient(ellipse, #c7a9ff28 0%, #c7a9ff0c 52%, transparent 76%);
+  filter: blur(10px);
+}
+.root[data-bii-state="thinking"] .eyes,
+.root[data-bii-state="researching"] .eyes {
+  transform: translateY(1px) scale(.92);
+}
+.root[data-bii-state="success"] .smile,
+.root[data-bii-state="wake"] .smile {
+  width: 13px;
+  height: 7px;
+  left: 25px;
+}
+.root[data-bii-state="recovery"] .smile {
+  transform: rotate(180deg);
+}
+.root[data-bii-state="rest"] .character {
+  animation-play-state: paused;
+}
