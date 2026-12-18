@@ -38,6 +38,17 @@ test("excludes cancelled work from open, completion and overdue metrics", () => 
   assert.equal(result.overdue, 1);
 });
 
+test("returns no completion percentage when every work item is cancelled", () => {
+  const result = calculateWorkMetrics([
+    { status: "cancelled", dueAt: "2026-12-16T12:00:00.000Z" },
+    { status: "cancelled" },
+  ], { now: Date.parse("2026-12-18T12:00:00.000Z") });
+  assert.equal(result.active, 0);
+  assert.equal(result.open, 0);
+  assert.equal(result.overdue, 0);
+  assert.equal(result.completionPct, null);
+});
+
 test("calculates operational quality, service and unit costs", () => {
   const result = calculateOperationsMetrics([{ unitsProcessed: 100, unitsDefective: 5, unitsOnTime: 90, unitsDue: 100, operatingCost: 250 }]);
   assert.equal(result.defectRatePct, 5);
