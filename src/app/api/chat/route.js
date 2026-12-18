@@ -602,8 +602,8 @@ export async function POST(request) {
             const { error: updateError } = await supabase
               .from("conversations")
               .update({ updated_at: new Date().toISOString() })
-      .eq("id", conversationId)
-      .eq("user_id", user.id);
+              .eq("id", conversationId)
+              .eq("user_id", user.id);
             if (updateError) throw updateError;
           },
           onPersistenceError: (error) => {
