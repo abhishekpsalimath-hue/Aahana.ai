@@ -1,0 +1,33 @@
+{
+  "schema_version": 1,
+  "reviewed_against_main": "89f7c4419ad531bb91e70c65b220a408fc8552d8",
+  "review_type": "conservative_legacy_candidate_evidence_review",
+  "policy": "Account linking must never be inferred from the presence of OAuth sign-in or a provider SDK. Acceptance requires proof of control of both identities, an explicit user-confirmed linking action, safe handling of already-linked identities, server-side ownership checks and negative tests against silent takeover or unintended merge.",
+  "reviews": [{
+    "legacy_id": "SIGNIN-08",
+    "disposition": "no_account_linking_journey_found_dual_identity_proof_and_takeover_guards_unverified",
+    "verified": [
+      "The inspected current-main login page exposes email/password sign-in and signup; no account-linking action or identity-provider selection is present in the inspected form.",
+      "The current-main auth source tree contains the callback route, callback-path allowlist helper/tests, auth submission error helper/tests, and Supabase browser/server client factories; no account-linking-specific route, adapter, policy or test module appears in that inspected tree.",
+      "The server Supabase client is cookie-backed, but its existence alone does not establish an account-linking authorization contract or proof of control of two identities.",
+      "The queued SIGNIN-08 acceptance criterion explicitly requires proof of control of both identities and prevention of silent takeover or unintended merge."
+    ],
+    "unresolved": [
+      "No explicit product decision or supported account-linking provider policy was found.",
+      "No flow demonstrates fresh proof of control of both the existing and new identity before linking.",
+      "No user-confirmed linking intent, recent-authentication requirement or server-side ownership check was demonstrated.",
+      "No negative tests cover an attacker-controlled identity, already-linked identity, cross-user collision, replayed linking callback, or interrupted linking flow.",
+      "No authenticated multi-account browser acceptance or provider configuration evidence is available in this review."
+    ],
+    "sources": [
+      "docs/AAHANA_NEXT_50_QUEUED_ASSIGNMENTS.md:60",
+      "src/app/login/page.jsx",
+      "src/app/auth/callback/route.js",
+      "src/lib/auth/auth-callback-path.mjs",
+      "src/lib/auth/auth-callback-path.test.mjs",
+      "src/lib/supabase/client.js",
+      "src/lib/supabase/server.js"
+    ],
+    "next": "Keep SIGNIN-08 partial and unaccepted. Obtain a product/security decision and provider policy. If linking is supported, design a server-verified, user-confirmed flow requiring recent proof of control of both identities and explicit collision handling; add negative tests for takeover, cross-user linking, replay and interruption. If unsupported, clearly reject linking rather than silently merging identities."
+  }]
+}
