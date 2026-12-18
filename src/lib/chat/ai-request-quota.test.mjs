@@ -60,11 +60,11 @@ test("image generation reserves quota after input validation and before provider
 });
 
 test("video generation validates its reference image and reserves quota before upload or inference", async () => {
-  const route = await readFile(new URL("../../app/api/videos/generate/route.js", import.meta.url), "utf8");
-  const imageValidation = route.indexOf("validateVideoReferenceImage({ bytes: imageBytes");
+  const route = await readFile(new URL("../creative/video-generation-handler.mjs", import.meta.url), "utf8");
+  const imageValidation = route.indexOf("validateVideoReferenceImage({");
   const reservation = route.indexOf("reserveDailyAiRequest(supabase)");
   const temporaryUpload = route.indexOf('.storage.from("aahana-private").upload');
-  const providerFetch = route.indexOf("await fetch(");
+  const providerFetch = route.indexOf("await fetchImpl(");
   assert.ok(imageValidation >= 0);
   assert.ok(reservation > imageValidation);
   assert.ok(temporaryUpload > reservation);

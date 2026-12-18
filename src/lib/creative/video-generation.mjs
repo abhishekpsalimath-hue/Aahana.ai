@@ -102,3 +102,20 @@ export function parseTrustedVideoArtifactUrl(value) {
   );
   return trusted ? url : null;
 }
+
+
+const SAFE_VIDEO_PROVIDER_ERROR_CODE = /^[A-Za-z0-9][A-Za-z0-9_.-]{0,63}$/;
+const SAFE_VIDEO_PROVIDER_STATES = new Set(["Queued", "InProgress", "Completed", "Failed"]);
+
+/**
+ * Keep provider diagnostics useful for triage without logging provider-supplied
+ * messages, URLs, request bodies, credentials, or other untrusted free text.
+ */
+export function getSafeVideoProviderDiagnostics({ status, state, errorCode } = {}) {
+  const httpStatus = Number.isInteger(status) && status >= 100 && status <= 599 ? status : null;
+  const providerState = SAFE_VIDEO_PROVIDER_STATES.has(state) ? state : "unknown";
+  const providerErrorCode = typeof errorCode === "string" && SAFE_VIDEO_PROVIDER_ERROR_CODE.test(errorCode)
+    ? errorCode
+    : "unclassified";
+  return Object.freeze({ httpStatus, providerState, providerErrorCode });
+}
