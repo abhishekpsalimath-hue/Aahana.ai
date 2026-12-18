@@ -53,3 +53,25 @@ test("sorts recent activity newest first and caps it at eight records", () => {
   assert.equal(result.recentActivity[0].title, "Task 9");
   assert.equal(result.recentActivity[7].title, "Task 2");
 });
+
+test("counts prototype-sensitive grouping keys as ordinary own properties", () => {
+  const result = buildIntelligenceOverview({
+    now: 1000,
+    projects: [
+      { status: "__proto__" },
+      { status: "constructor" },
+      { status: "__proto__" },
+    ],
+    tasks: [
+      { task: { title: "Prototype key", state: "queued", workstream: "__proto__", updatedAt: 900 } },
+      { task: { title: "Constructor key", state: "completed", workstream: "constructor", updatedAt: 800 } },
+    ],
+  });
+
+  assert.equal(Object.hasOwn(result.business.projectsByStatus, "__proto__"), true);
+  assert.equal(result.business.projectsByStatus["__proto__"], 2);
+  assert.equal(result.business.projectsByStatus.constructor, 1);
+  assert.equal(Object.hasOwn(result.work.tasksByWorkstream, "__proto__"), true);
+  assert.equal(result.work.tasksByWorkstream["__proto__"], 1);
+  assert.equal(result.work.tasksByWorkstream.constructor, 1);
+});
