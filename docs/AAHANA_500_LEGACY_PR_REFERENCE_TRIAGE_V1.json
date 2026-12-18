@@ -1,0 +1,1111 @@
+{
+  "schema_version": 1,
+  "generated_from_main_sha": "131882918961a540619d85d4ba5f5bf9f13c6062",
+  "source_inventory": "docs/AAHANA_500_LEGACY_CARRYOVER_INVENTORY_V1.json",
+  "review_type": "PR reference status triage only",
+  "record_count": 100,
+  "pr_reference_count": 40,
+  "pr_status_observation_date": "2026-12-18",
+  "disposition_counts": {
+    "merged_pr_reference_requires_scope_and_mainline_verification": 8,
+    "open_pr_reference_not_complete": 20,
+    "closed_unmerged_pr_requires_replacement_or_rejection": 5,
+    "no_pr_reference_recorded": 67
+  },
+  "warning": "This is not task acceptance or completion. PR state is only a triage signal. Every record still requires exact diff/mainline/acceptance review.",
+  "records": [
+    {
+      "legacy_id": "VID-01",
+      "source_file": "docs/AAHANA_50_ISOLATED_DAILY_ASSIGNMENTS_2026-12-10.md",
+      "source_line": 25,
+      "referenced_prs": [
+        {
+          "number": 389,
+          "observed_status": "closed_merged"
+        },
+        {
+          "number": 442,
+          "observed_status": "open"
+        }
+      ],
+      "disposition": "merged_pr_reference_requires_scope_and_mainline_verification",
+      "task_completion": "not_assessed",
+      "required_next_review": "Compare exact PR diff and commit against current main, then validate acceptance criteria; PR state alone never proves task completion."
+    },
+    {
+      "legacy_id": "VID-02",
+      "source_file": "docs/AAHANA_50_ISOLATED_DAILY_ASSIGNMENTS_2026-12-10.md",
+      "source_line": 26,
+      "referenced_prs": [
+        {
+          "number": 442,
+          "observed_status": "open"
+        }
+      ],
+      "disposition": "open_pr_reference_not_complete",
+      "task_completion": "not_assessed",
+      "required_next_review": "Compare exact PR diff and commit against current main, then validate acceptance criteria; PR state alone never proves task completion."
+    },
+    {
+      "legacy_id": "AUTH-01",
+      "source_file": "docs/AAHANA_50_ISOLATED_DAILY_ASSIGNMENTS_2026-12-10.md",
+      "source_line": 27,
+      "referenced_prs": [
+        {
+          "number": 391,
+          "observed_status": "closed_merged"
+        },
+        {
+          "number": 447,
+          "observed_status": "open"
+        }
+      ],
+      "disposition": "merged_pr_reference_requires_scope_and_mainline_verification",
+      "task_completion": "not_assessed",
+      "required_next_review": "Compare exact PR diff and commit against current main, then validate acceptance criteria; PR state alone never proves task completion."
+    },
+    {
+      "legacy_id": "CORE-01",
+      "source_file": "docs/AAHANA_50_ISOLATED_DAILY_ASSIGNMENTS_2026-12-10.md",
+      "source_line": 28,
+      "referenced_prs": [
+        {
+          "number": 446,
+          "observed_status": "closed_unmerged"
+        }
+      ],
+      "disposition": "closed_unmerged_pr_requires_replacement_or_rejection",
+      "task_completion": "not_assessed",
+      "required_next_review": "Compare exact PR diff and commit against current main, then validate acceptance criteria; PR state alone never proves task completion."
+    },
+    {
+      "legacy_id": "FILE-01",
+      "source_file": "docs/AAHANA_50_ISOLATED_DAILY_ASSIGNMENTS_2026-12-10.md",
+      "source_line": 29,
+      "referenced_prs": [
+        {
+          "number": 449,
+          "observed_status": "closed_unmerged"
+        }
+      ],
+      "disposition": "closed_unmerged_pr_requires_replacement_or_rejection",
+      "task_completion": "not_assessed",
+      "required_next_review": "Compare exact PR diff and commit against current main, then validate acceptance criteria; PR state alone never proves task completion."
+    },
+    {
+      "legacy_id": "FILE-02",
+      "source_file": "docs/AAHANA_50_ISOLATED_DAILY_ASSIGNMENTS_2026-12-10.md",
+      "source_line": 30,
+      "referenced_prs": [
+        {
+          "number": 392,
+          "observed_status": "closed_merged"
+        },
+        {
+          "number": 436,
+          "observed_status": "closed_unmerged"
+        }
+      ],
+      "disposition": "merged_pr_reference_requires_scope_and_mainline_verification",
+      "task_completion": "not_assessed",
+      "required_next_review": "Compare exact PR diff and commit against current main, then validate acceptance criteria; PR state alone never proves task completion."
+    },
+    {
+      "legacy_id": "IMG-01",
+      "source_file": "docs/AAHANA_50_ISOLATED_DAILY_ASSIGNMENTS_2026-12-10.md",
+      "source_line": 31,
+      "referenced_prs": [
+        {
+          "number": 355,
+          "observed_status": "closed_merged"
+        }
+      ],
+      "disposition": "merged_pr_reference_requires_scope_and_mainline_verification",
+      "task_completion": "not_assessed",
+      "required_next_review": "Compare exact PR diff and commit against current main, then validate acceptance criteria; PR state alone never proves task completion."
+    },
+    {
+      "legacy_id": "VID-03",
+      "source_file": "docs/AAHANA_50_ISOLATED_DAILY_ASSIGNMENTS_2026-12-10.md",
+      "source_line": 32,
+      "referenced_prs": [],
+      "disposition": "no_pr_reference_recorded",
+      "task_completion": "not_assessed",
+      "required_next_review": "Compare exact PR diff and commit against current main, then validate acceptance criteria; PR state alone never proves task completion."
+    },
+    {
+      "legacy_id": "LANG-01",
+      "source_file": "docs/AAHANA_50_ISOLATED_DAILY_ASSIGNMENTS_2026-12-10.md",
+      "source_line": 33,
+      "referenced_prs": [
+        {
+          "number": 437,
+          "observed_status": "open"
+        }
+      ],
+      "disposition": "open_pr_reference_not_complete",
+      "task_completion": "not_assessed",
+      "required_next_review": "Compare exact PR diff and commit against current main, then validate acceptance criteria; PR state alone never proves task completion."
+    },
+    {
+      "legacy_id": "LANG-02",
+      "source_file": "docs/AAHANA_50_ISOLATED_DAILY_ASSIGNMENTS_2026-12-10.md",
+      "source_line": 34,
+      "referenced_prs": [
+        {
+          "number": 388,
+          "observed_status": "open"
+        },
+        {
+          "number": 437,
+          "observed_status": "open"
+        }
+      ],
+      "disposition": "open_pr_reference_not_complete",
+      "task_completion": "not_assessed",
+      "required_next_review": "Compare exact PR diff and commit against current main, then validate acceptance criteria; PR state alone never proves task completion."
+    },
+    {
+      "legacy_id": "BUILD-01",
+      "source_file": "docs/AAHANA_50_ISOLATED_DAILY_ASSIGNMENTS_2026-12-10.md",
+      "source_line": 35,
+      "referenced_prs": [
+        {
+          "number": 287,
+          "observed_status": "closed_unmerged"
+        }
+      ],
+      "disposition": "closed_unmerged_pr_requires_replacement_or_rejection",
+      "task_completion": "not_assessed",
+      "required_next_review": "Compare exact PR diff and commit against current main, then validate acceptance criteria; PR state alone never proves task completion."
+    },
+    {
+      "legacy_id": "MOTION-01",
+      "source_file": "docs/AAHANA_50_ISOLATED_DAILY_ASSIGNMENTS_2026-12-10.md",
+      "source_line": 36,
+      "referenced_prs": [],
+      "disposition": "no_pr_reference_recorded",
+      "task_completion": "not_assessed",
+      "required_next_review": "Compare exact PR diff and commit against current main, then validate acceptance criteria; PR state alone never proves task completion."
+    },
+    {
+      "legacy_id": "MOTION-02",
+      "source_file": "docs/AAHANA_50_ISOLATED_DAILY_ASSIGNMENTS_2026-12-10.md",
+      "source_line": 37,
+      "referenced_prs": [],
+      "disposition": "no_pr_reference_recorded",
+      "task_completion": "not_assessed",
+      "required_next_review": "Compare exact PR diff and commit against current main, then validate acceptance criteria; PR state alone never proves task completion."
+    },
+    {
+      "legacy_id": "UNIV-01",
+      "source_file": "docs/AAHANA_50_ISOLATED_DAILY_ASSIGNMENTS_2026-12-10.md",
+      "source_line": 38,
+      "referenced_prs": [
+        {
+          "number": 475,
+          "observed_status": "closed_merged"
+        }
+      ],
+      "disposition": "merged_pr_reference_requires_scope_and_mainline_verification",
+      "task_completion": "not_assessed",
+      "required_next_review": "Compare exact PR diff and commit against current main, then validate acceptance criteria; PR state alone never proves task completion."
+    },
+    {
+      "legacy_id": "FLOW-01",
+      "source_file": "docs/AAHANA_50_ISOLATED_DAILY_ASSIGNMENTS_2026-12-10.md",
+      "source_line": 39,
+      "referenced_prs": [
+        {
+          "number": 439,
+          "observed_status": "open"
+        }
+      ],
+      "disposition": "open_pr_reference_not_complete",
+      "task_completion": "not_assessed",
+      "required_next_review": "Compare exact PR diff and commit against current main, then validate acceptance criteria; PR state alone never proves task completion."
+    },
+    {
+      "legacy_id": "SHIELD-01",
+      "source_file": "docs/AAHANA_50_ISOLATED_DAILY_ASSIGNMENTS_2026-12-10.md",
+      "source_line": 40,
+      "referenced_prs": [
+        {
+          "number": 438,
+          "observed_status": "open"
+        }
+      ],
+      "disposition": "open_pr_reference_not_complete",
+      "task_completion": "not_assessed",
+      "required_next_review": "Compare exact PR diff and commit against current main, then validate acceptance criteria; PR state alone never proves task completion."
+    },
+    {
+      "legacy_id": "VOICE-01",
+      "source_file": "docs/AAHANA_50_ISOLATED_DAILY_ASSIGNMENTS_2026-12-10.md",
+      "source_line": 41,
+      "referenced_prs": [
+        {
+          "number": 480,
+          "observed_status": "open"
+        }
+      ],
+      "disposition": "open_pr_reference_not_complete",
+      "task_completion": "not_assessed",
+      "required_next_review": "Compare exact PR diff and commit against current main, then validate acceptance criteria; PR state alone never proves task completion."
+    },
+    {
+      "legacy_id": "CORE-02",
+      "source_file": "docs/AAHANA_50_ISOLATED_DAILY_ASSIGNMENTS_2026-12-10.md",
+      "source_line": 42,
+      "referenced_prs": [],
+      "disposition": "no_pr_reference_recorded",
+      "task_completion": "not_assessed",
+      "required_next_review": "Compare exact PR diff and commit against current main, then validate acceptance criteria; PR state alone never proves task completion."
+    },
+    {
+      "legacy_id": "IMG-02",
+      "source_file": "docs/AAHANA_50_ISOLATED_DAILY_ASSIGNMENTS_2026-12-10.md",
+      "source_line": 43,
+      "referenced_prs": [
+        {
+          "number": 433,
+          "observed_status": "closed_merged"
+        },
+        {
+          "number": 453,
+          "observed_status": "open"
+        }
+      ],
+      "disposition": "merged_pr_reference_requires_scope_and_mainline_verification",
+      "task_completion": "not_assessed",
+      "required_next_review": "Compare exact PR diff and commit against current main, then validate acceptance criteria; PR state alone never proves task completion."
+    },
+    {
+      "legacy_id": "VID-04",
+      "source_file": "docs/AAHANA_50_ISOLATED_DAILY_ASSIGNMENTS_2026-12-10.md",
+      "source_line": 44,
+      "referenced_prs": [
+        {
+          "number": 480,
+          "observed_status": "open"
+        }
+      ],
+      "disposition": "open_pr_reference_not_complete",
+      "task_completion": "not_assessed",
+      "required_next_review": "Compare exact PR diff and commit against current main, then validate acceptance criteria; PR state alone never proves task completion."
+    },
+    {
+      "legacy_id": "FILE-03",
+      "source_file": "docs/AAHANA_50_ISOLATED_DAILY_ASSIGNMENTS_2026-12-10.md",
+      "source_line": 45,
+      "referenced_prs": [
+        {
+          "number": 436,
+          "observed_status": "closed_unmerged"
+        },
+        {
+          "number": 450,
+          "observed_status": "open"
+        }
+      ],
+      "disposition": "open_pr_reference_not_complete",
+      "task_completion": "not_assessed",
+      "required_next_review": "Compare exact PR diff and commit against current main, then validate acceptance criteria; PR state alone never proves task completion."
+    },
+    {
+      "legacy_id": "AUTH-02",
+      "source_file": "docs/AAHANA_50_ISOLATED_DAILY_ASSIGNMENTS_2026-12-10.md",
+      "source_line": 46,
+      "referenced_prs": [],
+      "disposition": "no_pr_reference_recorded",
+      "task_completion": "not_assessed",
+      "required_next_review": "Compare exact PR diff and commit against current main, then validate acceptance criteria; PR state alone never proves task completion."
+    },
+    {
+      "legacy_id": "AUTH-03",
+      "source_file": "docs/AAHANA_50_ISOLATED_DAILY_ASSIGNMENTS_2026-12-10.md",
+      "source_line": 47,
+      "referenced_prs": [
+        {
+          "number": 441,
+          "observed_status": "closed_unmerged"
+        }
+      ],
+      "disposition": "closed_unmerged_pr_requires_replacement_or_rejection",
+      "task_completion": "not_assessed",
+      "required_next_review": "Compare exact PR diff and commit against current main, then validate acceptance criteria; PR state alone never proves task completion."
+    },
+    {
+      "legacy_id": "REL-01",
+      "source_file": "docs/AAHANA_50_ISOLATED_DAILY_ASSIGNMENTS_2026-12-10.md",
+      "source_line": 48,
+      "referenced_prs": [],
+      "disposition": "no_pr_reference_recorded",
+      "task_completion": "not_assessed",
+      "required_next_review": "Compare exact PR diff and commit against current main, then validate acceptance criteria; PR state alone never proves task completion."
+    },
+    {
+      "legacy_id": "CORE-03",
+      "source_file": "docs/AAHANA_50_ISOLATED_DAILY_ASSIGNMENTS_2026-12-10.md",
+      "source_line": 49,
+      "referenced_prs": [],
+      "disposition": "no_pr_reference_recorded",
+      "task_completion": "not_assessed",
+      "required_next_review": "Compare exact PR diff and commit against current main, then validate acceptance criteria; PR state alone never proves task completion."
+    },
+    {
+      "legacy_id": "CORE-04",
+      "source_file": "docs/AAHANA_50_ISOLATED_DAILY_ASSIGNMENTS_2026-12-10.md",
+      "source_line": 50,
+      "referenced_prs": [],
+      "disposition": "no_pr_reference_recorded",
+      "task_completion": "not_assessed",
+      "required_next_review": "Compare exact PR diff and commit against current main, then validate acceptance criteria; PR state alone never proves task completion."
+    },
+    {
+      "legacy_id": "CORE-05",
+      "source_file": "docs/AAHANA_50_ISOLATED_DAILY_ASSIGNMENTS_2026-12-10.md",
+      "source_line": 51,
+      "referenced_prs": [],
+      "disposition": "no_pr_reference_recorded",
+      "task_completion": "not_assessed",
+      "required_next_review": "Compare exact PR diff and commit against current main, then validate acceptance criteria; PR state alone never proves task completion."
+    },
+    {
+      "legacy_id": "CREATIVE-01",
+      "source_file": "docs/AAHANA_50_ISOLATED_DAILY_ASSIGNMENTS_2026-12-10.md",
+      "source_line": 52,
+      "referenced_prs": [
+        {
+          "number": 297,
+          "observed_status": "closed_merged"
+        }
+      ],
+      "disposition": "merged_pr_reference_requires_scope_and_mainline_verification",
+      "task_completion": "not_assessed",
+      "required_next_review": "Compare exact PR diff and commit against current main, then validate acceptance criteria; PR state alone never proves task completion."
+    },
+    {
+      "legacy_id": "CREATIVE-02",
+      "source_file": "docs/AAHANA_50_ISOLATED_DAILY_ASSIGNMENTS_2026-12-10.md",
+      "source_line": 53,
+      "referenced_prs": [],
+      "disposition": "no_pr_reference_recorded",
+      "task_completion": "not_assessed",
+      "required_next_review": "Compare exact PR diff and commit against current main, then validate acceptance criteria; PR state alone never proves task completion."
+    },
+    {
+      "legacy_id": "CREATIVE-03",
+      "source_file": "docs/AAHANA_50_ISOLATED_DAILY_ASSIGNMENTS_2026-12-10.md",
+      "source_line": 54,
+      "referenced_prs": [],
+      "disposition": "no_pr_reference_recorded",
+      "task_completion": "not_assessed",
+      "required_next_review": "Compare exact PR diff and commit against current main, then validate acceptance criteria; PR state alone never proves task completion."
+    },
+    {
+      "legacy_id": "AGENT-01",
+      "source_file": "docs/AAHANA_50_ISOLATED_DAILY_ASSIGNMENTS_2026-12-10.md",
+      "source_line": 55,
+      "referenced_prs": [
+        {
+          "number": 465,
+          "observed_status": "open"
+        }
+      ],
+      "disposition": "open_pr_reference_not_complete",
+      "task_completion": "not_assessed",
+      "required_next_review": "Compare exact PR diff and commit against current main, then validate acceptance criteria; PR state alone never proves task completion."
+    },
+    {
+      "legacy_id": "AGENT-02",
+      "source_file": "docs/AAHANA_50_ISOLATED_DAILY_ASSIGNMENTS_2026-12-10.md",
+      "source_line": 56,
+      "referenced_prs": [
+        {
+          "number": 457,
+          "observed_status": "closed_merged"
+        },
+        {
+          "number": 484,
+          "observed_status": "closed_merged"
+        }
+      ],
+      "disposition": "merged_pr_reference_requires_scope_and_mainline_verification",
+      "task_completion": "not_assessed",
+      "required_next_review": "Compare exact PR diff and commit against current main, then validate acceptance criteria; PR state alone never proves task completion."
+    },
+    {
+      "legacy_id": "AGENT-03",
+      "source_file": "docs/AAHANA_50_ISOLATED_DAILY_ASSIGNMENTS_2026-12-10.md",
+      "source_line": 57,
+      "referenced_prs": [],
+      "disposition": "no_pr_reference_recorded",
+      "task_completion": "not_assessed",
+      "required_next_review": "Compare exact PR diff and commit against current main, then validate acceptance criteria; PR state alone never proves task completion."
+    },
+    {
+      "legacy_id": "FLOW-02",
+      "source_file": "docs/AAHANA_50_ISOLATED_DAILY_ASSIGNMENTS_2026-12-10.md",
+      "source_line": 58,
+      "referenced_prs": [
+        {
+          "number": 468,
+          "observed_status": "open"
+        }
+      ],
+      "disposition": "open_pr_reference_not_complete",
+      "task_completion": "not_assessed",
+      "required_next_review": "Compare exact PR diff and commit against current main, then validate acceptance criteria; PR state alone never proves task completion."
+    },
+    {
+      "legacy_id": "FLOW-03",
+      "source_file": "docs/AAHANA_50_ISOLATED_DAILY_ASSIGNMENTS_2026-12-10.md",
+      "source_line": 59,
+      "referenced_prs": [],
+      "disposition": "no_pr_reference_recorded",
+      "task_completion": "not_assessed",
+      "required_next_review": "Compare exact PR diff and commit against current main, then validate acceptance criteria; PR state alone never proves task completion."
+    },
+    {
+      "legacy_id": "FLOW-04",
+      "source_file": "docs/AAHANA_50_ISOLATED_DAILY_ASSIGNMENTS_2026-12-10.md",
+      "source_line": 60,
+      "referenced_prs": [
+        {
+          "number": 455,
+          "observed_status": "open"
+        }
+      ],
+      "disposition": "open_pr_reference_not_complete",
+      "task_completion": "not_assessed",
+      "required_next_review": "Compare exact PR diff and commit against current main, then validate acceptance criteria; PR state alone never proves task completion."
+    },
+    {
+      "legacy_id": "SHIELD-02",
+      "source_file": "docs/AAHANA_50_ISOLATED_DAILY_ASSIGNMENTS_2026-12-10.md",
+      "source_line": 61,
+      "referenced_prs": [],
+      "disposition": "no_pr_reference_recorded",
+      "task_completion": "not_assessed",
+      "required_next_review": "Compare exact PR diff and commit against current main, then validate acceptance criteria; PR state alone never proves task completion."
+    },
+    {
+      "legacy_id": "SHIELD-03",
+      "source_file": "docs/AAHANA_50_ISOLATED_DAILY_ASSIGNMENTS_2026-12-10.md",
+      "source_line": 62,
+      "referenced_prs": [
+        {
+          "number": 438,
+          "observed_status": "open"
+        }
+      ],
+      "disposition": "open_pr_reference_not_complete",
+      "task_completion": "not_assessed",
+      "required_next_review": "Compare exact PR diff and commit against current main, then validate acceptance criteria; PR state alone never proves task completion."
+    },
+    {
+      "legacy_id": "SHIELD-04",
+      "source_file": "docs/AAHANA_50_ISOLATED_DAILY_ASSIGNMENTS_2026-12-10.md",
+      "source_line": 63,
+      "referenced_prs": [
+        {
+          "number": 438,
+          "observed_status": "open"
+        }
+      ],
+      "disposition": "open_pr_reference_not_complete",
+      "task_completion": "not_assessed",
+      "required_next_review": "Compare exact PR diff and commit against current main, then validate acceptance criteria; PR state alone never proves task completion."
+    },
+    {
+      "legacy_id": "FILES-01",
+      "source_file": "docs/AAHANA_50_ISOLATED_DAILY_ASSIGNMENTS_2026-12-10.md",
+      "source_line": 64,
+      "referenced_prs": [
+        {
+          "number": 450,
+          "observed_status": "open"
+        }
+      ],
+      "disposition": "open_pr_reference_not_complete",
+      "task_completion": "not_assessed",
+      "required_next_review": "Compare exact PR diff and commit against current main, then validate acceptance criteria; PR state alone never proves task completion."
+    },
+    {
+      "legacy_id": "FILES-02",
+      "source_file": "docs/AAHANA_50_ISOLATED_DAILY_ASSIGNMENTS_2026-12-10.md",
+      "source_line": 65,
+      "referenced_prs": [
+        {
+          "number": 451,
+          "observed_status": "open"
+        }
+      ],
+      "disposition": "open_pr_reference_not_complete",
+      "task_completion": "not_assessed",
+      "required_next_review": "Compare exact PR diff and commit against current main, then validate acceptance criteria; PR state alone never proves task completion."
+    },
+    {
+      "legacy_id": "FILES-03",
+      "source_file": "docs/AAHANA_50_ISOLATED_DAILY_ASSIGNMENTS_2026-12-10.md",
+      "source_line": 66,
+      "referenced_prs": [],
+      "disposition": "no_pr_reference_recorded",
+      "task_completion": "not_assessed",
+      "required_next_review": "Compare exact PR diff and commit against current main, then validate acceptance criteria; PR state alone never proves task completion."
+    },
+    {
+      "legacy_id": "VOICE-02",
+      "source_file": "docs/AAHANA_50_ISOLATED_DAILY_ASSIGNMENTS_2026-12-10.md",
+      "source_line": 67,
+      "referenced_prs": [],
+      "disposition": "no_pr_reference_recorded",
+      "task_completion": "not_assessed",
+      "required_next_review": "Compare exact PR diff and commit against current main, then validate acceptance criteria; PR state alone never proves task completion."
+    },
+    {
+      "legacy_id": "VOICE-03",
+      "source_file": "docs/AAHANA_50_ISOLATED_DAILY_ASSIGNMENTS_2026-12-10.md",
+      "source_line": 68,
+      "referenced_prs": [
+        {
+          "number": 444,
+          "observed_status": "open"
+        }
+      ],
+      "disposition": "open_pr_reference_not_complete",
+      "task_completion": "not_assessed",
+      "required_next_review": "Compare exact PR diff and commit against current main, then validate acceptance criteria; PR state alone never proves task completion."
+    },
+    {
+      "legacy_id": "ASSIST-01",
+      "source_file": "docs/AAHANA_50_ISOLATED_DAILY_ASSIGNMENTS_2026-12-10.md",
+      "source_line": 69,
+      "referenced_prs": [
+        {
+          "number": 439,
+          "observed_status": "open"
+        }
+      ],
+      "disposition": "open_pr_reference_not_complete",
+      "task_completion": "not_assessed",
+      "required_next_review": "Compare exact PR diff and commit against current main, then validate acceptance criteria; PR state alone never proves task completion."
+    },
+    {
+      "legacy_id": "ASSIST-02",
+      "source_file": "docs/AAHANA_50_ISOLATED_DAILY_ASSIGNMENTS_2026-12-10.md",
+      "source_line": 70,
+      "referenced_prs": [
+        {
+          "number": 463,
+          "observed_status": "open"
+        }
+      ],
+      "disposition": "open_pr_reference_not_complete",
+      "task_completion": "not_assessed",
+      "required_next_review": "Compare exact PR diff and commit against current main, then validate acceptance criteria; PR state alone never proves task completion."
+    },
+    {
+      "legacy_id": "UNIVERSE-01",
+      "source_file": "docs/AAHANA_50_ISOLATED_DAILY_ASSIGNMENTS_2026-12-10.md",
+      "source_line": 71,
+      "referenced_prs": [
+        {
+          "number": 464,
+          "observed_status": "open"
+        }
+      ],
+      "disposition": "open_pr_reference_not_complete",
+      "task_completion": "not_assessed",
+      "required_next_review": "Compare exact PR diff and commit against current main, then validate acceptance criteria; PR state alone never proves task completion."
+    },
+    {
+      "legacy_id": "UNIVERSE-02",
+      "source_file": "docs/AAHANA_50_ISOLATED_DAILY_ASSIGNMENTS_2026-12-10.md",
+      "source_line": 72,
+      "referenced_prs": [],
+      "disposition": "no_pr_reference_recorded",
+      "task_completion": "not_assessed",
+      "required_next_review": "Compare exact PR diff and commit against current main, then validate acceptance criteria; PR state alone never proves task completion."
+    },
+    {
+      "legacy_id": "SIGNIN-01",
+      "source_file": "docs/AAHANA_50_ISOLATED_DAILY_ASSIGNMENTS_2026-12-10.md",
+      "source_line": 73,
+      "referenced_prs": [
+        {
+          "number": 463,
+          "observed_status": "open"
+        }
+      ],
+      "disposition": "open_pr_reference_not_complete",
+      "task_completion": "not_assessed",
+      "required_next_review": "Compare exact PR diff and commit against current main, then validate acceptance criteria; PR state alone never proves task completion."
+    },
+    {
+      "legacy_id": "SIGNIN-02",
+      "source_file": "docs/AAHANA_50_ISOLATED_DAILY_ASSIGNMENTS_2026-12-10.md",
+      "source_line": 74,
+      "referenced_prs": [
+        {
+          "number": 441,
+          "observed_status": "closed_unmerged"
+        }
+      ],
+      "disposition": "closed_unmerged_pr_requires_replacement_or_rejection",
+      "task_completion": "not_assessed",
+      "required_next_review": "Compare exact PR diff and commit against current main, then validate acceptance criteria; PR state alone never proves task completion."
+    },
+    {
+      "legacy_id": "CORE-06",
+      "source_file": "docs/AAHANA_NEXT_50_QUEUED_ASSIGNMENTS.md",
+      "source_line": 12,
+      "referenced_prs": [],
+      "disposition": "no_pr_reference_recorded",
+      "task_completion": "not_assessed",
+      "required_next_review": "Compare exact PR diff and commit against current main, then validate acceptance criteria; PR state alone never proves task completion."
+    },
+    {
+      "legacy_id": "CORE-07",
+      "source_file": "docs/AAHANA_NEXT_50_QUEUED_ASSIGNMENTS.md",
+      "source_line": 13,
+      "referenced_prs": [],
+      "disposition": "no_pr_reference_recorded",
+      "task_completion": "not_assessed",
+      "required_next_review": "Compare exact PR diff and commit against current main, then validate acceptance criteria; PR state alone never proves task completion."
+    },
+    {
+      "legacy_id": "CORE-08",
+      "source_file": "docs/AAHANA_NEXT_50_QUEUED_ASSIGNMENTS.md",
+      "source_line": 14,
+      "referenced_prs": [],
+      "disposition": "no_pr_reference_recorded",
+      "task_completion": "not_assessed",
+      "required_next_review": "Compare exact PR diff and commit against current main, then validate acceptance criteria; PR state alone never proves task completion."
+    },
+    {
+      "legacy_id": "CORE-09",
+      "source_file": "docs/AAHANA_NEXT_50_QUEUED_ASSIGNMENTS.md",
+      "source_line": 15,
+      "referenced_prs": [],
+      "disposition": "no_pr_reference_recorded",
+      "task_completion": "not_assessed",
+      "required_next_review": "Compare exact PR diff and commit against current main, then validate acceptance criteria; PR state alone never proves task completion."
+    },
+    {
+      "legacy_id": "CORE-10",
+      "source_file": "docs/AAHANA_NEXT_50_QUEUED_ASSIGNMENTS.md",
+      "source_line": 16,
+      "referenced_prs": [],
+      "disposition": "no_pr_reference_recorded",
+      "task_completion": "not_assessed",
+      "required_next_review": "Compare exact PR diff and commit against current main, then validate acceptance criteria; PR state alone never proves task completion."
+    },
+    {
+      "legacy_id": "CREATIVE-06",
+      "source_file": "docs/AAHANA_NEXT_50_QUEUED_ASSIGNMENTS.md",
+      "source_line": 17,
+      "referenced_prs": [],
+      "disposition": "no_pr_reference_recorded",
+      "task_completion": "not_assessed",
+      "required_next_review": "Compare exact PR diff and commit against current main, then validate acceptance criteria; PR state alone never proves task completion."
+    },
+    {
+      "legacy_id": "CREATIVE-07",
+      "source_file": "docs/AAHANA_NEXT_50_QUEUED_ASSIGNMENTS.md",
+      "source_line": 18,
+      "referenced_prs": [],
+      "disposition": "no_pr_reference_recorded",
+      "task_completion": "not_assessed",
+      "required_next_review": "Compare exact PR diff and commit against current main, then validate acceptance criteria; PR state alone never proves task completion."
+    },
+    {
+      "legacy_id": "CREATIVE-08",
+      "source_file": "docs/AAHANA_NEXT_50_QUEUED_ASSIGNMENTS.md",
+      "source_line": 19,
+      "referenced_prs": [],
+      "disposition": "no_pr_reference_recorded",
+      "task_completion": "not_assessed",
+      "required_next_review": "Compare exact PR diff and commit against current main, then validate acceptance criteria; PR state alone never proves task completion."
+    },
+    {
+      "legacy_id": "CREATIVE-09",
+      "source_file": "docs/AAHANA_NEXT_50_QUEUED_ASSIGNMENTS.md",
+      "source_line": 20,
+      "referenced_prs": [],
+      "disposition": "no_pr_reference_recorded",
+      "task_completion": "not_assessed",
+      "required_next_review": "Compare exact PR diff and commit against current main, then validate acceptance criteria; PR state alone never proves task completion."
+    },
+    {
+      "legacy_id": "CREATIVE-10",
+      "source_file": "docs/AAHANA_NEXT_50_QUEUED_ASSIGNMENTS.md",
+      "source_line": 21,
+      "referenced_prs": [],
+      "disposition": "no_pr_reference_recorded",
+      "task_completion": "not_assessed",
+      "required_next_review": "Compare exact PR diff and commit against current main, then validate acceptance criteria; PR state alone never proves task completion."
+    },
+    {
+      "legacy_id": "AGENT-06",
+      "source_file": "docs/AAHANA_NEXT_50_QUEUED_ASSIGNMENTS.md",
+      "source_line": 22,
+      "referenced_prs": [],
+      "disposition": "no_pr_reference_recorded",
+      "task_completion": "not_assessed",
+      "required_next_review": "Compare exact PR diff and commit against current main, then validate acceptance criteria; PR state alone never proves task completion."
+    },
+    {
+      "legacy_id": "AGENT-07",
+      "source_file": "docs/AAHANA_NEXT_50_QUEUED_ASSIGNMENTS.md",
+      "source_line": 23,
+      "referenced_prs": [],
+      "disposition": "no_pr_reference_recorded",
+      "task_completion": "not_assessed",
+      "required_next_review": "Compare exact PR diff and commit against current main, then validate acceptance criteria; PR state alone never proves task completion."
+    },
+    {
+      "legacy_id": "AGENT-08",
+      "source_file": "docs/AAHANA_NEXT_50_QUEUED_ASSIGNMENTS.md",
+      "source_line": 24,
+      "referenced_prs": [],
+      "disposition": "no_pr_reference_recorded",
+      "task_completion": "not_assessed",
+      "required_next_review": "Compare exact PR diff and commit against current main, then validate acceptance criteria; PR state alone never proves task completion."
+    },
+    {
+      "legacy_id": "AGENT-09",
+      "source_file": "docs/AAHANA_NEXT_50_QUEUED_ASSIGNMENTS.md",
+      "source_line": 25,
+      "referenced_prs": [],
+      "disposition": "no_pr_reference_recorded",
+      "task_completion": "not_assessed",
+      "required_next_review": "Compare exact PR diff and commit against current main, then validate acceptance criteria; PR state alone never proves task completion."
+    },
+    {
+      "legacy_id": "AGENT-10",
+      "source_file": "docs/AAHANA_NEXT_50_QUEUED_ASSIGNMENTS.md",
+      "source_line": 26,
+      "referenced_prs": [],
+      "disposition": "no_pr_reference_recorded",
+      "task_completion": "not_assessed",
+      "required_next_review": "Compare exact PR diff and commit against current main, then validate acceptance criteria; PR state alone never proves task completion."
+    },
+    {
+      "legacy_id": "FLOW-06",
+      "source_file": "docs/AAHANA_NEXT_50_QUEUED_ASSIGNMENTS.md",
+      "source_line": 27,
+      "referenced_prs": [],
+      "disposition": "no_pr_reference_recorded",
+      "task_completion": "not_assessed",
+      "required_next_review": "Compare exact PR diff and commit against current main, then validate acceptance criteria; PR state alone never proves task completion."
+    },
+    {
+      "legacy_id": "FLOW-07",
+      "source_file": "docs/AAHANA_NEXT_50_QUEUED_ASSIGNMENTS.md",
+      "source_line": 28,
+      "referenced_prs": [],
+      "disposition": "no_pr_reference_recorded",
+      "task_completion": "not_assessed",
+      "required_next_review": "Compare exact PR diff and commit against current main, then validate acceptance criteria; PR state alone never proves task completion."
+    },
+    {
+      "legacy_id": "FLOW-08",
+      "source_file": "docs/AAHANA_NEXT_50_QUEUED_ASSIGNMENTS.md",
+      "source_line": 29,
+      "referenced_prs": [],
+      "disposition": "no_pr_reference_recorded",
+      "task_completion": "not_assessed",
+      "required_next_review": "Compare exact PR diff and commit against current main, then validate acceptance criteria; PR state alone never proves task completion."
+    },
+    {
+      "legacy_id": "FLOW-09",
+      "source_file": "docs/AAHANA_NEXT_50_QUEUED_ASSIGNMENTS.md",
+      "source_line": 30,
+      "referenced_prs": [],
+      "disposition": "no_pr_reference_recorded",
+      "task_completion": "not_assessed",
+      "required_next_review": "Compare exact PR diff and commit against current main, then validate acceptance criteria; PR state alone never proves task completion."
+    },
+    {
+      "legacy_id": "FLOW-10",
+      "source_file": "docs/AAHANA_NEXT_50_QUEUED_ASSIGNMENTS.md",
+      "source_line": 31,
+      "referenced_prs": [],
+      "disposition": "no_pr_reference_recorded",
+      "task_completion": "not_assessed",
+      "required_next_review": "Compare exact PR diff and commit against current main, then validate acceptance criteria; PR state alone never proves task completion."
+    },
+    {
+      "legacy_id": "SHIELD-06",
+      "source_file": "docs/AAHANA_NEXT_50_QUEUED_ASSIGNMENTS.md",
+      "source_line": 32,
+      "referenced_prs": [],
+      "disposition": "no_pr_reference_recorded",
+      "task_completion": "not_assessed",
+      "required_next_review": "Compare exact PR diff and commit against current main, then validate acceptance criteria; PR state alone never proves task completion."
+    },
+    {
+      "legacy_id": "SHIELD-07",
+      "source_file": "docs/AAHANA_NEXT_50_QUEUED_ASSIGNMENTS.md",
+      "source_line": 33,
+      "referenced_prs": [],
+      "disposition": "no_pr_reference_recorded",
+      "task_completion": "not_assessed",
+      "required_next_review": "Compare exact PR diff and commit against current main, then validate acceptance criteria; PR state alone never proves task completion."
+    },
+    {
+      "legacy_id": "SHIELD-08",
+      "source_file": "docs/AAHANA_NEXT_50_QUEUED_ASSIGNMENTS.md",
+      "source_line": 34,
+      "referenced_prs": [],
+      "disposition": "no_pr_reference_recorded",
+      "task_completion": "not_assessed",
+      "required_next_review": "Compare exact PR diff and commit against current main, then validate acceptance criteria; PR state alone never proves task completion."
+    },
+    {
+      "legacy_id": "SHIELD-09",
+      "source_file": "docs/AAHANA_NEXT_50_QUEUED_ASSIGNMENTS.md",
+      "source_line": 35,
+      "referenced_prs": [],
+      "disposition": "no_pr_reference_recorded",
+      "task_completion": "not_assessed",
+      "required_next_review": "Compare exact PR diff and commit against current main, then validate acceptance criteria; PR state alone never proves task completion."
+    },
+    {
+      "legacy_id": "SHIELD-10",
+      "source_file": "docs/AAHANA_NEXT_50_QUEUED_ASSIGNMENTS.md",
+      "source_line": 36,
+      "referenced_prs": [],
+      "disposition": "no_pr_reference_recorded",
+      "task_completion": "not_assessed",
+      "required_next_review": "Compare exact PR diff and commit against current main, then validate acceptance criteria; PR state alone never proves task completion."
+    },
+    {
+      "legacy_id": "FILES-06",
+      "source_file": "docs/AAHANA_NEXT_50_QUEUED_ASSIGNMENTS.md",
+      "source_line": 37,
+      "referenced_prs": [],
+      "disposition": "no_pr_reference_recorded",
+      "task_completion": "not_assessed",
+      "required_next_review": "Compare exact PR diff and commit against current main, then validate acceptance criteria; PR state alone never proves task completion."
+    },
+    {
+      "legacy_id": "FILES-07",
+      "source_file": "docs/AAHANA_NEXT_50_QUEUED_ASSIGNMENTS.md",
+      "source_line": 38,
+      "referenced_prs": [],
+      "disposition": "no_pr_reference_recorded",
+      "task_completion": "not_assessed",
+      "required_next_review": "Compare exact PR diff and commit against current main, then validate acceptance criteria; PR state alone never proves task completion."
+    },
+    {
+      "legacy_id": "FILES-08",
+      "source_file": "docs/AAHANA_NEXT_50_QUEUED_ASSIGNMENTS.md",
+      "source_line": 39,
+      "referenced_prs": [],
+      "disposition": "no_pr_reference_recorded",
+      "task_completion": "not_assessed",
+      "required_next_review": "Compare exact PR diff and commit against current main, then validate acceptance criteria; PR state alone never proves task completion."
+    },
+    {
+      "legacy_id": "FILES-09",
+      "source_file": "docs/AAHANA_NEXT_50_QUEUED_ASSIGNMENTS.md",
+      "source_line": 40,
+      "referenced_prs": [],
+      "disposition": "no_pr_reference_recorded",
+      "task_completion": "not_assessed",
+      "required_next_review": "Compare exact PR diff and commit against current main, then validate acceptance criteria; PR state alone never proves task completion."
+    },
+    {
+      "legacy_id": "FILES-10",
+      "source_file": "docs/AAHANA_NEXT_50_QUEUED_ASSIGNMENTS.md",
+      "source_line": 41,
+      "referenced_prs": [],
+      "disposition": "no_pr_reference_recorded",
+      "task_completion": "not_assessed",
+      "required_next_review": "Compare exact PR diff and commit against current main, then validate acceptance criteria; PR state alone never proves task completion."
+    },
+    {
+      "legacy_id": "VOICE-06",
+      "source_file": "docs/AAHANA_NEXT_50_QUEUED_ASSIGNMENTS.md",
+      "source_line": 42,
+      "referenced_prs": [],
+      "disposition": "no_pr_reference_recorded",
+      "task_completion": "not_assessed",
+      "required_next_review": "Compare exact PR diff and commit against current main, then validate acceptance criteria; PR state alone never proves task completion."
+    },
+    {
+      "legacy_id": "VOICE-07",
+      "source_file": "docs/AAHANA_NEXT_50_QUEUED_ASSIGNMENTS.md",
+      "source_line": 43,
+      "referenced_prs": [],
+      "disposition": "no_pr_reference_recorded",
+      "task_completion": "not_assessed",
+      "required_next_review": "Compare exact PR diff and commit against current main, then validate acceptance criteria; PR state alone never proves task completion."
+    },
+    {
+      "legacy_id": "VOICE-08",
+      "source_file": "docs/AAHANA_NEXT_50_QUEUED_ASSIGNMENTS.md",
+      "source_line": 44,
+      "referenced_prs": [],
+      "disposition": "no_pr_reference_recorded",
+      "task_completion": "not_assessed",
+      "required_next_review": "Compare exact PR diff and commit against current main, then validate acceptance criteria; PR state alone never proves task completion."
+    },
+    {
+      "legacy_id": "VOICE-09",
+      "source_file": "docs/AAHANA_NEXT_50_QUEUED_ASSIGNMENTS.md",
+      "source_line": 45,
+      "referenced_prs": [],
+      "disposition": "no_pr_reference_recorded",
+      "task_completion": "not_assessed",
+      "required_next_review": "Compare exact PR diff and commit against current main, then validate acceptance criteria; PR state alone never proves task completion."
+    },
+    {
+      "legacy_id": "VOICE-10",
+      "source_file": "docs/AAHANA_NEXT_50_QUEUED_ASSIGNMENTS.md",
+      "source_line": 46,
+      "referenced_prs": [],
+      "disposition": "no_pr_reference_recorded",
+      "task_completion": "not_assessed",
+      "required_next_review": "Compare exact PR diff and commit against current main, then validate acceptance criteria; PR state alone never proves task completion."
+    },
+    {
+      "legacy_id": "ASSIST-06",
+      "source_file": "docs/AAHANA_NEXT_50_QUEUED_ASSIGNMENTS.md",
+      "source_line": 47,
+      "referenced_prs": [],
+      "disposition": "no_pr_reference_recorded",
+      "task_completion": "not_assessed",
+      "required_next_review": "Compare exact PR diff and commit against current main, then validate acceptance criteria; PR state alone never proves task completion."
+    },
+    {
+      "legacy_id": "ASSIST-07",
+      "source_file": "docs/AAHANA_NEXT_50_QUEUED_ASSIGNMENTS.md",
+      "source_line": 48,
+      "referenced_prs": [],
+      "disposition": "no_pr_reference_recorded",
+      "task_completion": "not_assessed",
+      "required_next_review": "Compare exact PR diff and commit against current main, then validate acceptance criteria; PR state alone never proves task completion."
+    },
+    {
+      "legacy_id": "ASSIST-08",
+      "source_file": "docs/AAHANA_NEXT_50_QUEUED_ASSIGNMENTS.md",
+      "source_line": 49,
+      "referenced_prs": [],
+      "disposition": "no_pr_reference_recorded",
+      "task_completion": "not_assessed",
+      "required_next_review": "Compare exact PR diff and commit against current main, then validate acceptance criteria; PR state alone never proves task completion."
+    },
+    {
+      "legacy_id": "ASSIST-09",
+      "source_file": "docs/AAHANA_NEXT_50_QUEUED_ASSIGNMENTS.md",
+      "source_line": 50,
+      "referenced_prs": [],
+      "disposition": "no_pr_reference_recorded",
+      "task_completion": "not_assessed",
+      "required_next_review": "Compare exact PR diff and commit against current main, then validate acceptance criteria; PR state alone never proves task completion."
+    },
+    {
+      "legacy_id": "ASSIST-10",
+      "source_file": "docs/AAHANA_NEXT_50_QUEUED_ASSIGNMENTS.md",
+      "source_line": 51,
+      "referenced_prs": [],
+      "disposition": "no_pr_reference_recorded",
+      "task_completion": "not_assessed",
+      "required_next_review": "Compare exact PR diff and commit against current main, then validate acceptance criteria; PR state alone never proves task completion."
+    },
+    {
+      "legacy_id": "UNIVERSE-06",
+      "source_file": "docs/AAHANA_NEXT_50_QUEUED_ASSIGNMENTS.md",
+      "source_line": 52,
+      "referenced_prs": [],
+      "disposition": "no_pr_reference_recorded",
+      "task_completion": "not_assessed",
+      "required_next_review": "Compare exact PR diff and commit against current main, then validate acceptance criteria; PR state alone never proves task completion."
+    },
+    {
+      "legacy_id": "UNIVERSE-07",
+      "source_file": "docs/AAHANA_NEXT_50_QUEUED_ASSIGNMENTS.md",
+      "source_line": 53,
+      "referenced_prs": [],
+      "disposition": "no_pr_reference_recorded",
+      "task_completion": "not_assessed",
+      "required_next_review": "Compare exact PR diff and commit against current main, then validate acceptance criteria; PR state alone never proves task completion."
+    },
+    {
+      "legacy_id": "UNIVERSE-08",
+      "source_file": "docs/AAHANA_NEXT_50_QUEUED_ASSIGNMENTS.md",
+      "source_line": 54,
+      "referenced_prs": [],
+      "disposition": "no_pr_reference_recorded",
+      "task_completion": "not_assessed",
+      "required_next_review": "Compare exact PR diff and commit against current main, then validate acceptance criteria; PR state alone never proves task completion."
+    },
+    {
+      "legacy_id": "UNIVERSE-09",
+      "source_file": "docs/AAHANA_NEXT_50_QUEUED_ASSIGNMENTS.md",
+      "source_line": 55,
+      "referenced_prs": [],
+      "disposition": "no_pr_reference_recorded",
+      "task_completion": "not_assessed",
+      "required_next_review": "Compare exact PR diff and commit against current main, then validate acceptance criteria; PR state alone never proves task completion."
+    },
+    {
+      "legacy_id": "UNIVERSE-10",
+      "source_file": "docs/AAHANA_NEXT_50_QUEUED_ASSIGNMENTS.md",
+      "source_line": 56,
+      "referenced_prs": [],
+      "disposition": "no_pr_reference_recorded",
+      "task_completion": "not_assessed",
+      "required_next_review": "Compare exact PR diff and commit against current main, then validate acceptance criteria; PR state alone never proves task completion."
+    },
+    {
+      "legacy_id": "SIGNIN-06",
+      "source_file": "docs/AAHANA_NEXT_50_QUEUED_ASSIGNMENTS.md",
+      "source_line": 57,
+      "referenced_prs": [],
+      "disposition": "no_pr_reference_recorded",
+      "task_completion": "not_assessed",
+      "required_next_review": "Compare exact PR diff and commit against current main, then validate acceptance criteria; PR state alone never proves task completion."
+    },
+    {
+      "legacy_id": "SIGNIN-07",
+      "source_file": "docs/AAHANA_NEXT_50_QUEUED_ASSIGNMENTS.md",
+      "source_line": 58,
+      "referenced_prs": [],
+      "disposition": "no_pr_reference_recorded",
+      "task_completion": "not_assessed",
+      "required_next_review": "Compare exact PR diff and commit against current main, then validate acceptance criteria; PR state alone never proves task completion."
+    },
+    {
+      "legacy_id": "SIGNIN-08",
+      "source_file": "docs/AAHANA_NEXT_50_QUEUED_ASSIGNMENTS.md",
+      "source_line": 59,
+      "referenced_prs": [],
+      "disposition": "no_pr_reference_recorded",
+      "task_completion": "not_assessed",
+      "required_next_review": "Compare exact PR diff and commit against current main, then validate acceptance criteria; PR state alone never proves task completion."
+    },
+    {
+      "legacy_id": "SIGNIN-09",
+      "source_file": "docs/AAHANA_NEXT_50_QUEUED_ASSIGNMENTS.md",
+      "source_line": 60,
+      "referenced_prs": [],
+      "disposition": "no_pr_reference_recorded",
+      "task_completion": "not_assessed",
+      "required_next_review": "Compare exact PR diff and commit against current main, then validate acceptance criteria; PR state alone never proves task completion."
+    },
+    {
+      "legacy_id": "SIGNIN-10",
+      "source_file": "docs/AAHANA_NEXT_50_QUEUED_ASSIGNMENTS.md",
+      "source_line": 61,
+      "referenced_prs": [],
+      "disposition": "no_pr_reference_recorded",
+      "task_completion": "not_assessed",
+      "required_next_review": "Compare exact PR diff and commit against current main, then validate acceptance criteria; PR state alone never proves task completion."
+    }
+  ]
+}
