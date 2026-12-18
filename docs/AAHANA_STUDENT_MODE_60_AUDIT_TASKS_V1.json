@@ -1,0 +1,1213 @@
+{
+  "schema_version": 1,
+  "ledger_status": "student_mode_audit_tranche_proposed",
+  "source_main_sha": "131882918961a540619d85d4ba5f5bf9f13c6062",
+  "task_count": 60,
+  "allocation_role": "The protected Student Mode allocation within the approved 500-task programme; these are planned tasks, not completed work.",
+  "protection_policy": "This tranche is test/audit-only. It does not authorize changes to Student Mode runtime UI, navigation, routes, prompts, learning content, data schemas, persistence behavior or visual design.",
+  "workstream": "Student Mode",
+  "records": [
+    {
+      "task_id": "STUDENT-500-001",
+      "workstream": "Student Mode",
+      "area": "catalogue-and-studio",
+      "title": "Catalogue integrity",
+      "task_type": "audit_or_test",
+      "priority": "P1",
+      "status": "planned",
+      "source_paths": [
+        "src/lib/learning/learning-catalog.js"
+      ],
+      "acceptance_criteria": "Assert every catalogue subject has a non-empty stable label and belongs to exactly one declared category; report duplicates.",
+      "dependencies": [],
+      "conflict_key": "student-mode:catalogue-and-studio:001",
+      "protected_scope": "No runtime UI, navigation, route, prompt, learner-data schema, persistence behavior or Student Mode visual changes without separate explicit approval. Add isolated tests/audit evidence only.",
+      "evidence_required": "Exact-head test output or a dated audit record naming inspected files, scenarios, result and any blocker.",
+      "completion_evidence": null,
+      "blocker": null,
+      "next_action": "Inspect the current implementation and add the narrowest isolated regression test or documented audit evidence."
+    },
+    {
+      "task_id": "STUDENT-500-002",
+      "workstream": "Student Mode",
+      "area": "catalogue-and-studio",
+      "title": "Category coverage",
+      "task_type": "audit_or_test",
+      "priority": "P1",
+      "status": "planned",
+      "source_paths": [
+        "src/lib/learning/learning-catalog.js"
+      ],
+      "acceptance_criteria": "Assert category IDs are unique and every subject reference resolves to a catalogue entry.",
+      "dependencies": [],
+      "conflict_key": "student-mode:catalogue-and-studio:002",
+      "protected_scope": "No runtime UI, navigation, route, prompt, learner-data schema, persistence behavior or Student Mode visual changes without separate explicit approval. Add isolated tests/audit evidence only.",
+      "evidence_required": "Exact-head test output or a dated audit record naming inspected files, scenarios, result and any blocker.",
+      "completion_evidence": null,
+      "blocker": null,
+      "next_action": "Inspect the current implementation and add the narrowest isolated regression test or documented audit evidence."
+    },
+    {
+      "task_id": "STUDENT-500-003",
+      "workstream": "Student Mode",
+      "area": "catalogue-and-studio",
+      "title": "Subject normalization",
+      "task_type": "audit_or_test",
+      "priority": "P1",
+      "status": "planned",
+      "source_paths": [
+        "src/lib/learning/learning-memory.js"
+      ],
+      "acceptance_criteria": "Test NFKC normalization, whitespace collapse, non-string rejection and the 80-character subject bound.",
+      "dependencies": [],
+      "conflict_key": "student-mode:catalogue-and-studio:003",
+      "protected_scope": "No runtime UI, navigation, route, prompt, learner-data schema, persistence behavior or Student Mode visual changes without separate explicit approval. Add isolated tests/audit evidence only.",
+      "evidence_required": "Exact-head test output or a dated audit record naming inspected files, scenarios, result and any blocker.",
+      "completion_evidence": null,
+      "blocker": null,
+      "next_action": "Inspect the current implementation and add the narrowest isolated regression test or documented audit evidence."
+    },
+    {
+      "task_id": "STUDENT-500-004",
+      "workstream": "Student Mode",
+      "area": "catalogue-and-studio",
+      "title": "Grade-band coverage",
+      "task_type": "audit_or_test",
+      "priority": "P1",
+      "status": "planned",
+      "source_paths": [
+        "src/app/learn/learning-studio.jsx"
+      ],
+      "acceptance_criteria": "Assert all ten declared grade-band choices remain present with unique IDs and non-empty labels.",
+      "dependencies": [],
+      "conflict_key": "student-mode:catalogue-and-studio:004",
+      "protected_scope": "No runtime UI, navigation, route, prompt, learner-data schema, persistence behavior or Student Mode visual changes without separate explicit approval. Add isolated tests/audit evidence only.",
+      "evidence_required": "Exact-head test output or a dated audit record naming inspected files, scenarios, result and any blocker.",
+      "completion_evidence": null,
+      "blocker": null,
+      "next_action": "Inspect the current implementation and add the narrowest isolated regression test or documented audit evidence."
+    },
+    {
+      "task_id": "STUDENT-500-005",
+      "workstream": "Student Mode",
+      "area": "catalogue-and-studio",
+      "title": "Curriculum choices",
+      "task_type": "audit_or_test",
+      "priority": "P1",
+      "status": "planned",
+      "source_paths": [
+        "src/app/learn/learning-studio.jsx"
+      ],
+      "acceptance_criteria": "Assert curriculum choices remain unique and include the supported Indian and international options.",
+      "dependencies": [],
+      "conflict_key": "student-mode:catalogue-and-studio:005",
+      "protected_scope": "No runtime UI, navigation, route, prompt, learner-data schema, persistence behavior or Student Mode visual changes without separate explicit approval. Add isolated tests/audit evidence only.",
+      "evidence_required": "Exact-head test output or a dated audit record naming inspected files, scenarios, result and any blocker.",
+      "completion_evidence": null,
+      "blocker": null,
+      "next_action": "Inspect the current implementation and add the narrowest isolated regression test or documented audit evidence."
+    },
+    {
+      "task_id": "STUDENT-500-006",
+      "workstream": "Student Mode",
+      "area": "catalogue-and-studio",
+      "title": "Learning-mode coverage",
+      "task_type": "audit_or_test",
+      "priority": "P1",
+      "status": "planned",
+      "source_paths": [
+        "src/app/learn/learning-studio.jsx"
+      ],
+      "acceptance_criteria": "Assert all six learning modes retain unique IDs, titles, descriptions and non-empty teaching prompts.",
+      "dependencies": [],
+      "conflict_key": "student-mode:catalogue-and-studio:006",
+      "protected_scope": "No runtime UI, navigation, route, prompt, learner-data schema, persistence behavior or Student Mode visual changes without separate explicit approval. Add isolated tests/audit evidence only.",
+      "evidence_required": "Exact-head test output or a dated audit record naming inspected files, scenarios, result and any blocker.",
+      "completion_evidence": null,
+      "blocker": null,
+      "next_action": "Inspect the current implementation and add the narrowest isolated regression test or documented audit evidence."
+    },
+    {
+      "task_id": "STUDENT-500-007",
+      "workstream": "Student Mode",
+      "area": "catalogue-and-studio",
+      "title": "Mode prompt safety",
+      "task_type": "audit_or_test",
+      "priority": "P1",
+      "status": "planned",
+      "source_paths": [
+        "src/app/learn/learning-studio.jsx"
+      ],
+      "acceptance_criteria": "Test that experiment-mode instructions include practical safety precautions and a safe thought-experiment fallback.",
+      "dependencies": [],
+      "conflict_key": "student-mode:catalogue-and-studio:007",
+      "protected_scope": "No runtime UI, navigation, route, prompt, learner-data schema, persistence behavior or Student Mode visual changes without separate explicit approval. Add isolated tests/audit evidence only.",
+      "evidence_required": "Exact-head test output or a dated audit record naming inspected files, scenarios, result and any blocker.",
+      "completion_evidence": null,
+      "blocker": null,
+      "next_action": "Inspect the current implementation and add the narrowest isolated regression test or documented audit evidence."
+    },
+    {
+      "task_id": "STUDENT-500-008",
+      "workstream": "Student Mode",
+      "area": "catalogue-and-studio",
+      "title": "Profile input bounds",
+      "task_type": "audit_or_test",
+      "priority": "P1",
+      "status": "planned",
+      "source_paths": [
+        "src/app/learn/learning-studio.jsx"
+      ],
+      "acceptance_criteria": "Audit learner profile submission for bounded fields and ensure arbitrary profile text is not copied into progress telemetry.",
+      "dependencies": [],
+      "conflict_key": "student-mode:catalogue-and-studio:008",
+      "protected_scope": "No runtime UI, navigation, route, prompt, learner-data schema, persistence behavior or Student Mode visual changes without separate explicit approval. Add isolated tests/audit evidence only.",
+      "evidence_required": "Exact-head test output or a dated audit record naming inspected files, scenarios, result and any blocker.",
+      "completion_evidence": null,
+      "blocker": null,
+      "next_action": "Inspect the current implementation and add the narrowest isolated regression test or documented audit evidence."
+    },
+    {
+      "task_id": "STUDENT-500-009",
+      "workstream": "Student Mode",
+      "area": "catalogue-and-studio",
+      "title": "Studio loading state",
+      "task_type": "audit_or_test",
+      "priority": "P1",
+      "status": "planned",
+      "source_paths": [
+        "src/app/learn/learning-studio.jsx"
+      ],
+      "acceptance_criteria": "Verify the dynamically loaded 3D module exposes an accessible status message while loading.",
+      "dependencies": [],
+      "conflict_key": "student-mode:catalogue-and-studio:009",
+      "protected_scope": "No runtime UI, navigation, route, prompt, learner-data schema, persistence behavior or Student Mode visual changes without separate explicit approval. Add isolated tests/audit evidence only.",
+      "evidence_required": "Exact-head test output or a dated audit record naming inspected files, scenarios, result and any blocker.",
+      "completion_evidence": null,
+      "blocker": null,
+      "next_action": "Inspect the current implementation and add the narrowest isolated regression test or documented audit evidence."
+    },
+    {
+      "task_id": "STUDENT-500-010",
+      "workstream": "Student Mode",
+      "area": "catalogue-and-studio",
+      "title": "Studio error recovery",
+      "task_type": "audit_or_test",
+      "priority": "P1",
+      "status": "planned",
+      "source_paths": [
+        "src/app/learn/learning-studio.jsx"
+      ],
+      "acceptance_criteria": "Add a scoped test proving a failed optional 3D module load leaves the text lesson and quiz route usable.",
+      "dependencies": [],
+      "conflict_key": "student-mode:catalogue-and-studio:010",
+      "protected_scope": "No runtime UI, navigation, route, prompt, learner-data schema, persistence behavior or Student Mode visual changes without separate explicit approval. Add isolated tests/audit evidence only.",
+      "evidence_required": "Exact-head test output or a dated audit record naming inspected files, scenarios, result and any blocker.",
+      "completion_evidence": null,
+      "blocker": null,
+      "next_action": "Inspect the current implementation and add the narrowest isolated regression test or documented audit evidence."
+    },
+    {
+      "task_id": "STUDENT-500-011",
+      "workstream": "Student Mode",
+      "area": "lesson-renderer",
+      "title": "Lesson envelope",
+      "task_type": "audit_or_test",
+      "priority": "P1",
+      "status": "planned",
+      "source_paths": [
+        "src/app/learn/animated-lesson.jsx"
+      ],
+      "acceptance_criteria": "Test rejection of malformed JSON, wrong lesson type, missing title and scene counts outside 2–6.",
+      "dependencies": [],
+      "conflict_key": "student-mode:lesson-renderer:011",
+      "protected_scope": "No runtime UI, navigation, route, prompt, learner-data schema, persistence behavior or Student Mode visual changes without separate explicit approval. Add isolated tests/audit evidence only.",
+      "evidence_required": "Exact-head test output or a dated audit record naming inspected files, scenarios, result and any blocker.",
+      "completion_evidence": null,
+      "blocker": null,
+      "next_action": "Inspect the current implementation and add the narrowest isolated regression test or documented audit evidence."
+    },
+    {
+      "task_id": "STUDENT-500-012",
+      "workstream": "Student Mode",
+      "area": "lesson-renderer",
+      "title": "Scene completeness",
+      "task_type": "audit_or_test",
+      "priority": "P1",
+      "status": "planned",
+      "source_paths": [
+        "src/app/learn/animated-lesson.jsx"
+      ],
+      "acceptance_criteria": "Test each required scene field and reject a scene when caption, narration, action or challenge is absent.",
+      "dependencies": [],
+      "conflict_key": "student-mode:lesson-renderer:012",
+      "protected_scope": "No runtime UI, navigation, route, prompt, learner-data schema, persistence behavior or Student Mode visual changes without separate explicit approval. Add isolated tests/audit evidence only.",
+      "evidence_required": "Exact-head test output or a dated audit record naming inspected files, scenarios, result and any blocker.",
+      "completion_evidence": null,
+      "blocker": null,
+      "next_action": "Inspect the current implementation and add the narrowest isolated regression test or documented audit evidence."
+    },
+    {
+      "task_id": "STUDENT-500-013",
+      "workstream": "Student Mode",
+      "area": "lesson-renderer",
+      "title": "Caption bounds",
+      "task_type": "audit_or_test",
+      "priority": "P1",
+      "status": "planned",
+      "source_paths": [
+        "src/app/learn/animated-lesson.jsx"
+      ],
+      "acceptance_criteria": "Test caption trimming and the 120-character ceiling at boundary and over-boundary values.",
+      "dependencies": [],
+      "conflict_key": "student-mode:lesson-renderer:013",
+      "protected_scope": "No runtime UI, navigation, route, prompt, learner-data schema, persistence behavior or Student Mode visual changes without separate explicit approval. Add isolated tests/audit evidence only.",
+      "evidence_required": "Exact-head test output or a dated audit record naming inspected files, scenarios, result and any blocker.",
+      "completion_evidence": null,
+      "blocker": null,
+      "next_action": "Inspect the current implementation and add the narrowest isolated regression test or documented audit evidence."
+    },
+    {
+      "task_id": "STUDENT-500-014",
+      "workstream": "Student Mode",
+      "area": "lesson-renderer",
+      "title": "Narration bounds",
+      "task_type": "audit_or_test",
+      "priority": "P1",
+      "status": "planned",
+      "source_paths": [
+        "src/app/learn/animated-lesson.jsx"
+      ],
+      "acceptance_criteria": "Test narration length at 1,200 characters and reject 1,201 characters.",
+      "dependencies": [],
+      "conflict_key": "student-mode:lesson-renderer:014",
+      "protected_scope": "No runtime UI, navigation, route, prompt, learner-data schema, persistence behavior or Student Mode visual changes without separate explicit approval. Add isolated tests/audit evidence only.",
+      "evidence_required": "Exact-head test output or a dated audit record naming inspected files, scenarios, result and any blocker.",
+      "completion_evidence": null,
+      "blocker": null,
+      "next_action": "Inspect the current implementation and add the narrowest isolated regression test or documented audit evidence."
+    },
+    {
+      "task_id": "STUDENT-500-015",
+      "workstream": "Student Mode",
+      "area": "lesson-renderer",
+      "title": "Visual allowlist",
+      "task_type": "audit_or_test",
+      "priority": "P1",
+      "status": "planned",
+      "source_paths": [
+        "src/app/learn/animated-lesson.jsx"
+      ],
+      "acceptance_criteria": "Test that supported visual types pass and unknown or case-mutated visual identifiers fail closed.",
+      "dependencies": [],
+      "conflict_key": "student-mode:lesson-renderer:015",
+      "protected_scope": "No runtime UI, navigation, route, prompt, learner-data schema, persistence behavior or Student Mode visual changes without separate explicit approval. Add isolated tests/audit evidence only.",
+      "evidence_required": "Exact-head test output or a dated audit record naming inspected files, scenarios, result and any blocker.",
+      "completion_evidence": null,
+      "blocker": null,
+      "next_action": "Inspect the current implementation and add the narrowest isolated regression test or documented audit evidence."
+    },
+    {
+      "task_id": "STUDENT-500-016",
+      "workstream": "Student Mode",
+      "area": "lesson-renderer",
+      "title": "Visual data bounds",
+      "task_type": "audit_or_test",
+      "priority": "P1",
+      "status": "planned",
+      "source_paths": [
+        "src/app/learn/animated-lesson.jsx"
+      ],
+      "acceptance_criteria": "Test label, value, unit, comparison and progress type/range validation including progress below 0 and above 100.",
+      "dependencies": [],
+      "conflict_key": "student-mode:lesson-renderer:016",
+      "protected_scope": "No runtime UI, navigation, route, prompt, learner-data schema, persistence behavior or Student Mode visual changes without separate explicit approval. Add isolated tests/audit evidence only.",
+      "evidence_required": "Exact-head test output or a dated audit record naming inspected files, scenarios, result and any blocker.",
+      "completion_evidence": null,
+      "blocker": null,
+      "next_action": "Inspect the current implementation and add the narrowest isolated regression test or documented audit evidence."
+    },
+    {
+      "task_id": "STUDENT-500-017",
+      "workstream": "Student Mode",
+      "area": "lesson-renderer",
+      "title": "Support visual distinction",
+      "task_type": "audit_or_test",
+      "priority": "P1",
+      "status": "planned",
+      "source_paths": [
+        "src/app/learn/animated-lesson.jsx"
+      ],
+      "acceptance_criteria": "Test that each scene's support visual is allowlisted and differs from its primary visual.",
+      "dependencies": [],
+      "conflict_key": "student-mode:lesson-renderer:017",
+      "protected_scope": "No runtime UI, navigation, route, prompt, learner-data schema, persistence behavior or Student Mode visual changes without separate explicit approval. Add isolated tests/audit evidence only.",
+      "evidence_required": "Exact-head test output or a dated audit record naming inspected files, scenarios, result and any blocker.",
+      "completion_evidence": null,
+      "blocker": null,
+      "next_action": "Inspect the current implementation and add the narrowest isolated regression test or documented audit evidence."
+    },
+    {
+      "task_id": "STUDENT-500-018",
+      "workstream": "Student Mode",
+      "area": "lesson-renderer",
+      "title": "Challenge options",
+      "task_type": "audit_or_test",
+      "priority": "P1",
+      "status": "planned",
+      "source_paths": [
+        "src/app/learn/animated-lesson.jsx"
+      ],
+      "acceptance_criteria": "Test exactly three non-empty distinct options and reject duplicate or oversized options.",
+      "dependencies": [],
+      "conflict_key": "student-mode:lesson-renderer:018",
+      "protected_scope": "No runtime UI, navigation, route, prompt, learner-data schema, persistence behavior or Student Mode visual changes without separate explicit approval. Add isolated tests/audit evidence only.",
+      "evidence_required": "Exact-head test output or a dated audit record naming inspected files, scenarios, result and any blocker.",
+      "completion_evidence": null,
+      "blocker": null,
+      "next_action": "Inspect the current implementation and add the narrowest isolated regression test or documented audit evidence."
+    },
+    {
+      "task_id": "STUDENT-500-019",
+      "workstream": "Student Mode",
+      "area": "lesson-renderer",
+      "title": "Challenge answer index",
+      "task_type": "audit_or_test",
+      "priority": "P1",
+      "status": "planned",
+      "source_paths": [
+        "src/app/learn/animated-lesson.jsx"
+      ],
+      "acceptance_criteria": "Test correctIndex accepts only integer indices 0–2 and rejects negative, fractional and out-of-range values.",
+      "dependencies": [],
+      "conflict_key": "student-mode:lesson-renderer:019",
+      "protected_scope": "No runtime UI, navigation, route, prompt, learner-data schema, persistence behavior or Student Mode visual changes without separate explicit approval. Add isolated tests/audit evidence only.",
+      "evidence_required": "Exact-head test output or a dated audit record naming inspected files, scenarios, result and any blocker.",
+      "completion_evidence": null,
+      "blocker": null,
+      "next_action": "Inspect the current implementation and add the narrowest isolated regression test or documented audit evidence."
+    },
+    {
+      "task_id": "STUDENT-500-020",
+      "workstream": "Student Mode",
+      "area": "lesson-renderer",
+      "title": "Hint and explanation limits",
+      "task_type": "audit_or_test",
+      "priority": "P1",
+      "status": "planned",
+      "source_paths": [
+        "src/app/learn/animated-lesson.jsx"
+      ],
+      "acceptance_criteria": "Test both hints, fallback hint and explanation are required, non-empty and within their individual limits.",
+      "dependencies": [],
+      "conflict_key": "student-mode:lesson-renderer:020",
+      "protected_scope": "No runtime UI, navigation, route, prompt, learner-data schema, persistence behavior or Student Mode visual changes without separate explicit approval. Add isolated tests/audit evidence only.",
+      "evidence_required": "Exact-head test output or a dated audit record naming inspected files, scenarios, result and any blocker.",
+      "completion_evidence": null,
+      "blocker": null,
+      "next_action": "Inspect the current implementation and add the narrowest isolated regression test or documented audit evidence."
+    },
+    {
+      "task_id": "STUDENT-500-021",
+      "workstream": "Student Mode",
+      "area": "quiz-policy-and-interaction",
+      "title": "Quiz envelope",
+      "task_type": "audit_or_test",
+      "priority": "P1",
+      "status": "planned",
+      "source_paths": [
+        "src/lib/learning/quiz-bank-policy.mjs"
+      ],
+      "acceptance_criteria": "Test wrong type, arrays, null, missing questions and question counts below 10 or above 20.",
+      "dependencies": [],
+      "conflict_key": "student-mode:quiz-policy-and-interaction:021",
+      "protected_scope": "No runtime UI, navigation, route, prompt, learner-data schema, persistence behavior or Student Mode visual changes without separate explicit approval. Add isolated tests/audit evidence only.",
+      "evidence_required": "Exact-head test output or a dated audit record naming inspected files, scenarios, result and any blocker.",
+      "completion_evidence": null,
+      "blocker": null,
+      "next_action": "Inspect the current implementation and add the narrowest isolated regression test or documented audit evidence."
+    },
+    {
+      "task_id": "STUDENT-500-022",
+      "workstream": "Student Mode",
+      "area": "quiz-policy-and-interaction",
+      "title": "Question stem bounds",
+      "task_type": "audit_or_test",
+      "priority": "P1",
+      "status": "planned",
+      "source_paths": [
+        "src/lib/learning/quiz-bank-policy.mjs"
+      ],
+      "acceptance_criteria": "Test minimum non-empty question stem and 500-character maximum without silent acceptance of overlong input.",
+      "dependencies": [],
+      "conflict_key": "student-mode:quiz-policy-and-interaction:022",
+      "protected_scope": "No runtime UI, navigation, route, prompt, learner-data schema, persistence behavior or Student Mode visual changes without separate explicit approval. Add isolated tests/audit evidence only.",
+      "evidence_required": "Exact-head test output or a dated audit record naming inspected files, scenarios, result and any blocker.",
+      "completion_evidence": null,
+      "blocker": null,
+      "next_action": "Inspect the current implementation and add the narrowest isolated regression test or documented audit evidence."
+    },
+    {
+      "task_id": "STUDENT-500-023",
+      "workstream": "Student Mode",
+      "area": "quiz-policy-and-interaction",
+      "title": "Duplicate question stems",
+      "task_type": "audit_or_test",
+      "priority": "P1",
+      "status": "planned",
+      "source_paths": [
+        "src/lib/learning/quiz-bank-policy.mjs"
+      ],
+      "acceptance_criteria": "Test duplicate detection after Unicode normalization, case folding and punctuation normalization.",
+      "dependencies": [],
+      "conflict_key": "student-mode:quiz-policy-and-interaction:023",
+      "protected_scope": "No runtime UI, navigation, route, prompt, learner-data schema, persistence behavior or Student Mode visual changes without separate explicit approval. Add isolated tests/audit evidence only.",
+      "evidence_required": "Exact-head test output or a dated audit record naming inspected files, scenarios, result and any blocker.",
+      "completion_evidence": null,
+      "blocker": null,
+      "next_action": "Inspect the current implementation and add the narrowest isolated regression test or documented audit evidence."
+    },
+    {
+      "task_id": "STUDENT-500-024",
+      "workstream": "Student Mode",
+      "area": "quiz-policy-and-interaction",
+      "title": "Option cardinality",
+      "task_type": "audit_or_test",
+      "priority": "P1",
+      "status": "planned",
+      "source_paths": [
+        "src/lib/learning/quiz-bank-policy.mjs"
+      ],
+      "acceptance_criteria": "Test exactly four distinct non-empty options and reject duplicate options after normalization.",
+      "dependencies": [],
+      "conflict_key": "student-mode:quiz-policy-and-interaction:024",
+      "protected_scope": "No runtime UI, navigation, route, prompt, learner-data schema, persistence behavior or Student Mode visual changes without separate explicit approval. Add isolated tests/audit evidence only.",
+      "evidence_required": "Exact-head test output or a dated audit record naming inspected files, scenarios, result and any blocker.",
+      "completion_evidence": null,
+      "blocker": null,
+      "next_action": "Inspect the current implementation and add the narrowest isolated regression test or documented audit evidence."
+    },
+    {
+      "task_id": "STUDENT-500-025",
+      "workstream": "Student Mode",
+      "area": "quiz-policy-and-interaction",
+      "title": "Correct answer bounds",
+      "task_type": "audit_or_test",
+      "priority": "P1",
+      "status": "planned",
+      "source_paths": [
+        "src/lib/learning/quiz-bank-policy.mjs"
+      ],
+      "acceptance_criteria": "Test correctIndex must be an integer from 0 through 3.",
+      "dependencies": [],
+      "conflict_key": "student-mode:quiz-policy-and-interaction:025",
+      "protected_scope": "No runtime UI, navigation, route, prompt, learner-data schema, persistence behavior or Student Mode visual changes without separate explicit approval. Add isolated tests/audit evidence only.",
+      "evidence_required": "Exact-head test output or a dated audit record naming inspected files, scenarios, result and any blocker.",
+      "completion_evidence": null,
+      "blocker": null,
+      "next_action": "Inspect the current implementation and add the narrowest isolated regression test or documented audit evidence."
+    },
+    {
+      "task_id": "STUDENT-500-026",
+      "workstream": "Student Mode",
+      "area": "quiz-policy-and-interaction",
+      "title": "Quiz explanation and hint",
+      "task_type": "audit_or_test",
+      "priority": "P1",
+      "status": "planned",
+      "source_paths": [
+        "src/lib/learning/quiz-bank-policy.mjs"
+      ],
+      "acceptance_criteria": "Test required explanation and hint fields at their 1,200- and 300-character limits.",
+      "dependencies": [],
+      "conflict_key": "student-mode:quiz-policy-and-interaction:026",
+      "protected_scope": "No runtime UI, navigation, route, prompt, learner-data schema, persistence behavior or Student Mode visual changes without separate explicit approval. Add isolated tests/audit evidence only.",
+      "evidence_required": "Exact-head test output or a dated audit record naming inspected files, scenarios, result and any blocker.",
+      "completion_evidence": null,
+      "blocker": null,
+      "next_action": "Inspect the current implementation and add the narrowest isolated regression test or documented audit evidence."
+    },
+    {
+      "task_id": "STUDENT-500-027",
+      "workstream": "Student Mode",
+      "area": "quiz-policy-and-interaction",
+      "title": "Quiz visual allowlist",
+      "task_type": "audit_or_test",
+      "priority": "P1",
+      "status": "planned",
+      "source_paths": [
+        "src/lib/learning/quiz-bank-policy.mjs"
+      ],
+      "acceptance_criteria": "Test every accepted visual token and reject unrecognized visual identifiers.",
+      "dependencies": [],
+      "conflict_key": "student-mode:quiz-policy-and-interaction:027",
+      "protected_scope": "No runtime UI, navigation, route, prompt, learner-data schema, persistence behavior or Student Mode visual changes without separate explicit approval. Add isolated tests/audit evidence only.",
+      "evidence_required": "Exact-head test output or a dated audit record naming inspected files, scenarios, result and any blocker.",
+      "completion_evidence": null,
+      "blocker": null,
+      "next_action": "Inspect the current implementation and add the narrowest isolated regression test or documented audit evidence."
+    },
+    {
+      "task_id": "STUDENT-500-028",
+      "workstream": "Student Mode",
+      "area": "quiz-policy-and-interaction",
+      "title": "Pack fingerprint stability",
+      "task_type": "audit_or_test",
+      "priority": "P1",
+      "status": "planned",
+      "source_paths": [
+        "src/lib/learning/quiz-bank-policy.mjs"
+      ],
+      "acceptance_criteria": "Test identical normalized question sets produce identical fingerprints and changed content changes the fingerprint.",
+      "dependencies": [],
+      "conflict_key": "student-mode:quiz-policy-and-interaction:028",
+      "protected_scope": "No runtime UI, navigation, route, prompt, learner-data schema, persistence behavior or Student Mode visual changes without separate explicit approval. Add isolated tests/audit evidence only.",
+      "evidence_required": "Exact-head test output or a dated audit record naming inspected files, scenarios, result and any blocker.",
+      "completion_evidence": null,
+      "blocker": null,
+      "next_action": "Inspect the current implementation and add the narrowest isolated regression test or documented audit evidence."
+    },
+    {
+      "task_id": "STUDENT-500-029",
+      "workstream": "Student Mode",
+      "area": "quiz-policy-and-interaction",
+      "title": "Duplicate pack filtering",
+      "task_type": "audit_or_test",
+      "priority": "P1",
+      "status": "planned",
+      "source_paths": [
+        "src/lib/learning/quiz-bank-policy.mjs"
+      ],
+      "acceptance_criteria": "Test existing and within-batch duplicate fingerprints are removed while original order of unique packs is preserved.",
+      "dependencies": [],
+      "conflict_key": "student-mode:quiz-policy-and-interaction:029",
+      "protected_scope": "No runtime UI, navigation, route, prompt, learner-data schema, persistence behavior or Student Mode visual changes without separate explicit approval. Add isolated tests/audit evidence only.",
+      "evidence_required": "Exact-head test output or a dated audit record naming inspected files, scenarios, result and any blocker.",
+      "completion_evidence": null,
+      "blocker": null,
+      "next_action": "Inspect the current implementation and add the narrowest isolated regression test or documented audit evidence."
+    },
+    {
+      "task_id": "STUDENT-500-030",
+      "workstream": "Student Mode",
+      "area": "quiz-policy-and-interaction",
+      "title": "Quiz retry state",
+      "task_type": "audit_or_test",
+      "priority": "P1",
+      "status": "planned",
+      "source_paths": [
+        "src/app/learn/learning-studio.jsx"
+      ],
+      "acceptance_criteria": "Test incorrect answer retry, correct-answer lock, attempt counting and next-question progression without duplicate outcome writes.",
+      "dependencies": [],
+      "conflict_key": "student-mode:quiz-policy-and-interaction:030",
+      "protected_scope": "No runtime UI, navigation, route, prompt, learner-data schema, persistence behavior or Student Mode visual changes without separate explicit approval. Add isolated tests/audit evidence only.",
+      "evidence_required": "Exact-head test output or a dated audit record naming inspected files, scenarios, result and any blocker.",
+      "completion_evidence": null,
+      "blocker": null,
+      "next_action": "Inspect the current implementation and add the narrowest isolated regression test or documented audit evidence."
+    },
+    {
+      "task_id": "STUDENT-500-031",
+      "workstream": "Student Mode",
+      "area": "learner-progress",
+      "title": "Outcome envelope",
+      "task_type": "audit_or_test",
+      "priority": "P1",
+      "status": "planned",
+      "source_paths": [
+        "src/lib/learning/learner-progress-policy.mjs"
+      ],
+      "acceptance_criteria": "Test null, non-array, empty and over-100 outcome collections are rejected.",
+      "dependencies": [],
+      "conflict_key": "student-mode:learner-progress:031",
+      "protected_scope": "No runtime UI, navigation, route, prompt, learner-data schema, persistence behavior or Student Mode visual changes without separate explicit approval. Add isolated tests/audit evidence only.",
+      "evidence_required": "Exact-head test output or a dated audit record naming inspected files, scenarios, result and any blocker.",
+      "completion_evidence": null,
+      "blocker": null,
+      "next_action": "Inspect the current implementation and add the narrowest isolated regression test or documented audit evidence."
+    },
+    {
+      "task_id": "STUDENT-500-032",
+      "workstream": "Student Mode",
+      "area": "learner-progress",
+      "title": "Concept identifier policy",
+      "task_type": "audit_or_test",
+      "priority": "P1",
+      "status": "planned",
+      "source_paths": [
+        "src/lib/learning/learner-progress-policy.mjs"
+      ],
+      "acceptance_criteria": "Test NFKC, lowercase normalization, allowed Unicode letters/digits and rejection of whitespace or unsafe punctuation.",
+      "dependencies": [],
+      "conflict_key": "student-mode:learner-progress:032",
+      "protected_scope": "No runtime UI, navigation, route, prompt, learner-data schema, persistence behavior or Student Mode visual changes without separate explicit approval. Add isolated tests/audit evidence only.",
+      "evidence_required": "Exact-head test output or a dated audit record naming inspected files, scenarios, result and any blocker.",
+      "completion_evidence": null,
+      "blocker": null,
+      "next_action": "Inspect the current implementation and add the narrowest isolated regression test or documented audit evidence."
+    },
+    {
+      "task_id": "STUDENT-500-033",
+      "workstream": "Student Mode",
+      "area": "learner-progress",
+      "title": "Concept identifier bound",
+      "task_type": "audit_or_test",
+      "priority": "P1",
+      "status": "planned",
+      "source_paths": [
+        "src/lib/learning/learner-progress-policy.mjs"
+      ],
+      "acceptance_criteria": "Test the 80-character concept ID boundary and rejection above the maximum.",
+      "dependencies": [],
+      "conflict_key": "student-mode:learner-progress:033",
+      "protected_scope": "No runtime UI, navigation, route, prompt, learner-data schema, persistence behavior or Student Mode visual changes without separate explicit approval. Add isolated tests/audit evidence only.",
+      "evidence_required": "Exact-head test output or a dated audit record naming inspected files, scenarios, result and any blocker.",
+      "completion_evidence": null,
+      "blocker": null,
+      "next_action": "Inspect the current implementation and add the narrowest isolated regression test or documented audit evidence."
+    },
+    {
+      "task_id": "STUDENT-500-034",
+      "workstream": "Student Mode",
+      "area": "learner-progress",
+      "title": "Misconception identifier policy",
+      "task_type": "audit_or_test",
+      "priority": "P1",
+      "status": "planned",
+      "source_paths": [
+        "src/lib/learning/learner-progress-policy.mjs"
+      ],
+      "acceptance_criteria": "Test null/empty optional values, valid normalized IDs and rejection of malformed or oversized IDs.",
+      "dependencies": [],
+      "conflict_key": "student-mode:learner-progress:034",
+      "protected_scope": "No runtime UI, navigation, route, prompt, learner-data schema, persistence behavior or Student Mode visual changes without separate explicit approval. Add isolated tests/audit evidence only.",
+      "evidence_required": "Exact-head test output or a dated audit record naming inspected files, scenarios, result and any blocker.",
+      "completion_evidence": null,
+      "blocker": null,
+      "next_action": "Inspect the current implementation and add the narrowest isolated regression test or documented audit evidence."
+    },
+    {
+      "task_id": "STUDENT-500-035",
+      "workstream": "Student Mode",
+      "area": "learner-progress",
+      "title": "Outcome boolean fields",
+      "task_type": "audit_or_test",
+      "priority": "P1",
+      "status": "planned",
+      "source_paths": [
+        "src/lib/learning/learner-progress-policy.mjs"
+      ],
+      "acceptance_criteria": "Test correct and optional hintUsed accept booleans only; reject strings, numbers and null.",
+      "dependencies": [],
+      "conflict_key": "student-mode:learner-progress:035",
+      "protected_scope": "No runtime UI, navigation, route, prompt, learner-data schema, persistence behavior or Student Mode visual changes without separate explicit approval. Add isolated tests/audit evidence only.",
+      "evidence_required": "Exact-head test output or a dated audit record naming inspected files, scenarios, result and any blocker.",
+      "completion_evidence": null,
+      "blocker": null,
+      "next_action": "Inspect the current implementation and add the narrowest isolated regression test or documented audit evidence."
+    },
+    {
+      "task_id": "STUDENT-500-036",
+      "workstream": "Student Mode",
+      "area": "learner-progress",
+      "title": "Attempt bounds",
+      "task_type": "audit_or_test",
+      "priority": "P1",
+      "status": "planned",
+      "source_paths": [
+        "src/lib/learning/learner-progress-policy.mjs"
+      ],
+      "acceptance_criteria": "Test attempt accepts integers 1–10 and rejects zero, 11, fractions and non-numeric values.",
+      "dependencies": [],
+      "conflict_key": "student-mode:learner-progress:036",
+      "protected_scope": "No runtime UI, navigation, route, prompt, learner-data schema, persistence behavior or Student Mode visual changes without separate explicit approval. Add isolated tests/audit evidence only.",
+      "evidence_required": "Exact-head test output or a dated audit record naming inspected files, scenarios, result and any blocker.",
+      "completion_evidence": null,
+      "blocker": null,
+      "next_action": "Inspect the current implementation and add the narrowest isolated regression test or documented audit evidence."
+    },
+    {
+      "task_id": "STUDENT-500-037",
+      "workstream": "Student Mode",
+      "area": "learner-progress",
+      "title": "Outcome immutability",
+      "task_type": "audit_or_test",
+      "priority": "P1",
+      "status": "planned",
+      "source_paths": [
+        "src/lib/learning/learner-progress-policy.mjs"
+      ],
+      "acceptance_criteria": "Test returned outcome records and collection are frozen and input objects are not mutated.",
+      "dependencies": [],
+      "conflict_key": "student-mode:learner-progress:037",
+      "protected_scope": "No runtime UI, navigation, route, prompt, learner-data schema, persistence behavior or Student Mode visual changes without separate explicit approval. Add isolated tests/audit evidence only.",
+      "evidence_required": "Exact-head test output or a dated audit record naming inspected files, scenarios, result and any blocker.",
+      "completion_evidence": null,
+      "blocker": null,
+      "next_action": "Inspect the current implementation and add the narrowest isolated regression test or documented audit evidence."
+    },
+    {
+      "task_id": "STUDENT-500-038",
+      "workstream": "Student Mode",
+      "area": "learner-progress",
+      "title": "Concept aggregation cap",
+      "task_type": "audit_or_test",
+      "priority": "P1",
+      "status": "planned",
+      "source_paths": [
+        "src/lib/learning/learner-progress-policy.mjs"
+      ],
+      "acceptance_criteria": "Test summaries accept at most 50 distinct concepts and reject 51 while allowing up to 100 outcomes.",
+      "dependencies": [],
+      "conflict_key": "student-mode:learner-progress:038",
+      "protected_scope": "No runtime UI, navigation, route, prompt, learner-data schema, persistence behavior or Student Mode visual changes without separate explicit approval. Add isolated tests/audit evidence only.",
+      "evidence_required": "Exact-head test output or a dated audit record naming inspected files, scenarios, result and any blocker.",
+      "completion_evidence": null,
+      "blocker": null,
+      "next_action": "Inspect the current implementation and add the narrowest isolated regression test or documented audit evidence."
+    },
+    {
+      "task_id": "STUDENT-500-039",
+      "workstream": "Student Mode",
+      "area": "learner-progress",
+      "title": "Accuracy and status thresholds",
+      "task_type": "audit_or_test",
+      "priority": "P1",
+      "status": "planned",
+      "source_paths": [
+        "src/lib/learning/learner-progress-policy.mjs"
+      ],
+      "acceptance_criteria": "Test needs-review, developing and secure boundaries at 0.6 and 0.8 accuracy after three attempts.",
+      "dependencies": [],
+      "conflict_key": "student-mode:learner-progress:039",
+      "protected_scope": "No runtime UI, navigation, route, prompt, learner-data schema, persistence behavior or Student Mode visual changes without separate explicit approval. Add isolated tests/audit evidence only.",
+      "evidence_required": "Exact-head test output or a dated audit record naming inspected files, scenarios, result and any blocker.",
+      "completion_evidence": null,
+      "blocker": null,
+      "next_action": "Inspect the current implementation and add the narrowest isolated regression test or documented audit evidence."
+    },
+    {
+      "task_id": "STUDENT-500-040",
+      "workstream": "Student Mode",
+      "area": "learner-progress",
+      "title": "Misconception repetition",
+      "task_type": "audit_or_test",
+      "priority": "P1",
+      "status": "planned",
+      "source_paths": [
+        "src/lib/learning/learner-progress-policy.mjs"
+      ],
+      "acceptance_criteria": "Test a misconception is flagged only after two occurrences and its count is exact.",
+      "dependencies": [],
+      "conflict_key": "student-mode:learner-progress:040",
+      "protected_scope": "No runtime UI, navigation, route, prompt, learner-data schema, persistence behavior or Student Mode visual changes without separate explicit approval. Add isolated tests/audit evidence only.",
+      "evidence_required": "Exact-head test output or a dated audit record naming inspected files, scenarios, result and any blocker.",
+      "completion_evidence": null,
+      "blocker": null,
+      "next_action": "Inspect the current implementation and add the narrowest isolated regression test or documented audit evidence."
+    },
+    {
+      "task_id": "STUDENT-500-041",
+      "workstream": "Student Mode",
+      "area": "memory-and-api",
+      "title": "Journey round-trip",
+      "task_type": "audit_or_test",
+      "priority": "P0",
+      "status": "planned",
+      "source_paths": [
+        "src/lib/learning/learning-memory.js"
+      ],
+      "acceptance_criteria": "Test valid journey validation, serialization and parsing preserve all supported fields and canonical completion time.",
+      "dependencies": [],
+      "conflict_key": "student-mode:memory-and-api:041",
+      "protected_scope": "No runtime UI, navigation, route, prompt, learner-data schema, persistence behavior or Student Mode visual changes without separate explicit approval. Add isolated tests/audit evidence only.",
+      "evidence_required": "Exact-head test output or a dated audit record naming inspected files, scenarios, result and any blocker.",
+      "completion_evidence": null,
+      "blocker": null,
+      "next_action": "Inspect the current implementation and add the narrowest isolated regression test or documented audit evidence."
+    },
+    {
+      "task_id": "STUDENT-500-042",
+      "workstream": "Student Mode",
+      "area": "memory-and-api",
+      "title": "Journey scene bounds",
+      "task_type": "audit_or_test",
+      "priority": "P0",
+      "status": "planned",
+      "source_paths": [
+        "src/lib/learning/learning-memory.js"
+      ],
+      "acceptance_criteria": "Test scene counts 2–6 and exact equality among sceneCount, scenes length and exploredScenes.",
+      "dependencies": [],
+      "conflict_key": "student-mode:memory-and-api:042",
+      "protected_scope": "No runtime UI, navigation, route, prompt, learner-data schema, persistence behavior or Student Mode visual changes without separate explicit approval. Add isolated tests/audit evidence only.",
+      "evidence_required": "Exact-head test output or a dated audit record naming inspected files, scenarios, result and any blocker.",
+      "completion_evidence": null,
+      "blocker": null,
+      "next_action": "Inspect the current implementation and add the narrowest isolated regression test or documented audit evidence."
+    },
+    {
+      "task_id": "STUDENT-500-043",
+      "workstream": "Student Mode",
+      "area": "memory-and-api",
+      "title": "Journey attempt bounds",
+      "task_type": "audit_or_test",
+      "priority": "P0",
+      "status": "planned",
+      "source_paths": [
+        "src/lib/learning/learning-memory.js"
+      ],
+      "acceptance_criteria": "Test attempts cannot be below sceneCount or above 500; adaptedScenes must be within 0..sceneCount.",
+      "dependencies": [],
+      "conflict_key": "student-mode:memory-and-api:043",
+      "protected_scope": "No runtime UI, navigation, route, prompt, learner-data schema, persistence behavior or Student Mode visual changes without separate explicit approval. Add isolated tests/audit evidence only.",
+      "evidence_required": "Exact-head test output or a dated audit record naming inspected files, scenarios, result and any blocker.",
+      "completion_evidence": null,
+      "blocker": null,
+      "next_action": "Inspect the current implementation and add the narrowest isolated regression test or documented audit evidence."
+    },
+    {
+      "task_id": "STUDENT-500-044",
+      "workstream": "Student Mode",
+      "area": "memory-and-api",
+      "title": "Journey scene field safety",
+      "task_type": "audit_or_test",
+      "priority": "P0",
+      "status": "planned",
+      "source_paths": [
+        "src/lib/learning/learning-memory.js"
+      ],
+      "acceptance_criteria": "Test each scene must be a plain object with non-empty bounded caption and boolean alternateExplanationUsed.",
+      "dependencies": [],
+      "conflict_key": "student-mode:memory-and-api:044",
+      "protected_scope": "No runtime UI, navigation, route, prompt, learner-data schema, persistence behavior or Student Mode visual changes without separate explicit approval. Add isolated tests/audit evidence only.",
+      "evidence_required": "Exact-head test output or a dated audit record naming inspected files, scenarios, result and any blocker.",
+      "completion_evidence": null,
+      "blocker": null,
+      "next_action": "Inspect the current implementation and add the narrowest isolated regression test or documented audit evidence."
+    },
+    {
+      "task_id": "STUDENT-500-045",
+      "workstream": "Student Mode",
+      "area": "memory-and-api",
+      "title": "Journey malformed storage",
+      "task_type": "audit_or_test",
+      "priority": "P0",
+      "status": "planned",
+      "source_paths": [
+        "src/lib/learning/learning-memory.js"
+      ],
+      "acceptance_criteria": "Test missing prefix, malformed JSON, array envelope and invalid completion timestamp fail closed.",
+      "dependencies": [],
+      "conflict_key": "student-mode:memory-and-api:045",
+      "protected_scope": "No runtime UI, navigation, route, prompt, learner-data schema, persistence behavior or Student Mode visual changes without separate explicit approval. Add isolated tests/audit evidence only.",
+      "evidence_required": "Exact-head test output or a dated audit record naming inspected files, scenarios, result and any blocker.",
+      "completion_evidence": null,
+      "blocker": null,
+      "next_action": "Inspect the current implementation and add the narrowest isolated regression test or documented audit evidence."
+    },
+    {
+      "task_id": "STUDENT-500-046",
+      "workstream": "Student Mode",
+      "area": "memory-and-api",
+      "title": "Quiz progress validation",
+      "task_type": "audit_or_test",
+      "priority": "P0",
+      "status": "planned",
+      "source_paths": [
+        "src/lib/learning/quiz-progress-memory.mjs"
+      ],
+      "acceptance_criteria": "Test required title, subject, grade, curriculum, language and validated outcomes; reject malformed envelope.",
+      "dependencies": [],
+      "conflict_key": "student-mode:memory-and-api:046",
+      "protected_scope": "No runtime UI, navigation, route, prompt, learner-data schema, persistence behavior or Student Mode visual changes without separate explicit approval. Add isolated tests/audit evidence only.",
+      "evidence_required": "Exact-head test output or a dated audit record naming inspected files, scenarios, result and any blocker.",
+      "completion_evidence": null,
+      "blocker": null,
+      "next_action": "Inspect the current implementation and add the narrowest isolated regression test or documented audit evidence."
+    },
+    {
+      "task_id": "STUDENT-500-047",
+      "workstream": "Student Mode",
+      "area": "memory-and-api",
+      "title": "Quiz progress count semantics",
+      "task_type": "audit_or_test",
+      "priority": "P0",
+      "status": "planned",
+      "source_paths": [
+        "src/lib/learning/quiz-progress-memory.mjs"
+      ],
+      "acceptance_criteria": "Test questions count unique concepts, correct count unique correct concepts, and attempts/hints count outcome events.",
+      "dependencies": [],
+      "conflict_key": "student-mode:memory-and-api:047",
+      "protected_scope": "No runtime UI, navigation, route, prompt, learner-data schema, persistence behavior or Student Mode visual changes without separate explicit approval. Add isolated tests/audit evidence only.",
+      "evidence_required": "Exact-head test output or a dated audit record naming inspected files, scenarios, result and any blocker.",
+      "completion_evidence": null,
+      "blocker": null,
+      "next_action": "Inspect the current implementation and add the narrowest isolated regression test or documented audit evidence."
+    },
+    {
+      "task_id": "STUDENT-500-048",
+      "workstream": "Student Mode",
+      "area": "memory-and-api",
+      "title": "Quiz progress timestamp",
+      "task_type": "audit_or_test",
+      "priority": "P0",
+      "status": "planned",
+      "source_paths": [
+        "src/lib/learning/quiz-progress-memory.mjs"
+      ],
+      "acceptance_criteria": "Test parser requires a canonical ISO timestamp and rejects non-canonical or invalid date strings.",
+      "dependencies": [],
+      "conflict_key": "student-mode:memory-and-api:048",
+      "protected_scope": "No runtime UI, navigation, route, prompt, learner-data schema, persistence behavior or Student Mode visual changes without separate explicit approval. Add isolated tests/audit evidence only.",
+      "evidence_required": "Exact-head test output or a dated audit record naming inspected files, scenarios, result and any blocker.",
+      "completion_evidence": null,
+      "blocker": null,
+      "next_action": "Inspect the current implementation and add the narrowest isolated regression test or documented audit evidence."
+    },
+    {
+      "task_id": "STUDENT-500-049",
+      "workstream": "Student Mode",
+      "area": "memory-and-api",
+      "title": "GET authentication and ownership",
+      "task_type": "audit_or_test",
+      "priority": "P0",
+      "status": "planned",
+      "source_paths": [
+        "src/app/api/learning-journey/route.js"
+      ],
+      "acceptance_criteria": "Mock unauthenticated and authenticated GET; assert 401 without user and every memory query is constrained to the authenticated user ID.",
+      "dependencies": [],
+      "conflict_key": "student-mode:memory-and-api:049",
+      "protected_scope": "No runtime UI, navigation, route, prompt, learner-data schema, persistence behavior or Student Mode visual changes without separate explicit approval. Add isolated tests/audit evidence only.",
+      "evidence_required": "Exact-head test output or a dated audit record naming inspected files, scenarios, result and any blocker.",
+      "completion_evidence": null,
+      "blocker": null,
+      "next_action": "Inspect the current implementation and add the narrowest isolated regression test or documented audit evidence."
+    },
+    {
+      "task_id": "STUDENT-500-050",
+      "workstream": "Student Mode",
+      "area": "memory-and-api",
+      "title": "POST memory consent and payload bounds",
+      "task_type": "audit_or_test",
+      "priority": "P0",
+      "status": "planned",
+      "source_paths": [
+        "src/app/api/learning-journey/route.js"
+      ],
+      "acceptance_criteria": "Test disabled memory returns 403; declared and streamed bodies above 64 KiB return 413 and cancel the reader.",
+      "dependencies": [],
+      "conflict_key": "student-mode:memory-and-api:050",
+      "protected_scope": "No runtime UI, navigation, route, prompt, learner-data schema, persistence behavior or Student Mode visual changes without separate explicit approval. Add isolated tests/audit evidence only.",
+      "evidence_required": "Exact-head test output or a dated audit record naming inspected files, scenarios, result and any blocker.",
+      "completion_evidence": null,
+      "blocker": null,
+      "next_action": "Inspect the current implementation and add the narrowest isolated regression test or documented audit evidence."
+    },
+    {
+      "task_id": "STUDENT-500-051",
+      "workstream": "Student Mode",
+      "area": "api-deletion-accessibility-and-3d",
+      "title": "POST journey validation",
+      "task_type": "audit_or_test",
+      "priority": "P0",
+      "status": "planned",
+      "source_paths": [
+        "src/app/api/learning-journey/route.js"
+      ],
+      "acceptance_criteria": "Test malformed journey receives 400 and valid journey inserts only the validated serialized payload for the authenticated user.",
+      "dependencies": [],
+      "conflict_key": "student-mode:api-deletion-accessibility-and-3d:051",
+      "protected_scope": "No runtime UI, navigation, route, prompt, learner-data schema, persistence behavior or Student Mode visual changes without separate explicit approval. Add isolated tests/audit evidence only.",
+      "evidence_required": "Exact-head test output or a dated audit record naming inspected files, scenarios, result and any blocker.",
+      "completion_evidence": null,
+      "blocker": null,
+      "next_action": "Inspect the current implementation and add the narrowest isolated regression test or documented audit evidence."
+    },
+    {
+      "task_id": "STUDENT-500-052",
+      "workstream": "Student Mode",
+      "area": "api-deletion-accessibility-and-3d",
+      "title": "POST quiz validation",
+      "task_type": "audit_or_test",
+      "priority": "P0",
+      "status": "planned",
+      "source_paths": [
+        "src/app/api/learning-journey/route.js"
+      ],
+      "acceptance_criteria": "Test malformed quiz progress receives 400 and valid quiz progress uses the quiz prefix and authenticated owner ID.",
+      "dependencies": [],
+      "conflict_key": "student-mode:api-deletion-accessibility-and-3d:052",
+      "protected_scope": "No runtime UI, navigation, route, prompt, learner-data schema, persistence behavior or Student Mode visual changes without separate explicit approval. Add isolated tests/audit evidence only.",
+      "evidence_required": "Exact-head test output or a dated audit record naming inspected files, scenarios, result and any blocker.",
+      "completion_evidence": null,
+      "blocker": null,
+      "next_action": "Inspect the current implementation and add the narrowest isolated regression test or documented audit evidence."
+    },
+    {
+      "task_id": "STUDENT-500-053",
+      "workstream": "Student Mode",
+      "area": "api-deletion-accessibility-and-3d",
+      "title": "POST request parsing",
+      "task_type": "audit_or_test",
+      "priority": "P0",
+      "status": "planned",
+      "source_paths": [
+        "src/app/api/learning-journey/route.js"
+      ],
+      "acceptance_criteria": "Test malformed JSON, missing body and invalid content-length handling return bounded client errors without unhandled rejection.",
+      "dependencies": [],
+      "conflict_key": "student-mode:api-deletion-accessibility-and-3d:053",
+      "protected_scope": "No runtime UI, navigation, route, prompt, learner-data schema, persistence behavior or Student Mode visual changes without separate explicit approval. Add isolated tests/audit evidence only.",
+      "evidence_required": "Exact-head test output or a dated audit record naming inspected files, scenarios, result and any blocker.",
+      "completion_evidence": null,
+      "blocker": null,
+      "next_action": "Inspect the current implementation and add the narrowest isolated regression test or documented audit evidence."
+    },
+    {
+      "task_id": "STUDENT-500-054",
+      "workstream": "Student Mode",
+      "area": "api-deletion-accessibility-and-3d",
+      "title": "GET malformed-row filtering",
+      "task_type": "audit_or_test",
+      "priority": "P0",
+      "status": "planned",
+      "source_paths": [
+        "src/app/api/learning-journey/route.js"
+      ],
+      "acceptance_criteria": "Test malformed stored journeys and quizzes are omitted while valid records are returned in newest-first bounded queries.",
+      "dependencies": [],
+      "conflict_key": "student-mode:api-deletion-accessibility-and-3d:054",
+      "protected_scope": "No runtime UI, navigation, route, prompt, learner-data schema, persistence behavior or Student Mode visual changes without separate explicit approval. Add isolated tests/audit evidence only.",
+      "evidence_required": "Exact-head test output or a dated audit record naming inspected files, scenarios, result and any blocker.",
+      "completion_evidence": null,
+      "blocker": null,
+      "next_action": "Inspect the current implementation and add the narrowest isolated regression test or documented audit evidence."
+    },
+    {
+      "task_id": "STUDENT-500-055",
+      "workstream": "Student Mode",
+      "area": "api-deletion-accessibility-and-3d",
+      "title": "DELETE authentication and ownership",
+      "task_type": "audit_or_test",
+      "priority": "P0",
+      "status": "planned",
+      "source_paths": [
+        "src/app/api/learning-journey/route.js"
+      ],
+      "acceptance_criteria": "Test unauthenticated deletion is 401 and lookup/delete queries both include authenticated user ID and conversation source.",
+      "dependencies": [],
+      "conflict_key": "student-mode:api-deletion-accessibility-and-3d:055",
+      "protected_scope": "No runtime UI, navigation, route, prompt, learner-data schema, persistence behavior or Student Mode visual changes without separate explicit approval. Add isolated tests/audit evidence only.",
+      "evidence_required": "Exact-head test output or a dated audit record naming inspected files, scenarios, result and any blocker.",
+      "completion_evidence": null,
+      "blocker": null,
+      "next_action": "Inspect the current implementation and add the narrowest isolated regression test or documented audit evidence."
+    },
+    {
+      "task_id": "STUDENT-500-056",
+      "workstream": "Student Mode",
+      "area": "api-deletion-accessibility-and-3d",
+      "title": "DELETE record-type validation",
+      "task_type": "audit_or_test",
+      "priority": "P0",
+      "status": "planned",
+      "source_paths": [
+        "src/app/api/learning-journey/route.js"
+      ],
+      "acceptance_criteria": "Test only valid journey or quiz memory records can be deleted; unrelated memory IDs return 404.",
+      "dependencies": [],
+      "conflict_key": "student-mode:api-deletion-accessibility-and-3d:056",
+      "protected_scope": "No runtime UI, navigation, route, prompt, learner-data schema, persistence behavior or Student Mode visual changes without separate explicit approval. Add isolated tests/audit evidence only.",
+      "evidence_required": "Exact-head test output or a dated audit record naming inspected files, scenarios, result and any blocker.",
+      "completion_evidence": null,
+      "blocker": null,
+      "next_action": "Inspect the current implementation and add the narrowest isolated regression test or documented audit evidence."
+    },
+    {
+      "task_id": "STUDENT-500-057",
+      "workstream": "Student Mode",
+      "area": "api-deletion-accessibility-and-3d",
+      "title": "DELETE failure behavior",
+      "task_type": "audit_or_test",
+      "priority": "P0",
+      "status": "planned",
+      "source_paths": [
+        "src/app/api/learning-journey/route.js"
+      ],
+      "acceptance_criteria": "Test lookup and delete database errors return safe generic errors and never report successful deletion.",
+      "dependencies": [],
+      "conflict_key": "student-mode:api-deletion-accessibility-and-3d:057",
+      "protected_scope": "No runtime UI, navigation, route, prompt, learner-data schema, persistence behavior or Student Mode visual changes without separate explicit approval. Add isolated tests/audit evidence only.",
+      "evidence_required": "Exact-head test output or a dated audit record naming inspected files, scenarios, result and any blocker.",
+      "completion_evidence": null,
+      "blocker": null,
+      "next_action": "Inspect the current implementation and add the narrowest isolated regression test or documented audit evidence."
+    },
+    {
+      "task_id": "STUDENT-500-058",
+      "workstream": "Student Mode",
+      "area": "api-deletion-accessibility-and-3d",
+      "title": "3D model selection",
+      "task_type": "audit_or_test",
+      "priority": "P0",
+      "status": "planned",
+      "source_paths": [
+        "src/app/learn/interactive-3d-world.jsx"
+      ],
+      "acceptance_criteria": "Test model selection updates the selected model and resets planet selection, rotation and zoom to documented defaults.",
+      "dependencies": [],
+      "conflict_key": "student-mode:api-deletion-accessibility-and-3d:058",
+      "protected_scope": "No runtime UI, navigation, route, prompt, learner-data schema, persistence behavior or Student Mode visual changes without separate explicit approval. Add isolated tests/audit evidence only.",
+      "evidence_required": "Exact-head test output or a dated audit record naming inspected files, scenarios, result and any blocker.",
+      "completion_evidence": null,
+      "blocker": null,
+      "next_action": "Inspect the current implementation and add the narrowest isolated regression test or documented audit evidence."
+    },
+    {
+      "task_id": "STUDENT-500-059",
+      "workstream": "Student Mode",
+      "area": "api-deletion-accessibility-and-3d",
+      "title": "3D experiment controls",
+      "task_type": "audit_or_test",
+      "priority": "P0",
+      "status": "planned",
+      "source_paths": [
+        "src/app/learn/interactive-3d-world.jsx"
+      ],
+      "acceptance_criteria": "Test chemistry, force/friction, bridge, engine and ecosystem controls update their observation text and reset deterministically.",
+      "dependencies": [],
+      "conflict_key": "student-mode:api-deletion-accessibility-and-3d:059",
+      "protected_scope": "No runtime UI, navigation, route, prompt, learner-data schema, persistence behavior or Student Mode visual changes without separate explicit approval. Add isolated tests/audit evidence only.",
+      "evidence_required": "Exact-head test output or a dated audit record naming inspected files, scenarios, result and any blocker.",
+      "completion_evidence": null,
+      "blocker": null,
+      "next_action": "Inspect the current implementation and add the narrowest isolated regression test or documented audit evidence."
+    },
+    {
+      "task_id": "STUDENT-500-060",
+      "workstream": "Student Mode",
+      "area": "api-deletion-accessibility-and-3d",
+      "title": "Reduced-motion and keyboard audit",
+      "task_type": "audit_or_test",
+      "priority": "P0",
+      "status": "planned",
+      "source_paths": [
+        "src/app/learn/learning-studio.jsx",
+        "src/app/learn/animated-lesson.jsx",
+        "src/app/learn/interactive-3d-world.jsx"
+      ],
+      "acceptance_criteria": "Audit all lesson, quiz and 3D controls for keyboard reachability, visible focus, semantic labels and reduced-motion behavior; record findings without changing the protected UI.",
+      "dependencies": [],
+      "conflict_key": "student-mode:api-deletion-accessibility-and-3d:060",
+      "protected_scope": "No runtime UI, navigation, route, prompt, learner-data schema, persistence behavior or Student Mode visual changes without separate explicit approval. Add isolated tests/audit evidence only.",
+      "evidence_required": "Exact-head test output or a dated audit record naming inspected files, scenarios, result and any blocker.",
+      "completion_evidence": null,
+      "blocker": null,
+      "next_action": "Inspect the current implementation and add the narrowest isolated regression test or documented audit evidence."
+    }
+  ]
+}
