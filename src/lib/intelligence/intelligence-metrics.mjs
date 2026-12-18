@@ -27,12 +27,18 @@ export function calculateBusinessMetrics(rows = []) {
 export function calculateWorkMetrics(rows = [], { now = Date.now() } = {}) {
   const total = rows.length;
   const completed = rows.filter((row) => row?.status === "completed").length;
-  const overdue = rows.filter((row) => row?.status !== "completed" && row?.dueAt && Date.parse(row.dueAt) < now).length;
+  const cancelled = rows.filter((row) => row?.status === "cancelled").length;
+  const activeTotal = total - cancelled;
+  const open = activeTotal - completed;
+  const overdue = rows.filter((row) =>
+    row?.status !== "completed" && row?.status !== "cancelled" &&
+    row?.dueAt && Date.parse(row.dueAt) < now
+  ).length;
   const estimates = sum(rows, "estimatedHours");
   const actuals = sum(rows, "actualHours");
   return {
-    total, completed, open: total - completed, overdue,
-    completionPct: round(ratio(completed, total) * 100),
+    total, completed, cancelled, open, overdue,
+    completionPct: round(ratio(completed, activeTotal) == null ? null : ratio(completed, activeTotal) * 100),
     estimatedHours: estimates, actualHours: actuals,
     hoursVariance: round(actuals - estimates, 1),
   };
