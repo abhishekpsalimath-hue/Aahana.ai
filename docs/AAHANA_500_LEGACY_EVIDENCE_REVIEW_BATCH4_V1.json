@@ -1,0 +1,118 @@
+{
+  "schema_version": 1,
+  "reviewed_against_main": "131882918961a540619d85d4ba5f5bf9f13c6062",
+  "review_type": "conservative_legacy_candidate_evidence_review",
+  "policy": "Review only the exact current-main implementation and traceable PR state. A pure policy helper, merged source implementation, draft PR, simulated test, or preview is not equivalent to production authorization or device acceptance. Preserve unresolved status.",
+  "reviews": [
+    {
+      "legacy_id": "UNIV-01",
+      "disposition": "universe_render_foundation_merged_device_acceptance_pending",
+      "verified": [
+        "Current main integrates the Three.js Universe environment with deterministic layered starfield data and a render-quality profile.",
+        "Frame policy stops continuous animation for reduced-motion, hidden, offscreen, context-lost and disposed states; static interaction redraws are coalesced.",
+        "Focused tests cover deterministic star catalogs, bounded values, reduced-motion scheduling and frame throttling.",
+        "The starfield integration PR #475 is merged."
+      ],
+      "unresolved": [
+        "Merged source and unit tests do not establish authenticated desktop or mid-range Android visual/performance acceptance.",
+        "The merged PR explicitly leaves WebGL context-loss recovery, background pause/resume, compact-device performance and scaled-distance labelling for verification.",
+        "No current evidence demonstrates measured frame pacing, memory/thermal behavior or independent visual review on target devices."
+      ],
+      "sources": [
+        "src/components/aahana-universe-environment.jsx",
+        "src/lib/universe/frame-policy.mjs",
+        "src/lib/universe/frame-policy.test.mjs",
+        "src/lib/universe/starfield-data.mjs",
+        "src/lib/universe/starfield-data.test.mjs",
+        "PR #475 (merged; device acceptance explicitly outstanding)"
+      ],
+      "next": "Run documented authenticated desktop and mid-range Android sessions; record device/browser/viewport/profile, render timing, sustained frame pacing, memory/thermal proxy, context-loss recovery, tab pause/resume and independent visual sign-off before release."
+    },
+    {
+      "legacy_id": "FLOW-01",
+      "disposition": "review_request_and_dry_run_slice_present_approval_boundary_pending",
+      "verified": [
+        "Current main exposes authenticated Flow approval-history reads scoped to the signed-in user.",
+        "The current approval submission validator accepts only decision=submitted; client-authored approved/rejected/revoked decisions are rejected.",
+        "Flow workspace tests require the exact saved workflow snapshot for review submission and dry-run actions, and bind retries to a saved workflow revision.",
+        "Draft PR #439 documents review-request-only UI and keeps external integrations/execution disabled."
+      ],
+      "unresolved": [
+        "Draft PR #439 remains open and unmerged; its retargeted exact-current-main validation is not established.",
+        "Draft PR #468 remains open and unmerged; its fail-closed database migration and PostgreSQL regression have not been applied to production.",
+        "Independent reviewer identity/authorization and migration-history reconciliation remain unresolved; no production approval decision path is enabled."
+      ],
+      "sources": [
+        "src/app/api/flow/approvals/route.js",
+        "src/lib/flow/approval-decision.mjs",
+        "src/lib/flow/workflow-persistence-guard.test.mjs",
+        "PR #439 (open draft)",
+        "PR #468 (open draft)"
+      ],
+      "next": "Keep Flow review-request-only and external execution disabled; reconcile migration lineage and implement an independently authenticated reviewer path with exact-revision authorization before requesting production migration approval."
+    },
+    {
+      "legacy_id": "SHIELD-01",
+      "disposition": "security_domain_contracts_in_draft_not_integrated",
+      "verified": [
+        "Draft PR #438 defines classification requirements, fail-closed protection-control evaluation, bounded tenant-scoped event-ledger contracts, event triage and human incident-review lifecycle.",
+        "The PR explicitly describes these as adapter-neutral domain contracts, not live authorization, persistence, scanning or remediation.",
+        "PR #438 remains open and draft."
+      ],
+      "unresolved": [
+        "The Shield policy, event-ledger, triage and incident-review source paths in PR #438 are not present on current main.",
+        "Trusted server-side actor and tenant resolution, authenticated route integration and durable event persistence are not implemented by the draft contracts.",
+        "No production RLS/storage enforcement, two-tenant browser test or independent security review is established."
+      ],
+      "sources": [
+        "PR #438 diff: src/lib/shield/data-protection-policy.mjs",
+        "PR #438 diff: src/lib/shield/security-event-ledger.mjs",
+        "PR #438 diff: src/lib/shield/security-event-triage.mjs",
+        "PR #438 diff: src/lib/shield/security-incident-review.mjs"
+      ],
+      "next": "Keep Shield non-operational; reconcile and review the draft contracts, then design trusted server-derived actor/tenant context and negative cross-tenant route tests before any persistence or enforcement integration."
+    },
+    {
+      "legacy_id": "BUILD-01",
+      "disposition": "bounded_scheduler_and_proposal_policies_present_no_worker_execution",
+      "verified": [
+        "Current main has deterministic self-build task selection with approved workstreams/sources, bounded signal size, one-task-per-cycle limits, cadence and idempotency checks.",
+        "Current main has a daily proposal batch capped at 50 records, serial-worker intent, owner-review requirements for draft changes and explicit Student Mode exclusion.",
+        "Focused tests cover priority/tie-breaking, duplicate suppression, active-task limits, unsupported workstreams and the proposal-only behavior."
+      ],
+      "unresolved": [
+        "The scheduler policy explicitly delegates persistence, atomic claims and worker execution to a separate adapter.",
+        "The daily batch explicitly performs no persistence, lease claim, code execution, provider call, file write, approval, merge or deployment.",
+        "Legacy worker PR #287 is closed unmerged; no current-main durable worker route, lease store, execution log or recovery lifecycle was verified."
+      ],
+      "sources": [
+        "src/lib/build/self-build-scheduler-policy.mjs",
+        "src/lib/build/self-build-scheduler-policy.test.mjs",
+        "src/lib/build/daily-autonomous-work-batch.mjs",
+        "src/lib/build/daily-autonomous-work-batch.test.mjs",
+        "PR #287 (closed unmerged)"
+      ],
+      "next": "Keep autonomous execution disabled; specify and test an owner-approved durable task record, atomic lease claim/renew/release, cancellation/deadline, audit trail and crash recovery before enabling a worker."
+    },
+    {
+      "legacy_id": "ASSIST-02",
+      "disposition": "post_login_navigation_optimization_in_open_draft",
+      "verified": [
+        "Current main login still uses the existing client-side Supabase sign-in flow and routes through the existing application structure.",
+        "Current main assistant workspace statically imports the Universe environment component.",
+        "Open draft PR #463 proposes App Router navigation after verified Supabase sign-in and a client-only dynamic import for the Three.js environment."
+      ],
+      "unresolved": [
+        "PR #463 remains open and draft, and its base is not the latest main SHA reviewed here.",
+        "The draft's exact-head preview does not establish authenticated cold/warm desktop and mobile handoff timings or workspace first-paint/WebGL readiness.",
+        "No measured authenticated browser acceptance or Student Mode shell non-regression is established."
+      ],
+      "sources": [
+        "src/app/login/page.jsx",
+        "src/app/assistant-workspace.jsx",
+        "PR #463 (open draft)"
+      ],
+      "next": "Reconcile PR #463 against latest main, preserve verified-session and redirect-safety behavior, then measure cold/warm authenticated navigation, first paint and WebGL readiness on desktop/mobile while proving Student Mode remains unchanged."
+    }
+  ]
+}
