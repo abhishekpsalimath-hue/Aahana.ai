@@ -4,11 +4,19 @@ export const INTELLIGENCE_DOMAINS = [
   { id: "operations", label: "Operations intelligence", description: "Understand throughput, quality, inventory, service and cost." },
 ];
 
-const finite = (value) => Number.isFinite(Number(value)) ? Number(value) : 0;
+const finite = (value) => {
+  if (typeof value !== "number" && typeof value !== "string") return 0;
+  if (typeof value === "string" && value.trim() === "") return 0;
+  const numeric = Number(value);
+  return Number.isFinite(numeric) ? numeric : 0;
+};
+const hasNumericValue = (value) =>
+  (typeof value === "number" || typeof value === "string") &&
+  !(typeof value === "string" && value.trim() === "") &&
+  Number.isFinite(Number(value));
 const sum = (rows, key) => rows.reduce((total, row) => total + finite(row?.[key]), 0);
 const completePairs = (rows, numeratorKey, denominatorKey) => rows.filter((row) =>
-  row?.[numeratorKey] !== undefined && row?.[numeratorKey] !== null &&
-  row?.[denominatorKey] !== undefined && row?.[denominatorKey] !== null
+  hasNumericValue(row?.[numeratorKey]) && hasNumericValue(row?.[denominatorKey])
 );
 const ratio = (numerator, denominator) => denominator > 0 ? numerator / denominator : null;
 const round = (value, digits = 1) => value == null ? null : Number(value.toFixed(digits));
