@@ -65,3 +65,22 @@ test("rejects an unverified HTML href URL", () => {
   assert.equal(result.ok, false);
   assert.equal(result.reason, "unverified-link");
 });
+
+
+test("rejects non-HTTP and script-scheme HTML href values", () => {
+  const result = normalizeResearchCitations(
+    'Verified [1], but <a href="javascript:alert(1)">unsafe</a>.',
+    sources,
+  );
+  assert.equal(result.ok, false);
+  assert.equal(result.reason, "unverified-link");
+});
+
+test("rejects relative HTML hrefs that are not retrieved sources", () => {
+  const result = normalizeResearchCitations(
+    'Verified [1], but <a href="/internal/source">another source</a>.',
+    sources,
+  );
+  assert.equal(result.ok, false);
+  assert.equal(result.reason, "unverified-link");
+});
