@@ -8,24 +8,29 @@
   "priority": "P1",
   "source_requirement": "docs/AAHANA_500_V2_SIGN_IN_ACCOUNT_44_TASKS_2026-12-19.md on audit/500-task-ledger-v2-current-main-20261219; SA-043 requires end-to-end acceptance including sign-out and protected-home routing.",
   "verified": [
-    "Current-main src/proxy.js calls Supabase auth.getClaims() and sets private, no-store cache headers; it does not itself implement a user-facing sign-out action.",
-    "Current-main src/lib/supabase/server.js creates a cookie-backed SSR client and permits route-handler cookie writes; this is infrastructure, not proof that sign-out is implemented.",
-    "Current-main src/lib/supabase/client.js creates the browser client; no sign-out wrapper or sign-out-specific module was found in the inspected auth entry points.",
-    "Supabase documentation updated 2026-12-02 distinguishes local, global and others sign-out scopes. JavaScript defaults to global; global revokes refresh tokens across sessions. Access JWTs remain valid until expiry unless sensitive endpoints additionally check server session state."
+    "Current-main src/app/assistant-workspace.jsx contains a user-facing Sign out button in .sidebar-bottom, wired to async signOut().",
+    "The signOut() handler creates the browser Supabase client, calls supabase.auth.signOut() with no scope argument, then router.replace('/login') and router.refresh(); it does not inspect or handle the signOut result/error before navigating.",
+    "Because the Supabase JS signOut scope defaults to global, the current implementation requests global sign-out rather than an explicitly selected device-local scope. Product intent for cross-device behavior is not established.",
+    "Current-main src/app/globals.css hides .sidebar-bottom in the max-width:1024px responsive rules and in the 1025–1280px coarse-pointer tablet rules; therefore the existing Sign out control is not exposed in those compact/mobile/tablet layouts.",
+    "Current-main src/app/page.jsx checks auth.getClaims() and redirects unauthenticated users to /login; src/proxy.js also calls auth.getClaims() and sets private/no-store headers.",
+    "Supabase documentation updated 2026-12-02 distinguishes local, global and others sign-out scopes. Revoked refresh tokens do not instantly invalidate already-issued access JWTs; JWTs can remain valid until expiry unless sensitive endpoints additionally check server session state."
   ],
   "unresolved": [
-    "No user-facing sign-out control or sign-out route was located in the inspected current-main auth entry points; broader authenticated UI traversal and browser verification remain outstanding.",
-    "No authenticated acceptance proves local sign-out clears browser cookies, prevents refresh, and redirects to protected home/login safely.",
+    "No authenticated browser/device acceptance verifies the desktop Sign out button, its redirect, cookie/session clearing, or refresh prevention.",
+    "Sign out is hidden on viewport widths at or below 1024px and on 1025–1280px coarse-pointer tablets; no alternate compact-layout sign-out entry point was found in the inspected workspace JSX.",
+    "The handler ignores the signOut() result/error and navigates to /login regardless; behavior when revocation fails has not been tested.",
+    "Product intent for local versus global sign-out is not documented. The current no-argument call defaults to global and may terminate sessions on other devices.",
     "No test proves a revoked session cannot access a sensitive server endpoint using an unexpired access JWT.",
-    "Product intent for sign-out scope is not documented. Choosing the JavaScript default global scope could unexpectedly terminate sessions on other devices; local scope should be explicitly selected if the intended UX is device-local.",
-    "No real authenticated test account or browser/device evidence was available; no provider calls were made."
+    "No real authenticated test account or two-session browser/device evidence was available; no provider calls were made."
   ],
   "acceptance": [
-    "Explicitly document intended scope (local, global, or others) and test the selected behavior with at least two sessions.",
-    "After sign-out, verify local auth storage/cookies are cleared and the client cannot refresh the revoked session.",
+    "Product owner explicitly confirms intended scope (local, global, or others) and tests the selected behavior with at least two sessions.",
+    "Expose an accessible sign-out entry point in desktop, mobile, and 1025–1280px coarse-pointer tablet layouts without altering protected Student Mode UX.",
+    "Handle and surface signOut() errors; only navigate after the intended revocation/clear operation has succeeded or a documented recovery behavior is applied.",
+    "After sign-out, verify auth storage/cookies are cleared and the client cannot refresh the signed-out session.",
     "Verify protected routes redirect or deny access after sign-out.",
     "For sensitive operations requiring immediate revocation, verify server-side session existence rather than assuming an unexpired JWT becomes invalid immediately.",
-    "Add negative tests for stale refresh token reuse and revoked-session access to sensitive routes."
+    "Add negative tests for stale refresh-token reuse and revoked-session access to sensitive routes."
   ],
   "dependencies": [
     "SA-001",
@@ -35,12 +40,12 @@
   ],
   "conflict_key": "auth-session-lifecycle",
   "branch": "docs/sa043-session-revocation-evidence-20261219",
-  "pr": null,
-  "commit": null,
-  "exact_head_ci": "not_run",
-  "preview": "not_created",
+  "pr": 699,
+  "commit": "db7d551d3820077955ed3d60fbb4400e29808473",
+  "exact_head_ci": "pending_refresh_after_evidence_correction",
+  "preview": "existing_preview_must_be_refreshed_for_new_head",
   "browser_device": "not_verified",
   "production": "unchanged",
-  "blocker": "No authenticated browser/device test account or explicit sign-out scope decision; inspected current-main auth entry points do not expose a verifiable sign-out journey.",
-  "next_action": "Audit the authenticated navigation component to locate or implement the user-facing sign-out control, obtain product scope intent, then add isolated UI/API behavior and multi-session acceptance tests."
+  "blocker": "No authenticated two-session browser/device test account or product decision on local versus global sign-out scope.",
+  "next_action": "Obtain explicit product scope intent; then implement an accessible compact-layout sign-out entry point and robust result handling in a separately scoped runtime PR, with two-session and stale-token negative acceptance."
 }
