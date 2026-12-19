@@ -85,3 +85,19 @@ test("quota reservation throws and malformed responses fail closed before persis
   assert.ok(conversationInsert > failClosed, "conversation writes must follow quota validation");
   assert.ok(messageInsert > failClosed, "message writes must follow quota validation");
 });
+
+test("daily quota exhaustion returns server-calculated 429 before message persistence or provider execution", () => {
+  const quotaDenied = route.indexOf('code: "DAILY_AI_LIMIT_REACHED"');
+  const quotaDeniedBlockStart = route.lastIndexOf("if (!quota.allowed)", quotaDenied);
+  const quotaDeniedBlockEnd = route.indexOf("\n  }", quotaDenied);
+  const quotaDeniedBlock = route.slice(quotaDeniedBlockStart, quotaDeniedBlockEnd + 4);
+  const userMessageInsert = route.indexOf('.from("messages").insert(');
+  const providerRequest = route.indexOf("await fetch(endpoint", quotaDeniedBlockEnd);
+
+  assert.ok(quotaDenied >= 0, "the exhausted quota response must have a stable error code");
+  assert.match(quotaDeniedBlock, /status: 429/);
+  assert.match(quotaDeniedBlock, /requestsUsed: quota\.requests_used/);
+  assert.match(quotaDeniedBlock, /requestsLimit: quota\.requests_limit/);
+  assert.ok(userMessageInsert > quotaDeniedBlockEnd, "quota exhaustion must return before saving the user message");
+  assert.ok(providerRequest > quotaDeniedBlockEnd, "quota exhaustion must return before making a provider request");
+});
