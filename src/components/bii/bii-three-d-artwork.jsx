@@ -13,6 +13,7 @@ export default function BiiThreeDArtwork({ state = "idle", fallback, reducedMoti
   stateRef.current = state;
   reducedMotionRef.current = reducedMotion;
   const [webglFailed, setWebglFailed] = useState(false);
+  const drawRef = useRef(null);
 
   useEffect(() => {
     const host = hostRef.current;
@@ -116,28 +117,29 @@ export default function BiiThreeDArtwork({ state = "idle", fallback, reducedMoti
     renderer.domElement.style.width = "100%";
     renderer.domElement.style.height = "100%";
     host.appendChild(renderer.domElement);
-    const handleContextLost = (event) => { event.preventDefault(); setWebglFailed(true); };
-    renderer.domElement.addEventListener("webglcontextlost", handleContextLost, false);
-
-    const resize = () => {
-      const width = Math.max(1, host.clientWidth);
-      const height = Math.max(1, host.clientHeight);
-      renderer.setSize(width, height, false);
-      camera.aspect = width / height;
-      camera.updateProjectionMatrix();
-    };
-    resize();
-    const observer = new ResizeObserver(resize);
-    observer.observe(host);
-
     let frame = 0;
     let raf = 0;
-    const animate = () => {
-      raf = window.requestAnimationFrame(animate);
-      frame += 0.016;
+    let visible = true;
+    let disposed = false;
+    const disposeScene = () => {
+      scene.traverse((object) => {
+        if (object.geometry) object.geometry.dispose();
+        if (object.material) {
+          const materials = Array.isArray(object.material) ? object.material : [object.material];
+          materials.forEach((material) => material.dispose());
+        }
+      });
+    };
+    const stopLoop = () => {
+      if (raf) window.cancelAnimationFrame(raf);
+      raf = 0;
+    };
+    const draw = (animateMotion = false) => {
+      if (disposed) return;
       const currentState = stateRef.current;
       const active = ACTIVE_STATES.has(currentState);
-      if (!reducedMotionRef.current) {
+      if (animateMotion && !reducedMotionRef.current) {
+        frame += 0.016;
         root.position.y = Math.sin(frame * (active ? 2.5 : 1.35)) * (active ? 0.075 : 0.035);
         root.rotation.y = Math.sin(frame * 0.55) * 0.12;
         root.rotation.z = Math.sin(frame * 0.8) * 0.025;
@@ -148,31 +150,90 @@ export default function BiiThreeDArtwork({ state = "idle", fallback, reducedMoti
       }
       if (currentState === "rest") {
         leftEye.scale.y = rightEye.scale.y = 0.025;
-      } else if (currentState === "thinking" || currentState === "researching" || currentState === "executing") {
-        leftEye.position.y = rightEye.position.y = 0.31;
       } else {
         leftEye.scale.y = rightEye.scale.y = 0.09;
+      }
+      if (currentState === "thinking" || currentState === "researching" || currentState === "executing") {
+        leftEye.position.y = rightEye.position.y = 0.31;
+      } else {
         leftEye.position.y = rightEye.position.y = 0.28;
       }
       renderer.render(scene, camera);
     };
-    animate();
+    const animate = () => {
+      raf = 0;
+      if (disposed || reducedMotionRef.current || document.hidden || !visible) return;
+      draw(true);
+      raf = window.requestAnimationFrame(animate);
+    };
+    const startLoop = () => {
+      if (!raf && !disposed && !reducedMotionRef.current && !document.hidden && visible) {
+        raf = window.requestAnimationFrame(animate);
+      }
+    };
+    const handleContextLost = (event) => {
+      event.preventDefault();
+      stopLoop();
+      setWebglFailed(true);
+      renderer.domElement.remove();
+      renderer.dispose();
+    };
+    renderer.domElement.addEventListener("webglcontextlost", handleContextLost, false);
+
+    const resize = () => {
+      const width = Math.max(1, host.clientWidth);
+      const height = Math.max(1, host.clientHeight);
+      renderer.setSize(width, height, false);
+      camera.aspect = width / height;
+      camera.updateProjectionMatrix();
+      draw(false);
+    };
+    resize();
+    const resizeObserver = new ResizeObserver(resize);
+    resizeObserver.observe(host);
+    const intersectionObserver = typeof IntersectionObserver === "undefined" ? null : new IntersectionObserver(([entry]) => {
+      visible = Boolean(entry?.isIntersecting);
+      if (visible) {
+        draw(false);
+        startLoop();
+      } else {
+        stopLoop();
+      }
+    });
+    intersectionObserver?.observe(host);
+    const handleVisibilityChange = () => {
+      if (document.hidden) stopLoop();
+      else {
+        draw(false);
+        startLoop();
+      }
+    };
+    document.addEventListener("visibilitychange", handleVisibilityChange);
+    const drawRefCurrent = () => {
+      draw(false);
+      if (reducedMotionRef.current) stopLoop();
+      else startLoop();
+    };
+    drawRef.current = drawRefCurrent;
+    drawRefCurrent();
 
     return () => {
-      window.cancelAnimationFrame(raf);
-      observer.disconnect();
-      scene.traverse((object) => {
-        if (object.geometry) object.geometry.dispose();
-        if (object.material) {
-          const materials = Array.isArray(object.material) ? object.material : [object.material];
-          materials.forEach((material) => material.dispose());
-        }
-      });
+      disposed = true;
+      stopLoop();
+      drawRef.current = null;
+      resizeObserver.disconnect();
+      intersectionObserver?.disconnect();
+      document.removeEventListener("visibilitychange", handleVisibilityChange);
       renderer.domElement.removeEventListener("webglcontextlost", handleContextLost, false);
+      disposeScene();
       renderer.dispose();
       renderer.domElement.remove();
     };
   }, []);
+
+  useEffect(() => {
+    drawRef.current?.();
+  }, [state, reducedMotion]);
 
   if (webglFailed) return fallback || null;
   return <div ref={hostRef} className={styles.threeArtwork} role="img" aria-label="Bii, Aahana's three-dimensional bee-inspired companion" />;
