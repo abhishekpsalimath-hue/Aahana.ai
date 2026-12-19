@@ -13,6 +13,7 @@ function timestamp(value) {
 export function buildOwnerIntelligenceOverview({
   projects = [],
   taskRecords = null,
+  taskRecordsLimit = null,
   now = Date.now(),
 } = {}) {
   if (!Array.isArray(projects)) throw new TypeError("Projects must be an array.");
@@ -87,7 +88,7 @@ export function buildOwnerIntelligenceOverview({
 
   return Object.freeze({
     generatedAt: now,
-    sources: { projects: "available", tasks: "available", taskRecords: tasks.length },
+    sources: { projects: "available", tasks: "available", taskRecords: tasks.length, taskRecordsLimit },
     projects: projectSummary,
     work: {
       total: tasks.length,
