@@ -2138,3 +2138,92 @@ html, body {
     animation:none!important;
   }
 }
+
+
+@media (min-width: 1025px) and (max-width: 1280px) and (pointer: coarse) and (hover: none) {
+  .shell {
+    display: flex !important;
+    flex-direction: column !important;
+    grid-template-columns: minmax(0, 1fr) !important;
+    width: 100% !important;
+    max-width: 100vw !important;
+    min-width: 0 !important;
+  }
+  .shell > .sidebar {
+    position: relative !important;
+    inset: auto !important;
+    display: flex !important;
+    flex: 0 0 auto !important;
+    flex-direction: row !important;
+    align-items: center !important;
+    justify-content: flex-start !important;
+    gap: 10px !important;
+    width: 100% !important;
+    min-width: 0 !important;
+    min-height: 56px !important;
+    height: auto !important;
+    max-height: none !important;
+    padding: 10px 14px !important;
+    overflow-x: auto !important;
+    overflow-y: hidden !important;
+    overscroll-behavior-x: contain !important;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none !important;
+    background: transparent !important;
+    border: 0 !important;
+    box-shadow: none !important;
+  }
+  .shell > .sidebar .side-label,
+  .shell > .sidebar .history-toggle,
+  .shell > .sidebar .project-toggle,
+  .shell > .sidebar .history-list,
+  .shell > .sidebar .sidebar-bottom {
+    display: none !important;
+  }
+  /* Keep every workspace destination reachable in the compact tablet header. */
+  .shell > .sidebar a.side-item[href="/flow"],
+  .shell > .sidebar a.side-item[href="/shield"],
+  .shell > .sidebar a.side-item[href="/agent"] {
+    display: inline-flex !important;
+    flex: 0 0 auto !important;
+    width: auto !important;
+    margin: 0 !important;
+    white-space: nowrap !important;
+  }
+  .shell > .sidebar .brand,
+  .shell > .sidebar .new-chat {
+    flex: 0 0 auto !important;
+  }
+  .shell > .sidebar .assistant-nav,
+  .shell > .sidebar a.side-item[href="/learn"] {
+    display: inline-flex !important;
+    flex: 0 0 auto !important;
+    width: auto !important;
+    margin: 0 !important;
+    white-space: nowrap !important;
+    padding: 8px 10px !important;
+    font-size: 12px !important;
+  }
+  .shell > .sidebar::-webkit-scrollbar { display: none !important; }
+  .shell > .main-panel {
+    display: flex !important;
+    flex: 1 1 auto !important;
+    width: 100% !important;
+    min-width: 0 !important;
+    max-width: 100% !important;
+    background: transparent !important;
+  }
+  .shell > .main-panel > .topbar,
+  .shell > .main-panel > .welcome,
+  .shell > .main-panel > .conversation {
+    background: transparent !important;
+  }
+  .shell > .main-panel > .topbar {
+    min-width: 0 !important;
+    width: 100% !important;
+  }
+  .shell > .space-background {
+    mask-image: none !important;
+    -webkit-mask-image: none !important;
+  }
+}
