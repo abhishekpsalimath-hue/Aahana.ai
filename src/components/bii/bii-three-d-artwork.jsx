@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import * as THREE from "three";
+import styles from "./bii-companion.module.css";
 
 const ACTIVE_STATES = new Set(["wake", "listening", "thinking", "researching", "creating", "executing", "success"]);
 
@@ -166,5 +167,5 @@ export default function BiiThreeDArtwork({ state = "idle", fallback, reducedMoti
   }, [state, reducedMotion]);
 
   if (webglFailed) return fallback || null;
-  return <div ref={hostRef} className="bii-three-artwork" role="img" aria-label="Bii, Aahana's three-dimensional bee-inspired companion" />;
+  return <div ref={hostRef} className={styles.threeArtwork} role="img" aria-label="Bii, Aahana's three-dimensional bee-inspired companion" />;
 }
