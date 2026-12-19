@@ -45,6 +45,7 @@ test("enforces the actual streamed byte limit when content length is absent", as
 test("enforces streamed multipart bytes when Content-Length under-reports the body", async () => {
   let cancelled = false;
   const payload = new TextEncoder().encode("--abc\\r\\nContent-Disposition: form-data; name=\\\"message\\\"\\r\\n\\r\\n" + "x".repeat(256) + "\\r\\n--abc--");
+  let sent = false;
   const request = {
     headers: {
       get(name) {
@@ -55,9 +56,9 @@ test("enforces streamed multipart bytes when Content-Length under-reports the bo
     },
     body: new ReadableStream({
       pull(controller) {
-        if (this.sent) controller.close();
+        if (sent) controller.close();
         else {
-          this.sent = true;
+          sent = true;
           controller.enqueue(payload);
         }
       },
