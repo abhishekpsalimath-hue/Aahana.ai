@@ -38,13 +38,13 @@ export default function IntelligencePage() {
   }, []);
   useEffect(() => { load(); }, [load]);
 
-  return <main className={styles.page}>
+  return <main className={styles.page} aria-busy={loading}>
     <header className={styles.header}>
       <a className={styles.back} href="/">← Workspace</a>
       <div><p className={styles.eyebrow}>AAHANA INTELLIGENCE</p><h1>Your operating picture</h1><p className={styles.subtitle}>A private, evidence-led view across your projects, work and operations.</p></div>
       <button className={styles.refresh} onClick={load} disabled={loading}>{loading ? "Refreshing…" : "Refresh"}</button>
     </header>
-    {loading && !data ? <div className={styles.state}>Gathering your workspace signals…</div> : error ? <div className={styles.state} role="alert"><strong>Overview unavailable</strong><p>{error}</p><button onClick={load}>Try again</button></div> : data && <>
+    {loading && !data ? <div className={styles.state} role="status" aria-live="polite">Gathering your workspace signals…</div> : error ? <div className={styles.state} role="alert" aria-live="assertive"><strong>Overview unavailable</strong><p>{error}</p><button onClick={load}>Try again</button></div> : data && <>
       <p className={styles.generated}>Updated {new Date(data.generatedAt).toLocaleString()} · Private to your account</p>
       <section className={styles.section}><div className={styles.sectionHeading}><div><p className={styles.eyebrow}>01 / BUSINESS INTELLIGENCE</p><h2>Project portfolio</h2></div><span>{number(data.projects.total)} projects</span></div>
         <div className={styles.metrics}><Metric label="Total projects" value={number(data.projects.total)} /><Metric label="Active" value={number(data.projects.active)} /><Metric label="Updated this week" value={number(data.projects.recentlyUpdated)} /><Metric label="Stale · 14+ days" value={number(data.projects.stale)} /></div>
