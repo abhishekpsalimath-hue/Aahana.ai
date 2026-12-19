@@ -804,7 +804,7 @@ export default function Home({ userEmail = "", aiEnabled = false }) {
     if (!imageUpscaleEnabled || imageUpscaling || imageGenerating || videoGenerating || busy) return;
     const uploadedFile = source === "upload" ? imageFile : source === "upscale-upload" ? imageUpscaleFile : null;
     if (!uploadedFile && !generatedImage?.dataUrl) return;
-    setImageUpscaling(true); setError(""); setImageSaveNotice("");
+    setImageUpscaling(true); setBiiState("creating"); setError(""); setImageSaveNotice("");
     try {
       let sourceFile = uploadedFile;
       if (!sourceFile) {
@@ -824,14 +824,18 @@ export default function Home({ userEmail = "", aiEnabled = false }) {
       if (source === "upload") setImageFile(null);
       if (source === "upscale-upload") setImageUpscaleFile(null);
       setImageSaveNotice("Your 4K-enhanced image is ready to download or save to Files.");
-    } catch (err) { setError(err.message || "Image enhancement failed."); }
-    finally { setImageUpscaling(false); }
+      setBiiState("success");
+    } catch (err) {
+      setError(err.message || "Image enhancement failed.");
+      setBiiState("recovery");
+    } finally { setImageUpscaling(false); }
   }
 
   async function editGeneratedImage(editPrompt) {
     if ((!generatedImage && !imageFile) || !imageEditingEnabled || imageGenerating || imageUpscaling || videoGenerating || busy) return;
     setPrompt("");
     setImageGenerating(true);
+    setBiiState("creating");
     setError("");
     setGeneratedVideo(null);
     setMessages((current) => [...current,
@@ -854,6 +858,7 @@ export default function Home({ userEmail = "", aiEnabled = false }) {
         throw new Error("The image editor returned an invalid image.");
       }
       setGeneratedImage({ dataUrl: result.imageDataUrl, prompt: sourceImage.prompt || editPrompt });
+      setBiiState("success");
       if (imageFile) setImageFile(null);
       setMessages((current) => current.map((item, index) =>
         index === current.length - 1 ? { ...item, content: "Updated your image. You can keep refining it with another instruction." } : item
@@ -863,6 +868,7 @@ export default function Home({ userEmail = "", aiEnabled = false }) {
         index === current.length - 1 ? { ...item, content: "I couldn't apply that image change." } : item
       ));
       setError(err.message || "Image editing failed.");
+      setBiiState("recovery");
     } finally {
       setImageGenerating(false);
     }
