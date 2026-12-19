@@ -75,6 +75,7 @@ export async function GET() {
   return privateJson(buildOwnerIntelligenceOverview({
     projects: projects || [],
     taskRecords,
+    taskRecordsLimit: taskRecords === null ? null : 100,
     now: Date.now(),
   }));
 }
