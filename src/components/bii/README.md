@@ -34,14 +34,17 @@ Dismissal: any active state may transition to `rest` only where the state model 
 
 The workspace currently uses independent event handlers to update Bii state. Avoid overlapping voice recognition and assistant requests until lifecycle ownership/concurrency handling is hardened; regression coverage for both event orderings is required before merge.
 
-## Visual asset replacement
+## 3D companion prototype
 
-The current CSS character is a layout/interaction placeholder, not approved final artwork. Replace its body markup with the approved Bii 3D asset/renderer only after:
-- one canonical model is approved across front/side/back/three-quarter views;
-- wing, core and eye materials are consistent across poses;
-- exported assets include a lightweight mobile fallback;
-- animation clips map to the state names above;
-- no Astronaut art or Student Mode surfaces are replaced.
+A lightweight Three.js Bii prototype is now mounted in the companion surface. It uses procedural 3D geometry, pearl/plum/gold materials, translucent wings, state-aware movement, and a 2D SVG fallback when WebGL cannot initialize or its context is lost. The renderer is retained across Bii state changes rather than recreated on every state transition. This is a working 3D prototype, not the final approved character model.
+
+Before visual approval:
+- review front, side, back and three-quarter silhouettes;
+- refine face, body proportions, wing articulation and material response;
+- validate idle, wake, listen, think, create, execute, success and recovery motion;
+- test 24px / 48px / 96px readability, mobile thermal/GPU cost and WebGL fallback;
+- complete originality review;
+- do not replace Astronaut art or change Student Mode surfaces.
 
 ## Accessibility and performance
 
@@ -53,4 +56,4 @@ The current CSS character is a layout/interaction placeholder, not approved fina
 
 ## Current readiness
 
-The Bii foundation and isolated preview build successfully, but authenticated end-to-end workspace QA remains outstanding. The final 3D character direction is not approved. This work is not a production release approval; do not merge or promote until concurrency regressions, signed-in QA, and visual approval are complete.
+The Bii foundation now includes a mounted Three.js 3D prototype with a 2D fallback. Authenticated end-to-end workspace QA remains outstanding, and the final 3D character direction is not approved. This work is not a production release approval; do not merge or promote until concurrency regressions, signed-in QA, and visual approval are complete.
