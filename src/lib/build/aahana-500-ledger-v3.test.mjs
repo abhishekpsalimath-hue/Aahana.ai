@@ -89,7 +89,7 @@ test("V3 status totals match the reconciled evidence snapshot", () => {
 test("new Student Mode candidates point to the exact draft PR heads and receive no CI credit", () => {
   const expected = new Map([
     ["STU-004", ["PR #702", "17fcbda10a729b306cbf988eb83b9c93f9a24f9b"]],
-    ["STU-005", ["PR #705", "97eb55369635e03b350f64f015609ab859202db4"]],
+    ["STU-005", ["PR #705", "5bcaba5fec82a8320afb44e6d09de30470eac6a6"]],
     ["STU-010", ["PR #704", "9f04cfc5f4356fe153d77efdcb743796e2c20cc2"]],
   ]);
   for (const [id, [pr, sha]] of expected) {
