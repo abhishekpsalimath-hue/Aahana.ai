@@ -82,7 +82,7 @@ test("V3 status totals match the reconciled evidence snapshot", () => {
     "CI-tested": 28,
     "implemented (draft PR)": 6,
     "production-released": 9,
-    proposed: 458,
+    proposed: 457,
   });
 });
 
