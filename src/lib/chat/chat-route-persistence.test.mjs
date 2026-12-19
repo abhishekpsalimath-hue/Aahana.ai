@@ -41,3 +41,13 @@ test("daily quota response exposes only server-calculated usage values", () => {
   assert.match(route, /requestsLimit: quota\.requests_limit/);
   assert.match(route, /You have reached today's free AI request limit/);
 });
+
+test("chat rejects unsupported explicit modes while preserving the five assistant modes and Student Mode", () => {
+  assert.match(route, /const supportedModes = \["solve", "create", "write", "build", "improve", "learn"\]/);
+  assert.match(route, /Object\.prototype\.hasOwnProperty\.call\(body \?\? \{\}, "mode"\)/);
+  assert.match(route, /hasRequestedMode && !supportedModes\.includes\(body\.mode\)/);
+  assert.match(route, /Please select a supported assistant mode/);
+  assert.match(route, /status: 400/);
+  assert.match(route, /const mode = hasRequestedMode \? body\.mode : "solve"/);
+  assert.match(route, /\.\.\.\(form\.has\("mode"\) \? \{ mode: form\.get\("mode"\) \} : \{\}\)/);
+});
