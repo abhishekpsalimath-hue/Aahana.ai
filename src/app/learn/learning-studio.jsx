@@ -321,15 +321,17 @@ export default function LearningStudio({ userEmail = "" }) {
       try {
         const savedProfile = JSON.parse(window.localStorage.getItem("aahana:learning-profile:" + result.conversation.id) || "null");
         if (savedProfile && typeof savedProfile === "object") {
-          const matchingCategories = learningCategories.filter((item) => item.subjects.includes(savedProfile.subject));
+          const restoredSubject = subjects.includes(savedProfile.subject) ? savedProfile.subject : resumedProfile.subject;
+          const matchingCategories = learningCategories.filter((item) => item.subjects.includes(restoredSubject));
           const restoredCategory = matchingCategories.find((item) => item.name === savedProfile.category)?.name
+            || matchingCategories.find((item) => item.name === resumedProfile.category)?.name
             || matchingCategories[0]?.name
-            || resumedProfile.category;
+            || "Explore anything";
           resumedProfile = {
             gradeBand: gradeBands.some(([value]) => value === savedProfile.gradeBand) ? savedProfile.gradeBand : resumedProfile.gradeBand,
             schoolGrade: ["1","2","3","4","5","6","7","8","9","10"].includes(String(savedProfile.schoolGrade)) ? String(savedProfile.schoolGrade) : resumedProfile.schoolGrade,
             category: restoredCategory,
-            subject: subjects.includes(savedProfile.subject) ? savedProfile.subject : resumedProfile.subject,
+            subject: restoredSubject,
             curriculum: curricula.includes(savedProfile.curriculum) ? savedProfile.curriculum : resumedProfile.curriculum,
             language: typeof savedProfile.language === "string" && savedProfile.language.length <= 35 ? savedProfile.language : resumedProfile.language,
             learningMode: learningModes.some((item) => item.id === savedProfile.learningMode) ? savedProfile.learningMode : resumedProfile.learningMode,
