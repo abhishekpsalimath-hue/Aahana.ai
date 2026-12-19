@@ -80,7 +80,7 @@ export async function POST(request) {
       const uploadedImage = uploadedImages[0] ?? null;
       body = {
         message: form.get("message"),
-        mode: form.get("mode"),
+        ...(form.has("mode") ? { mode: form.get("mode") } : {}),
         conversationId: form.get("conversationId"),
         projectId: form.get("projectId"),
       };
