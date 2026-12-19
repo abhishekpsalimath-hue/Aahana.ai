@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { createClient } from "@/lib/supabase/server";
-import { parseVideoGenerationInput, validateVideoReferenceImage, hasCompletedVideoProviderResult, parseTrustedVideoArtifactUrl } from "@/lib/creative/video-generation.mjs";
+import { parseVideoGenerationInput, validateVideoReferenceImage, hasCompletedVideoProviderResult, parseTrustedVideoArtifactUrl, getVideoProviderHttpStatus } from "@/lib/creative/video-generation.mjs";
 import { resolveVideoProvider, validateVideoProviderRequest } from "@/lib/creative/video-provider-registry.mjs";
 import { getVideoGenerationReadiness } from "@/lib/creative/video-generation-readiness.mjs";
 import { readBoundedRequestBody, readBoundedResponseJson } from "@/lib/http/bounded-request-body.mjs";
@@ -161,16 +161,20 @@ export async function POST(request) {
     const videoUrl = result?.result?.video;
     if (!response.ok || !hasCompletedVideoProviderResult(result) || typeof videoUrl !== "string") {
       const providerStatus = response.status;
-      const status = providerStatus === 429 ? 429 : providerStatus >= 500 ? 503 : 502;
+      // Preserve actionable provider billing failures so the client can explain
+      // the block accurately instead of flattening HTTP 402 into a generic 502.
+      const status = getVideoProviderHttpStatus(providerStatus);
       console.error("Aahana video provider request failed:", {
         status: providerStatus,
         providerState: result?.state || "unknown",
         providerError: result?.errors?.[0]?.message || "No video returned",
       });
       return NextResponse.json({
-        error: providerStatus === 429
-          ? "The video service has reached its current usage limit. Please try again later."
-          : "Aahana could not generate that video. Please try again.",
+        error: providerStatus === 402
+          ? "Video generation is temporarily unavailable because the video provider has insufficient billing credits. No video was generated or saved. Your reference image is still available in the composer; please try again only after the workspace billing balance is restored."
+          : providerStatus === 429
+            ? "The video service has reached its current usage limit. Please try again later."
+            : "Aahana could not generate that video. Please try again.",
       }, { status });
     }
 
