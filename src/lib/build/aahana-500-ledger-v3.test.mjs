@@ -79,11 +79,11 @@ test("V3 status totals match the reconciled evidence snapshot", () => {
   const totals = new Map();
   for (const record of records) totals.set(record.status, (totals.get(record.status) || 0) + 1);
   assert.deepEqual(Object.fromEntries([...totals].sort()), {
-    "CI-tested": 29,
+    "CI-tested": 30,
     "implemented (draft PR)": 7,
     "implemented (main)": 1,
     "production-released": 9,
-    proposed: 454,
+    proposed: 453,
   });
 });
 
@@ -163,6 +163,19 @@ test("Core Assistant CA-006 records CI-tested status without claiming a blocked 
   assert.match(record.evidence, /run #50506354556 passed/i);
   assert.match(record.evidence, /Preview blocked by account build-rate-limit/i);
   assert.match(record.blocker, /READY Preview/i);
+  assert.doesNotMatch(record.evidence, /Preview READY|production released/i);
+});
+
+
+test("Core Assistant CA-012 records exact-head coverage for all supported scripts", () => {
+  const record = records.find((item) => item.id === "CA-012");
+  assert.ok(record);
+  assert.equal(record.status, "CI-tested");
+  assert.ok(record.branchCommit.includes("PR #720"));
+  assert.ok(record.branchCommit.includes("674f514616dde03bf2b9401c80ece69cca98f3c0"));
+  assert.match(record.evidence, /all 30 declared supported script labels/i);
+  assert.match(record.evidence, /run #50516057211 .* and .* run #50516057227 passed/i);
+  assert.match(record.blocker, /READY Preview.*independent review/i);
   assert.doesNotMatch(record.evidence, /Preview READY|production released/i);
 });
 
