@@ -86,3 +86,20 @@ test("creates a frozen, non-executing assessment record", () => {
   assert.equal(result.record.scope.executionEnabled, false);
   assert.equal(Object.isFrozen(result.record), true);
 });
+
+test("rejects assessment option getters without invoking them", () => {
+  let invoked = false;
+  const options = { assessmentId: "assessment_1", now: NOW };
+  Object.defineProperty(options, "createdAt", { enumerable: true, get() { invoked = true; return undefined; } });
+  const result = createAssessmentRecord(validScope(), options);
+  assert.equal(result.ok, false);
+  assert.equal(invoked, false);
+});
+
+test("rejects inherited and hostile assessment options", () => {
+  const inherited = Object.assign(Object.create({ assessmentId: "assessment_1" }), { now: NOW });
+  assert.equal(createAssessmentRecord(validScope(), inherited).ok, false);
+  const hostile = new Proxy({ assessmentId: "assessment_1", now: NOW }, { ownKeys() { throw new Error("hostile options"); } });
+  assert.doesNotThrow(() => createAssessmentRecord(validScope(), hostile));
+  assert.equal(createAssessmentRecord(validScope(), hostile).ok, false);
+});
