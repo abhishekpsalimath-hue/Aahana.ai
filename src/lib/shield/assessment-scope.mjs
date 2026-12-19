@@ -1,14 +1,14 @@
-const HOSTNAME = /^(?=.{1,253}$)(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\\.)+[a-z]{2,63}$/i;
+const HOSTNAME = /^(?=.{1,253}$)(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z]{2,63}$/i;
 const MAX_SCOPE_DAYS = 30;
 const SCOPE_KEYS = new Set(["authorized", "authorizationNote", "assets", "expiresAt"]);
 const ASSESSMENT_RECORD_KEYS = new Set(["assessmentId", "createdAt", "now"]);
-const RFC3339_TIMESTAMP = /^(\\d{4})-(\\d{2})-(\\d{2})T(\\d{2}):(\\d{2}):(\\d{2})(?:\\.\\d+)?(Z|([+-])(\\d{2}):(\\d{2}))$/;
+const RFC3339_TIMESTAMP = /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2}):(\d{2})(?:\.\d+)?(Z|([+-])(\d{2}):(\d{2}))$/;
 
 function parseStrictTimestamp(value) {
   if (typeof value !== "string") return NaN;
   const match = RFC3339_TIMESTAMP.exec(value);
   if (!match) return NaN;
-  const [, year, month, day, hour, minute, second, zone, , offsetHour, offsetMinute] = match;
+  const [, year, month, day, hour, minute, second, , , offsetHour, offsetMinute] = match;
   if (Number(hour) > 23 || Number(minute) > 59 || Number(second) > 59) return NaN;
   if (offsetHour !== undefined && (Number(offsetHour) > 23 || Number(offsetMinute) > 59)) return NaN;
   const datePart = `${year}-${month}-${day}`;
@@ -66,7 +66,7 @@ export function validateAssessmentScope(scope, now = Date.now()) {
     if (!data) return invalid(["Authorization scope must be a plain object containing only supported own data properties."]);
     const errors = [];
     if (data.authorized !== true) errors.push("Confirm that you own the asset or have written permission to assess it.");
-    if (typeof data.authorizationNote !== "string" || data.authorizationNote.trim().length < 20 || data.authorizationNote.length > 1000 || /[\\u0000-\\u001f\\u007f]/.test(data.authorizationNote)) {
+    if (typeof data.authorizationNote !== "string" || data.authorizationNote.trim().length < 20 || data.authorizationNote.length > 1000 || /[\u0000-\u001f\u007f]/.test(data.authorizationNote)) {
       errors.push("Provide an authorization note of 20–1000 characters.");
     }
     const rawAssets = readDenseStringArray(data.assets, 10);
