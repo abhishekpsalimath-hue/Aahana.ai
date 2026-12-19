@@ -391,11 +391,19 @@ export default function Home({ userEmail = "", aiEnabled = false }) {
     cancelSpeechOutput();
     const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
     if (!SpeechRecognition) {
+      releaseBiiOperationOwner("voice");
       setError("Voice input is not supported in this browser. Try a recent version of Chrome.");
       return;
     }
     if (voiceRecognitionRef.current) return;
-    const recognition = new SpeechRecognition();
+    let recognition;
+    try { recognition = new SpeechRecognition(); }
+    catch {
+      releaseBiiOperationOwner("voice");
+      setError("Voice recognition could not start. Check microphone permission and try again.");
+      setBiiState("recovery");
+      return;
+    }
     voiceRecognitionRef.current = recognition;
     recognition.lang = inferSpeechLanguage(prompt, navigator.language || "en-IN");
     recognition.interimResults = false;
