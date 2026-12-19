@@ -60,3 +60,11 @@ test("tablet-visible workspace destinations exist in the actual navigation JSX",
     );
   }
 });
+
+test("compact tablet navigation remains reachable when its links exceed the viewport width", () => {
+  assert.ok(coarsePointerMobileBlock);
+  assert.match(coarsePointerMobileBlock, /justify-content:\\s*flex-start/);
+  assert.match(coarsePointerMobileBlock, /overflow-x:\\s*auto/);
+  assert.match(coarsePointerMobileBlock, /overscroll-behavior-x:\\s*contain/);
+  assert.match(coarsePointerMobileBlock, /-webkit-overflow-scrolling:\\s*touch/);
+});
