@@ -939,8 +939,8 @@ export default function Home({ userEmail = "", aiEnabled = false }) {
     }
   }
 
-  async function generateVideo(videoPrompt = prompt.trim()) {
-    if (!videoEnabled || !videoPrompt || !canStartBiiMediaOperation({ busy, buildBusy, imageGenerating, imageUpscaling, videoGenerating, voiceActive: Boolean(voiceRecognitionRef.current) }) || !acquireBiiOperation("video-generation")) return false;
+  async function generateVideo(videoPrompt = prompt.trim(), { gateAcquired = false } = {}) {
+    if (!videoEnabled || !videoPrompt || !canStartBiiMediaOperation({ busy, buildBusy, imageGenerating, imageUpscaling, videoGenerating, voiceActive: Boolean(voiceRecognitionRef.current) }) || (!gateAcquired && !acquireBiiOperation("video-generation"))) return false;
     const storyboardDuration = videoStoryboardShots.reduce((sum, shot) => sum + Number(shot.durationSeconds || 0), 0);
     if (videoStoryboardEnabled) {
       if (videoStoryboardShots.length < 2 || videoStoryboardShots.length > 6 || storyboardDuration > 15) {
@@ -1238,21 +1238,25 @@ export default function Home({ userEmail = "", aiEnabled = false }) {
     if ((!text && !imageFile) || !canSubmitBiiRequest({ busy, buildBusy, imageGenerating, videoGenerating, imageUpscaling, voiceActive: Boolean(voiceRecognitionRef.current) })) return;
 
     if (isVideoGenerationRequest(text)) {
-      setPrompt("");
-      setError("");
-      setGeneratedVideo(null);
       if (!videoEnabled) {
+        setPrompt("");
+        setError("");
+        setGeneratedVideo(null);
         setMessages((current) => [...current,
           { role: "user", content: text },
           { role: "assistant", content: "Video generation is not enabled in this environment yet. No generation was started." },
         ]);
         return;
       }
+      if (!acquireBiiOperation("video-generation")) return;
+      setPrompt("");
+      setError("");
+      setGeneratedVideo(null);
       setMessages((current) => [...current,
         { role: "user", content: text },
         { role: "assistant", content: "Creating your video…" },
       ]);
-      const succeeded = await generateVideo(text);
+      const succeeded = await generateVideo(text, { gateAcquired: true });
       setBiiState(succeeded ? "success" : "recovery");
       setMessages((current) => current.map((item, index) =>
         index === current.length - 1
@@ -1263,9 +1267,9 @@ export default function Home({ userEmail = "", aiEnabled = false }) {
     }
 
     if (isImageGenerationRequest(text)) {
+      if (!acquireBiiOperation("image-generation")) return;
       setPrompt("");
       setError("");
-      if (!acquireBiiOperation("image-generation")) return;
       setGeneratedImage(null);
       setImageGenerating(true);
       setBiiState("creating");
