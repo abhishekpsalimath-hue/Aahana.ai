@@ -79,10 +79,10 @@ test("V3 status totals match the reconciled evidence snapshot", () => {
   const totals = new Map();
   for (const record of records) totals.set(record.status, (totals.get(record.status) || 0) + 1);
   assert.deepEqual(Object.fromEntries([...totals].sort()), {
-    "CI-tested": 28,
+    "CI-tested": 29,
     "implemented (draft PR)": 6,
     "production-released": 9,
-    proposed: 457,
+    proposed: 456,
   });
 });
 
@@ -129,6 +129,7 @@ test("Core Assistant CA-001 through CA-004 carry current exact-head CI evidence 
     ["CA-003", ["PR #713", "9acfb417674bf8ba726ebe460ad3b5bf0ef6f1ea"]],
     ["CA-004", ["PR #713", "9acfb417674bf8ba726ebe460ad3b5bf0ef6f1ea"]],
     ["CA-005", ["PR #714", "183b090a9554ab5ba285b240d46792ff56368f03"]],
+    ["CA-007", ["PR #717", "a21c81f951f5e4d292f0a582fad3bd0ff0dd3d12"]],
   ]);
   for (const [id, [pr, sha]] of expected) {
     const record = records.find((item) => item.id === id);
@@ -141,8 +142,12 @@ test("Core Assistant CA-001 through CA-004 carry current exact-head CI evidence 
     if (id === "CA-001" || id === "CA-002" || id === "CA-003" || id === "CA-004") {
       assert.match(record.evidence, /Preview blocked by account daily deployment limit/i, id);
       assert.match(record.blocker, /READY Preview/i, id);
-    } else {
+    } else if (id === "CA-005") {
       assert.match(record.evidence, /Preview READY/i, id);
+    } else {
+      assert.match(record.evidence, /run #50507481515 passed/i, id);
+      assert.match(record.blocker, /Preview/i, id);
+      assert.doesNotMatch(record.evidence, /Preview READY|production released/i, id);
     }
     assert.doesNotMatch(record.evidence, /authenticated acceptance passed|production released/i, id);
   }
