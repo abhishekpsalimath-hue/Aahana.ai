@@ -110,7 +110,7 @@ export default function BiiThreeDArtwork({ state = "idle", fallback, reducedMoti
       foot.rotation.z = side * 0.12;
     });
 
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.6));
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.35));
     renderer.outputColorSpace = THREE.SRGBColorSpace;
     renderer.setClearColor(0x000000, 0);
     renderer.domElement.setAttribute("aria-hidden", "true");
