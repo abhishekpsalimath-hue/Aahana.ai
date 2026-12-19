@@ -79,10 +79,10 @@ test("V3 status totals match the reconciled evidence snapshot", () => {
   const totals = new Map();
   for (const record of records) totals.set(record.status, (totals.get(record.status) || 0) + 1);
   assert.deepEqual(Object.fromEntries([...totals].sort()), {
-    "CI-tested": 26,
+    "CI-tested": 27,
     "implemented (draft PR)": 6,
     "production-released": 9,
-    proposed: 459,
+    proposed: 458,
   });
 });
 
@@ -140,4 +140,16 @@ test("Core Assistant CA-001 and CA-003 through CA-005 carry exact-head CI eviden
     assert.match(record.blocker, /Independent review/i, id);
     assert.doesNotMatch(record.evidence, /authenticated acceptance passed|production released/i, id);
   }
+});
+
+test("Core Assistant CA-006 records CI-tested status without claiming a blocked preview", () => {
+  const record = records.find((item) => item.id === "CA-006");
+  assert.ok(record);
+  assert.equal(record.status, "CI-tested");
+  assert.ok(record.branchCommit.includes("PR #716"));
+  assert.ok(record.branchCommit.includes("1c18493816c485e90de185ea7a984d9a3f46047c"));
+  assert.match(record.evidence, /run #50506354556 passed/i);
+  assert.match(record.evidence, /Preview blocked by account build-rate-limit/i);
+  assert.match(record.blocker, /READY Preview/i);
+  assert.doesNotMatch(record.evidence, /Preview READY|production released/i);
 });
