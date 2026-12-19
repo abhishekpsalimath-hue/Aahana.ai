@@ -10,6 +10,7 @@ import AstronautCompanion from "./astronaut-companion";
 
 import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
+import Link from "next/link";
 import { createClient } from "@/lib/supabase/client";
 import { getSourceFileMimeType, isSupportedSourceFile } from "@/lib/build/source-file-policy.mjs";
 import { isImageGenerationRequest, isImageEditRequest, isVideoGenerationRequest } from "@/lib/creative/creative-intent.mjs";
@@ -1496,18 +1497,18 @@ export default function Home({ userEmail = "", aiEnabled = false }) {
       )}
 
       <aside className="sidebar">
-        <a className="brand" href="/" aria-label="Aahana AI home">
+        <Link className="brand" href="/" aria-label="Aahana AI home">
           <span className="brand-word">Aahana</span><span className="brand-ai">AI</span>
-        </a>
+        </Link>
         <button className="new-chat" type="button" onClick={newConversation}>
           <span aria-hidden="true">＋</span> New conversation
         </button>
         <div className="side-label">WORKSPACE</div>
         <button className={selectedProjectId ? "side-item assistant-nav" : "side-item active assistant-nav"} type="button" onClick={() => selectProject(null)}>✳ <span>Assistant</span></button>
-        <a className="side-item muted" href="/learn">✧ <span>Student Mode</span></a>
-        <a className="side-item muted" href="/flow">↗ <span>Flow</span></a>
-        <a className="side-item muted" href="/shield">◇ <span>Shield</span></a>
-        <a className="side-item muted" href="/agent">◎ <span>Agent</span></a>
+        <Link className="side-item muted" href="/learn" prefetch>✧ <span>Student Mode</span></Link>
+        <Link className="side-item muted" href="/flow" prefetch>↗ <span>Flow</span></Link>
+        <Link className="side-item muted" href="/shield" prefetch>◇ <span>Shield</span></Link>
+        <Link className="side-item muted" href="/agent" prefetch>◎ <span>Agent</span></Link>
         <button className={historyOpen ? "side-item active history-toggle" : "side-item muted history-toggle"} type="button" onClick={toggleHistory}>◷ <span>History</span></button>
         {historyOpen && (
           <div className="history-list">
@@ -1620,7 +1621,7 @@ export default function Home({ userEmail = "", aiEnabled = false }) {
       <section className="main-panel">
         <header className="topbar">
           <div className="breadcrumb">Workspace <span>/</span> {selectedProjectId ? (projects.find((item) => item.id === selectedProjectId)?.name || "Project") : "Assistant"}</div>
-          <div className="top-actions"><a className="mobile-history-toggle" href="/learn">Student Mode</a><button className="mobile-history-toggle" type="button" onClick={toggleProjects}>Projects</button><button className="mobile-history-toggle" type="button" onClick={toggleHistory}>History</button><button className="mobile-history-toggle" type="button" onClick={toggleFiles}>Files</button><button className="mobile-history-toggle" type="button" onClick={toggleMemoryPanel}>Memory</button><a className="mobile-history-toggle" href="/flow">Flow</a><a className="mobile-history-toggle" href="/shield">Shield</a><a className="mobile-history-toggle" href="/agent">Agent</a><span>Private workspace</span></div>
+          <div className="top-actions"><Link className="mobile-history-toggle" href="/learn" prefetch>Student Mode</Link><button className="mobile-history-toggle" type="button" onClick={toggleProjects}>Projects</button><button className="mobile-history-toggle" type="button" onClick={toggleHistory}>History</button><button className="mobile-history-toggle" type="button" onClick={toggleFiles}>Files</button><button className="mobile-history-toggle" type="button" onClick={toggleMemoryPanel}>Memory</button><Link className="mobile-history-toggle" href="/flow" prefetch>Flow</Link><Link className="mobile-history-toggle" href="/shield" prefetch>Shield</Link><Link className="mobile-history-toggle" href="/agent" prefetch>Agent</Link><span>Private workspace</span></div>
         </header>
         {projectsOpen && (
           <div className="mobile-project-panel">
