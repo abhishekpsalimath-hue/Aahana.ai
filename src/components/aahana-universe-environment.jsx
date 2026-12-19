@@ -436,7 +436,7 @@ if(uSurfaceStyle<.5){
   vec3 regolith=mix(vec3(.075,.082,.095),vec3(.29,.30,.31),basin);
   regolith=mix(regolith,vec3(.43,.42,.39),rim*.22);
   diffuseColor.rgb=regolith*(.82+ejecta*.38+fineNoise*.12);
-}else if(uSurfaceStyle<7.5){
+}else if(uSurfaceStyle<8.5){
   float cloud=planetFbm(sphereDir*vec3(8.0,19.0,8.0)+uSurfaceSeed*6.0+vec3(0.0,uSurfaceTime*.025,0.0));
   float bands=sin(sphereDir.y*13.0+cloud*7.0);
   float aurora=smoothstep(.56,.82,planetFbm(sphereDir*vec3(23.0,9.0,23.0)+uSurfaceSeed*9.0));
