@@ -63,6 +63,11 @@ test("rejects sparse, accessor, extended and non-standard asset arrays", () => {
   assert.equal(validateAssessmentScope(extended, NOW).valid, false);
   const unusual = validScope(); unusual.assets = Object.setPrototypeOf(["example.com"], {});
   assert.equal(validateAssessmentScope(unusual, NOW).valid, false);
+  let lengthGetterInvoked = false;
+  const proxied = validScope();
+  proxied.assets = new Proxy(["example.com"], { get(target, key, receiver) { if (key === "length") lengthGetterInvoked = true; return Reflect.get(target, key, receiver); } });
+  assert.equal(validateAssessmentScope(proxied, NOW).valid, true);
+  assert.equal(lengthGetterInvoked, false);
 });
 
 test("rejects duplicate hosts, wildcard hosts and expired scopes", () => {
