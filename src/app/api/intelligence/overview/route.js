@@ -8,6 +8,8 @@ import { buildOwnerIntelligenceOverview } from "@/lib/intelligence/owner-overvie
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
+const PROJECT_PAGE_SIZE = 500;
+
 const privateJson = (body, status = 200) => NextResponse.json(body, {
   status,
   headers: { "Cache-Control": "private, no-store" },
@@ -28,18 +30,31 @@ function taskRepository(ownerId) {
   return createOrchestrationTaskRepository(adapter);
 }
 
+async function listAllOwnedProjects(session, ownerId) {
+  const rows = [];
+  for (let offset = 0; ; offset += PROJECT_PAGE_SIZE) {
+    const { data, error } = await session
+      .from("projects")
+      .select("id, project_type, status, updated_at")
+      .eq("user_id", ownerId)
+      .neq("status", "archived")
+      .order("updated_at", { ascending: false })
+      .order("id", { ascending: true })
+      .range(offset, offset + PROJECT_PAGE_SIZE - 1);
+    if (error) return { data: null, error };
+    const page = data || [];
+    rows.push(...page);
+    if (page.length < PROJECT_PAGE_SIZE) break;
+  }
+  return { data: rows, error: null };
+}
+
 export async function GET() {
   const session = await createSessionClient();
   const { data: { user }, error: authError } = await session.auth.getUser();
   if (authError || !user) return privateJson({ error: "Please sign in to view your intelligence overview." }, 401);
 
-  const { data: projects, error: projectError } = await session
-    .from("projects")
-    .select("id, project_type, status, updated_at")
-    .eq("user_id", user.id)
-    .neq("status", "archived")
-    .order("updated_at", { ascending: false })
-    .limit(50);
+  const { data: projects, error: projectError } = await listAllOwnedProjects(session, user.id);
   if (projectError) {
     console.error("Aahana intelligence project query failed:", projectError.message);
     return privateJson({ error: "Could not load project intelligence." }, 503);
