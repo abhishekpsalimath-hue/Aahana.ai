@@ -380,6 +380,9 @@ export default function Home({ userEmail = "", aiEnabled = false }) {
   }
 
   function startVoiceInput() {
+    // Bii has one visible activity owner at a time. Do not let microphone
+    // callbacks replace an in-flight assistant or media-generation state.
+    if (busy || imageGenerating || imageUpscaling || videoGenerating) return;
     cancelSpeechOutput();
     const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
     if (!SpeechRecognition) {
@@ -801,7 +804,7 @@ export default function Home({ userEmail = "", aiEnabled = false }) {
   }
 
   async function enhanceImageTo4K(source = "generated") {
-    if (!imageUpscaleEnabled || imageUpscaling || imageGenerating || videoGenerating || busy) return;
+    if (!imageUpscaleEnabled || imageUpscaling || imageGenerating || videoGenerating || busy || voiceRecognitionRef.current) return;
     const uploadedFile = source === "upload" ? imageFile : source === "upscale-upload" ? imageUpscaleFile : null;
     if (!uploadedFile && !generatedImage?.dataUrl) return;
     setImageUpscaling(true); setBiiState("creating"); setError(""); setImageSaveNotice("");
@@ -832,7 +835,7 @@ export default function Home({ userEmail = "", aiEnabled = false }) {
   }
 
   async function editGeneratedImage(editPrompt) {
-    if ((!generatedImage && !imageFile) || !imageEditingEnabled || imageGenerating || imageUpscaling || videoGenerating || busy) return;
+    if ((!generatedImage && !imageFile) || !imageEditingEnabled || imageGenerating || imageUpscaling || videoGenerating || busy || voiceRecognitionRef.current) return;
     setPrompt("");
     setImageGenerating(true);
     setBiiState("creating");
@@ -919,7 +922,7 @@ export default function Home({ userEmail = "", aiEnabled = false }) {
   }
 
   async function generateVideo(videoPrompt = prompt.trim()) {
-    if (!videoEnabled || !videoPrompt || videoGenerating || busy || imageGenerating || imageUpscaling) return false;
+    if (!videoEnabled || !videoPrompt || videoGenerating || busy || imageGenerating || imageUpscaling || voiceRecognitionRef.current) return false;
     const storyboardDuration = videoStoryboardShots.reduce((sum, shot) => sum + Number(shot.durationSeconds || 0), 0);
     if (videoStoryboardEnabled) {
       if (videoStoryboardShots.length < 2 || videoStoryboardShots.length > 6 || storyboardDuration > 15) {
@@ -1830,7 +1833,7 @@ export default function Home({ userEmail = "", aiEnabled = false }) {
               {!buildStatusLoading && !videoEnabled && <div className="notice" role="status" aria-live="polite">{videoAvailabilityMessage || "Video generation is currently unavailable."}</div>}
               {videoEnabled && (
                 <>
-                  <button className="copy-message" type="button" onClick={() => generateVideo()} disabled={!prompt.trim() || videoGenerating || busy || imageGenerating}>
+                  <button className="copy-message" type="button" onClick={() => generateVideo()} disabled={!prompt.trim() || videoGenerating || busy || imageGenerating || imageUpscaling || listening}>
                     {videoGenerating ? "Generating video…" : imageFile || generatedImage ? "Animate image" : "Generate video"}
                   </button>
                   {videoGenerating && (
@@ -1921,7 +1924,7 @@ export default function Home({ userEmail = "", aiEnabled = false }) {
                   </details>
                 </>
               )}
-              <button className="copy-message" type="button" onClick={listening ? stopVoiceInput : startVoiceInput} disabled={busy} aria-pressed={listening}>{listening ? "Stop listening" : "Speak"}</button>
+              <button className="copy-message" type="button" onClick={listening ? stopVoiceInput : startVoiceInput} disabled={busy || imageGenerating || imageUpscaling || videoGenerating} aria-pressed={listening}>{listening ? "Stop listening" : "Speak"}</button>
               <label className="image-attach">
                 + Add image
                 <input id="image-upload" type="file" accept="image/png,image/jpeg,image/webp" disabled={busy}
