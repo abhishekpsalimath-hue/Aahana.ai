@@ -66,3 +66,22 @@ test("chat rejects unauthenticated requests before feature flags, provider confi
   }
   assert.match(route, /if \(authError \|\| !user\)\s*\{\s*return NextResponse\.json\(\{ error: "Please sign in to use Aahana\." \}, \{ status: 401 \}\);\s*\}/);
 });
+
+test("quota reservation throws and malformed responses fail closed before persistence", () => {
+  const reservationStart = route.indexOf("let quotaRows;");
+  const reservationEnd = route.indexOf("const quota = Array.isArray(quotaRows)", reservationStart);
+  const reservationBlock = route.slice(reservationStart, reservationEnd);
+  const failClosed = route.indexOf('code: "AI_QUOTA_CHECK_UNAVAILABLE"');
+  const conversationInsert = route.indexOf('.from("conversations")\n      .insert(');
+  const messageInsert = route.indexOf('.from("messages").insert(');
+
+  assert.match(reservationBlock, /try\s*\{/);
+  assert.match(reservationBlock, /await supabase\.rpc\("reserve_my_ai_request"/);
+  assert.match(reservationBlock, /catch \(error\)/);
+  assert.match(reservationBlock, /quotaError = error/);
+  assert.match(route, /typeof quota\?\.allowed !== "boolean"/);
+  assert.ok(failClosed > reservationEnd, "invalid quota results must return the unavailable response");
+  assert.match(route.slice(failClosed, failClosed + 260), /status: 503/);
+  assert.ok(conversationInsert > failClosed, "conversation writes must follow quota validation");
+  assert.ok(messageInsert > failClosed, "message writes must follow quota validation");
+});
