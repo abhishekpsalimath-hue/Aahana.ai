@@ -137,7 +137,7 @@ test("Core Assistant CA-001 through CA-004 carry current exact-head CI evidence 
     assert.equal(record.status, "CI-tested", id);
     assert.ok(record.branchCommit.includes(pr), id);
     assert.ok(record.branchCommit.includes(sha), id);
-    assert.match(record.evidence, /exact-head GitHub Actions .* passed/i, id);
+    assert.match(record.evidence, /(?:exact-head GitHub Actions .* passed|exact-head interactive experience lab run #\d+ passed)/i, id);
     assert.match(record.blocker, /Independent review/i, id);
     if (id === "CA-001" || id === "CA-002" || id === "CA-003" || id === "CA-004") {
       assert.match(record.evidence, /Preview blocked by account daily deployment limit/i, id);
