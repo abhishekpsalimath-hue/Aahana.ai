@@ -7,6 +7,7 @@ import "./learning-studio.css";
 import AnimatedLesson, { AnimatedVisual, readMotionLesson } from "./animated-lesson";
 import { learningCategories, allLearningSubjects } from "@/lib/learning/learning-catalog";
 import { summarizeLearningProgress } from "@/lib/learning/learner-progress-policy.mjs";
+import { createQuizAttemptOutcome } from "@/lib/learning/quiz-attempt-outcome.mjs";
 import { validateQuizPack } from "@/lib/learning/quiz-bank-policy.mjs";
 const Interactive3DWorld = dynamic(() => import("./interactive-3d-world"), { ssr: false, loading: () => <div role="status">Preparing interactive 3D learning…</div> });
 
@@ -75,15 +76,15 @@ function InteractiveQuiz({ quiz, profile, memoryEnabled, onSaveProgress }) {
     setSelectedOptions((current) => ({ ...current, [index]: optionIndex }));
     const attempt = (attempts[index] || 0) + 1;
     setAttempts((current) => ({ ...current, [index]: attempt }));
-    const correct = optionIndex === quiz.questions[index].correctIndex;
-    setOutcomes((current) => [...current, {
-      conceptId: "question-" + (index + 1),
-      correct,
-      misconceptionId: correct ? null : "question-" + (index + 1) + "-choice-" + optionIndex,
-      attempt: Math.min(attempt, 10),
-      hintUsed: attempt > 1,
-    }]);
-    if (correct) setAnswers((current) => ({ ...current, [index]: optionIndex }));
+    const outcome = createQuizAttemptOutcome({
+      questionIndex: index,
+      optionIndex,
+      correctIndex: quiz.questions[index].correctIndex,
+      attempt,
+    });
+    if (!outcome) return;
+    setOutcomes((current) => [...current, outcome]);
+    if (outcome.correct) setAnswers((current) => ({ ...current, [index]: optionIndex }));
   }
 
   function retry(index) {
