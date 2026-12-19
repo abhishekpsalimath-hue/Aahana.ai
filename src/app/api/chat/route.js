@@ -128,7 +128,12 @@ export async function POST(request) {
   }
 
   const prompt = typeof body?.message === "string" ? body.message.trim() : "";
-  const mode = ["solve", "create", "write", "build", "improve", "learn"].includes(body?.mode) ? body.mode : "solve";
+  const supportedModes = ["solve", "create", "write", "build", "improve", "learn"];
+  const hasRequestedMode = Object.prototype.hasOwnProperty.call(body ?? {}, "mode");
+  if (hasRequestedMode && !supportedModes.includes(body.mode)) {
+    return NextResponse.json({ error: "Please select a supported assistant mode." }, { status: 400 });
+  }
+  const mode = hasRequestedMode ? body.mode : "solve";
   const requestedConversationId = typeof body?.conversationId === "string" ? body.conversationId : null;
   const requestedProjectId = typeof body?.projectId === "string" ? body.projectId : null;
   const rawLearningProfile = mode === "learn" && body?.learningProfile && typeof body.learningProfile === "object" && !Array.isArray(body.learningProfile) ? body.learningProfile : null;
