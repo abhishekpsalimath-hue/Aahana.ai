@@ -1,6 +1,7 @@
 const HOSTNAME = /^(?=.{1,253}$)(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z]{2,63}$/i;
 const MAX_SCOPE_DAYS = 30;
 const SCOPE_KEYS = new Set(["authorized", "authorizationNote", "assets", "expiresAt"]);
+const ASSESSMENT_RECORD_KEYS = new Set(["assessmentId", "createdAt", "now"]);
 
 function invalid(errors) {
   return { valid: false, errors, normalized: null };
@@ -84,7 +85,18 @@ export function validateAssessmentScope(scope, now = Date.now()) {
   }
 }
 
-export function createAssessmentRecord(scope, { assessmentId, createdAt, now = Date.now() } = {}) {
+export function createAssessmentRecord(scope, options = {}) {
+  let config;
+  try {
+    config = readPlainDataRecord(options, ASSESSMENT_RECORD_KEYS);
+  } catch {
+    config = null;
+  }
+  if (!config) return { ok: false, errors: ["Assessment options must be a plain object containing only supported own data properties."], record: null };
+
+  const assessmentId = config.assessmentId;
+  const createdAt = config.createdAt;
+  const now = config.now === undefined ? Date.now() : config.now;
   const validation = validateAssessmentScope(scope, now);
   if (!validation.valid) return { ok: false, errors: validation.errors, record: null };
   if (typeof assessmentId !== "string" || !/^[a-zA-Z0-9_-]{1,64}$/.test(assessmentId)) {
