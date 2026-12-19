@@ -333,7 +333,7 @@ export default function AahanaUniverseEnvironment() {
     const makePlanet=(radius,color,style=0,seed=1)=> {
       const material=new THREE.MeshStandardMaterial({
         color, roughness:style===1?.72:style===2?.96:style===3?.68:.88, metalness:style===3?.16:.04,
-        emissive:color, emissiveIntensity:.075,
+        emissive:color, emissiveIntensity:.012,
       });
       material.onBeforeCompile=(shader)=>{
         shader.uniforms.uSurfaceTime={value:0};
@@ -403,14 +403,40 @@ if(uSurfaceStyle<.5){
   diffuseColor.rgb=mix(sand,brightDune,smoothstep(.35,.78,ridge)*.52);
   diffuseColor.rgb*=.9+fineNoise*.14;
 }else if(uSurfaceStyle<6.5){
-  float crystal=planetFbm(sphereDir*vec3(17.0,23.0,17.0)+uSurfaceSeed*5.0);
-  float facets=pow(abs(sin(sphereDir.x*19.0+crystal*8.0)*sin(sphereDir.z*17.0-crystal*6.0)),5.0);
-  float veins=smoothstep(.72,.94,planetNoise(sphereDir*vec3(38.0,13.0,38.0)+uSurfaceSeed*8.0));
-  vec3 amethyst=mix(vec3(.12,.035,.28),vec3(.39,.16,.62),crystal);
-  vec3 quartz=mix(vec3(.48,.31,.76),vec3(.86,.72,1.0),facets);
-  diffuseColor.rgb=mix(amethyst,quartz,facets*.72);
-  diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.48,.83,1.0),veins*.62);
+  // Terrestrial world: broad ocean basins, irregular continental shelves,
+  // mountain belts and a slowly evolving high-altitude cloud layer.
+  vec3 terrainDir=normalize(sphereDir+vec3(.018,-.012,.009)*planetNoise(sphereDir*5.0+uSurfaceSeed));
+  float continentField=planetFbm(terrainDir*vec3(4.8,7.2,4.8)+uSurfaceSeed*2.0);
+  float shelfField=planetFbm(terrainDir*vec3(13.0,19.0,13.0)+uSurfaceSeed*3.7);
+  float mountainField=planetFbm(terrainDir*vec3(31.0,42.0,31.0)+uSurfaceSeed*5.2);
+  float land=smoothstep(.485,.565,continentField+shelfField*.11);
+  float shelf=smoothstep(.445,.515,continentField+shelfField*.08);
+  float relief=smoothstep(.48,.78,mountainField);
+  vec3 deepOcean=vec3(.006,.035,.085);
+  vec3 ocean=vec3(.012,.105,.19);
+  vec3 shallow=vec3(.035,.24,.29);
+  vec3 lowland=mix(vec3(.12,.19,.105),vec3(.34,.32,.18),shelfField);
+  vec3 highland=mix(vec3(.25,.22,.16),vec3(.62,.56,.43),relief);
+  vec3 surface=mix(deepOcean,ocean,smoothstep(.1,.78,shelfField));
+  surface=mix(surface,shallow,(1.0-land)*smoothstep(.43,.53,continentField)*.5);
+  surface=mix(surface,lowland,land);
+  surface=mix(surface,highland,land*relief*.72);
+  float polarIce=smoothstep(.78,.96,abs(terrainDir.y));
+  surface=mix(surface,vec3(.72,.78,.76),polarIce*.9);
+  float cloudField=planetFbm(terrainDir*vec3(22.0,11.0,22.0)+vec3(0.0,uSurfaceTime*.012,uSurfaceSeed*8.0));
+  float cloudBands=smoothstep(.59,.76,cloudField);
+  surface=mix(surface,vec3(.78,.83,.84),cloudBands*.48);
+  diffuseColor.rgb=surface*(.94+fineNoise*.12);
 }else if(uSurfaceStyle<7.5){
+  // Airless rocky moon: impact basins and ejecta rays, with no jewel-like facets.
+  float craterField=planetFbm(sphereDir*vec3(17.0,21.0,17.0)+uSurfaceSeed*5.0);
+  float ejecta=planetFbm(sphereDir*vec3(43.0,51.0,43.0)+uSurfaceSeed*8.0);
+  float basin=smoothstep(.32,.68,craterField);
+  float rim=pow(1.0-abs(planetNoise(sphereDir*29.0+uSurfaceSeed*9.0)-.5)*2.0,12.0);
+  vec3 regolith=mix(vec3(.075,.082,.095),vec3(.29,.30,.31),basin);
+  regolith=mix(regolith,vec3(.43,.42,.39),rim*.22);
+  diffuseColor.rgb=regolith*(.82+ejecta*.38+fineNoise*.12);
+}else if(uSurfaceStyle<8.5){
   float cloud=planetFbm(sphereDir*vec3(8.0,19.0,8.0)+uSurfaceSeed*6.0+vec3(0.0,uSurfaceTime*.025,0.0));
   float bands=sin(sphereDir.y*13.0+cloud*7.0);
   float aurora=smoothstep(.56,.82,planetFbm(sphereDir*vec3(23.0,9.0,23.0)+uSurfaceSeed*9.0));
