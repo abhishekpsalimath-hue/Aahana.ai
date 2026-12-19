@@ -48,7 +48,8 @@ test("chat enforces the 8,000-character prompt limit before quota, persistence a
   const quotaReservation = route.indexOf('supabase.rpc("reserve_my_ai_request"');
   const userMessageInsert = route.indexOf('.from("messages").insert(');
   const providerRequest = route.indexOf("await fetch(endpoint", promptValidation);
-  const validationBlock = route.slice(promptValidation, route.indexOf("\\n  }", promptValidation) + 4);
+  const validationEnd = route.indexOf("\\n\\n  let projectId", promptValidation);
+  const validationBlock = route.slice(promptValidation, validationEnd);
 
   assert.ok(promptLimit >= 0, "the server prompt limit must remain fixed at 8,000 characters");
   assert.ok(promptValidation > promptLimit, "the normalized prompt must be checked against the fixed limit");
