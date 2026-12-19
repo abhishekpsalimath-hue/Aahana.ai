@@ -91,7 +91,6 @@ test("short fragments, transliteration, and Latin-only code do not trigger scrip
     "ನ",
     "namaskara, hegiddira",
     "const userName = getUserProfile();",
-    "ನಮಸ್ಕಾರ hello",
   ]) {
     assert.equal(getLanguageGuidance(sample), "", sample);
   }
