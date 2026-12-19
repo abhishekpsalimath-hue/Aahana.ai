@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useId, useState } from "react";
 import { getBiiStateLabel, isBiiState } from "./bii-state.mjs";
 import styles from "./bii-companion.module.css";
 import BiiThreeDArtwork from "./bii-three-d-artwork";
@@ -20,27 +20,33 @@ const expressions = {
 
 function BiiArtwork({ state }) {
   const face = expressions[state] || expressions.idle;
+  const gradientId = useId().replace(/:/g, "");
+  const plumId = `${gradientId}-plum`;
+  const pearlId = `${gradientId}-pearl`;
+  const wingId = `${gradientId}-wing`;
+  const goldId = `${gradientId}-gold`;
+  const shadowId = `${gradientId}-shadow`;
   return (
     <svg className={styles.artwork} viewBox="0 0 220 220" role="img" aria-label="Bii, Aahana's friendly bee-inspired companion">
       <defs>
-        <linearGradient id="bii-plum" x1="0" y1="0" x2="1" y2="1">
+        <linearGradient id={plumId} x1="0" y1="0" x2="1" y2="1">
           <stop offset="0" stopColor="#9b78c2"/><stop offset=".55" stopColor="#69458f"/><stop offset="1" stopColor="#4c306c"/>
         </linearGradient>
-        <linearGradient id="bii-pearl" x1="0" y1="0" x2=".8" y2="1">
+        <linearGradient id={pearlId} x1="0" y1="0" x2=".8" y2="1">
           <stop offset="0" stopColor="#fffdf8"/><stop offset="1" stopColor="#f1dfcc"/>
         </linearGradient>
-        <linearGradient id="bii-wing" x1="0" y1="0" x2="1" y2="1">
+        <linearGradient id={wingId} x1="0" y1="0" x2="1" y2="1">
           <stop offset="0" stopColor="#fffaff" stopOpacity=".92"/><stop offset=".55" stopColor="#d9c3f2" stopOpacity=".68"/><stop offset="1" stopColor="#a98bd0" stopOpacity=".32"/>
         </linearGradient>
-        <linearGradient id="bii-gold" x1="0" y1="0" x2="1" y2="1">
+        <linearGradient id={goldId} x1="0" y1="0" x2="1" y2="1">
           <stop offset="0" stopColor="#f7dfb0"/><stop offset="1" stopColor="#c69c63"/>
         </linearGradient>
-        <filter id="bii-shadow" x="-30%" y="-30%" width="160%" height="170%">
+        <filter id={shadowId} x="-30%" y="-30%" width="160%" height="170%">
           <feGaussianBlur in="SourceAlpha" stdDeviation="3"/><feOffset dy="3"/><feComponentTransfer><feFuncA type="linear" slope=".18"/></feComponentTransfer><feMerge><feMergeNode/><feMergeNode in="SourceGraphic"/></feMerge>
         </filter>
       </defs>
       {/* Delicate translucent wings sit behind the body, not beside the face like headphones. */}
-      <g stroke="#d9c6ee" strokeWidth="1.4" fill="url(#bii-wing)">
+      <g stroke="#d9c6ee" strokeWidth="1.4" fill="url(#${wingId})">
         <path d="M78 105 C42 66 15 73 21 112 C25 139 52 149 83 128 C92 121 91 113 78 105Z"/>
         <path d="M142 105 C178 66 205 73 199 112 C195 139 168 149 137 128 C128 121 129 113 142 105Z"/>
         <path d="M79 119 C43 116 31 145 54 161 C70 172 91 153 91 132Z" opacity=".78"/>
@@ -53,11 +59,11 @@ function BiiArtwork({ state }) {
       <g fill="none" stroke="#76558f" strokeWidth="4" strokeLinecap="round">
         <path d="M88 47 Q78 20 66 18"/><path d="M132 47 Q142 20 154 18"/>
       </g>
-      <g fill="url(#bii-gold)" stroke="#fff0ce" strokeWidth="1.5"><circle cx="65" cy="17" r="6"/><circle cx="155" cy="17" r="6"/></g>
+      <g fill="url(#${goldId})" stroke="#fff0ce" strokeWidth="1.5"><circle cx="65" cy="17" r="6"/><circle cx="155" cy="17" r="6"/></g>
       {/* Rounded plum hood and large soft pearl face. */}
-      <g filter="url(#bii-shadow)">
-        <path d="M51 89 C51 48 79 34 110 34 C141 34 169 48 169 89 L166 119 C163 143 143 157 110 157 C77 157 57 143 54 119Z" fill="url(#bii-plum)" stroke="#d7b98d" strokeWidth="2"/>
-        <path d="M62 91 C62 58 82 48 110 48 C138 48 158 58 158 91 L156 115 C153 133 137 144 110 144 C83 144 67 133 64 115Z" fill="url(#bii-pearl)" stroke="#f4e2ca" strokeWidth="1.4"/>
+      <g filter="url(#${shadowId})">
+        <path d="M51 89 C51 48 79 34 110 34 C141 34 169 48 169 89 L166 119 C163 143 143 157 110 157 C77 157 57 143 54 119Z" fill="url(#${plumId})" stroke="#d7b98d" strokeWidth="2"/>
+        <path d="M62 91 C62 58 82 48 110 48 C138 48 158 58 158 91 L156 115 C153 133 137 144 110 144 C83 144 67 133 64 115Z" fill="url(#${pearlId})" stroke="#f4e2ca" strokeWidth="1.4"/>
       </g>
       {/* Expression: gentle, boyish, simple and warm. */}
       {face.eyes === "happy" ? (
@@ -74,14 +80,14 @@ function BiiArtwork({ state }) {
       <path d={face.smile === "wide" ? "M99 111 Q110 124 121 111" : "M102 111 Q110 119 118 111"} fill="none" stroke="#9a6d79" strokeWidth="2.5" strokeLinecap="round"/>
       <ellipse cx="76" cy="108" rx="7" ry="4" fill="#e9b7b0" opacity=".28"/><ellipse cx="144" cy="108" rx="7" ry="4" fill="#e9b7b0" opacity=".28"/>
       {/* Small body with restrained bee-like banding. */}
-      <path d="M78 148 Q110 160 142 148 L151 177 Q148 195 110 198 Q72 195 69 177Z" fill="url(#bii-plum)" stroke="#d7b98d" strokeWidth="1.8"/>
+      <path d="M78 148 Q110 160 142 148 L151 177 Q148 195 110 198 Q72 195 69 177Z" fill="url(#${plumId})" stroke="#d7b98d" strokeWidth="1.8"/>
       <path d="M73 165 Q110 178 147 165 L149 176 Q110 190 71 176Z" fill="#e8c98b" opacity=".9"/>
       {/* Signature neck cloth with A emblem. */}
       <path d="M89 144 Q110 152 131 144 L127 169 Q110 181 93 169Z" fill="#805da3" stroke="#e8c98b" strokeWidth="1.8"/>
       <path d="M110 151 L118 166 H114 L112 162 H107 L105 166 H101Z" fill="#fff0ce"/>
       {/* Tiny arms and feet: organic, not robotic. */}
       <g stroke="#684a83" strokeWidth="5" strokeLinecap="round" fill="none"><path d="M75 163 Q61 171 58 181"/><path d="M145 163 Q159 171 162 181"/><path d="M91 194 L86 204"/><path d="M129 194 L134 204"/></g>
-      <g fill="url(#bii-gold)"><ellipse cx="84" cy="206" rx="7" ry="3.5"/><ellipse cx="136" cy="206" rx="7" ry="3.5"/></g>
+      <g fill="url(#${goldId})"><ellipse cx="84" cy="206" rx="7" ry="3.5"/><ellipse cx="136" cy="206" rx="7" ry="3.5"/></g>
       {/* Small side A badge, integrated into the hood. */}
       <circle cx="159" cy="91" r="10" fill="#76539a" stroke="#e8c98b" strokeWidth="1.5"/>
       <text x="159" y="95" textAnchor="middle" fontSize="10" fontWeight="700" fill="#fff0ce">A</text>
