@@ -1,4 +1,4 @@
-const HOSTNAME = /^(?=.{1,253}$)(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\\.)+[a-z]{2,63}$/i;
+const HOSTNAME = /^(?=.{1,253}$)(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z]{2,63}$/i;
 const MAX_SCOPE_DAYS = 30;
 const SCOPE_KEYS = new Set(["authorized", "authorizationNote", "assets", "expiresAt"]);
 
@@ -48,7 +48,7 @@ export function validateAssessmentScope(scope, now = Date.now()) {
     if (!data) return invalid(["Authorization scope must be a plain object containing only supported own data properties."]);
     const errors = [];
     if (data.authorized !== true) errors.push("Confirm that you own the asset or have written permission to assess it.");
-    if (typeof data.authorizationNote !== "string" || data.authorizationNote.trim().length < 20 || data.authorizationNote.length > 1000 || /[\\u0000-\\u001f\\u007f]/.test(data.authorizationNote)) {
+    if (typeof data.authorizationNote !== "string" || data.authorizationNote.trim().length < 20 || data.authorizationNote.length > 1000 || /[\u0000-\u001f\u007f]/.test(data.authorizationNote)) {
       errors.push("Provide an authorization note of 20–1000 characters.");
     }
     const rawAssets = readDenseStringArray(data.assets, 10);
@@ -77,7 +77,6 @@ export function validateAssessmentScope(scope, now = Date.now()) {
     });
     return { valid: true, errors: [], normalized };
   } catch {
-    // Hostile proxies and reflection traps fail closed.
     return invalid(["Authorization scope could not be safely inspected."]);
   }
 }
