@@ -163,12 +163,12 @@ export default function BiiThreeDArtwork({ state = "idle", fallback, reducedMoti
     };
     const animate = () => {
       raf = 0;
-      if (disposed || reducedMotionRef.current || document.hidden || !visible) return;
+      if (disposed || contextLost || reducedMotionRef.current || document.hidden || !visible) return;
       draw(true);
       raf = window.requestAnimationFrame(animate);
     };
     const startLoop = () => {
-      if (!raf && !disposed && !reducedMotionRef.current && !document.hidden && visible) {
+      if (!raf && !disposed && !contextLost && !reducedMotionRef.current && !document.hidden && visible) {
         raf = window.requestAnimationFrame(animate);
       }
     };
