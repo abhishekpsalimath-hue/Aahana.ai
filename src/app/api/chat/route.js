@@ -12,6 +12,7 @@ import { getKnowledgeDepthGuidance } from "@/lib/chat/knowledge-domain-guidance.
 import { prepareAssistantReplyForPersistence } from "@/lib/chat/reply-persistence.mjs";
 import { takeLastWithinUtf16Limit } from "@/lib/chat/safe-text-boundaries.mjs";
 import { shouldSearchWeb, getResearchTopic } from "@/lib/chat/research-intent.mjs";
+import { normalizeResearchCitations } from "@/lib/chat/research-citations.mjs";
 import { learningCategories } from "@/lib/learning/learning-catalog.js";
 import { validateLearningProfile } from "@/lib/learning/learning-profile.js";
 import { getAiProviderConfig, getAiProviderAuthHeaders } from "@/lib/chat/ai-provider-config.mjs";
@@ -520,36 +521,19 @@ export async function POST(request) {
     if (typeof researchReply !== "string" || !researchReply.trim()) {
       return NextResponse.json({ error: "Aahana could not generate a source-backed research answer. Please retry.", code: "RESEARCH_ANSWER_EMPTY" }, { status: 502 });
     }
-    // Normalize common model citation styles into links to the exact URLs retrieved for this request.
-    // This preserves strict source verification while avoiding false failures caused only by formatting.
-    const sourceByNumber = new Map(allowedResearchUrls.map((url, index) => [String(index + 1), url]));
-    let verifiedResearchReply = researchReply.replace(
-      /\[(\d{1,2})\](?!\s*\()|【(\d{1,2})】|\(source\s+(\d{1,2})\)/gi,
-      (marker, squareNumber, bracketNumber, sourceNumber) => {
-        const number = squareNumber || bracketNumber || sourceNumber;
-        const url = sourceByNumber.get(number);
-        return url ? `[${number}](${url})` : marker;
-      },
-    );
-    // Accept a Markdown link only when its destination exactly matches a retrieved URL,
-    // then rewrite it to the canonical numbered citation format.
-    verifiedResearchReply = verifiedResearchReply.replace(
-      /\[([^\]]+)\]\((https:\/\/[^\s)]+)\)/g,
-      (link, label, url) => {
-        const index = allowedResearchUrls.indexOf(url);
-        return index >= 0 ? `[${index + 1}](${allowedResearchUrls[index]})` : link;
-      },
-    );
-    const citationMatches = [...verifiedResearchReply.matchAll(/\[(\d+)\]\((https:\/\/[^\s)]+)\)/g)];
-    const citedUrls = citationMatches.map((match) => match[2]);
-    const hasVerifiedCitation = citedUrls.some((url) => allowedResearchUrls.includes(url));
-    if (!hasVerifiedCitation) {
-      console.error("Aahana rejected a research answer without a matching retrieved-source citation.", {
+    const citationResult = normalizeResearchCitations(researchReply, allowedResearchUrls);
+    if (!citationResult.ok) {
+      console.error("Aahana rejected a research answer containing unverified citations.", {
         answerLength: researchReply.length,
         retrievedSourceCount: allowedResearchUrls.length,
+        reason: citationResult.reason,
       });
-      return NextResponse.json({ error: "Aahana retrieved sources but could not produce a verifiable citation. Please retry your research question.", code: "RESEARCH_CITATION_VALIDATION_FAILED" }, { status: 502 });
+      return NextResponse.json({
+        error: "Aahana could not verify every source citation in this research answer. Please retry your research question.",
+        code: "RESEARCH_CITATION_VALIDATION_FAILED",
+      }, { status: 502 });
     }
+    const verifiedResearchReply = citationResult.content;
     // A stopped request must never persist a buffered research answer.
     if (request.signal.aborted) return new Response(null, { status: 499 });
     const { error: saveError } = await supabase.rpc("save_ai_reply", {
@@ -566,7 +550,8 @@ export async function POST(request) {
     const { error: timestampError } = await supabase
       .from("conversations")
       .update({ updated_at: new Date().toISOString() })
-      .eq("id", conversationId);
+      .eq("id", conversationId)
+      .eq("user_id", user.id);
     if (timestampError) {
       // The reply itself is already saved; timestamp maintenance must not hide it.
       console.error("Aahana research conversation timestamp update failed:", timestampError.message);
@@ -617,7 +602,8 @@ export async function POST(request) {
             const { error: updateError } = await supabase
               .from("conversations")
               .update({ updated_at: new Date().toISOString() })
-              .eq("id", conversationId);
+              .eq("id", conversationId)
+              .eq("user_id", user.id);
             if (updateError) throw updateError;
           },
           onPersistenceError: (error) => {
