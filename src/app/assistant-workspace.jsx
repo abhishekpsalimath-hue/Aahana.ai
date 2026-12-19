@@ -385,6 +385,9 @@ export default function Home({ userEmail = "", aiEnabled = false }) {
   }
 
   function startVoiceInput() {
+    // Check the existing browser session before acquiring the shared operation
+    // gate, otherwise a stale ref could leave the gate owned by voice forever.
+    if (voiceRecognitionRef.current) return;
     // Bii has one visible activity owner at a time. Do not let microphone
     // callbacks replace an in-flight assistant or media-generation state.
     if (!canStartBiiVoiceInput({ busy, buildBusy, imageGenerating, imageUpscaling, videoGenerating }) || !acquireBiiOperation("voice")) return;
@@ -395,7 +398,6 @@ export default function Home({ userEmail = "", aiEnabled = false }) {
       setError("Voice input is not supported in this browser. Try a recent version of Chrome.");
       return;
     }
-    if (voiceRecognitionRef.current) return;
     let recognition;
     try { recognition = new SpeechRecognition(); }
     catch {
@@ -1308,7 +1310,6 @@ export default function Home({ userEmail = "", aiEnabled = false }) {
     }
 
     if ((generatedImage || imageFile) && isImageEditRequest(text)) {
-      setPrompt("");
       if (!imageEditingEnabled) {
         setMessages((current) => [...current,
           { role: "user", content: text },
