@@ -38,7 +38,19 @@ test("recognizes additional African, Central Asian, and regional scripts", () =>
   assert.match(getLanguageGuidance("ⴰⵣⵓⵍ ⴰⵎⴻⴽⵜⵉ"), /Tifinagh script/);
 });
 
-test("handles mixed-script text and avoids overclaiming language identity", () => {
+
+test("does not switch language for very short script fragments", () => {
+  assert.equal(getLanguageGuidance("ನಮ"), "");
+  assert.equal(getLanguageGuidance("ನಮಸ್ಕಾರ"), getLanguageGuidance("ನಮಸ್ಕಾರ"));
+  assert.match(getLanguageGuidance("ನಮಸ್ಕಾರ"), /Kannada script/);
+});
+
+test("ignores fenced and inline code when deciding the response language", () => {
+  assert.equal(getLanguageGuidance("```js\\nconst greeting = \"ನಮಸ್ಕಾರ\";\\n```"), "");
+  assert.equal(getLanguageGuidance("Please review this: `const greeting = \"ನಮಸ್ಕಾರ\";`"), "");
+  assert.match(getLanguageGuidance("ನಮಸ್ಕಾರ, please review this: `const greeting = 1;`"), /Kannada script/);
+});
+\ntest("handles mixed-script text and avoids overclaiming language identity", () => {
   const guidance = getLanguageGuidance("ನನಗೆ help ಬೇಕು");
   assert.match(guidance, /Kannada script/);
   assert.match(guidance, /assume a specific language solely/);
