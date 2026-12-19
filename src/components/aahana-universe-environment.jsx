@@ -7,7 +7,11 @@ import { shouldRenderUniverseFrame, shouldScheduleStaticUniverseRedraw, shouldSc
 import { createCosmicDustField } from "@/lib/universe/cosmic-dust-field.mjs";
 import { createStarfieldLayerData } from "@/lib/universe/starfield-data.mjs";
 import { createAllSkyStarfieldData } from "@/lib/universe/all-sky-starfield-data.mjs";
+import { findNearestAnimatedAllSkyStar } from "@/lib/universe/all-sky-star-picking.mjs";
+import { createNebulaVolumeData } from "@/lib/universe/nebula-volume-data.mjs";
+import { createGalaxyStellarDepthData } from "@/lib/universe/galaxy-stellar-depth-data.mjs";
 import { classifyUniverseTouchGesture, classifyUniverseTouchRelease } from "@/lib/universe/touch-orbit-gesture.mjs";
+import { normalizeUniverseOrbitState } from "@/lib/universe/orbit-state.mjs";
 import { getKeplerianMeanMotion, getKeplerianOrbitPath, getKeplerianPosition } from "@/lib/universe/orbital-mechanics.mjs";
 
 export default function AahanaUniverseEnvironment() {
@@ -119,6 +123,33 @@ export default function AahanaUniverseEnvironment() {
         gl_FragColor=vec4(col,clamp(alpha,0.0,.62));
       }`;
     const nebulaMaterials = [];
+    const nebulaVolumeMaterials = [];
+    const nebulaVolumeVertex = `
+      attribute float aSize;
+      attribute float aOpacity;
+      varying vec3 vColor;
+      varying float vOpacity;
+      uniform float uTime;
+      void main() {
+        vec3 drifted = position;
+        drifted.x += sin(uTime * 0.12 + position.y * 0.7) * 0.025;
+        drifted.y += cos(uTime * 0.1 + position.x * 0.55) * 0.018;
+        vec4 viewPosition = modelViewMatrix * vec4(drifted, 1.0);
+        gl_Position = projectionMatrix * viewPosition;
+        gl_PointSize = clamp(aSize * (280.0 / max(1.0, -viewPosition.z)), 1.0, 7.0);
+        vColor = color;
+        vOpacity = aOpacity;
+      }`;
+    const nebulaVolumeFragment = `
+      varying vec3 vColor;
+      varying float vOpacity;
+      void main() {
+        float radius = length(gl_PointCoord - vec2(0.5));
+        float cloudEdge = 1.0 - smoothstep(0.12, 0.5, radius);
+        float luminousCore = 1.0 - smoothstep(0.0, 0.22, radius);
+        float alpha = vOpacity * cloudEdge * (0.32 + luminousCore * 0.68);
+        gl_FragColor = vec4(vColor, alpha);
+      }`;
     [
       [-5.8,2.1,-16,19,11,0x6032a0,2.1,0],
       [5.4,1.2,-22,21,12,0x245c83,8.4,1],
@@ -129,6 +160,36 @@ export default function AahanaUniverseEnvironment() {
       const material = new THREE.ShaderMaterial({transparent:true,depthWrite:false,side:THREE.DoubleSide,blending:THREE.AdditiveBlending,uniforms:{uTime:{value:0},uTint:{value:new THREE.Color(tint)},uSeed:{value:seed},uStyle:{value:style}},vertexShader:nebulaVertex,fragmentShader:nebulaFragment});
       const cloud = new THREE.Mesh(new THREE.PlaneGeometry(w,h),material);
       cloud.position.set(x,y,z); cloud.rotation.z=seed*.13; universe.add(cloud); nebulaMaterials.push(material);
+
+      // A 3D dust volume gives the cloud visible parallax during camera orbit.
+      const volumeData = createNebulaVolumeData({
+        count: compact ? 140 : 280,
+        width: w,
+        height: h,
+        depth: compact ? 2.8 : 5.2,
+        seed: Math.round(seed * 1000) + 271828,
+      });
+      const tintColor = new THREE.Color(tint);
+      const tintedColors = volumeData.colors.map((value, index) => value * [tintColor.r, tintColor.g, tintColor.b][index % 3]);
+      const volumeGeometry = new THREE.BufferGeometry();
+      volumeGeometry.setAttribute("position", new THREE.Float32BufferAttribute(volumeData.positions, 3));
+      volumeGeometry.setAttribute("color", new THREE.Float32BufferAttribute(tintedColors, 3));
+      volumeGeometry.setAttribute("aSize", new THREE.Float32BufferAttribute(volumeData.sizes, 1));
+      volumeGeometry.setAttribute("aOpacity", new THREE.Float32BufferAttribute(volumeData.opacities, 1));
+      const volumeMaterial = new THREE.ShaderMaterial({
+        transparent: true,
+        depthWrite: false,
+        vertexColors: true,
+        blending: THREE.AdditiveBlending,
+        uniforms: { uTime: { value: 0 } },
+        vertexShader: nebulaVolumeVertex,
+        fragmentShader: nebulaVolumeFragment,
+      });
+      const volume = new THREE.Points(volumeGeometry, volumeMaterial);
+      volume.position.set(x, y, z);
+      volume.rotation.z = seed * 0.13;
+      universe.add(volume);
+      nebulaVolumeMaterials.push(volumeMaterial);
     });
 
     // A distant spiral galaxy: four logarithmic arms, a bright stellar bulge,
@@ -304,6 +365,45 @@ export default function AahanaUniverseEnvironment() {
       mesh.rotation.z = seed*.13;
       mesh.userData.galaxyMaterial = material;
       universe.add(mesh);
+
+      // Give each distant galaxy a restrained 3D stellar-depth layer so its
+      // silhouette shifts in parallax instead of remaining a flat billboard.
+      const galaxyVolumeData = createGalaxyStellarDepthData({
+        count: compact ? 64 : 128,
+        width: size,
+        height: size * 0.66,
+        depth: compact ? 0.42 : 0.8,
+        seed: Math.round(seed * 1000) + 314159,
+        arms: kind === 1 ? 3 : 4,
+      });
+      const galaxyTint = [0.78, 0.84, 1.0];
+      const galaxyColors = galaxyVolumeData.colors.map(
+        (value, index) => value * galaxyTint[index % 3],
+      );
+      const galaxyVolumeGeometry = new THREE.BufferGeometry();
+      galaxyVolumeGeometry.setAttribute("position", new THREE.Float32BufferAttribute(galaxyVolumeData.positions, 3));
+      galaxyVolumeGeometry.setAttribute("color", new THREE.Float32BufferAttribute(galaxyColors, 3));
+      galaxyVolumeGeometry.setAttribute("aSize", new THREE.Float32BufferAttribute(galaxyVolumeData.sizes, 1));
+      galaxyVolumeGeometry.setAttribute("aOpacity", new THREE.Float32BufferAttribute(
+        galaxyVolumeData.opacities.map((opacity) => opacity * 0.72), 1,
+      ));
+      const galaxyVolumeMaterial = new THREE.ShaderMaterial({
+        transparent: true,
+        depthWrite: false,
+        vertexColors: true,
+        blending: THREE.AdditiveBlending,
+        uniforms: { uTime: { value: 0 } },
+        vertexShader: nebulaVolumeVertex,
+        fragmentShader: nebulaVolumeFragment,
+      });
+      const galaxyVolume = new THREE.Points(galaxyVolumeGeometry, galaxyVolumeMaterial);
+      // Keep the stellar depth layer in the galaxy's local coordinate frame.
+      // Cluster attachment/repositioning then transforms the silhouette and
+      // its parallax particles as one object instead of leaving particles behind.
+      galaxyVolume.position.set(0, 0, 0);
+      galaxyVolume.rotation.z = 0;
+      mesh.add(galaxyVolume);
+      nebulaVolumeMaterials.push(galaxyVolumeMaterial);
       return mesh;
     };
     const barredGalaxy = makeDistantGalaxy(0, [-17.5, 7.4, -70], 12.5, 4.8);
@@ -962,6 +1062,27 @@ if(uSurfaceStyle<.5){
     );
     blackHole.add(lensHalo);
 
+    // Deep-space structures are first-class selection targets, not scenery only.
+    // Raycast visible cores, shells, jets and disks so users can inspect these
+    // phenomena directly instead of only selecting their tiny central cores.
+    const deepSpaceSelectionTargets = [
+      [eventHorizon, "Black hole — event horizon"],
+      [disk, "Black hole — outer accretion disk"],
+      [innerDisk, "Black hole — inner accretion disk"],
+      [lensHalo, "Black hole — gravitational lensing halo"],
+      [pulsarBeamA, "Pulsar — north relativistic beam"],
+      [pulsarBeamB, "Pulsar — south relativistic beam"],
+      [quasarDisk, "Quasar — accretion disk"],
+      [quasarJetA, "Quasar — north relativistic jet"],
+      [quasarJetB, "Quasar — south relativistic jet"],
+      [supernovaShell, "Supernova — expanding remnant shell"],
+      [supernovaShock, "Supernova — shock-front ring"],
+    ];
+    deepSpaceSelectionTargets.forEach(([object, name]) => {
+      object.userData.universeName = name;
+      selectableObjects.push(object);
+    });
+
     // A restrained asteroid belt gives the ringed system a physical scale cue.
     const asteroidField = new THREE.Group();
     asteroidField.position.copy(planetC.position);
@@ -1000,12 +1121,28 @@ if(uSurfaceStyle<.5){
     const pointer = { x: 0, y: 0, tx: 0, ty: 0 };
     let dragging = false;
     let touchCandidate = null;
+    let universeElapsed = 0;
     let dragX = 0;
     let dragY = 0;
     const shell = host.closest(".shell");
     const isBackgroundTarget = (target) => target === shell || target?.classList?.contains("space-background") || Boolean(target?.closest?.(".main-panel"));
+    const clearUniverseSelection = () => {
+      window.dispatchEvent(new CustomEvent("aahana-universe-selection", { detail: "" }));
+    };
+    const selectUniverseStar = (star) => {
+      if (!star) return;
+      const worldPosition = universe.localToWorld(new THREE.Vector3(...star.position));
+      cameraTargetGoal.copy(worldPosition);
+      cameraDistanceGoal = 9;
+      requestDraw();
+      const catalogId = String(star.index + 1).padStart(3, "0");
+      window.dispatchEvent(new CustomEvent("aahana-universe-selection", { detail: `Distant star ${catalogId}` }));
+    };
     const selectUniverseHit = (hit) => {
-      if (!hit) return;
+      if (!hit) {
+        clearUniverseSelection();
+        return;
+      }
       const worldPosition = hit.object.getWorldPosition(new THREE.Vector3());
       cameraTargetGoal.copy(worldPosition);
       const objectName = hit.object.userData.universeName || "Celestial object";
@@ -1025,8 +1162,32 @@ if(uSurfaceStyle<.5){
       pointerNdc.set(((event.clientX - rect.left) / Math.max(1, rect.width)) * 2 - 1, -((event.clientY - rect.top) / Math.max(1, rect.height)) * 2 + 1);
       raycaster.setFromCamera(pointerNdc, camera);
       const hit = raycaster.intersectObjects(selectableObjects, false)[0] || null;
+      universe.updateMatrixWorld(true);
+      const inverseUniverse = universe.matrixWorld.clone().invert();
+      const localRay = raycaster.ray.clone().applyMatrix4(inverseUniverse);
+      const star = findNearestAnimatedAllSkyStar({
+        positions: allSkyCatalog.positions,
+        elapsed: universeElapsed,
+        origin: [localRay.origin.x, localRay.origin.y, localRay.origin.z],
+        direction: [localRay.direction.x, localRay.direction.y, localRay.direction.z],
+        viewportHeight: rect.height,
+        fovRadians: THREE.MathUtils.degToRad(camera.fov),
+        pixelRadius: 5,
+      });
+      let starIsFrontmost = Boolean(star);
+      if (star && hit) {
+        const objectPoint = hit.point.clone().applyMatrix4(inverseUniverse);
+        const objectDistance = objectPoint.sub(localRay.origin).dot(localRay.direction);
+        starIsFrontmost = star.rayDistance < objectDistance;
+      }
+      const selectedStar = starIsFrontmost ? star : null;
       if (event.pointerType === "touch") {
-        touchCandidate = { x: event.clientX, y: event.clientY, hit };
+        touchCandidate = { x: event.clientX, y: event.clientY, hit, star: selectedStar };
+        return;
+      }
+      if (selectedStar) {
+        selectUniverseStar(selectedStar);
+        dragging = false;
         return;
       }
       if (hit) {
@@ -1034,7 +1195,7 @@ if(uSurfaceStyle<.5){
         dragging = false;
         return;
       }
-      window.dispatchEvent(new CustomEvent("aahana-universe-selection", { detail: "" }));
+      clearUniverseSelection();
       dragging = true;
       dragX = event.clientX;
       dragY = event.clientY;
@@ -1065,8 +1226,12 @@ if(uSurfaceStyle<.5){
         const dy = event.clientY - dragY;
         dragX = event.clientX;
         dragY = event.clientY;
-        cameraYaw -= dx * 0.004;
-        cameraPitch = THREE.MathUtils.clamp(cameraPitch + dy * 0.003, -1.48, 1.48);
+        const nextOrbit = normalizeUniverseOrbitState({
+          yaw: cameraYaw - dx * 0.004,
+          pitch: cameraPitch + dy * 0.003,
+        });
+        cameraYaw = nextOrbit.yaw;
+        cameraPitch = nextOrbit.pitch;
         if (reducedMotion) requestDraw();
         if (event.cancelable) event.preventDefault();
         return;
@@ -1088,12 +1253,17 @@ if(uSurfaceStyle<.5){
           currentY: event.clientY,
         });
         if (gesture === "tap") {
-          selectUniverseHit(candidate.hit);
+          if (candidate.star) selectUniverseStar(candidate.star);
+          else selectUniverseHit(candidate.hit);
         } else if (gesture === "orbit") {
           // Cover the case where the browser delivers pointerup without a final
           // pointermove after the gesture crosses the orbit threshold.
-          cameraYaw -= (event.clientX - candidate.x) * 0.004;
-          cameraPitch = THREE.MathUtils.clamp(cameraPitch + (event.clientY - candidate.y) * 0.003, -1.48, 1.48);
+          const nextOrbit = normalizeUniverseOrbitState({
+            yaw: cameraYaw - (event.clientX - candidate.x) * 0.004,
+            pitch: cameraPitch + (event.clientY - candidate.y) * 0.003,
+          });
+          cameraYaw = nextOrbit.yaw;
+          cameraPitch = nextOrbit.pitch;
           requestDraw();
         }
       }
@@ -1197,6 +1367,7 @@ if(uSurfaceStyle<.5){
       if (!shouldRenderUniverseFrame({ lastFrameTime: last, currentTime: time, frameIntervalMs: activeRenderProfile.frameIntervalMs })) return;
       last = time;
       const elapsed = clock.getElapsedTime();
+      universeElapsed = elapsed;
       if (reducedMotion) {
         pointer.x = pointer.tx;
         pointer.y = pointer.ty;
@@ -1222,6 +1393,7 @@ if(uSurfaceStyle<.5){
         universe.rotation.y = Math.sin(elapsed * 0.035) * 0.018 + pointer.x * 0.035;
         universe.rotation.x = Math.sin(elapsed * 0.025) * 0.009 - pointer.y * 0.025;
         nebulaMaterials.forEach((material, index) => { material.uniforms.uTime.value = elapsed + index * 7.0; });
+        nebulaVolumeMaterials.forEach((material) => { material.uniforms.uTime.value = elapsed; });
         galaxyMaterial.uniforms.uTime.value = elapsed;
         ellipticalGalaxyMaterial.uniforms.uTime.value = elapsed;
         barredGalaxy.userData.galaxyMaterial.uniforms.uTime.value = elapsed;
