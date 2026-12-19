@@ -65,7 +65,7 @@ test("all V3 records preserve canonical fields and allowed lifecycle statuses", 
     assert.ok(record.sourcePaths.length > 0, record.id);
     assert.ok(record.dependencies.length > 0, record.id);
     assert.ok(
-      ["proposed", "implemented (draft PR)", "CI-tested", "production-released"].includes(record.status),
+      ["proposed", "implemented (draft PR)", "implemented (main)", "CI-tested", "production-released"].includes(record.status),
       record.id,
     );
     assert.ok(record.branchCommit.length > 0, record.id);
@@ -81,8 +81,9 @@ test("V3 status totals match the reconciled evidence snapshot", () => {
   assert.deepEqual(Object.fromEntries([...totals].sort()), {
     "CI-tested": 29,
     "implemented (draft PR)": 7,
+    "implemented (main)": 1,
     "production-released": 9,
-    proposed: 455,
+    proposed: 454,
   });
 });
 
