@@ -4,6 +4,8 @@
 
 create role anon nologin;
 create role authenticated nologin;
+-- Supabase migrations grant narrowly scoped functions to this platform role.
+create role service_role nologin;
 create schema auth;
 create table auth.users (id uuid primary key);
 create or replace function auth.uid()
