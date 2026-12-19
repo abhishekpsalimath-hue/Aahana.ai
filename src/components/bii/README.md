@@ -19,7 +19,7 @@ Bii is Aahana's intelligence companion. Astronaut remains the universe explorer 
 - `onActivate` is an application callback; the component does not invent or submit a user task.
 - `onDismiss` is optional and should be connected to the user's explicit hide/minimize preference.
 - The host application owns all state changes. Only emit `executing` after an authorized action actually starts; only emit `success` after its result is verified.
-- `listening`, `thinking`, and `creating` are currently connected to browser speech, assistant request, and image/video lifecycle events respectively.
+- `listening`, `thinking`, and `creating` are connected to browser speech, assistant request, and image/video lifecycle events respectively.
 - `researching` and `executing` remain unbound until real backend lifecycle events exist; never simulate them.
 
 ## State lifecycle
@@ -32,11 +32,13 @@ Failure or interruption: active operation -> `recovery`.
 
 Dismissal: any active state may transition to `rest` only where the state model permits it. Wake from rest via `rest -> wake`.
 
-The workspace currently uses independent event handlers to update Bii state. Avoid overlapping voice recognition and assistant requests until lifecycle ownership/concurrency handling is hardened; regression coverage for both event orderings is required before merge.
+## Operation ownership
+
+The workspace uses a synchronous ref-backed operation gate alongside UI busy-state checks. Voice, chat submission, media generation/editing/upscale/video, and isolated build checks must acquire exclusive ownership; an operation may release only its own lock. Keep both overlap orderings covered by regression tests (for example, voice starting during chat and chat starting during voice). Do not add a new operation class without wiring it into the same ownership model and testing cleanup on success, failure, cancellation, and unmount.
 
 ## 3D companion prototype
 
-A lightweight Three.js Bii prototype is now mounted in the companion surface. It uses procedural 3D geometry, pearl/plum/gold materials, translucent wings, state-aware movement, and a 2D SVG fallback when WebGL cannot initialize or its context is lost. The renderer is retained across Bii state changes rather than recreated on every state transition. This is a working 3D prototype, not the final approved character model.
+A lightweight Three.js Bii prototype is mounted in the companion surface. It uses procedural geometry, pearl/plum/gold materials, translucent animated wings, state-aware motion, and a 2D SVG fallback when WebGL cannot initialize or its context is lost. The renderer is retained across Bii state changes rather than recreated on every state transition. This is a working 3D prototype, not the final approved character model.
 
 Before visual approval:
 - review front, side, back and three-quarter silhouettes;
@@ -52,8 +54,8 @@ Before visual approval:
 - Keep the status announcement concise.
 - Respect `prefers-reduced-motion`.
 - Keep the character dismissible and outside critical controls.
-- Pause nonessential animation when hidden or off-screen in the eventual integrated version.
+- Pause nonessential animation when hidden or off-screen.
 
 ## Current readiness
 
-The Bii foundation now includes a mounted Three.js 3D prototype with a 2D fallback. Authenticated end-to-end workspace QA remains outstanding, and the final 3D character direction is not approved. This work is not a production release approval; do not merge or promote until concurrency regressions, signed-in QA, and visual approval are complete.
+The Bii foundation includes a mounted Three.js 3D prototype, a 2D fallback, and operation-ownership regression coverage. Exact-head CI and a READY preview are necessary but not sufficient for release. Authenticated end-to-end workspace/device QA, independent review, and founder approval of the final character direction remain outstanding. This work is not production release approval; do not merge or promote until those gates are complete.
