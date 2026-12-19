@@ -8,7 +8,7 @@ import { splitSpeechText } from "@/lib/chat/speech-utterance-chunks.mjs";
 import AahanaUniverseEnvironment from "@/components/aahana-universe-environment";
 import AstronautCompanion from "./astronaut-companion";
 import BiiCompanion from "@/components/bii/bii-companion";
-import { canStartBiiVoiceInput, canSubmitBiiRequest } from "@/components/bii/bii-operation-guards.mjs";
+import { canStartBiiVoiceInput, canSubmitBiiRequest, canStartBiiMediaOperation } from "@/components/bii/bii-operation-guards.mjs";
 
 import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
@@ -780,7 +780,7 @@ export default function Home({ userEmail = "", aiEnabled = false }) {
 
   async function generateImage() {
     const imagePrompt = prompt.trim();
-    if (!imagePrompt || imageGenerating || imageUpscaling || videoGenerating || busy || imageFile || imageUpscaleFile) return;
+    if (!imagePrompt || !canStartBiiMediaOperation({ busy, imageGenerating, imageUpscaling, videoGenerating, voiceActive: Boolean(voiceRecognitionRef.current) }) || imageFile || imageUpscaleFile) return;
     setImageGenerating(true);
     setError("");
     setGeneratedImage(null);
@@ -805,7 +805,7 @@ export default function Home({ userEmail = "", aiEnabled = false }) {
   }
 
   async function enhanceImageTo4K(source = "generated") {
-    if (!imageUpscaleEnabled || imageUpscaling || imageGenerating || videoGenerating || busy || voiceRecognitionRef.current) return;
+    if (!imageUpscaleEnabled || !canStartBiiMediaOperation({ busy, imageGenerating, imageUpscaling, videoGenerating, voiceActive: Boolean(voiceRecognitionRef.current) })) return;
     const uploadedFile = source === "upload" ? imageFile : source === "upscale-upload" ? imageUpscaleFile : null;
     if (!uploadedFile && !generatedImage?.dataUrl) return;
     setImageUpscaling(true); setBiiState("creating"); setError(""); setImageSaveNotice("");
@@ -836,7 +836,7 @@ export default function Home({ userEmail = "", aiEnabled = false }) {
   }
 
   async function editGeneratedImage(editPrompt) {
-    if ((!generatedImage && !imageFile) || !imageEditingEnabled || imageGenerating || imageUpscaling || videoGenerating || busy || voiceRecognitionRef.current) return;
+    if ((!generatedImage && !imageFile) || !imageEditingEnabled || !canStartBiiMediaOperation({ busy, imageGenerating, imageUpscaling, videoGenerating, voiceActive: Boolean(voiceRecognitionRef.current) })) return;
     setPrompt("");
     setImageGenerating(true);
     setBiiState("creating");
@@ -923,7 +923,7 @@ export default function Home({ userEmail = "", aiEnabled = false }) {
   }
 
   async function generateVideo(videoPrompt = prompt.trim()) {
-    if (!videoEnabled || !videoPrompt || videoGenerating || busy || imageGenerating || imageUpscaling || voiceRecognitionRef.current) return false;
+    if (!videoEnabled || !videoPrompt || !canStartBiiMediaOperation({ busy, imageGenerating, imageUpscaling, videoGenerating, voiceActive: Boolean(voiceRecognitionRef.current) })) return false;
     const storyboardDuration = videoStoryboardShots.reduce((sum, shot) => sum + Number(shot.durationSeconds || 0), 0);
     if (videoStoryboardEnabled) {
       if (videoStoryboardShots.length < 2 || videoStoryboardShots.length > 6 || storyboardDuration > 15) {
