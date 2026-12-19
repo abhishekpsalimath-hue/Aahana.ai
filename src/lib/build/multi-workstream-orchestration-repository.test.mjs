@@ -401,3 +401,21 @@ test("does not append an audit event when compare-and-swap loses a race", async 
   assert.equal(stale.status, "conflict");
   assert.equal(adapter.events.length, before);
 });
+
+test("rejects records returned outside the requested owner scope", async () => {
+  const adapter = makeAdapter();
+  const repository = createOrchestrationTaskRepository({
+    ...adapter,
+    async listOwned() {
+      return [{
+        revision: 1,
+        task: makeTask({ ownerId: "owner-2", taskId: "foreign-task" }),
+      }];
+    },
+  });
+
+  await assert.rejects(
+    repository.listOwned("owner-1", 10),
+    /outside the requested owner scope/
+  );
+});

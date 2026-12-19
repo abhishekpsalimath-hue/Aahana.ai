@@ -15,6 +15,8 @@ on:
       - fix/build-preview-oidc-runtime-detection
       - integration/creative-continuity-mainline
       - integration/universe-starfield-motion-reduced-motion-20261211
+      - feat/aahana-intelligence-overview-ui-20261219
+      - feat/aahana-owner-intelligence-overview-20261218
       - fix/core-knowledge-intelligence-mainline
     paths:
       - "src/app/experience-lab/**"
@@ -27,6 +29,8 @@ on:
       - "src/app/api/images/**"
       - "src/app/api/memories/**"
       - "src/app/api/projects/**"
+      - "src/app/api/intelligence/**"
+      - "src/app/intelligence/**"
       - "src/app/api/videos/**"
       - "src/app/assistant-workspace.jsx"
       - "src/app/astronaut-companion.jsx"
@@ -35,6 +39,7 @@ on:
       - "src/components/aahana-universe-environment.jsx"
       - "src/app/globals.css"
       - "src/lib/build/**"
+      - "src/lib/intelligence/**"
       - "src/lib/files/**"
       - "src/lib/chat/**"
       - "src/lib/creative/**"
@@ -43,6 +48,7 @@ on:
       - "next.config.js"
       - ".github/workflows/experience-lab-checks.yml"
       - "package.json"
+      - ".env.example"
   push:
     branches:
       - feat/interactive-experience-lab
