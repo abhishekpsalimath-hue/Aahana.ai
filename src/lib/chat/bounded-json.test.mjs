@@ -64,3 +64,29 @@ test("rejects malformed UTF-8 instead of silently replacing invalid bytes", asyn
   await assert.rejects(readBoundedJson(request, 16), { status: 400 });
   assert.equal(cancelled, true);
 });
+
+test("enforces streamed bytes when Content-Length under-reports the body", async () => {
+  const { request, wasCancelled } = requestFromChunks(
+    ['{"message":"this body is longer than the limit"}'],
+    { "content-length": "1" }
+  );
+  await assert.rejects(readBoundedJson(request, 16), { status: 413 });
+  assert.equal(wasCancelled(), true);
+});
+
+test("decodes valid UTF-8 characters split across stream chunks", async () => {
+  const bytes = new TextEncoder().encode('{"message":"ಕನ್ನಡ🙂"}');
+  const splitAt = bytes.findIndex((byte, index) => index > 0 && byte >= 0x80);
+  const chunks = [bytes.slice(0, splitAt + 1), bytes.slice(splitAt + 1)];
+  let index = 0;
+  const request = {
+    headers: { get: () => null },
+    body: new ReadableStream({
+      pull(controller) {
+        if (index >= chunks.length) controller.close();
+        else controller.enqueue(chunks[index++]);
+      },
+    }),
+  };
+  assert.deepEqual(await readBoundedJson(request, 128), { message: "ಕನ್ನಡ🙂" });
+});
