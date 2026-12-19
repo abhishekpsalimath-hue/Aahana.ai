@@ -7,7 +7,11 @@ const learningModeIds = new Set(["story", "visual", "play", "adventure", "talk",
 export function validateLearningProfile(rawProfile) {
   if (!rawProfile || typeof rawProfile !== "object" || Array.isArray(rawProfile)) return null;
   const subject = typeof rawProfile.subject === "string" ? rawProfile.subject : "";
-  const matchedCategory = learningCategories.find((item) => item.subjects.includes(subject));
+  const matchingCategories = learningCategories.filter((item) => item.subjects.includes(subject));
+  const selectedCategory = typeof rawProfile.category === "string"
+    ? matchingCategories.find((item) => item.name === rawProfile.category)
+    : null;
+  const matchedCategory = selectedCategory || (matchingCategories.length === 1 ? matchingCategories[0] : null);
   if (!matchedCategory) return null;
 
   return {
