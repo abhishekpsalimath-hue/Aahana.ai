@@ -7,7 +7,11 @@ const learningModeIds = new Set(["story", "visual", "play", "adventure", "talk",
 export function validateLearningProfile(rawProfile) {
   if (!rawProfile || typeof rawProfile !== "object" || Array.isArray(rawProfile)) return null;
   const subject = typeof rawProfile.subject === "string" ? rawProfile.subject : "";
-  const matchedCategory = learningCategories.find((item) => item.subjects.includes(subject));
+  const matchingCategories = learningCategories.filter((item) => item.subjects.includes(subject));
+  const selectedCategory = typeof rawProfile.category === "string"
+    ? matchingCategories.find((item) => item.name === rawProfile.category)
+    : null;
+  const matchedCategory = selectedCategory || (matchingCategories.length === 1 ? matchingCategories[0] : null);
   if (!matchedCategory) return null;
 
   return {
@@ -19,4 +23,21 @@ export function validateLearningProfile(rawProfile) {
     language: typeof rawProfile.language === "string" && /^[\p{L}\p{N} .,'-]{1,35}$/u.test(rawProfile.language.trim()) ? rawProfile.language.trim() : "Use my language",
     learningMode: learningModeIds.has(rawProfile.learningMode) ? rawProfile.learningMode : "adventure",
   };
+}
+
+/**
+ * Restore a saved subject/category selection without relying on catalogue order.
+ * Ambiguous subjects must remain unselected unless a saved or current category
+ * explicitly identifies one of their canonical catalogue memberships.
+ */
+export function resolveLearningResumeSelection(subject, savedCategory, currentCategory) {
+  if (typeof subject !== "string" || !subject) {
+    return { subject: "", category: "Explore anything" };
+  }
+  const matchingCategories = learningCategories.filter((item) => item.subjects.includes(subject));
+  const savedMatch = matchingCategories.find((item) => item.name === savedCategory);
+  const currentMatch = matchingCategories.find((item) => item.name === currentCategory);
+  const resolvedCategory = savedMatch || currentMatch || (matchingCategories.length === 1 ? matchingCategories[0] : null);
+  if (!resolvedCategory) return { subject: "", category: "Explore anything" };
+  return { subject, category: resolvedCategory.name };
 }
