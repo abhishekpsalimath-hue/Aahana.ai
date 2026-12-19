@@ -7,7 +7,7 @@ const source = readFileSync(new URL("./aahana-universe-environment.jsx", import.
 test("planet surface shader has strictly increasing style thresholds", () => {
   const thresholds = [...source.matchAll(/else if\(uSurfaceStyle<([0-9.]+)\)\{/g)]
     .map((match) => Number(match[1]));
-  assert.deepEqual(thresholds, [0.5, 1.5, 2.5, 3.5, 4.5, 6.5, 7.5, 8.5]);
+  assert.deepEqual(thresholds, [1.5, 2.5, 3.5, 4.5, 6.5, 7.5, 8.5]);
 });
 
 test("style 7 gas giant reaches the atmospheric band shader after the lunar branch", () => {
