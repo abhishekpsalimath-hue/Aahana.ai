@@ -174,7 +174,7 @@ test("Core Assistant CA-012 records exact-head coverage for all supported script
   assert.ok(record.branchCommit.includes("PR #720"));
   assert.ok(record.branchCommit.includes("674f514616dde03bf2b9401c80ece69cca98f3c0"));
   assert.match(record.evidence, /all 30 declared supported script labels/i);
-  assert.match(record.evidence, /run #50516057211 .* and .* run #50516057227 passed/i);
+  assert.match(record.evidence, /run #50516057211 and .*run #50516057227 passed/i);
   assert.match(record.blocker, /READY Preview.*independent review/i);
   assert.doesNotMatch(record.evidence, /Preview READY|production released/i);
 });
