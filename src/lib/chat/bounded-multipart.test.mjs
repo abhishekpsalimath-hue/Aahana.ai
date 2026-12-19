@@ -41,3 +41,32 @@ test("enforces the actual streamed byte limit when content length is absent", as
   });
   await assert.rejects(readBoundedMultipartFormData(request, 100), (error) => error.status === 413);
 });
+
+test("enforces streamed multipart bytes when Content-Length under-reports the body", async () => {
+  let cancelled = false;
+  const payload = new TextEncoder().encode("--abc\\r\\nContent-Disposition: form-data; name=\\\"message\\\"\\r\\n\\r\\n" + "x".repeat(256) + "\\r\\n--abc--");
+  const request = {
+    headers: {
+      get(name) {
+        if (name.toLowerCase() === "content-type") return "multipart/form-data; boundary=abc";
+        if (name.toLowerCase() === "content-length") return "1";
+        return null;
+      },
+    },
+    body: new ReadableStream({
+      start(controller) { controller.enqueue(payload); controller.close(); },
+      cancel() { cancelled = true; },
+    }),
+  };
+  await assert.rejects(readBoundedMultipartFormData(request, 64), (error) => error.status === 413);
+  assert.equal(cancelled, true);
+});
+
+test("rejects a malformed multipart boundary", async () => {
+  const request = new Request("https://aahana.invalid", {
+    method: "POST",
+    headers: { "content-type": "multipart/form-data; boundary=bad@boundary" },
+    body: "--bad@boundary--",
+  });
+  await assert.rejects(readBoundedMultipartFormData(request, 100), (error) => error.status === 400);
+});
