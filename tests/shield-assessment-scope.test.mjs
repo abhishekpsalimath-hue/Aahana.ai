@@ -79,12 +79,27 @@ test("rejects duplicate hosts, wildcard hosts and expired scopes", () => {
   assert.equal(validateAssessmentScope(expired, NOW).valid, false);
 });
 
+test("rejects non-RFC3339 and impossible calendar expiry timestamps", () => {
+  for (const value of ["tomorrow", "2026-02-30T00:00:00.000Z", "2026-01-02 00:00:00Z", "2026-01-02T24:00:00Z"]) {
+    const scope = validScope();
+    scope.expiresAt = value;
+    assert.equal(validateAssessmentScope(scope, NOW).valid, false, value);
+  }
+});
+
 test("creates a frozen, non-executing assessment record", () => {
   const result = createAssessmentRecord(validScope(), { assessmentId: "assessment_1", now: NOW });
   assert.equal(result.ok, true);
   assert.equal(result.record.networkActivity, false);
   assert.equal(result.record.scope.executionEnabled, false);
   assert.equal(Object.isFrozen(result.record), true);
+});
+
+test("rejects non-RFC3339 and impossible calendar creation timestamps", () => {
+  for (const createdAt of ["yesterday", "2026-02-30T00:00:00.000Z", "2026-01-01 00:00:00Z"]) {
+    const result = createAssessmentRecord(validScope(), { assessmentId: "assessment_1", createdAt, now: NOW });
+    assert.equal(result.ok, false, createdAt);
+  }
 });
 
 test("rejects assessment option getters without invoking them", () => {
