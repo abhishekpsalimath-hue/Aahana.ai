@@ -15,6 +15,7 @@ on:
       - fix/build-preview-oidc-runtime-detection
       - integration/creative-continuity-mainline
       - integration/universe-starfield-motion-reduced-motion-20261211
+      - feat/aahana-intelligence-overview-ui-20261219
       - fix/core-knowledge-intelligence-mainline
     paths:
       - "src/app/experience-lab/**"
@@ -28,6 +29,7 @@ on:
       - "src/app/api/memories/**"
       - "src/app/api/projects/**"
       - "src/app/api/intelligence/**"
+      - "src/app/intelligence/**"
       - "src/app/api/videos/**"
       - "src/app/assistant-workspace.jsx"
       - "src/app/astronaut-companion.jsx"
