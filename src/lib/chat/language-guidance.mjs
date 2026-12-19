@@ -41,18 +41,18 @@ const LETTERS = /\p{L}/gu;
 export function getLanguageGuidance(message) {
   if (typeof message !== "string" || !message.trim()) return "";
 
-  const letters = message.match(LETTERS) || [];
+  const naturalText = removeCodeSamples(message);\n  const letters = naturalText.match(LETTERS) || [];
   if (letters.length < 2) return "";
 
   const counts = SCRIPT_LABELS.map(([script, label]) => {
     const pattern = new RegExp("\\p{Script=" + script + "}", "gu");
-    return { script, label, count: (message.match(pattern) || []).length };
+    return { script, label, count: (naturalText.match(pattern) || []).length };
   }).filter((entry) => entry.count > 0);
 
   if (!counts.length) return "";
   counts.sort((a, b) => b.count - a.count);
   const dominant = counts[0];
-  if (dominant.count < 2 || dominant.count / letters.length < 0.25) return "";
+  if (dominant.count < 3 || dominant.count / letters.length < 0.25) return "";
 
   return [
     "The current user message contains substantial " + dominant.label + " script text.",
