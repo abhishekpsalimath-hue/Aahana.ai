@@ -46,7 +46,7 @@ test("does not switch language for very short script fragments", () => {
 });
 
 test("ignores fenced and inline code when deciding the response language", () => {
-  assert.equal(getLanguageGuidance("```js\\nconst greeting = \"ನಮಸ್ಕಾರ\";\\n```"), "");
+  assert.equal(getLanguageGuidance("```js\nconst greeting = \"ನಮಸ್ಕಾರ\";\n```"), "");
   assert.equal(getLanguageGuidance("Please review this: `const greeting = \"ನಮಸ್ಕಾರ\";`"), "");
   assert.match(getLanguageGuidance("ನಮಸ್ಕಾರ, please review this: `const greeting = 1;`"), /Kannada script/);
 });
