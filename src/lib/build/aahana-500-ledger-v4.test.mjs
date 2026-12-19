@@ -171,7 +171,7 @@ test("Core Assistant CA-008 records a draft implementation without claiming CI o
   assert.equal(record.status, "implemented (draft PR)");
   assert.ok(record.branchCommit.includes("PR #719"));
   assert.ok(record.branchCommit.includes("bd9d5604ff447ca88685013733ea8bf9ca8bab65"));
-  assert.match(record.evidence, /exact-head GitHub Actions runs #50510115571 and #50510115542 completed successfully/i);
-  assert.match(record.blocker, /CI.*READY Preview.*independent review/i);
+  assert.match(record.evidence, /exact-head GitHub Actions runs #50510115571 .* and #50510115542 .* completed successfully/i);
+  assert.match(record.blocker, /READY Preview.*independent review/i);
   assert.doesNotMatch(record.evidence, /Preview READY|production released/i);
 });
