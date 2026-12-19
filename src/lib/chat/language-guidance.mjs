@@ -33,6 +33,12 @@ const SCRIPT_LABELS = Object.freeze([
 
 const LETTERS = /\p{L}/gu;
 
+function removeCodeSamples(message) {
+  return message
+    .replace(/```[\s\S]*?```/g, " ")
+    .replace(/`[^`]*`/g, " ");
+}
+
 /**
  * Return a lightweight, script-aware instruction for multilingual replies.
  * This identifies writing systems, not exact languages: several languages
@@ -41,7 +47,8 @@ const LETTERS = /\p{L}/gu;
 export function getLanguageGuidance(message) {
   if (typeof message !== "string" || !message.trim()) return "";
 
-  const naturalText = removeCodeSamples(message);\n  const letters = naturalText.match(LETTERS) || [];
+  const naturalText = removeCodeSamples(message);
+  const letters = naturalText.match(LETTERS) || [];
   if (letters.length < 2) return "";
 
   const counts = SCRIPT_LABELS.map(([script, label]) => {
