@@ -189,8 +189,9 @@ export default function BiiThreeDArtwork({ state = "idle", fallback, reducedMoti
       draw(false);
     };
     resize();
-    const resizeObserver = new ResizeObserver(resize);
-    resizeObserver.observe(host);
+    const resizeObserver = typeof ResizeObserver === "undefined" ? null : new ResizeObserver(resize);
+    if (resizeObserver) resizeObserver.observe(host);
+    else window.addEventListener("resize", resize);
     const intersectionObserver = typeof IntersectionObserver === "undefined" ? null : new IntersectionObserver(([entry]) => {
       visible = Boolean(entry?.isIntersecting);
       if (visible) {
@@ -221,7 +222,8 @@ export default function BiiThreeDArtwork({ state = "idle", fallback, reducedMoti
       disposed = true;
       stopLoop();
       drawRef.current = null;
-      resizeObserver.disconnect();
+      resizeObserver?.disconnect();
+      if (!resizeObserver) window.removeEventListener("resize", resize);
       intersectionObserver?.disconnect();
       document.removeEventListener("visibilitychange", handleVisibilityChange);
       renderer.domElement.removeEventListener("webglcontextlost", handleContextLost, false);
