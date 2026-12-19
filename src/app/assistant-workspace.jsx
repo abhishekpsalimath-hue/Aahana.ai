@@ -823,7 +823,7 @@ export default function Home({ userEmail = "", aiEnabled = false }) {
   async function enhanceImageTo4K(source = "generated") {
     if (!imageUpscaleEnabled || !canStartBiiMediaOperation({ busy, buildBusy, imageGenerating, imageUpscaling, videoGenerating, voiceActive: Boolean(voiceRecognitionRef.current) }) || !acquireBiiOperation("image-upscale")) return;
     const uploadedFile = source === "upload" ? imageFile : source === "upscale-upload" ? imageUpscaleFile : null;
-    if (!uploadedFile && !generatedImage?.dataUrl) return;
+    if (!uploadedFile && !generatedImage?.dataUrl) { releaseBiiOperationOwner("image-upscale"); return; }
     setImageUpscaling(true); setBiiState("creating"); setError(""); setImageSaveNotice("");
     try {
       let sourceFile = uploadedFile;
@@ -945,14 +945,17 @@ export default function Home({ userEmail = "", aiEnabled = false }) {
     if (videoStoryboardEnabled) {
       if (videoStoryboardShots.length < 2 || videoStoryboardShots.length > 6 || storyboardDuration > 15) {
         setError("A storyboard needs 2–6 shots with a combined duration of 15 seconds or less.");
+        releaseBiiOperationOwner("video-generation");
         return false;
       }
       if (videoStoryboardShots.some((shot) => !shot.scene.trim() || !shot.action.trim() || !shot.camera.trim())) {
         setError("Complete the scene, action and camera direction for every storyboard shot.");
+        releaseBiiOperationOwner("video-generation");
         return false;
       }
       if (!videoStoryboardStyle.trim()) {
         setError("Add a visual style for the storyboard.");
+        releaseBiiOperationOwner("video-generation");
         return false;
       }
     }
@@ -1015,6 +1018,7 @@ export default function Home({ userEmail = "", aiEnabled = false }) {
     } finally {
       if (videoAbortControllerRef.current === controller) videoAbortControllerRef.current = null;
       setVideoGenerating(false);
+      releaseBiiOperationOwner("video-generation");
     }
   }
 
