@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import * as THREE from "three";
 import styles from "./bii-companion.module.css";
+import { canAnimateBiiRenderer } from "./bii-renderer-lifecycle.mjs";
 
 const ACTIVE_STATES = new Set(["wake", "listening", "thinking", "researching", "creating", "executing", "success"]);
 
@@ -163,12 +164,12 @@ export default function BiiThreeDArtwork({ state = "idle", fallback, reducedMoti
     };
     const animate = () => {
       raf = 0;
-      if (disposed || contextLost || reducedMotionRef.current || document.hidden || !visible) return;
+      if (!canAnimateBiiRenderer({ disposed, contextLost, reducedMotion: reducedMotionRef.current, documentHidden: document.hidden, visible })) return;
       draw(true);
       raf = window.requestAnimationFrame(animate);
     };
     const startLoop = () => {
-      if (!raf && !disposed && !contextLost && !reducedMotionRef.current && !document.hidden && visible) {
+      if (!raf && canAnimateBiiRenderer({ disposed, contextLost, reducedMotion: reducedMotionRef.current, documentHidden: document.hidden, visible })) {
         raf = window.requestAnimationFrame(animate);
       }
     };
