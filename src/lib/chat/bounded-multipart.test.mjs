@@ -54,7 +54,13 @@ test("enforces streamed multipart bytes when Content-Length under-reports the bo
       },
     },
     body: new ReadableStream({
-      start(controller) { controller.enqueue(payload); controller.close(); },
+      pull(controller) {
+        if (this.sent) controller.close();
+        else {
+          this.sent = true;
+          controller.enqueue(payload);
+        }
+      },
       cancel() { cancelled = true; },
     }),
   };
