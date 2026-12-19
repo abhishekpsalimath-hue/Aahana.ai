@@ -8,7 +8,7 @@ import { splitSpeechText } from "@/lib/chat/speech-utterance-chunks.mjs";
 import AahanaUniverseEnvironment from "@/components/aahana-universe-environment";
 import AstronautCompanion from "./astronaut-companion";
 import BiiCompanion from "@/components/bii/bii-companion";
-import { canStartBiiVoiceInput, canSubmitBiiRequest, canStartBiiMediaOperation, canStartBiiBuildOperation } from "@/components/bii/bii-operation-guards.mjs";
+import { canStartBiiVoiceInput, canSubmitBiiRequest, canStartBiiMediaOperation, canStartBiiBuildOperation, tryAcquireBiiOperation, releaseBiiOperation } from "@/components/bii/bii-operation-guards.mjs";
 
 import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
@@ -215,6 +215,9 @@ export default function Home({ userEmail = "", aiEnabled = false }) {
   const conversationEndRef = useRef(null);
   const activeChatControllerRef = useRef(null);
   const voiceRecognitionRef = useRef(null);
+  const biiOperationGateRef = useRef({ current: null });
+  function acquireBiiOperation(owner) { return tryAcquireBiiOperation(biiOperationGateRef.current, owner); }
+  function releaseBiiOperationOwner(owner) { return releaseBiiOperation(biiOperationGateRef.current, owner); }
   const speechSessionRef = useRef(null);
   if (!speechSessionRef.current) speechSessionRef.current = createSpeechSessionGate();
   const speechSessionGate = speechSessionRef.current;
@@ -370,6 +373,7 @@ export default function Home({ userEmail = "", aiEnabled = false }) {
   }
 
   function stopVoiceInput() {
+    releaseBiiOperationOwner("voice");
     const recognition = voiceRecognitionRef.current;
     voiceRecognitionRef.current = null;
     try {
@@ -383,7 +387,7 @@ export default function Home({ userEmail = "", aiEnabled = false }) {
   function startVoiceInput() {
     // Bii has one visible activity owner at a time. Do not let microphone
     // callbacks replace an in-flight assistant or media-generation state.
-    if (!canStartBiiVoiceInput({ busy, buildBusy, imageGenerating, imageUpscaling, videoGenerating })) return;
+    if (!canStartBiiVoiceInput({ busy, buildBusy, imageGenerating, imageUpscaling, videoGenerating }) || !acquireBiiOperation("voice")) return;
     cancelSpeechOutput();
     const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
     if (!SpeechRecognition) {
@@ -424,6 +428,7 @@ export default function Home({ userEmail = "", aiEnabled = false }) {
               ? "The browser speech service is unavailable. Check your connection and try again."
               : "Voice recognition could not complete. Check microphone permission and try again.";
       if (voiceRecognitionRef.current === recognition) {
+        releaseBiiOperationOwner("voice");
         setError(message);
         setBiiState("recovery");
       }
@@ -431,6 +436,7 @@ export default function Home({ userEmail = "", aiEnabled = false }) {
     recognition.onend = () => {
       if (voiceRecognitionRef.current === recognition) {
         voiceRecognitionRef.current = null;
+        releaseBiiOperationOwner("voice");
         setListening(false);
         setBiiState((current) => current === "listening" ? "idle" : current);
       }
@@ -439,6 +445,7 @@ export default function Home({ userEmail = "", aiEnabled = false }) {
       recognition.start();
     } catch {
       if (voiceRecognitionRef.current === recognition) voiceRecognitionRef.current = null;
+      releaseBiiOperationOwner("voice");
       setListening(false);
       setBiiState("recovery");
       setError("Voice input is already active. Please try again.");
@@ -780,7 +787,7 @@ export default function Home({ userEmail = "", aiEnabled = false }) {
 
   async function generateImage() {
     const imagePrompt = prompt.trim();
-    if (!imagePrompt || !canStartBiiMediaOperation({ busy, buildBusy, imageGenerating, imageUpscaling, videoGenerating, voiceActive: Boolean(voiceRecognitionRef.current) }) || imageFile || imageUpscaleFile) return;
+    if (!imagePrompt || !canStartBiiMediaOperation({ busy, buildBusy, imageGenerating, imageUpscaling, videoGenerating, voiceActive: Boolean(voiceRecognitionRef.current) }) || imageFile || imageUpscaleFile || !acquireBiiOperation("image-generation")) return;
     setImageGenerating(true);
     setError("");
     setGeneratedImage(null);
@@ -801,11 +808,12 @@ export default function Home({ userEmail = "", aiEnabled = false }) {
       setError(err.message || "Image generation failed.");
     } finally {
       setImageGenerating(false);
+      releaseBiiOperationOwner("image-generation");
     }
   }
 
   async function enhanceImageTo4K(source = "generated") {
-    if (!imageUpscaleEnabled || !canStartBiiMediaOperation({ busy, buildBusy, imageGenerating, imageUpscaling, videoGenerating, voiceActive: Boolean(voiceRecognitionRef.current) })) return;
+    if (!imageUpscaleEnabled || !canStartBiiMediaOperation({ busy, buildBusy, imageGenerating, imageUpscaling, videoGenerating, voiceActive: Boolean(voiceRecognitionRef.current) }) || !acquireBiiOperation("image-upscale")) return;
     const uploadedFile = source === "upload" ? imageFile : source === "upscale-upload" ? imageUpscaleFile : null;
     if (!uploadedFile && !generatedImage?.dataUrl) return;
     setImageUpscaling(true); setBiiState("creating"); setError(""); setImageSaveNotice("");
@@ -832,11 +840,11 @@ export default function Home({ userEmail = "", aiEnabled = false }) {
     } catch (err) {
       setError(err.message || "Image enhancement failed.");
       setBiiState("recovery");
-    } finally { setImageUpscaling(false); }
+    } finally { setImageUpscaling(false); releaseBiiOperationOwner("image-upscale"); }
   }
 
   async function editGeneratedImage(editPrompt) {
-    if ((!generatedImage && !imageFile) || !imageEditingEnabled || !canStartBiiMediaOperation({ busy, buildBusy, imageGenerating, imageUpscaling, videoGenerating, voiceActive: Boolean(voiceRecognitionRef.current) })) return;
+    if ((!generatedImage && !imageFile) || !imageEditingEnabled || !canStartBiiMediaOperation({ busy, buildBusy, imageGenerating, imageUpscaling, videoGenerating, voiceActive: Boolean(voiceRecognitionRef.current) }) || !acquireBiiOperation("image-edit")) return;
     setPrompt("");
     setImageGenerating(true);
     setBiiState("creating");
@@ -875,6 +883,7 @@ export default function Home({ userEmail = "", aiEnabled = false }) {
       setBiiState("recovery");
     } finally {
       setImageGenerating(false);
+      releaseBiiOperationOwner("image-edit");
     }
   }
 
@@ -923,7 +932,7 @@ export default function Home({ userEmail = "", aiEnabled = false }) {
   }
 
   async function generateVideo(videoPrompt = prompt.trim()) {
-    if (!videoEnabled || !videoPrompt || !canStartBiiMediaOperation({ busy, buildBusy, imageGenerating, imageUpscaling, videoGenerating, voiceActive: Boolean(voiceRecognitionRef.current) })) return false;
+    if (!videoEnabled || !videoPrompt || !canStartBiiMediaOperation({ busy, buildBusy, imageGenerating, imageUpscaling, videoGenerating, voiceActive: Boolean(voiceRecognitionRef.current) }) || !acquireBiiOperation("video-generation")) return false;
     const storyboardDuration = videoStoryboardShots.reduce((sum, shot) => sum + Number(shot.durationSeconds || 0), 0);
     if (videoStoryboardEnabled) {
       if (videoStoryboardShots.length < 2 || videoStoryboardShots.length > 6 || storyboardDuration > 15) {
@@ -1242,6 +1251,7 @@ export default function Home({ userEmail = "", aiEnabled = false }) {
     if (isImageGenerationRequest(text)) {
       setPrompt("");
       setError("");
+      if (!acquireBiiOperation("image-generation")) return;
       setGeneratedImage(null);
       setImageGenerating(true);
       setBiiState("creating");
@@ -1274,6 +1284,7 @@ export default function Home({ userEmail = "", aiEnabled = false }) {
         setBiiState("recovery");
       } finally {
         setImageGenerating(false);
+        releaseBiiOperationOwner("image-generation");
       }
       return;
     }
@@ -1306,6 +1317,7 @@ export default function Home({ userEmail = "", aiEnabled = false }) {
       return;
     }
 
+    if (!acquireBiiOperation("chat")) return;
     setPrompt("");
     setError("");
     setBusy(true);
@@ -1415,6 +1427,7 @@ export default function Home({ userEmail = "", aiEnabled = false }) {
       if (answerUpdateTimer !== null) window.clearTimeout(answerUpdateTimer);
       if (activeChatControllerRef.current === controller) activeChatControllerRef.current = null;
       setBusy(false);
+      releaseBiiOperationOwner("chat");
     }
   }
 
