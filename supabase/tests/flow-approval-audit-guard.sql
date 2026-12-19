@@ -19,6 +19,7 @@ grant execute on function auth.uid() to authenticated;
 \ir ../migrations/20261205195430_flow_shield_persistent_audit_v1.sql
 \ir ../migrations/20261205202416_flow_approval_audit_rpc_only.sql
 \ir ../migrations/20261205202420_flow_shield_child_owner_policies.sql
+\ir ../migrations/20261219190000_flow_require_independent_approval.sql
 
 grant select, insert, update on public.flow_workflows to authenticated;
 grant select, insert on public.flow_approval_events to authenticated;
@@ -65,7 +66,19 @@ declare
   v_blocked_child boolean := false;
   v_submit_blocked boolean := false;
   v_archived_submit_blocked boolean := false;
+  v_definition text;
 begin
+  v_definition := pg_get_functiondef('public.flow_record_approval(uuid,text,text)'::regprocedure);
+  if position('Independent reviewer approval is required' in v_definition) = 0 then
+    raise exception 'Flow approval RPC is missing the independent-reviewer guard';
+  end if;
+  if has_function_privilege('anon', 'public.flow_record_approval(uuid,text,text)', 'EXECUTE') then
+    raise exception 'Anonymous callers must not execute the Flow approval RPC';
+  end if;
+  if not has_function_privilege('authenticated', 'public.flow_record_approval(uuid,text,text)', 'EXECUTE') then
+    raise exception 'Authenticated owners must retain access to submit/reject/revoke their own workflow';
+  end if;
+
   begin
     insert into public.flow_approval_events(
       workflow_id, user_id, decision, note, definition_revision
@@ -79,25 +92,49 @@ begin
   end;
   if not v_blocked then raise exception 'Direct authenticated approval-event insertion was not blocked'; end if;
 
-  v_result := public.flow_record_approval(
-    '10000000-0000-4000-8000-000000000001', 'approved',
-    'Owner-approved through the audited procedure'
-  );
-  if v_result->>'workflowStatus' <> 'approved' then raise exception 'Approval RPC did not transition the workflow'; end if;
+  v_blocked := false;
+  begin
+    perform public.flow_record_approval(
+      '10000000-0000-4000-8000-000000000001', 'approved',
+      'Owner self-approval attempt'
+    );
+  exception when insufficient_privilege then
+    v_blocked := true;
+  end;
+  if not v_blocked then raise exception 'Workflow owner was able to approve their own workflow'; end if;
 
   select count(*) into v_count from public.flow_approval_events
   where workflow_id = '10000000-0000-4000-8000-000000000001'
     and user_id = auth.uid() and decision = 'approved';
-  if v_count <> 1 then raise exception 'Approval RPC did not persist exactly one owner-scoped event'; end if;
+  if v_count <> 0 then raise exception 'Blocked owner approval wrote an approval event'; end if;
+
+  v_result := public.flow_record_approval(
+    '10000000-0000-4000-8000-000000000001', 'submitted',
+    'Owner submitted workflow for independent review'
+  );
+  if v_result->>'workflowStatus' <> 'pending_approval' then
+    raise exception 'Workflow submission did not transition to pending_approval';
+  end if;
+
+  select count(*) into v_count from public.flow_approval_events
+  where workflow_id = '10000000-0000-4000-8000-000000000001'
+    and user_id = auth.uid() and decision = 'submitted';
+  if v_count <> 1 then raise exception 'Workflow submission did not persist exactly one owner-scoped event'; end if;
 
   begin
-    perform public.flow_record_approval('10000000-0000-4000-8000-000000000001', 'submitted', 'resubmission from approved state');
+    perform public.flow_record_approval(
+      '10000000-0000-4000-8000-000000000001', 'submitted',
+      'duplicate submission while pending'
+    );
   exception when invalid_parameter_value then v_submit_blocked := true;
   end;
-  if not v_submit_blocked then raise exception 'An approved workflow was allowed to return to pending approval'; end if;
+  if not v_submit_blocked then raise exception 'A pending workflow was allowed to be submitted again'; end if;
 
   begin
-    perform public.flow_record_approval('10000000-0000-4000-8000-000000000003', 'submitted', 'submission of archived workflow');
+    perform public.flow_record_approval(
+      '10000000-0000-4000-8000-000000000003', 'submitted',
+      'submission of archived workflow'
+    );
   exception when invalid_parameter_value then v_archived_submit_blocked := true;
   end;
   if not v_archived_submit_blocked then raise exception 'An archived workflow was allowed to be submitted'; end if;
@@ -132,10 +169,13 @@ declare
   v_count integer;
 begin
   begin
-    perform public.flow_record_approval('10000000-0000-4000-8000-000000000001', 'approved', 'cross-owner attempt');
+    perform public.flow_record_approval(
+      '10000000-0000-4000-8000-000000000001', 'submitted',
+      'cross-owner submission attempt'
+    );
   exception when no_data_found then v_blocked := true;
   end;
-  if not v_blocked then raise exception 'A different user was able to approve another owner workflow'; end if;
+  if not v_blocked then raise exception 'A different user was able to submit another owner workflow'; end if;
 
   select count(*) into v_count from public.flow_approval_events
   where workflow_id = '10000000-0000-4000-8000-000000000001';
