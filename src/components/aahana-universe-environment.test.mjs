@@ -32,7 +32,7 @@ test("configured planet styles resolve to their intended shader families", () =>
 });
 
 test("the remote ocean/gas world no longer falls into the lunar regolith branch", () => {
-  assert.match(source, /else if\\(uSurfaceStyle<7(?:\\.0)?\\)\\{\\s*\\/\\/ Airless rocky moon/);
+  assert.match(source, /else if\(uSurfaceStyle<7(?:\.0)?\)\{\s*\/\/ Airless rocky moon/);
   assert.match(source, /else if\(uSurfaceStyle<8\.5\)\{\s*float cloud=planetFbm/);
   assert.equal(shaderBranchFor(7), "gas-atmosphere");
 });
