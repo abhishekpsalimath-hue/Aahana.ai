@@ -28,6 +28,7 @@ on:
       - "src/app/api/memories/**"
       - "src/app/api/projects/**"
       - "src/app/api/intelligence/**"
+      - "src/app/intelligence/**"
       - "src/app/api/videos/**"
       - "src/app/assistant-workspace.jsx"
       - "src/app/astronaut-companion.jsx"
