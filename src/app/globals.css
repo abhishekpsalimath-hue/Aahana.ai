@@ -2156,7 +2156,7 @@ html, body {
     flex: 0 0 auto !important;
     flex-direction: row !important;
     align-items: center !important;
-    justify-content: space-between !important;
+    justify-content: flex-start !important;
     gap: 10px !important;
     width: 100% !important;
     min-width: 0 !important;
@@ -2166,6 +2166,8 @@ html, body {
     padding: 10px 14px !important;
     overflow-x: auto !important;
     overflow-y: hidden !important;
+    overscroll-behavior-x: contain !important;
+    -webkit-overflow-scrolling: touch;
     scrollbar-width: none !important;
     background: transparent !important;
     border: 0 !important;
