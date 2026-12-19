@@ -79,7 +79,7 @@ test("V3 status totals match the reconciled evidence snapshot", () => {
   const totals = new Map();
   for (const record of records) totals.set(record.status, (totals.get(record.status) || 0) + 1);
   assert.deepEqual(Object.fromEntries([...totals].sort()), {
-    "CI-tested": 27,
+    "CI-tested": 28,
     "implemented (draft PR)": 6,
     "production-released": 9,
     proposed: 458,
@@ -122,11 +122,12 @@ test("V3 retains prior production release evidence and protected execution bound
   ]) assert.ok(ledger.includes(phrase), "missing safety/evidence boundary: " + phrase);
 });
 
-test("Core Assistant CA-001 and CA-003 through CA-005 carry exact-head CI evidence without preview acceptance credit", () => {
+test("Core Assistant CA-001 through CA-004 carry current exact-head CI evidence without preview acceptance credit", () => {
   const expected = new Map([
-    ["CA-001", ["PR #713", "f9e3cb770e78423a23498f136404bfd35cba2c8e"]],
-    ["CA-003", ["PR #713", "f9e3cb770e78423a23498f136404bfd35cba2c8e"]],
-    ["CA-004", ["PR #713", "f9e3cb770e78423a23498f136404bfd35cba2c8e"]],
+    ["CA-001", ["PR #713", "9acfb417674bf8ba726ebe460ad3b5bf0ef6f1ea"]],
+    ["CA-002", ["PR #713", "9acfb417674bf8ba726ebe460ad3b5bf0ef6f1ea"]],
+    ["CA-003", ["PR #713", "9acfb417674bf8ba726ebe460ad3b5bf0ef6f1ea"]],
+    ["CA-004", ["PR #713", "9acfb417674bf8ba726ebe460ad3b5bf0ef6f1ea"]],
     ["CA-005", ["PR #714", "183b090a9554ab5ba285b240d46792ff56368f03"]],
   ]);
   for (const [id, [pr, sha]] of expected) {
@@ -136,8 +137,13 @@ test("Core Assistant CA-001 and CA-003 through CA-005 carry exact-head CI eviden
     assert.ok(record.branchCommit.includes(pr), id);
     assert.ok(record.branchCommit.includes(sha), id);
     assert.match(record.evidence, /exact-head GitHub Actions .* passed/i, id);
-    assert.match(record.evidence, /Preview READY/i, id);
     assert.match(record.blocker, /Independent review/i, id);
+    if (id === "CA-001" || id === "CA-002" || id === "CA-003" || id === "CA-004") {
+      assert.match(record.evidence, /Preview blocked by account daily deployment limit/i, id);
+      assert.match(record.blocker, /READY Preview/i, id);
+    } else {
+      assert.match(record.evidence, /Preview READY/i, id);
+    }
     assert.doesNotMatch(record.evidence, /authenticated acceptance passed|production released/i, id);
   }
 });
