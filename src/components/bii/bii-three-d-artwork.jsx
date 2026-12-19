@@ -8,6 +8,10 @@ const ACTIVE_STATES = new Set(["wake", "listening", "thinking", "researching", "
 
 export default function BiiThreeDArtwork({ state = "idle", fallback, reducedMotion = false }) {
   const hostRef = useRef(null);
+  const stateRef = useRef(state);
+  const reducedMotionRef = useRef(reducedMotion);
+  stateRef.current = state;
+  reducedMotionRef.current = reducedMotion;
   const [webglFailed, setWebglFailed] = useState(false);
 
   useEffect(() => {
@@ -112,6 +116,8 @@ export default function BiiThreeDArtwork({ state = "idle", fallback, reducedMoti
     renderer.domElement.style.width = "100%";
     renderer.domElement.style.height = "100%";
     host.appendChild(renderer.domElement);
+    const handleContextLost = (event) => { event.preventDefault(); setWebglFailed(true); };
+    renderer.domElement.addEventListener("webglcontextlost", handleContextLost, false);
 
     const resize = () => {
       const width = Math.max(1, host.clientWidth);
@@ -129,8 +135,9 @@ export default function BiiThreeDArtwork({ state = "idle", fallback, reducedMoti
     const animate = () => {
       raf = window.requestAnimationFrame(animate);
       frame += 0.016;
-      const active = ACTIVE_STATES.has(state);
-      if (!reducedMotion) {
+      const currentState = stateRef.current;
+      const active = ACTIVE_STATES.has(currentState);
+      if (!reducedMotionRef.current) {
         root.position.y = Math.sin(frame * (active ? 2.5 : 1.35)) * (active ? 0.075 : 0.035);
         root.rotation.y = Math.sin(frame * 0.55) * 0.12;
         root.rotation.z = Math.sin(frame * 0.8) * 0.025;
@@ -139,9 +146,9 @@ export default function BiiThreeDArtwork({ state = "idle", fallback, reducedMoti
           pivot.rotation.z = side * (0.12 + Math.sin(frame * (active ? 13 : 7)) * 0.08);
         });
       }
-      if (state === "rest") {
+      if (currentState === "rest") {
         leftEye.scale.y = rightEye.scale.y = 0.025;
-      } else if (state === "thinking" || state === "researching" || state === "executing") {
+      } else if (currentState === "thinking" || currentState === "researching" || currentState === "executing") {
         leftEye.position.y = rightEye.position.y = 0.31;
       } else {
         leftEye.scale.y = rightEye.scale.y = 0.09;
@@ -161,10 +168,11 @@ export default function BiiThreeDArtwork({ state = "idle", fallback, reducedMoti
           materials.forEach((material) => material.dispose());
         }
       });
+      renderer.domElement.removeEventListener("webglcontextlost", handleContextLost, false);
       renderer.dispose();
       renderer.domElement.remove();
     };
-  }, [state, reducedMotion]);
+  }, []);
 
   if (webglFailed) return fallback || null;
   return <div ref={hostRef} className={styles.threeArtwork} role="img" aria-label="Bii, Aahana's three-dimensional bee-inspired companion" />;
