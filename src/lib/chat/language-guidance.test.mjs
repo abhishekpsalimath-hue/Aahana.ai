@@ -44,3 +44,54 @@ test("handles mixed-script text and avoids overclaiming language identity", () =
   assert.match(guidance, /assume a specific language solely/);
   assert.ok(SUPPORTED_SCRIPT_LABELS.includes("Gurmukhi"));
 });
+
+test("every supported script label has a representative recognition example", () => {
+  const samples = [
+    ["Kannada", "ನಮಸ್ಕಾರ ಎಲ್ಲರಿಗೂ"],
+    ["Tamil", "வணக்கம் நண்பர்களே"],
+    ["Telugu", "తెలుగు భాష"],
+    ["Malayalam", "മലയാളം ഭാഷ"],
+    ["Bengali", "বাংলা ভাষা"],
+    ["Gujarati", "ગુજરાતી ભાષા"],
+    ["Gurmukhi", "ਪੰਜਾਬੀ ਭਾਸ਼ਾ"],
+    ["Devanagari", "हिन्दी भाषा"],
+    ["Arabic-derived", "مرحبا بالعالم"],
+    ["Hebrew", "שלום עולם"],
+    ["Thai", "สวัสดีครับ"],
+    ["Lao", "ສະບາຍດີ ໂລກ"],
+    ["Myanmar", "မင်္ဂလာပါ ကမ္ဘာ"],
+    ["Sinhala", "ආයුබෝවන් ලෝකය"],
+    ["Khmer", "សួស្តី ពិភពលោក"],
+    ["Hangul", "안녕하세요 세계"],
+    ["Hiragana", "こんにちは せかい"],
+    ["Katakana", "コンニチハ セカイ"],
+    ["Han", "你好 世界"],
+    ["Cyrillic", "Привет мир"],
+    ["Greek", "Γειά σου κόσμε"],
+    ["Armenian", "Բարև աշխարհ"],
+    ["Georgian", "გამარჯობა მსოფლიო"],
+    ["Ethiopic", "ሰላም ዓለም"],
+    ["Tibetan", "བཀྲ་ཤིས་བདེ་ལེགས"],
+    ["Mongolian", "ᠰᠠᠶᠢᠨ ᠪᠠᠢᠨᠠ"],
+    ["Syriac", "ܫܠܡܐ ܥܠܡܐ"],
+    ["Thaana", "އައްސަލާމު ދުނިޔެ"],
+    ["Nko", "ߊ߬ߟߎ߫ ߣߌ߫ ߛߊ߲߬ߓߊ߬"],
+    ["Tifinagh", "ⴰⵣⵓⵍ ⴰⵎⴰⵣⵉⵖ"],
+  ];
+
+  assert.equal(samples.length, SUPPORTED_SCRIPT_LABELS.length);
+  for (const [label, sample] of samples) {
+    assert.ok(SUPPORTED_SCRIPT_LABELS.includes(label), label);
+    assert.match(getLanguageGuidance(sample), new RegExp(label + " script"), label);
+  }
+});
+
+test("short fragments, transliteration, and Latin-only code do not trigger script switching", () => {
+  for (const sample of [
+    "ನ",
+    "namaskara, hegiddira",
+    "const userName = getUserProfile();",
+  ]) {
+    assert.equal(getLanguageGuidance(sample), "", sample);
+  }
+});
