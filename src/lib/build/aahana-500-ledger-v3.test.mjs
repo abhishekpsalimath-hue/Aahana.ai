@@ -1,0 +1,123 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { readFile } from "node:fs/promises";
+
+const root = new URL("../../../", import.meta.url);
+const ledger = await readFile(
+  new URL("docs/AAHANA_500_TASK_MASTER_LEDGER_V3_2026-12-19.md", root),
+  "utf8",
+);
+
+function readTaskRows(markdown) {
+  return markdown.split("\n")
+    .filter((line) => line.startsWith("| `") && line.split("|").length === 14)
+    .map((line) => {
+      const cells = line.split("|").slice(1, -1).map((cell) => cell.trim());
+      assert.equal(cells.length, 12, "every task row must retain all twelve canonical fields");
+      return {
+        id: cells[0].replaceAll("`", ""),
+        workstream: cells[1],
+        owner: cells[2],
+        priority: cells[3],
+        acceptance: cells[4],
+        sourcePaths: cells[5],
+        dependencies: cells[6],
+        status: cells[7],
+        branchCommit: cells[8],
+        evidence: cells[9],
+        blocker: cells[10],
+        nextAction: cells[11],
+      };
+    });
+}
+
+const records = readTaskRows(ledger);
+
+test("V3 contains exactly 500 unique stable task IDs in the approved allocation", () => {
+  assert.equal(records.length, 500);
+  assert.equal(new Set(records.map((record) => record.id)).size, 500);
+  const expected = new Map([
+    ["Student Mode", 60],
+    ["Core Assistant", 44],
+    ["Files and documents", 44],
+    ["Creative Intelligence", 44],
+    ["Multilingual and voice", 44],
+    ["Aahana self-build", 44],
+    ["Assistance Experience", 44],
+    ["Universe", 44],
+    ["Sign-in and Account", 44],
+    ["Aahana Flow", 44],
+    ["Aahana Shield", 44],
+  ]);
+  const actual = new Map();
+  for (const record of records) {
+    actual.set(record.workstream, (actual.get(record.workstream) || 0) + 1);
+  }
+  assert.deepEqual(actual, expected);
+});
+
+test("all V3 records preserve canonical fields and allowed lifecycle statuses", () => {
+  for (const record of records) {
+    assert.match(record.id, /^[A-Z]{2,3}-[0-9]{3}$/);
+    assert.equal(record.owner, "Aahana engineering", record.id);
+    assert.match(record.priority, /^P[123]$/, record.id);
+    assert.ok(record.acceptance.length >= 30, record.id);
+    assert.ok(record.sourcePaths.length > 0, record.id);
+    assert.ok(record.dependencies.length > 0, record.id);
+    assert.ok(
+      ["proposed", "implemented (draft PR)", "CI-tested", "production-released"].includes(record.status),
+      record.id,
+    );
+    assert.ok(record.branchCommit.length > 0, record.id);
+    assert.ok(record.evidence.length > 0, record.id);
+    assert.ok(record.blocker.length > 0, record.id);
+    assert.ok(record.nextAction.length > 0, record.id);
+  }
+});
+
+test("V3 status totals match the reconciled evidence snapshot", () => {
+  const totals = new Map();
+  for (const record of records) totals.set(record.status, (totals.get(record.status) || 0) + 1);
+  assert.deepEqual(totals, new Map([
+    ["proposed", 463],
+    ["implemented (draft PR)", 6],
+    ["CI-tested", 22],
+    ["production-released", 9],
+  ]));
+});
+
+test("new Student Mode candidates point to the exact draft PR heads and receive no CI credit", () => {
+  const expected = new Map([
+    ["STU-004", ["PR #702", "17fcbda10a729b306cbf988eb83b9c93f9a24f9b"]],
+    ["STU-005", ["PR #705", "97eb55369635e03b350f64f015609ab859202db4"]],
+    ["STU-010", ["PR #704", "9f04cfc5f4356fe153d77efdcb743796e2c20cc2"]],
+  ]);
+  for (const [id, [pr, sha]] of expected) {
+    const record = records.find((item) => item.id === id);
+    assert.ok(record, id);
+    assert.equal(record.status, "implemented (draft PR)");
+    assert.ok(record.branchCommit.includes(pr), id);
+    assert.ok(record.branchCommit.includes(sha), id);
+    assert.match(record.evidence, /No exact-head GitHub Actions runs/, id);
+    assert.doesNotMatch(record.evidence, /CI passed|CI-tested/i, id);
+  }
+});
+
+test("V3 retains prior production release evidence and protected execution boundaries", () => {
+  const released = records
+    .filter((record) => record.status === "production-released")
+    .map((record) => record.id)
+    .sort();
+  assert.deepEqual(released, [
+    "CI-008", "FD-015", "FD-017", "FD-018", "FD-021",
+    "FD-023", "FD-026", "FD-027", "UN-021",
+  ]);
+  for (const phrase of [
+    "Student Mode",
+    "worker remains disabled",
+    "Flow remains dry-run/review-request-only",
+    "Shield remains evidence/independent-review-only",
+    "Universe is not founder-accepted",
+    "no deployment retry was made",
+  ]) assert.ok(ledger.includes(phrase), "missing safety/evidence boundary: " + phrase);
+});
