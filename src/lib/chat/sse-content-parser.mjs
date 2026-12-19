@@ -1,19 +1,43 @@
 export function createSseContentParser(onDelta, { maxEventChars = 256_000 } = {}) {
-  if (typeof onDelta !== "function") throw new TypeError("A stream delta handler is required.");
-  if (!Number.isSafeInteger(maxEventChars) || maxEventChars < 1) throw new RangeError("The SSE event limit must be a positive safe integer.");
-  let buffer = "", dataLines = [], eventChars = 0, firstChunk = true, closed = false;
+  if (typeof onDelta !== "function") {
+    throw new TypeError("A stream delta handler is required.");
+  }
+  if (!Number.isSafeInteger(maxEventChars) || maxEventChars < 1) {
+    throw new RangeError("The SSE event limit must be a positive safe integer.");
+  }
+
+  let buffer = "";
+  let dataLines = [];
+  let eventChars = 0;
+  let firstChunk = true;
+  let closed = false;
+
   const dispatchEvent = () => {
-    if (!dataLines.length) { eventChars = 0; return; }
-    const data = dataLines.join("\n"); dataLines = []; eventChars = 0;
+    if (!dataLines.length) {
+      eventChars = 0;
+      return;
+    }
+    const data = dataLines.join("\n");
+    dataLines = [];
+    eventChars = 0;
     if (!data || data === "[DONE]") return;
+
     let payload;
-    try { payload = JSON.parse(data); }
-    catch { return; } // Ignore provider keepalives, comments, and non-JSON metadata frames.
+    try {
+      payload = JSON.parse(data);
+    } catch {
+      // Ignore provider keepalives, comments, and non-JSON metadata frames.
+      return;
+    }
     const delta = payload?.choices?.[0]?.delta?.content;
     if (typeof delta === "string" && delta) onDelta(delta);
   };
+
   const handleLine = (line) => {
-    if (line === "") { dispatchEvent(); return; }
+    if (line === "") {
+      dispatchEvent();
+      return;
+    }
     if (line.startsWith(":")) return;
     const separator = line.indexOf(":");
     const field = separator === -1 ? line : line.slice(0, separator);
@@ -22,20 +46,31 @@ export function createSseContentParser(onDelta, { maxEventChars = 256_000 } = {}
     if (value.startsWith(" ")) value = value.slice(1);
     eventChars += value.length;
     if (eventChars > maxEventChars) {
-      closed = true; buffer = ""; dataLines = []; eventChars = 0;
+      closed = true;
+      buffer = "";
+      dataLines = [];
+      eventChars = 0;
       throw new RangeError("The SSE event exceeds the configured size limit.");
     }
     dataLines.push(value);
   };
+
   return {
     push(chunk) {
       if (closed) throw new Error("The stream parser is already closed.");
       if (typeof chunk !== "string") throw new TypeError("Stream chunks must be strings.");
-      if (firstChunk) { firstChunk = false; if (chunk.charCodeAt(0) === 0xfeff) chunk = chunk.slice(1); }
+      if (firstChunk) {
+        firstChunk = false;
+        if (chunk.charCodeAt(0) === 0xfeff) chunk = chunk.slice(1);
+      }
       buffer += chunk;
-      const lines = buffer.split("\n"); buffer = lines.pop() ?? "";
+      const lines = buffer.split("\n");
+      buffer = lines.pop() ?? "";
       if (buffer.length > maxEventChars + 6) {
-        closed = true; buffer = ""; dataLines = []; eventChars = 0;
+        closed = true;
+        buffer = "";
+        dataLines = [];
+        eventChars = 0;
         throw new RangeError("The SSE event exceeds the configured size limit.");
       }
       for (const line of lines) handleLine(line.replace(/\r$/, ""));
@@ -44,7 +79,8 @@ export function createSseContentParser(onDelta, { maxEventChars = 256_000 } = {}
       if (closed) return;
       closed = true;
       if (buffer) handleLine(buffer.replace(/\r$/, ""));
-      buffer = ""; dispatchEvent();
+      buffer = "";
+      dispatchEvent();
     },
   };
 }
