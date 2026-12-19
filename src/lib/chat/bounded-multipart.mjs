@@ -13,8 +13,13 @@ export async function readBoundedMultipartFormData(request, maxBytes) {
     throw new TypeError("A positive byte limit is required.");
   }
   const contentType = request.headers?.get?.("content-type") ?? "";
-  if (!/^multipart\/form-data\s*;/i.test(contentType) ||
-      !/\bboundary=(?:"[^"]+"|[^;\s]+)/i.test(contentType)) {
+  const boundaryMatch = contentType.match(/(?:^|;)\s*boundary\s*=\s*(?:"([^"]*)"|([^;\s]*))/i);
+  const boundary = boundaryMatch?.[1] ?? boundaryMatch?.[2] ?? "";
+  const validBoundary = boundary.length > 0 &&
+    boundary.length <= 70 &&
+    /^[0-9A-Za-z'()+_,./:=? -]+$/.test(boundary) &&
+    !boundary.endsWith(" ");
+  if (!/^multipart\/form-data\s*;/i.test(contentType) || !validBoundary) {
     throw requestError("Invalid multipart request.", 400);
   }
   const declaredLength = request.headers?.get?.("content-length") ?? null;
