@@ -8,7 +8,7 @@ import { splitSpeechText } from "@/lib/chat/speech-utterance-chunks.mjs";
 import AahanaUniverseEnvironment from "@/components/aahana-universe-environment";
 import AstronautCompanion from "./astronaut-companion";
 import BiiCompanion from "@/components/bii/bii-companion";
-import { canStartBiiVoiceInput, canSubmitBiiRequest, canStartBiiMediaOperation } from "@/components/bii/bii-operation-guards.mjs";
+import { canStartBiiVoiceInput, canSubmitBiiRequest, canStartBiiMediaOperation, canStartBiiBuildOperation } from "@/components/bii/bii-operation-guards.mjs";
 
 import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
@@ -383,7 +383,7 @@ export default function Home({ userEmail = "", aiEnabled = false }) {
   function startVoiceInput() {
     // Bii has one visible activity owner at a time. Do not let microphone
     // callbacks replace an in-flight assistant or media-generation state.
-    if (!canStartBiiVoiceInput({ busy, imageGenerating, imageUpscaling, videoGenerating })) return;
+    if (!canStartBiiVoiceInput({ busy, buildBusy, imageGenerating, imageUpscaling, videoGenerating })) return;
     cancelSpeechOutput();
     const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
     if (!SpeechRecognition) {
@@ -780,7 +780,7 @@ export default function Home({ userEmail = "", aiEnabled = false }) {
 
   async function generateImage() {
     const imagePrompt = prompt.trim();
-    if (!imagePrompt || !canStartBiiMediaOperation({ busy, imageGenerating, imageUpscaling, videoGenerating, voiceActive: Boolean(voiceRecognitionRef.current) }) || imageFile || imageUpscaleFile) return;
+    if (!imagePrompt || !canStartBiiMediaOperation({ busy, buildBusy, imageGenerating, imageUpscaling, videoGenerating, voiceActive: Boolean(voiceRecognitionRef.current) }) || imageFile || imageUpscaleFile) return;
     setImageGenerating(true);
     setError("");
     setGeneratedImage(null);
@@ -805,7 +805,7 @@ export default function Home({ userEmail = "", aiEnabled = false }) {
   }
 
   async function enhanceImageTo4K(source = "generated") {
-    if (!imageUpscaleEnabled || !canStartBiiMediaOperation({ busy, imageGenerating, imageUpscaling, videoGenerating, voiceActive: Boolean(voiceRecognitionRef.current) })) return;
+    if (!imageUpscaleEnabled || !canStartBiiMediaOperation({ busy, buildBusy, imageGenerating, imageUpscaling, videoGenerating, voiceActive: Boolean(voiceRecognitionRef.current) })) return;
     const uploadedFile = source === "upload" ? imageFile : source === "upscale-upload" ? imageUpscaleFile : null;
     if (!uploadedFile && !generatedImage?.dataUrl) return;
     setImageUpscaling(true); setBiiState("creating"); setError(""); setImageSaveNotice("");
@@ -836,7 +836,7 @@ export default function Home({ userEmail = "", aiEnabled = false }) {
   }
 
   async function editGeneratedImage(editPrompt) {
-    if ((!generatedImage && !imageFile) || !imageEditingEnabled || !canStartBiiMediaOperation({ busy, imageGenerating, imageUpscaling, videoGenerating, voiceActive: Boolean(voiceRecognitionRef.current) })) return;
+    if ((!generatedImage && !imageFile) || !imageEditingEnabled || !canStartBiiMediaOperation({ busy, buildBusy, imageGenerating, imageUpscaling, videoGenerating, voiceActive: Boolean(voiceRecognitionRef.current) })) return;
     setPrompt("");
     setImageGenerating(true);
     setBiiState("creating");
@@ -923,7 +923,7 @@ export default function Home({ userEmail = "", aiEnabled = false }) {
   }
 
   async function generateVideo(videoPrompt = prompt.trim()) {
-    if (!videoEnabled || !videoPrompt || !canStartBiiMediaOperation({ busy, imageGenerating, imageUpscaling, videoGenerating, voiceActive: Boolean(voiceRecognitionRef.current) })) return false;
+    if (!videoEnabled || !videoPrompt || !canStartBiiMediaOperation({ busy, buildBusy, imageGenerating, imageUpscaling, videoGenerating, voiceActive: Boolean(voiceRecognitionRef.current) })) return false;
     const storyboardDuration = videoStoryboardShots.reduce((sum, shot) => sum + Number(shot.durationSeconds || 0), 0);
     if (videoStoryboardEnabled) {
       if (videoStoryboardShots.length < 2 || videoStoryboardShots.length > 6 || storyboardDuration > 15) {
@@ -1077,9 +1077,10 @@ export default function Home({ userEmail = "", aiEnabled = false }) {
   }
 
   async function runProjectCheck(operation) {
-    if (!selectedProjectId || buildBusy || busy || !buildEnabled) return;
+    if (!selectedProjectId || !buildEnabled || !canStartBiiBuildOperation({ busy, buildBusy, imageGenerating, imageUpscaling, videoGenerating, voiceActive: Boolean(voiceRecognitionRef.current) })) return;
     const label = operation === "test" ? "Run isolated project tests" : "Run isolated project build";
     setBuildBusy(true);
+    setBiiState("executing");
     setError("");
     setMessages((current) => [...current,
       { role: "user", content: label },
@@ -1102,8 +1103,10 @@ export default function Home({ userEmail = "", aiEnabled = false }) {
         "This ran in a temporary isolated sandbox. Saved project files were not changed, and nothing was deployed.",
       ].filter(Boolean).join("\n\n");
       setMessages((current) => current.map((item, index) => index === current.length - 1 ? { ...item, content: output } : item));
+      setBiiState(result.status === "passed" ? "success" : "recovery");
     } catch (err) {
       setMessages((current) => current.map((item, index) => index === current.length - 1 ? { ...item, content: err.message || "The isolated project check failed." } : item));
+      setBiiState("recovery");
     } finally {
       setBuildBusy(false);
     }
