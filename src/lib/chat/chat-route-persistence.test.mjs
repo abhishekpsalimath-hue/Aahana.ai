@@ -49,4 +49,5 @@ test("chat rejects unsupported explicit modes while preserving the five assistan
   assert.match(route, /Please select a supported assistant mode/);
   assert.match(route, /status: 400/);
   assert.match(route, /const mode = hasRequestedMode \? body\.mode : "solve"/);
+  assert.match(route, /\.\.\.\(form\.has\("mode"\) \? \{ mode: form\.get\("mode"\) \} : \{\}\)/);
 });
