@@ -108,7 +108,7 @@ export default function BiiCompanion({ state = "idle", label, compact = false, o
   const status = label || getBiiStateLabel(safeState);
   return (
     <section className={`${styles.root} ${compact ? styles.compact : ""} ${reducedMotion ? styles.reducedMotion : ""}`} data-bii-state={safeState} aria-label="Bii AI companion">
-      <button type="button" className={styles.companion} onClick={onActivate} aria-label={`Bii, ${status}. Open assistant`} aria-haspopup="dialog">
+      <button type="button" className={styles.companion} onClick={onActivate} aria-label={`Bii, ${status}. Open assistant`}>
         <span className={styles.aura} aria-hidden="true" />
         <span className={styles.character} aria-hidden="true"><BiiThreeDArtwork state={safeState} reducedMotion={reducedMotion} fallback={<BiiArtwork state={safeState} />}/></span>
         <span className={styles.name}>Bii</span>
