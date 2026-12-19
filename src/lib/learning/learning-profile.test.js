@@ -30,3 +30,15 @@ test("accepts every supported learning mode", () => {
     assert.equal(validateLearningProfile({ subject: "Astronomy", learningMode }).learningMode, learningMode);
   }
 });
+
+test("preserves supported language preferences after trimming", () => {
+  for (const language of ["English", "Kannada", "ಕನ್ನಡ", "हिन्दी", "தமிழ்", "English (India)", "Spanish-Modern"]) {
+    assert.equal(validateLearningProfile({ subject: "Astronomy", language: `  ${language}  ` }).language, language);
+  }
+});
+
+test("falls back safely for empty, malformed and overlong language preferences", () => {
+  for (const language of ["", "   ", "x".repeat(36), "<script>", "English/ಕನ್ನಡ", 42, null]) {
+    assert.equal(validateLearningProfile({ subject: "Astronomy", language }).language, "Use my language");
+  }
+});
