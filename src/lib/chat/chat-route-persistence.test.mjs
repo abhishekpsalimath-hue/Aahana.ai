@@ -41,3 +41,28 @@ test("daily quota response exposes only server-calculated usage values", () => {
   assert.match(route, /requestsLimit: quota\.requests_limit/);
   assert.match(route, /You have reached today's free AI request limit/);
 });
+
+test("chat rejects unauthenticated requests before feature flags, provider configuration, quota, or persistence", () => {
+  const authLookup = route.indexOf("await supabase.auth.getUser()");
+  const unauthorizedGuard = route.indexOf("if (authError || !user)");
+  const unauthorizedResponse = route.indexOf('status: 401', unauthorizedGuard);
+  const featureFlag = route.indexOf('process.env.AAHANA_AI_ENABLED');
+  const providerConfig = route.indexOf("getAiProviderConfig(process.env)");
+  const quotaReservation = route.indexOf('supabase.rpc("reserve_my_ai_request"');
+  const conversationWrite = route.indexOf('.from("conversations")');
+  const messageWrite = route.indexOf('.from("messages").insert(');
+
+  assert.ok(authLookup >= 0, "the route must resolve the authenticated user");
+  assert.ok(unauthorizedGuard > authLookup, "the auth guard must follow user resolution");
+  assert.ok(unauthorizedResponse > unauthorizedGuard, "unauthenticated requests must receive HTTP 401");
+  for (const [label, operation] of [
+    ["feature flag evaluation", featureFlag],
+    ["provider configuration", providerConfig],
+    ["quota reservation", quotaReservation],
+    ["conversation access or writes", conversationWrite],
+    ["message persistence", messageWrite],
+  ]) {
+    assert.ok(operation > unauthorizedResponse, label + " must occur after the unauthorized return");
+  }
+  assert.match(route, /if \(authError \|\| !user\)\s*\{\s*return NextResponse\.json\(\{ error: "Please sign in to use Aahana\." \}, \{ status: 401 \}\);\s*\}/);
+});
