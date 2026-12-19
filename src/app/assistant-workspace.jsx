@@ -799,6 +799,7 @@ export default function Home({ userEmail = "", aiEnabled = false }) {
     const imagePrompt = prompt.trim();
     if (!imagePrompt || !canStartBiiMediaOperation({ busy, buildBusy, imageGenerating, imageUpscaling, videoGenerating, voiceActive: Boolean(voiceRecognitionRef.current) }) || imageFile || imageUpscaleFile || !acquireBiiOperation("image-generation")) return;
     setImageGenerating(true);
+    setBiiState("creating");
     setError("");
     setGeneratedImage(null);
     try {
@@ -814,8 +815,10 @@ export default function Home({ userEmail = "", aiEnabled = false }) {
         throw new Error("The image provider returned an invalid image.");
       }
       setGeneratedImage({ dataUrl: result.imageDataUrl, prompt: imagePrompt });
+      setBiiState("success");
     } catch (err) {
       setError(err.message || "Image generation failed.");
+      setBiiState("recovery");
     } finally {
       setImageGenerating(false);
       releaseBiiOperationOwner("image-generation");
