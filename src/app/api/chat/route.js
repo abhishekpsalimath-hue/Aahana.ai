@@ -169,9 +169,17 @@ export async function POST(request) {
   // Enforce the existing server-side India-day quota before mutating the
   // conversation or saving the user message. The RPC derives identity from
   // auth.uid() and fixes the daily limit at 10; the client cannot raise it.
-  const { data: quotaRows, error: quotaError } = await supabase.rpc("reserve_my_ai_request", {
-    p_daily_limit: 10,
-  });
+  let quotaRows;
+  let quotaError;
+  try {
+    const reservation = await supabase.rpc("reserve_my_ai_request", {
+      p_daily_limit: 10,
+    });
+    quotaRows = reservation?.data;
+    quotaError = reservation?.error;
+  } catch (error) {
+    quotaError = error;
+  }
   const quota = Array.isArray(quotaRows) ? quotaRows[0] : quotaRows;
   if (quotaError || typeof quota?.allowed !== "boolean") {
     console.error("Aahana daily quota reservation failed:", quotaError?.message || "invalid quota response");
