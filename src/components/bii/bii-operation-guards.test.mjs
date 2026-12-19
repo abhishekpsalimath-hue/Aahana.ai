@@ -46,3 +46,16 @@ test("isolated build operations cannot overlap chat, media, voice, or another bu
   assert.equal(canStartBiiBuildOperation({ voiceActive: true }), false);
   assert.equal(canStartBiiBuildOperation(), true);
 });
+
+test("synchronous gate allows one owner and only that owner can release it", async () => {
+  const { tryAcquireBiiOperation, releaseBiiOperation } = await import("./bii-operation-guards.mjs");
+  const gate = { current: null };
+  assert.equal(tryAcquireBiiOperation(gate, "voice"), true);
+  assert.equal(tryAcquireBiiOperation(gate, "chat"), false);
+  assert.equal(releaseBiiOperation(gate, "chat"), false);
+  assert.equal(gate.current, "voice");
+  assert.equal(releaseBiiOperation(gate, "voice"), true);
+  assert.equal(tryAcquireBiiOperation(gate, "chat"), true);
+  assert.equal(releaseBiiOperation(gate, "chat"), true);
+  assert.equal(gate.current, null);
+});
