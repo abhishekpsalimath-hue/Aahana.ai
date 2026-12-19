@@ -3,6 +3,7 @@
 import { useEffect, useRef } from "react";
 import * as THREE from "three";
 import { getUniverseRenderProfile } from "@/lib/universe/render-quality.mjs";
+import { clampUniversePitch, normalizeUniverseYaw } from "@/lib/universe/camera-orbit-policy.mjs";
 import { shouldRenderUniverseFrame, shouldScheduleStaticUniverseRedraw, shouldScheduleUniverseFrame } from "@/lib/universe/frame-policy.mjs";
 import { createCosmicDustField } from "@/lib/universe/cosmic-dust-field.mjs";
 import { createStarfieldLayerData } from "@/lib/universe/starfield-data.mjs";
@@ -1065,8 +1066,8 @@ if(uSurfaceStyle<.5){
         const dy = event.clientY - dragY;
         dragX = event.clientX;
         dragY = event.clientY;
-        cameraYaw -= dx * 0.004;
-        cameraPitch = THREE.MathUtils.clamp(cameraPitch + dy * 0.003, -1.48, 1.48);
+        cameraYaw = normalizeUniverseYaw(cameraYaw - dx * 0.004);
+        cameraPitch = clampUniversePitch(cameraPitch + dy * 0.003);
         if (reducedMotion) requestDraw();
         if (event.cancelable) event.preventDefault();
         return;
@@ -1092,8 +1093,8 @@ if(uSurfaceStyle<.5){
         } else if (gesture === "orbit") {
           // Cover the case where the browser delivers pointerup without a final
           // pointermove after the gesture crosses the orbit threshold.
-          cameraYaw -= (event.clientX - candidate.x) * 0.004;
-          cameraPitch = THREE.MathUtils.clamp(cameraPitch + (event.clientY - candidate.y) * 0.003, -1.48, 1.48);
+          cameraYaw = normalizeUniverseYaw(cameraYaw - (event.clientX - candidate.x) * 0.004);
+          cameraPitch = clampUniversePitch(cameraPitch + (event.clientY - candidate.y) * 0.003);
           requestDraw();
         }
       }
