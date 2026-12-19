@@ -76,4 +76,11 @@ test("rejects a malformed multipart boundary", async () => {
     body: "--bad@boundary--",
   });
   await assert.rejects(readBoundedMultipartFormData(request, 100), (error) => error.status === 400);
+
+  const trailingGarbage = new Request("https://aahana.invalid", {
+    method: "POST",
+    headers: { "content-type": "multipart/form-data; boundary=abc trailing" },
+    body: "--abc--",
+  });
+  await assert.rejects(readBoundedMultipartFormData(trailingGarbage, 100), (error) => error.status === 400);
 });
