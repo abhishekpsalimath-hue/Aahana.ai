@@ -7,6 +7,8 @@ import { createSpeechSessionGate } from "@/lib/chat/speech-session-gate.mjs";
 import { splitSpeechText } from "@/lib/chat/speech-utterance-chunks.mjs";
 import AahanaUniverseEnvironment from "@/components/aahana-universe-environment";
 import AstronautCompanion from "./astronaut-companion";
+import BiiCompanion from "@/components/bii/bii-companion";
+import { canStartBiiVoiceInput, canSubmitBiiRequest, canStartBiiMediaOperation, canStartBiiBuildOperation } from "@/components/bii/bii-operation-guards.mjs";
 
 import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
@@ -218,6 +220,8 @@ export default function Home({ userEmail = "", aiEnabled = false }) {
   const speechSessionGate = speechSessionRef.current;
   const [universeSelection, setUniverseSelection] = useState("");
   const [showWelcomeNudge, setShowWelcomeNudge] = useState(true);
+  const [showBiiCompanion, setShowBiiCompanion] = useState(true);
+  const [biiState, setBiiState] = useState("idle");
   const selectedUniverseInfo = getUniverseObjectInfo(universeSelection);
   const [mode, setMode] = useState("solve");
   const [prompt, setPrompt] = useState("");
@@ -373,9 +377,13 @@ export default function Home({ userEmail = "", aiEnabled = false }) {
       else recognition?.stop?.();
     } catch {}
     setListening(false);
+    setBiiState((current) => current === "listening" ? "idle" : current);
   }
 
   function startVoiceInput() {
+    // Bii has one visible activity owner at a time. Do not let microphone
+    // callbacks replace an in-flight assistant or media-generation state.
+    if (!canStartBiiVoiceInput({ busy, buildBusy, imageGenerating, imageUpscaling, videoGenerating })) return;
     cancelSpeechOutput();
     const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
     if (!SpeechRecognition) {
@@ -391,6 +399,7 @@ export default function Home({ userEmail = "", aiEnabled = false }) {
     recognition.onstart = () => {
       if (voiceRecognitionRef.current !== recognition) return;
       setListening(true);
+      setBiiState("listening");
       setError("");
     };
     recognition.onresult = (event) => {
@@ -414,12 +423,16 @@ export default function Home({ userEmail = "", aiEnabled = false }) {
             : reason === "network"
               ? "The browser speech service is unavailable. Check your connection and try again."
               : "Voice recognition could not complete. Check microphone permission and try again.";
-      if (voiceRecognitionRef.current === recognition) setError(message);
+      if (voiceRecognitionRef.current === recognition) {
+        setError(message);
+        setBiiState("recovery");
+      }
     };
     recognition.onend = () => {
       if (voiceRecognitionRef.current === recognition) {
         voiceRecognitionRef.current = null;
         setListening(false);
+        setBiiState((current) => current === "listening" ? "idle" : current);
       }
     };
     try {
@@ -427,6 +440,7 @@ export default function Home({ userEmail = "", aiEnabled = false }) {
     } catch {
       if (voiceRecognitionRef.current === recognition) voiceRecognitionRef.current = null;
       setListening(false);
+      setBiiState("recovery");
       setError("Voice input is already active. Please try again.");
     }
   }
@@ -766,7 +780,7 @@ export default function Home({ userEmail = "", aiEnabled = false }) {
 
   async function generateImage() {
     const imagePrompt = prompt.trim();
-    if (!imagePrompt || imageGenerating || imageUpscaling || videoGenerating || busy || imageFile || imageUpscaleFile) return;
+    if (!imagePrompt || !canStartBiiMediaOperation({ busy, buildBusy, imageGenerating, imageUpscaling, videoGenerating, voiceActive: Boolean(voiceRecognitionRef.current) }) || imageFile || imageUpscaleFile) return;
     setImageGenerating(true);
     setError("");
     setGeneratedImage(null);
@@ -791,10 +805,10 @@ export default function Home({ userEmail = "", aiEnabled = false }) {
   }
 
   async function enhanceImageTo4K(source = "generated") {
-    if (!imageUpscaleEnabled || imageUpscaling || imageGenerating || videoGenerating || busy) return;
+    if (!imageUpscaleEnabled || !canStartBiiMediaOperation({ busy, buildBusy, imageGenerating, imageUpscaling, videoGenerating, voiceActive: Boolean(voiceRecognitionRef.current) })) return;
     const uploadedFile = source === "upload" ? imageFile : source === "upscale-upload" ? imageUpscaleFile : null;
     if (!uploadedFile && !generatedImage?.dataUrl) return;
-    setImageUpscaling(true); setError(""); setImageSaveNotice("");
+    setImageUpscaling(true); setBiiState("creating"); setError(""); setImageSaveNotice("");
     try {
       let sourceFile = uploadedFile;
       if (!sourceFile) {
@@ -814,14 +828,18 @@ export default function Home({ userEmail = "", aiEnabled = false }) {
       if (source === "upload") setImageFile(null);
       if (source === "upscale-upload") setImageUpscaleFile(null);
       setImageSaveNotice("Your 4K-enhanced image is ready to download or save to Files.");
-    } catch (err) { setError(err.message || "Image enhancement failed."); }
-    finally { setImageUpscaling(false); }
+      setBiiState("success");
+    } catch (err) {
+      setError(err.message || "Image enhancement failed.");
+      setBiiState("recovery");
+    } finally { setImageUpscaling(false); }
   }
 
   async function editGeneratedImage(editPrompt) {
-    if ((!generatedImage && !imageFile) || !imageEditingEnabled || imageGenerating || imageUpscaling || videoGenerating || busy) return;
+    if ((!generatedImage && !imageFile) || !imageEditingEnabled || !canStartBiiMediaOperation({ busy, buildBusy, imageGenerating, imageUpscaling, videoGenerating, voiceActive: Boolean(voiceRecognitionRef.current) })) return;
     setPrompt("");
     setImageGenerating(true);
+    setBiiState("creating");
     setError("");
     setGeneratedVideo(null);
     setMessages((current) => [...current,
@@ -844,6 +862,7 @@ export default function Home({ userEmail = "", aiEnabled = false }) {
         throw new Error("The image editor returned an invalid image.");
       }
       setGeneratedImage({ dataUrl: result.imageDataUrl, prompt: sourceImage.prompt || editPrompt });
+      setBiiState("success");
       if (imageFile) setImageFile(null);
       setMessages((current) => current.map((item, index) =>
         index === current.length - 1 ? { ...item, content: "Updated your image. You can keep refining it with another instruction." } : item
@@ -853,6 +872,7 @@ export default function Home({ userEmail = "", aiEnabled = false }) {
         index === current.length - 1 ? { ...item, content: "I couldn't apply that image change." } : item
       ));
       setError(err.message || "Image editing failed.");
+      setBiiState("recovery");
     } finally {
       setImageGenerating(false);
     }
@@ -903,7 +923,7 @@ export default function Home({ userEmail = "", aiEnabled = false }) {
   }
 
   async function generateVideo(videoPrompt = prompt.trim()) {
-    if (!videoEnabled || !videoPrompt || videoGenerating || busy || imageGenerating || imageUpscaling) return false;
+    if (!videoEnabled || !videoPrompt || !canStartBiiMediaOperation({ busy, buildBusy, imageGenerating, imageUpscaling, videoGenerating, voiceActive: Boolean(voiceRecognitionRef.current) })) return false;
     const storyboardDuration = videoStoryboardShots.reduce((sum, shot) => sum + Number(shot.durationSeconds || 0), 0);
     if (videoStoryboardEnabled) {
       if (videoStoryboardShots.length < 2 || videoStoryboardShots.length > 6 || storyboardDuration > 15) {
@@ -922,6 +942,7 @@ export default function Home({ userEmail = "", aiEnabled = false }) {
     const controller = new AbortController();
     videoAbortControllerRef.current = controller;
     setVideoGenerating(true);
+    setBiiState("creating");
     setError("");
     setGeneratedVideo(null);
     try {
@@ -964,6 +985,7 @@ export default function Home({ userEmail = "", aiEnabled = false }) {
         throw new Error("The video provider returned an invalid video address.");
       }
       setGeneratedVideo({ url: result.videoUrl, prompt: videoPrompt, duration: result.duration });
+      setBiiState("success");
       return true;
     } catch (err) {
       if (controller.signal.aborted || err?.name === "AbortError") {
@@ -971,6 +993,7 @@ export default function Home({ userEmail = "", aiEnabled = false }) {
       } else {
         setError(err.message || "Video generation failed.");
       }
+      setBiiState("recovery");
       return false;
     } finally {
       if (videoAbortControllerRef.current === controller) videoAbortControllerRef.current = null;
@@ -1054,9 +1077,10 @@ export default function Home({ userEmail = "", aiEnabled = false }) {
   }
 
   async function runProjectCheck(operation) {
-    if (!selectedProjectId || buildBusy || busy || !buildEnabled) return;
+    if (!selectedProjectId || !buildEnabled || !canStartBiiBuildOperation({ busy, buildBusy, imageGenerating, imageUpscaling, videoGenerating, voiceActive: Boolean(voiceRecognitionRef.current) })) return;
     const label = operation === "test" ? "Run isolated project tests" : "Run isolated project build";
     setBuildBusy(true);
+    setBiiState("executing");
     setError("");
     setMessages((current) => [...current,
       { role: "user", content: label },
@@ -1079,8 +1103,10 @@ export default function Home({ userEmail = "", aiEnabled = false }) {
         "This ran in a temporary isolated sandbox. Saved project files were not changed, and nothing was deployed.",
       ].filter(Boolean).join("\n\n");
       setMessages((current) => current.map((item, index) => index === current.length - 1 ? { ...item, content: output } : item));
+      setBiiState(result.status === "passed" ? "success" : "recovery");
     } catch (err) {
       setMessages((current) => current.map((item, index) => index === current.length - 1 ? { ...item, content: err.message || "The isolated project check failed." } : item));
+      setBiiState("recovery");
     } finally {
       setBuildBusy(false);
     }
@@ -1186,7 +1212,7 @@ export default function Home({ userEmail = "", aiEnabled = false }) {
     }
     const text = typeof promptOverride === "string" ? promptOverride.trim() : prompt.trim();
     if (imageUpscaleFile) { setError("Use Enhance to 4K to process the separately attached image."); return; }
-    if ((!text && !imageFile) || busy || buildBusy || imageGenerating || videoGenerating || imageUpscaling) return;
+    if ((!text && !imageFile) || !canSubmitBiiRequest({ busy, buildBusy, imageGenerating, videoGenerating, imageUpscaling, voiceActive: Boolean(voiceRecognitionRef.current) })) return;
 
     if (isVideoGenerationRequest(text)) {
       setPrompt("");
@@ -1204,6 +1230,7 @@ export default function Home({ userEmail = "", aiEnabled = false }) {
         { role: "assistant", content: "Creating your video…" },
       ]);
       const succeeded = await generateVideo(text);
+      setBiiState(succeeded ? "success" : "recovery");
       setMessages((current) => current.map((item, index) =>
         index === current.length - 1
           ? { ...item, content: succeeded ? "Your video is ready. You can preview it below." : "I couldn't generate that video. Your request was not sent again automatically." }
@@ -1217,6 +1244,7 @@ export default function Home({ userEmail = "", aiEnabled = false }) {
       setError("");
       setGeneratedImage(null);
       setImageGenerating(true);
+      setBiiState("creating");
       setMessages((current) => [...current,
         { role: "user", content: text },
         { role: "assistant", content: "Creating your image…" },
@@ -1234,6 +1262,7 @@ export default function Home({ userEmail = "", aiEnabled = false }) {
           throw new Error("The image provider returned an invalid image.");
         }
         setGeneratedImage({ dataUrl: result.imageDataUrl, prompt: text });
+        setBiiState("success");
         setMessages((current) => current.map((item, index) =>
           index === current.length - 1 ? { ...item, content: "Your image is ready. You can view it below and download it." } : item
         ));
@@ -1242,6 +1271,7 @@ export default function Home({ userEmail = "", aiEnabled = false }) {
           index === current.length - 1 ? { ...item, content: "I couldn't generate that image." } : item
         ));
         setError(err.message || "Image generation failed.");
+        setBiiState("recovery");
       } finally {
         setImageGenerating(false);
       }
@@ -1279,6 +1309,7 @@ export default function Home({ userEmail = "", aiEnabled = false }) {
     setPrompt("");
     setError("");
     setBusy(true);
+    setBiiState("thinking");
     const controller = new AbortController();
     activeChatControllerRef.current = controller;
     const userMessage = { role: "user", content: imageFile ? `${text || "Please identify this image."}\n[Image attached: ${imageFile.name}]` : text };
@@ -1332,6 +1363,7 @@ export default function Home({ userEmail = "", aiEnabled = false }) {
             ));
             const diagnostic = result.code ? ` [${result.code}${result.gatewayStatus ? ` / HTTP ${result.gatewayStatus}` : ""}]` : "";
             setError(`Offline calculator used. ${result.error || "The live AI service is unavailable."}${diagnostic}`);
+            setBiiState("success");
             return;
           }
         }
@@ -1356,6 +1388,7 @@ export default function Home({ userEmail = "", aiEnabled = false }) {
         index === current.length - 1 ? { ...item, content: answer || "I couldn't generate a response. Please try again." } : item
       ));
       setHistory([]);
+      setBiiState("success");
       // Keep the selected upload available for retry until the response succeeds.
       setImageFile(null);
     } catch (err) {
@@ -1377,6 +1410,7 @@ export default function Home({ userEmail = "", aiEnabled = false }) {
       } else {
         setError(err.message || "Something went wrong. Please try again.");
       }
+      setBiiState("recovery");
     } finally {
       if (answerUpdateTimer !== null) window.clearTimeout(answerUpdateTimer);
       if (activeChatControllerRef.current === controller) activeChatControllerRef.current = null;
@@ -1450,6 +1484,14 @@ export default function Home({ userEmail = "", aiEnabled = false }) {
         </section>
       )}
       <AstronautCompanion variant="assistant" onPrompt={(value) => { setPrompt(value); document.getElementById("prompt")?.focus(); }} />
+      {showBiiCompanion && (
+        <BiiCompanion
+          compact
+          state={biiState}
+          onActivate={() => document.getElementById("prompt")?.focus()}
+          onDismiss={() => setShowBiiCompanion(false)}
+        />
+      )}
       <button className="feedback-launcher" type="button" onClick={() => { setFeedbackOpen(true); setFeedbackNotice(""); }}>Share feedback</button>
       {feedbackOpen && (
         <div className="feedback-overlay" role="presentation" onMouseDown={(event) => { if (event.target === event.currentTarget) setFeedbackOpen(false); }}>
@@ -1795,7 +1837,7 @@ export default function Home({ userEmail = "", aiEnabled = false }) {
               {!buildStatusLoading && !videoEnabled && <div className="notice" role="status" aria-live="polite">{videoAvailabilityMessage || "Video generation is currently unavailable."}</div>}
               {videoEnabled && (
                 <>
-                  <button className="copy-message" type="button" onClick={() => generateVideo()} disabled={!prompt.trim() || videoGenerating || busy || imageGenerating}>
+                  <button className="copy-message" type="button" onClick={() => generateVideo()} disabled={!prompt.trim() || videoGenerating || busy || imageGenerating || imageUpscaling || listening}>
                     {videoGenerating ? "Generating video…" : imageFile || generatedImage ? "Animate image" : "Generate video"}
                   </button>
                   {videoGenerating && (
@@ -1886,7 +1928,7 @@ export default function Home({ userEmail = "", aiEnabled = false }) {
                   </details>
                 </>
               )}
-              <button className="copy-message" type="button" onClick={listening ? stopVoiceInput : startVoiceInput} disabled={busy} aria-pressed={listening}>{listening ? "Stop listening" : "Speak"}</button>
+              <button className="copy-message" type="button" onClick={listening ? stopVoiceInput : startVoiceInput} disabled={busy || imageGenerating || imageUpscaling || videoGenerating} aria-pressed={listening}>{listening ? "Stop listening" : "Speak"}</button>
               <label className="image-attach">
                 + Add image
                 <input id="image-upload" type="file" accept="image/png,image/jpeg,image/webp" disabled={busy}
@@ -1919,7 +1961,7 @@ export default function Home({ userEmail = "", aiEnabled = false }) {
             <div className="composer-footer">
               <span className="composer-mode">{modes.find((item) => item.id === mode)?.hint} · Enter to send · Shift + Enter for a new line</span>
               {busy && <button className="stop-generation" type="button" onClick={stopGeneration}>Stop</button>}
-              <button className={`send send-orb${busy || imageGenerating ? " is-thinking" : ""}`} type="submit" disabled={(!prompt.trim() && !imageFile) || busy || imageGenerating || (!aiEnabled && !imageFile && !isImageGenerationRequest(prompt.trim()) && evaluateArithmetic(prompt.trim()) === null)} aria-label={busy || imageGenerating ? "Aahana is working" : "Launch your message"} title={busy || imageGenerating ? "Aahana is working" : "Launch your message"}><span className="send-orb-halo" aria-hidden="true" /><svg className="send-rocket" viewBox="0 0 32 32" aria-hidden="true"><path className="rocket-flame" d="M12 21.5c-2.1 1.2-3.3 3.2-3.4 5.1 2-.1 4-1.3 5.1-3.4" /><path className="rocket-body" d="M12.2 19.8c-1.3-4.9 1.1-11.1 8.8-15.6 1.3 8.8-1.8 14-6.6 16.5l-2.2-.9Z" /><path className="rocket-window" d="M18.7 10.1a2.1 2.1 0 1 0 0 4.2 2.1 2.1 0 0 0 0-4.2Z" /><path className="rocket-fin" d="m12.4 15.8-4.1 1.4 1.1 4.1 4.1-2.2m5.2-6.9 2.2-4.1 4.1 1.1-1.4 4.1" /></svg><span className="send-orb-thinking" aria-hidden="true"><i /><i /><i /></span></button>
+              <button className={`send send-orb${busy || imageGenerating ? " is-thinking" : ""}`} type="submit" disabled={(!prompt.trim() && !imageFile) || busy || listening || imageGenerating || (!aiEnabled && !imageFile && !isImageGenerationRequest(prompt.trim()) && evaluateArithmetic(prompt.trim()) === null)} aria-label={busy || imageGenerating ? "Aahana is working" : "Launch your message"} title={busy || imageGenerating ? "Aahana is working" : "Launch your message"}><span className="send-orb-halo" aria-hidden="true" /><svg className="send-rocket" viewBox="0 0 32 32" aria-hidden="true"><path className="rocket-flame" d="M12 21.5c-2.1 1.2-3.3 3.2-3.4 5.1 2-.1 4-1.3 5.1-3.4" /><path className="rocket-body" d="M12.2 19.8c-1.3-4.9 1.1-11.1 8.8-15.6 1.3 8.8-1.8 14-6.6 16.5l-2.2-.9Z" /><path className="rocket-window" d="M18.7 10.1a2.1 2.1 0 1 0 0 4.2 2.1 2.1 0 0 0 0-4.2Z" /><path className="rocket-fin" d="m12.4 15.8-4.1 1.4 1.1 4.1 4.1-2.2m5.2-6.9 2.2-4.1 4.1 1.1-1.4 4.1" /></svg><span className="send-orb-thinking" aria-hidden="true"><i /><i /><i /></span></button>
             </div>
           </form>
           {error && <div className="notice error-notice" role="alert">{error}</div>}
