@@ -220,6 +220,7 @@ export default function Home({ userEmail = "", aiEnabled = false }) {
   const [universeSelection, setUniverseSelection] = useState("");
   const [showWelcomeNudge, setShowWelcomeNudge] = useState(true);
   const [showBiiCompanion, setShowBiiCompanion] = useState(true);
+  const [biiState, setBiiState] = useState("idle");
   const selectedUniverseInfo = getUniverseObjectInfo(universeSelection);
   const [mode, setMode] = useState("solve");
   const [prompt, setPrompt] = useState("");
@@ -375,6 +376,7 @@ export default function Home({ userEmail = "", aiEnabled = false }) {
       else recognition?.stop?.();
     } catch {}
     setListening(false);
+    setBiiState((current) => current === "listening" ? "idle" : current);
   }
 
   function startVoiceInput() {
@@ -393,6 +395,7 @@ export default function Home({ userEmail = "", aiEnabled = false }) {
     recognition.onstart = () => {
       if (voiceRecognitionRef.current !== recognition) return;
       setListening(true);
+      setBiiState("listening");
       setError("");
     };
     recognition.onresult = (event) => {
@@ -416,12 +419,16 @@ export default function Home({ userEmail = "", aiEnabled = false }) {
             : reason === "network"
               ? "The browser speech service is unavailable. Check your connection and try again."
               : "Voice recognition could not complete. Check microphone permission and try again.";
-      if (voiceRecognitionRef.current === recognition) setError(message);
+      if (voiceRecognitionRef.current === recognition) {
+        setError(message);
+        setBiiState("recovery");
+      }
     };
     recognition.onend = () => {
       if (voiceRecognitionRef.current === recognition) {
         voiceRecognitionRef.current = null;
         setListening(false);
+        setBiiState((current) => current === "listening" ? "idle" : current);
       }
     };
     try {
@@ -429,6 +436,7 @@ export default function Home({ userEmail = "", aiEnabled = false }) {
     } catch {
       if (voiceRecognitionRef.current === recognition) voiceRecognitionRef.current = null;
       setListening(false);
+      setBiiState("recovery");
       setError("Voice input is already active. Please try again.");
     }
   }
@@ -924,6 +932,7 @@ export default function Home({ userEmail = "", aiEnabled = false }) {
     const controller = new AbortController();
     videoAbortControllerRef.current = controller;
     setVideoGenerating(true);
+    setBiiState("creating");
     setError("");
     setGeneratedVideo(null);
     try {
@@ -966,6 +975,7 @@ export default function Home({ userEmail = "", aiEnabled = false }) {
         throw new Error("The video provider returned an invalid video address.");
       }
       setGeneratedVideo({ url: result.videoUrl, prompt: videoPrompt, duration: result.duration });
+      setBiiState("success");
       return true;
     } catch (err) {
       if (controller.signal.aborted || err?.name === "AbortError") {
@@ -973,6 +983,7 @@ export default function Home({ userEmail = "", aiEnabled = false }) {
       } else {
         setError(err.message || "Video generation failed.");
       }
+      setBiiState("recovery");
       return false;
     } finally {
       if (videoAbortControllerRef.current === controller) videoAbortControllerRef.current = null;
@@ -1206,6 +1217,7 @@ export default function Home({ userEmail = "", aiEnabled = false }) {
         { role: "assistant", content: "Creating your video…" },
       ]);
       const succeeded = await generateVideo(text);
+      setBiiState(succeeded ? "success" : "recovery");
       setMessages((current) => current.map((item, index) =>
         index === current.length - 1
           ? { ...item, content: succeeded ? "Your video is ready. You can preview it below." : "I couldn't generate that video. Your request was not sent again automatically." }
@@ -1219,6 +1231,7 @@ export default function Home({ userEmail = "", aiEnabled = false }) {
       setError("");
       setGeneratedImage(null);
       setImageGenerating(true);
+      setBiiState("creating");
       setMessages((current) => [...current,
         { role: "user", content: text },
         { role: "assistant", content: "Creating your image…" },
@@ -1236,6 +1249,7 @@ export default function Home({ userEmail = "", aiEnabled = false }) {
           throw new Error("The image provider returned an invalid image.");
         }
         setGeneratedImage({ dataUrl: result.imageDataUrl, prompt: text });
+        setBiiState("success");
         setMessages((current) => current.map((item, index) =>
           index === current.length - 1 ? { ...item, content: "Your image is ready. You can view it below and download it." } : item
         ));
@@ -1244,6 +1258,7 @@ export default function Home({ userEmail = "", aiEnabled = false }) {
           index === current.length - 1 ? { ...item, content: "I couldn't generate that image." } : item
         ));
         setError(err.message || "Image generation failed.");
+        setBiiState("recovery");
       } finally {
         setImageGenerating(false);
       }
@@ -1281,6 +1296,7 @@ export default function Home({ userEmail = "", aiEnabled = false }) {
     setPrompt("");
     setError("");
     setBusy(true);
+    setBiiState("thinking");
     const controller = new AbortController();
     activeChatControllerRef.current = controller;
     const userMessage = { role: "user", content: imageFile ? `${text || "Please identify this image."}\n[Image attached: ${imageFile.name}]` : text };
@@ -1334,6 +1350,7 @@ export default function Home({ userEmail = "", aiEnabled = false }) {
             ));
             const diagnostic = result.code ? ` [${result.code}${result.gatewayStatus ? ` / HTTP ${result.gatewayStatus}` : ""}]` : "";
             setError(`Offline calculator used. ${result.error || "The live AI service is unavailable."}${diagnostic}`);
+            setBiiState("success");
             return;
           }
         }
@@ -1358,6 +1375,7 @@ export default function Home({ userEmail = "", aiEnabled = false }) {
         index === current.length - 1 ? { ...item, content: answer || "I couldn't generate a response. Please try again." } : item
       ));
       setHistory([]);
+      setBiiState("success");
       // Keep the selected upload available for retry until the response succeeds.
       setImageFile(null);
     } catch (err) {
@@ -1379,6 +1397,7 @@ export default function Home({ userEmail = "", aiEnabled = false }) {
       } else {
         setError(err.message || "Something went wrong. Please try again.");
       }
+      setBiiState("recovery");
     } finally {
       if (answerUpdateTimer !== null) window.clearTimeout(answerUpdateTimer);
       if (activeChatControllerRef.current === controller) activeChatControllerRef.current = null;
@@ -1455,8 +1474,7 @@ export default function Home({ userEmail = "", aiEnabled = false }) {
       {showBiiCompanion && (
         <BiiCompanion
           compact
-          state={busy ? "thinking" : "idle"}
-          label={busy ? "Bii is thinking" : "Bii is ready"}
+          state={biiState}
           onActivate={() => document.getElementById("prompt")?.focus()}
           onDismiss={() => setShowBiiCompanion(false)}
         />
