@@ -13,7 +13,7 @@ export async function readBoundedMultipartFormData(request, maxBytes) {
     throw new TypeError("A positive byte limit is required.");
   }
   const contentType = request.headers?.get?.("content-type") ?? "";
-  const boundaryMatch = contentType.match(/(?:^|;)\s*boundary\s*=\s*(?:"([^"]*)"|([^;\s]*))/i);
+  const boundaryMatch = contentType.match(/(?:^|;)\s*boundary\s*=\s*(?:"([^"]*)"|([^;\s]+))(?=\s*(?:;|$))/i);
   const boundary = boundaryMatch?.[1] ?? boundaryMatch?.[2] ?? "";
   const validBoundary = boundary.length > 0 &&
     boundary.length <= 70 &&
