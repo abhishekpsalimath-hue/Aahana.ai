@@ -427,7 +427,7 @@ if(uSurfaceStyle<.5){
   float cloudBands=smoothstep(.59,.76,cloudField);
   surface=mix(surface,vec3(.78,.83,.84),cloudBands*.48);
   diffuseColor.rgb=surface*(.94+fineNoise*.12);
-}else if(uSurfaceStyle<7.5){
+}else if(uSurfaceStyle<7.0){
   // Airless rocky moon: impact basins and ejecta rays, with no jewel-like facets.
   float craterField=planetFbm(sphereDir*vec3(17.0,21.0,17.0)+uSurfaceSeed*5.0);
   float ejecta=planetFbm(sphereDir*vec3(43.0,51.0,43.0)+uSurfaceSeed*8.0);
@@ -466,7 +466,7 @@ if(uSurfaceStyle<.5){
 
     // Two monumental foreground worlds establish scale and make the scene read as a
     // navigable planetary system rather than a sparse star wallpaper.
-    const planetC = makePlanet(2.15, 0x315b70, 5, 21.4);
+    const planetC = makePlanet(2.15, 0x315b70, 1, 21.4);
     planetC.position.set(-7.2, 3.7, -23.5);
     universe.add(planetC);
     const planetD = makePlanet(2.75, 0x74558e, 6, 34.8);
