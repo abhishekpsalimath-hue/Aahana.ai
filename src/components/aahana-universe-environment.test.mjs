@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 
 const source = readFileSync(new URL("./aahana-universe-environment.jsx", import.meta.url), "utf8");
-const styleThresholds = [...source.matchAll(/else if\\(uSurfaceStyle<([0-9.]+)\\)\\{/g)]
+const styleThresholds = [...source.matchAll(/else if\(uSurfaceStyle<([0-9.]+)\)\{/g)]
   .map((match) => Number(match[1]));
 
 test("planet surface shader has strictly increasing, non-overlapping style thresholds", () => {
@@ -12,8 +12,9 @@ test("planet surface shader has strictly increasing, non-overlapping style thres
 });
 
 function configuredStyle(planetName) {
-  const match = source.match(new RegExp(`const ${planetName}\\s*=\\s*makePlanet\\([^,]+,\\s*[^,]+,\\s*([0-9.]+),`));
-  assert.ok(match, `missing makePlanet configuration for ${planetName}`);
+  const pattern = "const " + planetName + "\\s*=\\s*makePlanet\\([^,]+,\\s*[^,]+,\\s*([0-9.]+),";
+  const match = source.match(new RegExp(pattern));
+  assert.ok(match, "missing makePlanet configuration for " + planetName);
   return Number(match[1]);
 }
 
@@ -31,7 +32,7 @@ test("configured planet styles resolve to their intended shader families", () =>
 });
 
 test("the remote ocean/gas world no longer falls into the lunar regolith branch", () => {
-  assert.match(source, /else if\\(uSurfaceStyle<7\\)\\{\\s*\\/\\/ Airless rocky moon/);
-  assert.match(source, /else if\\(uSurfaceStyle<8\\.5\\)\\{\\s*float cloud=planetFbm/);
+  assert.match(source, /else if\(uSurfaceStyle<7\)\{\s*\/\/ Airless rocky moon/);
+  assert.match(source, /else if\(uSurfaceStyle<8\.5\)\{\s*float cloud=planetFbm/);
   assert.equal(shaderBranchFor(7), "gas-atmosphere");
 });
