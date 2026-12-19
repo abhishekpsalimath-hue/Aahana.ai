@@ -121,6 +121,7 @@ export default function BiiThreeDArtwork({ state = "idle", fallback, reducedMoti
     let raf = 0;
     let visible = true;
     let disposed = false;
+    let contextLost = false;
     const disposeScene = () => {
       scene.traverse((object) => {
         if (object.geometry) object.geometry.dispose();
@@ -135,7 +136,7 @@ export default function BiiThreeDArtwork({ state = "idle", fallback, reducedMoti
       raf = 0;
     };
     const draw = (animateMotion = false) => {
-      if (disposed) return;
+      if (disposed || contextLost) return;
       const currentState = stateRef.current;
       const active = ACTIVE_STATES.has(currentState);
       if (animateMotion && !reducedMotionRef.current) {
@@ -173,7 +174,10 @@ export default function BiiThreeDArtwork({ state = "idle", fallback, reducedMoti
     };
     const handleContextLost = (event) => {
       event.preventDefault();
+      if (contextLost || disposed) return;
+      contextLost = true;
       stopLoop();
+      drawRef.current = null;
       setWebglFailed(true);
       renderer.domElement.remove();
       renderer.dispose();
@@ -181,6 +185,7 @@ export default function BiiThreeDArtwork({ state = "idle", fallback, reducedMoti
     renderer.domElement.addEventListener("webglcontextlost", handleContextLost, false);
 
     const resize = () => {
+      if (contextLost || disposed) return;
       const width = Math.max(1, host.clientWidth);
       const height = Math.max(1, host.clientHeight);
       renderer.setSize(width, height, false);
