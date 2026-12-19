@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { getBiiStateLabel, isBiiState } from "./bii-state.mjs";
 import styles from "./bii-companion.module.css";
+import BiiThreeDArtwork from "./bii-three-d-artwork";
 
 const expressions = {
   idle: { eyes: "open", smile: "soft" },
@@ -103,7 +104,7 @@ export default function BiiCompanion({ state = "idle", label, compact = false, o
     <section className={`${styles.root} ${compact ? styles.compact : ""} ${reducedMotion ? styles.reducedMotion : ""}`} data-bii-state={safeState} aria-label="Bii AI companion">
       <button type="button" className={styles.companion} onClick={onActivate} aria-label={`Bii, ${status}. Open assistant`} aria-haspopup="dialog">
         <span className={styles.aura} aria-hidden="true" />
-        <span className={styles.character} aria-hidden="true"><BiiArtwork state={safeState}/></span>
+        <span className={styles.character}><BiiThreeDArtwork state={safeState} reducedMotion={reducedMotion} fallback={<BiiArtwork state={safeState} />}/></span>
         <span className={styles.name}>Bii</span>
         <span className={styles.status} role="status" aria-live="polite">{status}</span>
       </button>
