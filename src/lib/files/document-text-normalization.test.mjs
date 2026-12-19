@@ -22,3 +22,10 @@ test("handles empty and non-string extracted values safely", () => {
   assert.equal(normalizeExtractedDocumentText(null), "");
   assert.equal(normalizeExtractedDocumentText(" \u0000 "), "");
 });
+
+
+test("preserves multilingual text, punctuation and emoji while removing only NUL bytes", () => {
+  const nul = String.fromCharCode(0);
+  const input = "  ಕನ್ನಡ — हिंदी, 中文; punctuation! 😀" + nul + "  ";
+  assert.equal(normalizeExtractedDocumentText(input), "ಕನ್ನಡ — हिंदी, 中文; punctuation! 😀");
+});
