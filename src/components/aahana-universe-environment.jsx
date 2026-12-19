@@ -495,6 +495,18 @@ if(uSurfaceStyle<.5){
     moonD.position.set(6.1, -2.2, -28.2);
     universe.add(moonD);
 
+    // Foreground planetary bodies need visible depth motion as well as spinning
+    // surface shaders. Keep companion atmosphere/ring meshes registered to their
+    // parent world so the entire silhouette moves as one physical object.
+    const foregroundPlanetMotion = [
+      { body: planetA, base: planetA.position.clone(), phase: 0.4, speed: 0.19, drift: 0.62, depth: 0.78 },
+      { body: planetB, base: planetB.position.clone(), phase: 2.1, speed: 0.13, drift: 0.48, depth: 0.62 },
+      { body: planetC, base: planetC.position.clone(), phase: 3.4, speed: 0.11, drift: 0.88, depth: 1.05 },
+      { body: planetD, base: planetD.position.clone(), phase: 4.8, speed: 0.09, drift: 0.76, depth: 0.92 },
+      { body: planetE, base: planetE.position.clone(), phase: 1.5, speed: 0.16, drift: 0.58, depth: 0.72 },
+      { body: planetF, base: planetF.position.clone(), phase: 5.7, speed: 0.12, drift: 0.66, depth: 0.82 },
+    ];
+
     // Thin Fresnel-lit atmospheric rims give the worlds a planetary horizon,
     // rather than the flat, uniformly glowing appearance of coloured bubbles.
     const atmosphereVertex = "varying vec3 vNormal; varying vec3 vView; void main(){vec4 mv=modelViewMatrix*vec4(position,1.0);vNormal=normalize(normalMatrix*normal);vView=normalize(-mv.xyz);gl_Position=projectionMatrix*mv;}";
@@ -1221,6 +1233,27 @@ if(uSurfaceStyle<.5){
         universeFlow.scale.setScalar(1.025 + approach * 0.095);
         universe.rotation.y = Math.sin(elapsed * 0.035) * 0.018 + pointer.x * 0.035;
         universe.rotation.x = Math.sin(elapsed * 0.025) * 0.009 - pointer.y * 0.025;
+        // Give planets meaningful foreground parallax and a slow orbital approach.
+        // Stars already have their own shader travel; this makes solid worlds move
+        // independently so they do not read as a static wallpaper behind the stars.
+        foregroundPlanetMotion.forEach(({ body, base, phase, speed, drift, depth }) => {
+          const orbit = elapsed * speed + phase;
+          body.position.set(
+            base.x + Math.cos(orbit) * drift * 0.42 + pointer.x * depth * 1.8,
+            base.y + Math.sin(orbit * 0.73) * drift * 0.3 - pointer.y * depth * 1.35,
+            base.z + Math.sin(orbit * 0.58) * drift * 0.72,
+          );
+        });
+        moon.position.set(planetB.position.x + 2.2 + Math.cos(elapsed * 0.22) * 0.42, planetB.position.y + 0.6 + Math.sin(elapsed * 0.22) * 0.28, planetB.position.z + Math.sin(elapsed * 0.22) * 0.5);
+        moonC.position.set(planetC.position.x + 3.5 + Math.cos(elapsed * 0.16) * 0.58, planetC.position.y + 1.2 + Math.sin(elapsed * 0.16) * 0.32, planetC.position.z + Math.sin(elapsed * 0.16) * 0.72);
+        moonD.position.set(planetD.position.x - 3.3 + Math.cos(elapsed * 0.13) * 0.52, planetD.position.y + 1.7 + Math.sin(elapsed * 0.13) * 0.25, planetD.position.z + Math.sin(elapsed * 0.13) * 0.64);
+        [atmosphereA, atmosphereB, atmosphereC, atmosphereD, atmosphereE, atmosphereF].forEach((shell, index) => {
+          shell.position.copy([planetA, planetB, planetC, planetD, planetE, planetF][index].position);
+        });
+        planetRing.position.copy(planetA.position);
+        ringsC.position.copy(planetC.position);
+        ringsD.position.copy(planetD.position);
+        ringsE.position.copy(planetE.position);
         nebulaMaterials.forEach((material, index) => { material.uniforms.uTime.value = elapsed + index * 7.0; });
         galaxyMaterial.uniforms.uTime.value = elapsed;
         ellipticalGalaxyMaterial.uniforms.uTime.value = elapsed;
