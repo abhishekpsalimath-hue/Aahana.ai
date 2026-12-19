@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { canStartBiiVoiceInput, canSubmitBiiRequest } from "./bii-operation-guards.mjs";
+import { canStartBiiVoiceInput, canSubmitBiiRequest, canStartBiiMediaOperation } from "./bii-operation-guards.mjs";
 
 test("voice cannot take ownership while chat or media work is active", () => {
   assert.equal(canStartBiiVoiceInput({ busy: true }), false);
@@ -24,3 +24,13 @@ test("both overlap orderings fail closed", () => {
   assert.equal(canStartBiiVoiceInput({ busy: true }), false);
   assert.equal(canSubmitBiiRequest({ voiceActive: true }), false);
 });
+
+test("media operations cannot take ownership while voice or another operation is active", () => {
+  assert.equal(canStartBiiMediaOperation({ voiceActive: true }), false);
+  assert.equal(canStartBiiMediaOperation({ busy: true }), false);
+  assert.equal(canStartBiiMediaOperation({ imageGenerating: true }), false);
+  assert.equal(canStartBiiMediaOperation({ imageUpscaling: true }), false);
+  assert.equal(canStartBiiMediaOperation({ videoGenerating: true }), false);
+  assert.equal(canStartBiiMediaOperation(), true);
+});
+
