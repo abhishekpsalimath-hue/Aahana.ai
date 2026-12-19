@@ -222,7 +222,7 @@ begin
 
   begin
     perform public.authorize_shield_reviewer(
-      '20000000-0000-4000-8000-000000000002',
+      '20000000-0000-4000-8000-000000000001',
       '00000000-0000-4000-8000-000000000001',
       'Cross-owner reviewer authorization attempt'
     );
