@@ -1,6 +1,39 @@
-const HOSTNAME = /^(?=.{1,253}$)(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z]{2,63}$/i;
+const HOSTNAME = /^(?=.{1,253}$)(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\\.)+[a-z]{2,63}$/i;
 const MAX_SCOPE_DAYS = 30;
 const SCOPE_KEYS = new Set(["authorized", "authorizationNote", "assets", "expiresAt"]);
+
+function invalid(errors) {
+  return { valid: false, errors, normalized: null };
+}
+
+function readPlainDataRecord(value, allowedKeys) {
+  if (!value || typeof value !== "object" || Array.isArray(value)) return null;
+  const prototype = Object.getPrototypeOf(value);
+  if (prototype !== Object.prototype && prototype !== null) return null;
+  const keys = Reflect.ownKeys(value);
+  if (keys.some((key) => typeof key !== "string" || !allowedKeys.has(key))) return null;
+  const result = Object.create(null);
+  for (const key of keys) {
+    const descriptor = Object.getOwnPropertyDescriptor(value, key);
+    if (!descriptor || !Object.prototype.hasOwnProperty.call(descriptor, "value") || descriptor.get || descriptor.set || !descriptor.enumerable) return null;
+    result[key] = descriptor.value;
+  }
+  return result;
+}
+
+function readDenseStringArray(value, maxLength) {
+  if (!Array.isArray(value) || Object.getPrototypeOf(value) !== Array.prototype) return null;
+  const keys = Reflect.ownKeys(value);
+  if (keys.length !== value.length + 1 || !keys.includes("length")) return null;
+  if (value.length < 1 || value.length > maxLength) return null;
+  const result = [];
+  for (let index = 0; index < value.length; index += 1) {
+    const descriptor = Object.getOwnPropertyDescriptor(value, String(index));
+    if (!descriptor || !Object.prototype.hasOwnProperty.call(descriptor, "value") || descriptor.get || descriptor.set || !descriptor.enumerable || typeof descriptor.value !== "string") return null;
+    result.push(descriptor.value);
+  }
+  return result;
+}
 
 function deepFreeze(value) {
   if (!value || typeof value !== "object" || Object.isFrozen(value)) return value;
@@ -10,49 +43,43 @@ function deepFreeze(value) {
 }
 
 export function validateAssessmentScope(scope, now = Date.now()) {
-  const errors = [];
-  if (!scope || typeof scope !== "object" || Array.isArray(scope)) {
-    return { valid: false, errors: ["An explicit authorization scope is required."], normalized: null };
-  }
-  if (Object.keys(scope).some((key) => !SCOPE_KEYS.has(key))) errors.push("Authorization scope contains unsupported properties.");
-  if (scope.authorized !== true) errors.push("Confirm that you own the asset or have written permission to assess it.");
-  if (typeof scope.authorizationNote !== "string" || scope.authorizationNote.trim().length < 20 || scope.authorizationNote.length > 1000 || /[\u0000-\u001f\u007f]/.test(scope.authorizationNote)) {
-    errors.push("Provide an authorization note of 20–1000 characters.");
-  }
-  if (!Array.isArray(scope.assets) || scope.assets.length < 1 || scope.assets.length > 10) {
-    errors.push("List between 1 and 10 exact hostnames.");
-  }
-  const assets = [];
-  for (const asset of Array.isArray(scope.assets) ? scope.assets : []) {
-    if (typeof asset !== "string") {
-      errors.push("Every asset must be an exact hostname.");
-      continue;
+  try {
+    const data = readPlainDataRecord(scope, SCOPE_KEYS);
+    if (!data) return invalid(["Authorization scope must be a plain object containing only supported own data properties."]);
+    const errors = [];
+    if (data.authorized !== true) errors.push("Confirm that you own the asset or have written permission to assess it.");
+    if (typeof data.authorizationNote !== "string" || data.authorizationNote.trim().length < 20 || data.authorizationNote.length > 1000 || /[\\u0000-\\u001f\\u007f]/.test(data.authorizationNote)) {
+      errors.push("Provide an authorization note of 20–1000 characters.");
     }
-    const host = asset.trim().toLowerCase();
-    if (!HOSTNAME.test(host) || host.includes("*") || host.includes("/") || host.includes("@")) {
-      errors.push("Only exact public DNS hostnames are accepted; wildcards, URLs, paths and IP addresses are not allowed.");
-      continue;
+    const rawAssets = readDenseStringArray(data.assets, 10);
+    if (!rawAssets) errors.push("List between 1 and 10 exact hostnames using a standard dense array.");
+    const assets = [];
+    for (const asset of rawAssets ?? []) {
+      const host = asset.trim().toLowerCase();
+      if (!HOSTNAME.test(host) || host.includes("*") || host.includes("/") || host.includes("@")) {
+        errors.push("Only exact public DNS hostnames are accepted; wildcards, URLs, paths and IP addresses are not allowed.");
+        continue;
+      }
+      if (assets.includes(host)) errors.push("Asset scope contains duplicate entries.");
+      else assets.push(host);
     }
-    if (!assets.includes(host)) assets.push(host);
-  }
-  if (Array.isArray(scope.assets) && assets.length !== scope.assets.length) {
-    errors.push("Asset scope contains duplicate or invalid entries.");
-  }
-  const expiresAt = typeof scope.expiresAt === "string" ? Date.parse(scope.expiresAt) : NaN;
-  if (!Number.isFinite(expiresAt) || expiresAt <= now || expiresAt > now + MAX_SCOPE_DAYS * 86400000) {
-    errors.push("Authorization expiry must be in the future and within 30 days.");
-  }
-  return {
-    valid: errors.length === 0,
-    errors,
-    normalized: errors.length === 0 ? {
+    const expiresAt = typeof data.expiresAt === "string" ? Date.parse(data.expiresAt) : NaN;
+    if (!Number.isFinite(expiresAt) || !Number.isFinite(now) || expiresAt <= now || expiresAt > now + MAX_SCOPE_DAYS * 86400000) {
+      errors.push("Authorization expiry must be in the future and within 30 days.");
+    }
+    if (errors.length) return invalid(errors);
+    const normalized = deepFreeze({
       authorized: true,
       assets,
       expiresAt: new Date(expiresAt).toISOString(),
-      authorizationNote: scope.authorizationNote.trim(),
+      authorizationNote: data.authorizationNote.trim(),
       executionEnabled: false,
-    } : null,
-  };
+    });
+    return { valid: true, errors: [], normalized };
+  } catch {
+    // Hostile proxies and reflection traps fail closed.
+    return invalid(["Authorization scope could not be safely inspected."]);
+  }
 }
 
 export function createAssessmentRecord(scope, { assessmentId, createdAt, now = Date.now() } = {}) {
