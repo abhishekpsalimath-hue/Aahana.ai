@@ -9,6 +9,7 @@ import { createStarfieldLayerData } from "@/lib/universe/starfield-data.mjs";
 import { createAllSkyStarfieldData } from "@/lib/universe/all-sky-starfield-data.mjs";
 import { classifyUniverseTouchGesture, classifyUniverseTouchRelease } from "@/lib/universe/touch-orbit-gesture.mjs";
 import { getKeplerianMeanMotion, getKeplerianOrbitPath, getKeplerianPosition } from "@/lib/universe/orbital-mechanics.mjs";
+import { getOrbitingSatellitePosition } from "@/lib/universe/satellite-orbit.mjs";
 
 export default function AahanaUniverseEnvironment() {
   const hostRef = useRef(null);
@@ -506,6 +507,13 @@ if(uSurfaceStyle<.5){
       { body: planetE, base: planetE.position.clone(), phase: 1.5, speed: 0.16, drift: 0.58, depth: 0.72 },
       { body: planetF, base: planetF.position.clone(), phase: 5.7, speed: 0.12, drift: 0.66, depth: 0.82 },
     ];
+    // Keep the selectable glacial satellite in orbit around its moving parent.
+    const moonEOrbit = {
+      radius: Math.hypot(moonE.position.x - planetE.position.x, moonE.position.z - planetE.position.z),
+      height: moonE.position.y - planetE.position.y,
+      phase: Math.atan2(moonE.position.z - planetE.position.z, moonE.position.x - planetE.position.x),
+      meanMotion: 0.21,
+    };
 
     // Thin Fresnel-lit atmospheric rims give the worlds a planetary horizon,
     // rather than the flat, uniformly glowing appearance of coloured bubbles.
@@ -1243,7 +1251,8 @@ if(uSurfaceStyle<.5){
             base.y + Math.sin(orbit * 0.73) * drift * 0.3 - pointer.y * depth * 1.35,
             base.z + Math.sin(orbit * 0.58) * drift * 0.72,
           );
-        });
+        });        const moonEPosition = getOrbitingSatellitePosition({ parent: planetE.position, ...moonEOrbit, elapsed });
+        moonE.position.set(moonEPosition.x, moonEPosition.y, moonEPosition.z);
         moon.position.set(planetB.position.x + 2.2 + Math.cos(elapsed * 0.22) * 0.42, planetB.position.y + 0.6 + Math.sin(elapsed * 0.22) * 0.28, planetB.position.z + Math.sin(elapsed * 0.22) * 0.5);
         moonC.position.set(planetC.position.x + 3.5 + Math.cos(elapsed * 0.16) * 0.58, planetC.position.y + 1.2 + Math.sin(elapsed * 0.16) * 0.32, planetC.position.z + Math.sin(elapsed * 0.16) * 0.72);
         moonD.position.set(planetD.position.x - 3.3 + Math.cos(elapsed * 0.13) * 0.52, planetD.position.y + 1.7 + Math.sin(elapsed * 0.13) * 0.25, planetD.position.z + Math.sin(elapsed * 0.13) * 0.64);
