@@ -24,3 +24,20 @@ export function validateLearningProfile(rawProfile) {
     learningMode: learningModeIds.has(rawProfile.learningMode) ? rawProfile.learningMode : "adventure",
   };
 }
+
+/**
+ * Restore a saved subject/category selection without relying on catalogue order.
+ * Ambiguous subjects must remain unselected unless a saved or current category
+ * explicitly identifies one of their canonical catalogue memberships.
+ */
+export function resolveLearningResumeSelection(subject, savedCategory, currentCategory) {
+  if (typeof subject !== "string" || !subject) {
+    return { subject: "", category: "Explore anything" };
+  }
+  const matchingCategories = learningCategories.filter((item) => item.subjects.includes(subject));
+  const savedMatch = matchingCategories.find((item) => item.name === savedCategory);
+  const currentMatch = matchingCategories.find((item) => item.name === currentCategory);
+  const resolvedCategory = savedMatch || currentMatch || (matchingCategories.length === 1 ? matchingCategories[0] : null);
+  if (!resolvedCategory) return { subject: "", category: "Explore anything" };
+  return { subject, category: resolvedCategory.name };
+}
