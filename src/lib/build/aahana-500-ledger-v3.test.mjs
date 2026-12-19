@@ -78,12 +78,12 @@ test("all V3 records preserve canonical fields and allowed lifecycle statuses", 
 test("V3 status totals match the reconciled evidence snapshot", () => {
   const totals = new Map();
   for (const record of records) totals.set(record.status, (totals.get(record.status) || 0) + 1);
-  assert.deepEqual(totals, new Map([
-    ["proposed", 463],
-    ["implemented (draft PR)", 6],
-    ["CI-tested", 22],
-    ["production-released", 9],
-  ]));
+  assert.deepEqual(Object.fromEntries([...totals].sort()), {
+    "CI-tested": 22,
+    "implemented (draft PR)": 6,
+    "production-released": 9,
+    proposed: 463,
+  });
 });
 
 test("new Student Mode candidates point to the exact draft PR heads and receive no CI credit", () => {
