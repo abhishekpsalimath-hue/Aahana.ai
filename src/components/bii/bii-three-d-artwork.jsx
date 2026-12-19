@@ -63,12 +63,12 @@ export default function BiiThreeDArtwork({ state = "idle", fallback, reducedMoti
     sphere(root, [0.35, 0.27, 0.31], plum, [0, -0.72, 0.42]);
 
     // Expressive eyes and a soft curved smile.
-    const leftEye = sphere(root, [0.055, 0.09, 0.045], dark, [-0.29, 0.28, 0.93]);
-    const rightEye = sphere(root, [0.055, 0.09, 0.045], dark, [0.29, 0.28, 0.93]);
+    const leftEye = sphere(root, [0.055, 0.09, 0.045], dark, [-0.29, 0.28, 1.045]);
+    const rightEye = sphere(root, [0.055, 0.09, 0.045], dark, [0.29, 0.28, 1.045]);
     const smileCurve = new THREE.QuadraticBezierCurve3(
-      new THREE.Vector3(-0.16, -0.04, 0.98),
-      new THREE.Vector3(0, -0.22, 1.02),
-      new THREE.Vector3(0.16, -0.04, 0.98)
+      new THREE.Vector3(-0.16, -0.04, 1.055),
+      new THREE.Vector3(0, -0.22, 1.075),
+      new THREE.Vector3(0.16, -0.04, 1.055)
     );
     const smile = new THREE.Mesh(new THREE.TubeGeometry(smileCurve, 20, 0.018, 8, false), new THREE.MeshStandardMaterial({ color: 0x9d6d7c, roughness: 0.5 }));
     root.add(smile);
