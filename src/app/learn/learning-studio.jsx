@@ -6,6 +6,7 @@ import Link from "next/link";
 import "./learning-studio.css";
 import AnimatedLesson, { AnimatedVisual, readMotionLesson } from "./animated-lesson";
 import { learningCategories, allLearningSubjects } from "@/lib/learning/learning-catalog";
+import { resolveLearningResumeSelection } from "@/lib/learning/learning-profile.js";
 import { summarizeLearningProgress } from "@/lib/learning/learner-progress-policy.mjs";
 import { validateQuizPack } from "@/lib/learning/quiz-bank-policy.mjs";
 const Interactive3DWorld = dynamic(() => import("./interactive-3d-world"), { ssr: false, loading: () => <div role="status">Preparing interactive 3D learning…</div> });
@@ -321,12 +322,12 @@ export default function LearningStudio({ userEmail = "" }) {
       try {
         const savedProfile = JSON.parse(window.localStorage.getItem("aahana:learning-profile:" + result.conversation.id) || "null");
         if (savedProfile && typeof savedProfile === "object") {
-          const restoredSubject = subjects.includes(savedProfile.subject) ? savedProfile.subject : resumedProfile.subject;
-          const matchingCategories = learningCategories.filter((item) => item.subjects.includes(restoredSubject));
-          const restoredCategory = matchingCategories.find((item) => item.name === savedProfile.category)?.name
-            || matchingCategories.find((item) => item.name === resumedProfile.category)?.name
-            || matchingCategories[0]?.name
-            || "Explore anything";
+          const candidateSubject = subjects.includes(savedProfile.subject) ? savedProfile.subject : resumedProfile.subject;
+          const { subject: restoredSubject, category: restoredCategory } = resolveLearningResumeSelection(
+            candidateSubject,
+            savedProfile.category,
+            resumedProfile.category,
+          );
           resumedProfile = {
             gradeBand: gradeBands.some(([value]) => value === savedProfile.gradeBand) ? savedProfile.gradeBand : resumedProfile.gradeBand,
             schoolGrade: ["1","2","3","4","5","6","7","8","9","10"].includes(String(savedProfile.schoolGrade)) ? String(savedProfile.schoolGrade) : resumedProfile.schoolGrade,
@@ -338,10 +339,8 @@ export default function LearningStudio({ userEmail = "" }) {
           };
           setGradeBand(resumedProfile.gradeBand);
           setSchoolGrade(resumedProfile.schoolGrade);
-          if (subjects.includes(resumedProfile.subject)) {
-            setSubject(resumedProfile.subject);
-            setCategory(resumedProfile.category);
-          }
+          setSubject(resumedProfile.subject);
+          setCategory(resumedProfile.category);
           setCurriculum(resumedProfile.curriculum);
           setLanguage(resumedProfile.language);
           setLearningMode(resumedProfile.learningMode);
