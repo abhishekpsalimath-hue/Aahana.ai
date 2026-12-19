@@ -24,10 +24,13 @@ function readPlainDataRecord(value, allowedKeys) {
 function readDenseStringArray(value, maxLength) {
   if (!Array.isArray(value) || Object.getPrototypeOf(value) !== Array.prototype) return null;
   const keys = Reflect.ownKeys(value);
-  if (keys.length !== value.length + 1 || !keys.includes("length")) return null;
-  if (value.length < 1 || value.length > maxLength) return null;
+  const lengthDescriptor = Object.getOwnPropertyDescriptor(value, "length");
+  if (!lengthDescriptor || !Object.prototype.hasOwnProperty.call(lengthDescriptor, "value") || lengthDescriptor.enumerable || !Number.isSafeInteger(lengthDescriptor.value)) return null;
+  const length = lengthDescriptor.value;
+  if (keys.length !== length + 1 || !keys.includes("length")) return null;
+  if (length < 1 || length > maxLength) return null;
   const result = [];
-  for (let index = 0; index < value.length; index += 1) {
+  for (let index = 0; index < length; index += 1) {
     const descriptor = Object.getOwnPropertyDescriptor(value, String(index));
     if (!descriptor || !Object.prototype.hasOwnProperty.call(descriptor, "value") || descriptor.get || descriptor.set || !descriptor.enumerable || typeof descriptor.value !== "string") return null;
     result.push(descriptor.value);
