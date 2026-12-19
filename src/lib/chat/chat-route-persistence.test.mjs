@@ -26,7 +26,7 @@ test("chat reserves the fixed server-side daily quota before conversation writes
 
   assert.ok(quotaReservation >= 0);
   assert.equal(
-    [...route.matchAll(/supabase\\.rpc\\(["']reserve_my_ai_request["']/g)].length,
+    route.split('supabase.rpc("reserve_my_ai_request"').length - 1,
     1,
     "each accepted chat request must reserve quota exactly once",
   );
