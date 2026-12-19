@@ -1098,7 +1098,7 @@ export default function Home({ userEmail = "", aiEnabled = false }) {
   }
 
   async function runProjectCheck(operation) {
-    if (!selectedProjectId || !buildEnabled || !canStartBiiBuildOperation({ busy, buildBusy, imageGenerating, imageUpscaling, videoGenerating, voiceActive: Boolean(voiceRecognitionRef.current) })) return;
+    if (!selectedProjectId || !buildEnabled || !canStartBiiBuildOperation({ busy, buildBusy, imageGenerating, imageUpscaling, videoGenerating, voiceActive: Boolean(voiceRecognitionRef.current) }) || !acquireBiiOperation("project-check")) return;
     const label = operation === "test" ? "Run isolated project tests" : "Run isolated project build";
     setBuildBusy(true);
     setBiiState("executing");
@@ -1130,10 +1130,11 @@ export default function Home({ userEmail = "", aiEnabled = false }) {
       setBiiState("recovery");
     } finally {
       setBuildBusy(false);
+      releaseBiiOperationOwner("project-check");
     }
   }
   async function runProjectPreview() {
-    if (!selectedProjectId || !previewEnabled || previewBusy || busy || buildBusy) return;
+    if (!selectedProjectId || !previewEnabled || previewBusy || busy || buildBusy || !acquireBiiOperation("project-preview")) return;
     setPreviewBusy(true);
     setPreviewError("");
     setPreviewUrl("");
@@ -1153,6 +1154,7 @@ export default function Home({ userEmail = "", aiEnabled = false }) {
       setPreviewError(err.message || "The live preview could not start.");
     } finally {
       setPreviewBusy(false);
+      releaseBiiOperationOwner("project-preview");
     }
   }
 
