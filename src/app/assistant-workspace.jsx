@@ -1209,7 +1209,7 @@ export default function Home({ userEmail = "", aiEnabled = false }) {
     }
     const text = typeof promptOverride === "string" ? promptOverride.trim() : prompt.trim();
     if (imageUpscaleFile) { setError("Use Enhance to 4K to process the separately attached image."); return; }
-    if (!canSubmitBiiRequest({ busy, buildBusy, imageGenerating, videoGenerating, imageUpscaling, voiceActive: Boolean(voiceRecognitionRef.current) })) return;
+    if ((!text && !imageFile) || !canSubmitBiiRequest({ busy, buildBusy, imageGenerating, videoGenerating, imageUpscaling, voiceActive: Boolean(voiceRecognitionRef.current) })) return;
 
     if (isVideoGenerationRequest(text)) {
       setPrompt("");
