@@ -118,3 +118,34 @@ test("rejects inherited and hostile assessment options", () => {
   assert.doesNotThrow(() => createAssessmentRecord(validScope(), hostile));
   assert.equal(createAssessmentRecord(validScope(), hostile).ok, false);
 });
+
+test("accepts RFC3339 timezone offsets and normalizes expiry to UTC", () => {
+  const scope = validScope();
+  scope.expiresAt = "2026-01-02T06:30:00+05:30";
+  const result = validateAssessmentScope(scope, NOW);
+  assert.equal(result.valid, true);
+  assert.equal(result.normalized.expiresAt, "2026-01-02T01:00:00.000Z");
+});
+
+test("rejects invalid RFC3339 timezone offsets", () => {
+  for (const value of [
+    "2026-01-02T00:00:00+24:00",
+    "2026-01-02T00:00:00+02:60",
+    "2026-01-02T00:00:00+0200",
+    "2026-01-02T00:00:00-24:00",
+  ]) {
+    const scope = validScope();
+    scope.expiresAt = value;
+    assert.equal(validateAssessmentScope(scope, NOW).valid, false, value);
+  }
+});
+
+test("normalizes offset assessment creation timestamps to UTC", () => {
+  const result = createAssessmentRecord(validScope(), {
+    assessmentId: "assessment_offset",
+    createdAt: "2026-01-01T05:30:00+05:30",
+    now: NOW,
+  });
+  assert.equal(result.ok, true);
+  assert.equal(result.record.createdAt, "2026-01-01T00:00:00.000Z");
+});
