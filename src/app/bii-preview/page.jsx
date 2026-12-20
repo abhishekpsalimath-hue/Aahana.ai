@@ -81,9 +81,7 @@ export default function BiiPreviewPage() {
         </section>
 
         <p className="max-w-2xl text-center text-xs leading-6 text-[#8f849f]">
-          Prototype only. The current CSS character is not final 3D artwork and is not connected
-          to Aahana's live assistant, voice pipeline, or task execution. No Astronaut or Student Mode
-          surfaces are changed by this preview.
+          Prototype only. This preview renders the current procedural Three.js 3D Bii model, with a 2D SVG fallback. The character direction is not founder-approved, and the preview is not a production release or proof of live voice/task execution. No Astronaut or Student Mode surfaces are changed by this preview.
         </p>
       </div>
     </main>
