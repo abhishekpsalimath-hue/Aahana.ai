@@ -116,7 +116,7 @@ test("Student Mode retains 60 protected records and no invented visual redesign"
   assert.match(ledger, /existing protected layouts, navigation, learning structure, prompts, routes, data boundaries and behaviour/i);
 });
 
-test("STU-037 and STU-038 carry distinct draft PR evidence without CI credit", () => {
+test("STU-037 and STU-038 record exact-head Vercel test/build and preview evidence without separate GitHub Actions runs", () => {
   const validation = records.find((item) => item.id === "STU-037");
   const aggregation = records.find((item) => item.id === "STU-038");
   assert.ok(validation && aggregation);
