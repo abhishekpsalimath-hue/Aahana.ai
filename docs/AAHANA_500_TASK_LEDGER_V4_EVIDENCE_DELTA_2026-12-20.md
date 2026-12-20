@@ -10,7 +10,7 @@ Previous snapshots V1, V2 and V3 are preserved unchanged. The 500 stable IDs and
 
 - Exactly 500 task rows and 500 unique stable IDs.
 - Allocation: Student Mode 60; each of the other ten workstreams 44.
-- Status totals derived from task rows: 449 proposed; 9 implemented (draft PR); 1 implemented (main); 31 CI-tested; 0 preview-verified; 0 browser/device-verified; 10 production-released.
+- Status totals derived from task rows: 449 proposed; 7 implemented (draft PR); 1 implemented (main); 33 CI-tested; 0 preview-verified; 0 browser/device-verified; 10 production-released.
 - No assignment is treated as implementation, and no green build is treated as preview/device acceptance.
 
 ## CI-013 — attached-image enhancement routing: production release verified
@@ -51,7 +51,7 @@ PR #715 (`fd425be3f41b01cde2d5a2c8f08f6fcd8e378ec9`) replaces full-document work
 
 - STU-037: PR #726, branch `test/student-progress-outcome-validation-stu037-20261220`, latest head `8827e96576d93cca1b32b41d7c2037b157e2131f`. Adds regression tests for bounded outcome batches, malformed records, Unicode-normalized stable IDs, misconception IDs, booleans, attempts 1–10, compact output and immutability.
 - STU-038: PR #727, branch `test/student-progress-summary-stu038-20261220`, head `569f7b504234918b512daa032559bcdbdf465559`. Adds tests for deterministic per-concept aggregation, accuracy/hint counts, exact mastery thresholds, repeated misconceptions, 50-concept bound and immutable output.
-- Both are test-only draft PRs based on production main; no Student Mode layout, navigation, learning structure, prompts, routes, persistence or data boundaries changed. Exact-head Actions/build evidence has not yet been returned; no preview/device or production credit.
+- Both are test-only draft PRs based on production main; no Student Mode layout, navigation, learning structure, prompts, routes, persistence or data boundaries changed. Exact-head Vercel tests/builds passed and both previews reached READY; independent review remains pending. No browser/device or production credit.
 
 ## Bii evidence — no task credit inferred
 
