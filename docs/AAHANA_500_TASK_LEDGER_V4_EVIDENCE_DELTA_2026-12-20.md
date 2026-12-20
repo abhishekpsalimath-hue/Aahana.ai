@@ -41,7 +41,7 @@ Reviewed current-main source at `89f7c4419ad531bb91e70c65b220a408fc8552d8`:
 - `src/lib/learning/learner-progress-policy.mjs`: bounded concept/misconception identifiers, compact boolean outcomes, attempt limits and deterministic mastery summary are present; boundary and learner-facing feedback tasks remain open.
 - `src/app/learn/animated-lesson.jsx`: validates 2–6 scene motion-lesson payloads, primary/support visuals, challenge structure and visual data; contains a built-in Solar System fallback. Fact-check/source-note, consistency and reduced-motion acceptance remain open.
 - `src/app/learn/interactive-3d-world.jsx`: contains a Three.js learning world, generated Earth texture from Natural Earth country topology, and the eight named Solar System planets. Low-end performance, context-loss fallback and mobile touch/scroll acceptance remain open.
-- Current Student Mode task rows: 60 total; 45 proposed, 6 implemented in draft PRs, 9 CI-tested, 0 preview-verified, 0 browser/device-verified, 0 production-released. The task allocation remains exactly 60.
+- Current Student Mode task rows: 60 total; 43 proposed, 6 implemented in draft PRs, 11 CI-tested, 0 preview-verified, 0 browser/device-verified, 0 production-released. The task allocation remains exactly 60.
 
 ### Student Mode navigation candidate
 
@@ -49,7 +49,7 @@ PR #715 (`fd425be3f41b01cde2d5a2c8f08f6fcd8e378ec9`) replaces full-document work
 
 ## STU-037 and STU-038 — Student Mode test-only implementations
 
-- STU-037: PR #726, branch `test/student-progress-outcome-validation-stu037-20261220`, latest head `8827e96576d93cca1b32b41d7c2037b157e2131f`. Adds regression tests for bounded outcome batches, malformed records, Unicode-normalized stable IDs, misconception IDs, booleans, attempts 1–10, compact output and immutability.
+- STU-037: PR #726, branch `test/student-progress-outcome-validation-stu037-20261220`, head `8827e96576d93cca1b32b41d7c2037b157e2131f`. Adds regression tests for bounded outcome batches, malformed records, Unicode-normalized stable IDs, misconception IDs, booleans, attempts 1–10, compact output and immutability. Exact-head Vercel Preview `dpl_EE4kLcc3HxkdjW2nCkN2kex9hXfy` is READY with no alias error; build logs show `npm run build` (`npm test && next build`) completed. No separate GitHub Actions run was returned.
 - STU-038: PR #727, branch `test/student-progress-summary-stu038-20261220`, head `569f7b504234918b512daa032559bcdbdf465559`. Adds tests for deterministic per-concept aggregation, accuracy/hint counts, exact mastery thresholds, repeated misconceptions, 50-concept bound and immutable output.
 - Both are test-only draft PRs based on production main; no Student Mode layout, navigation, learning structure, prompts, routes, persistence or data boundaries changed. Exact-head Vercel tests/builds passed and both previews reached READY; independent review remains pending. No browser/device or production credit.
 
