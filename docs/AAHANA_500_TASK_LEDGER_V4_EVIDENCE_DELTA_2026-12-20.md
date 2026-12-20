@@ -1,0 +1,60 @@
+# Aahana 500-task ledger — V4 evidence delta
+
+Date: 2026-12-20
+Authority: founder directive issue #564.
+Successor: `AAHANA_500_TASK_MASTER_LEDGER_V4_2026-12-20.md`.
+Base production main: `89f7c4419ad531bb91e70c65b220a408fc8552d8`.
+Previous snapshots V1, V2 and V3 are preserved unchanged. The 500 stable IDs and 11-workstream allocation are unchanged.
+
+## Reconciliation
+
+- Exactly 500 task rows and 500 unique stable IDs.
+- Allocation: Student Mode 60; each of the other ten workstreams 44.
+- Status totals derived from task rows: 451 proposed; 7 implemented (draft PR); 1 implemented (main); 31 CI-tested; 0 preview-verified; 0 browser/device-verified; 10 production-released.
+- No assignment is treated as implementation, and no green build is treated as preview/device acceptance.
+
+## CI-013 — attached-image enhancement routing: production release verified
+
+- PR #563 merged on 2026-12-16; merge commit `c051afe61ef670a7eaf8954f2c86efe70e471e5f`; PR head `c8dfb28b68d8716cdf669794df6b2808793a8960`.
+- Exact-head workflows #49828152001 (creative generation) and #49828151610 (interactive experience lab) completed successfully; each passed the full test suite and production build.
+- Production deployment `dpl_8FGic6xG449ArihnXJZrcvuqTjXN` is READY on main commit `89f7c4419ad531bb91e70c65b220a408fc8552d8`, created 2026-12-18 18:09:40 UTC. The deployment metadata confirms the production alias `aahana-ai.vercel.app` is attached with no alias error.
+- The deployed source at that exact production SHA contains the short enhancement/restoration/retouch/upscale intent patterns in `src/lib/creative/creative-intent.mjs`; the regression tests include concise commands such as “Enhance”, “Improve this photo”, and “Restore this picture”.
+- Vercel reports no production runtime error clusters in the preceding 24 hours; the 30-minute error/fatal runtime-log query returned no entries. The log query is not a full functional test.
+- No paid provider call and no signed-in attachment-to-output browser/device test was performed. The task is marked production-released for deployed routing code, not as proof that a live image edit succeeded for a user.
+
+## UN-022 — mobile Universe black-wash fix: CI-tested only
+
+- PR #559 branch `fix/mobile-remove-universe-black-wash-20261216`; head `1180239b10336965c4534338a148055bf82d2c5e`; base `6f7808cc2308725ff2736094e50d1986dac4163b`.
+- Exact-head interactive experience lab run #49733724703 passed dependency installation, tests and production build.
+- Vercel deployment for the exact head was blocked by the daily deployment API limit; no READY exact-head preview exists.
+- The branch base predates current production main `89f7c4419ad531bb91e70c65b220a408fc8552d8`. Independent review and authenticated desktop/mid-range Android visual acceptance remain outstanding. The fix is not merged or production-released.
+- Next: reconcile the isolated change against current main, rerun exact-head CI, obtain a READY preview when capacity permits, then capture authenticated desktop and Android visual evidence against issue #577.
+
+## Student Mode end-to-end source audit — protected experience unchanged
+
+Reviewed current-main source at `89f7c4419ad531bb91e70c65b220a408fc8552d8`:
+
+- `src/app/learn/page.jsx`: server route authenticates with Supabase `getUser()`, redirects signed-out users to `/login`, and passes the email to the existing learning studio. It does not yet use request-bound `connection()` / claims validation.
+- `src/app/learn/learning-studio.jsx`: contains six existing learning modes (Story, Visual Explainer, Play & Solve, Adventure, Talk & Learn, Create & Experiment), ten grade bands, curriculum options, quiz parsing, scoring/retry state and progress-save UI. These structures are protected and were not changed.
+- `src/lib/learning/learning-catalog.js`: current category/subject catalogue is present; stable-ID, category and search-quality tasks remain tracked under STU-009..016.
+- `src/lib/learning/quiz-bank-policy.mjs`: versioned quiz envelope, bounded fields, question-count, duplicate-stem and fingerprint policies are implemented in source; outstanding task rows include invalid/truncated UI recovery and state/feedback semantics.
+- `src/lib/learning/learner-progress-policy.mjs`: bounded concept/misconception identifiers, compact boolean outcomes, attempt limits and deterministic mastery summary are present; boundary and learner-facing feedback tasks remain open.
+- `src/app/learn/animated-lesson.jsx`: validates 2–6 scene motion-lesson payloads, primary/support visuals, challenge structure and visual data; contains a built-in Solar System fallback. Fact-check/source-note, consistency and reduced-motion acceptance remain open.
+- `src/app/learn/interactive-3d-world.jsx`: contains a Three.js learning world, generated Earth texture from Natural Earth country topology, and the eight named Solar System planets. Low-end performance, context-loss fallback and mobile touch/scroll acceptance remain open.
+- Current Student Mode task rows: 60 total; 45 proposed, 6 implemented in draft PRs, 9 CI-tested, 0 preview-verified, 0 browser/device-verified, 0 production-released. The task allocation remains exactly 60.
+
+### Student Mode navigation candidate
+
+PR #715 (`fd425be3f41b01cde2d5a2c8f08f6fcd8e378ec9`) replaces full-document workspace anchors with Next.js `Link` prefetch and aligns the Student Mode auth route with request-bound `connection()` and `getClaims()`. Its three exact-head GitHub workflows passed, but the latest Vercel check failed due to `api-deployments-free-per-day`; the earlier READY preview was not built from this exact head. No independent review or authenticated mobile/desktop timing acceptance is recorded. The PR changes navigation/auth plumbing only; it does not redesign the protected Student Mode layout. No merge or completion credit is assigned.
+
+## Bii evidence — no task credit inferred
+
+- PR #693 head `b28dd52b238535033620381322fe0463ec472f6e` passed all three exact-head workflows: #50567624748 (creative generation), #50567624745 (private image upscale), and #50567624730 (interactive experience lab); all verify jobs passed tests and production builds.
+- Exact-head Vercel preview deployment `dpl_3FVDUnZ1NGVEkhwEaeFUjpxQ8C41` reached READY. Anonymous route smoke check returned HTTP 200 for `/bii-preview` and rendered the Three.js artwork mount plus SVG fallback.
+- Signed-in browser/device rendering, real voice/chat/media lifecycle acceptance, independent review and founder approval of final Bii character direction remain outstanding. No production release. Bii is not credited as a completed 500-task record because no exact row mapping was established.
+
+## Release and safety boundaries
+
+- No paid provider call, production schema/RLS/Auth/grant/migration change, credential/provider/billing change, external side effect or worker activation was performed.
+- Flow remains dry-run/review-request-only; Shield remains evidence/review-oriented; self-build worker remains disabled.
+- Routine production promotion remains authorized only when all issue #564 gates pass. No merge or promotion was performed in this run.
