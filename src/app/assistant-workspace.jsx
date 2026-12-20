@@ -361,6 +361,11 @@ export default function Home({ userEmail = "", aiEnabled = false }) {
   useEffect(() => () => {
     const recognition = voiceRecognitionRef.current;
     voiceRecognitionRef.current = null;
+    const activeChat = activeChatControllerRef.current;
+    activeChatControllerRef.current = null;
+    try { activeChat?.abort?.(); } catch {}
+    const activeBiiOwner = biiOperationGateRef.current?.current;
+    if (activeBiiOwner) releaseBiiOperationOwner(activeBiiOwner);
     speechSessionGate.cancel();
     try { recognition?.abort?.(); } catch {}
     try { window.speechSynthesis?.cancel?.(); } catch {}
