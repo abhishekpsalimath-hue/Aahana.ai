@@ -113,5 +113,5 @@ test("Student Mode retains 60 protected records and no invented visual redesign"
   assert.equal(student.filter((record) => record.status === "proposed").length, 45);
   assert.equal(student.filter((record) => record.status === "implemented (draft PR)").length, 6);
   assert.equal(student.filter((record) => record.status === "CI-tested").length, 9);
-  assert.match(ledger, /existing layouts, navigation, learning structure, prompts, routes, data boundaries and behaviour are protected/i);
+  assert.match(ledger, /existing protected layouts, navigation, learning structure, prompts, routes, data boundaries and behaviour/i);
 });
