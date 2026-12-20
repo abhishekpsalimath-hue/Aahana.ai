@@ -125,7 +125,7 @@ test("STU-037 and STU-038 carry distinct draft PR evidence without CI credit", (
   assert.ok(validation.branchCommit.includes("PR #726"));
   assert.ok(validation.branchCommit.includes("8827e96576d93cca1b32b41d7c2037b157e2131f"));
   assert.ok(aggregation.branchCommit.includes("PR #727"));
-  assert.ok(aggregation.branchCommit.includes("ba97514079eb620cd86a313ec23619a4cdaec9eb"));
+  assert.ok(aggregation.branchCommit.includes("569f7b504234918b512daa032559bcdbdf465559"));
   assert.match(validation.evidence, /No exact-head GitHub Actions run/i);
   assert.match(aggregation.evidence, /No exact-head GitHub Actions run/i);
 });
