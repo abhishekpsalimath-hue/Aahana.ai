@@ -59,11 +59,13 @@ test("STU-038 applies the exact mastery boundaries without rounding across thres
 
 test("STU-038 flags repeated misconceptions independently of overall accuracy", () => {
   const summary = summarizeLearningProgress([
-    outcome("geometry", true, { misconceptionId: "angle-sign" }),
-    outcome("geometry", true, { misconceptionId: "angle-sign" }),
+    outcome("geometry", false, { misconceptionId: "angle-sign" }),
+    outcome("geometry", false, { misconceptionId: "angle-sign" }),
+    outcome("geometry", true),
+    outcome("geometry", true),
     outcome("geometry", true),
   ]);
-  assert.equal(summary.concepts[0].accuracy, 1);
+  assert.equal(summary.concepts[0].accuracy, 0.6);
   assert.deepEqual(summary.concepts[0].repeatedMisconceptions, [{ id: "angle-sign", count: 2 }]);
   assert.equal(summary.concepts[0].status, "needs-review");
   assert.equal(summary.concepts[0].nextStep, "re-explain-with-a-different-example");
