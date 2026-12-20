@@ -27,9 +27,8 @@ test("STU-037 rejects non-arrays, empty arrays and more than 100 outcomes", () =
   assert.equal(validateLearningOutcomes({}), null);
   assert.equal(validateLearningOutcomes([]), null);
   assert.equal(validateLearningOutcomes(Array.from({ length: 101 }, (_, i) => valid({ conceptId: `concept-${i}` }))), null);
-  assert.equal(validateLearningOutcomes(Array.from({ length: 100 }, (_, i) => valid({ conceptId: `concept-${i}` })).length === 100
-    ? Array.from({ length: 100 }, (_, i) => valid({ conceptId: `concept-${i}` }))
-    : [] ).length, 100);
+  const hundred = Array.from({ length: 100 }, (_, i) => valid({ conceptId: `concept-${i}` }));
+  assert.equal(validateLearningOutcomes(hundred).length, 100);
 });
 
 test("STU-037 rejects malformed outcome objects and unsafe concept identifiers", () => {
