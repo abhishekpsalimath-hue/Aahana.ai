@@ -50,7 +50,7 @@ PR #715 (`fd425be3f41b01cde2d5a2c8f08f6fcd8e378ec9`) replaces full-document work
 ## STU-037 and STU-038 — Student Mode test-only implementations
 
 - STU-037: PR #726, branch `test/student-progress-outcome-validation-stu037-20261220`, latest head `8827e96576d93cca1b32b41d7c2037b157e2131f`. Adds regression tests for bounded outcome batches, malformed records, Unicode-normalized stable IDs, misconception IDs, booleans, attempts 1–10, compact output and immutability.
-- STU-038: PR #727, branch `test/student-progress-summary-stu038-20261220`, head `ba97514079eb620cd86a313ec23619a4cdaec9eb`. Adds tests for deterministic per-concept aggregation, accuracy/hint counts, exact mastery thresholds, repeated misconceptions, 50-concept bound and immutable output.
+- STU-038: PR #727, branch `test/student-progress-summary-stu038-20261220`, head `569f7b504234918b512daa032559bcdbdf465559`. Adds tests for deterministic per-concept aggregation, accuracy/hint counts, exact mastery thresholds, repeated misconceptions, 50-concept bound and immutable output.
 - Both are test-only draft PRs based on production main; no Student Mode layout, navigation, learning structure, prompts, routes, persistence or data boundaries changed. Exact-head Actions/build evidence has not yet been returned; no preview/device or production credit.
 
 ## Bii evidence — no task credit inferred
