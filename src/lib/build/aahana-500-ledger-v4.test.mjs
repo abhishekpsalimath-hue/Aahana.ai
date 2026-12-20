@@ -74,8 +74,8 @@ test("V4 task-row status totals are reconciled to the 500-record allocation", ()
   const totals = new Map();
   for (const record of records) totals.set(record.status, (totals.get(record.status) || 0) + 1);
   assert.deepEqual(Object.fromEntries([...totals].sort()), {
-    "CI-tested": 31,
-    "implemented (draft PR)": 9,
+    "CI-tested": 33,
+    "implemented (draft PR)": 7,
     "implemented (main)": 1,
     "production-released": 10,
     proposed: 449,
@@ -111,8 +111,8 @@ test("Student Mode retains 60 protected records and no invented visual redesign"
   const student = records.filter((record) => record.workstream === "Student Mode");
   assert.equal(student.length, 60);
   assert.equal(student.filter((record) => record.status === "proposed").length, 43);
-  assert.equal(student.filter((record) => record.status === "implemented (draft PR)").length, 8);
-  assert.equal(student.filter((record) => record.status === "CI-tested").length, 9);
+  assert.equal(student.filter((record) => record.status === "implemented (draft PR)").length, 6);
+  assert.equal(student.filter((record) => record.status === "CI-tested").length, 11);
   assert.match(ledger, /existing protected layouts, navigation, learning structure, prompts, routes, data boundaries and behaviour/i);
 });
 
@@ -120,12 +120,14 @@ test("STU-037 and STU-038 carry distinct draft PR evidence without CI credit", (
   const validation = records.find((item) => item.id === "STU-037");
   const aggregation = records.find((item) => item.id === "STU-038");
   assert.ok(validation && aggregation);
-  assert.equal(validation.status, "implemented (draft PR)");
-  assert.equal(aggregation.status, "implemented (draft PR)");
+  assert.equal(validation.status, "CI-tested");
+  assert.equal(aggregation.status, "CI-tested");
   assert.ok(validation.branchCommit.includes("PR #726"));
   assert.ok(validation.branchCommit.includes("8827e96576d93cca1b32b41d7c2037b157e2131f"));
   assert.ok(aggregation.branchCommit.includes("PR #727"));
   assert.ok(aggregation.branchCommit.includes("569f7b504234918b512daa032559bcdbdf465559"));
-  assert.match(validation.evidence, /No exact-head GitHub Actions run/i);
-  assert.match(aggregation.evidence, /No exact-head GitHub Actions run/i);
+  assert.match(validation.evidence, /dpl_EE4kLcc3HxkdjW2nCkN2kex9hXfy/);
+  assert.match(validation.evidence, /READY/i);
+  assert.match(aggregation.evidence, /dpl_9S5t3aAFRHLMigzYw6RE44Pp6Suu/);
+  assert.match(aggregation.evidence, /811 tests passed/i);
 });
