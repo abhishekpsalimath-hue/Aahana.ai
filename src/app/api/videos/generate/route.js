@@ -128,7 +128,7 @@ export async function POST(request) {
       );
       if (request.signal.aborted) return NextResponse.json({ error: "Video generation cancelled." }, { status: 499 });
       if (uploadError) {
-        console.error("Aahana video input upload failed:", uploadError.message);
+        console.error("Aahana video input upload failed.");
         return NextResponse.json({ error: "Could not securely prepare the reference image." }, { status: 400 });
       }
       const { data: signed, error: signedError } = await supabase.storage
@@ -222,7 +222,7 @@ export async function POST(request) {
   } finally {
     if (temporaryObjectPath) {
       const { error } = await supabase.storage.from("aahana-private").remove([temporaryObjectPath]);
-      if (error) console.error("Aahana temporary video image cleanup failed:", error.message);
+      if (error) console.error("Aahana temporary video image cleanup failed.");
     }
   }
 }
