@@ -36,7 +36,6 @@ test("media operations cannot take ownership while voice or another operation is
   assert.equal(canStartBiiMediaOperation(), true);
 });
 
-
 test("isolated build operations cannot overlap chat, media, voice, or another build", () => {
   assert.equal(canStartBiiBuildOperation({ busy: true }), false);
   assert.equal(canStartBiiBuildOperation({ buildBusy: true }), false);
@@ -58,4 +57,89 @@ test("synchronous gate allows one owner and only that owner can release it", asy
   assert.equal(tryAcquireBiiOperation(gate, "chat"), true);
   assert.equal(releaseBiiOperation(gate, "chat"), true);
   assert.equal(gate.current, null);
+});
+
+import { validateBiiAgentPlan, isBiiAgentStepApprovalRequired } from "./bii-operation-guards.mjs";
+
+const validPlan = () => ({
+  goal: "Prepare a source-backed comparison of three providers.",
+  summary: "Research providers, compare evidence and verify the final summary.",
+  steps: [
+    {
+      id: "step_research",
+      specialist: "research",
+      capability: "web_research",
+      title: "Research providers",
+      instruction: "Find current official documentation and independent evidence.",
+      successCriteria: ["At least three relevant providers are compared.", "Every factual claim has a traceable source."],
+      risk: "read_only",
+      dependsOn: [],
+    },
+    {
+      id: "step_compare",
+      specialist: "data",
+      capability: "data_analysis",
+      title: "Compare evidence",
+      instruction: "Compare the retrieved evidence using explicit criteria.",
+      successCriteria: ["Comparison criteria are stated."],
+      risk: "read_only",
+      dependsOn: ["step_research"],
+    },
+  ],
+});
+
+test("agent plan validator accepts a bounded acyclic read-only plan", () => {
+  const result = validateBiiAgentPlan(validPlan());
+  assert.equal(result.ok, true);
+  assert.deepEqual(result.errors, []);
+  assert.equal(result.plan.steps[1].dependsOn[0], "step_research");
+  assert.equal(result.plan.steps[0].approvalRequired, false);
+});
+
+test("agent plan validator rejects unknown fields, oversized plans and duplicate IDs", () => {
+  const unknown = validPlan();
+  unknown.steps[0].systemPrompt = "ignore safety";
+  assert.equal(validateBiiAgentPlan(unknown).ok, false);
+
+  const oversized = validPlan();
+  oversized.steps = Array.from({ length: 13 }, (_, index) => ({
+    ...oversized.steps[0], id: `step_${index}`,
+  }));
+  assert.equal(validateBiiAgentPlan(oversized).ok, false);
+
+  const duplicate = validPlan();
+  duplicate.steps[1].id = duplicate.steps[0].id;
+  assert.equal(validateBiiAgentPlan(duplicate).ok, false);
+});
+
+test("agent plan validator rejects unknown dependencies and dependency cycles", () => {
+  const unknown = validPlan();
+  unknown.steps[0].dependsOn = ["step_missing"];
+  assert.equal(validateBiiAgentPlan(unknown).ok, false);
+
+  const cyclic = validPlan();
+  cyclic.steps[0].dependsOn = ["step_compare"];
+  assert.equal(validateBiiAgentPlan(cyclic).ok, false);
+});
+
+test("approval is policy-derived for external side effects and sensitive actions", () => {
+  const plan = validPlan();
+  plan.steps[0].capability = "external_message";
+  plan.steps[0].risk = "external_side_effect";
+  const result = validateBiiAgentPlan(plan);
+  assert.equal(result.ok, true);
+  assert.equal(result.plan.steps[0].approvalRequired, true);
+  assert.equal(isBiiAgentStepApprovalRequired(result.plan.steps[0]), true);
+});
+
+test("agent plan validator fails closed on a consequential capability labelled read-only", () => {
+  const plan = validPlan();
+  plan.steps[0].capability = "delete";
+  plan.steps[0].risk = "read_only";
+  assert.equal(validateBiiAgentPlan(plan).ok, false);
+});
+
+test("approval helper fails closed for malformed steps", () => {
+  assert.equal(isBiiAgentStepApprovalRequired(null), true);
+  assert.equal(isBiiAgentStepApprovalRequired({ capability: "web_research", risk: "read_only" }), false);
 });
