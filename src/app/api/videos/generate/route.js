@@ -3,7 +3,7 @@ import { createClient } from "@/lib/supabase/server";
 import { parseVideoGenerationInput, validateVideoReferenceImage, hasCompletedVideoProviderResult, parseTrustedVideoArtifactUrl } from "@/lib/creative/video-generation.mjs";
 import { resolveVideoProvider, validateVideoProviderRequest } from "@/lib/creative/video-provider-registry.mjs";
 import { getVideoGenerationReadiness } from "@/lib/creative/video-generation-readiness.mjs";
-import { safeVideoProviderLogState, safeVideoErrorName } from "@/lib/creative/video-log-metadata.mjs";
+import { safeVideoProviderLogState, safeVideoErrorName, isVideoAbortError } from "@/lib/creative/video-log-metadata.mjs";
 import { readBoundedRequestBody, readBoundedResponseJson } from "@/lib/http/bounded-request-body.mjs";
 import { reserveDailyAiRequest } from "@/lib/chat/ai-request-quota.mjs";
 import { persistGeneratedVideoArtifact } from "@/lib/creative/video-artifact-persistence.mjs";
@@ -215,10 +215,10 @@ export async function POST(request) {
       mode: imageFile ? "image-to-video" : "text-to-video",
     }, { headers: { "Cache-Control": "private, no-store" } });
   } catch (error) {
-    if (request.signal.aborted || error?.name === "AbortError") {
+    if (request.signal.aborted || isVideoAbortError(error)) {
       return NextResponse.json({ error: "Video generation cancelled." }, { status: 499 });
     }
-    console.error("Aahana video generation request failed:", safeVideoErrorName(error?.name));
+    console.error("Aahana video generation request failed:", safeVideoErrorName(error));
     return NextResponse.json({ error: "Video generation timed out or the provider is unavailable. Please try again." }, { status: 503 });
   } finally {
     if (temporaryObjectPath) {
