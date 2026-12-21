@@ -286,3 +286,20 @@ test("image generation and reference editing share safe actionable provider fail
   assert.equal(classifyCloudflareImageFailure(200).status, 502);
   assert.equal(classifyCloudflareImageFailure(400, [{ code: 9999, message: "secret provider detail" }]).message.includes("secret provider detail"), false);
 });
+
+
+test("image provider failure classification fails closed for unknown statuses and malformed error payloads", () => {
+  for (const status of [0, 302, 418, 499, 200]) {
+    const failure = classifyCloudflareImageFailure(status, null);
+    assert.equal(failure.status, 502);
+    assert.equal(failure.code, "IMAGE_PROVIDER_FAILURE");
+    assert.equal(failure.message, "Aahana could not generate that image. Please try again.");
+  }
+
+  for (const errors of [null, {}, "provider detail", [{ code: "not-a-number", message: "private detail" }]]) {
+    const failure = classifyCloudflareImageFailure(400, errors);
+    assert.equal(failure.status, 400);
+    assert.equal(failure.code, "IMAGE_PROVIDER_INVALID_REQUEST");
+    assert.doesNotMatch(failure.message, /private detail|provider detail/);
+  }
+});
