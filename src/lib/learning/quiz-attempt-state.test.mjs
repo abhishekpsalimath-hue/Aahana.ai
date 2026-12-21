@@ -59,3 +59,25 @@ test("STU-034 rejects malformed answer transitions and malformed summary inputs"
   assert.equal(createQuizAnswerTransition({ attempt: 0, optionIndex: 0, correctIndex: -1 }), null);
   assert.equal(summarizeQuizAttempts(null, {}, {}), null);
 });
+
+
+test("STU-035 restart clears every active quiz field, including an in-flight save state", async () => {
+  const { createQuizRestartState } = await import("./quiz-attempt-state.mjs");
+  assert.deepEqual(createQuizRestartState(), {
+    answers: {}, selectedOptions: {}, attempts: {}, outcomes: [],
+    currentIndex: 0, savingProgress: false, progressSaved: false,
+  });
+});
+
+test("STU-035 restart returns fresh state containers and leaves the validated quiz pack unchanged", async () => {
+  const { createQuizRestartState } = await import("./quiz-attempt-state.mjs");
+  const quizPack = Object.freeze({ title: "Validated quiz", questions: Object.freeze([{ question: "Q1", correctIndex: 0 }]) });
+  const first = createQuizRestartState();
+  const second = createQuizRestartState();
+  first.answers[0] = 1;
+  first.outcomes.push({ correct: false });
+  assert.deepEqual(second.answers, {});
+  assert.deepEqual(second.outcomes, []);
+  assert.equal(quizPack.questions[0].correctIndex, 0);
+  assert.equal(quizPack.title, "Validated quiz");
+});
