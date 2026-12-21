@@ -111,3 +111,9 @@ test("returns no eligible work when every signal is beyond the allowed clock ske
   });
   assert.deepEqual(result, { selected: null, reason: "no-eligible-work" });
 });
+
+test("fails closed when the persisted scheduler checkpoint is implausibly ahead of its clock", () => {
+  assert.throws(() => selectAutonomousWork({
+    signals: [signal()], now: 100_000, lastCycleAt: 400_001,
+  }), /beyond the allowed clock skew/);
+});
