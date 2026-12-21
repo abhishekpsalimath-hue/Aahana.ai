@@ -24,6 +24,30 @@ const transitions = Object.freeze({
   rest: ["wake", "idle"],
 });
 
+export const BII_AGENT_TASK_STATES = Object.freeze([
+  "queued",
+  "planning",
+  "awaiting_approval",
+  "executing",
+  "verifying",
+  "paused",
+  "completed",
+  "failed",
+  "cancelled",
+]);
+
+const taskTransitions = Object.freeze({
+  queued: ["planning", "cancelled"],
+  planning: ["awaiting_approval", "executing", "paused", "failed", "cancelled"],
+  awaiting_approval: ["executing", "paused", "cancelled"],
+  executing: ["awaiting_approval", "verifying", "paused", "failed", "cancelled"],
+  verifying: ["executing", "completed", "paused", "failed"],
+  paused: ["planning", "executing", "cancelled"],
+  completed: [],
+  failed: ["planning", "cancelled"],
+  cancelled: [],
+});
+
 export function isBiiState(value) {
   return BII_STATES.includes(value);
 }
@@ -39,6 +63,27 @@ export function transitionBiiState(from, to) {
     throw new Error(`Invalid Bii state transition: ${from} -> ${to}`);
   }
   return to;
+}
+
+export function isBiiAgentTaskState(value) {
+  return BII_AGENT_TASK_STATES.includes(value);
+}
+
+export function canTransitionBiiAgentTaskState(from, to) {
+  return isBiiAgentTaskState(from) && isBiiAgentTaskState(to) && taskTransitions[from].includes(to);
+}
+
+export function transitionBiiAgentTaskState(from, to) {
+  if (!isBiiAgentTaskState(from)) throw new TypeError(`Unknown Bii task state: ${from}`);
+  if (!isBiiAgentTaskState(to)) throw new TypeError(`Unknown Bii task state: ${to}`);
+  if (!canTransitionBiiAgentTaskState(from, to)) {
+    throw new Error(`Invalid Bii task transition: ${from} -> ${to}`);
+  }
+  return to;
+}
+
+export function isTerminalBiiAgentTaskState(state) {
+  return isBiiAgentTaskState(state) && taskTransitions[state].length === 0;
 }
 
 export function getBiiStateLabel(state) {
