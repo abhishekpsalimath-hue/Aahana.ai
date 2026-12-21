@@ -1,55 +1,52 @@
-# Bii character direction exploration
+# Bii character direction
 
-Status: exploration only — no character direction approved.
+Status: founder-selected visual direction; production character asset and final silhouette remain in design development.
 
 ## Product identity
-Bii is Aahana AI's Intelligence Companion. Astronaut remains the Explorer/Guide of the Aahana universe. The two identities are complementary and must not be merged.
+Bii is Aahana AI's Intelligence Companion. Astronaut remains the Explorer/Guide of the Aahana universe. The two identities are complementary and must not be merged. Bii must read as an advanced intelligence presence, not a cute mascot, toy, animal, or conventional humanoid robot.
 
-## Four distinct silhouette territories
+## Approved visual direction
+**Premium futuristic 3D intelligence.** The character should feel precise, composed, perceptive, capable, and quietly warm. Approachability comes from responsive movement and expressive light/material cues—not oversized cartoon eyes, a smiling toy face, insect anatomy, or exaggerated mascot proportions.
 
-### 1. Nere — Flow Companion
-- Silhouette: compact manta-ray / flowing ribbon form with a soft central face.
-- Movement: glides, banks, curls and makes smooth exploratory arcs.
-- Personality impression: calm, adaptive, empathetic.
-- Strength: feels native to a cosmic universe and avoids a conventional robot mascot.
-- Risk to resolve: preserve a readable, compact resting form and avoid looking like a flying pet.
+### Form language
+- Build a distinctive, compact, sculptural intelligence form around a clear central core.
+- Explore a refined crystalline / ceramic-pearl core with a small number of precision-engineered orbital or petal-like structures.
+- Use controlled asymmetry and elegant negative space; avoid generic floating-orb clichés.
+- Keep the silhouette recognisable at 24px, 48px, and 96px without relying on facial features.
+- No literal wings, antennae, bee/insect body, animal ears, limbs, or humanoid body as the default direction.
+- Maintain a stable resting silhouette; task states should alter light, orientation, and structural motion rather than transform into unrelated shapes.
 
-### 2. Vexi — Insight Companion
-- Silhouette: elegant fox-inspired synthetic creature; long ear-like sensor fins and a controlled tail form.
-- Movement: precise turns, alert orientation, short purposeful dashes.
-- Personality impression: clever, perceptive, proactive.
-- Strength: strong recognisable silhouette and expressive orientation.
-- Risk to resolve: avoid literal animal anatomy, four-legged animation complexity, or resemblance to existing character IP.
+### Material and lighting language
+- Aahana lilac #BFA2FF and core violet #8F5CFF as restrained energy accents.
+- Pearl white #F3EFFF ceramic / satin surfaces, champagne gold #E8C98B micro-details, translucent crystal or optical glass for selected layers.
+- Use physically plausible reflections, soft subsurface response, fine edge highlights, and cinematic but controlled volumetric lighting.
+- Cosmic depth #07050D may frame the character in the universe environment; it is not a mandatory UI background.
+- Avoid plastic toy gloss, noisy neon outlines, excessive bloom, and black-heavy presentation.
 
-### 3. Taar — Evolving Companion
-- Silhouette: floating crystalline lotus / petal architecture with a visible intelligence core.
-- Movement: petals unfold, reconfigure and form task-specific geometry.
-- Personality impression: thoughtful, creative, evolving.
-- Strength: distinctive, premium and strongly connected to Aahana's cosmic visual language.
-- Risk to resolve: retain warmth and expression without becoming a generic glowing orb or flower.
+### Motion and expression
+- Idle: subtle core breathing and slow, purposeful orbital drift.
+- Wake: layers align and the core resolves into focus.
+- Listening: stable orientation with a restrained responsive light pulse.
+- Thinking: internal refraction / measured orbital realignment.
+- Researching: controlled outward scanning arcs.
+- Creating: layered structures compose and resolve with a deliberate cadence.
+- Executing: clear forward alignment, only when a real authorised action is underway.
+- Success: concise coherent light resolution; recovery: calm de-escalation and clear attention cue.
+- Respect reduced-motion settings and pause animation when hidden or off-screen.
 
-### 4. Orbi — System Companion
-- Silhouette: compact central intelligence lens held inside a gyroscopic arrangement of orbiting rings.
-- Movement: rings tilt, align, rotate and reconfigure to communicate system activity.
-- Personality impression: precise, organised, action-oriented.
-- Strength: naturally communicates orchestration, routing and multiple capabilities.
-- Risk to resolve: avoid generic assistant-orb territory and ensure emotional expressiveness.
+## Prototype correction required
+The current Three.js implementation is a technical interaction prototype, not the selected visual direction. Its bee-like rounded body, face, antennae, limbs, and flapping wings are now considered temporary scaffolding and must not be treated as the target design. Replace that visual language in a dedicated, reviewable iteration while preserving the existing operation-state model, renderer safeguards, SVG/WebGL fallback, and accessibility behavior.
 
-## Shared visual system
-- Palette: Aahana lilac #BFA2FF, core violet #8F5CFF, champagne gold #E8C98B, pearl white #F3EFFF; cosmic depth #07050D is for environment, not a mandatory UI background.
-- Premium materials: ceramic pearl, satin aerospace metal, translucent crystal/glass, restrained luminous accents.
-- Must remain legible at small companion-avatar sizes and have a lightweight mobile fallback.
-- Distinctive without relying on an Aahana logo.
-- No changes to Astronaut assets, Student Mode, or existing production surfaces during exploration.
+## Acceptance gates
+1. Present front, side, back, and three-quarter views of the refined sculptural direction.
+2. Show neutral, attentive, focused, curious, success, and recovery states without cartoon facial dependence.
+3. Demonstrate idle, wake, listen, think, research, create, and execute motion studies; executing must be tied to actual authorised task events.
+4. Validate 24px / 48px / 96px readability and both light/dark environment contrast.
+5. Verify mobile GPU cost, reduced-motion behavior, WebGL context-loss fallback, cleanup, and keyboard/screen-reader labels.
+6. Check originality and avoid resemblance to recognisable third-party character IP.
+7. Obtain founder visual acceptance and independent review before production promotion.
 
-## Selection gates
-Do not approve from a single hero render. For each shortlisted direction produce:
-1. Front, side, back and three-quarter silhouette views.
-2. Neutral, curious, focused, delighted, concerned and resting expressions.
-3. Idle, wake, listen, think, research, create, execute, success and recovery motion studies.
-4. 24px / 48px / 96px avatar readability.
-5. Light and dark environment tests, mobile performance estimate and accessibility fallback.
-6. Originality review against recognisable third-party character designs.
-
-## Decision
-No direction is selected yet. The generated concept board is exploratory visual reference, not a production model, rig, approved asset, or implementation specification. Founder selection and design refinement are required before asset production.
+## Scope protections
+- Do not alter Astronaut assets or Student Mode layout, navigation, learning structure, prompts, routes, or data boundaries.
+- Do not claim research, voice, creation, or execution is live until each is connected to its real lifecycle and verified end-to-end.
+- Keep the Bii PR in draft until the acceptance gates, independent review, and authenticated device QA are complete.
