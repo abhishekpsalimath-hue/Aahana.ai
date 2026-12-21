@@ -142,3 +142,17 @@ Current source-of-truth evidence:
 - This is preview/build evidence only. Authenticated desktop/mobile QA, independent review, founder visual acceptance of the refined bee, and real voice/research/create/execute lifecycle validation remain outstanding. PR #693 remains draft; no production promotion is authorized by this checkpoint.
 
 Programme tracking rule: this correction is evidence for the existing Bii workstream and must be mapped to an existing grounded task during the 1,500-task audit. Do not create duplicate task records solely to count this documentation correction.
+
+
+## 12. Agent worker-cycle evidence refresh — 2026-12-22
+
+This append-only checkpoint records the current-main worker-cycle proposal. It does not instantiate a new task record or award completion credit; it must be mapped against the eventual canonical 1,500 records to avoid duplication.
+
+- PR #749: [Owner-fenced Agent worker cycle](https://github.com/abhishekpsalimath-hue/Aahana.ai/pull/749), branch `feat/agent-owner-fenced-worker-cycle-20261222`.
+- Exact head: `66f03093b3fa5aebf27c68c63d9041af670b6663`.
+- Scope: pure adapter-driven single-task worker-cycle contract; explicit owner scope; owner-matched prior approval; registry-derived writable workstreams with Student Mode excluded; bounded lease/runtime; version-fenced completion; structured blocked/failed or HTTPS PR-proposal outcomes.
+- Race hardening: cancellation while the atomic claim is pending is checked again after claim resolution; an aborted cycle does not start the executor and releases the claim. If cancellation/failure occurs after execution starts, the lease is retained rather than released while a stale executor may still be unwinding.
+- Exact-head GitHub Actions: run `50877740407` (Aahana Autonomous Self-Development Checks) passed, including unit-tests and PostgreSQL lifecycle; run `50877740673` (Aahana interactive experience lab checks) passed, including verify.
+- Vercel: no deployment returned for this exact SHA; no preview-ready evidence.
+- Status: draft PR, CI-tested. Not merged, not production-released, not an activated worker. No scheduler, durable queue adapter, sandbox, real trigger, production setting/data/security change, paid provider call or external side effect is included.
+- Remaining gates: independent review; exact-head READY preview when available; separately reviewed durable queue, sandbox isolation, trusted server-side identity/authorization, audit and trigger design. Worker activation remains disabled until all gates are independently proven and explicitly authorized.
