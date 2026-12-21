@@ -63,6 +63,11 @@ test("worker claims and executes exactly one registered read-only handler", asyn
   assert.equal(result.executed, true);
   assert.equal(result.handlerId, "agent.workstream.inventory");
   assert.deepEqual(repository.transitions.map((item) => item.event), ["checkpoint", "complete"]);
+  const completion = repository.transitions.find((item) => item.event === "complete");
+  assert.equal(completion.result.handlerId, "agent.workstream.inventory");
+  assert.equal(completion.result.sideEffectsPerformed, false);
+  assert.equal(completion.result.result.status, "inventory-ready");
+  assert.match(repository.transitions.find((item) => item.event === "checkpoint").checkpoint.evidenceRef, /^report:\/\//);
 });
 
 test("draft changes are released without execution or approval", async () => {
