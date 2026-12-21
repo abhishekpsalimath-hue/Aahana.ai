@@ -43,3 +43,19 @@ test("keeps unknown provider statuses fail-closed", () => {
   assert.equal(result.code, "IMAGE_PROVIDER_FAILURE");
   assert.doesNotMatch(result.message, /private provider detail/);
 });
+
+test("uses editing-specific copy for image-edit provider failures", () => {
+  const auth = classifyCloudflareImageFailure(401, [], "editing");
+  assert.equal(auth.code, "IMAGE_PROVIDER_AUTH");
+  assert.match(auth.message, /Image editing/);
+  assert.doesNotMatch(auth.message, /generation/);
+
+  const rateLimit = classifyCloudflareImageFailure(429, [], "editing");
+  assert.equal(rateLimit.status, 429);
+  assert.match(rateLimit.message, /image-edit service/);
+  assert.doesNotMatch(rateLimit.message, /image-generate service/);
+
+  const unavailable = classifyCloudflareImageFailure(503, [], "editing");
+  assert.match(unavailable.message, /Image editing/);
+  assert.doesNotMatch(unavailable.message, /Image generation/);
+});
