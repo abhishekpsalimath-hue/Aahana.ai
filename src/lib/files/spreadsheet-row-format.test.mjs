@@ -25,3 +25,12 @@ test("omits empty rows and rejects invalid row/cell inputs", () => {
   assert.throws(() => formatSpreadsheetRow(1, null), TypeError);
   assert.throws(() => spreadsheetColumnLabel(0), TypeError);
 });
+
+test("enforces Excel worksheet row and column limits", () => {
+  assert.equal(spreadsheetColumnLabel(16384), "XFD");
+  assert.throws(() => spreadsheetColumnLabel(16385), RangeError);
+  assert.throws(() => formatSpreadsheetRow(1048577, []), RangeError);
+  assert.throws(() => formatSpreadsheetRow(1, [
+    { columnNumber: 16385, value: "outside worksheet" },
+  ]), RangeError);
+});
