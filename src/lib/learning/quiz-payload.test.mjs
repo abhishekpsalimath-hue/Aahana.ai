@@ -87,3 +87,19 @@ test("STU-032 prefers a later complete quiz over an earlier malformed quiz candi
   assert.equal(result.kind, "valid");
   assert.equal(result.quiz.questions.length, 10);
 });
+
+test("STU-032 scans deeply nested and long prose without quadratic candidate rescans", () => {
+  const payload = JSON.stringify(validQuiz());
+  const wrapped = "context ".repeat(2000) + "{ unmatched context; quiz follows: " + payload;
+  const result = inspectQuizPayload(wrapped);
+  assert.equal(result.kind, "valid");
+  assert.equal(result.quiz.questions.length, 10);
+});
+
+test("STU-032 does not treat a nested object with a quiz-like string as a complete quiz", () => {
+  const payload = JSON.stringify(validQuiz());
+  const wrapped = JSON.stringify({ note: "The key \\"questions\\": is mentioned here" }) + "\\n" + payload;
+  const result = inspectQuizPayload(wrapped);
+  assert.equal(result.kind, "valid");
+  assert.equal(result.quiz.questions.length, 10);
+});
