@@ -66,8 +66,8 @@ test("STU-032 finds a complete quiz when surrounding prose contains other braces
 
 test("STU-032 respects escaped quotes and braces inside JSON strings", () => {
   const quiz = validQuiz();
-  quiz.questions[0].question = "What does {x} mean when the text says \\"hello\\"?";
+  quiz.questions[0].question = "What does {x} mean when the text says " + JSON.stringify("hello") + "?";
   const result = inspectQuizPayload("Quiz:\n" + JSON.stringify(quiz) + "\nDone.");
   assert.equal(result.kind, "valid");
-  assert.match(result.quiz.questions[0].question, /\\{x\\}/);
+  assert.match(result.quiz.questions[0].question, /\{x\}/);
 });
