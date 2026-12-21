@@ -127,3 +127,18 @@ The V4 canonical ledger on the separate historical PR #725 branch was read direc
 - Historical stable IDs are preserved as legacy IDs and are not reused as new V1 namespaces.
 
 **Migration limitation:** this is a structural count/uniqueness audit only. It does not yet map every one of the 500 task descriptions to one of the five successor programmes, independently verify each task's evidence/status, or establish the 1,500 unique grounded assignments. Do not count this structural audit as completion of the migration.
+
+
+## 11. Founder correction and superseding Bii status — 2026-12-21
+
+This section supersedes the Bii character-direction statement and next action in the earlier point-in-time checkpoint in section 9. That checkpoint recorded a sculptural direction based on an earlier, incorrect interpretation. The founder explicitly corrected the requirement: **Bii is the bee character (🐝)**. The sculptural replacement direction is rejected and must not be implemented.
+
+Current source-of-truth evidence:
+- PR #743, which contained the sculptural redesign proposal, was closed unmerged. Closing it did not delete its branch; it is not part of main.
+- PR #693 remains the original open, draft Bii foundation branch. Its bee implementation is the baseline to refine.
+- On PR #693 branch, commit `91320cf28b6f57acbf3d4cc1a4c86253e19589fc` corrected `docs/bii/character-direction-exploration.md`; commit `3d9d1ca2dfe50530be81b399bd9ddab9b3f46b94` updated `src/components/bii/README.md` to protect the bee identity.
+- The correction preserves the bee body, wings, antennae, expressive face and established proportions. Only incremental 3D quality, material, expression, articulation, performance and animation refinement is permitted unless the founder explicitly approves a material identity change.
+- Exact-head checks for `3d9d1ca`: 3/3 pull-request GitHub Actions workflows passed; Vercel deployment `dpl_EB8BQCDJGGNiNUryHSKJ2VazBNWf` is READY; build logs record successful Next.js compilation, TypeScript completion and 826 tests passed / 0 failed.
+- This is preview/build evidence only. Authenticated desktop/mobile QA, independent review, founder visual acceptance of the refined bee, and real voice/research/create/execute lifecycle validation remain outstanding. PR #693 remains draft; no production promotion is authorized by this checkpoint.
+
+Programme tracking rule: this correction is evidence for the existing Bii workstream and must be mapped to an existing grounded task during the 1,500-task audit. Do not create duplicate task records solely to count this documentation correction.
