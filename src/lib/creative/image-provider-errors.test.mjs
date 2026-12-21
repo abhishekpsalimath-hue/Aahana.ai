@@ -26,3 +26,20 @@ test("uses a generic failure for unknown provider responses", () => {
   assert.equal(result.status, 502);
   assert.doesNotMatch(result.message, /sensitive/);
 });
+
+test("finds prompt rejection after an earlier generic provider diagnostic", () => {
+  const result = classifyCloudflareImageFailure(400, [
+    { code: 1000, message: "generic provider detail" },
+    { code: "3030", message: "private prompt detail" },
+  ]);
+  assert.equal(result.status, 400);
+  assert.equal(result.code, "IMAGE_PROMPT_REJECTED");
+  assert.doesNotMatch(result.message, /generic provider detail|private prompt detail/);
+});
+
+test("keeps unknown provider statuses fail-closed", () => {
+  const result = classifyCloudflareImageFailure(418, [{ message: "private provider detail" }]);
+  assert.equal(result.status, 502);
+  assert.equal(result.code, "IMAGE_PROVIDER_FAILURE");
+  assert.doesNotMatch(result.message, /private provider detail/);
+});
