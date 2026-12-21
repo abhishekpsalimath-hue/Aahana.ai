@@ -64,3 +64,31 @@ PR #715 (`fd425be3f41b01cde2d5a2c8f08f6fcd8e378ec9`) replaces full-document work
 - No paid provider call, production schema/RLS/Auth/grant/migration change, credential/provider/billing change, external side effect or worker activation was performed.
 - Flow remains dry-run/review-request-only; Shield remains evidence/review-oriented; self-build worker remains disabled.
 - Routine production promotion remains authorized only when all issue #564 gates pass. No merge or promotion was performed in this run.
+
+## 2026-12-21 evidence refresh — STU-032 and UN-022
+
+### STU-032 — invalid quiz recovery implemented; preview READY, CI still pending
+
+- PR #735: [fix(student): recover safely from invalid quiz responses](https://github.com/abhishekpsalimath-hue/Aahana.ai/pull/735).
+- Branch: `fix/student-invalid-quiz-recovery-stu032-20261221`; exact head `2d340649849b4d86ca4c14ece4e32c1ca1492c99`.
+- Changed paths: `src/app/learn/learning-studio.jsx`, `src/lib/learning/quiz-payload.mjs`, `src/lib/learning/quiz-payload.test.mjs`.
+- Only schema-valid quiz payloads reach the existing interactive quiz; malformed, truncated and schema-invalid quiz candidates use the existing retry/feedback surface. Tests cover valid JSON, fenced/prefixed JSON, truncated/malformed/schema-invalid payloads and ordinary prose.
+- Exact-head Vercel Preview `dpl_2mKKDLsCJEAiP7D3oDBfKQHWmBmV` is READY and the commit's Vercel status is success. GitHub Actions returned no workflow runs for the exact SHA in this audit; do not claim CI-tested.
+- No layout, navigation, learning-structure, prompt, route or data-boundary redesign. No authenticated learner/browser/device acceptance or production release.
+- Ledger status: implemented (draft PR). Next: exact-head CI/test/build evidence, independent review and authenticated desktop/mobile acceptance.
+
+### UN-022 — current-main mobile wash candidate and exact preview
+
+- PR #703: [fix(universe): remove mobile radial background wash](https://github.com/abhishekpsalimath-hue/Aahana.ai/pull/703).
+- Branch: `fix/mobile-universe-gradient-current-main-20261219`; exact preview SHA `c6b1c638e18e0cbd79e67403852d48fdadd00e68`; based on production main `89f7c4419ad531bb91e70c65b220a408fc8552d8`.
+- Changed paths: `src/app/globals.css` and `src/lib/universe/mobile-background-wash.test.mjs`. The selector targets the actual `.shell > .main-panel > .space-background` element; tests assert WebGL, depth-star and nebula layers remain present.
+- Exact-head Vercel Preview `dpl_tGFCnbJNAkE9VcwWeJEXKtEHY1YG` is READY and the Vercel status is success. No exact-head GitHub Actions run was returned.
+- PR #559 remains historical evidence only: its older-head CI pass is not transferred to PR #703. No independent review, authenticated desktop/Android visual acceptance or production release.
+- Ledger status: implemented (draft PR). Next: exact-head CI/build, independent review and authenticated desktop plus mid-range Android visual acceptance required by issue #577.
+
+### Reconciled V4 status totals
+
+- Student Mode: 42 proposed, 7 implemented (draft PR), 11 CI-tested.
+- Universe: 41 proposed, 1 implemented (draft PR), 0 CI-tested on the current candidate.
+- Programme total: 447 proposed; 9 implemented (draft PR); 1 implemented (main); 31 CI-tested; 0 preview-verified; 0 browser/device-verified; 10 production-released. Exactly 500 stable records remain; no ID or historical ledger was removed.
+- These are assignment-state counts, not 500 completed tasks. READY previews do not substitute for CI or authenticated visual acceptance.
