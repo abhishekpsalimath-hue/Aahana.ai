@@ -150,3 +150,21 @@ test("rejects unbounded runtime and lease settings", async () => {
     execute: async () => ({ status: "blocked", reason: "not run" }),
   }), /configured bounds/);
 });
+
+test("rejects approval attributed to another account or recorded after the worker clock", async () => {
+  for (const approvedBy of ["owner-2", "owner-1"]) {
+    const store = makeStore({
+      claimedTask: task({
+        approvedBy,
+        approvedAt: approvedBy === "owner-2" ? 10_000 : 30_000,
+      }),
+    });
+    let executed = false;
+    await assert.rejects(runOwnerFencedWorkerCycle({
+      store, ownerId: "owner-1", workerId: "worker-1", now: () => 20_000,
+      execute: async () => { executed = true; },
+    }), /approval must be attributable/);
+    assert.equal(executed, false);
+    assert.equal(store.calls.filter(([name]) => name === "release").length, 1);
+  }
+});
