@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import {
   AAHANA_TASK_HANDLER_IDS,
   getAahanaTaskHandler,
-  runAahanaTaskHandler,
+  runAahanaTaskHandler,\n  verifyAahanaTaskHandlerOutput,
 } from "./task-handler-registry.mjs";
 
 test("exposes only explicit read-only handler identifiers", () => {
@@ -51,6 +51,23 @@ test("fails closed for unknown handlers, extra input fields and invalid dates", 
     handlerId: "agent.daily-backlog.prepare",
     input: { date: "2026-12-04", now: 1, payload: "not accepted" },
   }), /unsupported fields/);
+});
+
+test("verifies registered read-only output shape and rejects forged success envelopes", () => {
+  const output = runAahanaTaskHandler({ handlerId: "agent.workstream.inventory" });
+  assert.equal(verifyAahanaTaskHandlerOutput({ handlerId: "agent.workstream.inventory", output }), true);
+  assert.equal(verifyAahanaTaskHandlerOutput({
+    handlerId: "agent.workstream.inventory",
+    output: { ...output, sideEffectsPerformed: true },
+  }), false);
+  assert.equal(verifyAahanaTaskHandlerOutput({
+    handlerId: "agent.workstream.inventory",
+    output: { ...output, outputBytes: output.outputBytes + 1 },
+  }), false);
+  assert.equal(verifyAahanaTaskHandlerOutput({
+    handlerId: "unknown.handler",
+    output,
+  }), false);
 });
 
 test("does not accept task records or user-controlled handler implementations", () => {
