@@ -1,6 +1,6 @@
 # Bii companion foundation
 
-Bii is Aahana's intelligence companion. Astronaut remains the universe explorer and guide. The Bii component is mounted in the assistant workspace behind a dismissible companion surface; this does not make the feature production-approved.
+Bii is Aahana's Intelligence Companion and must remain the existing bee character (🐝). Astronaut remains the universe explorer and guide. The Bii component is mounted in the assistant workspace behind a dismissible companion surface; this does not make the feature production-approved.
 
 ## Component contract
 
@@ -22,6 +22,13 @@ Bii is Aahana's intelligence companion. Astronaut remains the universe explorer 
 - `listening`, `thinking`, and `creating` are connected to browser speech, assistant request, and image/video lifecycle events respectively.
 - `researching` and `executing` remain unbound until real backend lifecycle events exist; never simulate them.
 
+## Bii identity — protected
+
+- Bii remains a bee character: preserve the bee body, wings, antennae, expressive face/eyes, and established proportions.
+- Refine the existing bee in place; do not replace it with an orb, sculpture, abstract core, humanoid, or unrelated mascot.
+- Do not remove or abstract away the features that make Bii recognisably a bee.
+- Do not change the character's identity, silhouette, or established visual direction without explicit founder approval.
+
 ## State lifecycle
 
 Typical conversation: `idle -> wake -> listening -> thinking -> success`.
@@ -36,13 +43,13 @@ Dismissal: any active state may transition to `rest` only where the state model 
 
 The workspace uses a synchronous ref-backed operation gate alongside UI busy-state checks. Voice, chat submission, media generation/editing/upscale/video, and isolated build checks must acquire exclusive ownership; an operation may release only its own lock. Keep both overlap orderings covered by regression tests (for example, voice starting during chat and chat starting during voice). Do not add a new operation class without wiring it into the same ownership model and testing cleanup on success, failure, cancellation, and unmount.
 
-## 3D companion prototype
+## 3D bee refinement
 
-A lightweight Three.js Bii prototype is mounted in the companion surface. It uses procedural geometry, pearl/plum/gold materials, translucent animated wings, state-aware motion, and a 2D SVG fallback when WebGL cannot initialize or its context is lost. The renderer is retained across Bii state changes rather than recreated on every state transition. This is a working 3D prototype, not the final approved character model.
+The current Three.js implementation is the starting point for Bii's 3D bee character. Refine its existing bee anatomy, proportions, face, antennae, body, wings, materials, lighting, and motion without changing the character identity. The SVG fallback must continue to represent the same bee character when WebGL cannot initialize or its context is lost.
 
 Before visual approval:
-- review front, side, back and three-quarter silhouettes;
-- refine face, body proportions, wing articulation and material response;
+- compare front, side, back and three-quarter views against the existing bee to confirm identity and proportions are preserved;
+- refine wing articulation, facial readability, body materials, lighting and shading incrementally;
 - validate idle, wake, listen, think, create, execute, success and recovery motion;
 - test 24px / 48px / 96px readability, mobile thermal/GPU cost and WebGL fallback;
 - complete originality review;
@@ -58,4 +65,4 @@ Before visual approval:
 
 ## Current readiness
 
-The Bii foundation includes a mounted Three.js 3D prototype, a 2D fallback, and operation-ownership regression coverage. Exact-head CI and a READY preview are necessary but not sufficient for release. Authenticated end-to-end workspace/device QA, independent review, and founder approval of the final character direction remain outstanding. This work is not production release approval; do not merge or promote until those gates are complete.
+The Bii foundation includes a mounted Three.js 3D bee prototype, a 2D fallback, and operation-ownership regression coverage. Exact-head CI and a READY preview are necessary but not sufficient for release. Authenticated end-to-end workspace/device QA, independent review, and founder approval of the refined bee character remain outstanding. This work is not production release approval; do not merge or promote until those gates are complete.
