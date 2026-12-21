@@ -294,7 +294,7 @@ test("image provider failure classification fails closed for unknown statuses an
     const failure = classifyCloudflareImageFailure(status, null);
     assert.equal(failure.status, 502);
     assert.equal(failure.code, "IMAGE_PROVIDER_FAILURE");
-    assert.equal(failure.message, "Aahana could not generate that image. Please try again.");
+    assert.equal(failure.message, "Aahana could not complete this image request. Please try again.");
   }
 
   for (const errors of [null, {}, "provider detail", [{ code: "not-a-number", message: "private detail" }]]) {
