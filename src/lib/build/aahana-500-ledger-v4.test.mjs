@@ -74,11 +74,11 @@ test("V4 task-row status totals are reconciled to the 500-record allocation", ()
   const totals = new Map();
   for (const record of records) totals.set(record.status, (totals.get(record.status) || 0) + 1);
   assert.deepEqual(Object.fromEntries([...totals].sort()), {
-    "CI-tested": 33,
-    "implemented (draft PR)": 7,
+    "CI-tested": 31,
+    "implemented (draft PR)": 9,
     "implemented (main)": 1,
     "production-released": 10,
-    proposed: 449,
+    proposed: 447,
   });
 });
 
@@ -107,6 +107,28 @@ test("UN-022 receives CI credit but not preview or device acceptance", () => {
   assert.match(record.nextAction, /Android/i);
 });
 
+test("STU-032 records current invalid-quiz recovery implementation and READY preview", () => {
+  const record = records.find((item) => item.id === "STU-032");
+  assert.ok(record);
+  assert.equal(record.status, "implemented (draft PR)");
+  assert.ok(record.branchCommit.includes("PR #735"));
+  assert.ok(record.branchCommit.includes("2d340649849b4d86ca4c14ece4e32c1ca1492c99"));
+  assert.match(record.evidence, /dpl_2mKKDLsCJEAiP7D3oDBfKQHWmBmV/);
+  assert.match(record.evidence, /READY/i);
+  assert.match(record.blocker, /GitHub Actions/i);
+  assert.match(record.nextAction, /authenticated desktop and mobile/i);
+});
+
+test("UN-022 uses the current-main mobile-wash candidate and exact READY preview", () => {
+  const record = records.find((item) => item.id === "UN-022");
+  assert.ok(record);
+  assert.equal(record.status, "implemented (draft PR)");
+  assert.ok(record.branchCommit.includes("PR #703"));
+  assert.ok(record.branchCommit.includes("c6b1c638e18e0cbd79e67403852d48fdadd00e68"));
+  assert.match(record.evidence, /dpl_tGFCnbJNAkE9VcwWeJEXKtEHY1YG/);
+  assert.match(record.evidence, /READY/i);
+  assert.match(record.blocker, /authenticated desktop \+ mid-range Android/i);
+});
 test("Student Mode retains 60 protected records and no invented visual redesign", () => {
   const student = records.filter((record) => record.workstream === "Student Mode");
   assert.equal(student.length, 60);
