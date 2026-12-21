@@ -67,11 +67,11 @@ export function createSseContentParser(onDelta, { maxEventChars = 256_000 } = {}
       let lineStart = 0;
       for (let index = 0; index < buffer.length; index += 1) {
         const character = buffer[index];
-        if (character !== "\\n" && character !== "\\r") continue;
+        if (character !== "\n" && character !== "\r") continue;
         // A CR at the end of a chunk may be the first half of CRLF.
-        if (character === "\\r" && index === buffer.length - 1) break;
+        if (character === "\r" && index === buffer.length - 1) break;
         const line = buffer.slice(lineStart, index);
-        if (character === "\\r" && buffer[index + 1] === "\\n") index += 1;
+        if (character === "\r" && buffer[index + 1] === "\n") index += 1;
         lineStart = index + 1;
         handleLine(line);
       }
