@@ -9,6 +9,6 @@ export function classifyCloudflareImageFailure(status, errors = []) {
   if (status === 403) return { status: 503, code: "IMAGE_PROVIDER_PERMISSION", message: "Image generation is not enabled for the connected provider account yet." };
   if (status === 429) return { status: 429, code: "IMAGE_PROVIDER_RATE_LIMIT", message: "The image-generation service has reached its current usage limit. Please try again later." };
   if (status === 400) return { status: 400, code: "IMAGE_PROVIDER_INVALID_REQUEST", message: "The image service could not accept this request. Try a shorter or clearer description." };
-  if (status >= 500 || status === 0) return { status: 503, code: "IMAGE_PROVIDER_UNAVAILABLE", message: "Image generation is temporarily unavailable. Please try again." };
+  if (status >= 500) return { status: 503, code: "IMAGE_PROVIDER_UNAVAILABLE", message: "Image generation is temporarily unavailable. Please try again." };
   return { ...DEFAULT_FAILURE };
 }
