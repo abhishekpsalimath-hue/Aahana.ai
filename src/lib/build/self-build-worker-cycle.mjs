@@ -126,6 +126,9 @@ export async function runOwnerFencedWorkerCycle({
     if (!claim) return Object.freeze({ status: "idle", reason: "no-approved-task" });
     validateClaim(claim, owner, startedAt, leaseMs);
     version = claim.version;
+    if (controller.signal.aborted) {
+      throw controller.signal.reason || new Error("Worker cycle cancelled after claim.");
+    }
 
     const deadlineAt = startedAt + maxRuntimeMs;
     let lastHeartbeatAt = startedAt;
