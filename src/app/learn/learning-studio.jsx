@@ -8,6 +8,7 @@ import AnimatedLesson, { AnimatedVisual, readMotionLesson } from "./animated-les
 import { learningCategories, allLearningSubjects } from "@/lib/learning/learning-catalog";
 import { summarizeLearningProgress } from "@/lib/learning/learner-progress-policy.mjs";
 import { inspectQuizPayload } from "@/lib/learning/quiz-payload.mjs";
+import { createQuizAnswerTransition, createQuizRetryTransition, summarizeQuizAttempts } from "@/lib/learning/quiz-attempt-state.mjs";
 const Interactive3DWorld = dynamic(() => import("./interactive-3d-world"), { ssr: false, loading: () => <div role="status">Preparing interactive 3D learning…</div> });
 
 const subjects = allLearningSubjects;
@@ -45,9 +46,10 @@ function InteractiveQuiz({ quiz, profile, memoryEnabled, onSaveProgress }) {
   const [progressSaved, setProgressSaved] = useState(false);
   const progress = summarizeLearningProgress(outcomes);
   const completed = currentIndex >= quiz.questions.length;
-  const score = quiz.questions.reduce((total, item, index) => total + (answers[index] === item.correctIndex ? 1 : 0), 0);
-  const firstTryCorrect = quiz.questions.reduce((total, item, index) => total + ((attempts[index] || 0) === 1 && answers[index] === item.correctIndex ? 1 : 0), 0);
-  const reviewQuestions = quiz.questions.filter((item, index) => (attempts[index] || 0) > 1);
+  const attemptSummary = summarizeQuizAttempts(quiz.questions, answers, attempts);
+  const score = attemptSummary?.score ?? 0;
+  const firstTryCorrect = attemptSummary?.firstTryCorrect ?? 0;
+  const reviewQuestions = (attemptSummary?.reviewIndices ?? []).map((index) => quiz.questions[index]);
   const item = quiz.questions[currentIndex];
   const selected = answers[currentIndex];
   const selectedOption = selectedOptions[currentIndex];
@@ -55,23 +57,29 @@ function InteractiveQuiz({ quiz, profile, memoryEnabled, onSaveProgress }) {
   const hasAnswered = Number.isInteger(selectedOption);
 
   function choose(index, optionIndex) {
-    if (Number.isInteger(answers[index])) return;
-    setSelectedOptions((current) => ({ ...current, [index]: optionIndex }));
-    const attempt = (attempts[index] || 0) + 1;
-    setAttempts((current) => ({ ...current, [index]: attempt }));
-    const correct = optionIndex === quiz.questions[index].correctIndex;
+    const transition = createQuizAnswerTransition({
+      attempt: attempts[index] || 0,
+      solved: Number.isInteger(answers[index]),
+      optionIndex,
+      correctIndex: quiz.questions[index]?.correctIndex,
+    });
+    if (!transition?.accepted) return;
+    setSelectedOptions((current) => ({ ...current, [index]: transition.selectedOption }));
+    setAttempts((current) => ({ ...current, [index]: transition.attempt }));
     setOutcomes((current) => [...current, {
       conceptId: "question-" + (index + 1),
-      correct,
-      misconceptionId: correct ? null : "question-" + (index + 1) + "-choice-" + optionIndex,
-      attempt: Math.min(attempt, 10),
-      hintUsed: attempt > 1,
+      correct: transition.correct,
+      misconceptionId: transition.correct ? null : "question-" + (index + 1) + "-choice-" + optionIndex,
+      attempt: Math.min(transition.attempt, 10),
+      hintUsed: transition.hintVisible,
     }]);
-    if (correct) setAnswers((current) => ({ ...current, [index]: optionIndex }));
+    if (transition.solved) setAnswers((current) => ({ ...current, [index]: optionIndex }));
   }
 
   function retry(index) {
-    setSelectedOptions((current) => ({ ...current, [index]: null }));
+    const transition = createQuizRetryTransition({ solved: Number.isInteger(answers[index]) });
+    if (!transition?.accepted) return;
+    setSelectedOptions((current) => ({ ...current, [index]: transition.selectedOption }));
   }
 
   function restart() {
