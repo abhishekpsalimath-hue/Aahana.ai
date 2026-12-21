@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import { isImageWithinPixelBounds, MAX_CHAT_IMAGE_EDGE, MAX_CHAT_IMAGE_PIXELS } from "./image-generation.mjs";
 import { parseImageGenerationInput, parseImageEditInput, MAX_IMAGE_EDIT_BYTES, MAX_IMAGE_EDIT_PROMPT_LENGTH, getReferenceImageDimensions, isReferenceImageWithinProviderBounds, inferImageAspectRatio, getGeneratedImageFileMetadata } from "./image-generation.mjs";
 import { buildImageEditPrompt, buildImageSeriesPrompt } from "./creative-director.mjs";
+import { classifyCloudflareImageFailure } from "./image-provider-errors.mjs";
 
 test("defaults to automatic masterpiece image direction without asking the user to choose settings", () => {
   const result = parseImageGenerationInput({ prompt: "A moonlit forest" });
@@ -269,4 +270,19 @@ test("bounds assistant image dimensions by edge and total pixel count", () => {
   assert.equal(isImageWithinPixelBounds(null), false);
   assert.equal(MAX_CHAT_IMAGE_EDGE, 12000);
   assert.equal(MAX_CHAT_IMAGE_PIXELS, 40_000_000);
+});
+
+
+test("image generation and reference editing share safe actionable provider failure classification", () => {
+  assert.deepEqual(classifyCloudflareImageFailure(401), {
+    status: 503, code: "IMAGE_PROVIDER_AUTH",
+    message: "Image generation is temporarily unavailable because provider authentication needs attention.",
+  });
+  assert.equal(classifyCloudflareImageFailure(403).code, "IMAGE_PROVIDER_PERMISSION");
+  assert.equal(classifyCloudflareImageFailure(429).status, 429);
+  assert.equal(classifyCloudflareImageFailure(400).code, "IMAGE_PROVIDER_INVALID_REQUEST");
+  assert.equal(classifyCloudflareImageFailure(400, [{ code: 3030, message: "private provider detail" }]).code, "IMAGE_PROMPT_REJECTED");
+  assert.equal(classifyCloudflareImageFailure(503).code, "IMAGE_PROVIDER_UNAVAILABLE");
+  assert.equal(classifyCloudflareImageFailure(200).status, 502);
+  assert.equal(classifyCloudflareImageFailure(400, [{ code: 9999, message: "secret provider detail" }]).message.includes("secret provider detail"), false);
 });
