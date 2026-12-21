@@ -26,3 +26,13 @@ test("uses a generic failure for unknown provider responses", () => {
   assert.equal(result.status, 502);
   assert.doesNotMatch(result.message, /sensitive/);
 });
+
+
+test("preserves provider billing exhaustion as an actionable non-retryable response", () => {
+  const result = classifyCloudflareImageFailure(402, [{ message: "private billing detail" }]);
+  assert.equal(result.status, 402);
+  assert.equal(result.code, "IMAGE_PROVIDER_BILLING");
+  assert.match(result.message, /insufficient billing credits/);
+  assert.match(result.message, /No image was generated/);
+  assert.doesNotMatch(result.message, /private billing detail/);
+});
