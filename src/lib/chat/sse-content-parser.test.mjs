@@ -76,3 +76,11 @@ test("propagates consumer failures instead of misclassifying them as malformed p
     (error) => error === failure,
   );
 });
+
+test("propagates consumer failures from the final unterminated frame during finish", () => {
+  const failure = new Error("downstream stream controller closed during finish");
+  const parser = createSseContentParser(() => { throw failure; });
+  parser.push('data: {"choices":[{"delta":{"content":"final"}}]}');
+  assert.throws(() => parser.finish(), (error) => error === failure);
+  assert.throws(() => parser.push("data: later"), /already closed/);
+});
