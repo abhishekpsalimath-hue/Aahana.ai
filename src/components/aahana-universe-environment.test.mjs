@@ -19,6 +19,7 @@ function configuredStyle(planetName) {
 }
 
 function shaderBranchFor(style) {
+  if (style < 0.5) return "purple-rocky";
   const branchIndex = styleThresholds.findIndex((threshold) => style < threshold);
   if (branchIndex === -1) return "ocean";
   return ["banded-gas", "ice", "lava", "desert", "terrestrial", "lunar", "gas-atmosphere"][branchIndex];
