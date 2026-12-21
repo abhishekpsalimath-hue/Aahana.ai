@@ -2,6 +2,41 @@ const HOSTNAME = /^(?=.{1,253}$)(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z]
 const MAX_SCOPE_DAYS = 30;
 const SCOPE_KEYS = new Set(["authorized", "authorizationNote", "assets", "expiresAt"]);
 
+function isPlainDataRecord(value) {
+  try {
+    if (!value || typeof value !== "object" || Array.isArray(value)) return false;
+    const prototype = Object.getPrototypeOf(value);
+    if (prototype !== Object.prototype && prototype !== null) return false;
+    return Reflect.ownKeys(value).every((key) => {
+      if (typeof key !== "string") return false;
+      const descriptor = Object.getOwnPropertyDescriptor(value, key);
+      return Boolean(descriptor && Object.hasOwn(descriptor, "value"));
+    });
+  } catch {
+    return false;
+  }
+}
+
+function readDenseStringArray(value) {
+  try {
+    if (!Array.isArray(value) || Object.getPrototypeOf(value) !== Array.prototype) return null;
+    const keys = Reflect.ownKeys(value);
+    for (const key of keys) {
+      if (key === "length") continue;
+      if (typeof key !== "string" || !/^(0|[1-9]\\d*)$/.test(key) || Number(key) >= value.length) return null;
+      const descriptor = Object.getOwnPropertyDescriptor(value, key);
+      if (!descriptor || !Object.hasOwn(descriptor, "value") || typeof descriptor.value !== "string") return null;
+    }
+    if (keys.length !== value.length + 1) return null;
+    for (let index = 0; index < value.length; index += 1) {
+      if (!Object.hasOwn(value, index)) return null;
+    }
+    return value.map((entry) => entry);
+  } catch {
+    return null;
+  }
+}
+
 function deepFreeze(value) {
   if (!value || typeof value !== "object" || Object.isFrozen(value)) return value;
   Object.freeze(value);
@@ -11,19 +46,19 @@ function deepFreeze(value) {
 
 export function validateAssessmentScope(scope, now = Date.now()) {
   const errors = [];
-  if (!scope || typeof scope !== "object" || Array.isArray(scope)) {
+  if (!isPlainDataRecord(scope)) {
     return { valid: false, errors: ["An explicit authorization scope is required."], normalized: null };
   }
-  if (Object.keys(scope).some((key) => !SCOPE_KEYS.has(key))) errors.push("Authorization scope contains unsupported properties.");
+  if (Reflect.ownKeys(scope).some((key) => typeof key !== "string" || !SCOPE_KEYS.has(key))) errors.push("Authorization scope contains unsupported properties.");
   if (scope.authorized !== true) errors.push("Confirm that you own the asset or have written permission to assess it.");
   if (typeof scope.authorizationNote !== "string" || scope.authorizationNote.trim().length < 20 || scope.authorizationNote.length > 1000 || /[\u0000-\u001f\u007f]/.test(scope.authorizationNote)) {
     errors.push("Provide an authorization note of 20–1000 characters.");
   }
-  if (!Array.isArray(scope.assets) || scope.assets.length < 1 || scope.assets.length > 10) {
+  const suppliedAssets = readDenseStringArray(scope.assets);\n  if (!suppliedAssets || suppliedAssets.length < 1 || suppliedAssets.length > 10) {
     errors.push("List between 1 and 10 exact hostnames.");
   }
   const assets = [];
-  for (const asset of Array.isArray(scope.assets) ? scope.assets : []) {
+  for (const asset of suppliedAssets || []) {
     if (typeof asset !== "string") {
       errors.push("Every asset must be an exact hostname.");
       continue;
@@ -35,11 +70,11 @@ export function validateAssessmentScope(scope, now = Date.now()) {
     }
     if (!assets.includes(host)) assets.push(host);
   }
-  if (Array.isArray(scope.assets) && assets.length !== scope.assets.length) {
+  if (suppliedAssets && assets.length !== suppliedAssets.length) {
     errors.push("Asset scope contains duplicate or invalid entries.");
   }
-  const expiresAt = typeof scope.expiresAt === "string" ? Date.parse(scope.expiresAt) : NaN;
-  if (!Number.isFinite(expiresAt) || expiresAt <= now || expiresAt > now + MAX_SCOPE_DAYS * 86400000) {
+  const expiryText = scope.expiresAt;\n  const expiresAt = typeof expiryText === "string" ? Date.parse(expiryText) : NaN;
+  if (!Number.isFinite(expiresAt) || new Date(expiresAt).toISOString() !== expiryText ||\n      !Number.isFinite(now) || expiresAt <= now || expiresAt > now + MAX_SCOPE_DAYS * 86400000) {
     errors.push("Authorization expiry must be in the future and within 30 days.");
   }
   return {
