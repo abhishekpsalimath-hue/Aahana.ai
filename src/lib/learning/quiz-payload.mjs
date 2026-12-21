@@ -30,8 +30,9 @@ function extractCandidates(content) {
       candidates.push(content.slice(start, end + 1));
       start = end;
     } else {
+      // Keep the incomplete candidate for safe invalid classification, but
+      // continue scanning so a later complete quiz can still be recovered.
       candidates.push(content.slice(start));
-      break;
     }
   }
   return candidates;
@@ -44,16 +45,18 @@ function extractCandidates(content) {
 export function inspectQuizPayload(content) {
   if (typeof content !== "string" || !content.trim()) return { kind: "text", quiz: null };
   const cleaned = content.trim().replace(/^\s*```(?:json)?\s*/i, "").replace(/\s*```$/, "").trim();
+  let invalidQuizCandidate = false;
   for (const candidate of extractCandidates(cleaned)) {
     const quizLike = /"questions"\s*:/i.test(candidate) || /"type"\s*:\s*"aahana_quiz_v1"/i.test(candidate);
     if (!quizLike) continue;
     try {
       const parsed = JSON.parse(candidate);
       const quiz = validateQuizPack(parsed);
-      return quiz ? { kind: "valid", quiz } : { kind: "invalid", quiz: null };
+      if (quiz) return { kind: "valid", quiz };
+      invalidQuizCandidate = true;
     } catch {
-      return { kind: "invalid", quiz: null };
+      invalidQuizCandidate = true;
     }
   }
-  return { kind: "text", quiz: null };
+  return invalidQuizCandidate ? { kind: "invalid", quiz: null } : { kind: "text", quiz: null };
 }
