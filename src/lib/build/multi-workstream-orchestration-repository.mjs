@@ -273,18 +273,18 @@ export function createOrchestrationTaskRepository(adapter) {
       const compareAndSwapResult = await adapter.compareAndSwap({
         ownerId, taskId, expectedRevision, nextRecord, auditEvent,
       });
-      if (!result || typeof result.updated !== "boolean") {
-        throw new TypeError("The orchestration adapter returned an invalid compare-and-swap result.");
+      if (!compareAndSwapResult || typeof compareAndSwapResult.updated !== "boolean") {
+        throw new TypeError("The orchestration adapter returned an invalid compare-and-swap compareAndSwapResult.");
       }
-      if (!result.updated) {
+      if (!compareAndSwapResult.updated) {
         const latest = await adapter.getOwned(ownerId, taskId);
         return Object.freeze({
           status: "conflict",
           record: latest === null ? null : normalizeVersionedRecord(latest, ownerId, taskId),
         });
       }
-      if (!result.record) throw new TypeError("The orchestration adapter must return the persisted task snapshot.");
-      const persisted = normalizeVersionedRecord(result.record, ownerId, taskId);
+      if (!compareAndSwapResult.record) throw new TypeError("The orchestration adapter must return the persisted task snapshot.");
+      const persisted = normalizeVersionedRecord(compareAndSwapResult.record, ownerId, taskId);
       if (persisted.revision !== nextRecord.revision || !sameTaskSnapshot(persisted.task, nextRecord.task)) {
         throw new Error("The orchestration adapter did not persist the exact expected revision and task snapshot.");
       }
