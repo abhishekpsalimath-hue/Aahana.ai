@@ -274,7 +274,7 @@ export function createOrchestrationTaskRepository(adapter) {
         ownerId, taskId, expectedRevision, nextRecord, auditEvent,
       });
       if (!compareAndSwapResult || typeof compareAndSwapResult.updated !== "boolean") {
-        throw new TypeError("The orchestration adapter returned an invalid compare-and-swap compareAndSwapResult.");
+        throw new TypeError("The orchestration adapter returned an invalid compare-and-swap result.");
       }
       if (!compareAndSwapResult.updated) {
         const latest = await adapter.getOwned(ownerId, taskId);
