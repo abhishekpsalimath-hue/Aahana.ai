@@ -1,52 +1,53 @@
 # Bii character direction
 
-Status: founder-selected visual direction; production character asset and final silhouette remain in design development.
+Status: founder-corrected identity requirement. Bii is and remains a bee character (🐝). The existing bee implementation is the foundation to refine; do not replace it with an orb, sculpture, abstract intelligence core, humanoid, or unrelated mascot.
 
 ## Product identity
-Bii is Aahana AI's Intelligence Companion. Astronaut remains the Explorer/Guide of the Aahana universe. The two identities are complementary and must not be merged. Bii must read as an advanced intelligence presence, not a cute mascot, toy, animal, or conventional humanoid robot.
 
-## Approved visual direction
-**Premium futuristic 3D intelligence.** The character should feel precise, composed, perceptive, capable, and quietly warm. Approachability comes from responsive movement and expressive light/material cues—not oversized cartoon eyes, a smiling toy face, insect anatomy, or exaggerated mascot proportions.
+Bii is Aahana AI's Intelligence Companion. Astronaut remains the Explorer/Guide of the Aahana universe. These are distinct, complementary characters. Bii must be recognisably a bee in silhouette and character language.
 
-### Form language
-- Build a distinctive, compact, sculptural intelligence form around a clear central core.
-- Explore a refined crystalline / ceramic-pearl core with a small number of precision-engineered orbital or petal-like structures.
-- Use controlled asymmetry and elegant negative space; avoid generic floating-orb clichés.
-- Keep the silhouette recognisable at 24px, 48px, and 96px without relying on facial features.
-- No literal wings, antennae, bee/insect body, animal ears, limbs, or humanoid body as the default direction.
-- Maintain a stable resting silhouette; task states should alter light, orientation, and structural motion rather than transform into unrelated shapes.
+## Non-negotiable identity
 
-### Material and lighting language
-- Aahana lilac #BFA2FF and core violet #8F5CFF as restrained energy accents.
-- Pearl white #F3EFFF ceramic / satin surfaces, champagne gold #E8C98B micro-details, translucent crystal or optical glass for selected layers.
-- Use physically plausible reflections, soft subsurface response, fine edge highlights, and cinematic but controlled volumetric lighting.
-- Cosmic depth #07050D may frame the character in the universe environment; it is not a mandatory UI background.
-- Avoid plastic toy gloss, noisy neon outlines, excessive bloom, and black-heavy presentation.
+- Preserve Bii's bee anatomy and recognisable character: bee body, wings, antennae, face/expressive eyes, and existing character proportions.
+- Improve the existing bee rather than starting a new character or changing its species/identity.
+- Do not remove the wings, antennae, face, or bee body in favour of a sculptural core, floating orb, petals, orbital vanes, or abstract geometry.
+- Do not introduce a new visual direction, silhouette, palette overhaul, or character redesign without explicit founder approval.
+- Keep the Astronaut distinct; do not merge their visual identities.
 
-### Motion and expression
-- Idle: subtle core breathing and slow, purposeful orbital drift.
-- Wake: layers align and the core resolves into focus.
-- Listening: stable orientation with a restrained responsive light pulse.
-- Thinking: internal refraction / measured orbital realignment.
-- Researching: controlled outward scanning arcs.
-- Creating: layered structures compose and resolve with a deliberate cadence.
-- Executing: clear forward alignment, only when a real authorised action is underway.
-- Success: concise coherent light resolution; recovery: calm de-escalation and clear attention cue.
-- Respect reduced-motion settings and pause animation when hidden or off-screen.
+## 3D refinement direction
 
-## Prototype correction required
-The current Three.js implementation is a technical interaction prototype, not the selected visual direction. Its bee-like rounded body, face, antennae, limbs, and flapping wings are now considered temporary scaffolding and must not be treated as the target design. Replace that visual language in a dedicated, reviewable iteration while preserving the existing operation-state model, renderer safeguards, SVG/WebGL fallback, and accessibility behavior.
+Raise the existing bee character's production quality through careful, incremental refinement:
+- Improve 3D modelling, topology, proportions, material response, lighting, shading, and depth while preserving the established bee silhouette.
+- Refine wing translucency and articulation; wing motion must remain recognisably bee-like and be performant.
+- Improve facial expression and eye readability without losing Bii's established personality.
+- Use polished Aahana materials and colours consistently with the existing approved product identity; avoid an unapproved palette or costume change.
+- Make motion purposeful and expressive, not noisy or continuously distracting.
+
+## Interaction and motion
+
+- Idle: subtle breathing/hovering and restrained wing movement.
+- Wake: Bii becomes attentive while retaining the same bee form.
+- Listening: attentive face and subtle responsive movement.
+- Thinking: measured expression and motion cues; do not morph into another object.
+- Researching: indicate scanning/attention through restrained bee-character motion; connect only to real research lifecycle events.
+- Creating: express activity through the existing bee character; connect only to real media/task lifecycle events.
+- Executing: show only while a real authorised action is underway.
+- Success: clear, warm completion expression.
+- Recovery: calm, reassuring expression and recovery cue.
+- Respect reduced-motion settings and pause nonessential animation when hidden or off-screen.
 
 ## Acceptance gates
-1. Present front, side, back, and three-quarter views of the refined sculptural direction.
-2. Show neutral, attentive, focused, curious, success, and recovery states without cartoon facial dependence.
-3. Demonstrate idle, wake, listen, think, research, create, and execute motion studies; executing must be tied to actual authorised task events.
-4. Validate 24px / 48px / 96px readability and both light/dark environment contrast.
-5. Verify mobile GPU cost, reduced-motion behavior, WebGL context-loss fallback, cleanup, and keyboard/screen-reader labels.
-6. Check originality and avoid resemblance to recognisable third-party character IP.
-7. Obtain founder visual acceptance and independent review before production promotion.
+
+1. Founder confirms that the refined result is unmistakably the existing Bii bee character.
+2. Compare before/after front, side, back, and three-quarter views to prove identity and proportions are preserved.
+3. Demonstrate idle, wake, listen, think, research, create, execute, success, and recovery states without changing Bii's identity.
+4. Validate 24px / 48px / 96px readability, mobile GPU cost, reduced-motion behavior, WebGL context-loss fallback, cleanup, keyboard access, and screen-reader labels.
+5. Verify every displayed activity state against its real lifecycle event; never simulate research or execution.
+6. Obtain explicit founder visual acceptance and independent review before production promotion.
 
 ## Scope protections
+
 - Do not alter Astronaut assets or Student Mode layout, navigation, learning structure, prompts, routes, or data boundaries.
+- Preserve the existing Bii state model, operation ownership, renderer safeguards, and SVG/WebGL fallback while refining the bee.
 - Do not claim research, voice, creation, or execution is live until each is connected to its real lifecycle and verified end-to-end.
-- Keep the Bii PR in draft until the acceptance gates, independent review, and authenticated device QA are complete.
+- Keep the Bii PR in draft until acceptance gates, independent review, and authenticated device QA are complete.
