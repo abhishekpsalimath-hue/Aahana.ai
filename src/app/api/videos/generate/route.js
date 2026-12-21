@@ -162,10 +162,11 @@ export async function POST(request) {
     if (!response.ok || !hasCompletedVideoProviderResult(result) || typeof videoUrl !== "string") {
       const providerStatus = response.status;
       const status = providerStatus === 429 ? 429 : providerStatus >= 500 ? 503 : 502;
+      // Provider diagnostics may contain prompt or account data; log only bounded metadata.
       console.error("Aahana video provider request failed:", {
         status: providerStatus,
-        providerState: result?.state || "unknown",
-        providerError: result?.errors?.[0]?.message || "No video returned",
+        providerState: typeof result?.state === "string" ? result.state.slice(0, 32) : "unknown",
+        hasProviderErrors: Array.isArray(result?.errors) && result.errors.length > 0,
       });
       return NextResponse.json({
         error: providerStatus === 429
