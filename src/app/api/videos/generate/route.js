@@ -3,7 +3,7 @@ import { createClient } from "@/lib/supabase/server";
 import { parseVideoGenerationInput, validateVideoReferenceImage, hasCompletedVideoProviderResult, parseTrustedVideoArtifactUrl } from "@/lib/creative/video-generation.mjs";
 import { resolveVideoProvider, validateVideoProviderRequest } from "@/lib/creative/video-provider-registry.mjs";
 import { getVideoGenerationReadiness } from "@/lib/creative/video-generation-readiness.mjs";
-import { safeVideoProviderLogState } from "@/lib/creative/video-log-metadata.mjs";
+import { safeVideoProviderLogState, safeVideoErrorName } from "@/lib/creative/video-log-metadata.mjs";
 import { readBoundedRequestBody, readBoundedResponseJson } from "@/lib/http/bounded-request-body.mjs";
 import { reserveDailyAiRequest } from "@/lib/chat/ai-request-quota.mjs";
 import { persistGeneratedVideoArtifact } from "@/lib/creative/video-artifact-persistence.mjs";
@@ -32,7 +32,7 @@ export async function POST(request) {
   const apiToken = process.env.CLOUDFLARE_API_TOKEN;
 
   const contentType = request.headers.get("content-type") || "";
-  if (!/^multipart\/form-data;\s*boundary=(?:"[^"]+"|[^;]+)$/i.test(contentType)) {
+  if (!/^multipart\\/form-data;\\s*boundary=(?:"[^"]+"|[^;]+)$/i.test(contentType)) {
     return NextResponse.json({ error: "Invalid video request." }, { status: 400 });
   }
   const boundedBody = await readBoundedRequestBody(request, MAX_VIDEO_REQUEST_BYTES);
@@ -218,7 +218,7 @@ export async function POST(request) {
     if (request.signal.aborted || error?.name === "AbortError") {
       return NextResponse.json({ error: "Video generation cancelled." }, { status: 499 });
     }
-    console.error("Aahana video generation request failed:", error?.name || "unknown error");
+    console.error("Aahana video generation request failed:", safeVideoErrorName(error?.name));
     return NextResponse.json({ error: "Video generation timed out or the provider is unavailable. Please try again." }, { status: 503 });
   } finally {
     if (temporaryObjectPath) {
