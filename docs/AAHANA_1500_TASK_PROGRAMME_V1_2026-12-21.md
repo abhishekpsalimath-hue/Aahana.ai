@@ -58,7 +58,7 @@ Audit all existing learning categories and subjects, grade/curriculum coverage, 
 Ground tasks across prompt/instruction following, context and knowledge retrieval, reasoning/streaming, code generation and safe execution boundaries, image generation/editing, video generation/editing, PDF, Excel/spreadsheets, documents/files, multilingual/voice, artifact lifecycle, exports, integrations and other existing assistant/productivity capabilities. A route or UI alone is not proof of working capability.
 
 ### Aahana Flow — 150
-Ground tasks in actual workflow code and gaps: intent capture, workflow authoring, clarity, previews, validation, progress, approvals, recovery, audit, usability and execution reliability. Remains dry-run/review-request-only until separately authorized safety controls are independently proven. No unapproved external side effects.
+Ground tasks in actual workflow code and gaps: intent capture, workflow authoring, clarity, previews, validation, progress, approvals, recovery, audit, usability and execution reliability. Remains dry-run/review-request-only until its separate release gates pass. No unapproved external side effects.
 
 ### Aahana Shield — 225
 Ground tasks in actual trust boundaries and threat surfaces: authentication/session, authorization, tenant/data isolation, prompt injection and untrusted content, file/media safety, secrets, privacy, abuse, rate/cost controls, audit evidence, safe errors, recovery and regression coverage. Shield remains evidence/review-oriented. No unapproved production Auth/RLS/grant/schema/security-policy/credential changes.
@@ -92,3 +92,25 @@ No paid provider calls/spend, production migrations/schema/RLS/Auth/grant/data c
 - PR #725 is the V4 historical ledger successor and remains separate; do not overwrite its branch or records.
 - The repository contains existing work across Student Mode, assistant intent, video, files/PDF/Excel, Universe, Bii and other areas. These existing issues/PRs must be inventoried and mapped before creating duplicate task records.
 - This document is the successor programme charter and allocation schema, not the completed 1,500-task ledger.
+
+## 9. Engineering evidence checkpoint — 2026-12-21
+
+This is a point-in-time snapshot from exact GitHub PR heads. It records observed evidence only; statuses must be refreshed before any release decision.
+
+| PR | Workstream / evidence | Exact head | CI evidence | Vercel evidence | Release state / next action |
+|---|---|---|---|---|---|
+| #693 | Bii companion foundation; founder selected **premium futuristic 3D intelligence** direction. Character-direction specification is recorded on the PR branch. | `be0f60f87d3606901af216acc12b01f3fbb477d1` | Three exact-head workflows passed: creative generation #181, interactive experience lab #2598, private image upscale #586. | Success; deployment `FEMJvTpNjMeaQuvTi2kyCJDM4h3u`, READY at lookup. | Draft. Replace temporary bee-like prototype with approved sculptural direction; connect real voice/research/create/execute events; authenticated visual QA and independent review still required. |
+| #709 | Foreground planet motion. | `6c4c292a9abc31621c11f38466b40895c1b49a0f` | Interactive experience lab #2555 passed. | Failure due to Vercel build-rate-limit. | Do not promote. Wait for quota reset, obtain fresh exact-head READY preview and authenticated visual QA. |
+| #710 | Planet surface shader refinement. | `fedeeda5c3bedf1a7cf8c73f3991048ca9541f98` | Interactive experience lab #2593 passed. | Success; deployment `4r6p1LFJKmvb68yXJSTfaYhZRMas`, READY at lookup. | Open, not merged. Authenticated visual QA and independent review remain required. |
+| #724 | SSE parser now propagates consumer failures; tests cover normal push and final unterminated frame. | `2f33a9d50b97244756f29ffbbf20e5e2db358cdd` | Interactive experience lab #2592 passed. | Success; deployment `8CCabScRffyrRWXK7TaLwrDoneDS`, READY at lookup. | Draft. Review API semantics and regression coverage; authenticated chat streaming acceptance remains required. |
+| #735 | Student Mode STU-032 invalid quiz payload recovery; extracted payload classifier and regression tests. | `652eb1ec0fe78fa7014c5e133690a696e508d5da` | No workflow run returned for this exact head at lookup. | Vercel status pending at lookup; a prior head had failed build. | Draft. Wait for exact-head build result, inspect any failure logs, run full tests, preserve all Student Mode invariants, then authenticated learner acceptance. |
+| #741 | This programme charter and exact allocation arithmetic. | `fe070d7842f262a255261ca667fc12bd4acd19b3` | No workflow run returned for this exact head at lookup. | Success; deployment `BfbN17TbZuSmuLN3yhVcPSJSUTDV`, READY at lookup. | Draft. Full 1,500 record audit/instantiation and historical 500 mapping remain incomplete. |
+
+### Evidence boundaries
+- All six PRs were open and unmerged at this checkpoint; no production release is claimed.
+- All six heads shared base SHA `89f7c4419ad531bb91e70c65b220a408fc8552d8` at lookup.
+- The Vercel build-rate-limit on #709 is transient; no paid upgrade or deployment retry was initiated.
+- PR #735 head had advanced to `652eb1e` while this checkpoint was assembled. Its Vercel result was pending and no exact-head workflow run was returned; do not reuse the earlier failed deployment as the current head's result.
+- A READY preview proves deployment availability, not authenticated end-to-end product acceptance.
+- No merge, production alias promotion, paid provider call, production data/security change or worker activation was performed.
+- Assigned-task counts and implemented-task counts remain distinct. The 1,500 allocation is authorized, but the 1,500 unique grounded task records are not yet instantiated or audited.
