@@ -81,7 +81,13 @@ export function selectAutonomousWork({
   if (!candidates.length) return Object.freeze({ selected: null, reason: "no-eligible-work" });
 
   return Object.freeze({
-    selected: Object.freeze({ ...candidates[0], scheduledAt: now }),
+    selected: Object.freeze({
+      ...candidates[0],
+      scheduledAt: now,
+      status: "proposed",
+      executionStarted: false,
+      persistencePerformed: false,
+    }),
     reason: "selected",
     maxTasksPerCycle: MAX_TASKS_PER_CYCLE,
   });
