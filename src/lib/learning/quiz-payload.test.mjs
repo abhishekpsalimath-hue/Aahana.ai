@@ -82,7 +82,7 @@ test("STU-032 recovers a complete quiz after an unmatched prose brace", () => {
 
 test("STU-032 prefers a later complete quiz over an earlier malformed quiz candidate", () => {
   const payload = JSON.stringify(validQuiz());
-  const wrapped = "Broken quiz: {\\"type\\":\\"aahana_quiz_v1\\",\\"questions\\":[{\\"question\\":}]}\\nValid quiz: " + payload;
+  const wrapped = 'Broken quiz: {"type":"aahana_quiz_v1","questions":[{"question":}]}\nValid quiz: ' + payload;
   const result = inspectQuizPayload(wrapped);
   assert.equal(result.kind, "valid");
   assert.equal(result.quiz.questions.length, 10);
