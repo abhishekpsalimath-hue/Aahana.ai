@@ -32,7 +32,28 @@ test("configured planet styles resolve to their intended shader families", () =>
   assert.equal(shaderBranchFor(configuredStyle("moonF")), "ice");
 });
 
-test("the remote ocean/gas world no longer falls into the lunar regolith branch", () => {
+test("every configured planet and moon resolves to its intended shader family", () => {
+  const expected = {
+    planetA: "purple-rocky",
+    planetB: "banded-gas",
+    moon: "purple-rocky",
+    planetC: "banded-gas",
+    planetD: "terrestrial",
+    planetE: "ice",
+    planetF: "lava",
+    moonE: "ice",
+    moonC: "purple-rocky",
+    moonD: "banded-gas",
+    planetG: "desert",
+    moonF: "ice",
+    planetH: "gas-atmosphere",
+  };
+  for (const [name, family] of Object.entries(expected)) {
+    assert.equal(shaderBranchFor(configuredStyle(name)), family, name);
+  }
+});
+
+test("the remote gas world does not fall into the lunar regolith branch", () => {
   assert.match(source, /else if\(uSurfaceStyle<7(?:\.0)?\)\{\s*\/\/ Airless rocky moon/);
   assert.match(source, /else if\(uSurfaceStyle<8\.5\)\{\s*float cloud=planetFbm/);
   assert.equal(shaderBranchFor(7), "gas-atmosphere");
