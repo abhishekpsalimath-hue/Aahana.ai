@@ -74,7 +74,7 @@ export async function POST(request) {
     const imageMimeType = detectImageMimeTypeFromBase64(imageBase64);
     if (!response.ok || !imageMimeType) {
       const providerStatus = response.status;
-      const failure = classifyCloudflareImageFailure(providerStatus, result?.errors);
+      const failure = classifyCloudflareImageFailure(providerStatus, result?.errors, "editing");
       console.error("Aahana reference image edit failed:", {
         status: providerStatus,
         code: failure.code || "unknown",
