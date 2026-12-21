@@ -126,10 +126,11 @@ export async function runOwnerFencedWorkerCycle({
 
     const deadlineAt = startedAt + maxRuntimeMs;
     let lastHeartbeatAt = startedAt;
+    let leaseExpiresAt = claim.leaseExpiresAt;
     const heartbeat = async () => {
       if (controller.signal.aborted) throw controller.signal.reason || new Error("Worker cycle cancelled.");
       const at = now();
-      if (!Number.isFinite(at) || at >= deadlineAt || at >= claim.leaseExpiresAt) {
+      if (!Number.isFinite(at) || at >= deadlineAt || at >= leaseExpiresAt) {
         controller.abort(new Error("Worker runtime or lease expired."));
         throw controller.signal.reason;
       }
@@ -147,9 +148,9 @@ export async function runOwnerFencedWorkerCycle({
         throw controller.signal.reason;
       }
       version = renewed.version;
-      claim.leaseExpiresAt = renewed.leaseExpiresAt;
+      leaseExpiresAt = renewed.leaseExpiresAt;
       lastHeartbeatAt = at;
-      return Object.freeze({ version, leaseExpiresAt: claim.leaseExpiresAt });
+      return Object.freeze({ version, leaseExpiresAt });
     };
 
     const abortPromise = new Promise((_, reject) => {
@@ -168,7 +169,7 @@ export async function runOwnerFencedWorkerCycle({
     if (controller.signal.aborted) throw controller.signal.reason || new Error("Worker cycle cancelled.");
 
     const finishedAt = now();
-    if (!Number.isFinite(finishedAt) || finishedAt >= deadlineAt || finishedAt >= claim.leaseExpiresAt) {
+    if (!Number.isFinite(finishedAt) || finishedAt >= deadlineAt || finishedAt >= leaseExpiresAt) {
       controller.abort(new Error("Worker deadline or lease expired before completion."));
       throw controller.signal.reason;
     }
