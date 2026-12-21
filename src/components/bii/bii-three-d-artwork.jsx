@@ -4,8 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import * as THREE from "three";
 import styles from "./bii-companion.module.css";
 import { canAnimateBiiRenderer } from "./bii-renderer-lifecycle.mjs";
-
-const ACTIVE_STATES = new Set(["wake", "listening", "thinking", "researching", "creating", "executing", "success"]);
+import { getBiiMotionFrame } from "./bii-motion.mjs";
 
 export default function BiiThreeDArtwork({ state = "idle", fallback, reducedMotion = false }) {
   const hostRef = useRef(null);
@@ -139,27 +138,17 @@ export default function BiiThreeDArtwork({ state = "idle", fallback, reducedMoti
     const draw = (animateMotion = false) => {
       if (disposed || contextLost) return;
       const currentState = stateRef.current;
-      const active = ACTIVE_STATES.has(currentState);
-      if (animateMotion && !reducedMotionRef.current) {
-        frame += 0.016;
-        root.position.y = Math.sin(frame * (active ? 2.5 : 1.35)) * (active ? 0.075 : 0.035);
-        root.rotation.y = Math.sin(frame * 0.55) * 0.12;
-        root.rotation.z = Math.sin(frame * 0.8) * 0.025;
-        wings.forEach(({ pivot, side }) => {
-          pivot.rotation.y = side * (0.18 + Math.sin(frame * (active ? 13 : 7)) * (active ? 0.46 : 0.22));
-          pivot.rotation.z = side * (0.12 + Math.sin(frame * (active ? 13 : 7)) * 0.08);
-        });
-      }
-      if (currentState === "rest") {
-        leftEye.scale.y = rightEye.scale.y = 0.025;
-      } else {
-        leftEye.scale.y = rightEye.scale.y = 0.09;
-      }
-      if (currentState === "thinking" || currentState === "researching" || currentState === "executing") {
-        leftEye.position.y = rightEye.position.y = 0.31;
-      } else {
-        leftEye.position.y = rightEye.position.y = 0.28;
-      }
+      if (animateMotion && !reducedMotionRef.current) frame += 0.016;
+      const pose = getBiiMotionFrame(currentState, frame, { reducedMotion: reducedMotionRef.current });
+      root.position.set(pose.x, pose.y, pose.z);
+      root.rotation.set(pose.rotationX, pose.rotationY, pose.rotationZ);
+      wings.forEach(({ pivot, side }) => {
+        const flap = Math.sin(frame * pose.wingSpeed) * pose.wingAmplitude;
+        pivot.rotation.y = side * (0.12 + flap);
+        pivot.rotation.z = side * (0.08 + flap * 0.18);
+      });
+      leftEye.scale.y = rightEye.scale.y = pose.eyeScaleY;
+      leftEye.position.y = rightEye.position.y = pose.eyeY;
       renderer.render(scene, camera);
     };
     const animate = () => {
