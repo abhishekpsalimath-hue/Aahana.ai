@@ -23,7 +23,7 @@ function readDenseStringArray(value) {
     const keys = Reflect.ownKeys(value);
     for (const key of keys) {
       if (key === "length") continue;
-      if (typeof key !== "string" || !/^(0|[1-9]\\d*)$/.test(key) || Number(key) >= value.length) return null;
+      if (typeof key !== "string" || !/^(0|[1-9]\d*)$/.test(key) || Number(key) >= value.length) return null;
       const descriptor = Object.getOwnPropertyDescriptor(value, key);
       if (!descriptor || !Object.hasOwn(descriptor, "value") || typeof descriptor.value !== "string") return null;
     }
@@ -54,7 +54,8 @@ export function validateAssessmentScope(scope, now = Date.now()) {
   if (typeof scope.authorizationNote !== "string" || scope.authorizationNote.trim().length < 20 || scope.authorizationNote.length > 1000 || /[\u0000-\u001f\u007f]/.test(scope.authorizationNote)) {
     errors.push("Provide an authorization note of 20–1000 characters.");
   }
-  const suppliedAssets = readDenseStringArray(scope.assets);\n  if (!suppliedAssets || suppliedAssets.length < 1 || suppliedAssets.length > 10) {
+  const suppliedAssets = readDenseStringArray(scope.assets);
+  if (!suppliedAssets || suppliedAssets.length < 1 || suppliedAssets.length > 10) {
     errors.push("List between 1 and 10 exact hostnames.");
   }
   const assets = [];
@@ -73,8 +74,10 @@ export function validateAssessmentScope(scope, now = Date.now()) {
   if (suppliedAssets && assets.length !== suppliedAssets.length) {
     errors.push("Asset scope contains duplicate or invalid entries.");
   }
-  const expiryText = scope.expiresAt;\n  const expiresAt = typeof expiryText === "string" ? Date.parse(expiryText) : NaN;
-  if (!Number.isFinite(expiresAt) || new Date(expiresAt).toISOString() !== expiryText ||\n      !Number.isFinite(now) || expiresAt <= now || expiresAt > now + MAX_SCOPE_DAYS * 86400000) {
+  const expiryText = scope.expiresAt;
+  const expiresAt = typeof expiryText === "string" ? Date.parse(expiryText) : NaN;
+  if (!Number.isFinite(expiresAt) || new Date(expiresAt).toISOString() !== expiryText ||
+      !Number.isFinite(now) || expiresAt <= now || expiresAt > now + MAX_SCOPE_DAYS * 86400000) {
     errors.push("Authorization expiry must be in the future and within 30 days.");
   }
   return {
