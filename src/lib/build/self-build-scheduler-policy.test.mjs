@@ -92,3 +92,22 @@ test("selected autonomous work remains a proposal and never starts persistence o
   assert.equal(result.selected.executionStarted, false);
   assert.equal(result.selected.persistencePerformed, false);
 });
+
+test("ignores implausibly future-dated signals without blocking valid backlog work", () => {
+  const result = selectAutonomousWork({
+    signals: [
+      signal({ id: "future", idempotencyKey: "future", priority: 100, createdAt: 500_001 }),
+      signal({ id: "valid", idempotencyKey: "valid", priority: 70, createdAt: 40_000 }),
+    ],
+    now: 50_000,
+  });
+  assert.equal(result.selected.id, "valid");
+});
+
+test("returns no eligible work when every signal is beyond the allowed clock skew", () => {
+  const result = selectAutonomousWork({
+    signals: [signal({ createdAt: 350_001 })],
+    now: 50_000,
+  });
+  assert.deepEqual(result, { selected: null, reason: "no-eligible-work" });
+});
