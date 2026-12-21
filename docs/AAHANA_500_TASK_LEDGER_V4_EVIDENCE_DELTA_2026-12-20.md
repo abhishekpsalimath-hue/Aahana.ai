@@ -103,3 +103,12 @@ PR #715 (`fd425be3f41b01cde2d5a2c8f08f6fcd8e378ec9`) replaces full-document work
 - No authenticated learner/browser/device acceptance, independent review or production release. No paid provider call or production data/configuration change.
 - STU-032 status moves from implemented (draft PR) to CI-tested. Student Mode status: 42 proposed, 6 implemented (draft PR), 12 CI-tested. Programme status: 448 proposed, 8 implemented (draft PR), 1 implemented (main), 33 CI-tested, 0 preview-verified, 0 browser/device-verified, 10 production-released. Total remains exactly 500 unique records.
 - Next: independent review and authenticated desktop/mobile learner acceptance; do not merge or promote before all issue #564 release gates pass.
+
+
+## 2026-12-21 CI-036 saved-video Files handoff evidence refresh
+
+- PR #573 adds a saved-video handoff: after a successful persisted MP4 response, the assistant adds verified file metadata to the Files list and exposes an "Open saved file" action. Provider HTTP 402 is mapped to a safe, actionable billing-block message; no raw provider error is shown.
+- Exact head `3c45512087e8d5048c6a54b622841d02db48094d`; exact-head GitHub workflows #49975991848, #49975989783 and #49975989766 all completed successfully. Exact-head Vercel Preview `dpl_4mrfQ2D95sK3DyWTzGowcTTRYxoP` is READY with no alias error.
+- PR base `b8b03f8c8b6d786757ba54c8fd9892c4da0e4a93` predates production main `89f7c4419ad531bb91e70c65b220a408fc8552d8`. PR remains draft. Independent review, rebase/current-main reconciliation and authenticated saved-file reopen acceptance remain outstanding.
+- No provider was invoked; no paid spend or production data/configuration change occurred. Status for CI-036 moves from proposed to CI-tested, not preview-verified, browser/device-verified or production-released.
+- Creative Intelligence status: 38 proposed, 4 CI-tested, 2 production-released. Programme status after STU-032 and CI-036 evidence updates: 447 proposed, 8 implemented (draft PR), 1 implemented (main), 34 CI-tested, 0 preview-verified, 0 browser/device-verified, 10 production-released. Total remains exactly 500 unique records.
