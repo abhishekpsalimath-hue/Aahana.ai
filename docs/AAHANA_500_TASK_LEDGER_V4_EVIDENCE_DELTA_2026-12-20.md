@@ -10,7 +10,7 @@ Previous snapshots V1, V2 and V3 are preserved unchanged. The 500 stable IDs and
 
 - Exactly 500 task rows and 500 unique stable IDs.
 - Allocation: Student Mode 60; each of the other ten workstreams 44.
-- Status totals derived from task rows: 449 proposed; 7 implemented (draft PR); 1 implemented (main); 33 CI-tested; 0 preview-verified; 0 browser/device-verified; 10 production-released.
+- Status totals derived from task rows: 448 proposed; 9 implemented (draft PR); 1 implemented (main); 32 CI-tested; 0 preview-verified; 0 browser/device-verified; 10 production-released.
 - No assignment is treated as implementation, and no green build is treated as preview/device acceptance.
 
 ## CI-013 — attached-image enhancement routing: production release verified
