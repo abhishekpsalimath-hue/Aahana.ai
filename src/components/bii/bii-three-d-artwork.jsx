@@ -142,7 +142,8 @@ export default function BiiThreeDArtwork({ state = "idle", fallback, reducedMoti
       orbitB.rotation.z = 0.44 - frame * (currentState === "creating" ? 0.18 : 0.055);
       orbitC.rotation.x = 0.28 + frame * 0.035;
       satellites.forEach((satellite, index) => {
-        satellite.position.y += Math.sin(frame * 0.65 + index * 2.1) * 0.0008;
+        const baseY = [0.12, -0.08, 0.16][index];
+        satellite.position.y = baseY + Math.sin(frame * 0.65 + index * 2.1) * 0.035;
       });
       const pulse = currentState === "listening" ? 1.035 : currentState === "success" ? 1.055 : 1;
       core.scale.setScalar(pulse);
