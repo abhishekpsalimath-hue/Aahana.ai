@@ -8,30 +8,47 @@ import BiiThreeDArtwork from "./bii-three-d-artwork";
 function BiiArtwork() {
   const id = useId().replace(/:/g, "");
   return (
-    <svg className={styles.artwork} viewBox="0 0 220 220" role="img" aria-label="Bii, Aahana's luminous intelligence core">
+    <svg className={styles.artwork} viewBox="0 0 220 220" role="img" aria-label="Bii, Aahana's bee companion">
       <defs>
-        <radialGradient id={`${id}-core`} cx="34%" cy="25%" r="78%">
-          <stop offset="0" stopColor="#fffdfb"/><stop offset=".42" stopColor="#eadcf9"/><stop offset=".78" stopColor="#b994e0"/><stop offset="1" stopColor="#76539e"/>
+        <radialGradient id={`${id}-body`} cx="34%" cy="25%" r="78%">
+          <stop offset="0" stopColor="#fffdfb"/><stop offset=".48" stopColor="#eadcf9"/><stop offset="1" stopColor="#9870c5"/>
         </radialGradient>
         <linearGradient id={`${id}-gold`} x1="0" y1="0" x2="1" y2="1">
           <stop offset="0" stopColor="#fff0cf"/><stop offset=".5" stopColor="#e7c38e"/><stop offset="1" stopColor="#a97e4e"/>
         </linearGradient>
-        <radialGradient id={`${id}-aura`}><stop offset="0" stopColor="#c9a7fa" stopOpacity=".48"/><stop offset="1" stopColor="#a47ad7" stopOpacity="0"/></radialGradient>
-        <filter id={`${id}-shadow`} x="-40%" y="-40%" width="180%" height="180%"><feGaussianBlur stdDeviation="5"/></filter>
+        <linearGradient id={`${id}-wing`} x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0" stopColor="#fff" stopOpacity=".92"/><stop offset="1" stopColor="#c7a6ed" stopOpacity=".3"/>
+        </linearGradient>
+        <radialGradient id={`${id}-aura`}><stop offset="0" stopColor="#c9a7fa" stopOpacity=".32"/><stop offset="1" stopColor="#a47ad7" stopOpacity="0"/></radialGradient>
       </defs>
-      <circle cx="110" cy="110" r="91" fill={`url(#${id}-aura)`} filter={`url(#${id}-shadow)`}/>
-      <g fill="none" strokeLinecap="round">
-        <ellipse cx="110" cy="110" rx="83" ry="38" stroke={`url(#${id}-gold)`} strokeWidth="2.2" transform="rotate(-31 110 110)"/>
-        <ellipse cx="110" cy="110" rx="88" ry="43" stroke="#c7a6ed" strokeWidth="1.5" opacity=".85" transform="rotate(54 110 110)"/>
-        <ellipse cx="110" cy="110" rx="72" ry="31" stroke="#fff4df" strokeWidth="1.2" opacity=".72" transform="rotate(82 110 110)"/>
+      <circle cx="110" cy="112" r="96" fill={`url(#${id}-aura)`}/>
+      <g fill={`url(#${id}-wing)`} stroke="#e8dcff" strokeWidth="1.5" opacity=".92">
+        <ellipse cx="93" cy="54" rx="24" ry="43" transform="rotate(-32 93 54)"/>
+        <ellipse cx="129" cy="53" rx="23" ry="42" transform="rotate(31 129 53)"/>
       </g>
-      <circle cx="110" cy="110" r="51" fill={`url(#${id}-core)`} stroke="#fff5e8" strokeWidth="2"/>
-      <circle cx="110" cy="110" r="35" fill="none" stroke="#fff" strokeOpacity=".52" strokeWidth="1.2"/>
-      <path d="M85 101 Q94 73 121 79 Q144 84 146 107" fill="none" stroke="#fff" strokeWidth="5" strokeLinecap="round" opacity=".7"/>
-      <circle cx="110" cy="110" r="10" fill="#fff8ed" opacity=".9"/>
-      <circle cx="45" cy="73" r="5" fill={`url(#${id}-gold)`}/>
-      <circle cx="177" cy="142" r="4.5" fill="#e5d4fb"/>
-      <circle cx="143" cy="34" r="3" fill="#fff2d8"/>
+      <g fill="none" stroke="#d8c3f2" strokeWidth="1" opacity=".8">
+        <path d="M91 27 Q105 48 104 76"/><path d="M128 26 Q115 48 116 76"/>
+      </g>
+      <g fill="none" stroke={`url(#${id}-gold)`} strokeWidth="3" strokeLinecap="round">
+        <path d="M91 69 Q76 34 64 36"/><path d="M111 67 Q129 31 145 38"/>
+      </g>
+      <g fill={`url(#${id}-gold)`}><circle cx="64" cy="36" r="4.5"/><circle cx="145" cy="38" r="4.5"/></g>
+      <ellipse cx="139" cy="126" rx="48" ry="29" fill={`url(#${id}-gold)`} transform="rotate(-8 139 126)"/>
+      <path d="M123 99 Q132 126 123 151" fill="none" stroke="#49304f" strokeWidth="9" strokeLinecap="round"/>
+      <path d="M151 100 Q160 125 151 151" fill="none" stroke="#49304f" strokeWidth="8" strokeLinecap="round"/>
+      <path d="M179 125 L194 129 L180 135 Z" fill="#e8c99a"/>
+      <ellipse cx="92" cy="119" rx="30" ry="31" fill={`url(#${id}-body)`} stroke="#fff5e8" strokeWidth="1.5"/>
+      <ellipse cx="75" cy="112" rx="4.5" ry="7" fill="#49304f"/>
+      <ellipse cx="97" cy="112" rx="4.5" ry="7" fill="#49304f"/>
+      <circle cx="74" cy="109" r="1.8" fill="#fff"/><circle cx="96" cy="109" r="1.8" fill="#fff"/>
+      <path d="M80 130 Q87 138 95 130" fill="none" stroke="#49304f" strokeWidth="2.2" strokeLinecap="round"/>
+      <g fill="none" stroke="#49304f" strokeWidth="2.4" strokeLinecap="round">
+        <path d="M91 144 Q87 160 77 166"/><path d="M108 145 Q108 160 102 168"/>
+        <path d="M128 149 Q133 163 128 171"/><path d="M91 144 Q91 158 92 165"/>
+      </g>
+      <g fill="none" stroke="#e8c99a" strokeWidth="1.2" opacity=".8">
+        <path d="M93 119 Q139 89 175 112"/><path d="M110 123 Q145 99 174 120"/>
+      </g>
     </svg>
   );
 }
