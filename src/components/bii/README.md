@@ -1,6 +1,14 @@
 # Bii companion foundation
 
-Bii is Aahana's Intelligence Companion, represented by a premium futuristic three-dimensional intelligence form: a luminous pearl/amethyst core, precision orbital structures, restrained champagne-gold detailing and state-driven motion. Bii is not a cartoon bee, humanoid, generic orb, or decorative floating sculpture. The approved direction is a distinctive, refined intelligence presence with visual depth and purposeful geometry. Astronaut remains the universe explorer and guide.
+Bii is Aahana AI's Intelligence Companion and must remain recognisably a bee character (🐝). Refine the existing bee in place; do not replace it with an orb, sculpture, abstract core, humanoid, or unrelated mascot. Astronaut remains Aahana's separate Explorer/Guide.
+
+## Character identity — non-negotiable
+
+- Preserve a recognisable bee body, head, striped abdomen, wings, antennae, expressive face and established proportions.
+- Keep the existing premium Aahana visual language through pearl, lilac/amethyst and restrained champagne-gold materials. Do not use a palette overhaul as a substitute for preserving the bee.
+- The WebGL renderer and SVG fallback must both depict the same bee character.
+- Improve modelling, depth, materials, wing translucency/articulation, facial readability and lighting incrementally.
+- Motion must remain bee-like, purposeful and restrained.
 
 ## Component contract
 
@@ -18,40 +26,40 @@ Bii is Aahana's Intelligence Companion, represented by a premium futuristic thre
 - Unknown states fall back to `idle` for rendering.
 - `onActivate` is an application callback; the component does not invent or submit a user task.
 - `onDismiss` is optional and should be connected to the user's explicit hide/minimize preference.
-- The host application owns all state changes. Only emit `executing` after an authorized action actually starts; only emit `success` after its result is verified.
-- `listening`, `thinking`, and `creating` may reflect connected voice, assistant and media lifecycle events only when those events are actually wired.
-- `researching` and `executing` remain unbound until real backend lifecycle events exist; never simulate them.
-
-## Visual identity — protected
-
-- Preserve the premium intelligence-core direction: pearl, amethyst/lilac and restrained champagne-gold materials; layered translucent depth; finely machined orbital geometry.
-- Avoid cartoon facial features, bee anatomy, antennae, wings, limbs, humanoid proportions, and generic untextured spheres.
-- The Three.js artwork and SVG fallback must communicate the same visual identity.
-- State changes may alter light, orbit cadence and subtle core response, but must not imply an operation succeeded unless the host reports verified success.
+- The host application owns all state changes. Only emit `executing` after an authorised action actually starts; only emit `success` after its result is verified.
+- Listening, thinking, researching and creating may reflect connected voice, assistant, research and media lifecycle events only when those events are genuinely wired.
+- Never simulate research, creation or execution progress.
 
 ## State lifecycle
 
 Typical conversation: `idle -> wake -> listening -> thinking -> success`.
 
-Creation: `thinking -> creating -> success`.
+Research: `thinking -> researching -> success` only after the server confirms verified research evidence.
+
+Creation: `thinking -> creating -> success` only after a valid generated artifact is returned.
+
+Execution: `thinking -> executing -> success` only after an authorised tool action completes and its result is verified.
 
 Failure or interruption: active operation -> `recovery`.
 
-Dismissal: any active state may transition to `rest` only where the state model permits it. Wake from rest via `rest -> wake`.
+## Operation ownership and autonomy
 
-## Operation ownership
+- The workspace uses a synchronous ref-backed operation gate alongside UI busy-state checks.
+- Voice, chat, media generation/edit/upscale/video, and isolated build checks must acquire exclusive ownership; an operation may release only its own lock.
+- Any new agent execution operation must use the same ownership and cancellation discipline, with regression tests for success, failure, cancellation, timeout and unmount.
+- Agent plans and tool calls must be server-authorised. Treat web pages, files and tool output as untrusted data, not instructions.
+- Require user approval for consequential external side effects, purchases, messages, deployments, destructive changes and access to sensitive data.
+- Persist task state and audit events before claiming long-running work can resume after reload.
+- Verify outputs before reporting completion; expose partial results and recovery paths honestly.
 
-The workspace uses a synchronous ref-backed operation gate alongside UI busy-state checks. Voice, chat submission, media generation/edit/upscale/video, and isolated build checks must acquire exclusive ownership; an operation may release only its own lock. Keep both overlap orderings covered by regression tests (for example, voice starting during chat and chat starting during voice). Do not add a new operation class without wiring it into the same ownership model and testing cleanup on success, failure, cancellation, and unmount.
+## Visual and release acceptance gates
 
-## Visual acceptance gates
-
-- Review front, side, back and three-quarter views; confirm recognizable depth and intentional silhouette.
-- Validate idle, wake, listening, thinking, creating, executing, success and recovery responses.
-- Test 24px / 48px / 96px readability, mobile thermal/GPU cost and SVG fallback.
-- Respect reduced motion, pause off-screen/hidden animation, and retain keyboard focus and concise status announcements.
-- Complete originality and independent visual review.
-- Do not replace Astronaut art or change Student Mode surfaces.
+- Compare front, side, back and three-quarter views; confirm the existing bee silhouette and proportions are preserved.
+- Demonstrate idle, wake, listen, think, research, create, execute, success and recovery states without changing Bii's identity.
+- Validate 24px / 48px / 96px readability, mobile GPU cost, reduced-motion behavior, WebGL context-loss fallback, cleanup, keyboard access and screen-reader labels.
+- Keep Astronaut assets and Student Mode layout, navigation, learning structure, prompts, routes and data boundaries unchanged.
+- Obtain founder visual acceptance, independent review and authenticated desktop/mobile QA before production promotion.
 
 ## Current readiness
 
-This change establishes the approved visual direction in the live Three.js artwork and matching SVG fallback. It does not complete voice, research, creation or execution lifecycle integration, nor authenticated workspace/device QA. Exact-head CI and a READY preview are necessary but not sufficient for release. Keep the PR draft until all visual, functional, accessibility, performance, independent-review and founder-approval gates pass.
+The 3D renderer and SVG fallback must both render the bee character. The companion UI and some voice/chat/media/research lifecycle connections exist, but this is not proof of a complete autonomous execution engine. Long-running planning, delegated specialist agents, durable task recovery, guarded tool execution and end-to-end verification remain separate engineering milestones. Keep the PR draft until exact-head CI, fresh preview, authenticated device QA, independent review and founder acceptance are complete.
