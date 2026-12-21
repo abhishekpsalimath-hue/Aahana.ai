@@ -3,7 +3,8 @@ import assert from "node:assert/strict";
 import {
   AAHANA_TASK_HANDLER_IDS,
   getAahanaTaskHandler,
-  runAahanaTaskHandler,\n  verifyAahanaTaskHandlerOutput,
+  runAahanaTaskHandler,
+  verifyAahanaTaskHandlerOutput,
 } from "./task-handler-registry.mjs";
 
 test("exposes only explicit read-only handler identifiers", () => {
