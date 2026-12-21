@@ -76,7 +76,8 @@ export default function BiiThreeDArtwork({ state = "idle", fallback, reducedMoti
 
     // A compact faceted pearl intelligence core: no face, limbs, wings or mascot anatomy.
     const core = addMesh(root, new THREE.IcosahedronGeometry(0.78, 2), pearl, [0, 0, 0.05]);
-    core.scale.set(0.92, 1.04, 0.78);
+    const coreBaseScale = new THREE.Vector3(0.92, 1.04, 0.78);
+    core.scale.copy(coreBaseScale);
     const innerCore = addMesh(root, new THREE.IcosahedronGeometry(0.43, 1), inner, [0, 0, 0.16]);
     innerCore.scale.set(0.88, 1.08, 0.72);
     const opticalLens = addMesh(root, new THREE.SphereGeometry(0.27, 32, 24), lilacGlass, [0, 0, 0.68]);
@@ -154,7 +155,7 @@ export default function BiiThreeDArtwork({ state = "idle", fallback, reducedMoti
       });
       orbitA.rotation.y = 0.92 + Math.sin(elapsed * 0.28) * activity * 0.22;
       orbitB.rotation.x = 0.22 + Math.cos(elapsed * 0.24) * activity * 0.18;
-      core.scale.setScalar(1 + Math.sin(elapsed * 1.3) * (currentState === "listening" ? 0.012 : 0.006));
+      core.scale.copy(coreBaseScale).multiplyScalar(1 + Math.sin(elapsed * 1.3) * (currentState === "listening" ? 0.012 : 0.006));
       innerCore.rotation.y = elapsed * (currentState === "researching" ? 0.42 : 0.16);
       innerCore.rotation.x = Math.sin(elapsed * 0.5) * 0.08;
       coreLight.intensity = currentState === "success" ? 3.4 : currentState === "recovery" ? 1.5 : 2.4;
