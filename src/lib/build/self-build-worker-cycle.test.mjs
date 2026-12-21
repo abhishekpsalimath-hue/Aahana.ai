@@ -104,7 +104,7 @@ test("rejects an already expired or overlong lease before execution", async () =
   assert.equal(store.calls.filter(([name]) => name === "release").length, 1);
 });
 
-test("rejects arbitrary proposal URLs and releases a task before execution can be committed", async () => {
+test("rejects arbitrary proposal URLs and retains the lease while executor work may still unwind", async () => {
   const store = makeStore();
   await assert.rejects(runOwnerFencedWorkerCycle({
     store, ownerId: "owner-1", workerId: "worker-1",
