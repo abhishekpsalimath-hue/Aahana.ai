@@ -92,3 +92,14 @@ PR #715 (`fd425be3f41b01cde2d5a2c8f08f6fcd8e378ec9`) replaces full-document work
 - Universe: 42 proposed, 1 implemented (draft PR), 0 CI-tested on the current candidate.
 - Programme total: 448 proposed; 9 implemented (draft PR); 1 implemented (main); 32 CI-tested; 0 preview-verified; 0 browser/device-verified; 10 production-released. Exactly 500 stable records remain; no ID or historical ledger was removed.
 - These are assignment-state counts, not 500 completed tasks. READY previews do not substitute for CI or authenticated visual acceptance.
+
+
+## 2026-12-21 STU-032 exact-head evidence refresh
+
+- PR #735 remains an open draft; latest branch head is `91c39a17c3ac7df030300e12ddfd91e702d9fbe3`.
+- Added balanced top-level JSON extraction to tolerate unrelated braces in surrounding prose and escaped quote/brace characters inside JSON strings. Added regression tests for both cases. Student Mode's existing protected layout, navigation, learning structure, prompts, routes and data boundaries were not changed.
+- Exact-head Vercel Preview `dpl_HFT5R8oUPj3CSU5gouz72eQQhH8G` is READY with no alias error. Build logs confirm `npm run build` ran `npm test && next build`: 813 tests passed, 0 failed; Next.js compiled and deployment completed.
+- No GitHub Actions run was returned for this SHA. Record as CI-tested based on exact-head Vercel test/build evidence; do not claim a GitHub Actions pass.
+- No authenticated learner/browser/device acceptance, independent review or production release. No paid provider call or production data/configuration change.
+- STU-032 status moves from implemented (draft PR) to CI-tested. Student Mode status: 42 proposed, 6 implemented (draft PR), 12 CI-tested. Programme status: 448 proposed, 8 implemented (draft PR), 1 implemented (main), 33 CI-tested, 0 preview-verified, 0 browser/device-verified, 10 production-released. Total remains exactly 500 unique records.
+- Next: independent review and authenticated desktop/mobile learner acceptance; do not merge or promote before all issue #564 release gates pass.
