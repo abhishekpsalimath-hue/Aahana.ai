@@ -227,9 +227,17 @@ test("persists a bounded verified result atomically with task completion", async
   });
   assert.deepEqual(completed.record.task.result, result);
   assert.equal(Object.isFrozen(completed.record.task.result), true);
-  await assert.rejects(repository.transition({
-    ownerId: "owner-1", taskId: "task-1", expectedRevision: completed.record.revision,
-    event: "fail", now: 140, result: { forged: true },
+  const secondRepository = createOrchestrationTaskRepository(makeAdapter());
+  await secondRepository.enqueue(makeTask({ taskId: "task-2", idempotencyKey: "idempotency-2", actionScope: "read-only" }));
+  const secondClaim = await secondRepository.claimNext({
+    ownerId: "owner-1", workerId: "worker-2", workstream: "core-assistant",
+    now: 210, leaseExpiresAt: 300,
+  });
+  await assert.rejects(secondRepository.transition({
+    ownerId: "owner-1", taskId: "task-2", expectedRevision: secondClaim.revision,
+    event: "checkpoint", now: 220,
+    checkpoint: { checkpointId: "cp-invalid-result", summary: "No result on checkpoint", evidenceRef: "report://task/task-2" },
+    result: { forged: true },
   }), /only be persisted with completion/);
 });
 
