@@ -71,3 +71,19 @@ test("STU-032 respects escaped quotes and braces inside JSON strings", () => {
   assert.equal(result.kind, "valid");
   assert.match(result.quiz.questions[0].question, /\{x\}/);
 });
+
+test("STU-032 recovers a complete quiz after an unmatched prose brace", () => {
+  const payload = JSON.stringify(validQuiz());
+  const wrapped = "A note starts an example {without closing it. The complete quiz follows:\\n" + payload;
+  const result = inspectQuizPayload(wrapped);
+  assert.equal(result.kind, "valid");
+  assert.equal(result.quiz.questions.length, 10);
+});
+
+test("STU-032 prefers a later complete quiz over an earlier malformed quiz candidate", () => {
+  const payload = JSON.stringify(validQuiz());
+  const wrapped = "Broken quiz: {\\"type\\":\\"aahana_quiz_v1\\",\\"questions\\":[{\\"question\\":}]}\\nValid quiz: " + payload;
+  const result = inspectQuizPayload(wrapped);
+  assert.equal(result.kind, "valid");
+  assert.equal(result.quiz.questions.length, 10);
+});
