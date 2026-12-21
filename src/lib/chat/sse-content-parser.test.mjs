@@ -88,9 +88,9 @@ test("propagates consumer failures from the final unterminated frame during fini
 test("parses lone-CR line endings and CRLF split across chunks", () => {
   const output = [];
   const parser = createSseContentParser((delta) => output.push(delta));
-  parser.push('data: {"choices":[{"delta":{"content":"A"}}]}\\r');
-  parser.push('\\ndata: {"choices":[{"delta":{"content":"B"}}]}\\r\\r');
-  parser.push('data: {"choices":[{"delta":{"content":"C"}}]}\\r\\r');
+  parser.push('data: {"choices":[{"delta":{"content":"A"}}]}\r');
+  parser.push('\ndata: {"choices":[{"delta":{"content":"B"}}]}\r\r');
+  parser.push('data: {"choices":[{"delta":{"content":"C"}}]}\r\r');
   parser.finish();
   assert.deepEqual(output, ["A", "B", "C"]);
 });
