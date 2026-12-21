@@ -74,8 +74,8 @@ test("V4 task-row status totals are reconciled to the 500-record allocation", ()
   const totals = new Map();
   for (const record of records) totals.set(record.status, (totals.get(record.status) || 0) + 1);
   assert.deepEqual(Object.fromEntries([...totals].sort()), {
-    "CI-tested": 32,
-    "implemented (draft PR)": 9,
+    "CI-tested": 33,
+    "implemented (draft PR)": 8,
     "implemented (main)": 1,
     "production-released": 10,
     proposed: 448,
@@ -133,8 +133,8 @@ test("Student Mode retains 60 protected records and no invented visual redesign"
   const student = records.filter((record) => record.workstream === "Student Mode");
   assert.equal(student.length, 60);
   assert.equal(student.filter((record) => record.status === "proposed").length, 42);
-  assert.equal(student.filter((record) => record.status === "implemented (draft PR)").length, 7);
-  assert.equal(student.filter((record) => record.status === "CI-tested").length, 11);
+  assert.equal(student.filter((record) => record.status === "implemented (draft PR)").length, 6);
+  assert.equal(student.filter((record) => record.status === "CI-tested").length, 12);
   assert.match(ledger, /existing protected layouts, navigation, learning structure, prompts, routes, data boundaries and behaviour/i);
 });
 
