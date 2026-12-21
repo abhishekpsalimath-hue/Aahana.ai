@@ -117,3 +117,22 @@ test("fails closed when the persisted scheduler checkpoint is implausibly ahead 
     signals: [signal()], now: 100_000, lastCycleAt: 400_001,
   }), /beyond the allowed clock skew/);
 });
+
+test("accepts a signal exactly at the five-minute future clock-skew boundary", () => {
+  const result = selectAutonomousWork({
+    signals: [signal({ id: "boundary", idempotencyKey: "boundary", createdAt: 350_000 })],
+    now: 50_000,
+  });
+  assert.equal(result.reason, "selected");
+  assert.equal(result.selected.id, "boundary");
+});
+
+test("does not classify a checkpoint exactly at the future clock-skew boundary as invalid", () => {
+  const result = selectAutonomousWork({
+    signals: [signal()],
+    now: 100_000,
+    lastCycleAt: 400_000,
+    minIntervalMs: 60_000,
+  });
+  assert.equal(result.reason, "cadence-not-due");
+});
