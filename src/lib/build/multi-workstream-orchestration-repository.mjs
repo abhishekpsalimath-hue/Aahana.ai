@@ -270,7 +270,7 @@ export function createOrchestrationTaskRepository(adapter) {
         occurredAt: now,
         revision: nextRecord.revision,
       });
-      const result = await adapter.compareAndSwap({
+      const compareAndSwapResult = await adapter.compareAndSwap({
         ownerId, taskId, expectedRevision, nextRecord, auditEvent,
       });
       if (!result || typeof result.updated !== "boolean") {
