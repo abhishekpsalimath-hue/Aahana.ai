@@ -1,6 +1,6 @@
 # Bii companion foundation
 
-Bii is Aahana's Intelligence Companion and must remain the existing bee character (🐝). Astronaut remains the universe explorer and guide. The Bii component is mounted in the assistant workspace behind a dismissible companion surface; this does not make the feature production-approved.
+Bii is Aahana's Intelligence Companion, represented by a premium futuristic three-dimensional intelligence form: a luminous pearl/amethyst core, precision orbital structures, restrained champagne-gold detailing and state-driven motion. Bii is not a cartoon bee, humanoid, generic orb, or decorative floating sculpture. The approved direction is a distinctive, refined intelligence presence with visual depth and purposeful geometry. Astronaut remains the universe explorer and guide.
 
 ## Component contract
 
@@ -19,15 +19,15 @@ Bii is Aahana's Intelligence Companion and must remain the existing bee characte
 - `onActivate` is an application callback; the component does not invent or submit a user task.
 - `onDismiss` is optional and should be connected to the user's explicit hide/minimize preference.
 - The host application owns all state changes. Only emit `executing` after an authorized action actually starts; only emit `success` after its result is verified.
-- `listening`, `thinking`, and `creating` are connected to browser speech, assistant request, and image/video lifecycle events respectively.
+- `listening`, `thinking`, and `creating` may reflect connected voice, assistant and media lifecycle events only when those events are actually wired.
 - `researching` and `executing` remain unbound until real backend lifecycle events exist; never simulate them.
 
-## Bii identity — protected
+## Visual identity — protected
 
-- Bii remains a bee character: preserve the bee body, wings, antennae, expressive face/eyes, and established proportions.
-- Refine the existing bee in place; do not replace it with an orb, sculpture, abstract core, humanoid, or unrelated mascot.
-- Do not remove or abstract away the features that make Bii recognisably a bee.
-- Do not change the character's identity, silhouette, or established visual direction without explicit founder approval.
+- Preserve the premium intelligence-core direction: pearl, amethyst/lilac and restrained champagne-gold materials; layered translucent depth; finely machined orbital geometry.
+- Avoid cartoon facial features, bee anatomy, antennae, wings, limbs, humanoid proportions, and generic untextured spheres.
+- The Three.js artwork and SVG fallback must communicate the same visual identity.
+- State changes may alter light, orbit cadence and subtle core response, but must not imply an operation succeeded unless the host reports verified success.
 
 ## State lifecycle
 
@@ -41,28 +41,17 @@ Dismissal: any active state may transition to `rest` only where the state model 
 
 ## Operation ownership
 
-The workspace uses a synchronous ref-backed operation gate alongside UI busy-state checks. Voice, chat submission, media generation/editing/upscale/video, and isolated build checks must acquire exclusive ownership; an operation may release only its own lock. Keep both overlap orderings covered by regression tests (for example, voice starting during chat and chat starting during voice). Do not add a new operation class without wiring it into the same ownership model and testing cleanup on success, failure, cancellation, and unmount.
+The workspace uses a synchronous ref-backed operation gate alongside UI busy-state checks. Voice, chat submission, media generation/edit/upscale/video, and isolated build checks must acquire exclusive ownership; an operation may release only its own lock. Keep both overlap orderings covered by regression tests (for example, voice starting during chat and chat starting during voice). Do not add a new operation class without wiring it into the same ownership model and testing cleanup on success, failure, cancellation, and unmount.
 
-## 3D bee refinement
+## Visual acceptance gates
 
-The current Three.js implementation is the starting point for Bii's 3D bee character. Refine its existing bee anatomy, proportions, face, antennae, body, wings, materials, lighting, and motion without changing the character identity. The SVG fallback must continue to represent the same bee character when WebGL cannot initialize or its context is lost.
-
-Before visual approval:
-- compare front, side, back and three-quarter views against the existing bee to confirm identity and proportions are preserved;
-- refine wing articulation, facial readability, body materials, lighting and shading incrementally;
-- validate idle, wake, listen, think, create, execute, success and recovery motion;
-- test 24px / 48px / 96px readability, mobile thermal/GPU cost and WebGL fallback;
-- complete originality review;
-- do not replace Astronaut art or change Student Mode surfaces.
-
-## Accessibility and performance
-
-- Keep keyboard activation and visible focus.
-- Keep the status announcement concise.
-- Respect `prefers-reduced-motion`.
-- Keep the character dismissible and outside critical controls.
-- Pause nonessential animation when hidden or off-screen.
+- Review front, side, back and three-quarter views; confirm recognizable depth and intentional silhouette.
+- Validate idle, wake, listening, thinking, creating, executing, success and recovery responses.
+- Test 24px / 48px / 96px readability, mobile thermal/GPU cost and SVG fallback.
+- Respect reduced motion, pause off-screen/hidden animation, and retain keyboard focus and concise status announcements.
+- Complete originality and independent visual review.
+- Do not replace Astronaut art or change Student Mode surfaces.
 
 ## Current readiness
 
-The Bii foundation includes a mounted Three.js 3D bee prototype, a 2D fallback, and operation-ownership regression coverage. Exact-head CI and a READY preview are necessary but not sufficient for release. Authenticated end-to-end workspace/device QA, independent review, and founder approval of the refined bee character remain outstanding. This work is not production release approval; do not merge or promote until those gates are complete.
+This change establishes the approved visual direction in the live Three.js artwork and matching SVG fallback. It does not complete voice, research, creation or execution lifecycle integration, nor authenticated workspace/device QA. Exact-head CI and a READY preview are necessary but not sufficient for release. Keep the PR draft until all visual, functional, accessibility, performance, independent-review and founder-approval gates pass.
