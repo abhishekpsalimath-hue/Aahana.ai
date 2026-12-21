@@ -7,7 +7,7 @@ import "./learning-studio.css";
 import AnimatedLesson, { AnimatedVisual, readMotionLesson } from "./animated-lesson";
 import { learningCategories, allLearningSubjects } from "@/lib/learning/learning-catalog";
 import { summarizeLearningProgress } from "@/lib/learning/learner-progress-policy.mjs";
-import { validateQuizPack } from "@/lib/learning/quiz-bank-policy.mjs";
+import { inspectQuizPayload } from "@/lib/learning/quiz-payload.mjs";
 const Interactive3DWorld = dynamic(() => import("./interactive-3d-world"), { ssr: false, loading: () => <div role="status">Preparing interactive 3D learning…</div> });
 
 const subjects = allLearningSubjects;
@@ -34,22 +34,6 @@ const gradeBands = [
   ["adult", "Independent learner"],
   ["not-sure", "Help me choose my level"],
 ];
-
-function readQuizPayload(content) {
-  if (typeof content !== "string") return null;
-  const cleaned = content.trim().replace(/^\s*```(?:json)?\s*/i, "").replace(/\s*```$/, "");
-  try {
-    return validateQuizPack(JSON.parse(cleaned));
-  } catch {
-    return null;
-  }
-}
-
-function looksLikeIncompleteQuizPayload(content) {
-  if (typeof content !== "string") return false;
-  const cleaned = content.trim().replace(/^\s*```(?:json)?\s*/i, "");
-  return cleaned.startsWith("{") && (/"questions"/i.test(cleaned) || /"type"\s*:\s*"aahana_quiz_v1"/i.test(cleaned));
-}
 
 function InteractiveQuiz({ quiz, profile, memoryEnabled, onSaveProgress }) {
   const [answers, setAnswers] = useState({});
@@ -474,38 +458,39 @@ export default function LearningStudio({ userEmail = "" }) {
         {messages.length > 0 && <div className="learning-conversation" aria-live="polite">
           {messages.map((item, index) => {
             const messageMode = item.learningMode || learningMode;
+            const quizPayload = item.role === "assistant" && messageMode === "play" ? inspectQuizPayload(item.content) : null;
             return <article className={item.role === "user" ? "learning-message learner" : "learning-message tutor"} key={index}>
               <small>{item.role === "user" ? "YOU" : "AAHANA"}</small>
-              {item.content ? (messageMode === "play" && item.role === "assistant" && readQuizPayload(item.content)
+              {item.content ? (quizPayload?.kind === "valid"
                 ? <InteractiveQuiz
-                    quiz={readQuizPayload(item.content)}
+                    quiz={quizPayload.quiz}
                     profile={item.profile || { gradeBand, subject, curriculum, language }}
                     memoryEnabled={learningMemory.enabled}
                     onSaveProgress={saveQuizProgress}
                   />
                 : item.role === "assistant" && busy && index === messages.length - 1
                   ? <div className="learning-thinking"><i /><i /><i /> {messageMode === "play" ? "Building your quiz" : "Building your interactive lesson"}</div>
-                  : item.role === "assistant" && messageMode === "play" && looksLikeIncompleteQuizPayload(item.content)
+                  : quizPayload?.kind === "invalid"
                     ? <div className="learning-quiz-feedback encouraging" role="status">
                         <strong>I couldn’t build a complete quiz this time.</strong>
                         <p>Your quiz needs at least 10 valid questions. Nothing incomplete will be shown as a finished quiz.</p>
                         <button type="button" disabled={busy} onClick={() => {
                           const previousQuestion = messages.slice(0, index).reverse().find((message) => message.role === "user")?.content;
-                          if (previousQuestion) startLearning(null, `Regenerate a complete Play & Solve quiz for this exact topic: ${previousQuestion}. The previous response was incomplete. Return exactly 10 complete, distinct questions in the required aahana_quiz_v1 JSON format. Include four distinct options, one correct answer, a concise explanation, one hint and a relevant visual for every question. Do not return a partial quiz.`, false, item.profile || { gradeBand, subject, curriculum, language, learningMode: messageMode });
+                          if (previousQuestion) startLearning(null, "Regenerate a complete Play & Solve quiz for this exact topic: " + previousQuestion + ". The previous response was incomplete. Return exactly 10 complete, distinct questions in the required aahana_quiz_v1 JSON format. Include four distinct options, one correct answer, a concise explanation, one hint and a relevant visual for every question. Do not return a partial quiz.", false, item.profile || { gradeBand, subject, curriculum, language, learningMode: messageMode });
                         }}>Try generating the quiz again</button>
                       </div>
-                  : item.role === "assistant" && messageMode !== "play"
-                    ? <AnimatedLesson
-                        content={item.content}
-                        topic={messages.slice(0, index).reverse().find((message) => message.role === "user")?.content || ""}
-                        memoryEnabled={learningMemory.enabled}
-                        onSaveJourney={(journey) => saveLearningJourney(journey, item.profile)}
-                        onRetry={() => {
-                          const previousQuestion = messages.slice(0, index).reverse().find((message) => message.role === "user")?.content;
-                          if (previousQuestion) startLearning(null, previousQuestion, false, item.profile || { gradeBand, subject, curriculum, language, learningMode: messageMode });
-                        }}
-                      />
-                    : <p>{item.content}</p>) : <div className="learning-thinking"><i /><i /><i /> Preparing your lesson</div>}
+                    : item.role === "assistant" && messageMode !== "play"
+                      ? <AnimatedLesson
+                          content={item.content}
+                          topic={messages.slice(0, index).reverse().find((message) => message.role === "user")?.content || ""}
+                          memoryEnabled={learningMemory.enabled}
+                          onSaveJourney={(journey) => saveLearningJourney(journey, item.profile)}
+                          onRetry={() => {
+                            const previousQuestion = messages.slice(0, index).reverse().find((message) => message.role === "user")?.content;
+                            if (previousQuestion) startLearning(null, previousQuestion, false, item.profile || { gradeBand, subject, curriculum, language, learningMode: messageMode });
+                          }}
+                        />
+                      : <p>{item.content}</p>) : <div className="learning-thinking"><i /><i /><i /> Preparing your lesson</div>}
             </article>;
           })}
         </div>}
