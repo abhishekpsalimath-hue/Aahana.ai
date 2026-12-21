@@ -166,7 +166,7 @@ export function createOrchestrationTaskRepository(adapter) {
 
     async transition({
       ownerId: ownerInput, taskId: taskInput, expectedRevision, event, now,
-      checkpoint = null, ownerDecision = null,
+      checkpoint = null, ownerDecision = null, result = null,
     } = {}) {
       const ownerId = requireId(ownerInput, "Owner id");
       const taskId = requireId(taskInput, "Task id");
@@ -226,6 +226,7 @@ export function createOrchestrationTaskRepository(adapter) {
       } else if (event === "complete") {
         next.state = "completed";
         next.lease = null;
+        if (result !== null) next.result = result;
       } else if (event === "fail") {
         next.state = "failed";
         next.lease = null;
@@ -244,6 +245,7 @@ export function createOrchestrationTaskRepository(adapter) {
         throw new Error("This event must be handled by the atomic claim operation or is not supported.");
       }
 
+      if (result !== null && event !== "complete") throw new Error("Task results may only be persisted with completion.");
       const validatedNext = validateOrchestrationTaskRecord(next);
       if (validatedNext.ownerId !== current.task.ownerId ||
           validatedNext.taskId !== current.task.taskId ||
