@@ -40,3 +40,12 @@ test("does not split a line for small PDF baseline rounding differences", () => 
   ];
   assert.equal(joinPdfTextItems(items), "Gross margin");
 });
+
+test("preserves line boundaries carried by empty PDF.js text items", () => {
+  const items = [
+    { str: "Section heading", transform: [1, 0, 0, 1, 10, 700] },
+    { str: "", transform: [1, 0, 0, 1, 10, 680], hasEOL: true },
+    { str: "First paragraph", transform: [1, 0, 0, 1, 10, 660] },
+  ];
+  assert.equal(joinPdfTextItems(items), "Section heading\\nFirst paragraph");
+});
