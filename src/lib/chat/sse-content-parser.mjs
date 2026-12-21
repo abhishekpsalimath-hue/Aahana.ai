@@ -64,8 +64,18 @@ export function createSseContentParser(onDelta, { maxEventChars = 256_000 } = {}
         if (chunk.charCodeAt(0) === 0xfeff) chunk = chunk.slice(1);
       }
       buffer += chunk;
-      const lines = buffer.split("\n");
-      buffer = lines.pop() ?? "";
+      let lineStart = 0;
+      for (let index = 0; index < buffer.length; index += 1) {
+        const character = buffer[index];
+        if (character !== "\\n" && character !== "\\r") continue;
+        // A CR at the end of a chunk may be the first half of CRLF.
+        if (character === "\\r" && index === buffer.length - 1) break;
+        const line = buffer.slice(lineStart, index);
+        if (character === "\\r" && buffer[index + 1] === "\\n") index += 1;
+        lineStart = index + 1;
+        handleLine(line);
+      }
+      buffer = buffer.slice(lineStart);
       if (buffer.length > maxEventChars + 6) {
         closed = true;
         buffer = "";
@@ -73,7 +83,6 @@ export function createSseContentParser(onDelta, { maxEventChars = 256_000 } = {}
         eventChars = 0;
         throw new RangeError("The SSE event exceeds the configured size limit.");
       }
-      for (const line of lines) handleLine(line.replace(/\r$/, ""));
     },
     finish() {
       if (closed) return;
