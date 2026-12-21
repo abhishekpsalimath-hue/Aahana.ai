@@ -1,5 +1,5 @@
 import { timingSafeEqual } from "node:crypto";
-import { runAahanaTaskHandler } from "./task-handler-registry.mjs";
+import { runAahanaTaskHandler, verifyAahanaTaskHandlerOutput } from "./task-handler-registry.mjs";
 
 const MAX_LEASE_MS = 5 * 60 * 1000;
 const HANDLER_BY_TITLE = new Map([
@@ -88,10 +88,13 @@ export async function runAahanaWorkerCycle({
       ? { date: new Date(now).toISOString().slice(0, 10), now }
       : {};
     const output = runAahanaTaskHandler({ handlerId, input: handlerInput });
+    if (!verifyAahanaTaskHandlerOutput({ handlerId, output })) {
+      throw new Error("Task handler output failed its registered verification contract.");
+    }
     const checkpoint = {
       checkpointId: (workerId + ":" + task.taskId + ":" + claimed.revision).slice(0, 100),
       summary: "Verified read-only handler " + handlerId,
-      evidenceRef: "test://aahana/worker/" + handlerId.replaceAll(".", "/"),
+      evidenceRef: "report://aahana-agent-task/" + task.taskId + "/" + (workerId + ":" + task.taskId + ":" + claimed.revision).replaceAll(":", "-"),
     };
     const checkpointed = await repository.transition({
       ownerId, taskId: task.taskId, expectedRevision: claimed.revision,
@@ -102,7 +105,7 @@ export async function runAahanaWorkerCycle({
     failureAt = now + 3;
     const completed = await repository.transition({
       ownerId, taskId: task.taskId, expectedRevision: checkpointed.record.revision,
-      event: "complete", now: now + 2,
+      event: "complete", now: now + 2, result: output,
     });
     if (completed.status !== "updated") throw new Error("Worker completion revision conflict.");
     return Object.freeze({
