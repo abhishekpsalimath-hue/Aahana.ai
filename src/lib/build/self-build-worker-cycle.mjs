@@ -33,7 +33,10 @@ function validateClaim(claim, ownerId, startedAt, leaseMs) {
   if (!Number.isFinite(task.approvedAt) || task.approvedAt < 0) {
     throw new Error("The worker requires explicit owner approval.");
   }
-  requiredText(task.approvedBy, "task.approvedBy", 160);
+  const approvedBy = requiredText(task.approvedBy, "task.approvedBy", 160);
+  if (approvedBy !== ownerId || task.approvedAt > startedAt) {
+    throw new Error("The task approval must be attributable to this owner and predate the worker claim.");
+  }
   requiredText(claim.leaseToken, "claim.leaseToken", 500);
   if (!Number.isSafeInteger(claim.version) || claim.version < 0 ||
       !Number.isFinite(claim.leaseExpiresAt) ||
@@ -98,7 +101,7 @@ export async function runOwnerFencedWorkerCycle({
       !Number.isInteger(leaseMs) || leaseMs < 1000 || leaseMs > MAX_LEASE_MS) {
     throw new RangeError("Worker runtime and lease must remain within configured bounds.");
   }
-  if (signal && typeof signal.addEventListener !== "function") {
+  if (signal && (typeof signal.addEventListener !== "function" || typeof signal.removeEventListener !== "function")) {
     throw new TypeError("signal must be an AbortSignal when provided.");
   }
 
