@@ -246,6 +246,7 @@ export function createOrchestrationTaskRepository(adapter) {
       }
 
       if (taskResult !== null && event !== "complete") throw new Error("Task results may only be persisted with completion.");
+      if (event === "complete" && taskResult === null) throw new Error("A verified task result is required before completion.");
       const validatedNext = validateOrchestrationTaskRecord(next);
       if (validatedNext.ownerId !== current.task.ownerId ||
           validatedNext.taskId !== current.task.taskId ||
