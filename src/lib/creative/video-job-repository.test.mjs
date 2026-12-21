@@ -166,3 +166,25 @@ test("allows valid retry and terminal transitions through canonical lifecycle he
   assert.equal(retried.record.job.state, "queued");
   assert.equal(retried.record.job.attempt, 1);
 });
+
+test("rejects an adapter that acknowledges a write but returns a divergent persisted snapshot", async () => {
+  const adapter = makeAdapter();
+  const compareAndSwap = adapter.compareAndSwap.bind(adapter);
+  adapter.compareAndSwap = async (input) => {
+    const result = await compareAndSwap(input);
+    if (!result.updated) return result;
+    return {
+      updated: true,
+      record: {
+        revision: result.record.revision,
+        job: { ...result.record.job, progress: 37 },
+      },
+    };
+  };
+  const repository = createVideoJobRepository(adapter);
+  await repository.createOrGet(makeJob());
+  await assert.rejects(repository.transition({
+    ownerId: "owner-1", jobId: "video-job-1", expectedRevision: 1,
+    apply: (job) => startVideoJob(job, 110),
+  }), /exact expected revision and job snapshot/);
+});
