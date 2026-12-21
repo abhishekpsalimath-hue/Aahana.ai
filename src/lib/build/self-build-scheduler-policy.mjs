@@ -69,6 +69,9 @@ export function selectAutonomousWork({
       !Number.isInteger(minIntervalMs) || minIntervalMs < 60_000 || minIntervalMs > 24 * 60 * 60 * 1000) {
     throw new RangeError("Invalid scheduler clock or cadence.");
   }
+  if (lastCycleAt !== null && lastCycleAt > now + MAX_FUTURE_CLOCK_SKEW_MS) {
+    throw new RangeError("Last scheduler cycle time is beyond the allowed clock skew.");
+  }
   const knownKeys = new Set([...openIdempotencyKeys, ...completedIdempotencyKeys].map((key) =>
     boundedText(key, "idempotency key", 180)));
   if (activeTaskCount > 0) return Object.freeze({ selected: null, reason: "active-task" });
