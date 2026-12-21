@@ -107,15 +107,16 @@ test("UN-022 current-main candidate is implemented but not CI-tested or visually
   assert.match(record.nextAction, /Android/i);
 });
 
-test("STU-032 records current invalid-quiz recovery implementation and READY preview", () => {
+test("STU-032 records exact-head test/build evidence and READY preview", () => {
   const record = records.find((item) => item.id === "STU-032");
   assert.ok(record);
-  assert.equal(record.status, "implemented (draft PR)");
+  assert.equal(record.status, "CI-tested");
   assert.ok(record.branchCommit.includes("PR #735"));
-  assert.ok(record.branchCommit.includes("2d340649849b4d86ca4c14ece4e32c1ca1492c99"));
-  assert.match(record.evidence, /dpl_2mKKDLsCJEAiP7D3oDBfKQHWmBmV/);
+  assert.ok(record.branchCommit.includes("91c39a17c3ac7df030300e12ddfd91e702d9fbe3"));
+  assert.match(record.evidence, /dpl_HFT5R8oUPj3CSU5gouz72eQQhH8G/);
+  assert.match(record.evidence, /813 tests passed/i);
   assert.match(record.evidence, /READY/i);
-  assert.match(record.blocker, /Exact-head CI\/test\/build/i);
+  assert.match(record.blocker, /independent review and authenticated learner/i);
   assert.match(record.nextAction, /authenticated desktop and mobile/i);
 });
 
