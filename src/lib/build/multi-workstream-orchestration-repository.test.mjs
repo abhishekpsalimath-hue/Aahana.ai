@@ -205,6 +205,32 @@ test("records checkpoints, requests owner review, verifies owner and completes d
   });
   assert.equal(completed.record.task.state, "completed");
   assert.equal(completed.record.revision, 6);
+  assert.equal(completed.record.task.result, null);
+});
+
+test("persists a bounded verified result atomically with task completion", async () => {
+  const repository = createOrchestrationTaskRepository(makeAdapter());
+  await repository.enqueue(makeTask({ actionScope: "read-only" }));
+  const claimed = await repository.claimNext({
+    ownerId: "owner-1", workerId: "worker-1", workstream: "core-assistant",
+    now: 110, leaseExpiresAt: 200,
+  });
+  const checkpointed = await repository.transition({
+    ownerId: "owner-1", taskId: "task-1", expectedRevision: claimed.revision,
+    event: "checkpoint", now: 120,
+    checkpoint: { checkpointId: "cp-result", summary: "Output verified", evidenceRef: "report://task/task-1" },
+  });
+  const result = { handlerId: "agent.inventory", verified: true, items: [{ id: "one" }] };
+  const completed = await repository.transition({
+    ownerId: "owner-1", taskId: "task-1", expectedRevision: checkpointed.record.revision,
+    event: "complete", now: 130, result,
+  });
+  assert.deepEqual(completed.record.task.result, result);
+  assert.equal(Object.isFrozen(completed.record.task.result), true);
+  await assert.rejects(repository.transition({
+    ownerId: "owner-1", taskId: "task-1", expectedRevision: completed.record.revision,
+    event: "fail", now: 140, result: { forged: true },
+  }), /only be persisted with completion/);
 });
 
 test("requires checkpoint evidence before completion and owner approval for draft changes", async () => {
