@@ -1,4 +1,4 @@
-const DEFAULT_FAILURE = Object.freeze({ status: 502, code: "IMAGE_PROVIDER_FAILURE", message: "Aahana could not generate that image. Please try again." });
+const DEFAULT_FAILURE = Object.freeze({ status: 502, code: "IMAGE_PROVIDER_FAILURE", message: "Aahana could not complete this image request. Please try again." });
 
 export function classifyCloudflareImageFailure(status, errors = []) {
   // Providers may return several diagnostics; do not miss a prompt rejection
