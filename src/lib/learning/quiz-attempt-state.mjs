@@ -37,3 +37,16 @@ export function summarizeQuizAttempts(questions, answers, attempts) {
   }
   return Object.freeze({ score, firstTryCorrect, reviewIndices: Object.freeze(reviewIndices) });
 }
+
+
+export function createQuizRestartState() {
+  return {
+    answers: {},
+    selectedOptions: {},
+    attempts: {},
+    outcomes: [],
+    currentIndex: 0,
+    savingProgress: false,
+    progressSaved: false,
+  };
+}
