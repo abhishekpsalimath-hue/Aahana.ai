@@ -1,6 +1,6 @@
 import { validateQuizPack } from "./quiz-bank-policy.mjs";
 
-const QUIZ_MARKER = /"questions"\\s*:|"type"\\s*:\\s*"aahana_quiz_v1"/gi;
+const QUIZ_MARKER = /"questions"\s*:|"type"\s*:\s*"aahana_quiz_v1"/gi;
 
 function findQuizMarkers(content) {
   const positions = [];
@@ -33,7 +33,7 @@ function extractCandidates(content) {
     const character = content[index];
     if (inString) {
       if (escaped) escaped = false;
-      else if (character === "\\\\") escaped = true;
+      else if (character === "\\") escaped = true;
       else if (character === '"') inString = false;
       continue;
     }
@@ -58,13 +58,9 @@ function extractCandidates(content) {
   return candidates;
 }
 
-/**
- * Classify model output before it reaches the interactive Student Mode quiz.
- * Only a fully parsed and schema-valid Aahana quiz is eligible for playback.
- */
 export function inspectQuizPayload(content) {
   if (typeof content !== "string" || !content.trim()) return { kind: "text", quiz: null };
-  const cleaned = content.trim().replace(/^\\s*```(?:json)?\\s*/i, "").replace(/\\s*```$/, "").trim();
+  const cleaned = content.trim().replace(/^\s*\x60{3}(?:json)?\s*/i, "").replace(/\s*\x60{3}$/, "").trim();
   let invalidQuizCandidate = false;
   for (const candidate of extractCandidates(cleaned)) {
     try {
