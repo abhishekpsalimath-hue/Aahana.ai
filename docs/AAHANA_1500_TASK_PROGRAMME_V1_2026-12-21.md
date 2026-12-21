@@ -114,3 +114,16 @@ This is a point-in-time snapshot from exact GitHub PR heads. It records observed
 - A READY preview proves deployment availability, not authenticated end-to-end product acceptance.
 - No merge, production alias promotion, paid provider call, production data/security change or worker activation was performed.
 - Assigned-task counts and implemented-task counts remain distinct. The 1,500 allocation is authorized, but the 1,500 unique grounded task records are not yet instantiated or audited.
+
+## 10. Historical 500-ledger structural audit — 2026-12-21
+
+The V4 canonical ledger on the separate historical PR #725 branch was read directly at commit `bc84d7d4768f702612b44ab4972c14aa3927fa7e`, file `docs/AAHANA_500_TASK_MASTER_LEDGER_V4_2026-12-20.md` (blob `5d4f0ecdb379680bc1f630d757380e7212a7583e`).
+
+- Parsed canonical task rows: **500**.
+- Unique historical stable IDs: **500** (no duplicate IDs in the parsed rows).
+- Historical allocation: Student Mode 60; ten other workstreams × 44 = 440; total 500.
+- Historical workstream row counts: Student Mode 60; Core Assistant 44; Files and documents 44; Creative Intelligence 44; Multilingual and voice 44; Aahana self-build 44; Assistance Experience 44; Universe 44; Sign-in and Account 44; Aahana Flow 44; Aahana Shield 44.
+- The V4 ledger reports status totals of 448 proposed, 9 implemented in draft PRs, 1 implemented on main, 32 CI-tested, 0 preview-verified, 0 browser/device-verified, and 10 production-released. These are the ledger's recorded classifications, not a fresh independent revalidation of every underlying deployment.
+- Historical stable IDs are preserved as legacy IDs and are not reused as new V1 namespaces.
+
+**Migration limitation:** this is a structural count/uniqueness audit only. It does not yet map every one of the 500 task descriptions to one of the five successor programmes, independently verify each task's evidence/status, or establish the 1,500 unique grounded assignments. Do not count this structural audit as completion of the migration.
