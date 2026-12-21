@@ -58,3 +58,20 @@ test("the remote gas world does not fall into the lunar regolith branch", () => 
   assert.match(source, /else if\(uSurfaceStyle<8\.5\)\{\s*float cloud=planetFbm/);
   assert.equal(shaderBranchFor(7), "gas-atmosphere");
 });
+
+
+test("planet surface shader preserves every exact style boundary", () => {
+  const boundaries = [
+    [0.5, "banded-gas"],
+    [1.5, "ice"],
+    [2.5, "lava"],
+    [3.5, "desert"],
+    [4.5, "terrestrial"],
+    [6.5, "lunar"],
+    [7.0, "gas-atmosphere"],
+    [8.5, "ocean"],
+  ];
+  for (const [style, expected] of boundaries) {
+    assert.equal(shaderBranchFor(style), expected, `style boundary ${style}`);
+  }
+});
