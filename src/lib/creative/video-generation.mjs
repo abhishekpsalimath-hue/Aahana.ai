@@ -97,8 +97,8 @@ export function parseTrustedVideoArtifactUrl(value) {
       (url.port && url.port !== "443") || url.hash ||
       !url.pathname.toLowerCase().endsWith(".mp4")) return null;
   const host = url.hostname.toLowerCase();
-  const trusted = TRUSTED_VIDEO_HOSTS.some((domain) =>
-    host === domain || host.endsWith("." + domain)
-  );
+  // These are exact provider artifact hosts, not a registrable-domain
+  // allowlist. A nested hostname must not inherit trust from a suffix match.
+  const trusted = TRUSTED_VIDEO_HOSTS.includes(host);
   return trusted ? url : null;
 }
