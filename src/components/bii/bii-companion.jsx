@@ -19,78 +19,50 @@ const expressions = {
 };
 
 function BiiArtwork({ state }) {
-  const face = expressions[state] || expressions.idle;
   const gradientId = useId().replace(/:/g, "");
-  const plumId = `${gradientId}-plum`;
-  const pearlId = `${gradientId}-pearl`;
-  const wingId = `${gradientId}-wing`;
-  const goldId = `${gradientId}-gold`;
-  const shadowId = `${gradientId}-shadow`;
+  const pearlId = gradientId + "-pearl";
+  const glassId = gradientId + "-glass";
+  const violetId = gradientId + "-violet";
+  const goldId = gradientId + "-gold";
+  const glowId = gradientId + "-glow";
   return (
-    <svg className={styles.artwork} viewBox="0 0 220 220" role="img" aria-label="Bii, Aahana's friendly bee-inspired companion">
+    <svg className={styles.artwork} viewBox="0 0 220 220" role="img" aria-label={"Bii, Aahana's sculptural intelligence companion, " + state}>
       <defs>
-        <linearGradient id={plumId} x1="0" y1="0" x2="1" y2="1">
-          <stop offset="0" stopColor="#9b78c2"/><stop offset=".55" stopColor="#69458f"/><stop offset="1" stopColor="#4c306c"/>
+        <linearGradient id={pearlId} x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0" stopColor="#fffaff"/><stop offset=".55" stopColor="#f3efff"/><stop offset="1" stopColor="#c9b6e8"/>
         </linearGradient>
-        <linearGradient id={pearlId} x1="0" y1="0" x2=".8" y2="1">
-          <stop offset="0" stopColor="#fffdf8"/><stop offset="1" stopColor="#f1dfcc"/>
+        <linearGradient id={glassId} x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0" stopColor="#fffaff" stopOpacity=".92"/><stop offset=".55" stopColor="#cdb5eb" stopOpacity=".58"/><stop offset="1" stopColor="#8f5cff" stopOpacity=".18"/>
         </linearGradient>
-        <linearGradient id={wingId} x1="0" y1="0" x2="1" y2="1">
-          <stop offset="0" stopColor="#fffaff" stopOpacity=".92"/><stop offset=".55" stopColor="#d9c3f2" stopOpacity=".68"/><stop offset="1" stopColor="#a98bd0" stopOpacity=".32"/>
+        <linearGradient id={violetId} x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0" stopColor="#cdb5eb"/><stop offset="1" stopColor="#8f5cff"/>
         </linearGradient>
         <linearGradient id={goldId} x1="0" y1="0" x2="1" y2="1">
-          <stop offset="0" stopColor="#f7dfb0"/><stop offset="1" stopColor="#c69c63"/>
+          <stop offset="0" stopColor="#fff0ce"/><stop offset="1" stopColor="#c99e62"/>
         </linearGradient>
-        <filter id={shadowId} x="-30%" y="-30%" width="160%" height="170%">
-          <feGaussianBlur in="SourceAlpha" stdDeviation="3"/><feOffset dy="3"/><feComponentTransfer><feFuncA type="linear" slope=".18"/></feComponentTransfer><feMerge><feMergeNode/><feMergeNode in="SourceGraphic"/></feMerge>
+        <filter id={glowId} x="-50%" y="-50%" width="200%" height="200%">
+          <feGaussianBlur stdDeviation="5" result="blur"/><feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
         </filter>
       </defs>
-      {/* Delicate translucent wings sit behind the body, not beside the face like headphones. */}
-      <g stroke="#d9c6ee" strokeWidth="1.4" fill={`url(#${wingId})`}>
-        <path d="M78 105 C42 66 15 73 21 112 C25 139 52 149 83 128 C92 121 91 113 78 105Z"/>
-        <path d="M142 105 C178 66 205 73 199 112 C195 139 168 149 137 128 C128 121 129 113 142 105Z"/>
-        <path d="M79 119 C43 116 31 145 54 161 C70 172 91 153 91 132Z" opacity=".78"/>
-        <path d="M141 119 C177 116 189 145 166 161 C150 172 129 153 129 132Z" opacity=".78"/>
+      <g fill="none" stroke={"url(#" + goldId + ")"} strokeWidth="1.7" opacity=".92">
+        <ellipse cx="110" cy="110" rx="82" ry="43" transform="rotate(-31 110 110)"/>
+        <ellipse cx="110" cy="110" rx="78" ry="48" transform="rotate(58 110 110)" stroke="#a98bd0" strokeWidth="1.2"/>
       </g>
-      <g fill="none" stroke="#c4a9df" strokeWidth="1" opacity=".7">
-        <path d="M79 112 Q51 104 30 89 M78 118 Q52 126 42 143 M141 112 Q169 104 190 89 M142 118 Q168 126 178 143"/>
+      <g fill={"url(#" + glassId + ")"} stroke="#d8c6ef" strokeWidth="1.5">
+        <path d="M110 102 C82 77 75 42 108 22 C139 47 137 78 110 102Z"/>
+        <path d="M110 102 C137 76 172 73 192 105 C165 135 136 130 110 102Z" opacity=".86"/>
+        <path d="M110 102 C136 131 133 165 109 195 C78 168 83 135 110 102Z" opacity=".78"/>
       </g>
-      {/* Small antennae with warm pearl tips. */}
-      <g fill="none" stroke="#76558f" strokeWidth="4" strokeLinecap="round">
-        <path d="M88 47 Q78 20 66 18"/><path d="M132 47 Q142 20 154 18"/>
+      <g fill="none" stroke="#fffaff" strokeWidth="1" opacity=".72">
+        <path d="M110 27 Q119 62 110 101"/><path d="M187 106 Q150 115 112 103"/><path d="M109 190 Q102 149 109 104"/>
       </g>
-      <g fill={`url(#${goldId})`} stroke="#fff0ce" strokeWidth="1.5"><circle cx="65" cy="17" r="6"/><circle cx="155" cy="17" r="6"/></g>
-      {/* Rounded plum hood and large soft pearl face. */}
-      <g filter={`url(#${shadowId})`}>
-        <path d="M51 89 C51 48 79 34 110 34 C141 34 169 48 169 89 L166 119 C163 143 143 157 110 157 C77 157 57 143 54 119Z" fill={`url(#${plumId})`} stroke="#d7b98d" strokeWidth="2"/>
-        <path d="M62 91 C62 58 82 48 110 48 C138 48 158 58 158 91 L156 115 C153 133 137 144 110 144 C83 144 67 133 64 115Z" fill={`url(#${pearlId})`} stroke="#f4e2ca" strokeWidth="1.4"/>
-      </g>
-      {/* Expression: gentle, boyish, simple and warm. */}
-      {face.eyes === "happy" ? (
-        <g fill="none" stroke="#493653" strokeWidth="4" strokeLinecap="round"><path d="M83 91 Q91 81 99 91"/><path d="M121 91 Q129 81 137 91"/></g>
-      ) : face.eyes === "closed" ? (
-        <g fill="none" stroke="#493653" strokeWidth="3.5" strokeLinecap="round"><path d="M83 91 Q91 96 99 91"/><path d="M121 91 Q129 96 137 91"/></g>
-      ) : face.eyes === "thinking" ? (
-        <g fill="#493653"><ellipse cx="91" cy="91" rx="4" ry="6"/><ellipse cx="130" cy="91" rx="4" ry="6"/></g>
-      ) : face.eyes === "focused" ? (
-        <g fill="#493653"><ellipse cx="91" cy="91" rx="3.5" ry="5"/><ellipse cx="130" cy="91" rx="3.5" ry="5"/></g>
-      ) : (
-        <g fill="#493653"><ellipse cx="91" cy="91" rx="4" ry="6"/><ellipse cx="130" cy="91" rx="4" ry="6"/></g>
-      )}
-      <path d={face.smile === "wide" ? "M99 111 Q110 124 121 111" : "M102 111 Q110 119 118 111"} fill="none" stroke="#9a6d79" strokeWidth="2.5" strokeLinecap="round"/>
-      <ellipse cx="76" cy="108" rx="7" ry="4" fill="#e9b7b0" opacity=".28"/><ellipse cx="144" cy="108" rx="7" ry="4" fill="#e9b7b0" opacity=".28"/>
-      {/* Small body with restrained bee-like banding. */}
-      <path d="M78 148 Q110 160 142 148 L151 177 Q148 195 110 198 Q72 195 69 177Z" fill={`url(#${plumId})`} stroke="#d7b98d" strokeWidth="1.8"/>
-      <path d="M73 165 Q110 178 147 165 L149 176 Q110 190 71 176Z" fill="#e8c98b" opacity=".9"/>
-      {/* Signature neck cloth with A emblem. */}
-      <path d="M89 144 Q110 152 131 144 L127 169 Q110 181 93 169Z" fill="#805da3" stroke="#e8c98b" strokeWidth="1.8"/>
-      <path d="M110 151 L118 166 H114 L112 162 H107 L105 166 H101Z" fill="#fff0ce"/>
-      {/* Tiny arms and feet: organic, not robotic. */}
-      <g stroke="#684a83" strokeWidth="5" strokeLinecap="round" fill="none"><path d="M75 163 Q61 171 58 181"/><path d="M145 163 Q159 171 162 181"/><path d="M91 194 L86 204"/><path d="M129 194 L134 204"/></g>
-      <g fill={`url(#${goldId})`}><ellipse cx="84" cy="206" rx="7" ry="3.5"/><ellipse cx="136" cy="206" rx="7" ry="3.5"/></g>
-      {/* Small side A badge, integrated into the hood. */}
-      <circle cx="159" cy="91" r="10" fill="#76539a" stroke="#e8c98b" strokeWidth="1.5"/>
-      <text x="159" y="95" textAnchor="middle" fontSize="10" fontWeight="700" fill="#fff0ce">A</text>
+      <path d="M110 62 L151 91 L137 143 L84 151 L65 103Z" fill={"url(#" + pearlId + ")"} stroke="#fffaff" strokeWidth="2"/>
+      <path d="M110 73 L139 96 L130 133 L91 139 L77 105Z" fill={"url(#" + violetId + ")"} opacity=".18"/>
+      <circle cx="110" cy="108" r="17" fill={"url(#" + violetId + ")"} filter={"url(#" + glowId + ")"}/>
+      <circle cx="110" cy="108" r="8" fill="#fffaff" opacity=".92"/>
+      <circle cx="110" cy="108" r="29" fill="none" stroke={"url(#" + goldId + ")"} strokeWidth="1.6" opacity=".9"/>
+      <circle cx="166" cy="67" r="4.5" fill={"url(#" + goldId + ")"}/>
+      <circle cx="54" cy="149" r="3.5" fill="#cdb5eb"/>
     </svg>
   );
 }
