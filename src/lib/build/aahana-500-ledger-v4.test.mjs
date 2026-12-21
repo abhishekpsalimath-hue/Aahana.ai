@@ -132,8 +132,8 @@ test("UN-022 uses the current-main mobile-wash candidate and exact READY preview
 test("Student Mode retains 60 protected records and no invented visual redesign", () => {
   const student = records.filter((record) => record.workstream === "Student Mode");
   assert.equal(student.length, 60);
-  assert.equal(student.filter((record) => record.status === "proposed").length, 43);
-  assert.equal(student.filter((record) => record.status === "implemented (draft PR)").length, 6);
+  assert.equal(student.filter((record) => record.status === "proposed").length, 42);
+  assert.equal(student.filter((record) => record.status === "implemented (draft PR)").length, 7);
   assert.equal(student.filter((record) => record.status === "CI-tested").length, 11);
   assert.match(ledger, /existing protected layouts, navigation, learning structure, prompts, routes, data boundaries and behaviour/i);
 });
