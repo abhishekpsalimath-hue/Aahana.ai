@@ -198,3 +198,5 @@ test("accepts only HTTPS MP4 artifacts from documented video-provider output hos
     assert.equal(parseTrustedVideoArtifactUrl(value), null, String(value));
   }
 });
+  assert.equal(parseTrustedVideoArtifactUrl("https://attacker.vidgen.x.ai/video.mp4"), null);
+  assert.equal(parseTrustedVideoArtifactUrl("https://sub.examples.aig.cloudflare.com/video.mp4"), null);
