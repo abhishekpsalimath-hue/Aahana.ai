@@ -201,7 +201,7 @@ test("records checkpoints, requests owner review, verifies owner and completes d
   assert.equal(approved.record.task.ownerApproval.approved, true);
   const completed = await repository.transition({
     ownerId: "owner-1", taskId: "task-1", expectedRevision: approved.record.revision,
-    event: "complete", now: 160,
+    event: "complete", now: 160, result: { verified: true, summary: "Owner-approved draft completed." },
   });
   assert.equal(completed.record.task.state, "completed");
   assert.equal(completed.record.revision, 6);
@@ -223,7 +223,7 @@ test("persists a bounded verified result atomically with task completion", async
   const result = { handlerId: "agent.inventory", verified: true, items: [{ id: "one" }] };
   const completed = await repository.transition({
     ownerId: "owner-1", taskId: "task-1", expectedRevision: checkpointed.record.revision,
-    event: "complete", now: 130, result,
+    event: "complete", now: 130, result: { verified: true, summary: "Tests passed." }, result,
   });
   assert.deepEqual(completed.record.task.result, result);
   assert.equal(Object.isFrozen(completed.record.task.result), true);
