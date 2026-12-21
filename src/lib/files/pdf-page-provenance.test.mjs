@@ -47,5 +47,5 @@ test("preserves line boundaries carried by empty PDF.js text items", () => {
     { str: "", transform: [1, 0, 0, 1, 10, 680], hasEOL: true },
     { str: "First paragraph", transform: [1, 0, 0, 1, 10, 660] },
   ];
-  assert.equal(joinPdfTextItems(items), "Section heading\\nFirst paragraph");
+  assert.equal(joinPdfTextItems(items), "Section heading\nFirst paragraph");
 });
