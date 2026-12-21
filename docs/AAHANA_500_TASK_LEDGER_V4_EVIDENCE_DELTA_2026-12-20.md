@@ -89,6 +89,6 @@ PR #715 (`fd425be3f41b01cde2d5a2c8f08f6fcd8e378ec9`) replaces full-document work
 ### Reconciled V4 status totals
 
 - Student Mode: 42 proposed, 7 implemented (draft PR), 11 CI-tested.
-- Universe: 41 proposed, 1 implemented (draft PR), 0 CI-tested on the current candidate.
-- Programme total: 447 proposed; 9 implemented (draft PR); 1 implemented (main); 31 CI-tested; 0 preview-verified; 0 browser/device-verified; 10 production-released. Exactly 500 stable records remain; no ID or historical ledger was removed.
+- Universe: 42 proposed, 1 implemented (draft PR), 0 CI-tested on the current candidate.
+- Programme total: 448 proposed; 9 implemented (draft PR); 1 implemented (main); 32 CI-tested; 0 preview-verified; 0 browser/device-verified; 10 production-released. Exactly 500 stable records remain; no ID or historical ledger was removed.
 - These are assignment-state counts, not 500 completed tasks. READY previews do not substitute for CI or authenticated visual acceptance.
