@@ -60,6 +60,41 @@ const handlers = new Map([
   })],
 ]);
 
+/**
+ * Verify the complete output envelope before a worker marks a task complete.
+ * This validates known handler result shapes rather than trusting a status flag.
+ */
+export function verifyAahanaTaskHandlerOutput({ handlerId, output } = {}) {
+  const handler = handlers.get(handlerId);
+  if (!handler || !output || typeof output !== "object" || Array.isArray(output)) return false;
+  if (output.handlerId !== handlerId || output.workstream !== handler.workstream ||
+      output.actionScope !== "read-only" || output.sideEffectsPerformed !== false ||
+      !Number.isSafeInteger(output.outputBytes) || output.outputBytes < 1 ||
+      !output.result || typeof output.result !== "object" || Array.isArray(output.result)) return false;
+  let serialized;
+  try { serialized = JSON.stringify(output.result); } catch { return false; }
+  if (typeof serialized !== "string" || Buffer.byteLength(serialized, "utf8") !== output.outputBytes ||
+      output.outputBytes > MAX_OUTPUT_BYTES) return false;
+
+  if (handlerId === "agent.daily-backlog.prepare") {
+    const result = output.result;
+    return result.status === "proposal-ready" &&
+      result.executionStarted === false && result.persistencePerformed === false &&
+      result.ownerApprovalRequired === true &&
+      result.batch?.proposedToday === 50 && result.batch?.tasks?.length === 50 &&
+      result.batch?.executionStarted === false && result.batch?.persistencePerformed === false;
+  }
+  if (handlerId === "agent.workstream.inventory") {
+    return output.result.status === "inventory-ready" &&
+      output.result.executionStarted === false &&
+      Array.isArray(output.result.workstreams) &&
+      output.result.workstreams.length === AAHANA_WORKSTREAM_REGISTRY.filter((entry) => entry.id !== "student-mode").length &&
+      !output.result.workstreams.some((entry) => entry.id === "student-mode") &&
+      output.result.excludedWorkstreams?.includes("student-mode") === true;
+  }
+  return false;
+}
+
 export const AAHANA_TASK_HANDLER_IDS = freeze([...handlers.keys()]);
 
 /** Return only metadata for a registered handler; unknown IDs fail closed. */
