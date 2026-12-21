@@ -63,3 +63,14 @@ Failure or interruption: active operation -> `recovery`.
 ## Current readiness
 
 The 3D renderer and SVG fallback must both render the bee character. The companion UI and some voice/chat/media/research lifecycle connections exist, but this is not proof of a complete autonomous execution engine. Long-running planning, delegated specialist agents, durable task recovery, guarded tool execution and end-to-end verification remain separate engineering milestones. Keep the PR draft until exact-head CI, fresh preview, authenticated device QA, independent review and founder acceptance are complete.
+
+
+## Autonomous-agent foundation added
+
+The companion foundation now includes two pure, testable contracts:
+
+- `validateBiiAgentPlan` bounds model-produced plans to 1–12 steps, known specialist/capability/risk values, bounded instructions and success criteria, unique step IDs, valid dependencies and an acyclic dependency graph. Unknown fields are rejected.
+- Approval requirements are derived from trusted capability/risk policy. External messages, publishing, purchases, deletion, account changes and sensitive/destructive actions cannot be marked as harmless read-only work.
+- `BII_AGENT_TASK_STATES` defines queued, planning, awaiting approval, executing, verifying, paused, completed, failed and cancelled states with explicit allowed transitions. Completed and cancelled are terminal; failed tasks may be retried through planning.
+
+These modules are guardrails and state contracts only. They do not yet create durable task records, invoke specialist agents, execute browser/computer tools, or resume work after reload. The existing `/api/chat` endpoint still provides a bounded model response/research flow rather than a long-running autonomous agent. Do not expose these contracts as completed autonomy until persistent orchestration, server-side tool adapters, approval UI, audit events, cancellation/timeouts and end-to-end verification are implemented and tested.
