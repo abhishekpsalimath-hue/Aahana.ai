@@ -10,5 +10,14 @@ export function safeVideoProviderLogState(value) {
 
 /** Keep exception metadata useful without logging arbitrary error-controlled names. */
 export function safeVideoErrorName(value) {
-  return typeof value === "string" && SAFE_ERROR_NAMES.has(value) ? value : "OtherError";
+  let name = value;
+  if (value !== null && typeof value === "object") {
+    try { name = value.name; } catch { return "OtherError"; }
+  }
+  return typeof name === "string" && SAFE_ERROR_NAMES.has(name) ? name : "OtherError";
+}
+
+/** Read an arbitrary thrown value without allowing a hostile name getter to escape. */
+export function isVideoAbortError(value) {
+  return safeVideoErrorName(value) === "AbortError";
 }
