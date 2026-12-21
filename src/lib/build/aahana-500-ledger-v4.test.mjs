@@ -74,11 +74,11 @@ test("V4 task-row status totals are reconciled to the 500-record allocation", ()
   const totals = new Map();
   for (const record of records) totals.set(record.status, (totals.get(record.status) || 0) + 1);
   assert.deepEqual(Object.fromEntries([...totals].sort()), {
-    "CI-tested": 33,
+    "CI-tested": 34,
     "implemented (draft PR)": 8,
     "implemented (main)": 1,
     "production-released": 10,
-    proposed: 448,
+    proposed: 447,
   });
 });
 
@@ -153,4 +153,18 @@ test("STU-037 and STU-038 record exact-head Vercel test/build and preview eviden
   assert.match(validation.evidence, /READY/i);
   assert.match(aggregation.evidence, /dpl_9S5t3aAFRHLMigzYw6RE44Pp6Suu/);
   assert.match(aggregation.evidence, /811 tests passed/i);
+});
+
+test("CI-036 records exact-head saved-video handoff checks and READY preview without production acceptance", () => {
+  const record = records.find((item) => item.id === "CI-036");
+  assert.ok(record);
+  assert.equal(record.status, "CI-tested");
+  assert.ok(record.branchCommit.includes("PR #573"));
+  assert.ok(record.branchCommit.includes("3c45512087e8d5048c6a54b622841d02db48094d"));
+  assert.match(record.evidence, /49975991848/);
+  assert.match(record.evidence, /49975989783/);
+  assert.match(record.evidence, /49975989766/);
+  assert.match(record.evidence, /dpl_4mrfQ2D95sK3DyWTzGowcTTRYxoP/);
+  assert.match(record.blocker, /predates current production main/i);
+  assert.match(record.nextAction, /authenticated session/i);
 });
