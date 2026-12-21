@@ -160,8 +160,8 @@ export function createVideoJobRepository(adapter) {
       }
       const persisted = normalizeRecord(result.record ?? nextRecord, ownerId, jobId);
       if (persisted.revision !== nextRecord.revision ||
-          persisted.job.idempotencyKey !== current.job.idempotencyKey) {
-        throw new Error("The video-job adapter did not persist the expected revision and identity.");
+          !sameSnapshot(persisted.job, nextRecord.job)) {
+        throw new Error("The video-job adapter did not persist the exact expected revision and job snapshot.");
       }
       return Object.freeze({ status: "updated", record: persisted });
     },
