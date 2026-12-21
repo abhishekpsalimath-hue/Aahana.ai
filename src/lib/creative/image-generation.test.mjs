@@ -282,6 +282,7 @@ test("image generation and reference editing share safe actionable provider fail
   assert.equal(classifyCloudflareImageFailure(429).status, 429);
   assert.equal(classifyCloudflareImageFailure(400).code, "IMAGE_PROVIDER_INVALID_REQUEST");
   assert.equal(classifyCloudflareImageFailure(400, [{ code: 3030, message: "private provider detail" }]).code, "IMAGE_PROMPT_REJECTED");
+  assert.equal(classifyCloudflareImageFailure(400, [{ code: 1000, message: "generic diagnostic" }, { code: 3030, message: "private prompt diagnostic" }]).code, "IMAGE_PROMPT_REJECTED");
   assert.equal(classifyCloudflareImageFailure(503).code, "IMAGE_PROVIDER_UNAVAILABLE");
   assert.equal(classifyCloudflareImageFailure(200).status, 502);
   assert.equal(classifyCloudflareImageFailure(400, [{ code: 9999, message: "secret provider detail" }]).message.includes("secret provider detail"), false);
