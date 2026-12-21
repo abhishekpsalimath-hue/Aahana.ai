@@ -165,7 +165,7 @@ export function validateBiiAgentPlan(input) {
 
 /** Approval is derived from trusted policy, never from a model-supplied boolean. */
 export function isBiiAgentStepApprovalRequired(step) {
-  if (!isRecord(step)) return true;
+  if (!isRecord(step) || !BII_AGENT_CAPABILITIES.has(step.capability) || !BII_AGENT_RISKS.has(step.risk)) return true;
   return BII_AGENT_APPROVAL_CAPABILITIES.has(step.capability) ||
     BII_AGENT_APPROVAL_RISKS.has(step.risk);
 }
