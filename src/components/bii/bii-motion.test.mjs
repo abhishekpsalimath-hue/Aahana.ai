@@ -33,3 +33,40 @@ test("reduced motion produces a static profile without changing expression", () 
 test("unknown states safely fall back to idle motion", () => {
   assert.deepEqual(getBiiMotionProfile("not-a-state"), BII_MOTION_PROFILES.idle);
 });
+
+test("3D pose frames distinguish research, creation, execution, success and recovery", async () => {
+  const { getBiiMotionFrame } = await import("./bii-motion.mjs");
+  const states = ["researching", "creating", "executing", "success", "recovery"];
+  const frames = states.map((state) => getBiiMotionFrame(state, 0.7));
+  assert.equal(new Set(frames.map((frame) => frame.wingSpeed)).size, states.length);
+  assert.notDeepEqual(frames[0], frames[1]);
+  assert.notDeepEqual(frames[1], frames[2]);
+  assert.notDeepEqual(frames[3], frames[4]);
+});
+
+test("reduced-motion and resting poses are static and keep the intended resting expression", async () => {
+  const { getBiiMotionFrame } = await import("./bii-motion.mjs");
+  for (const state of BII_STATES) {
+    const frame = getBiiMotionFrame(state, 4.2, { reducedMotion: true });
+    assert.equal(frame.x, 0);
+    assert.equal(frame.y, 0);
+    assert.equal(frame.z, 0);
+    assert.equal(frame.rotationX, 0);
+    assert.equal(frame.rotationY, 0);
+    assert.equal(frame.rotationZ, 0);
+    assert.equal(frame.wingAmplitude, 0);
+  }
+  assert.equal(getBiiMotionFrame("rest", 2).eyeScaleY, 0.025);
+});
+
+test("3D motion frames stay finite and bounded for invalid timestamps and all states", async () => {
+  const { getBiiMotionFrame } = await import("./bii-motion.mjs");
+  for (const state of BII_STATES) {
+    const frame = getBiiMotionFrame(state, Number.NaN);
+    for (const value of Object.values(frame)) assert.equal(Number.isFinite(value), true);
+    assert.ok(Math.abs(frame.x) <= 0.1);
+    assert.ok(Math.abs(frame.y) <= 0.1);
+    assert.ok(Math.abs(frame.z) <= 0.05);
+    assert.ok(frame.wingAmplitude <= 0.5);
+  }
+});
