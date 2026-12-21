@@ -2,7 +2,7 @@ import { AAHANA_WORKSTREAM_REGISTRY } from "./workstream-registry.mjs";
 import { getDailyAutonomousBacklogSignals } from "./daily-autonomous-backlog.mjs";
 import { createDailyAutonomousWorkBatch } from "./daily-autonomous-work-batch.mjs";
 
-const MAX_OUTPUT_BYTES = 64 * 1024;
+const MAX_OUTPUT_BYTES = 60 * 1024;
 const WRITE_SCOPES = new Set(["draft-change"]);
 const freeze = (value) => Object.freeze(value);
 
