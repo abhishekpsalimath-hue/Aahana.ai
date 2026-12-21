@@ -364,6 +364,9 @@ export default function Home({ userEmail = "", aiEnabled = false }) {
     const activeChat = activeChatControllerRef.current;
     activeChatControllerRef.current = null;
     try { activeChat?.abort?.(); } catch {}
+    const activeVideo = videoAbortControllerRef.current;
+    videoAbortControllerRef.current = null;
+    try { activeVideo?.abort?.(); } catch {}
     const activeBiiOwner = biiOperationGateRef.current?.current;
     if (activeBiiOwner) releaseBiiOperationOwner(activeBiiOwner);
     speechSessionGate.cancel();
