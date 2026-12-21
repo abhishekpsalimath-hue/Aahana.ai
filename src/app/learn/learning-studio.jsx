@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import dynamic from "next/dynamic";
 import Link from "next/link";
 import "./learning-studio.css";
@@ -8,7 +8,7 @@ import AnimatedLesson, { AnimatedVisual, readMotionLesson } from "./animated-les
 import { learningCategories, allLearningSubjects } from "@/lib/learning/learning-catalog";
 import { summarizeLearningProgress } from "@/lib/learning/learner-progress-policy.mjs";
 import { inspectQuizPayload } from "@/lib/learning/quiz-payload.mjs";
-import { createQuizAnswerTransition, createQuizRetryTransition, summarizeQuizAttempts } from "@/lib/learning/quiz-attempt-state.mjs";
+import { createQuizAnswerTransition, createQuizRetryTransition, createQuizRestartState, summarizeQuizAttempts } from "@/lib/learning/quiz-attempt-state.mjs";
 const Interactive3DWorld = dynamic(() => import("./interactive-3d-world"), { ssr: false, loading: () => <div role="status">Preparing interactive 3D learning…</div> });
 
 const subjects = allLearningSubjects;
@@ -44,6 +44,7 @@ function InteractiveQuiz({ quiz, profile, memoryEnabled, onSaveProgress }) {
   const [currentIndex, setCurrentIndex] = useState(0);
   const [savingProgress, setSavingProgress] = useState(false);
   const [progressSaved, setProgressSaved] = useState(false);
+  const quizSessionRef = useRef(0);
   const progress = summarizeLearningProgress(outcomes);
   const completed = currentIndex >= quiz.questions.length;
   const attemptSummary = summarizeQuizAttempts(quiz.questions, answers, attempts);
@@ -83,12 +84,15 @@ function InteractiveQuiz({ quiz, profile, memoryEnabled, onSaveProgress }) {
   }
 
   function restart() {
-    setAnswers({});
-    setSelectedOptions({});
-    setAttempts({});
-    setOutcomes([]);
-    setCurrentIndex(0);
-    setProgressSaved(false);
+    quizSessionRef.current += 1;
+    const initial = createQuizRestartState();
+    setAnswers(initial.answers);
+    setSelectedOptions(initial.selectedOptions);
+    setAttempts(initial.attempts);
+    setOutcomes(initial.outcomes);
+    setCurrentIndex(initial.currentIndex);
+    setSavingProgress(initial.savingProgress);
+    setProgressSaved(initial.progressSaved);
   }
 
   return (
@@ -140,10 +144,17 @@ function InteractiveQuiz({ quiz, profile, memoryEnabled, onSaveProgress }) {
           </div>
         </section>
         {memoryEnabled && <button type="button" disabled={savingProgress || progressSaved} onClick={async () => {
+          const session = quizSessionRef.current;
           setSavingProgress(true);
-          const saved = await onSaveProgress?.({ title: quiz.title, profile, outcomes });
-          setProgressSaved(saved === true);
-          setSavingProgress(false);
+          let saved = false;
+          try {
+            saved = await onSaveProgress?.({ title: quiz.title, profile, outcomes });
+          } finally {
+            if (quizSessionRef.current === session) {
+              setProgressSaved(saved === true);
+              setSavingProgress(false);
+            }
+          }
         }}>{progressSaved ? "Saved to private memory" : savingProgress ? "Saving progress…" : "Save this journey"}</button>}
         {!memoryEnabled && <span>Turn on private learning memory if you want to save this journey.</span>}
         <button type="button" onClick={restart}>Explore again</button>
