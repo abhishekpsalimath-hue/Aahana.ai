@@ -38,11 +38,11 @@ The workspace uses a synchronous ref-backed operation gate alongside UI busy-sta
 
 ## 3D companion prototype
 
-A lightweight Three.js Bii prototype is mounted in the companion surface. It uses procedural geometry, pearl/plum/gold materials, translucent animated wings, state-aware motion, and a 2D SVG fallback when WebGL cannot initialize or its context is lost. The renderer is retained across Bii state changes rather than recreated on every state transition. This is a working 3D prototype, not the final approved character model.
+A lightweight Three.js Bii prototype is mounted in the companion surface. The revised direction replaces the bee-like mascot scaffolding with a faceted ceramic-pearl intelligence core, three translucent precision vanes, fine optical orbit rings, lilac energy accents and champagne-gold details. State-aware motion adjusts the vanes, orbit alignment and core illumination; it does not rely on facial expressions or literal wings. A matching sculptural SVG fallback is used when WebGL cannot initialize or its context is lost. The renderer is retained across Bii state changes rather than recreated on every state transition. This is a procedural implementation of the founder-selected visual direction, not a final authored production model.
 
 Before visual approval:
 - review front, side, back and three-quarter silhouettes;
-- refine face, body proportions, wing articulation and material response;
+- refine core proportions, vane spacing, orbital geometry and material response;
 - validate idle, wake, listen, think, create, execute, success and recovery motion;
 - test 24px / 48px / 96px readability, mobile thermal/GPU cost and WebGL fallback;
 - complete originality review;
@@ -58,4 +58,4 @@ Before visual approval:
 
 ## Current readiness
 
-The Bii foundation includes a mounted Three.js 3D prototype, a 2D fallback, and operation-ownership regression coverage. Exact-head CI and a READY preview are necessary but not sufficient for release. Authenticated end-to-end workspace/device QA, independent review, and founder approval of the final character direction remain outstanding. This work is not production release approval; do not merge or promote until those gates are complete.
+The Bii foundation includes a mounted Three.js sculptural-core prototype, a matching 2D fallback, state-aware motion and operation-ownership regression coverage. The founder-selected visual direction is documented; this implementation is an initial procedural interpretation and still needs visual acceptance. Exact-head CI and a READY preview are necessary but not sufficient for release. Authenticated end-to-end workspace/device QA and independent review remain outstanding. This work is not production release approval; do not merge or promote until those gates are complete.
