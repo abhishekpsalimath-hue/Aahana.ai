@@ -3,6 +3,7 @@ import { createClient } from "@/lib/supabase/server";
 import { parseVideoGenerationInput, validateVideoReferenceImage, hasCompletedVideoProviderResult, parseTrustedVideoArtifactUrl } from "@/lib/creative/video-generation.mjs";
 import { resolveVideoProvider, validateVideoProviderRequest } from "@/lib/creative/video-provider-registry.mjs";
 import { getVideoGenerationReadiness } from "@/lib/creative/video-generation-readiness.mjs";
+import { safeVideoProviderLogState } from "@/lib/creative/video-log-metadata.mjs";
 import { readBoundedRequestBody, readBoundedResponseJson } from "@/lib/http/bounded-request-body.mjs";
 import { reserveDailyAiRequest } from "@/lib/chat/ai-request-quota.mjs";
 import { persistGeneratedVideoArtifact } from "@/lib/creative/video-artifact-persistence.mjs";
@@ -165,7 +166,7 @@ export async function POST(request) {
       // Provider diagnostics may contain prompt or account data; log only bounded metadata.
       console.error("Aahana video provider request failed:", {
         status: providerStatus,
-        providerState: typeof result?.state === "string" ? result.state.slice(0, 32) : "unknown",
+        providerState: safeVideoProviderLogState(result?.state),
         hasProviderErrors: Array.isArray(result?.errors) && result.errors.length > 0,
       });
       return NextResponse.json({
