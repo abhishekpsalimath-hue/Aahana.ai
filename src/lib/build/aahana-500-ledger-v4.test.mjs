@@ -114,7 +114,7 @@ test("STU-032 records exact-head test/build evidence and READY preview", () => {
   assert.ok(record.branchCommit.includes("PR #735"));
   assert.ok(record.branchCommit.includes("91c39a17c3ac7df030300e12ddfd91e702d9fbe3"));
   assert.match(record.evidence, /dpl_HFT5R8oUPj3CSU5gouz72eQQhH8G/);
-  assert.match(record.evidence, /813 tests passed/i);
+  assert.match(record.evidence, /813 passed, 0 failed/i);
   assert.match(record.evidence, /READY/i);
   assert.match(record.blocker, /independent review and authenticated learner/i);
   assert.match(record.nextAction, /authenticated desktop and mobile/i);
