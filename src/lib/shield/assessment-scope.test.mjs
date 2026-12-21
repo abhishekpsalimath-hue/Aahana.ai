@@ -60,3 +60,28 @@ test("creates a frozen, non-executing assessment record only for valid scope", (
     now: NOW,
   }).ok, false);
 });
+
+test("rejects accessor, inherited, sparse and decorated authorization scope data", () => {
+  const getterScope = validScope();
+  Object.defineProperty(getterScope, "authorized", { enumerable: true, get() { throw new Error("must not execute"); } });
+  assert.equal(validateAssessmentScope(getterScope, NOW).valid, false);
+
+  const inherited = Object.assign(Object.create({ authorized: true }), {
+    authorizationNote: "I own these assets and authorize this assessment.",
+    assets: ["example.com"],
+    expiresAt: expiry,
+  });
+  assert.equal(validateAssessmentScope(inherited, NOW).valid, false);
+
+  const sparseAssets = new Array(1);
+  assert.equal(validateAssessmentScope({ ...validScope(), assets: sparseAssets }, NOW).valid, false);
+
+  const decoratedAssets = ["example.com"];
+  decoratedAssets.extra = "unexpected";
+  assert.equal(validateAssessmentScope({ ...validScope(), assets: decoratedAssets }, NOW).valid, false);
+});
+
+test("requires a canonical ISO timestamp rather than a loosely parseable date", () => {
+  assert.equal(validateAssessmentScope({ ...validScope(), expiresAt: "2026-12-12" }, NOW).valid, false);
+  assert.equal(validateAssessmentScope({ ...validScope(), expiresAt: "December 12, 2026" }, NOW).valid, false);
+});
