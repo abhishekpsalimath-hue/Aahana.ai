@@ -84,3 +84,11 @@ test("rejects duplicate active capacity and invalid cadence configuration", () =
   assert.throws(() => selectAutonomousWork({ signals: [signal()], activeTaskCount: 2 }), /at most one/);
   assert.throws(() => selectAutonomousWork({ signals: [signal()], minIntervalMs: 1000 }), /cadence/);
 });
+
+test("selected autonomous work remains a proposal and never starts persistence or execution", () => {
+  const result = selectAutonomousWork({ signals: [signal()], now: 50_000 });
+  assert.equal(result.reason, "selected");
+  assert.equal(result.selected.status, "proposed");
+  assert.equal(result.selected.executionStarted, false);
+  assert.equal(result.selected.persistencePerformed, false);
+});
