@@ -23,6 +23,9 @@ export function shouldRenderUniverseFrame({
   currentTime = 0,
   frameIntervalMs = 0,
 } = {}) {
+  if (![lastFrameTime, currentTime, frameIntervalMs].every(Number.isFinite) || frameIntervalMs < 0) {
+    return false;
+  }
   return lastFrameTime === 0 || currentTime - lastFrameTime >= frameIntervalMs;
 }
 
