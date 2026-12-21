@@ -139,7 +139,9 @@ test("agent plan validator fails closed on a consequential capability labelled r
   assert.equal(validateBiiAgentPlan(plan).ok, false);
 });
 
-test("approval helper fails closed for malformed steps", () => {
+test("approval helper fails closed for malformed or unknown capability and risk values", () => {
   assert.equal(isBiiAgentStepApprovalRequired(null), true);
   assert.equal(isBiiAgentStepApprovalRequired({ capability: "web_research", risk: "read_only" }), false);
+  assert.equal(isBiiAgentStepApprovalRequired({ capability: "unknown", risk: "read_only" }), true);
+  assert.equal(isBiiAgentStepApprovalRequired({ capability: "web_research", risk: "unknown" }), true);
 });
