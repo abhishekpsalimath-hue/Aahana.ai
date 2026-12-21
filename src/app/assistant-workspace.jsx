@@ -9,6 +9,7 @@ import AahanaUniverseEnvironment from "@/components/aahana-universe-environment"
 import AstronautCompanion from "./astronaut-companion";
 import BiiCompanion from "@/components/bii/bii-companion";
 import { canStartBiiVoiceInput, canSubmitBiiRequest, canStartBiiMediaOperation, canStartBiiBuildOperation, tryAcquireBiiOperation, releaseBiiOperation } from "@/components/bii/bii-operation-guards.mjs";
+import { shouldSearchWeb } from "@/lib/chat/research-intent.mjs";
 
 import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
@@ -1350,8 +1351,9 @@ export default function Home({ userEmail = "", aiEnabled = false }) {
     if (!acquireBiiOperation("chat")) return;
     setPrompt("");
     setError("");
+    const researchRequested = shouldSearchWeb(text, imageFile);
     setBusy(true);
-    setBiiState("thinking");
+    setBiiState(researchRequested ? "researching" : "thinking");
     const controller = new AbortController();
     activeChatControllerRef.current = controller;
     const userMessage = { role: "user", content: imageFile ? `${text || "Please identify this image."}\n[Image attached: ${imageFile.name}]` : text };
@@ -1410,6 +1412,10 @@ export default function Home({ userEmail = "", aiEnabled = false }) {
           }
         }
         throw new Error(result.error || "Aahana couldn't process that request.");
+      }
+
+      if (researchRequested && response.headers.get("X-Research-Citations-Verified") !== "true") {
+        throw new Error("Aahana could not confirm source-verified research for this request. Please retry.");
       }
 
       const nextConversationId = response.headers.get("X-Conversation-Id");
