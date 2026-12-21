@@ -168,3 +168,25 @@ test("rejects approval attributed to another account or recorded after the worke
     assert.equal(store.calls.filter(([name]) => name === "release").length, 1);
   }
 });
+
+test("cancellation while the atomic claim is pending prevents executor start and releases the claim", async () => {
+  const controller = new AbortController();
+  const store = makeStore();
+  let resolveClaim;
+  store.claimNextTask = () => new Promise((resolve) => { resolveClaim = resolve; });
+  let executed = false;
+  const pending = runOwnerFencedWorkerCycle({
+    store, ownerId: "owner-1", workerId: "worker-1", signal: controller.signal,
+    now: () => 20_000,
+    execute: async () => { executed = true; return { status: "blocked", reason: "should not run" }; },
+  });
+  await Promise.resolve();
+  controller.abort(new Error("caller cancelled"));
+  resolveClaim({
+    task: task(), leaseToken: "opaque-lease-token", version: 7,
+    leaseExpiresAt: 80_000,
+  });
+  await assert.rejects(pending, /caller cancelled/);
+  assert.equal(executed, false);
+  assert.equal(store.calls.filter(([name]) => name === "release").length, 1);
+});
