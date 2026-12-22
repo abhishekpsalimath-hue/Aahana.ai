@@ -11,6 +11,7 @@ function sha256(value) {
 }
 
 function hasImageSignature(bytes, mimeType) {
+  if (typeof mimeType !== "string") return false;
   const signature = IMAGE_SIGNATURES[mimeType];
   if (!signature || !bytes || bytes.byteLength < signature.length) return false;
   return signature.every((expected, index) => expected === null || bytes[index] === expected);
@@ -44,7 +45,7 @@ export function scoreImageArtifact({
     artifactSignature: validBytes !== null && hasImageSignature(validBytes, mimeType),
     dimensions: Number.isSafeInteger(width) && width > 0
       && Number.isSafeInteger(height) && height > 0,
-    mimeType: Object.hasOwn(IMAGE_SIGNATURES, mimeType),
+    mimeType: typeof mimeType === "string" && Object.hasOwn(IMAGE_SIGNATURES, mimeType),
     provenance: typeof provenance === "string" && provenance.trim().length > 0,
   };
 
