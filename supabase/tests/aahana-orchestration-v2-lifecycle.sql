@@ -11,6 +11,7 @@ declare
   recovered jsonb;
   task_id text;
   token text;
+  event_count integer;
 begin
   rec := jsonb_build_object('revision',1,'task',jsonb_build_object(
     'taskId','ci-readonly-1','ownerId',owner_a::text,'idempotencyKey','ci-idem-1',
