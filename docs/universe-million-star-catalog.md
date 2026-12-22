@@ -1,15 +1,16 @@
 # Aahana Universe — Million-star catalog
 
-This module establishes a deterministic procedural catalog of up to **1,000,000 stars**.
+The Universe renderer now integrates a deterministic procedural catalog supporting up to **1,000,000 logical stars**.
 
 ## Rendering contract
 
-- Catalog size is logical; generate and upload bounded chunks (maximum 100,000 stars).
+- Generate catalog entries in bounded CPU chunks of at most 100,000 stars.
 - Each chunk contains typed position, RGB colour, point-size and opacity attributes.
 - Per-star generation is seeded by its global catalog index, so chunk boundaries do not change the result.
 - Distribution covers the full sphere, with a denser galactic-plane band and a diffuse halo.
-- The module does not create one JavaScript object or scene node per star.
+- The renderer uploads the desktop catalog as one GPU `THREE.Points` cloud; it does not create one JavaScript object or scene node per star.
+- Desktop target: 1,000,000 rendered points. Compact/mobile currently caps the same deterministic catalog at 180,000 points using the compact breakpoint.
 
-## Integration still required
+## Verification still required
 
-The renderer must consume chunks through GPU point buffers / instanced batches, apply view-frustum and distance LOD, and cap visible point density on mobile. This module alone does **not** make one million stars visible in the live app. Verify frame time, memory, thermal behavior and visual quality on real desktop and Android devices before enabling the full catalog by default.
+The code and unit tests establish bounded generation, deterministic chunk boundaries, range safety and renderer integration. They do **not** establish real-device performance. The compact/mobile cap is a conservative breakpoint policy, not a benchmark-derived device tier. Before enabling or tuning this by default, measure frame time, memory, thermal behaviour and visual quality on authenticated desktop and Android devices, including reduced-motion and WebGL fallback/context-loss paths.
