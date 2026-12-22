@@ -191,7 +191,7 @@ export default function BiiTaskDock({ prompt = "" }) {
             <button type="button" onClick={loadTasks} disabled={loading || busy} style={{ border: 0, color: "#ddc5f8", background: "transparent", cursor: "pointer" }}>{loading ? "Loading…" : "Refresh"}</button>
           </div>
           {loading && records.length === 0 ? <p style={{ color: "#c8b9d9", fontSize: 12 }}>Loading your private tasks…</p> : null}
-          {!loading && records.length === 0 ? <p style={{ color: "#c8b9d9", fontSize: 12 }}>No tasks found, or the task service is unavailable.</p> : null}
+          {!loading && !error && records.length === 0 ? <p style={{ color: "#c8b9d9", fontSize: 12 }}>No tasks yet. Delegate a bounded request to start your queue.</p> : null}
           <div style={{ display: "grid", gap: 8 }}>
             {records.map((record) => {
               const task = record.task || {};
