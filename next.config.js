@@ -11,6 +11,8 @@ const securityHeaders = [
 ];
 
 const nextConfig = {
+  // Keep framework metadata minimal; leave distDir at the safe default `.next`.
+  poweredByHeader: false,
   async headers() {
     return [
       {
