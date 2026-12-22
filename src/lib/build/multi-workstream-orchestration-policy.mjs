@@ -1,3 +1,4 @@
+import { types as nodeTypes } from "node:util";
 import { AAHANA_WORKSTREAM_IDS, isAahanaWorkstreamActionAllowed } from "./workstream-registry.mjs";
 
 const WORKSTREAMS = AAHANA_WORKSTREAM_IDS;
@@ -28,6 +29,7 @@ function boundedEvidenceRef(value, field) {
 const freeze = (value) => Object.freeze(value);
 
 function snapshotDataRecord(value, allowedKeys, field) {
+  if (nodeTypes.isProxy(value)) throw new TypeError(field + " must not be a Proxy.");
   let prototype;
   let keys;
   try {
@@ -54,6 +56,7 @@ function snapshotDataRecord(value, allowedKeys, field) {
 }
 
 function snapshotDenseArray(value, field, maxLength = 100) {
+  if (nodeTypes.isProxy(value)) throw new TypeError(field + " must not be a Proxy.");
   let prototype;
   let keys;
   let length;
@@ -85,6 +88,9 @@ function snapshotDenseArray(value, field, maxLength = 100) {
 }
 
 function snapshotJsonData(value, budget = { nodes: 0 }, depth = 0) {
+  if (value && typeof value === "object" && nodeTypes.isProxy(value)) {
+    throw new TypeError("Task result must not contain Proxy values.");
+  }
   budget.nodes += 1;
   if (budget.nodes > 5000 || depth > 20) throw new RangeError("Task result exceeded safe JSON complexity limits.");
   if (value === null || typeof value === "boolean") return value;

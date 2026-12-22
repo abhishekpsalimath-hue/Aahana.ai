@@ -316,10 +316,11 @@ test("snapshots task records and nested evidence without invoking getters", () =
   assert.equal(getterCalls, 0);
 
   const hostileProxy = new Proxy(record(), {
+    ownKeys() { getterCalls += 1; throw new Error("untrusted ownKeys trap"); },
+    getPrototypeOf() { getterCalls += 1; throw new Error("untrusted prototype trap"); },
     get() { getterCalls += 1; throw new Error("untrusted get trap"); },
   });
-  const safe = validateOrchestrationTaskRecord(hostileProxy);
-  assert.equal(safe.title, "Improve chat reliability");
+  assert.throws(() => validateOrchestrationTaskRecord(hostileProxy), /must not be a Proxy/);
   assert.equal(getterCalls, 0);
 
   const nested = record({
@@ -334,6 +335,26 @@ test("snapshots task records and nested evidence without invoking getters", () =
   });
   assert.throws(() => validateOrchestrationTaskRecord(nested), /accessors or hidden fields/);
   assert.equal(getterCalls, 0);
+});
+
+test("rejects Proxy records and arrays before invoking reflection traps", () => {
+  let trapCalls = 0;
+  const hostileRecord = new Proxy(record(), {
+    ownKeys() { trapCalls += 1; throw new Error("ownKeys trap"); },
+    getPrototypeOf() { trapCalls += 1; throw new Error("prototype trap"); },
+  });
+  assert.throws(() => validateOrchestrationTaskRecord(hostileRecord), /must not be a Proxy/);
+  const hostileArray = new Proxy([], {
+    ownKeys() { trapCalls += 1; throw new Error("array ownKeys trap"); },
+    getPrototypeOf() { trapCalls += 1; throw new Error("array prototype trap"); },
+  });
+  assert.throws(() => validateOrchestrationTaskRecord(record({ checkpoints: hostileArray })), /must not be a Proxy/);
+  const hostileResult = new Proxy({ status: "success" }, {
+    ownKeys() { trapCalls += 1; throw new Error("result ownKeys trap"); },
+    getPrototypeOf() { trapCalls += 1; throw new Error("result prototype trap"); },
+  });
+  assert.throws(() => validateOrchestrationTaskRecord(record({ result: hostileResult })), /must not contain Proxy values/);
+  assert.equal(trapCalls, 0);
 });
 
 test("copies result JSON data safely and rejects accessors, sparse arrays and hostile proxies", () => {
@@ -352,5 +373,5 @@ test("copies result JSON data safely and rejects accessors, sparse arrays and ho
   const hostile = new Proxy({ status: "success" }, {
     ownKeys() { throw new Error("hostile result reflection"); },
   });
-  assert.throws(() => validateOrchestrationTaskRecord(record({ result: hostile })), /could not be safely inspected/);
+  assert.throws(() => validateOrchestrationTaskRecord(record({ result: hostile })), /must not contain Proxy values/);
 });
