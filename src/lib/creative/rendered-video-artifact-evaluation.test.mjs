@@ -283,3 +283,46 @@ test("rejects unexpected own assessment fields before accepting a transition", a
     inspectTransition: async () => symbolAssessment,
   }), /plain, structured visual assessment/);
 });
+
+
+test("rejects accessor-backed extracted frame records without invoking getters", async () => {
+  let getterCalls = 0;
+  const accessorFrame = frame(0, 1);
+  Object.defineProperty(accessorFrame, "timestampMs", {
+    enumerable: true,
+    get() { getterCalls += 1; return 0; },
+  });
+  await assert.rejects(evaluateRenderedVideoArtifact({
+    frames: [accessorFrame, frame(100, 2)],
+    inspectTransition: async () => good,
+  }), /Rendered frame 1/);
+  assert.equal(getterCalls, 0);
+
+  const accessorBytesFrame = frame(0, 1);
+  Object.defineProperty(accessorBytesFrame, "bytes", {
+    enumerable: true,
+    get() { getterCalls += 1; return new Uint8Array([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]); },
+  });
+  await assert.rejects(evaluateRenderedVideoArtifact({
+    frames: [accessorBytesFrame, frame(100, 2)],
+    inspectTransition: async () => good,
+  }), /Rendered frame 1/);
+  assert.equal(getterCalls, 0);
+});
+
+test("rejects proxy-backed extracted frame records without invoking proxy traps", async () => {
+  let trapCalls = 0;
+  const proxyFrame = new Proxy(frame(0, 1), {
+    getPrototypeOf() { trapCalls += 1; return Object.prototype; },
+    ownKeys(target) { trapCalls += 1; return Reflect.ownKeys(target); },
+    getOwnPropertyDescriptor(target, key) {
+      trapCalls += 1;
+      return Reflect.getOwnPropertyDescriptor(target, key);
+    },
+  });
+  await assert.rejects(evaluateRenderedVideoArtifact({
+    frames: [proxyFrame, frame(100, 2)],
+    inspectTransition: async () => good,
+  }), /Rendered frame 1/);
+  assert.equal(trapCalls, 0);
+});
