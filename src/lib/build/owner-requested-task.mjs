@@ -1,9 +1,5 @@
 import { validateOrchestrationTaskRecord } from "./multi-workstream-orchestration-policy.mjs";
-
-const WORKSTREAMS = new Set([
-  "core-assistant", "creative-intelligence", "autonomous-agent", "flow",
-  "shield", "student-mode", "graphicx", "learning-videos", "games",
-]);
+import { isAahanaWorkstreamActionAllowed } from "./workstream-registry.mjs";
 
 export function createOwnerRequestedTask({ body, ownerId, taskId, now = Date.now() } = {}) {
   if (!body || typeof body !== "object" || Array.isArray(body)) {
@@ -23,11 +19,14 @@ export function createOwnerRequestedTask({ body, ownerId, taskId, now = Date.now
   if (typeof body.title !== "string" || !body.title.trim() || body.title.trim().length > 160) {
     throw new TypeError("Task title must contain 1 to 160 characters.");
   }
-  if (typeof body.workstream !== "string" || !WORKSTREAMS.has(body.workstream)) {
+  if (typeof body.workstream !== "string") {
     throw new TypeError("Select an approved Aahana workstream.");
   }
   if (body.actionScope !== "read-only" && body.actionScope !== "draft-change") {
     throw new TypeError("Select an approved task action scope.");
+  }
+  if (!isAahanaWorkstreamActionAllowed(body.workstream, body.actionScope)) {
+    throw new TypeError("This action scope is not approved for this workstream.");
   }
   if (typeof body.idempotencyKey !== "string" || !body.idempotencyKey.trim() || body.idempotencyKey.length > 180) {
     throw new TypeError("An idempotency key of 1 to 180 characters is required.");
