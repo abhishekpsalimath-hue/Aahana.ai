@@ -62,7 +62,7 @@ test("rejects frame bytes whose signature does not match the declared image MIME
   const mismatches = [
     { mimeType: "image/png", bytes: new Uint8Array([0xff, 0xd8, 0xff, 0, 0, 0, 0, 0]) },
     { mimeType: "image/jpeg", bytes: new Uint8Array([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]) },
-    { mimeType: "image/webp", bytes: new Uint8Array([0x52, 0x49, 0x46, 0x46, 0, 0, 0, 0, 0x57, 0x45, 0x42, 0x50]) },
+    { mimeType: "image/webp", bytes: new Uint8Array([0x52, 0x49, 0x46, 0x46, 0, 0, 0, 0, 0x57, 0x41, 0x56, 0x45]) },
   ];
   for (const mismatch of mismatches) {
     await assert.rejects(() => evaluateRenderedVideoArtifact({
