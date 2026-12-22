@@ -1,5 +1,6 @@
 import { createServerClient } from "@supabase/ssr";
 import { NextResponse } from "next/server";
+import { refreshProxyClaims } from "@/lib/auth/proxy-claims.mjs";
 
 export async function proxy(request) {
   let response = NextResponse.next({ request });
@@ -20,7 +21,9 @@ export async function proxy(request) {
     }
   );
 
-  await supabase.auth.getClaims();
+  // Refresh claims opportunistically only. Protected route handlers and data
+  // access operations must enforce authorization independently of this proxy.
+  await refreshProxyClaims(supabase.auth);
 
   // Responses that depend on a user's auth cookie must not be shared by the CDN.
   response.headers.set("Cache-Control", "private, no-store, max-age=0");
