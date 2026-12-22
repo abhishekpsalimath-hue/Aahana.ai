@@ -198,3 +198,29 @@ test("approval helper fails closed for accessor-backed policy fields", () => {
   assert.equal(isBiiAgentStepApprovalRequired(step), true);
   assert.equal(getterCalled, false);
 });
+
+
+test("agent plan validator fails closed on hostile proxies without leaking proxy exceptions", () => {
+  const hostile = (target, trap) => new Proxy(target, { [trap]() { throw new Error("hostile proxy trap"); } });
+  const root = hostile(validPlan(), "getPrototypeOf");
+  assert.doesNotThrow(() => assert.equal(validateBiiAgentPlan(root).ok, false));
+
+  const proxiedStepPlan = validPlan();
+  proxiedStepPlan.steps[0] = hostile(proxiedStepPlan.steps[0], "ownKeys");
+  assert.doesNotThrow(() => assert.equal(validateBiiAgentPlan(proxiedStepPlan).ok, false));
+
+  const proxiedStepsPlan = validPlan();
+  proxiedStepsPlan.steps = hostile(proxiedStepsPlan.steps, "getPrototypeOf");
+  assert.doesNotThrow(() => assert.equal(validateBiiAgentPlan(proxiedStepsPlan).ok, false));
+
+  const proxiedCriteriaPlan = validPlan();
+  proxiedCriteriaPlan.steps[0].successCriteria = hostile(
+    proxiedCriteriaPlan.steps[0].successCriteria,
+    "getOwnPropertyDescriptor",
+  );
+  assert.doesNotThrow(() => assert.equal(validateBiiAgentPlan(proxiedCriteriaPlan).ok, false));
+
+  const proxiedDependenciesPlan = validPlan();
+  proxiedDependenciesPlan.steps[0].dependsOn = hostile([], "ownKeys");
+  assert.doesNotThrow(() => assert.equal(validateBiiAgentPlan(proxiedDependenciesPlan).ok, false));
+});
