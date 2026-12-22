@@ -59,7 +59,7 @@ test("rejects accessor, symbol-keyed and inherited owner task request fields wit
   });
   assert.throws(() => createOwnerRequestedTask({
     body: accessorBody, ownerId, taskId, now: 1000,
-  }), /accessors or hidden fields/);
+  }), /enumerable data properties/);
   assert.equal(getterCalls, 0);
 
   const symbolBody = { ...base };
