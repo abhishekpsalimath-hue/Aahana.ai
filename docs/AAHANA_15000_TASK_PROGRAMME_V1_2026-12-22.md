@@ -47,13 +47,13 @@ Statuses are separate evidence stages: proposed, assigned, implemented, CI-teste
 | Acceptance criteria | (1) `/universe-lab` mounts the existing UniverseLab component and does not redirect away. (2) Desktop workspace navigation exposes Universe. (3) Compact/mobile workspace navigation exposes Universe. (4) Student Mode route and protected structure remain unchanged. (5) Exact-head route regression test, full test suite and production build pass. (6) Fresh preview SHA matches the tested head. (7) Authenticated desktop and Android/mobile acceptance verifies navigation, deep link and return to Assistant without losing session. (8) Independent review and release gates pass before production promotion. |
 | Dependencies | Existing UniverseLab implementation and authenticated Assistant workspace |
 | Conflict key | `src/app/universe-lab/page.jsx + src/app/assistant-workspace.jsx` |
-| Status | CI-tested |
-| Branch / PR / commit | `feat/universe-soul-360-entry` / [PR #796](https://github.com/abhishekpsalimath-hue/Aahana.ai/pull/796) / current exact head `c0c798f6f7f7dbb5470b2e405ee895913b59024e`; route regression test added in this commit |
-| CI/build evidence | Current exact head: workflows 51126779215 (full test suite/build), 51126779093 (private image-upscale + app tests/build), 51126779186 (interactive experience lab + app tests/build) all succeeded. Commit check-run 157886562497 confirms `c0c798f6f7f7dbb5470b2e405ee895913b59024e`. |
-| Preview evidence | Deployment `dpl_3KmiKupXkjDS8NdPCy7tL8QAgPT4` is READY for prior SHA `8bf57db5b7690c0764c546b5c977fb07ac6fe0e6`; it does not match current head `c0c798f6f7f7dbb5470b2e405ee895913b59024e`. No fresh exact-head preview found at checkpoint. |
+| Status | implemented |
+| Branch / PR / commit | `feat/universe-soul-360-entry` / [PR #796](https://github.com/abhishekpsalimath-hue/Aahana.ai/pull/796) / current exact head `c0c798f6f7f7dbb5470b2e405ee895913b59024e`; route regression test and safe Assistant handoff bridge added in later commits |
+| CI/build evidence | Prior exact head `c0c798f6f7f7dbb5470b2e405ee895913b59024e`: workflows 51126779215 (full test suite/build), 51126779093 (private image-upscale + app tests/build), 51126779186 (interactive experience lab + app tests/build) all succeeded. Current implementation head `45f2acf86fbd7e9909b7c7e46b9ce06a08062bc2` has a new verification run queued (51127417991); do not inherit prior-head CI as current-head proof. |
+| Preview evidence | Deployment `dpl_3KmiKupXkjDS8NdPCy7tL8QAgPT4` is READY for old SHA `8bf57db5b7690c0764c546b5c977fb07ac6fe0e6`; it does not match current head `45f2acf86fbd7e9909b7c7e46b9ce06a08062bc2`. Vercel explicitly rejected a later deployment with `api-deployments-free-per-day` (>100 in 24h; retry window 24h). No deployment retry was made; exact-head preview is blocked. |
 | Browser/device evidence | Not supplied; authenticated desktop and Android/mobile acceptance outstanding |
 | Production status | Not released; production remains on main `89f7c4419ad531bb91e70c65b220a408fc8552d8` |
-| Blocker | Independent review, fresh exact-head preview, authenticated desktop/Android acceptance, full visual/performance/accessibility review |
+| Blocker | Exact-head CI for current handoff head, restored Vercel deployment window, fresh exact-head preview, independent review, authenticated desktop/Android acceptance, full visual/performance/accessibility review; full end-to-end image/video/research actions remain unconnected and must stay clearly marked as not started |
 | Next action | Validate the new test commit; refresh preview; obtain independent review and authenticated device evidence. |
 
 ## 5. Protected invariants and release safety
