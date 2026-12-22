@@ -167,3 +167,34 @@ test("snapshots caller-owned frame buffers and isolates each async inspector cal
   assert.equal(result.evidence.inspectedFrameBytes, 30);
   assert.equal(result.accepted, true);
 });
+
+test("rejects WebP bytes appended beyond the declared RIFF container", async () => {
+  const inspectTransition = async () => good;
+  const webpWithTrailingBytes = new Uint8Array([
+    0x52, 0x49, 0x46, 0x46, 16, 0, 0, 0, 0x57, 0x45, 0x42, 0x50,
+    0x56, 0x50, 0x38, 0x20, 4, 0, 0, 0, 1, 2, 3, 4, 0xaa, 0xbb,
+  ]);
+  await assert.rejects(evaluateRenderedVideoArtifact({
+    frames: [
+      { timestampMs: 0, mimeType: "image/webp", bytes: webpWithTrailingBytes },
+      frame(100, 2),
+    ],
+    inspectTransition,
+  }), /Rendered frame/);
+});
+
+test("inspector mutation cannot alter the next transition's canonical frame bytes", async () => {
+  const frames = [frame(0, 1), frame(100, 2), frame(200, 3)];
+  const observed = [];
+  const result = await evaluateRenderedVideoArtifact({
+    frames,
+    inspectTransition: async ({ previous, current }) => {
+      observed.push([previous.bytes[8], current.bytes[8]]);
+      current.bytes[8] = 99;
+      previous.bytes[8] = 98;
+      return good;
+    },
+  });
+  assert.deepEqual(observed, [[1, 2], [2, 3]]);
+  assert.equal(result.evidence.inspectedFrameBytes, 30);
+});
