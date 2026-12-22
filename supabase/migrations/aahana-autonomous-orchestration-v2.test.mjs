@@ -19,7 +19,11 @@ describe("Aahana orchestration v2 migration safety contract", () => {
     assert.ok(migration.includes(
       "and coalesce(v_task #>> '{ownerApproval,approvedAt}','') ~ '^[0-9]+$'\n      )\n    )\n    and case",
     ));
-    assert.equal(migration.split("and case\n      when t.status <> 'running' then true").length - 1, 1);
+    assert.ok(migration.includes("when p_audit_event ->> 'actorType' = 'worker' then"));
+    assert.ok(migration.includes("when p_audit_event ->> 'actorType' = 'owner' then"));
+    assert.ok(migration.includes("'task.checkpoint','task.request-owner-review','task.complete','task.fail','task.release'"));
+    assert.ok(migration.includes("'task.approve','task.reject','task.cancel'"));
+    assert.ok(!migration.includes("when t.status <> 'running' then true"));
     assert.ok(!migration.includes("~ '^[0-9]+    and case"));
   });
 
