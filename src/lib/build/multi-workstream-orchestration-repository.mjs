@@ -236,17 +236,22 @@ export function createOrchestrationTaskRepository(adapter) {
         };
         if (event === "reject") next.state = "blocked";
       } else if (event === "complete") {
-        if (!checkpoint || typeof checkpoint !== "object" || Array.isArray(checkpoint)) {
+        if (checkpoint !== null && (typeof checkpoint !== "object" || Array.isArray(checkpoint))) {
+          throw new TypeError("Completion checkpoint evidence must be an object.");
+        }
+        if (current.task.checkpoints.length === 0 && checkpoint === null) {
           throw new TypeError("Completion requires verified checkpoint evidence.");
         }
         next.state = "completed";
         next.lease = null;
-        next.checkpoints = [...current.task.checkpoints, {
-          checkpointId: checkpoint.checkpointId,
-          summary: checkpoint.summary,
-          evidenceRef: checkpoint.evidenceRef,
-          at: now,
-        }];
+        if (checkpoint !== null) {
+          next.checkpoints = [...current.task.checkpoints, {
+            checkpointId: checkpoint.checkpointId,
+            summary: checkpoint.summary,
+            evidenceRef: checkpoint.evidenceRef,
+            at: now,
+          }];
+        }
         if (taskResult !== null) next.result = taskResult;
       } else if (event === "fail") {
         next.state = "failed";
