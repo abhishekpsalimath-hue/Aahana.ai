@@ -98,7 +98,7 @@ const isBoundedText = (value, max) => typeof value === "string" && value.trim().
  * Validate an untrusted model-produced plan before it can enter the task queue.
  * This only validates planning data; it does not authorise or execute tools.
  */
-export function validateBiiAgentPlan(input) {
+function validateBiiAgentPlanUnchecked(input) {
   const errors = [];
   const planData = readOwnDataRecord(input);
   if (!planData) return { ok: false, errors: ["Plan must be an object."], plan: null };
@@ -201,6 +201,18 @@ export function validateBiiAgentPlan(input) {
     errors: [],
     plan: { goal: input.goal.trim(), summary: input.summary.trim(), steps: normalizedSteps },
   };
+}
+
+/**
+ * Treat all plan input as hostile data. Proxy traps can change behavior between
+ * reflection operations, so contain every inspection failure at this boundary.
+ */
+export function validateBiiAgentPlan(input) {
+  try {
+    return validateBiiAgentPlanUnchecked(input);
+  } catch {
+    return { ok: false, errors: ["Plan could not be safely inspected."], plan: null };
+  }
 }
 
 /** Approval is derived from trusted policy, never from a model-supplied boolean. */
