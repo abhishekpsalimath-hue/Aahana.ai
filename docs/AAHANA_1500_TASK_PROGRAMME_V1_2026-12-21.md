@@ -244,3 +244,27 @@ Append-only evidence refresh from current GitHub and Vercel lookups. This sectio
 - The authorized allocations remain exactly 450 / 525 / 150 / 225 / 150 = 1,500. The historical 500-task structural audit remains 500 unique IDs, but full scope mapping and per-record evidence revalidation are incomplete.
 - CI-tested, preview-verified, browser/device-verified and production-released remain distinct states. No candidate above is browser/device-verified or production-released by this checkpoint.
 - Student Mode protected structure was not changed. Flow remains dry-run/review-request-only; Shield remains evidence/review-oriented; self-build workers remain disabled.
+
+
+## 16. Engineering evidence refresh — 2026-12-22 14:45 IST
+
+Append-only status refresh from exact-head GitHub Actions and Vercel lookups. Absence of a workflow run or deployment is recorded as unverified, never as a pass.
+
+| PR | Exact head | Exact-head CI evidence | Exact-head preview | Next gate |
+|---|---|---|---|---|
+| #775 video-job read-after-write verification | `6bbd53cd7dc6f0571b59b036f199e286b9be3abe` | Interactive Experience Lab `50983069607` and Creative Generation `50983069603` passed. | No deployment returned. | Independent review and authenticated video-job persistence acceptance; repository adapter tests do not prove production durable-store integration. |
+| #777 video provider/upload log privacy | `dd7e67e85878c9da2a086c813bb6c921e7885b72` | Interactive Experience Lab `50983303174` passed. | No deployment returned. | Review safe operational diagnostics remain sufficient; authenticated video-route acceptance remains open. |
+| #778 atomic Bii task completion under live lease | `d699a681704b54069a58e329745564b718e4e859` | Interactive Experience Lab `50983558355` passed. | No deployment returned. | Independent review of CAS/claim-token fencing and authenticated lifecycle acceptance; no production queue integration or worker activation. |
+| #773 Bii owner-request proxy boundary | `0e2c6bc2708fcff9c8182a7fd9d097f4af808614` | No exact-head workflow run returned. | No deployment returned. | Regression added for 11-step plan arrays after correcting the dense-index matcher; CI, review and authenticated acceptance still required. |
+| #774 Bii worker lease-expiry fencing | `59c43e0af73e5944eaf90369288890afe66bf913` | No exact-head workflow run returned. | No deployment returned. | Review expiry/recovery transitions and run exact-head CI before acceptance. |
+| #770 Bii inert plain-JSON output verifier | `8019318993efc98e6ddf6b3e544d541937a2b6e3` | No exact-head workflow run returned. | No deployment returned. | Exact-head CI, independent review and authenticated acceptance remain open. |
+| #741 1,500-task charter | `f3a84d9c2c8b27915bd0c430e988ad5a20fb99a5` | No pull-request workflow run returned. | READY deployment `dpl_6TuF5ziAGWTC6tKhP2frpTVpPp6m`; deployment metadata SHA matches this exact head. | Documentation preview only; no CI pass inferred. Continue full 1,500-record instantiation and historical 500-task mapping. |
+
+### Programme accounting and safety
+
+- These evidence rows do not instantiate task IDs, change task counts, or confer production-release status.
+- The authorized allocations remain exactly 450 Student Mode / 525 Core Intelligence / 150 Aahana Flow / 225 Aahana Shield / 150 Experience & Visual Engineering = 1,500.
+- Full unique successor task instantiation and historical 500-to-five-programme mapping remain incomplete.
+- All listed engineering candidates remain unmerged. No production promotion, production data/security change, paid provider call, or autonomous worker activation is claimed.
+- The Bii worker path remains a gated engineering candidate; the bee identity and protected Student Mode boundaries remain unchanged.
+- Separate security follow-up: the repository's main manifest still pins Next.js and eslint-config-next at 16.2.12. The December 15, 2026 framework security release upgrade remains open; the #780 configuration regression guard is not a dependency remediation. Do not mark the framework security item complete until package and lockfile are updated together and exact-head CI/build evidence passes.
