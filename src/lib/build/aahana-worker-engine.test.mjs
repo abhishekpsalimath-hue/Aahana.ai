@@ -1,6 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { createOwnerRequestedTask } from "./owner-requested-task.mjs";
+import { validateBiiAgentPlan } from "../../components/bii/bii-operation-guards.mjs";
 import {
   authorizeAahanaWorkerRequest,
   runAahanaWorkerCycle,
@@ -216,4 +217,25 @@ test("owner task creation rejects unsupported workstreams, scopes, priorities an
   assert.throws(() => createOwnerRequestedTask({
     body: requestBody(), ownerId: "owner", taskId: requestedTaskId,
   }), /owner UUID/);
+});
+
+
+test("Bii plan snapshot accepts dense arrays with multi-digit indexes", () => {
+  const steps = Array.from({ length: 11 }, (_, index) => ({
+    id: `step_${index}`,
+    specialist: "general",
+    capability: "reason",
+    title: `Review item ${index}`,
+    instruction: "Inspect the supplied evidence and report a concise finding.",
+    successCriteria: ["A finding is recorded."],
+    risk: "read_only",
+    dependsOn: [],
+  }));
+  const result = validateBiiAgentPlan({
+    goal: "Review eleven independent items",
+    summary: "A bounded plan with more than ten steps.",
+    steps,
+  });
+  assert.equal(result.ok, true, result.errors.join("; "));
+  assert.equal(result.plan.steps.length, 11);
 });
