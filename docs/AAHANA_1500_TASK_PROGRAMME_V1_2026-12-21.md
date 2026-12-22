@@ -323,3 +323,26 @@ Freshly checked against GitHub and Vercel. This is append-only evidence; it does
 - Flow remains dry-run/review-request-only. Shield remains evidence/review-oriented. Bii self-build workers remain disabled.
 - No production deployment, database/security/data change, paid provider call, external side effect, or worker activation occurred.
 - Next safe action: resolve the Bii persistence-contract dependency through a separately reviewed migration design and clean replay evidence before any database change is authorized; meanwhile continue isolated, testable work that does not overlap the blocked persistence paths.
+
+
+## 19. Release engineering checkpoint — 2026-12-22 20:13 IST
+
+Fresh GitHub, Vercel project/deployment and public platform-status inspection. Append-only; no task IDs or completion credit created.
+
+| Surface | Exact identity / evidence | Decision / next action |
+|---|---|---|
+| Production | Main remains `89f7c4419ad531bb91e70c65b220a408fc8552d8`. Production deployment `dpl_8FGic6xG449ArihnXJZrcvuqTjXN` is READY; `aahana-ai.vercel.app` is an alias on that deployment and aliasError is null. Project-scoped 24-hour runtime error query returned no clusters; production error/fatal log query for the latest 30 minutes returned no records. | Keep production unchanged. No authenticated browser/device acceptance was available in this run; no claim of end-user acceptance. |
+| Project deployment window | Latest project deployment is READY: `dpl_Fa2JXvZXyFTx139oxcctBiWg33k2`, branch `programme/1500-task-successor-v1-20261221`, exact SHA `28c01b37d40c96a81a0670bd3fa8d6cbd37c7193`. It is a non-production deployment (target null), not a promotion of the production alias. | Confirms a successful documentation-branch deployment after earlier project build-rate-limit failures; does not prove the blocked Bii SHA can deploy. |
+| Bii PR #786 | Exact head `df022341eaf86d47a31e96f674fd70cfa5ebe5e8`; Actions run `51066632013` (pull_request) completed success. PR evidence reports 864 tests passed and `next build` completed. No exact-head Vercel deployment was returned; Preview check remains build-rate-limit. No independent review is recorded. | Do not merge or activate. Resolve the excluded Supabase atomic compare-and-swap persistence contract through separate reviewed migration design and clean replay/live-like tests; then obtain exact-head preview, independent review and authenticated lifecycle acceptance. No production migration authorized or applied. |
+| Student Mode PR #783 | Exact head `943470a8fd7e6dfb65318ca369c039789f527bfa`; preview `dpl_B6BU4WtgWCvHMJ7THpbdHReAi7e4` READY with matching SHA and aliasError null. GitHub Actions pull_request workflow query for the exact SHA returned no runs. No independent review recorded. | Keep draft. Require full exact-head CI, authenticated learner read/restore and browser/device acceptance. Protected Student Mode structure remains unchanged. |
+| Candidate review | PR #780, #783 and #786 currently have no submitted independent reviews in the GitHub review list. | No candidate meets all release gates; no merge or production promotion. |
+| Vercel platform status | Official public status page reported All Systems Operational on 22 Dec 2026. It records the 21 Dec Blob API incident as resolved. Official limits documentation describes account/team rate limits; this does not identify the project's specific quota consumption or reset time. | Treat the earlier build-rate-limit as project/team-specific until verified in account usage/quota. No deployment retry for #786 in this checkpoint. |
+
+### Programme accounting and safety
+
+- Allocation remains Student Mode 450, Core Intelligence 525, Aahana Flow 150, Aahana Shield 225, Experience & Visual Engineering 150 = exactly 1,500 authorized assignments.
+- The charter remains allocation/schema plus evidence, not a validated ledger of 1,500 grounded records. Historical V1–V4 500-task records remain immutable; reconciliation and unique successor instantiation are incomplete.
+- Project latest deployment is READY but non-production; production alias remains on main. These states are not interchangeable.
+- Flow remains dry-run/review-request-only; Shield remains evidence/review-oriented; self-build workers remain disabled.
+- No production migration/schema/RLS/Auth/grant/data, credential/provider/billing, paid inference, external side effect, merge, alias promotion or worker activation occurred.
+- Next safe work: complete exact-head independent review/acceptance for candidates with matching previews; reconcile Bii RPC contract without applying it to production; continue historical ID mapping and source-grounded ledger construction. Do not create task IDs until the source audit establishes non-duplication.
