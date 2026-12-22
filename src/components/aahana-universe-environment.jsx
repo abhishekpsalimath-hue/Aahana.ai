@@ -10,6 +10,7 @@ import { createAllSkyStarfieldData } from "@/lib/universe/all-sky-starfield-data
 import { createNebulaVolumeData } from "@/lib/universe/nebula-volume-data.mjs";
 import { createGalaxyStellarDepthData } from "@/lib/universe/galaxy-stellar-depth-data.mjs";
 import { normalizeUniverseOrbitState } from "@/lib/universe/orbit-state.mjs";
+import { createBlackHoleLensingProfile } from "@/lib/universe/black-hole-lensing-profile.mjs";
 import { classifyUniverseTouchGesture, classifyUniverseTouchRelease } from "@/lib/universe/touch-orbit-gesture.mjs";
 import { getKeplerianMeanMotion, getKeplerianOrbitPath, getKeplerianPosition } from "@/lib/universe/orbital-mechanics.mjs";
 
@@ -1029,6 +1030,56 @@ if(uSurfaceStyle<.5){
     );
     blackHole.add(lensHalo);
 
+    // The photon ring makes the gravitationally lensed light path legible rather
+    // than representing the black hole only as a dark sphere and flat torus.
+    const lensingProfile = createBlackHoleLensingProfile({ compact, eventHorizonRadius: 1.28 });
+    const photonRingVertexShader = `
+      varying vec2 vUv;
+      void main() {
+        vUv = uv;
+        gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+      }`;
+    const photonRingFragmentShader = `
+      uniform float uTime;
+      uniform float uIntensity;
+      varying vec2 vUv;
+      void main() {
+        float crossSection = abs(vUv.y - 0.5) * 2.0;
+        float photonCore = exp(-crossSection * 6.4);
+        float fineStructure = 0.82 + 0.18 * sin(vUv.x * 75.398 + uTime * 0.42);
+        float slowPulse = 0.9 + 0.1 * sin(uTime * 0.36);
+        vec3 violet = vec3(0.43, 0.22, 0.82);
+        vec3 hotLight = vec3(0.98, 0.78, 1.0);
+        vec3 color = mix(violet, hotLight, smoothstep(0.2, 0.96, photonCore));
+        float alpha = clamp(photonCore * fineStructure * slowPulse * uIntensity, 0.0, 1.0);
+        gl_FragColor = vec4(color * (1.05 + photonCore * 0.8), alpha);
+      }`;
+    const photonRingMaterial = new THREE.ShaderMaterial({
+      transparent: true, depthWrite: false, side: THREE.DoubleSide,
+      blending: THREE.AdditiveBlending,
+      uniforms: { uTime: { value: 0 }, uIntensity: { value: lensingProfile.intensity } },
+      vertexShader: photonRingVertexShader, fragmentShader: photonRingFragmentShader,
+    });
+    const photonRing = new THREE.Mesh(
+      new THREE.TorusGeometry(lensingProfile.photonRingRadius, lensingProfile.photonRingTubeRadius, 8, lensingProfile.photonRingSegments),
+      photonRingMaterial,
+    );
+    photonRing.rotation.copy(disk.rotation);
+    blackHole.add(photonRing);
+    const outerPhotonRingMaterial = new THREE.ShaderMaterial({
+      transparent: true, depthWrite: false, side: THREE.DoubleSide,
+      blending: THREE.AdditiveBlending,
+      uniforms: { uTime: { value: 0 }, uIntensity: { value: lensingProfile.intensity * 0.48 } },
+      vertexShader: photonRingVertexShader, fragmentShader: photonRingFragmentShader,
+    });
+    const outerPhotonRing = new THREE.Mesh(
+      new THREE.TorusGeometry(lensingProfile.outerRingRadius, lensingProfile.outerRingTubeRadius, 6, lensingProfile.outerRingSegments),
+      outerPhotonRingMaterial,
+    );
+    outerPhotonRing.rotation.copy(disk.rotation);
+    outerPhotonRing.rotation.x += 0.13;
+    blackHole.add(outerPhotonRing);
+
     // A restrained asteroid belt gives the ringed system a physical scale cue.
     const asteroidField = new THREE.Group();
     asteroidField.position.copy(planetC.position);
@@ -1292,6 +1343,8 @@ if(uSurfaceStyle<.5){
         universe.rotation.x = Math.sin(elapsed * 0.025) * 0.009 - pointer.y * 0.025;
         nebulaMaterials.forEach((material, index) => { material.uniforms.uTime.value = elapsed + index * 7.0; });
         nebulaVolumeMaterials.forEach((material) => { material.uniforms.uTime.value = elapsed; });
+        photonRingMaterial.uniforms.uTime.value = elapsed;
+        outerPhotonRingMaterial.uniforms.uTime.value = elapsed;
         galaxyMaterial.uniforms.uTime.value = elapsed;
         ellipticalGalaxyMaterial.uniforms.uTime.value = elapsed;
         barredGalaxy.userData.galaxyMaterial.uniforms.uTime.value = elapsed;
