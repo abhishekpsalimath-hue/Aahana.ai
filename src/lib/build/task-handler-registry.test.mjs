@@ -108,35 +108,19 @@ test("does not accept task records or user-controlled handler implementations", 
 });
 
 
-test("snapshots validated Proxy input without invoking get traps and contains reflection failures", () => {
-  let getCalls = 0;
-  const proxiedInput = new Proxy({ date: "2026-12-04", now: 1000 }, {
-    get() {
-      getCalls += 1;
-      throw new Error("untrusted get trap must not run");
-    },
-  });
-  const result = runAahanaTaskHandler({
+test("rejects Proxy-backed handler inputs before invoking reflection traps", () => {
+  let trapCalls = 0;
+  const traps = {
+    get() { trapCalls += 1; throw new Error("get trap must not run"); },
+    getPrototypeOf() { trapCalls += 1; throw new Error("prototype trap must not run"); },
+    ownKeys() { trapCalls += 1; throw new Error("keys trap must not run"); },
+    getOwnPropertyDescriptor() { trapCalls += 1; throw new Error("descriptor trap must not run"); },
+  };
+  const proxiedInput = new Proxy({ date: "2026-12-04", now: 1000 }, traps);
+
+  assert.throws(() => runAahanaTaskHandler({
     handlerId: "agent.daily-backlog.prepare",
     input: proxiedInput,
-  });
-  assert.equal(result.result.status, "proposal-ready");
-  assert.equal(result.result.batch.tasks.length, 50);
-  assert.equal(getCalls, 0);
-
-  const hostilePrototype = new Proxy({ date: "2026-12-04", now: 1000 }, {
-    getPrototypeOf() { throw new Error("hostile prototype trap"); },
-  });
-  assert.throws(() => runAahanaTaskHandler({
-    handlerId: "agent.daily-backlog.prepare",
-    input: hostilePrototype,
-  }), /could not be safely inspected/);
-
-  const hostileKeys = new Proxy({ date: "2026-12-04", now: 1000 }, {
-    ownKeys() { throw new Error("hostile keys trap"); },
-  });
-  assert.throws(() => runAahanaTaskHandler({
-    handlerId: "agent.daily-backlog.prepare",
-    input: hostileKeys,
-  }), /could not be safely inspected/);
+  }), /must not be a Proxy/);
+  assert.equal(trapCalls, 0);
 });
