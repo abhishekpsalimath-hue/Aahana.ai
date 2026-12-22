@@ -34,9 +34,12 @@ function fakeRepository(record = claimedTask()) {
     },
     async transition(input) {
       transitions.push(input);
+      if (input.claimToken !== record.task.lease.claimToken || record.task.lease.expiresAt <= input.now) {
+        throw new Error("Worker transition rejected by atomic lease fence.");
+      }
       const revision = input.expectedRevision + 1;
       if (input.event === "checkpoint") {
-        return { status: "updated", record: { revision, task: { ...record.task, state: "checkpointed", lease: null, updatedAt: input.now, checkpoints: [input.checkpoint] } } };
+        return { status: "updated", record: { revision, task: { ...record.task, state: "checkpointed", lease: record.task.lease, updatedAt: input.now, checkpoints: [input.checkpoint] } } };
       }
       if (input.event === "complete") {
         return { status: "updated", record: { revision, task: { ...record.task, state: "completed", lease: null, updatedAt: input.now, checkpoints: [{ checkpointId: "c1", summary: "verified", evidenceRef: "test://aahana/worker", at: input.now - 1 }] } } };
@@ -63,6 +66,7 @@ test("worker claims and executes exactly one registered read-only handler", asyn
   assert.equal(result.executed, true);
   assert.equal(result.handlerId, "agent.workstream.inventory");
   assert.deepEqual(repository.transitions.map((item) => item.event), ["checkpoint", "complete"]);
+  assert.ok(repository.transitions.every((item) => item.claimToken === "lease-token-123456"));
   const completion = repository.transitions.find((item) => item.event === "complete");
   assert.equal(completion.result.handlerId, "agent.workstream.inventory");
   assert.equal(completion.result.sideEffectsPerformed, false);
