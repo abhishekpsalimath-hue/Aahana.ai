@@ -15,6 +15,7 @@ import { getSourceFileMimeType, isSupportedSourceFile } from "@/lib/build/source
 import { isImageGenerationRequest, isImageEditRequest, isVideoGenerationRequest } from "@/lib/creative/creative-intent.mjs";
 import { getGeneratedImageFileMetadata } from "@/lib/creative/image-generation.mjs";
 import { getUniverseObjectInfo } from "@/lib/universe/object-info.mjs";
+import { readUniverseAssistantPrompt } from "@/lib/universe/assistant-handoff.mjs";
 import { readFileAsDataUrl } from "@/lib/creative/file-data-url.mjs";
 
 const modes = [
@@ -234,6 +235,16 @@ export default function Home({ userEmail = "", aiEnabled = false }) {
     window.addEventListener("aahana-universe-selection", onUniverseSelection);
     return () => window.removeEventListener("aahana-universe-selection", onUniverseSelection);
   }, []);
+  useEffect(() => {
+    const handoffPrompt = readUniverseAssistantPrompt(window.location.search);
+    if (!handoffPrompt) return;
+    setPrompt(handoffPrompt);
+    // Consume the one-time handoff without auto-sending or retaining it in the address bar.
+    const cleanUrl = window.location.pathname + window.location.hash;
+    window.history.replaceState(window.history.state, "", cleanUrl);
+    window.requestAnimationFrame(() => document.getElementById("prompt")?.focus());
+  }, []);
+
   useEffect(() => {
     const updateScrollIntent = () => {
       const root = document.documentElement;
