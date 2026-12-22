@@ -143,8 +143,12 @@ const record = (overrides = {}) => ({
   ...overrides,
 });
 
-test("validates and freezes a minimal task record without arbitrary payloads", () => {
-  const validated = validateOrchestrationTaskRecord(record({ privatePrompt: "must not be copied" }));
+test("validates and freezes a minimal task record while rejecting arbitrary payload fields", () => {
+  assert.throws(
+    () => validateOrchestrationTaskRecord(record({ privatePrompt: "must not be copied" })),
+    /unsupported fields/,
+  );
+  const validated = validateOrchestrationTaskRecord(record());
   assert.equal(validated.taskId, "record-1");
   assert.equal(Object.hasOwn(validated, "privatePrompt"), false);
   assert.equal(Object.isFrozen(validated), true);
