@@ -67,10 +67,10 @@ function snapshotDenseArray(value, field, maxLength = 100) {
     if (error instanceof TypeError && /must be an array/.test(error.message)) throw error;
     throw new TypeError(field + " could not be safely inspected.");
   }
-  if (Number.isInteger(length) && length > maxLength) {
+  if (!Number.isInteger(length) || length < 0 || length > maxLength) {
     throw new RangeError(field + " must contain at most " + maxLength + " entries.");
   }
-  if (prototype !== Array.prototype || !Number.isInteger(length) || length < 0 ||
+  if (prototype !== Array.prototype ||
       keys.length !== length + 1 || !keys.includes("length")) {
     throw new TypeError(field + " must be a dense, bounded array.");
   }
