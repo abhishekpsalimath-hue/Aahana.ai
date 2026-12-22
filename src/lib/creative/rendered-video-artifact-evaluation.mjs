@@ -36,11 +36,24 @@ function hasMatchingImageSignature(bytes, mimeType) {
 }
 
 function validateFrame(frame, index) {
-  if (!frame || typeof frame !== "object" || !(frame.bytes instanceof Uint8Array) ||
-      frame.bytes.byteLength < 1 || frame.bytes.byteLength > MAX_FRAME_BYTES ||
-      !FRAME_TYPES.has(frame.mimeType) || !hasMatchingImageSignature(frame.bytes, frame.mimeType) || !Number.isFinite(frame.timestampMs) || frame.timestampMs < 0) {
-    throw new TypeError(`Rendered frame ${index + 1} must include timestamp, supported image type, and bounded bytes.`);
-  }
+  const invalid = () => new TypeError(`Rendered frame ${index + 1} must include timestamp, supported image type, and bounded bytes.`);
+  if (!frame || typeof frame !== "object" || utilTypes.isProxy(frame)) throw invalid();
+  const prototype = Object.getPrototypeOf(frame);
+  if (prototype !== Object.prototype && prototype !== null) throw invalid();
+  const descriptors = Object.getOwnPropertyDescriptors(frame);
+  const keys = Reflect.ownKeys(descriptors);
+  if (keys.length !== 3 || keys.some((key) =>
+    typeof key !== "string" || !["timestampMs", "mimeType", "bytes"].includes(key) ||
+    !descriptors[key].enumerable || !Object.hasOwn(descriptors[key], "value"))) throw invalid();
+
+  const timestampMs = descriptors.timestampMs.value;
+  const mimeType = descriptors.mimeType.value;
+  const bytes = descriptors.bytes.value;
+  if (!(bytes instanceof Uint8Array) || utilTypes.isProxy(bytes) ||
+      bytes.byteLength < 1 || bytes.byteLength > MAX_FRAME_BYTES ||
+      !FRAME_TYPES.has(mimeType) || !hasMatchingImageSignature(bytes, mimeType) ||
+      !Number.isFinite(timestampMs) || timestampMs < 0) throw invalid();
+  return { timestampMs, mimeType, bytes };
 }
 
 function validateAssessment(value, index) {
@@ -86,10 +99,10 @@ export async function evaluateRenderedVideoArtifact({ frames, inspectTransition 
     throw new RangeError("Provide 2–120 extracted frames from the rendered video.");
   }
   if (typeof inspectTransition !== "function") throw new TypeError("A rendered-frame visual inspector is required.");
-  frames.forEach(validateFrame);
+  const validatedFrames = frames.map(validateFrame);
   // Snapshot caller-owned buffers before the first await so later mutation cannot
   // change which bytes are inspected or invalidate the recorded byte evidence.
-  const stableFrames = frames.map((frame) => Object.freeze({
+  const stableFrames = validatedFrames.map((frame) => Object.freeze({
     timestampMs: frame.timestampMs,
     mimeType: frame.mimeType,
     bytes: new Uint8Array(frame.bytes),
