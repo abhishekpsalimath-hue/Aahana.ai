@@ -72,8 +72,8 @@ Statuses are separate evidence stages: proposed, assigned, implemented, CI-teste
 | Dependencies | Existing Universe workspace integration in PR #796 and existing Universe renderer |
 | Conflict key | `src/components/aahana-universe-environment.jsx + src/lib/universe/{nebula-volume-data,galaxy-stellar-depth-data,orbit-state}.mjs` |
 | Status | CI-tested; preview/device acceptance pending |
-| Branch / PR / commit | `feat/universe-integrated-current-main` / [PR #801](https://github.com/abhishekpsalimath-hue/Aahana.ai/pull/801) / exact head `2c9421c956aab96ff650b8ebae666def4874071a` |
-| CI/build evidence | Exact-head workflows 51127098653 (creative generation checks), 51127098698 (private image upscale checks), and 51127098564 (interactive experience lab checks) all completed successfully. |
+| Branch / PR / commit | `feat/universe-integrated-current-main` / [PR #801](https://github.com/abhishekpsalimath-hue/Aahana.ai/pull/801) / latest exact head `63210b0dfb8ec66e7b4a435dbdaf9e10d49b2521` |
+| CI/build evidence | Latest exact-head workflows 51138843103 (creative generation), 51138842759 (private image upscale), and 51138843097 (interactive experience lab) all completed successfully on `63210b0dfb8ec66e7b4a435dbdaf9e10d49b2521`. This supersedes the older `2c9421c956aab96ff650b8ebae666def4874071a` CI checkpoint; preview and device acceptance are still pending. |
 | Preview evidence | No READY preview for this exact head. Vercel deployment attempt was blocked by `api-deployments-free-per-day` (more than 100 deployments; retry window 24 hours). No quota bypass or repeated deployment attempt. |
 | Browser/device evidence | Authenticated desktop and Android/mobile visual, pointer/touch, reduced-motion and mid-range performance acceptance not supplied. |
 | Production status | Not released; PR remains draft and production is not changed. |
@@ -210,9 +210,9 @@ Statuses are separate evidence stages: proposed, assigned, implemented, CI-teste
 | Acceptance criteria | (1) Unauthenticated status requests return 401. (2) Authenticated status requests return only an explicit whitelist of readiness fields with private/no-store caching. (3) No provider call, quota reservation, paid inference, raw provider response, credential, account ID or raw error is exposed. (4) Provider entitlement and real playable output remain explicitly unverified until independently proven. (5) Tests verify the whitelist and secret redaction. (6) Exact-head creative-generation and interactive-experience CI/build pass. (7) Fresh exact-head preview, authenticated browser acceptance and independent review are separately recorded before release. |
 | Dependencies | Existing video-generation readiness resolver and authenticated Supabase server client |
 | Conflict key | `src/app/api/videos/generate/route.js + src/lib/creative/video-generation-readiness.mjs + src/lib/creative/video-generation-readiness.test.mjs` |
-| Status | Implemented; latest exact-head CI/build in progress; preview and authenticated acceptance pending |
+| Status | Implemented; latest exact-head CI/build passed; preview and authenticated acceptance pending |
 | Branch / PR / commit | [PR #810](https://github.com/abhishekpsalimath-hue/Aahana.ai/pull/810) / `feat/video-generation-readiness-endpoint-20261223` / exact head `63bbb8e9410ba099b67c0ea00b2dede4f2cdc8ca`. |
-| CI/build evidence | Previous head `d98926b7bf4edca50196a98f53a1bba0bd416292` passed workflows 51140479804 (Aahana interactive experience lab checks) and 51140477891 (Aahana creative generation checks). Latest head `63bbb8e9410ba099b67c0ea00b2dede4f2cdc8ca` has new exact-head workflows 51140938817 (creative generation) and 51140938834 (interactive experience); both were in progress at the latest check. Do not treat the previous head's pass as current-head validation. |
+| CI/build evidence | Latest exact-head workflows 51140938817 (Aahana creative generation checks) and 51140938834 (Aahana interactive experience lab checks) both completed successfully on `63bbb8e9410ba099b67c0ea00b2dede4f2cdc8ca`. Earlier head `d98926b7bf4edca50196a98f53a1bba0bd416292` also passed, but only the latest-head runs are used for current validation. |
 | Preview evidence | No READY preview for this exact head; Vercel deployment quota remains a blocker. |
 | Browser/device evidence | Authenticated desktop and Android/mobile status-endpoint acceptance not supplied. |
 | Production status | Not released; no provider calls, paid inference, feature-flag activation or production configuration changes were made. |
