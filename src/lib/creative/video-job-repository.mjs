@@ -158,10 +158,23 @@ export function createVideoJobRepository(adapter) {
           record: latest === null ? null : normalizeRecord(latest, ownerId, jobId),
         });
       }
-      const persisted = normalizeRecord(result.record ?? nextRecord, ownerId, jobId);
+      // A successful CAS response is not sufficient evidence by itself. Read the
+      // owner-scoped row back and verify the exact revision and complete snapshot.
+      const persistedRaw = await adapter.getOwned(ownerId, jobId);
+      if (persistedRaw === null) {
+        throw new Error("The video-job adapter reported an update but the job was not readable afterward.");
+      }
+      const persisted = normalizeRecord(persistedRaw, ownerId, jobId);
       if (persisted.revision !== nextRecord.revision ||
-          persisted.job.idempotencyKey !== current.job.idempotencyKey) {
-        throw new Error("The video-job adapter did not persist the expected revision and identity.");
+          !sameSnapshot(persisted.job, nextJob)) {
+        throw new Error("The video-job adapter did not persist the exact expected revision and snapshot.");
+      }
+      if (result.record !== undefined) {
+        const returned = normalizeRecord(result.record, ownerId, jobId);
+        if (returned.revision !== persisted.revision ||
+            !sameSnapshot(returned.job, persisted.job)) {
+          throw new Error("The video-job adapter returned a snapshot that differs from its persisted record.");
+        }
       }
       return Object.freeze({ status: "updated", record: persisted });
     },
