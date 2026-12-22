@@ -44,7 +44,10 @@ export function getVideoGenerationReadiness(env = {}) {
     providerConfigured,
     providerId: providerConfigured ? providerResolution.provider.id : null,
     model: providerConfigured ? providerResolution.provider.model : null,
+    // This flag is configuration only; it does not prove a durable adapter is installed.
     artifactPersistenceEnabled: env.AAHANA_VIDEO_PERSISTENCE_ENABLED === "true",
+    durableJobPersistenceVerified: false,
+    deliveryBlockers: Object.freeze(["video_job_persistence_not_verified"]),
     providerEntitlement: "not_verified",
     realOutputVerified: false,
     blockers: Object.freeze(blockers),
