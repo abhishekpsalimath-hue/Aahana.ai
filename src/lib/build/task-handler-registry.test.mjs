@@ -106,3 +106,32 @@ test("does not accept task records or user-controlled handler implementations", 
     input: { date: "2026-12-04", now: 1, run: () => "unsafe" },
   }), /unsupported fields/);
 });
+
+
+test("rejects accessor-backed verification envelopes without invoking getters", () => {
+  const trusted = runAahanaTaskHandler({ handlerId: "agent.workstream.inventory" });
+  let getterCalls = 0;
+  const accessorOutput = { ...trusted };
+  Object.defineProperty(accessorOutput, "sideEffectsPerformed", {
+    enumerable: true, get() { getterCalls += 1; return false; },
+  });
+  assert.equal(verifyAahanaTaskHandlerOutput({ handlerId: "agent.workstream.inventory", output: accessorOutput }), false);
+  assert.equal(getterCalls, 0);
+  const nestedAccessor = Object.create(null);
+  Object.defineProperty(nestedAccessor, "status", {
+    enumerable: true, get() { getterCalls += 1; return "inventory-ready"; },
+  });
+  assert.equal(verifyAahanaTaskHandlerOutput({ handlerId: "agent.workstream.inventory", output: { ...trusted, result: nestedAccessor } }), false);
+  assert.equal(getterCalls, 0);
+});
+
+test("rejects exotic, cyclic, sparse and symbol-bearing verification data", () => {
+  const trusted = runAahanaTaskHandler({ handlerId: "agent.workstream.inventory" });
+  assert.equal(verifyAahanaTaskHandlerOutput({ handlerId: "agent.workstream.inventory", output: { ...trusted, result: new Date() } }), false);
+  const cyclic = {}; cyclic.self = cyclic;
+  assert.equal(verifyAahanaTaskHandlerOutput({ handlerId: "agent.workstream.inventory", output: { ...trusted, result: cyclic } }), false);
+  const sparse = []; sparse.length = 1;
+  assert.equal(verifyAahanaTaskHandlerOutput({ handlerId: "agent.workstream.inventory", output: { ...trusted, result: sparse } }), false);
+  const symbolResult = { status: "inventory-ready" }; symbolResult[Symbol("unexpected")] = true;
+  assert.equal(verifyAahanaTaskHandlerOutput({ handlerId: "agent.workstream.inventory", output: { ...trusted, result: symbolResult } }), false);
+});
