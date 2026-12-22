@@ -130,3 +130,41 @@ test("worker rejects claimed records whose revision is invalid", async () => {
     /live-lease verification/,
   );
 });
+
+test("worker rejects accessor-backed claim fields without invoking getters", async () => {
+  const record = claimedTask();
+  let getterCalls = 0;
+  Object.defineProperty(record.task, "ownerId", {
+    enumerable: true,
+    configurable: true,
+    get() {
+      getterCalls += 1;
+      return ownerId;
+    },
+  });
+  await assert.rejects(
+    () => runAahanaWorkerCycle({ repository: fakeRepository(record), ownerId, workerId, now: 100 }),
+    /live-lease verification/,
+  );
+  assert.equal(getterCalls, 0);
+});
+
+test("worker fails closed on proxy reflection traps and symbol-keyed claim data", async () => {
+  const hostileProxy = claimedTask();
+  hostileProxy.task = new Proxy(hostileProxy.task, {
+    getPrototypeOf() {
+      throw new Error("hostile prototype trap");
+    },
+  });
+  await assert.rejects(
+    () => runAahanaWorkerCycle({ repository: fakeRepository(hostileProxy), ownerId, workerId, now: 100 }),
+    /live-lease verification/,
+  );
+
+  const symbolKeyed = claimedTask();
+  symbolKeyed.task[Symbol("unexpected")] = true;
+  await assert.rejects(
+    () => runAahanaWorkerCycle({ repository: fakeRepository(symbolKeyed), ownerId, workerId, now: 100 }),
+    /live-lease verification/,
+  );
+});
