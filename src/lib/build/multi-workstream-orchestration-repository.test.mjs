@@ -32,6 +32,11 @@ function makeAdapter() {
   return {
     events,
     casCalls,
+    replaceLease(ownerId, taskId, lease) {
+      const index = ownerId + "::" + taskId;
+      const current = rows.get(index);
+      rows.set(index, { ...current, task: { ...current.task, lease } });
+    },
     async insertIfAbsent({ ownerId, idempotencyKey, task, revision, auditEvent }) {
       const index = key(ownerId, idempotencyKey);
       if (unique.has(index)) {
@@ -418,22 +423,9 @@ test("atomic CAS rejects a claim replaced after the repository's pre-read", asyn
   });
   const originalCas = adapter.compareAndSwap.bind(adapter);
   adapter.compareAndSwap = async (input) => {
-    const index = "owner-1::task-1";
-    const current = await adapter.getOwned("owner-1", "task-1");
-    const replaced = {
-      revision: current.revision,
-      task: { ...current.task, lease: { workerId: "worker-2", claimToken: "replacement-claim-token", expiresAt: 300 } },
-    };
-    // Simulate recovery/reclaim racing between the read and the atomic CAS.
-    const rows = adapter.__rows;
-    if (rows) rows.set(index, replaced);
-    else {
-      const original = adapter.getOwned;
-      adapter.getOwned = async (ownerId, taskId) => {
-        if (ownerId === "owner-1" && taskId === "task-1") return replaced;
-        return original(ownerId, taskId);
-      };
-    }
+    adapter.replaceLease("owner-1", "task-1", {
+      workerId: "worker-2", claimToken: "replacement-claim-token", expiresAt: 300,
+    });
     return originalCas(input);
   };
   const outcome = await repository.transition({
