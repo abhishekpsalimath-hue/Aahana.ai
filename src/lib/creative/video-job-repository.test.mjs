@@ -180,3 +180,24 @@ test("does not trust a successful compare-and-swap acknowledgement without persi
   assert.equal(unchanged.revision, 1);
   assert.equal(unchanged.job.state, "queued");
 });
+
+test("rejects a compare-and-swap response that disagrees with the persisted read-back", async () => {
+  const adapter = makeAdapter();
+  const originalCompareAndSwap = adapter.compareAndSwap;
+  adapter.compareAndSwap = async (args) => {
+    const result = await originalCompareAndSwap(args);
+    return result.updated ? { updated: true, record: {
+      revision: args.expectedRevision,
+      job: { ...args.nextRecord.job, state: "queued" },
+    } } : result;
+  };
+  const repository = createVideoJobRepository(adapter);
+  await repository.createOrGet(makeJob());
+  await assert.rejects(repository.transition({
+    ownerId: "owner-1", jobId: "video-job-1", expectedRevision: 1,
+    apply: (job) => startVideoJob(job, 110),
+  }), /returned a snapshot that differs from its persisted record/);
+  const persisted = await repository.getOwned("owner-1", "video-job-1");
+  assert.equal(persisted.revision, 2);
+  assert.equal(persisted.job.state, "running");
+});
