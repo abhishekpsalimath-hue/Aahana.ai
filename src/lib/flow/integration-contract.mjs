@@ -121,8 +121,9 @@ export function transitionIntegrationGrant(connection, action, evidence = {}) {
     if (!values || connection.status !== "pending-provider-consent" ||
         values.tenantId !== connection.tenantId ||
         typeof values.requestedBy !== "string" || !SAFE_ID.test(values.requestedBy) ||
+        values.requestedBy !== connection.requestedBy ||
         !validIsoTimestamp(values.cancelledAt)) {
-      return { ok: false, connection, reason: "A tenant-bound cancellation request and valid timestamp are required." };
+      return { ok: false, connection, reason: "A same-owner, tenant-bound cancellation request and valid timestamp are required." };
     }
     return {
       ok: true,
