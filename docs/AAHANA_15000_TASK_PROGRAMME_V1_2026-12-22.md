@@ -10,14 +10,14 @@
 
 | Programme | Share | Target assignments | Grounded records instantiated in this file |
 |---|---:|---:|---:|
-| Student Mode | 30% | 4,500 | 1 |
+| Student Mode | 30% | 4,500 | 2 |
 | Core Intelligence | 35% | 5,250 | 4 |
 | Aahana Flow | 10% | 1,500 | 1 |
 | Aahana Shield | 15% | 2,250 | 3 |
 | Experience & Visual Engineering — total | 10% | 1,500 | 4 |
 | P1: UI & Universe Design (dedicated) | 5% of total | 750 | 3 |
 | Other Experience & Visual Engineering | 5% of total | 750 | 1 |
-| **Total** | **100%** | **15,000** | **13** |
+| **Total** | **100%** | **15,000** | **14** |
 
 Targets are exact allocation requirements, not assignment records. Do not use placeholders, ranges, reserved IDs, estimates or capacity rows to inflate the instantiated count.
 
@@ -92,7 +92,7 @@ Statuses are separate evidence stages: proposed, assigned, implemented, CI-teste
 | Acceptance criteria | (1) Add two restrained shader-driven photon rings around the existing event horizon. (2) Animate fine luminous structure without introducing a new provider dependency. (3) Use a bounded profile with reduced segment counts/intensity for compact devices. (4) Unit tests cover desktop/compact profiles, radius bounds, finite values and immutability. (5) Exact-head full tests and production build pass. (6) Fresh preview SHA matches tested head. (7) Authenticated desktop and Android/mobile visual QA confirms ring visibility, scene readability, reduced-motion behaviour and acceptable frame performance. (8) Student Mode remains unchanged. |
 | Dependencies | EV15-00001 / PR #801 spatial Universe integration |
 | Conflict key | `src/components/aahana-universe-environment.jsx + src/lib/universe/black-hole-lensing-profile.mjs` |
-| Status | Implemented; exact-head CI pending |
+| Status | Implemented; exact-head CI queued via stacked PR #807; preview/device acceptance pending |
 | Branch / PR / commit | `feat/universe-photon-ring-lensing-20261222` / [PR #802](https://github.com/abhishekpsalimath-hue/Aahana.ai/pull/802) / exact head `7b465155e079f4a43d98ddc7ea60c81f57bbd43e` |
 | CI/build evidence | Awaiting workflows for this exact head; do not reuse PR #801 workflow results. |
 | Preview evidence | Not available; preview must match the exact PR #802 head. |
@@ -121,6 +121,25 @@ Statuses are separate evidence stages: proposed, assigned, implemented, CI-teste
 | Preview / device evidence | Not supplied; READY preview and authenticated learner acceptance pending. |
 | Production status | Not released. |
 | Blocker / next action | Wait for exact-head CI/build, then obtain preview and validate valid/invalid quiz rendering without altering the protected Student Mode experience. |
+
+### Student Mode — exact-head CI path coverage for learning and quiz payloads
+
+| Field | Evidence |
+|---|---|
+| Stable ID | `SM15-00002` |
+| Programme/category | Student Mode / CI path filters and regression gate coverage |
+| Owner | Aahana engineering |
+| Priority | P1 release reliability |
+| Source / requirement | PR #735 modifies `src/app/learn/learning-studio.jsx`, `src/lib/learning/quiz-payload.mjs` and its tests, but the interactive experience workflow path filters omitted `src/app/learn/**` and `src/lib/learning/**`. The exact-head Actions lookup for PR #735 returned no runs, so the Student Mode recovery change lacked reproducible full-suite/build verification. |
+| Acceptance criteria | (1) Student Mode learn routes and learning library paths are included in pull-request and push filters. (2) The dedicated Student Mode recovery branch is included in the workflow branch filters. (3) The existing `npm ci` and `npm run build` gate runs unchanged. (4) Exact-head run covers quiz-payload tests and production build. (5) No Student Mode runtime code, layout, navigation, learning prompts, routes or data changes are introduced by this CI-only task. |
+| Dependencies | SM15-00001 / PR #735 quiz payload recovery |
+| Conflict key | `.github/workflows/experience-lab-checks.yml` |
+| Status | Implemented; exact-head push workflow queued; preview and device acceptance pending |
+| Branch / PR / commit | `ci/student-mode-quiz-payload-20261222` / [PR #807](https://github.com/abhishekpsalimath-hue/Aahana.ai/pull/807) / exact head `35ea82508be84ccc4c095bbd809e565f16f7d8d6` |
+| CI/build evidence | Interactive experience lab push workflow 51137256156 was queued at checkpoint time; no completion is claimed. |
+| Preview / device evidence | No exact-head READY preview; authenticated learner acceptance remains pending. |
+| Production status | Not released. |
+| Blocker / next action | Wait for exact-head full tests/build; then fresh preview after quota recovery and authenticated learner acceptance. Keep Student Mode protected and unchanged. |
 
 ### Core Intelligence — safe image-edit provider failure handling
 
@@ -320,7 +339,7 @@ Statuses are separate evidence stages: proposed, assigned, implemented, CI-teste
 ## 10. Current accounting
 
 - Target assignments: 15,000.
-- Grounded records instantiated in this successor file: 13 (3 P1 UI & Universe Design; 1 other Experience & Visual Engineering; 1 Student Mode; 4 Core Intelligence; 1 Flow; 3 Shield).
-- Remaining assignments: 14,987 not yet grounded/instantiated; do not represent this as a complete task ledger.
+- Grounded records instantiated in this successor file: 14 (3 P1 UI & Universe Design; 1 other Experience & Visual Engineering; 2 Student Mode; 4 Core Intelligence; 1 Flow; 3 Shield).
+- Remaining assignments: 14,986 not yet grounded/instantiated; do not represent this as a complete task ledger.
 - Implemented / CI-tested / preview-verified / browser-device-verified / production-released: track per record only; no aggregate completion is inferred from this inception checkpoint.
 - Historical 500 and prior 1,500 programmes remain preserved and are not re-counted as new assignments.
