@@ -87,7 +87,7 @@ export async function runAahanaWorkerCycle({
   if (!handlerId) {
     const released = await repository.transition({
       ownerId, taskId: task.taskId, expectedRevision: claimed.revision,
-      event: "release", now: now + 1,
+      event: "release", now: readClock(),
     });
     if (released.status !== "updated") throw new Error("Unsupported task could not be safely released.");
     return Object.freeze({
@@ -103,13 +103,14 @@ export async function runAahanaWorkerCycle({
   let failureAt = claimNow + 1;
   try {
     const handlerInput = handlerId === "agent.daily-backlog.prepare"
-      ? { date: new Date(now).toISOString().slice(0, 10), now }
+      ? { date: new Date(claimNow).toISOString().slice(0, 10), now: claimNow }
       : {};
     const output = runAahanaTaskHandler({ handlerId, input: handlerInput });
     if (!verifyAahanaTaskHandlerOutput({ handlerId, output })) {
       throw new Error("Task handler output failed its registered verification contract.");
     }
     const checkpointAt = readClock();
+    failureAt = checkpointAt + 1;
     if (!Number.isSafeInteger(checkpointAt) || checkpointAt < claimNow ||
         checkpointAt >= task.lease.expiresAt) {
       throw new Error("Worker lease expired before checkpoint; task recovery is required.");
@@ -145,10 +146,12 @@ export async function runAahanaWorkerCycle({
       revision: completed.record.revision,
     });
   } catch (error) {
-    await repository.transition({
-      ownerId, taskId: task.taskId, expectedRevision: failureRevision,
-      event: "fail", now: failureAt,
-    }).catch(() => null);
+    if (failureAt < task.lease.expiresAt) {
+      await repository.transition({
+        ownerId, taskId: task.taskId, expectedRevision: failureRevision,
+        event: "fail", now: failureAt,
+      }).catch(() => null);
+    }
     throw error;
   }
 }
