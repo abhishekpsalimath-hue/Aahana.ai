@@ -13,7 +13,7 @@ const STATE_LABELS = {
   cancelled: "Cancelled",
 };
 
-const EVIDENCE_PATTERN = /^(ci|pr|commit|artifact|test|report|approval|run):\\/\\/[A-Za-z0-9._~:/-]{1,280}$/;
+const EVIDENCE_PATTERN = /^(ci|pr|commit|artifact|test|report|approval|run):[/]{2}[A-Za-z0-9._~:/-]{1,280}$/;
 
 async function readResponse(response, fallback) {
   const data = await response.json().catch(() => ({}));
