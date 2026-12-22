@@ -52,3 +52,9 @@ test("Bii distinguishes an empty queue from a task-service error", () => {
   assert.match(source, /No tasks yet\. Delegate a bounded request to start your queue\./);
   assert.match(source, /<p role="alert"/);
 });
+
+
+test("Bii does not start a queue refresh after the dock has closed", () => {
+  assert.match(source, /if \(!openRef\.current\) return;/);
+  assert.match(source, /openRef\.current = open;/);
+});
