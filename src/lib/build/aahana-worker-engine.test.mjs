@@ -146,6 +146,54 @@ test("worker rejects a completion acknowledgement whose persisted result differs
   assert.equal(repository.transitions.some((item) => item.event === "complete"), true);
 });
 
+test("worker rejects nested Proxy checkpoint evidence without invoking traps", async () => {
+  const repository = fakeRepository();
+  const originalTransition = repository.transition.bind(repository);
+  let traps = 0;
+  repository.transition = async (input) => {
+    const result = await originalTransition(input);
+    if (input.event !== "checkpoint") return result;
+    const hostileCheckpoints = new Proxy(result.record.task.checkpoints, {
+      get() { traps += 1; throw new Error("checkpoint trap must not run"); },
+      ownKeys() { traps += 1; throw new Error("checkpoint trap must not run"); },
+      getOwnPropertyDescriptor() { traps += 1; throw new Error("checkpoint trap must not run"); },
+    });
+    return {
+      ...result,
+      record: { ...result.record, task: { ...result.record.task, checkpoints: hostileCheckpoints } },
+    };
+  };
+  await assert.rejects(
+    () => runAahanaWorkerCycle({ repository, ownerId, workerId, now: 100 }),
+    /persisted snapshot verification/,
+  );
+  assert.equal(traps, 0);
+});
+
+test("worker rejects nested Proxy completion results without invoking traps", async () => {
+  const repository = fakeRepository();
+  const originalTransition = repository.transition.bind(repository);
+  let traps = 0;
+  repository.transition = async (input) => {
+    const result = await originalTransition(input);
+    if (input.event !== "complete") return result;
+    const hostileResult = new Proxy(result.record.task.result, {
+      get() { traps += 1; throw new Error("result trap must not run"); },
+      ownKeys() { traps += 1; throw new Error("result trap must not run"); },
+      getOwnPropertyDescriptor() { traps += 1; throw new Error("result trap must not run"); },
+    });
+    return {
+      ...result,
+      record: { ...result.record, task: { ...result.record.task, result: hostileResult } },
+    };
+  };
+  await assert.rejects(
+    () => runAahanaWorkerCycle({ repository, ownerId, workerId, now: 100 }),
+    /persisted snapshot verification/,
+  );
+  assert.equal(traps, 0);
+});
+
 test("worker rejects claimed records with expired or malformed lease evidence", async () => {
   const expired = claimedTask();
   expired.task.lease.expiresAt = 100;
