@@ -435,3 +435,49 @@ test("does not append an audit event when compare-and-swap loses a race", async 
   assert.equal(stale.status, "conflict");
   assert.equal(adapter.events.length, before);
 });
+
+
+test("cancellation atomically clears an active lease and fences stale revisions", async () => {
+  const adapter = makeAdapter();
+  const repository = createOrchestrationTaskRepository(adapter);
+  await repository.enqueue(makeTask({ actionScope: "read-only" }));
+  const claimed = await repository.claimNext({
+    ownerId: "owner-1", workerId: "worker-1", workstream: "core-assistant",
+    now: 110, leaseExpiresAt: 200,
+  });
+
+  const cancelled = await repository.transition({
+    ownerId: "owner-1", taskId: "task-1", expectedRevision: claimed.revision,
+    event: "cancel", now: 120,
+  });
+  assert.equal(cancelled.status, "updated");
+  assert.equal(cancelled.record.task.state, "cancelled");
+  assert.equal(cancelled.record.task.lease, null);
+  assert.equal(cancelled.record.revision, claimed.revision + 1);
+  assert.equal(adapter.events.at(-1).event, "task.cancel");
+  assert.equal(adapter.events.at(-1).claimToken, claimed.task.lease.claimToken);
+
+  const stale = await repository.transition({
+    ownerId: "owner-1", taskId: "task-1", expectedRevision: claimed.revision,
+    event: "cancel", now: 130,
+  });
+  assert.equal(stale.status, "conflict");
+  assert.equal(stale.record.task.state, "cancelled");
+  assert.equal(stale.record.revision, cancelled.record.revision);
+});
+
+test("cancellation can stop queued work without creating an execution lease", async () => {
+  const adapter = makeAdapter();
+  const repository = createOrchestrationTaskRepository(adapter);
+  await repository.enqueue(makeTask({ actionScope: "read-only" }));
+
+  const cancelled = await repository.transition({
+    ownerId: "owner-1", taskId: "task-1", expectedRevision: 1,
+    event: "cancel", now: 110,
+  });
+  assert.equal(cancelled.status, "updated");
+  assert.equal(cancelled.record.task.state, "cancelled");
+  assert.equal(cancelled.record.task.attempt, 0);
+  assert.equal(cancelled.record.task.lease, null);
+  assert.equal(adapter.events.at(-1).event, "task.cancel");
+});
