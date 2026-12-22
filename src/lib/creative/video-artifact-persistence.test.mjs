@@ -170,6 +170,34 @@ test("rejects truncated and out-of-bounds extended-size MP4 file-type boxes", as
   assert.equal(calls.inserts.length, 0);
 });
 
+
+test("rejects MP4 file-type boxes with misaligned brand payload lengths", async () => {
+  const { supabase, calls } = makeSupabase();
+  const regular = await persistGeneratedVideoArtifact({
+    supabase, userId: "user-123", providerUrl: trustedUrl,
+    fetchImpl: async () => videoResponse({
+      body: new Uint8Array([
+        0, 0, 0, 17, 102, 116, 121, 112, 105, 115, 111, 109,
+        0, 0, 0, 0, 0,
+      ]),
+    }),
+  });
+  const extended = await persistGeneratedVideoArtifact({
+    supabase, userId: "user-123", providerUrl: trustedUrl,
+    fetchImpl: async () => videoResponse({
+      body: new Uint8Array([
+        0, 0, 0, 1, 102, 116, 121, 112,
+        0, 0, 0, 0, 0, 0, 0, 25,
+        105, 115, 111, 109, 0, 0, 0, 0, 0,
+      ]),
+    }),
+  });
+  assert.equal(regular.code, "provider-container-signature-rejected");
+  assert.equal(extended.code, "provider-container-signature-rejected");
+  assert.equal(calls.uploads.length, 0);
+  assert.equal(calls.inserts.length, 0);
+});
+
 test("rejects declared and streamed artifacts above the configured size bound", async () => {
   const { supabase, calls } = makeSupabase();
   const declared = await persistGeneratedVideoArtifact({
