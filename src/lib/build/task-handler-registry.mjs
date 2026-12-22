@@ -1,3 +1,4 @@
+import { types as nodeTypes } from "node:util";
 import { AAHANA_WORKSTREAM_REGISTRY } from "./workstream-registry.mjs";
 import { getDailyAutonomousBacklogSignals } from "./daily-autonomous-backlog.mjs";
 import { createDailyAutonomousWorkBatch } from "./daily-autonomous-work-batch.mjs";
@@ -24,6 +25,9 @@ function exactObject(value, allowedKeys, name) {
   try {
     isObject = value !== null && typeof value === "object";
     isArray = Array.isArray(value);
+    if (isObject && nodeTypes.isProxy(value)) {
+      throw new TypeError(name + " must not be a Proxy.");
+    }
     if (isObject && !isArray) {
       prototype = Object.getPrototypeOf(value);
       keys = Reflect.ownKeys(value);
