@@ -154,11 +154,17 @@ test("validates and freezes a minimal task record while rejecting arbitrary payl
   assert.equal(Object.isFrozen(validated), true);
 });
 
-test("requires a lease for claimed tasks and forbids leases on other states", () => {
+test("requires leases for claimed tasks and permits them only on active checkpointed tasks", () => {
   assert.throws(() => validateOrchestrationTaskRecord(record({ state: "claimed" })), /require a lease/);
   assert.throws(() => validateOrchestrationTaskRecord(record({
+    state: "queued", lease: { workerId: "worker-1", claimToken: "opaque-token", expiresAt: 200 },
+  })), /Only claimed or actively checkpointed tasks/);
+  const checkpointedLease = validateOrchestrationTaskRecord(record({
+    state: "checkpointed", updatedAt: 150,
+    checkpoints: [{ checkpointId: "cp-lease", summary: "Verified", evidenceRef: "ci://run/lease", at: 150 }],
     lease: { workerId: "worker-1", claimToken: "opaque-token", expiresAt: 200 },
-  })), /Only claimed tasks/);
+  }));
+  assert.equal(checkpointedLease.lease.claimToken, "opaque-token");
   const claimed = validateOrchestrationTaskRecord(record({
     state: "claimed",
     attempt: 1,
