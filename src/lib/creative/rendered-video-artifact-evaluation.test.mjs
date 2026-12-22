@@ -342,3 +342,37 @@ test("rejects aggregate extracted frame bytes above the inspection memory budget
   }), /32 MiB aggregate inspection budget/);
   assert.equal(inspectorCalls, 0);
 });
+
+
+test("rejects accessor-backed, sparse, and proxy frame collections before reading elements", async () => {
+  let getterCalls = 0;
+  const accessorFrames = [frame(0, 1), frame(100, 2)];
+  Object.defineProperty(accessorFrames, "0", {
+    enumerable: true,
+    configurable: true,
+    get() { getterCalls += 1; return frame(0, 1); },
+  });
+  await assert.rejects(evaluateRenderedVideoArtifact({
+    frames: accessorFrames,
+    inspectTransition: async () => good,
+  }), /dense plain array/);
+  assert.equal(getterCalls, 0);
+
+  const sparseFrames = new Array(2);
+  sparseFrames[1] = frame(100, 2);
+  await assert.rejects(evaluateRenderedVideoArtifact({
+    frames: sparseFrames,
+    inspectTransition: async () => good,
+  }), /dense plain array/);
+
+  let trapCalls = 0;
+  const proxyFrames = new Proxy([frame(0, 1), frame(100, 2)], {
+    getPrototypeOf() { trapCalls += 1; return Array.prototype; },
+    ownKeys(target) { trapCalls += 1; return Reflect.ownKeys(target); },
+  });
+  await assert.rejects(evaluateRenderedVideoArtifact({
+    frames: proxyFrames,
+    inspectTransition: async () => good,
+  }), /extracted frames/);
+  assert.equal(trapCalls, 0);
+});
