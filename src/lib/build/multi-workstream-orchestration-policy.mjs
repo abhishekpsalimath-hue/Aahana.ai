@@ -141,15 +141,20 @@ function boundedTaskResult(value) {
 }
 
 /** Pure proposal policy only: no persistence, atomic claims, execution or authorization. */
-export function selectParallelWorkstreamCandidates({
-  tasks, activeWorkstreams = [], completedIdempotencyKeys = [], openIdempotencyKeys = [],
-  completedTaskIds = [], openConflictKeys = [],
-  afterWorkstream = null, now = Date.now(), maxWorkstreams = WORKSTREAMS.length,
-} = {}) {
-  if (!Array.isArray(tasks) || tasks.length > MAX_TASKS) throw new RangeError("tasks must contain at most 500 entries.");
-  if (!Array.isArray(activeWorkstreams) || !Array.isArray(completedIdempotencyKeys) || !Array.isArray(openIdempotencyKeys) || !Array.isArray(completedTaskIds) || !Array.isArray(openConflictKeys)) {
-    throw new TypeError("Active workstreams and idempotency collections must be arrays.");
-  }
+export function selectParallelWorkstreamCandidates(input = {}) {
+  const options = snapshotDataRecord(input, [
+    "tasks", "activeWorkstreams", "completedIdempotencyKeys", "openIdempotencyKeys",
+    "completedTaskIds", "openConflictKeys", "afterWorkstream", "now", "maxWorkstreams",
+  ], "Scheduling input");
+  const tasks = snapshotDenseArray(options.tasks, "tasks", MAX_TASKS);
+  const activeWorkstreams = snapshotDenseArray(options.activeWorkstreams ?? [], "activeWorkstreams", WORKSTREAMS.length);
+  const completedIdempotencyKeys = snapshotDenseArray(options.completedIdempotencyKeys ?? [], "completedIdempotencyKeys", MAX_TASKS);
+  const openIdempotencyKeys = snapshotDenseArray(options.openIdempotencyKeys ?? [], "openIdempotencyKeys", MAX_TASKS);
+  const completedTaskIds = snapshotDenseArray(options.completedTaskIds ?? [], "completedTaskIds", MAX_TASKS);
+  const openConflictKeys = snapshotDenseArray(options.openConflictKeys ?? [], "openConflictKeys", MAX_TASKS);
+  const afterWorkstream = options.afterWorkstream ?? null;
+  const now = options.now ?? Date.now();
+  const maxWorkstreams = options.maxWorkstreams ?? WORKSTREAMS.length;
   if (!Number.isInteger(maxWorkstreams) || maxWorkstreams < 1 || maxWorkstreams > WORKSTREAMS.length) {
     throw new RangeError(`maxWorkstreams must be between 1 and ${WORKSTREAMS.length}.`);
   }
@@ -163,8 +168,11 @@ export function selectParallelWorkstreamCandidates({
   const reservedConflictKeys = new Set(openConflictKeys.map((key) => boundedText(key, "open conflict key", 180)));
   const seenIds = new Set();
   const seenKeys = new Set();
-  const normalized = tasks.map((task) => {
-    if (!task || typeof task !== "object" || Array.isArray(task)) throw new TypeError("Every candidate task must be an object.");
+  const normalized = tasks.map((inputTask) => {
+    const task = snapshotDataRecord(inputTask, [
+      "taskId", "workstream", "idempotencyKey", "title", "state", "priority",
+      "createdAt", "dependsOn", "conflictKeys",
+    ], "Candidate task");
     const taskId = boundedText(task.taskId, "taskId", 100);
     const workstream = boundedText(task.workstream, "workstream", 40);
     const idempotencyKey = boundedText(task.idempotencyKey, "idempotencyKey", 180);
@@ -174,10 +182,8 @@ export function selectParallelWorkstreamCandidates({
     if (!Number.isInteger(task.priority) || task.priority < 0 || task.priority > 100) throw new RangeError("Task priority must be an integer from 0 to 100.");
     timestamp(task.createdAt, "createdAt");
     if (task.createdAt > now) throw new RangeError("Task creation time cannot be in the future.");
-    const dependsOnInput = task.dependsOn === undefined ? [] : task.dependsOn;
-    const conflictKeysInput = task.conflictKeys === undefined ? [] : task.conflictKeys;
-    if (!Array.isArray(dependsOnInput) || dependsOnInput.length > 30) throw new RangeError("dependsOn must contain at most 30 task IDs.");
-    if (!Array.isArray(conflictKeysInput) || conflictKeysInput.length > 50) throw new RangeError("conflictKeys must contain at most 50 keys.");
+    const dependsOnInput = snapshotDenseArray(task.dependsOn ?? [], "dependsOn", 30);
+    const conflictKeysInput = snapshotDenseArray(task.conflictKeys ?? [], "conflictKeys", 50);
     const dependsOn = dependsOnInput.map((id) => boundedText(id, "dependency task id", 100));
     const conflictKeys = conflictKeysInput.map((key) => boundedText(key, "conflict key", 180));
     if (new Set(dependsOn).size !== dependsOn.length) throw new Error("Dependency task IDs must be unique.");
