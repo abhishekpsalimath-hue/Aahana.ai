@@ -3,6 +3,7 @@
 import { useEffect, useRef } from "react";
 import * as THREE from "three";
 import { getUniverseRenderProfile } from "@/lib/universe/render-quality.mjs";
+import { subscribeToNetworkPreferenceChanges } from "@/lib/universe/network-preference.mjs";
 import { shouldRenderUniverseFrame, shouldScheduleStaticUniverseRedraw, shouldScheduleUniverseFrame } from "@/lib/universe/frame-policy.mjs";
 import { createCosmicDustField } from "@/lib/universe/cosmic-dust-field.mjs";
 import { createStarfieldLayerData } from "@/lib/universe/starfield-data.mjs";
@@ -17,7 +18,7 @@ export default function AahanaUniverseEnvironment() {
     if (!host) return undefined;
     let reducedMotion = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches === true;
     let compact = window.matchMedia?.("(max-width: 760px)").matches === true;
-    const readRenderProfile = () => getUniverseRenderProfile({ compact, devicePixelRatio: window.devicePixelRatio || 1, deviceMemory: navigator.deviceMemory, hardwareConcurrency: navigator.hardwareConcurrency });
+    const readRenderProfile = () => getUniverseRenderProfile({ compact, devicePixelRatio: window.devicePixelRatio || 1, deviceMemory: navigator.deviceMemory, hardwareConcurrency: navigator.hardwareConcurrency, saveData: navigator.connection?.saveData === true });
     // Hardware capability hints are stable during a session. Recompute only when
     // the viewport changes instead of querying them on every animation frame.
     let activeRenderProfile = readRenderProfile();
@@ -995,8 +996,13 @@ if(uSurfaceStyle<.5){
       requestDraw();
     };
     const onCompactChange = (event) => { compact = event.matches; resize(); };
+    // The Network Information API can change while the scene is mounted.
+    // Reapply the render budget immediately when the user toggles data saver.
+    const connection = navigator.connection;
+    const onConnectionChange = () => resize();
     motionQuery?.addEventListener?.("change", onMotionChange);
     compactQuery?.addEventListener?.("change", onCompactChange);
+    const unsubscribeConnectionChanges = subscribeToNetworkPreferenceChanges(connection, onConnectionChange);
     const pointer = { x: 0, y: 0, tx: 0, ty: 0 };
     let dragging = false;
     let touchCandidate = null;
@@ -1335,6 +1341,7 @@ if(uSurfaceStyle<.5){
       delete host.dataset.universeContext;
       motionQuery?.removeEventListener?.("change", onMotionChange);
       compactQuery?.removeEventListener?.("change", onCompactChange);
+      unsubscribeConnectionChanges();
       observer.disconnect();
       visibilityObserver?.disconnect();
       window.removeEventListener("pointerdown", onPointerDown, true);

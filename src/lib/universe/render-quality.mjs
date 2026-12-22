@@ -10,8 +10,9 @@ export function getUniverseRenderProfile(options = {}) {
   const devicePixelRatio = input.devicePixelRatio;
   const deviceMemory = input.deviceMemory;
   const hardwareConcurrency = input.hardwareConcurrency;
+  const saveData = input.saveData === true;
 
-  const lowPower = compact && (
+  const lowPower = compact && (saveData ||
     (Number.isFinite(deviceMemory) && deviceMemory > 0 && deviceMemory <= 4) ||
     (Number.isFinite(hardwareConcurrency) && hardwareConcurrency > 0 && hardwareConcurrency <= 4)
   );

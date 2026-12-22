@@ -76,3 +76,27 @@ test("does not infer compact mode from truthy non-boolean hints", () => {
     frameIntervalMs: 24,
   });
 });
+
+
+test("honors the browser data-saver preference on compact devices", () => {
+  const profile = getUniverseRenderProfile({
+    compact: true,
+    devicePixelRatio: 2.5,
+    deviceMemory: 8,
+    hardwareConcurrency: 8,
+    saveData: true,
+  });
+  assert.equal(profile.lowPower, true);
+  assert.equal(profile.pixelRatio, 0.75);
+  assert.equal(profile.frameIntervalMs, 40);
+});
+
+test("does not apply the compact low-power tier to desktop data-saver sessions", () => {
+  const profile = getUniverseRenderProfile({
+    compact: false,
+    devicePixelRatio: 2,
+    saveData: true,
+  });
+  assert.equal(profile.lowPower, false);
+  assert.equal(profile.pixelRatio, 1.25);
+});
