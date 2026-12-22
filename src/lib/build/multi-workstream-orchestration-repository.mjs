@@ -179,14 +179,16 @@ export function createOrchestrationTaskRepository(adapter) {
       const current = normalizeVersionedRecord(currentRaw, ownerId, taskId);
       if (current.revision !== expectedRevision) return Object.freeze({ status: "conflict", record: current });
       const workerOwnedEvents = new Set(["checkpoint", "request-owner-review", "complete", "fail", "release"]);
-      if (workerOwnedEvents.has(event)) {
+      const leaseBoundWorkerTransition = workerOwnedEvents.has(event) &&
+        ["claimed", "checkpointed"].includes(current.task.state);
+      if (leaseBoundWorkerTransition) {
         if (typeof claimToken !== "string" || claimToken.length < 16 || claimToken.length > 256 ||
             !current.task.lease || current.task.lease.claimToken !== claimToken ||
             current.task.lease.expiresAt <= now) {
           throw new Error("Worker transition requires the current unexpired claim token.");
         }
       } else if (claimToken !== null) {
-        throw new Error("Claim tokens are accepted only for worker-owned transitions.");
+        throw new Error("Claim tokens are accepted only for lease-bound worker transitions.");
       }
 
       const ownerApproved = current.task.ownerApproval?.approved === true;
@@ -280,7 +282,7 @@ export function createOrchestrationTaskRepository(adapter) {
       });
       const compareAndSwapResult = await adapter.compareAndSwap({
         ownerId, taskId, expectedRevision, nextRecord, auditEvent,
-        claimToken: workerOwnedEvents.has(event) ? claimToken : null,
+        claimToken: leaseBoundWorkerTransition ? claimToken : null,
         now,
       });
       if (!compareAndSwapResult || typeof compareAndSwapResult.updated !== "boolean") {
