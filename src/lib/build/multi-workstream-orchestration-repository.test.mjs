@@ -435,3 +435,40 @@ test("does not append an audit event when compare-and-swap loses a race", async 
   assert.equal(stale.status, "conflict");
   assert.equal(adapter.events.length, before);
 });
+
+
+test("atomically completes a claimed read-only task with checkpoint, result and live lease fence", async () => {
+  const adapter = makeAdapter();
+  const repository = createOrchestrationTaskRepository(adapter);
+  await repository.enqueue(makeTask({ actionScope: "read-only" }));
+  const claimed = await repository.claimNext({
+    ownerId: "owner-1", workerId: "worker-1", workstream: "core-assistant",
+    now: 110, leaseExpiresAt: 200,
+  });
+  const completed = await repository.transition({
+    ownerId: "owner-1", taskId: "task-1", expectedRevision: claimed.revision,
+    event: "complete", now: 150,
+    checkpoint: { checkpointId: "atomic-cp", summary: "Verified output", evidenceRef: "test://run/atomic" },
+    result: { verified: true, summary: "Verified output" },
+  });
+  assert.equal(completed.status, "updated");
+  assert.equal(completed.record.task.state, "completed");
+  assert.equal(completed.record.task.checkpoints.length, 1);
+  assert.deepEqual(completed.record.task.result, { verified: true, summary: "Verified output" });
+  assert.equal(adapter.events.at(-1).claimToken, claimed.task.lease.claimToken);
+});
+
+test("rejects atomic worker completion at or after lease expiry", async () => {
+  const repository = createOrchestrationTaskRepository(makeAdapter());
+  await repository.enqueue(makeTask({ actionScope: "read-only" }));
+  const claimed = await repository.claimNext({
+    ownerId: "owner-1", workerId: "worker-1", workstream: "core-assistant",
+    now: 110, leaseExpiresAt: 150,
+  });
+  await assert.rejects(repository.transition({
+    ownerId: "owner-1", taskId: "task-1", expectedRevision: claimed.revision,
+    event: "complete", now: 150,
+    checkpoint: { checkpointId: "late-cp", summary: "Late result", evidenceRef: "test://run/late" },
+    result: { verified: true },
+  }), /lease expired/);
+});
