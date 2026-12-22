@@ -126,6 +126,15 @@ test("worker rejects claimed records with expired or malformed lease evidence", 
   );
 });
 
+test("worker rejects leases that cannot cover its transition timestamps", async () => {
+  const almostExpired = claimedTask();
+  almostExpired.task.lease.expiresAt = 102;
+  await assert.rejects(
+    () => runAahanaWorkerCycle({ repository: fakeRepository(almostExpired), ownerId, workerId, now: 100 }),
+    /live-lease verification/,
+  );
+});
+
 test("worker rejects claimed records whose revision is invalid", async () => {
   const record = claimedTask();
   record.revision = 0;
