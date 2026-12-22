@@ -42,7 +42,7 @@ test("repeated ranges produce identical finite GPU attributes", () => {
   }
 });
 
-test("keeps positions inside the configured spherical shell", () => {
+test("keeps positions, colours, sizes and opacities inside GPU-safe ranges", () => {
   const radius = 90;
   const chunk = createUniverseStarCatalogChunk({ count: 2_000, totalCount: 2_000, radius, seed: 12 });
   for (let index = 0; index < chunk.count; index += 1) {
@@ -54,6 +54,10 @@ test("keeps positions inside the configured spherical shell", () => {
     );
     assert.ok(distance >= radius * 0.72 - 0.001);
     assert.ok(distance <= radius + 0.001);
+    for (let channel = 0; channel < 3; channel += 1) {
+      assert.ok(chunk.colors[offset + channel] >= 0);
+      assert.ok(chunk.colors[offset + channel] <= 1);
+    }
     assert.ok(chunk.sizes[index] >= 0.35 && chunk.sizes[index] <= 2.45);
     assert.ok(chunk.opacities[index] >= 0.16 && chunk.opacities[index] <= 0.94);
   }
@@ -64,4 +68,25 @@ test("clamps unsafe ranges and returns empty chunks past the catalog end", () =>
   assert.equal(createUniverseStarCatalogChunk({ start: -10, count: 10 }).start, 0);
   assert.equal(createUniverseStarCatalogChunk({ count: 900_000 }).count, 100_000);
   assert.equal(createUniverseStarCatalogChunk({ totalCount: 20, start: 15, count: 50 }).count, 5);
+});
+
+test("covers the full million-star catalog exactly once across ten bounded chunks", () => {
+  const totalCount = 1_000_000;
+  let nextExpectedStart = 0;
+  let generatedCount = 0;
+  for (let start = 0; start < totalCount; start += UNIVERSE_STAR_CATALOG_MAX_CHUNK) {
+    const chunk = createUniverseStarCatalogChunk({
+      start,
+      count: UNIVERSE_STAR_CATALOG_MAX_CHUNK,
+      totalCount,
+      seed: 20261222,
+    });
+    assert.equal(chunk.start, nextExpectedStart);
+    assert.equal(chunk.count, 100_000);
+    assert.equal(chunk.totalCount, totalCount);
+    nextExpectedStart += chunk.count;
+    generatedCount += chunk.count;
+  }
+  assert.equal(nextExpectedStart, totalCount);
+  assert.equal(generatedCount, totalCount);
 });
