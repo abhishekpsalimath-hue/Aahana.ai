@@ -12,12 +12,12 @@
 |---|---:|---:|---:|
 | Student Mode | 30% | 4,500 | 2 |
 | Core Intelligence | 35% | 5,250 | 4 |
-| Aahana Flow | 10% | 1,500 | 1 |
+| Aahana Flow | 10% | 1,500 | 2 |
 | Aahana Shield | 15% | 2,250 | 3 |
 | Experience & Visual Engineering — total | 10% | 1,500 | 4 |
 | P1: UI & Universe Design (dedicated) | 5% of total | 750 | 3 |
 | Other Experience & Visual Engineering | 5% of total | 750 | 1 |
-| **Total** | **100%** | **15,000** | **14** |
+| **Total** | **100%** | **15,000** | **15** |
 
 Targets are exact allocation requirements, not assignment records. Do not use placeholders, ranges, reserved IDs, estimates or capacity rows to inflate the instantiated count.
 
@@ -210,12 +210,31 @@ Statuses are separate evidence stages: proposed, assigned, implemented, CI-teste
 | Acceptance criteria | (1) Only canonical UUID workflow IDs are accepted. (2) Suffixes, non-UUID IDs, extra keys, inherited properties, symbols and accessors are rejected safely. (3) Only review-request submission is accepted; client approval/rejection/revocation is never granted. (4) Exact-head CI/build, preview and request-boundary acceptance pass. (5) Flow remains dry-run/review-request-only. |
 | Dependencies | Existing Flow approval request validation and deployed RPC contract |
 | Conflict key | `src/lib/flow/approval-decision.mjs + tests/flow-approval-decision.test.mjs` |
-| Status | CI-tested; preview/review pending |
+| Status | Exact-head CI and fresh preview verified; independent review and authenticated acceptance pending |
 | Branch / PR / commit | [PR #752](https://github.com/abhishekpsalimath-hue/Aahana.ai/pull/752) / `bc9feed264bfb6f87dae726637f19a8b16ad7e71` |
 | CI/build evidence | Flow and Shield quality gate workflow 50894970729 passed on the exact head. |
-| Preview / device evidence | Fresh preview and authenticated acceptance not supplied. |
+| Preview / device evidence | Exact-head Vercel deployment `dpl_Dju9FzCSSW2k1ps3Wkda49gnbHvc` is READY; preview `https://aahana-7fnc11w46-abhishekpsalimath-8291s-projects.vercel.app`. Authenticated acceptance and independent review remain pending. |
 | Production status | Not released. |
-| Blocker / next action | Independent review and preview validation; keep external execution disabled. |
+| Blocker / next action | Independent review and authenticated request-boundary validation; keep external execution disabled. |
+
+### Aahana Flow — provider scope, vault-reference and pending-consent contract
+
+| Field | Evidence |
+|---|---|
+| Stable ID | `FL15-00002` |
+| Programme/category | Aahana Flow / connector scope allowlists, consent lifecycle and tenant isolation |
+| Owner | Aahana engineering |
+| Priority | P1 security and execution boundary |
+| Source / requirement | Open issue [#426](https://github.com/abhishekpsalimath-hue/Aahana.ai/issues/426). Legacy PR #455 contains a useful connector contract but is 48 commits behind current main and its scope-array validator reads `value.length`, allowing a Proxy `get` trap to execute. It is not used as a merge candidate. |
+| Acceptance criteria | (1) Allowlisted provider scopes only for email, spreadsheets, storage and webhook. (2) Require bounded safe tenant/connection/requester IDs and a server-side `vault:` reference; raw credentials rejected. (3) Grants start pending and cannot be activated by caller-supplied booleans/account references. (4) Cancellation is tenant-bound and uses canonical ISO timestamps. (5) Trusted snapshots only; cross-tenant and ungranted scopes denied. (6) Scope arrays are validated from length/index data descriptors without invoking getters; malformed/sparse/decorated/non-enumerable/proxy inputs fail closed. (7) Exact-head Flow/Shield PostgreSQL 16 regression, full tests/build, preview and independent review pass. |
+| Dependencies | Existing Flow review-request contract; no OAuth or connector activation |
+| Conflict key | `src/lib/flow/integration-contract.mjs + tests/flow-integration-contract.test.mjs` |
+| Status | Implemented on current main; exact-head CI not yet returned; preview and independent review pending |
+| Branch / PR / commit | `fix/flow-integration-scope-snapshot-20261222` / [PR #808](https://github.com/abhishekpsalimath-hue/Aahana.ai/pull/808) / exact head `8ac9e885e1db75d20c04e8e0208596cd94dc2429` |
+| CI/build evidence | No exact-head Flow/Shield workflow run returned at the checkpoint; no pass is claimed. |
+| Preview / device evidence | No exact-head READY preview; authenticated connector acceptance not supplied. |
+| Production status | Not released; OAuth, provider credentials, triggers and external execution remain disabled. |
+| Blocker / next action | Obtain exact-head Flow/Shield PostgreSQL 16 regression and full build, then fresh preview and independent review. Keep all connector actions disabled. |
 
 ### Aahana Shield — authorization scope plain-data validation
 
@@ -229,12 +248,12 @@ Statuses are separate evidence stages: proposed, assigned, implemented, CI-teste
 | Acceptance criteria | (1) Only plain own-data records are accepted. (2) Dense undecorated string arrays are required. (3) Expiry timestamps must be canonical ISO strings within the permitted future window. (4) Throwing getters and malformed inputs fail closed. (5) Exact-head CI/build, preview and non-executing request-boundary acceptance pass. |
 | Dependencies | Existing Shield scope validation and assessment record policy |
 | Conflict key | `src/lib/shield/assessment-scope.mjs + src/lib/shield/assessment-scope.test.mjs` |
-| Status | PR #756 exact-head CI-tested; descriptor-snapshot follow-up implemented in PR #805 with local targeted tests 9/9 passing; exact-head CI pending |
-| Branch / PR / commit | [PR #756](https://github.com/abhishekpsalimath-hue/Aahana.ai/pull/756) / `ec93fc1c849086aded939a21bb03e3d6bc2bceca`; follow-up [PR #805](https://github.com/abhishekpsalimath-hue/Aahana.ai/pull/805) / `24b82517915386afc9d403b0fbcfa78a968aa24d` |
-| CI/build evidence | Flow and Shield quality gate workflow 50965571270 passed on the exact head. |
-| Preview / device evidence | Fresh preview not supplied; independent review pending. |
+| Status | PR #756 exact-head CI-tested; descriptor-snapshot follow-up PR #805 exact-head CI/build passed; preview and independent review pending |
+| Branch / PR / commit | [PR #756](https://github.com/abhishekpsalimath-hue/Aahana.ai/pull/756) / `ec93fc1c849086aded939a21bb03e3d6bc2bceca`; follow-up [PR #805](https://github.com/abhishekpsalimath-hue/Aahana.ai/pull/805) / `6aef32663eb8852f4f7983a391abf1ff9b24fc76` |
+| CI/build evidence | Corrected exact head `6aef32663eb8852f4f7983a391abf1ff9b24fc76` passed Flow and Shield quality-gate workflow 51136134537: PostgreSQL 16 security regression passed, full suite 810/810, optimized production build compiled and generated 32/32 static pages. |
+| Preview / device evidence | Fresh exact-head preview blocked by Vercel daily deployment quota; independent review pending. |
 | Production status | Not released. |
-| Blocker / next action | PR #805 exact-head CI/build, independent review and preview remain outstanding. Shield remains non-executing; no network activity, migrations, grants or production policy changes. |
+| Blocker / next action | Obtain a fresh preview after quota recovery and complete independent security review. Shield remains non-executing; no network activity, migrations, grants or production policy changes. |
 
 ### Aahana Shield — framework build-output and response-header regression guard
 
@@ -339,7 +358,7 @@ Statuses are separate evidence stages: proposed, assigned, implemented, CI-teste
 ## 10. Current accounting
 
 - Target assignments: 15,000.
-- Grounded records instantiated in this successor file: 14 (3 P1 UI & Universe Design; 1 other Experience & Visual Engineering; 2 Student Mode; 4 Core Intelligence; 1 Flow; 3 Shield).
-- Remaining assignments: 14,986 not yet grounded/instantiated; do not represent this as a complete task ledger.
+- Grounded records instantiated in this successor file: 15 (3 P1 UI & Universe Design; 1 other Experience & Visual Engineering; 2 Student Mode; 4 Core Intelligence; 2 Flow; 3 Shield).
+- Remaining assignments: 14,985 not yet grounded/instantiated; do not represent this as a complete task ledger.
 - Implemented / CI-tested / preview-verified / browser-device-verified / production-released: track per record only; no aggregate completion is inferred from this inception checkpoint.
 - Historical 500 and prior 1,500 programmes remain preserved and are not re-counted as new assignments.
