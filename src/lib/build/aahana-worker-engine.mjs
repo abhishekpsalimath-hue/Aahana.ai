@@ -7,6 +7,25 @@ const HANDLER_BY_TITLE = new Map([
   ["List approved autonomous workstreams", "agent.workstream.inventory"],
 ]);
 
+function snapshotPlainDataRecord(value) {
+  if (!value || typeof value !== "object" || Array.isArray(value)) return null;
+  try {
+    const prototype = Object.getPrototypeOf(value);
+    if (prototype !== Object.prototype && prototype !== null) return null;
+    const snapshot = Object.create(null);
+    for (const key of Reflect.ownKeys(value)) {
+      if (typeof key !== "string") return null;
+      const descriptor = Object.getOwnPropertyDescriptor(value, key);
+      if (!descriptor || !descriptor.enumerable || !Object.hasOwn(descriptor, "value")) return null;
+      snapshot[key] = descriptor.value;
+    }
+    return snapshot;
+  } catch {
+    // Adapter/database values are untrusted input; reflection traps fail closed.
+    return null;
+  }
+}
+
 function requiredId(value, name) {
   if (typeof value !== "string" || !/^[A-Za-z0-9][A-Za-z0-9._:-]{0,99}$/.test(value)) {
     throw new TypeError(name + " must be a stable identifier.");
@@ -59,22 +78,25 @@ export async function runAahanaWorkerCycle({
   });
   if (!claimed) return Object.freeze({ status: "idle", claimed: false, executed: false });
 
-  const task = claimed.task;
-  if (!task || typeof task !== "object" || Array.isArray(task) ||
+  const claimSnapshot = snapshotPlainDataRecord(claimed);
+  const task = snapshotPlainDataRecord(claimSnapshot?.task);
+  const lease = snapshotPlainDataRecord(task?.lease);
+  if (!claimSnapshot || !task || !lease ||
       task.ownerId !== ownerId || task.workstream !== "autonomous-agent" ||
-      task.state !== "claimed" || task.lease?.workerId !== workerId ||
+      task.state !== "claimed" || lease.workerId !== workerId ||
       typeof task.taskId !== "string" || !/^[A-Za-z0-9][A-Za-z0-9._:-]{0,99}$/.test(task.taskId) ||
-      typeof task.lease?.claimToken !== "string" || task.lease.claimToken.length < 16 ||
-      task.lease.claimToken.length > 256 ||
-      !Number.isSafeInteger(task.lease.expiresAt) || task.lease.expiresAt <= now ||
-      !Number.isSafeInteger(claimed.revision) || claimed.revision < 1) {
+      typeof lease.claimToken !== "string" || lease.claimToken.length < 16 ||
+      lease.claimToken.length > 256 ||
+      !Number.isSafeInteger(lease.expiresAt) || lease.expiresAt <= now ||
+      !Number.isSafeInteger(claimSnapshot.revision) || claimSnapshot.revision < 1) {
     throw new Error("Claimed task failed owner, workstream, revision or live-lease verification.");
   }
+  const claimRevision = claimSnapshot.revision;
 
   const handlerId = task.actionScope === "read-only" ? HANDLER_BY_TITLE.get(task.title) : null;
   if (!handlerId) {
     const released = await repository.transition({
-      ownerId, taskId: task.taskId, expectedRevision: claimed.revision,
+      ownerId, taskId: task.taskId, expectedRevision: claimRevision,
       event: "release", now: now + 1,
     });
     if (released.status !== "updated") throw new Error("Unsupported task could not be safely released.");
@@ -87,7 +109,7 @@ export async function runAahanaWorkerCycle({
     });
   }
 
-  let failureRevision = claimed.revision;
+  let failureRevision = claimRevision;
   let failureAt = now + 1;
   try {
     const handlerInput = handlerId === "agent.daily-backlog.prepare"
@@ -98,12 +120,12 @@ export async function runAahanaWorkerCycle({
       throw new Error("Task handler output failed its registered verification contract.");
     }
     const checkpoint = {
-      checkpointId: (workerId + ":" + task.taskId + ":" + claimed.revision).slice(0, 100),
+      checkpointId: (workerId + ":" + task.taskId + ":" + claimRevision).slice(0, 100),
       summary: "Verified read-only handler " + handlerId,
-      evidenceRef: "report://aahana-agent-task/" + task.taskId + "/" + (workerId + ":" + task.taskId + ":" + claimed.revision).replaceAll(":", "-"),
+      evidenceRef: "report://aahana-agent-task/" + task.taskId + "/" + (workerId + ":" + task.taskId + ":" + claimRevision).replaceAll(":", "-"),
     };
     const checkpointed = await repository.transition({
-      ownerId, taskId: task.taskId, expectedRevision: claimed.revision,
+      ownerId, taskId: task.taskId, expectedRevision: claimRevision,
       event: "checkpoint", checkpoint, now: now + 1,
     });
     if (checkpointed.status !== "updated") throw new Error("Worker checkpoint revision conflict.");
