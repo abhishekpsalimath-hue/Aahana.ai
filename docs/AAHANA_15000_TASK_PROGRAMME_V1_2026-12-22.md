@@ -11,13 +11,13 @@
 | Programme | Share | Target assignments | Grounded records instantiated in this file |
 |---|---:|---:|---:|
 | Student Mode | 30% | 4,500 | 1 |
-| Core Intelligence | 35% | 5,250 | 3 |
+| Core Intelligence | 35% | 5,250 | 4 |
 | Aahana Flow | 10% | 1,500 | 1 |
 | Aahana Shield | 15% | 2,250 | 3 |
 | Experience & Visual Engineering — total | 10% | 1,500 | 4 |
 | P1: UI & Universe Design (dedicated) | 5% of total | 750 | 3 |
 | Other Experience & Visual Engineering | 5% of total | 750 | 1 |
-| **Total** | **100%** | **15,000** | **12** |
+| **Total** | **100%** | **15,000** | **13** |
 
 Targets are exact allocation requirements, not assignment records. Do not use placeholders, ranges, reserved IDs, estimates or capacity rows to inflate the instantiated count.
 
@@ -160,6 +160,25 @@ Statuses are separate evidence stages: proposed, assigned, implemented, CI-teste
 | Production status | Not released. |
 | Blocker / next action | Obtain full suite/build, preview and independent review; verify live research routing end-to-end without inventing research results. |
 
+### Core Intelligence — chat stream cancellation, abort and finalization integrity
+
+| Field | Evidence |
+|---|---|
+| Stable ID | `CI15-00004` |
+| Programme/category | Core Intelligence / streaming completion, cancellation and persistence lifecycle |
+| Owner | Aahana engineering |
+| Priority | P1 reliability and data integrity |
+| Source / requirement | Open issue [#405](https://github.com/abhishekpsalimath-hue/Aahana.ai/issues/405). Current main used a long-running async `ReadableStream.start()` pump, so downstream cancellation could be delayed while upstream reads or assistant-reply persistence were pending. Legacy PR #477 contains related work but is 46 commits behind current main and was not reused as a merge candidate. |
+| Acceptance criteria | (1) `ReadableStream.start()` returns synchronously and upstream reads run in an independent pump. (2) Downstream cancellation and request abort cancel upstream reads. (3) Request abort errors a still-open downstream stream; no enqueue/close occurs after cancellation. (4) Upstream reader lock is released on all pump exit paths. (5) Persistence completion is cancellation-aware and duplicate finish notifications persist/close at most once. (6) Deterministic Web Streams tests cover cancellation during persistence, abort during persistence, cancellation/abort during pending upstream reads and duplicate finalization. (7) Exact-head full test suite/build, fresh preview, independent review and authenticated desktop/Android route acceptance pass. (8) No provider-backed or paid E2E is run without separately approved test access. |
+| Dependencies | Existing `finishAssistantStream` helper and chat SSE parser |
+| Conflict key | `src/app/api/chat/route.js + src/lib/chat/{stream-completion,assistant-stream-source}.mjs + tests` |
+| Status | Implemented on current main baseline; exact-head CI queued, preview/device acceptance pending |
+| Branch / PR / commit | `fix/chat-stream-cancel-safe-current-main-20261222` / [PR #806](https://github.com/abhishekpsalimath-hue/Aahana.ai/pull/806) / exact head `0bde8f2ad4e6e22de2b1ac865ce3163a4da99f8f` |
+| CI/build evidence | Exact-head interactive experience lab workflow 51136694799 and Gemini Integration Checks 51136694735 were queued at checkpoint time; no completion is claimed. Workflow path filters were updated to include this branch and chat route/library paths. |
+| Preview / device evidence | No exact-head READY preview. Vercel daily deployment quota is blocking fresh previews; authenticated route acceptance not supplied. |
+| Production status | Not released; production remains on main `89f7c4419ad531bb91e70c65b220a408fc8552d8`. |
+| Blocker / next action | Wait for exact-head Actions, obtain a fresh preview after quota recovery, then independently review and test cancellation/abort on authenticated desktop and Android. No production/provider/database changes. |
+
 ### Aahana Flow — canonical approval workflow UUID validation
 
 | Field | Evidence |
@@ -301,7 +320,7 @@ Statuses are separate evidence stages: proposed, assigned, implemented, CI-teste
 ## 10. Current accounting
 
 - Target assignments: 15,000.
-- Grounded records instantiated in this successor file: 12 (3 P1 UI & Universe Design; 1 other Experience & Visual Engineering; 1 Student Mode; 3 Core Intelligence; 1 Flow; 3 Shield).
-- Remaining assignments: 14,988 not yet grounded/instantiated; do not represent this as a complete task ledger.
+- Grounded records instantiated in this successor file: 13 (3 P1 UI & Universe Design; 1 other Experience & Visual Engineering; 1 Student Mode; 4 Core Intelligence; 1 Flow; 3 Shield).
+- Remaining assignments: 14,987 not yet grounded/instantiated; do not represent this as a complete task ledger.
 - Implemented / CI-tested / preview-verified / browser-device-verified / production-released: track per record only; no aggregate completion is inferred from this inception checkpoint.
 - Historical 500 and prior 1,500 programmes remain preserved and are not re-counted as new assignments.
