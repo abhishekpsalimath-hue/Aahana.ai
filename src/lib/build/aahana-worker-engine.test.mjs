@@ -35,11 +35,8 @@ function fakeRepository(record = claimedTask()) {
     async transition(input) {
       transitions.push(input);
       const revision = input.expectedRevision + 1;
-      if (input.event === "checkpoint") {
-        return { status: "updated", record: { revision, task: { ...record.task, state: "checkpointed", lease: null, updatedAt: input.now, checkpoints: [input.checkpoint] } } };
-      }
       if (input.event === "complete") {
-        return { status: "updated", record: { revision, task: { ...record.task, state: "completed", lease: null, updatedAt: input.now, checkpoints: [{ checkpointId: "c1", summary: "verified", evidenceRef: "test://aahana/worker", at: input.now - 1 }] } } };
+        return { status: "updated", record: { revision, task: { ...record.task, state: "completed", lease: null, updatedAt: input.now, checkpoints: [input.checkpoint], result: input.result } } };
       }
       if (input.event === "release") return { status: "updated", record: { revision, task: { ...record.task, state: "queued", lease: null, updatedAt: input.now } } };
       if (input.event === "fail") return { status: "updated", record: { revision, task: { ...record.task, state: "failed", lease: null, updatedAt: input.now } } };
@@ -62,12 +59,12 @@ test("worker claims and executes exactly one registered read-only handler", asyn
   assert.equal(result.status, "completed");
   assert.equal(result.executed, true);
   assert.equal(result.handlerId, "agent.workstream.inventory");
-  assert.deepEqual(repository.transitions.map((item) => item.event), ["checkpoint", "complete"]);
+  assert.deepEqual(repository.transitions.map((item) => item.event), ["complete"]);
   const completion = repository.transitions.find((item) => item.event === "complete");
   assert.equal(completion.result.handlerId, "agent.workstream.inventory");
   assert.equal(completion.result.sideEffectsPerformed, false);
   assert.equal(completion.result.result.status, "inventory-ready");
-  assert.match(repository.transitions.find((item) => item.event === "checkpoint").checkpoint.evidenceRef, /^report:\/\//);
+  assert.match(repository.transitions.find((item) => item.event === "complete").checkpoint.evidenceRef, /^report:\/\//);
 });
 
 test("draft changes are released without execution or approval", async () => {
@@ -103,8 +100,8 @@ test("worker failure after checkpoint uses the checkpoint revision when releasin
     /simulated completion failure/,
   );
   const failure = repository.transitions.find((item) => item.event === "fail");
-  assert.equal(failure.expectedRevision, 2);
-  assert.equal(failure.now, 103);
+  assert.equal(failure.expectedRevision, 1);
+  assert.equal(failure.now, 102);
 });
 
 test("worker rejects claimed records with expired or malformed lease evidence", async () => {
@@ -129,4 +126,29 @@ test("worker rejects claimed records whose revision is invalid", async () => {
     () => runAahanaWorkerCycle({ repository: fakeRepository(record), ownerId, workerId, now: 100 }),
     /live-lease verification/,
   );
+});
+
+
+test("worker rejects results when its live lease expires during handler execution", async () => {
+  const expiredRecord = claimedTask();
+  expiredRecord.task.lease.expiresAt = 150;
+  const repository = fakeRepository(expiredRecord);
+  await assert.rejects(
+    () => runAahanaWorkerCycle({ repository, ownerId, workerId, now: 100, clock: () => 150 }),
+    /lease expired before atomic completion/,
+  );
+  assert.deepEqual(repository.transitions, []);
+});
+
+test("worker uses a fresh clock reading for atomic completion", async () => {
+  const repository = fakeRepository();
+  const result = await runAahanaWorkerCycle({
+    repository, ownerId, workerId, now: 100, clock: () => 102,
+  });
+  assert.equal(result.status, "completed");
+  assert.equal(repository.transitions.length, 1);
+  assert.equal(repository.transitions[0].event, "complete");
+  assert.equal(repository.transitions[0].now, 102);
+  assert.equal(repository.transitions[0].expectedRevision, 1);
+  assert.equal(repository.transitions[0].result.sideEffectsPerformed, false);
 });

@@ -40,22 +40,34 @@ export async function runAahanaWorkerCycle({
   repository,
   ownerId,
   workerId,
-  now = Date.now(),
+  now,
+  clock,
   leaseDurationMs = 60_000,
 } = {}) {
+  let logicalNow = now;
+  const readClock = typeof clock === "function"
+    ? clock
+    : () => {
+      if (logicalNow !== undefined) {
+        logicalNow += 1;
+        return logicalNow;
+      }
+      return Date.now();
+    };
+  const claimNow = now ?? readClock();
   if (!repository || typeof repository.claimNext !== "function" || typeof repository.transition !== "function") {
     throw new TypeError("A server-side orchestration repository is required.");
   }
   requiredId(ownerId, "Owner id");
   requiredId(workerId, "Worker id");
-  if (!Number.isSafeInteger(now) || now < 0) throw new RangeError("now must be a non-negative integer timestamp.");
+  if (!Number.isSafeInteger(claimNow) || claimNow < 0) throw new RangeError("now must be a non-negative integer timestamp.");
   if (!Number.isSafeInteger(leaseDurationMs) || leaseDurationMs < 5_000 || leaseDurationMs > MAX_LEASE_MS) {
     throw new RangeError("Worker lease duration must be between 5 seconds and 5 minutes.");
   }
 
   const claimed = await repository.claimNext({
-    ownerId, workerId, workstream: "autonomous-agent", now,
-    leaseExpiresAt: now + leaseDurationMs,
+    ownerId, workerId, workstream: "autonomous-agent", now: claimNow,
+    leaseExpiresAt: claimNow + leaseDurationMs,
   });
   if (!claimed) return Object.freeze({ status: "idle", claimed: false, executed: false });
 
@@ -66,16 +78,20 @@ export async function runAahanaWorkerCycle({
       typeof task.taskId !== "string" || !/^[A-Za-z0-9][A-Za-z0-9._:-]{0,99}$/.test(task.taskId) ||
       typeof task.lease?.claimToken !== "string" || task.lease.claimToken.length < 16 ||
       task.lease.claimToken.length > 256 ||
-      !Number.isSafeInteger(task.lease.expiresAt) || task.lease.expiresAt <= now ||
+      !Number.isSafeInteger(task.lease.expiresAt) || task.lease.expiresAt <= claimNow ||
       !Number.isSafeInteger(claimed.revision) || claimed.revision < 1) {
     throw new Error("Claimed task failed owner, workstream, revision or live-lease verification.");
   }
 
   const handlerId = task.actionScope === "read-only" ? HANDLER_BY_TITLE.get(task.title) : null;
   if (!handlerId) {
+    const releaseAt = readClock();
+    if (!Number.isSafeInteger(releaseAt) || releaseAt < claimNow || releaseAt >= task.lease.expiresAt) {
+      throw new Error("Worker lease expired before safe release; task recovery is required.");
+    }
     const released = await repository.transition({
       ownerId, taskId: task.taskId, expectedRevision: claimed.revision,
-      event: "release", now: now + 1,
+      event: "release", now: releaseAt,
     });
     if (released.status !== "updated") throw new Error("Unsupported task could not be safely released.");
     return Object.freeze({
@@ -87,31 +103,29 @@ export async function runAahanaWorkerCycle({
     });
   }
 
-  let failureRevision = claimed.revision;
-  let failureAt = now + 1;
+  let failureAt = claimNow + 1;
   try {
     const handlerInput = handlerId === "agent.daily-backlog.prepare"
-      ? { date: new Date(now).toISOString().slice(0, 10), now }
+      ? { date: new Date(claimNow).toISOString().slice(0, 10), now: claimNow }
       : {};
     const output = runAahanaTaskHandler({ handlerId, input: handlerInput });
     if (!verifyAahanaTaskHandlerOutput({ handlerId, output })) {
       throw new Error("Task handler output failed its registered verification contract.");
+    }
+    const completionAt = readClock();
+    failureAt = completionAt + 1;
+    if (!Number.isSafeInteger(completionAt) || completionAt < claimNow ||
+        completionAt >= task.lease.expiresAt) {
+      throw new Error("Worker lease expired before atomic completion; task recovery is required.");
     }
     const checkpoint = {
       checkpointId: (workerId + ":" + task.taskId + ":" + claimed.revision).slice(0, 100),
       summary: "Verified read-only handler " + handlerId,
       evidenceRef: "report://aahana-agent-task/" + task.taskId + "/" + (workerId + ":" + task.taskId + ":" + claimed.revision).replaceAll(":", "-"),
     };
-    const checkpointed = await repository.transition({
-      ownerId, taskId: task.taskId, expectedRevision: claimed.revision,
-      event: "checkpoint", checkpoint, now: now + 1,
-    });
-    if (checkpointed.status !== "updated") throw new Error("Worker checkpoint revision conflict.");
-    failureRevision = checkpointed.record.revision;
-    failureAt = now + 3;
     const completed = await repository.transition({
-      ownerId, taskId: task.taskId, expectedRevision: checkpointed.record.revision,
-      event: "complete", now: now + 2, result: output,
+      ownerId, taskId: task.taskId, expectedRevision: claimed.revision,
+      event: "complete", checkpoint, now: completionAt, result: output,
     });
     if (completed.status !== "updated") throw new Error("Worker completion revision conflict.");
     return Object.freeze({
@@ -124,10 +138,12 @@ export async function runAahanaWorkerCycle({
       revision: completed.record.revision,
     });
   } catch (error) {
-    await repository.transition({
-      ownerId, taskId: task.taskId, expectedRevision: failureRevision,
-      event: "fail", now: failureAt,
-    }).catch(() => null);
+    if (Number.isSafeInteger(failureAt) && failureAt < task.lease.expiresAt) {
+      await repository.transition({
+        ownerId, taskId: task.taskId, expectedRevision: claimed.revision,
+        event: "fail", now: failureAt,
+      }).catch(() => null);
+    }
     throw error;
   }
 }
