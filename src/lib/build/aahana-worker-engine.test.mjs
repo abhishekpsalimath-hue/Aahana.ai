@@ -127,3 +127,28 @@ test("worker rejects claimed records whose revision is invalid", async () => {
     /live-lease verification/,
   );
 });
+
+
+test("worker rejects results when its live lease expires during handler execution", async () => {
+  const expiredRecord = claimedTask();
+  expiredRecord.task.lease.expiresAt = 150;
+  const repository = fakeRepository(expiredRecord);
+  await assert.rejects(
+    () => runAahanaWorkerCycle({ repository, ownerId, workerId, now: 100, clock: () => 150 }),
+    /lease expired before atomic completion/,
+  );
+  assert.deepEqual(repository.transitions, []);
+});
+
+test("worker uses a fresh clock reading for atomic completion", async () => {
+  const repository = fakeRepository();
+  const result = await runAahanaWorkerCycle({
+    repository, ownerId, workerId, now: 100, clock: () => 102,
+  });
+  assert.equal(result.status, "completed");
+  assert.equal(repository.transitions.length, 1);
+  assert.equal(repository.transitions[0].event, "complete");
+  assert.equal(repository.transitions[0].now, 102);
+  assert.equal(repository.transitions[0].expectedRevision, 1);
+  assert.equal(repository.transitions[0].result.sideEffectsPerformed, false);
+});
