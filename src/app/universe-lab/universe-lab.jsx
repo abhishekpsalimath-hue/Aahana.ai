@@ -133,11 +133,9 @@ export default function UniverseLab() {
   const [creationFormat, setCreationFormat] = useState("visual");
   const [creationDirection, setCreationDirection] = useState("");
   const [creationStatus, setCreationStatus] = useState("");
-  const [creationPreview, setCreationPreview] = useState("");
   const [comparisonId, setComparisonId] = useState("stars");
   const [comparisonQuestion, setComparisonQuestion] = useState("How are these two cosmic ideas connected, and where do they differ?");
   const [comparisonStatus, setComparisonStatus] = useState("");
-  const [comparisonPreview, setComparisonPreview] = useState("");
   const [projectTitle, setProjectTitle] = useState("A journey through the hidden architecture of the universe");
   const [projectSubjects, setProjectSubjects] = useState(["galaxies", "stars", "dark-matter"]);
   const [projectFormat, setProjectFormat] = useState("learning");
@@ -391,7 +389,6 @@ Connect the selected subjects through defensible scientific relationships. Do no
           <textarea value={creationDirection} maxLength={320} rows={2} onChange={(event) => { setCreationDirection(event.target.value); setCreationStatus(""); }} placeholder={`e.g. Show how ${active.name.toLowerCase()} shape the structure of the universe...`} />
         </label>
         <div className={styles.creationActions}><span role="status" aria-live="polite">{creationStatus}</span><button type="button" onClick={copyCreationBrief}>Prepare creation brief ↗</button></div>
-        {creationPreview && <label className={styles.creationField}>Your prepared brief<textarea readOnly value={creationPreview} rows={7} onFocus={(event) => event.target.select()} /></label>}
         <p className={styles.gravityCaution}>This prepares a context-rich brief only. It does not start image, video or research generation, call a provider, or alter an existing conversation.</p>
       </section>
 
@@ -403,7 +400,7 @@ Connect the selected subjects through defensible scientific relationships. Do no
         <div className={styles.comparisonPair}>
           <div className={styles.comparisonWorld}><span>WORLD A · CURRENT</span><strong>{active.name}</strong></div>
           <label className={styles.comparisonWorld}>WORLD B · COMPARE WITH
-            <select value={comparisonWorld.id} onChange={(event) => { setComparisonId(event.target.value); setComparisonStatus(""); setComparisonPreview(""); }}>
+            <select value={comparisonWorld.id} onChange={(event) => { setComparisonId(event.target.value); setComparisonStatus("");  }}>
               {worlds.filter((world) => world.id !== selected).map((world) => <option key={world.id} value={world.id}>{world.name}</option>)}
             </select>
           </label>
@@ -413,10 +410,9 @@ Connect the selected subjects through defensible scientific relationships. Do no
           <p><strong>{comparisonWorld.name}</strong>{comparisonWorld.fact}</p>
         </div>
         <label className={styles.creationField}>What would you like to understand?
-          <textarea value={comparisonQuestion} maxLength={280} rows={2} onChange={(event) => { setComparisonQuestion(event.target.value); setComparisonStatus(""); setComparisonPreview(""); }} />
+          <textarea value={comparisonQuestion} maxLength={280} rows={2} onChange={(event) => { setComparisonQuestion(event.target.value); setComparisonStatus("");  }} />
         </label>
         <div className={styles.creationActions}><span role="status" aria-live="polite">{comparisonStatus}</span><button type="button" onClick={copyComparisonBrief} disabled={!comparisonQuestion.trim()}>Prepare comparison ↗</button></div>
-        {comparisonPreview && <label className={styles.creationField}>Your prepared comparison brief<textarea readOnly value={comparisonPreview} rows={9} onFocus={(event) => event.target.select()} /></label>}
         <p className={styles.gravityCaution}>A guided synthesis prompt only. It does not claim a connection exists, perform research, send a message or change a conversation.</p>
       </section>
 
