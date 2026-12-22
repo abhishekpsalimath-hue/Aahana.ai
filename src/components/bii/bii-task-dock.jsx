@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 
 const STATE_LABELS = {
   queued: "Queued",
@@ -28,6 +28,8 @@ async function readResponse(response, fallback) {
 
 export default function BiiTaskDock({ prompt = "" }) {
   const [open, setOpen] = useState(false);
+  const triggerRef = useRef(null);
+  const wasOpenRef = useRef(false);
   const [title, setTitle] = useState("");
   const [records, setRecords] = useState([]);
   const [evidenceRefs, setEvidenceRefs] = useState({});
@@ -54,7 +56,20 @@ export default function BiiTaskDock({ prompt = "" }) {
   }, []);
 
   useEffect(() => {
-    if (open) loadTasks();
+    if (!open) {
+      if (wasOpenRef.current) triggerRef.current?.focus();
+      wasOpenRef.current = false;
+      return undefined;
+    }
+
+    wasOpenRef.current = true;
+    loadTasks();
+    document.getElementById("bii-task-title")?.focus();
+    const handleKeyDown = (event) => {
+      if (event.key === "Escape") setOpen(false);
+    };
+    document.addEventListener("keydown", handleKeyDown);
+    return () => document.removeEventListener("keydown", handleKeyDown);
   }, [open, loadTasks]);
 
   function openDock() {
@@ -142,7 +157,7 @@ export default function BiiTaskDock({ prompt = "" }) {
   return (
     <section aria-label="Bii task controls" style={{ position: "fixed", right: 18, bottom: 18, zIndex: 80, width: "min(390px, calc(100vw - 36px))", color: "#f7f0ff" }}>
       {!open ? (
-        <button type="button" onClick={openDock} style={{ display: "block", marginLeft: "auto", border: "1px solid #c7a7ee88", borderRadius: 999, padding: "10px 16px", color: "#fff", background: "linear-gradient(135deg,#68468e,#3a2857)", boxShadow: "0 8px 28px #10091d66", fontWeight: 650, cursor: "pointer" }}>
+        <button ref={triggerRef} type="button" onClick={openDock} aria-expanded={open} style={{ display: "block", marginLeft: "auto", border: "1px solid #c7a7ee88", borderRadius: 999, padding: "10px 16px", color: "#fff", background: "linear-gradient(135deg,#68468e,#3a2857)", boxShadow: "0 8px 28px #10091d66", fontWeight: 650, cursor: "pointer" }}>
           Delegate to Bii · View tasks
         </button>
       ) : (
