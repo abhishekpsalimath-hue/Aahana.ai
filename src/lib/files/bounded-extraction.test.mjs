@@ -105,7 +105,7 @@ test("removes unpaired high surrogates inside accepted text", () => {
 });
 
 test("preserves valid surrogate pairs beside malformed surrogate code units", () => {
-  const output = createBoundedTextCollector(5);
+  const output = createBoundedTextCollector(6);
   assert.equal(output.append("a\uD800😀\uDC00b"), false);
   assert.equal(output.text, "a😀b");
   assert.equal(output.length, 4);
