@@ -12,7 +12,7 @@ test("private worker route requires both orchestration and worker feature flags"
 test("private worker route authenticates a bearer secret before accessing the task service", () => {
   assert.ok(route.includes("authorizeAahanaWorkerRequest("));
   assert.ok(route.includes('request.headers.get("authorization")'));
-  assert.ok(route.indexOf("authorizeAahanaWorkerRequest(") < route.indexOf("serviceRepository(ownerId)"));
+  assert.ok(route.indexOf("authorizeAahanaWorkerRequest(") < route.indexOf("const repository = serviceRepository(ownerId)"));
 });
 
 test("private worker identity is server-configured and cannot be supplied by the caller", () => {
