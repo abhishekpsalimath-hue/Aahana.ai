@@ -15,8 +15,8 @@ alter table public.aahana_agent_tasks
 alter table public.aahana_agent_tasks
   add constraint aahana_agent_tasks_workstream_check
   check (workstream is null or workstream in (
-    'core-assistant','creative-intelligence','autonomous-agent','flow','shield',
-    'student-mode','graphicx','learning-videos','games'
+    'core-assistant','files-documents','creative-intelligence','multilingual-voice',
+    'autonomous-agent','assistance-experience','universe','sign-in-account','flow','shield','student-mode'
   ));
 
 -- The legacy global unique key would incorrectly collide across owners.
@@ -70,12 +70,12 @@ begin
      or v_task ->> 'idempotencyKey' is distinct from p_idempotency_key
      or v_task ->> 'state' is distinct from 'queued'
      or not coalesce(v_task ->> 'workstream' in (
-       'core-assistant','creative-intelligence','autonomous-agent','flow','shield',
-       'student-mode','graphicx','learning-videos','games'
+       'core-assistant','files-documents','creative-intelligence','multilingual-voice',
+    'autonomous-agent','assistance-experience','universe','sign-in-account','flow','shield','student-mode'
      ),false)
      or not coalesce(v_task ->> 'state' in ('queued','claimed','checkpointed','awaiting-owner-review','blocked','failed','completed','cancelled'),false)
      or not coalesce(v_task ->> 'actionScope' in ('read-only','draft-change'),false)
-     or (v_task ->> 'workstream' = 'student-mode' and v_task ->> 'actionScope' is distinct from 'read-only') then
+     or (v_task ->> 'workstream' in ('files-documents','multilingual-voice','assistance-experience','universe','sign-in-account','student-mode') and v_task ->> 'actionScope' is distinct from 'read-only') then
     raise exception 'Invalid owner-scoped orchestration task' using errcode = '22023';
   end if;
 
@@ -149,8 +149,7 @@ begin
      or jsonb_typeof(coalesce(p_audit_event,'{}'::jsonb)) is distinct from 'object'
      or pg_column_size(coalesce(p_audit_event,'{}'::jsonb)) > 16384
      or not coalesce(p_workstream in (
-       'core-assistant','creative-intelligence','autonomous-agent','flow','shield',
-       'student-mode','graphicx','learning-videos','games'
+       'core-assistant','creative-intelligence','autonomous-agent','flow','shield'
      ),false)
      or p_lease_expires_at <= p_now
      or p_lease_expires_at > p_now + interval '15 minutes' then
@@ -295,10 +294,10 @@ begin
      or not coalesce(v_task ->> 'actionScope' in ('read-only','draft-change'),false)
      or (p_next_record ->> 'revision') is distinct from (p_expected_revision+1)::text
      or not coalesce(v_task ->> 'workstream' in (
-       'core-assistant','creative-intelligence','autonomous-agent','flow','shield',
-       'student-mode','graphicx','learning-videos','games'
+       'core-assistant','files-documents','creative-intelligence','multilingual-voice',
+    'autonomous-agent','assistance-experience','universe','sign-in-account','flow','shield','student-mode'
      ),false)
-     or (v_task ->> 'workstream' = 'student-mode' and v_task ->> 'actionScope' is distinct from 'read-only') then
+     or (v_task ->> 'workstream' in ('files-documents','multilingual-voice','assistance-experience','universe','sign-in-account','student-mode') and v_task ->> 'actionScope' is distinct from 'read-only') then
     raise exception 'Invalid compare-and-swap task record' using errcode = '22023';
   end if;
   v_state := v_task ->> 'state';
