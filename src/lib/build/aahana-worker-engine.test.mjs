@@ -106,3 +106,27 @@ test("worker failure after checkpoint uses the checkpoint revision when releasin
   assert.equal(failure.expectedRevision, 2);
   assert.equal(failure.now, 103);
 });
+
+test("worker rejects claimed records with expired or malformed lease evidence", async () => {
+  const expired = claimedTask();
+  expired.task.lease.expiresAt = 100;
+  await assert.rejects(
+    () => runAahanaWorkerCycle({ repository: fakeRepository(expired), ownerId, workerId, now: 100 }),
+    /live-lease verification/,
+  );
+  const missingToken = claimedTask();
+  missingToken.task.lease.claimToken = "";
+  await assert.rejects(
+    () => runAahanaWorkerCycle({ repository: fakeRepository(missingToken), ownerId, workerId, now: 100 }),
+    /live-lease verification/,
+  );
+});
+
+test("worker rejects claimed records whose revision is invalid", async () => {
+  const record = claimedTask();
+  record.revision = 0;
+  await assert.rejects(
+    () => runAahanaWorkerCycle({ repository: fakeRepository(record), ownerId, workerId, now: 100 }),
+    /live-lease verification/,
+  );
+});
