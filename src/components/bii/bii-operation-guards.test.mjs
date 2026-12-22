@@ -122,6 +122,20 @@ test("agent plan validator rejects unknown dependencies and dependency cycles", 
   assert.equal(validateBiiAgentPlan(cyclic).ok, false);
 });
 
+test("agent plan validator rejects malformed, oversized and duplicate dependency IDs", () => {
+  const malformed = validPlan();
+  malformed.steps[1].dependsOn = ["step_" + "x".repeat(1000)];
+  assert.equal(validateBiiAgentPlan(malformed).ok, false);
+
+  const duplicate = validPlan();
+  duplicate.steps[1].dependsOn = ["step_research", "step_research"];
+  assert.equal(validateBiiAgentPlan(duplicate).ok, false);
+
+  const invalidShape = validPlan();
+  invalidShape.steps[1].dependsOn = ["not-a-step-id"];
+  assert.equal(validateBiiAgentPlan(invalidShape).ok, false);
+});
+
 test("approval is policy-derived for external side effects and sensitive actions", () => {
   const plan = validPlan();
   plan.steps[0].capability = "external_message";
