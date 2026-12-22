@@ -19,7 +19,8 @@ function isPlainDataRecord(value) {
 
 function readDenseStringArray(value) {
   try {
-    if (!Array.isArray(value) || Object.getPrototypeOf(value) !== Array.prototype) return null;
+    if (!Array.isArray(value) || Object.getPrototypeOf(value) !== Array.prototype ||
+        value.length < 1 || value.length > 10) return null;
     const keys = Reflect.ownKeys(value);
     for (const key of keys) {
       if (key === "length") continue;
