@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 import { createClient } from "@/lib/supabase/server";
 import { parseVideoGenerationInput, validateVideoReferenceImage, hasCompletedVideoProviderResult, parseTrustedVideoArtifactUrl } from "@/lib/creative/video-generation.mjs";
 import { resolveVideoProvider, validateVideoProviderRequest } from "@/lib/creative/video-provider-registry.mjs";
-import { getVideoGenerationReadiness } from "@/lib/creative/video-generation-readiness.mjs";
+import { getVideoGenerationReadiness, toPublicVideoGenerationStatus } from "@/lib/creative/video-generation-readiness.mjs";
 import { readBoundedRequestBody, readBoundedResponseJson } from "@/lib/http/bounded-request-body.mjs";
 import { reserveDailyAiRequest } from "@/lib/chat/ai-request-quota.mjs";
 import { persistGeneratedVideoArtifact } from "@/lib/creative/video-artifact-persistence.mjs";
@@ -31,20 +31,9 @@ export async function GET() {
   }
 
   const readiness = getVideoGenerationReadiness(process.env);
-  return NextResponse.json({
-    configured: readiness.enabled,
-    code: readiness.code,
-    message: readiness.message,
-    provider: readiness.providerId,
-    model: readiness.model,
-    featureFlagEnabled: readiness.featureFlagEnabled,
-    credentialsConfigured: readiness.credentialsConfigured,
-    providerConfigured: readiness.providerConfigured,
-    artifactPersistenceEnabled: readiness.artifactPersistenceEnabled,
-    providerEntitlement: readiness.providerEntitlement,
-    realOutputVerified: readiness.realOutputVerified,
-    blockers: readiness.blockers,
-  }, { headers: { "Cache-Control": "private, no-store" } });
+  return NextResponse.json(toPublicVideoGenerationStatus(readiness), {
+    headers: { "Cache-Control": "private, no-store" },
+  });
 }
 
 export async function POST(request) {
