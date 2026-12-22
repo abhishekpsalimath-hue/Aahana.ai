@@ -50,3 +50,29 @@ test("returns an immutable render profile", () => {
   const profile = getUniverseRenderProfile({ compact: true });
   assert.equal(Object.isFrozen(profile), true);
 });
+
+test("treats absent or non-object options as safe defaults", () => {
+  for (const options of [null, undefined, false, 0, "compact"]) {
+    const profile = getUniverseRenderProfile(options);
+    assert.deepEqual(profile, {
+      lowPower: false,
+      pixelRatio: 1,
+      frameIntervalMs: 24,
+    });
+    assert.equal(Object.isFrozen(profile), true);
+  }
+});
+
+test("does not infer compact mode from truthy non-boolean hints", () => {
+  const profile = getUniverseRenderProfile({
+    compact: "true",
+    devicePixelRatio: 3,
+    deviceMemory: 2,
+    hardwareConcurrency: 2,
+  });
+  assert.deepEqual(profile, {
+    lowPower: false,
+    pixelRatio: 1.25,
+    frameIntervalMs: 24,
+  });
+});
