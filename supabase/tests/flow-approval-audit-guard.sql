@@ -145,3 +145,11 @@ $$;
 
 reset role;
 select 'Flow approval audit guard: PASS' as result;
+
+-- The existing Flow/Shield CI entry point also replays the orchestration
+-- fixture and migration on this same disposable PostgreSQL service.
+\ir aahana-orchestration-v2-fixture.sql
+\ir ../migrations/20261204000100_aahana_autonomous_orchestration_v2.sql
+\ir ../migrations/20261222160000_aahana_readonly_task_cas_state_guard.sql
+\ir aahana-orchestration-v2-lifecycle.sql
+\! DATABASE_URL=postgresql://postgres:postgres@127.0.0.1:5432/aahana_ci PGPASSWORD=postgres bash supabase/tests/aahana-orchestration-v2-concurrency.sh
