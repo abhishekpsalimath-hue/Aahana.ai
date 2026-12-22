@@ -59,3 +59,19 @@ test("uses editing-specific copy for image-edit provider failures", () => {
   assert.match(unavailable.message, /Image editing/);
   assert.doesNotMatch(unavailable.message, /Image generation/);
 });
+
+test("ignores accessor-backed and inherited provider diagnostics without invoking getters", () => {
+  let invoked = false;
+  const accessorEntry = {};
+  Object.defineProperty(accessorEntry, "code", { enumerable: true, get() { invoked = true; return 3030; } });
+  const inheritedEntry = Object.create({ code: 3030 });
+  assert.equal(classifyCloudflareImageFailure(400, [accessorEntry]).code, "IMAGE_PROVIDER_INVALID_REQUEST");
+  assert.equal(classifyCloudflareImageFailure(400, [inheritedEntry]).code, "IMAGE_PROVIDER_INVALID_REQUEST");
+  assert.equal(invoked, false);
+});
+
+test("fails closed for hostile diagnostic proxies and oversized diagnostic arrays", () => {
+  const hostile = new Proxy([], { get() { throw new Error("provider proxy trap"); }, getOwnPropertyDescriptor() { throw new Error("provider descriptor trap"); } });
+  assert.equal(classifyCloudflareImageFailure(400, hostile).code, "IMAGE_PROVIDER_INVALID_REQUEST");
+  assert.equal(classifyCloudflareImageFailure(400, new Array(101).fill({ code: 3030 })).code, "IMAGE_PROVIDER_INVALID_REQUEST");
+});
