@@ -41,7 +41,7 @@ test("keeps positions inside the configured spherical shell", () => {
     assert.ok(distance >= radius * 0.72 - 0.001);
     assert.ok(distance <= radius + 0.001);
     assert.ok(chunk.sizes[index] >= 0.35 && chunk.sizes[index] <= 2.45);
-    assert.ok(chunk.opacities[index] >= 0.16 && chunk.opacities[index] <= 0.94);
+    assert.ok(chunk.opacities[index] >= 0.16 - 1e-6 && chunk.opacities[index] <= 0.94 + 1e-6);
   }
 });
 
