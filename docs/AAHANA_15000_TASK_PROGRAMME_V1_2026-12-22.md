@@ -134,9 +134,9 @@ Statuses are separate evidence stages: proposed, assigned, implemented, CI-teste
 | Acceptance criteria | (1) Student Mode learn routes and learning library paths are included in pull-request and push filters. (2) The dedicated Student Mode recovery branch is included in the workflow branch filters. (3) The existing `npm ci` and `npm run build` gate runs unchanged. (4) Exact-head run covers quiz-payload tests and production build. (5) No Student Mode runtime code, layout, navigation, learning prompts, routes or data changes are introduced by this CI-only task. |
 | Dependencies | SM15-00001 / PR #735 quiz payload recovery |
 | Conflict key | `.github/workflows/experience-lab-checks.yml` |
-| Status | Implemented; exact-head push workflow queued; preview and device acceptance pending |
+| Status | Exact-head CI/build passed; preview and authenticated learner acceptance pending |
 | Branch / PR / commit | `ci/student-mode-quiz-payload-20261222` / [PR #807](https://github.com/abhishekpsalimath-hue/Aahana.ai/pull/807) / exact head `35ea82508be84ccc4c095bbd809e565f16f7d8d6` |
-| CI/build evidence | Interactive experience lab push workflow 51137256156 was queued at checkpoint time; no completion is claimed. |
+| CI/build evidence | Interactive experience lab push workflow 51137256156 completed successfully: 817 tests passed / 0 failed; optimized production build compiled successfully and generated 32/32 static pages. |
 | Preview / device evidence | No exact-head READY preview; authenticated learner acceptance remains pending. |
 | Production status | Not released. |
 | Blocker / next action | Wait for exact-head full tests/build; then fresh preview after quota recovery and authenticated learner acceptance. Keep Student Mode protected and unchanged. |
