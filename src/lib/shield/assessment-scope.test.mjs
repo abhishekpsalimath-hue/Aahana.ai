@@ -103,3 +103,24 @@ test("fails closed when proxy descriptor inspection throws", () => {
   assert.doesNotThrow(() => validateAssessmentScope(scope, NOW));
   assert.equal(validateAssessmentScope(scope, NOW).valid, false);
 });
+
+
+test("fails closed when proxy getOwnPropertyDescriptor traps throw", () => {
+  const scope = new Proxy(validScope(), {
+    getOwnPropertyDescriptor(target, key) {
+      if (key === "authorized") throw new Error("hostile scope descriptor trap");
+      return Reflect.getOwnPropertyDescriptor(target, key);
+    },
+  });
+  assert.doesNotThrow(() => validateAssessmentScope(scope, NOW));
+  assert.equal(validateAssessmentScope(scope, NOW).valid, false);
+
+  const assets = new Proxy(["example.com"], {
+    getOwnPropertyDescriptor(target, key) {
+      if (key === "0") throw new Error("hostile asset descriptor trap");
+      return Reflect.getOwnPropertyDescriptor(target, key);
+    },
+  });
+  assert.doesNotThrow(() => validateAssessmentScope({ ...validScope(), assets }, NOW));
+  assert.equal(validateAssessmentScope({ ...validScope(), assets }, NOW).valid, false);
+});
