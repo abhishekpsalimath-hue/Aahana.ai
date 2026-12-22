@@ -166,3 +166,17 @@ test("allows valid retry and terminal transitions through canonical lifecycle he
   assert.equal(retried.record.job.state, "queued");
   assert.equal(retried.record.job.attempt, 1);
 });
+
+test("does not trust a successful compare-and-swap acknowledgement without persisted read-back", async () => {
+  const adapter = makeAdapter();
+  adapter.compareAndSwap = async () => ({ updated: true });
+  const repository = createVideoJobRepository(adapter);
+  await repository.createOrGet(makeJob());
+  await assert.rejects(repository.transition({
+    ownerId: "owner-1", jobId: "video-job-1", expectedRevision: 1,
+    apply: (job) => startVideoJob(job, 110),
+  }), /did not persist the exact expected revision and snapshot/);
+  const unchanged = await repository.getOwned("owner-1", "video-job-1");
+  assert.equal(unchanged.revision, 1);
+  assert.equal(unchanged.job.state, "queued");
+});
