@@ -26,6 +26,20 @@ test("is deterministic and independent of chunk boundaries", () => {
   assert.deepEqual(whole.positions.slice(120), second.positions);
   assert.deepEqual(whole.colors.slice(0, 120), first.colors);
   assert.deepEqual(whole.colors.slice(120), second.colors);
+  assert.deepEqual(whole.sizes.slice(0, 40), first.sizes);
+  assert.deepEqual(whole.sizes.slice(40), second.sizes);
+  assert.deepEqual(whole.opacities.slice(0, 40), first.opacities);
+  assert.deepEqual(whole.opacities.slice(40), second.opacities);
+});
+
+test("repeated ranges produce identical finite GPU attributes", () => {
+  const options = { start: 12_345, count: 512, totalCount: 1_000_000, radius: 92, seed: 20261222 };
+  const first = createUniverseStarCatalogChunk(options);
+  const second = createUniverseStarCatalogChunk(options);
+  for (const field of ["positions", "colors", "sizes", "opacities"]) {
+    assert.deepEqual(first[field], second[field]);
+    for (const value of first[field]) assert.ok(Number.isFinite(value));
+  }
 });
 
 test("keeps positions inside the configured spherical shell", () => {
