@@ -314,7 +314,7 @@ test("supports rejection and safe release/requeue without retaining leases", asy
   });
   const review = await repository.transition({
     ownerId: "owner-1", taskId: "task-1", expectedRevision: cp.record.revision,
-    claimToken: reclaimed.task.lease.claimToken, event: "request-owner-review", now: 150,
+    event: "request-owner-review", now: 150,
   });
   const rejected = await repository.transition({
     ownerId: "owner-1", taskId: "task-1", expectedRevision: review.record.revision,
@@ -415,13 +415,12 @@ test("checkpointed work is unleased, reclaimed, and stale workers are fenced aft
     now: 160, leaseExpiresAt: 250,
   });
   assert.notEqual(third.task.lease.claimToken, second.task.lease.claimToken);
-  const stale = await repository.transition({
+  await assert.rejects(repository.transition({
     ownerId: "owner-1", taskId: "task-1", expectedRevision: third.revision,
     claimToken: second.task.lease.claimToken, event: "complete", now: 170,
     checkpoint: { checkpointId: "stale-cp", summary: "Stale", evidenceRef: "ci://run/stale" },
     result: { verified: true, summary: "Stale worker must not complete." },
-  });
-  assert.equal(stale.status, "conflict");
+  }), /current unexpired claim token/);
 });
 
 test("atomic CAS rejects a claim replaced after the repository's pre-read", async () => {
