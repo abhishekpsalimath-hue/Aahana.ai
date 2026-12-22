@@ -70,7 +70,8 @@ function snapshotDenseArray(value, field, maxLength = 100) {
   if (!Number.isInteger(length) || length < 0 || length > maxLength) {
     throw new RangeError(field + " must contain at most " + maxLength + " entries.");
   }
-  if (prototype !== Array.prototype || keys.length !== length + 1 || !keys.includes("length")) {
+  if (prototype !== Array.prototype ||
+      keys.length !== length + 1 || !keys.includes("length")) {
     throw new TypeError(field + " must be a dense, bounded array.");
   }
   const result = [];
