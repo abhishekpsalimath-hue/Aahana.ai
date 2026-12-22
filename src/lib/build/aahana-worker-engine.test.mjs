@@ -16,7 +16,7 @@ function claimedTask({ actionScope = "read-only", title = "List approved autonom
       taskId: "task-001", ownerId, workstream: "autonomous-agent",
       idempotencyKey: "test:task-001", title, actionScope, state: "claimed",
       priority: 50, attempt: 1, maxAttempts: 3, createdAt: 10, updatedAt: 100,
-      lease: { workerId, claimToken: "lease-token", expiresAt: 60_100 },
+      lease: { workerId, claimToken: "lease-token-123456", expiresAt: 60_100 },
       checkpoints: [], ownerApproval: null,
     },
   };
