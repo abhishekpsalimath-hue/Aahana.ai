@@ -130,3 +130,25 @@ test("worker rejects claimed records whose revision is invalid", async () => {
     /live-lease verification/,
   );
 });
+
+
+test("worker refuses to checkpoint after its live lease expires during handler work", async () => {
+  const expiredRecord = claimedTask();
+  expiredRecord.task.lease.expiresAt = 150;
+  const repository = fakeRepository(expiredRecord);
+  const result = await runAahanaWorkerCycle({
+    repository, ownerId, workerId, now: 100, clock: () => 150,
+  }).then(() => null, (error) => error);
+  assert.match(result.message, /lease expired before checkpoint/);
+  assert.deepEqual(repository.transitions, []);
+});
+
+test("worker uses fresh clock readings for checkpoint and completion transitions", async () => {
+  const repository = fakeRepository();
+  const times = [101, 102];
+  const result = await runAahanaWorkerCycle({
+    repository, ownerId, workerId, now: 100, clock: () => times.shift(),
+  });
+  assert.equal(result.status, "completed");
+  assert.deepEqual(repository.transitions.map((item) => item.now), [101, 102]);
+});
