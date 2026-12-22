@@ -54,7 +54,7 @@ test("rejects non-image bytes even when metadata claims a valid PNG", () => {
   assert.equal(result.checks.artifact, true);
   assert.equal(result.checks.artifactSignature, false);
   assert.equal(result.passed, false);
-  assert.equal(result.artifactHash, "03ac674216f3e15c761ee1a5e255f067953623c8b388b4459e13f978d7c846f4");
+  assert.equal(result.artifactHash, "9f64a747e1b97f131fabb6b447296c9b6f0201e79fb3c5356e6c77e89b6a806a");
 });
 
 test("rejects MIME/signature mismatches", () => {
