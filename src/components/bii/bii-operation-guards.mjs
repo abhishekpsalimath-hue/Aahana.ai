@@ -78,7 +78,7 @@ function snapshotPlainData(value, depth = 0, budget = { remaining: 256 }, seen =
         copy.push(item);
       }
       if (keys.some((key) => key !== "length" &&
-          (typeof key !== "string" || !/^(0|[1-9]\\d*)$/.test(key) || Number(key) >= length))) {
+          (typeof key !== "string" || !/^(0|[1-9]\d*)$/.test(key) || Number(key) >= length))) {
         return INVALID_PLAIN_DATA;
       }
       return copy;
