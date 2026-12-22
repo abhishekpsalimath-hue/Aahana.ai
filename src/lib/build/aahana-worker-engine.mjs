@@ -88,7 +88,7 @@ export async function runAahanaWorkerCycle({
       typeof task.taskId !== "string" || !/^[A-Za-z0-9][A-Za-z0-9._:-]{0,99}$/.test(task.taskId) ||
       typeof lease.claimToken !== "string" || lease.claimToken.length < 16 ||
       lease.claimToken.length > 256 ||
-      !Number.isSafeInteger(lease.expiresAt) || lease.expiresAt <= now ||
+      !Number.isSafeInteger(lease.expiresAt) || lease.expiresAt <= now + 2 ||
       !Number.isSafeInteger(claimSnapshot.revision) || claimSnapshot.revision < 1) {
     throw new Error("Claimed task failed owner, workstream, revision or live-lease verification.");
   }
