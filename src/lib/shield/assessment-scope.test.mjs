@@ -25,9 +25,7 @@ test("rejects missing consent, weak authorization notes and unsupported scope ke
     { ...validScope(), authorizationNote: "yes" },
     { ...validScope(), unexpected: "privileged" },
   ];
-  for (const scope of cases) {
-    assert.equal(validateAssessmentScope(scope, NOW).valid, false);
-  }
+  for (const scope of cases) assert.equal(validateAssessmentScope(scope, NOW).valid, false);
 });
 
 test("rejects wildcard, URL, IP and duplicate assets", () => {
@@ -46,18 +44,14 @@ test("rejects expired and overlong authorization windows", () => {
 });
 
 test("creates a frozen, non-executing assessment record only for valid scope", () => {
-  const result = createAssessmentRecord(validScope(), {
-    assessmentId: "shield-review-1",
-    now: NOW,
-  });
+  const result = createAssessmentRecord(validScope(), { assessmentId: "shield-review-1", now: NOW });
   assert.equal(result.ok, true);
   assert.equal(result.record.networkActivity, false);
   assert.equal(result.record.findings.length, 0);
   assert.equal(result.record.scope.executionEnabled, false);
   assert.equal(Object.isFrozen(result.record), true);
   assert.equal(createAssessmentRecord({ ...validScope(), authorized: false }, {
-    assessmentId: "shield-review-2",
-    now: NOW,
+    assessmentId: "shield-review-2", now: NOW,
   }).ok, false);
 });
 
@@ -88,4 +82,24 @@ test("rejects accessor, inherited, sparse and decorated authorization scope data
 test("requires a canonical ISO timestamp rather than a loosely parseable date", () => {
   assert.equal(validateAssessmentScope({ ...validScope(), expiresAt: "2026-12-12" }, NOW).valid, false);
   assert.equal(validateAssessmentScope({ ...validScope(), expiresAt: "December 12, 2026" }, NOW).valid, false);
+});
+
+test("validates proxy-backed data through descriptors without invoking get traps", () => {
+  const assets = new Proxy(["example.com"], {
+    get() { throw new Error("array get trap must not execute"); },
+  });
+  const target = { ...validScope(), assets };
+  const scope = new Proxy(target, {
+    get() { throw new Error("scope get trap must not execute"); },
+  });
+  assert.doesNotThrow(() => validateAssessmentScope(scope, NOW));
+  assert.equal(validateAssessmentScope(scope, NOW).valid, true);
+});
+
+test("fails closed when proxy descriptor inspection throws", () => {
+  const scope = new Proxy(validScope(), {
+    ownKeys() { throw new Error("hostile ownKeys trap"); },
+  });
+  assert.doesNotThrow(() => validateAssessmentScope(scope, NOW));
+  assert.equal(validateAssessmentScope(scope, NOW).valid, false);
 });
