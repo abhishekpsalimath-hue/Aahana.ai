@@ -118,6 +118,15 @@ begin
   if coalesce((duplicate_result->>'updated')::boolean,true) then
     raise exception 'stale claim token changed a running task';
   end if;
+  -- A malformed UUID must fail closed as updated=false, not leak a cast exception.
+  duplicate_result := public.aahana_compare_and_swap_agent_task_v2(
+    owner_a,task_id,2,rec,
+    jsonb_build_object('claimToken','not-a-uuid',
+      'occurredAt',(extract(epoch from now_at + interval '1 second')*1000)::bigint)
+  );
+  if coalesce((duplicate_result->>'updated')::boolean,true) then
+    raise exception 'malformed claim token changed a running task';
+  end if;
   duplicate_result := public.aahana_compare_and_swap_agent_task_v2(
     owner_a,task_id,2,rec,
     jsonb_build_object('claimToken',token,
