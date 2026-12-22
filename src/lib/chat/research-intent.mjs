@@ -3,6 +3,7 @@ const FRESHNESS_PATTERNS = [
   /\b(?:jan(?:uary)?|feb(?:ruary)?|mar(?:ch)?|apr(?:il)?|may|jun(?:e)?|jul(?:y)?|aug(?:ust)?|sep(?:t(?:ember)?)?|oct(?:ober)?|nov(?:ember)?|dec(?:ember)?)\s+20\d{2}\b/i,
   /\b20\d{2}[-/](?:0?[1-9]|1[0-2])(?:[-/](?:0?[1-9]|[12]\d|3[01]))?\b/,
   /\b(?:in|within|over|during|from) the (?:last|past|previous) (?:\d{1,3} )?(?:hours?|days?|weeks?|months?)\b/i,
+  /\b(?:last|past|previous) (?:\d{1,3} )?(?:hours?|days?|weeks?|months?)\b/i,
   /\b(?:last|past|previous) (?:24|48|72) hours\b/i,
   /\b(?:this|last|previous) (?:quarter|year)\b/i,
 ];
