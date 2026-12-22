@@ -14,12 +14,17 @@ export function createBoundedTextCollector(maxCharacters) {
     const available = Math.max(0, maxCharacters - text.length - separatorLength);
     let accepted = chunk.slice(0, available);
 
-    // JavaScript string length is measured in UTF-16 code units. Avoid
-    // returning a dangling high surrogate when the limit splits an emoji
-    // or another supplementary Unicode character.
+    // JavaScript string length is measured in UTF-16 code units. Never
+    // return a dangling surrogate when the limit splits a supplementary
+    // Unicode character or malformed input contains an unpaired surrogate.
     const lastCodeUnit = accepted.charCodeAt(accepted.length - 1);
     if (accepted.length && lastCodeUnit >= 0xd800 && lastCodeUnit <= 0xdbff) {
       accepted = accepted.slice(0, -1);
+    } else if (accepted.length && lastCodeUnit >= 0xdc00 && lastCodeUnit <= 0xdfff) {
+      const previousCodeUnit = accepted.charCodeAt(accepted.length - 2);
+      if (accepted.length === 1 || previousCodeUnit < 0xd800 || previousCodeUnit > 0xdbff) {
+        accepted = accepted.slice(0, -1);
+      }
     }
 
     if (accepted) text += (separatorLength ? "\n" : "") + accepted;
