@@ -1,5 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
+import { createOwnerRequestedTask } from "./owner-requested-task.mjs";
 import {
   authorizeAahanaWorkerRequest,
   runAahanaWorkerCycle,
@@ -129,4 +130,90 @@ test("worker rejects claimed records whose revision is invalid", async () => {
     () => runAahanaWorkerCycle({ repository: fakeRepository(record), ownerId, workerId, now: 100 }),
     /live-lease verification/,
   );
+});
+
+const requestedTaskId = "bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb";
+const requestBody = () => ({
+  title: "  Improve assistant reliability  ",
+  workstream: "core-assistant",
+  actionScope: "draft-change",
+  idempotencyKey: "  owner-request:one  ",
+});
+
+test("owner task creation snapshots plain data and applies safe defaults", () => {
+  const task = createOwnerRequestedTask({
+    body: requestBody(), ownerId, taskId: requestedTaskId, now: 1234,
+  });
+  assert.equal(task.taskId, requestedTaskId);
+  assert.equal(task.ownerId, ownerId);
+  assert.equal(task.title, "Improve assistant reliability");
+  assert.equal(task.idempotencyKey, "owner-request:one");
+  assert.equal(task.priority, 50);
+  assert.equal(task.state, "queued");
+  assert.equal(task.actionScope, "draft-change");
+  assert.equal(task.ownerApproval, null);
+  assert.equal(task.lease, null);
+});
+
+test("owner task creation accepts a valid explicit priority", () => {
+  const task = createOwnerRequestedTask({
+    body: { ...requestBody(), priority: 100, actionScope: "read-only" },
+    ownerId, taskId: requestedTaskId, now: 1234,
+  });
+  assert.equal(task.priority, 100);
+  assert.equal(task.actionScope, "read-only");
+});
+
+test("owner task creation rejects accessor-backed fields without invoking getters", () => {
+  let invoked = false;
+  const body = requestBody();
+  Object.defineProperty(body, "title", {
+    enumerable: true,
+    get() { invoked = true; return "unsafe"; },
+  });
+  assert.throws(() => createOwnerRequestedTask({ body, ownerId, taskId: requestedTaskId }), /data properties/);
+  assert.equal(invoked, false);
+});
+
+test("owner task creation rejects inherited, symbol and hidden request fields", () => {
+  const inherited = Object.assign(Object.create({ priority: 10 }), requestBody());
+  assert.throws(() => createOwnerRequestedTask({ body: inherited, ownerId, taskId: requestedTaskId }), /plain data object/);
+
+  const symbolField = requestBody();
+  symbolField[Symbol("unexpected")] = true;
+  assert.throws(() => createOwnerRequestedTask({ body: symbolField, ownerId, taskId: requestedTaskId }), /unsupported fields/);
+
+  const hiddenField = requestBody();
+  Object.defineProperty(hiddenField, "hidden", { value: true });
+  assert.throws(() => createOwnerRequestedTask({ body: hiddenField, ownerId, taskId: requestedTaskId }), /unsupported fields/);
+});
+
+test("owner task creation does not invoke proxy get traps and fails closed on inspection traps", () => {
+  let getInvoked = false;
+  const proxied = new Proxy(requestBody(), {
+    get() { getInvoked = true; throw new Error("get trap"); },
+  });
+  const task = createOwnerRequestedTask({ body: proxied, ownerId, taskId: requestedTaskId, now: 1234 });
+  assert.equal(task.title, "Improve assistant reliability");
+  assert.equal(getInvoked, false);
+
+  const hostile = new Proxy(requestBody(), {
+    ownKeys() { throw new Error("inspection trap"); },
+  });
+  assert.throws(() => createOwnerRequestedTask({ body: hostile, ownerId, taskId: requestedTaskId }), /could not be safely inspected/);
+});
+
+test("owner task creation rejects unsupported workstreams, scopes, priorities and identities", () => {
+  assert.throws(() => createOwnerRequestedTask({
+    body: { ...requestBody(), workstream: "unregistered" }, ownerId, taskId: requestedTaskId,
+  }), /approved Aahana workstream/);
+  assert.throws(() => createOwnerRequestedTask({
+    body: { ...requestBody(), actionScope: "external-write" }, ownerId, taskId: requestedTaskId,
+  }), /approved task action scope/);
+  assert.throws(() => createOwnerRequestedTask({
+    body: { ...requestBody(), priority: 101 }, ownerId, taskId: requestedTaskId,
+  }), /priority must be an integer/);
+  assert.throws(() => createOwnerRequestedTask({
+    body: requestBody(), ownerId: "owner", taskId: requestedTaskId,
+  }), /owner UUID/);
 });
