@@ -34,6 +34,33 @@ function requiredId(value, name) {
   return value;
 }
 
+function verifyPersistedTransition(result, {
+  ownerId, taskId, revision, state, now, checkpointId, expectedResult,
+} = {}) {
+  const envelope = snapshotPlainDataRecord(result);
+  const record = snapshotPlainDataRecord(envelope?.record);
+  const task = snapshotPlainDataRecord(record?.task);
+  if (envelope?.status !== "updated" || !record || !task ||
+      record.revision !== revision ||
+      task.ownerId !== ownerId || task.taskId !== taskId ||
+      task.state !== state || task.updatedAt !== now || task.lease !== null) {
+    throw new Error("Worker transition failed persisted snapshot verification.");
+  }
+  if (checkpointId !== undefined) {
+    if (!Array.isArray(task.checkpoints) || !task.checkpoints.some((item) => {
+      const checkpoint = snapshotPlainDataRecord(item);
+      return checkpoint?.checkpointId === checkpointId;
+    })) {
+      throw new Error("Worker checkpoint was not present in the persisted task snapshot.");
+    }
+  }
+  if (expectedResult !== undefined &&
+      JSON.stringify(task.result) !== JSON.stringify(expectedResult)) {
+    throw new Error("Worker completion result did not match the persisted task snapshot.");
+  }
+  return record;
+}
+
 /** Fail-closed bearer-token check for a future private worker route. */
 export function authorizeAahanaWorkerRequest({
   authorizationHeader,
@@ -147,8 +174,11 @@ export async function runAahanaWorkerCycle({
       ownerId, taskId: task.taskId, expectedRevision: claimRevision,
       event: "checkpoint", checkpoint, now: checkpointAt,
     });
-    if (checkpointed.status !== "updated") throw new Error("Worker checkpoint revision conflict.");
-    failureRevision = checkpointed.record.revision;
+    const checkpointRecord = verifyPersistedTransition(checkpointed, {
+      ownerId, taskId: task.taskId, revision: claimRevision + 1,
+      state: "checkpointed", now: checkpointAt, checkpointId: checkpoint.checkpointId,
+    });
+    failureRevision = checkpointRecord.revision;
     const completionAt = readClock();
     if (!Number.isSafeInteger(completionAt) || completionAt < checkpointAt) {
       throw new Error("Worker clock moved backwards after checkpoint.");
@@ -158,10 +188,13 @@ export async function runAahanaWorkerCycle({
       throw new Error("Worker lease expired before completion; task recovery is required.");
     }
     const completed = await repository.transition({
-      ownerId, taskId: task.taskId, expectedRevision: checkpointed.record.revision,
+      ownerId, taskId: task.taskId, expectedRevision: checkpointRecord.revision,
       event: "complete", now: completionAt, result: output,
     });
-    if (completed.status !== "updated") throw new Error("Worker completion revision conflict.");
+    const completedRecord = verifyPersistedTransition(completed, {
+      ownerId, taskId: task.taskId, revision: checkpointRecord.revision + 1,
+      state: "completed", now: completionAt, expectedResult: output,
+    });
     return Object.freeze({
       status: "completed",
       claimed: true,
@@ -169,7 +202,7 @@ export async function runAahanaWorkerCycle({
       taskId: task.taskId,
       handlerId,
       output,
-      revision: completed.record.revision,
+      revision: completedRecord.revision,
     });
   } catch (error) {
     if (failureAt < lease.expiresAt) {
