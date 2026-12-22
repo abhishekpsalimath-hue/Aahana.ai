@@ -26,7 +26,7 @@ function hasMatchingImageSignature(bytes, mimeType) {
     const supportedChunk = chunkType === "VP8 " || chunkType === "VP8L" || chunkType === "VP8X";
     const paddedChunkSize = chunkSize + (chunkSize % 2);
     return supportedChunk && chunkSize > 0 && riffSize >= 12 &&
-      riffSize + 8 <= bytes.byteLength && paddedChunkSize <= riffSize - 12;
+      riffSize + 8 === bytes.byteLength && paddedChunkSize <= riffSize - 12;
   }
   return false;
 }
