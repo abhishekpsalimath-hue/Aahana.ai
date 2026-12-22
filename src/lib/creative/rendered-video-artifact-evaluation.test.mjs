@@ -132,3 +132,9 @@ test("accepts signatures from bounded Uint8Array views with non-zero byte offset
   });
   assert.equal(result.accepted, true);
 });
+test("rejects missing visual inspector and malformed assessments", async () => {
+  await assert.rejects(evaluateRenderedVideoArtifact({ frames: [frame(0, 1), frame(100, 2)] }), /inspector/);
+  await assert.rejects(evaluateRenderedVideoArtifact({
+    frames: [frame(0, 1), frame(100, 2)], inspectTransition: async () => ({ ...good, cameraAxis: 8 }),
+  }), /cameraAxis/);
+});
