@@ -271,6 +271,29 @@ export default function Home({ userEmail = "", aiEnabled = false }) {
       .finally(() => { if (active) setBuildStatusLoading(false); });
     return () => { active = false; };
   }, []);
+  useEffect(() => {
+    let active = true;
+    fetch("/api/videos/generate", { cache: "no-store" })
+      .then(async (response) => {
+        const status = await response.json().catch(() => ({}));
+        if (!response.ok) throw new Error(status.error || "Video availability could not be confirmed.");
+        return status;
+      })
+      .then((status) => {
+        if (!active) return;
+        setVideoReadinessDetails(status);
+        setVideoEnabled(status.configured === true);
+        if (status.configured !== true) {
+          setVideoAvailabilityMessage(status.message || "Video generation is not configured.");
+        }
+      })
+      .catch((error) => {
+        if (!active) return;
+        setVideoEnabled(false);
+        setVideoAvailabilityMessage(error.message || "Could not check video availability. Refresh and try again.");
+      });
+    return () => { active = false; };
+  }, []);
   const [copiedMessage, setCopiedMessage] = useState(null);
   const [conversationId, setConversationId] = useState(null);
   const [busy, setBusy] = useState(false);
@@ -312,6 +335,7 @@ export default function Home({ userEmail = "", aiEnabled = false }) {
   const [imageEditingEnabled, setImageEditingEnabled] = useState(false);
   const [videoEnabled, setVideoEnabled] = useState(false);
   const [videoAvailabilityMessage, setVideoAvailabilityMessage] = useState("");
+  const [videoReadinessDetails, setVideoReadinessDetails] = useState(null);
   const [videoGenerating, setVideoGenerating] = useState(false);
   const [videoStoryboardEnabled, setVideoStoryboardEnabled] = useState(false);
   const [videoStoryboardStyle, setVideoStoryboardStyle] = useState("Photorealistic, coherent lighting, consistent color grade and natural motion");
@@ -1793,6 +1817,7 @@ export default function Home({ userEmail = "", aiEnabled = false }) {
                 </select>
               </details>
               {!buildStatusLoading && !videoEnabled && <div className="notice" role="status" aria-live="polite">{videoAvailabilityMessage || "Video generation is currently unavailable."}</div>}
+              {videoEnabled && videoReadinessDetails?.providerEntitlement !== "verified" && <div className="notice" role="status" aria-live="polite">Video settings are configured, but provider entitlement and a playable real output have not yet been verified. A real generation test is still required.</div>}
               {videoEnabled && (
                 <>
                   <button className="copy-message" type="button" onClick={() => generateVideo()} disabled={!prompt.trim() || videoGenerating || busy || imageGenerating}>
