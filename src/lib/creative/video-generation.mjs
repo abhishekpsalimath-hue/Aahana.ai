@@ -102,3 +102,43 @@ export function parseTrustedVideoArtifactUrl(value) {
   );
   return trusted ? url : null;
 }
+
+/**
+ * Convert provider HTTP failures into stable, safe user-facing diagnostics.
+ * Never forward provider response bodies or raw error messages to clients.
+ */
+export function classifyVideoProviderFailure(status) {
+  if (status === 402) {
+    return {
+      status: 503,
+      code: "video_provider_credits_exhausted",
+      message: "The video provider has insufficient credits. Restore Cloudflare Workers AI credits, then try again.",
+    };
+  }
+  if (status === 401 || status === 403) {
+    return {
+      status: 503,
+      code: "video_provider_credentials_rejected",
+      message: "The video provider connection needs attention. No further generation was attempted.",
+    };
+  }
+  if (status === 429) {
+    return {
+      status: 429,
+      code: "video_provider_rate_limited",
+      message: "The video service has reached its current usage limit. Please try again later.",
+    };
+  }
+  if (status >= 500) {
+    return {
+      status: 503,
+      code: "video_provider_unavailable",
+      message: "The video service is temporarily unavailable. Please try again later.",
+    };
+  }
+  return {
+    status: 502,
+    code: "video_provider_generation_failed",
+    message: "Aahana could not generate that video. Please review the prompt and try again.",
+  };
+}
