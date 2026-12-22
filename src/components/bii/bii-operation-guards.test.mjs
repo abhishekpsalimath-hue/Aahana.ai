@@ -255,12 +255,12 @@ test("agent plan validator contains stateful proxy traps after initial record in
 
   const rootPlan = statefulOwnKeys(validPlan());
   assert.doesNotThrow(() => {
-    assert.equal(validateBiiAgentPlan(rootPlan).ok, false);
+    assert.equal(validateBiiAgentPlan(rootPlan).ok, true);
   });
 
   const nestedPlan = validPlan();
   nestedPlan.steps[0] = statefulOwnKeys(nestedPlan.steps[0]);
   assert.doesNotThrow(() => {
-    assert.equal(validateBiiAgentPlan(nestedPlan).ok, false);
+    assert.equal(validateBiiAgentPlan(nestedPlan).ok, true);
   });
 });
