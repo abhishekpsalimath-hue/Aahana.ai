@@ -166,3 +166,50 @@ test("allows valid retry and terminal transitions through canonical lifecycle he
   assert.equal(retried.record.job.state, "queued");
   assert.equal(retried.record.job.attempt, 1);
 });
+
+test("rejects an insert acknowledgement whose persisted job snapshot differs", async () => {
+  const adapter = makeAdapter();
+  const repository = createVideoJobRepository({
+    ...adapter,
+    async insertIfAbsent(input) {
+      const result = await adapter.insertIfAbsent(input);
+      return {
+        ...result,
+        record: {
+          revision: result.record.revision,
+          job: { ...result.record.job, progress: 37 },
+        },
+      };
+    },
+  });
+  await assert.rejects(
+    repository.createOrGet(makeJob()),
+    /without persisting the exact requested job snapshot/,
+  );
+});
+
+test("rejects a compare-and-swap acknowledgement with altered persisted fields", async () => {
+  const adapter = makeAdapter();
+  const repository = createVideoJobRepository({
+    ...adapter,
+    async compareAndSwap(input) {
+      const result = await adapter.compareAndSwap(input);
+      if (!result.updated) return result;
+      return {
+        ...result,
+        record: {
+          revision: result.record.revision,
+          job: { ...result.record.job, progress: 37 },
+        },
+      };
+    },
+  });
+  await repository.createOrGet(makeJob());
+  await assert.rejects(repository.transition({
+    ownerId: "owner-1",
+    jobId: "video-job-1",
+    expectedRevision: 1,
+    apply: (job) => startVideoJob(job, 110),
+  }), /without persisting the exact expected job snapshot/);
+});
+
