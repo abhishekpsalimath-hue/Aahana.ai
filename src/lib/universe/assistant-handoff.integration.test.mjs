@@ -17,5 +17,10 @@ test("Universe discovery, creation and comparison actions hand off to the Assist
 test("Assistant receives the prepared prompt but does not auto-submit it", () => {
   assert.match(workspace, /readUniverseAssistantPrompt\(window\.location\.search\)/);
   assert.match(workspace, /setPrompt\(handoffPrompt\)/);
-  assert.doesNotMatch(workspace, /requestSubmit\(\)/);
+  const handoffStart = workspace.indexOf("const handoffPrompt = readUniverseAssistantPrompt");
+  assert.notEqual(handoffStart, -1);
+  const handoffEnd = workspace.indexOf("}, []);", handoffStart);
+  assert.notEqual(handoffEnd, -1);
+  const handoffEffect = workspace.slice(handoffStart, handoffEnd);
+  assert.doesNotMatch(handoffEffect, /requestSubmit|fetch\s*\(/);
 });
