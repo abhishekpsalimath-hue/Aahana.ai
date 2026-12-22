@@ -14,10 +14,10 @@
 | Core Intelligence | 35% | 5,250 | 4 |
 | Aahana Flow | 10% | 1,500 | 2 |
 | Aahana Shield | 15% | 2,250 | 3 |
-| Experience & Visual Engineering — total | 10% | 1,500 | 4 |
-| P1: UI & Universe Design (dedicated) | 5% of total | 750 | 3 |
+| Experience & Visual Engineering — total | 10% | 1,500 | 5 |
+| P1: UI & Universe Design (dedicated) | 5% of total | 750 | 4 |
 | Other Experience & Visual Engineering | 5% of total | 750 | 1 |
-| **Total** | **100%** | **15,000** | **15** |
+| **Total** | **100%** | **15,000** | **16** |
 
 Targets are exact allocation requirements, not assignment records. Do not use placeholders, ranges, reserved IDs, estimates or capacity rows to inflate the instantiated count.
 
@@ -314,6 +314,26 @@ Statuses are separate evidence stages: proposed, assigned, implemented, CI-teste
 | Blocker | Exact-head CI/build, fresh preview after quota recovery, real desktop/Android performance acceptance and independent review. |
 | Next action | Verify exact-head Actions; after the Vercel quota window, obtain a matching preview and benchmark on authenticated desktop and Android devices before considering any default rollout. |
 
+### P1 UI & Universe — volumetric cosmic dust distribution
+
+| Field | Evidence |
+|---|---|
+| Stable ID | `EV15-00004` |
+| Programme/category | P1 UI & Universe Design / spatial depth and orbit-view continuity |
+| Owner | Aahana engineering |
+| Priority | P1 |
+| Source / requirement | Mainline `src/lib/universe/cosmic-dust-field.mjs` fed the live Universe renderer from a shallow rectangular slab. During camera orbit, this could read as a flat horizontal sheet rather than volumetric interstellar dust. Repository-wide open/closed PR and changed-path audit found no existing PR changing this module or its tests. |
+| Acceptance criteria | (1) Dust samples are deterministic for a fixed seed. (2) Points are sampled isotropically inside a bounded 3D ellipsoid using uniform-volume radial sampling. (3) Regression tests prove ellipsoid containment and meaningful positive/negative extent on all three axes, including above/below the equatorial plane. (4) Existing count/spread/depth caps, typed GPU buffers, palette and renderer contract remain unchanged. (5) Exact-head CI/build passes. (6) Fresh preview, independent review and authenticated desktop/Android visual/performance acceptance are separately verified. |
+| Dependencies | Existing live cosmic dust point-cloud integration in `src/components/aahana-universe-environment.jsx` |
+| Conflict key | `src/lib/universe/cosmic-dust-field.mjs + src/lib/universe/cosmic-dust-field.test.mjs` |
+| Status | Implemented in draft PR; exact-head CI/build not yet returned; preview/device acceptance pending |
+| Branch / PR / commit | `feat/universe-isotropic-cosmic-dust-20261223` / [PR #809](https://github.com/abhishekpsalimath-hue/Aahana.ai/pull/809) / exact head `6e518e857ad2550c384f0974fb00a3fa840230bb` |
+| CI/build evidence | Exact-head Actions lookup for `6e518e857ad2550c384f0974fb00a3fa840230bb` returned zero workflow runs at this checkpoint. No test/build pass is claimed. |
+| Preview evidence | No exact-head READY preview; Vercel quota cooldown remains a blocker. |
+| Browser/device evidence | Not supplied. |
+| Production status | Not released; PR #809 is draft and unmerged. |
+| Blocker / next action | Obtain exact-head CI/build, then fresh preview and authenticated desktop/Android orbital-view acceptance; benchmark frame-time and memory before release. |
+
 ### Core Intelligence — video continuity shot-sequence integrity (mapped historical implementation)
 
 | Field | Evidence |
@@ -358,7 +378,7 @@ Statuses are separate evidence stages: proposed, assigned, implemented, CI-teste
 ## 10. Current accounting
 
 - Target assignments: 15,000.
-- Grounded records instantiated in this successor file: 15 (3 P1 UI & Universe Design; 1 other Experience & Visual Engineering; 2 Student Mode; 4 Core Intelligence; 2 Flow; 3 Shield).
-- Remaining assignments: 14,985 not yet grounded/instantiated; do not represent this as a complete task ledger.
+- Grounded records instantiated in this successor file: 16 (4 P1 UI & Universe Design; 1 other Experience & Visual Engineering; 2 Student Mode; 4 Core Intelligence; 2 Flow; 3 Shield).
+- Remaining assignments: 14,984 not yet grounded/instantiated; do not represent this as a complete task ledger.
 - Implemented / CI-tested / preview-verified / browser-device-verified / production-released: track per record only; no aggregate completion is inferred from this inception checkpoint.
 - Historical 500 and prior 1,500 programmes remain preserved and are not re-counted as new assignments.
