@@ -41,7 +41,7 @@ function snapshotDataRecord(value, allowedKeys, field) {
   if (prototype !== Object.prototype && prototype !== null) throw new TypeError(field + " must be a plain data object.");
   const snapshot = Object.create(null);
   for (const key of keys) {
-    if (typeof key !== "string" || !allowedKeys.includes(key)) throw new TypeError(field + " contains unsupported field: " + String(key).slice(0, 80) + ".");
+    if (typeof key !== "string" || !allowedKeys.includes(key)) throw new TypeError(field + " contains unsupported fields (first: " + String(key).slice(0, 80) + ").");
     let descriptor;
     try { descriptor = Object.getOwnPropertyDescriptor(value, key); }
     catch { throw new TypeError(field + " could not be safely inspected."); }
