@@ -262,6 +262,7 @@ export default function Home({ userEmail = "", aiEnabled = false }) {
           setBuildEnabled(status?.enabled === true && status?.sandboxIdentityAvailable === true);
           setPreviewEnabled(status?.previewEnabled === true);
           setVideoEnabled(status?.videoEnabled === true);
+          setVideoReadinessDetails(status?.videoStatus || null);
           setVideoAvailabilityMessage(typeof status?.videoStatus?.message === "string" ? status.videoStatus.message : "Video availability could not be confirmed.");
           setImageEditingEnabled(status?.imageEditingEnabled === true);
           setImageUpscaleEnabled(status?.imageUpscaleEnabled === true);
@@ -269,29 +270,6 @@ export default function Home({ userEmail = "", aiEnabled = false }) {
       })
       .catch(() => { if (active) { setBuildEnabled(false); setPreviewEnabled(false); setVideoEnabled(false); setImageEditingEnabled(false); setImageUpscaleEnabled(false); setVideoAvailabilityMessage("Could not check video availability. Refresh and try again."); } })
       .finally(() => { if (active) setBuildStatusLoading(false); });
-    return () => { active = false; };
-  }, []);
-  useEffect(() => {
-    let active = true;
-    fetch("/api/videos/generate", { cache: "no-store" })
-      .then(async (response) => {
-        const status = await response.json().catch(() => ({}));
-        if (!response.ok) throw new Error(status.error || "Video availability could not be confirmed.");
-        return status;
-      })
-      .then((status) => {
-        if (!active) return;
-        setVideoReadinessDetails(status);
-        setVideoEnabled(status.configured === true);
-        if (status.configured !== true) {
-          setVideoAvailabilityMessage(status.message || "Video generation is not configured.");
-        }
-      })
-      .catch((error) => {
-        if (!active) return;
-        setVideoEnabled(false);
-        setVideoAvailabilityMessage(error.message || "Could not check video availability. Refresh and try again.");
-      });
     return () => { active = false; };
   }, []);
   const [copiedMessage, setCopiedMessage] = useState(null);
