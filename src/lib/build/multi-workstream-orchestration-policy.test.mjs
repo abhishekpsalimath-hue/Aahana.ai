@@ -336,6 +336,26 @@ test("snapshots task records and nested evidence without invoking getters", () =
   assert.equal(getterCalls, 0);
 });
 
+test("rejects Proxy records and arrays before invoking reflection traps", () => {
+  let trapCalls = 0;
+  const hostileRecord = new Proxy(record(), {
+    ownKeys() { trapCalls += 1; throw new Error("ownKeys trap"); },
+    getPrototypeOf() { trapCalls += 1; throw new Error("prototype trap"); },
+  });
+  assert.throws(() => validateOrchestrationTaskRecord(hostileRecord), /must not be a Proxy/);
+  const hostileArray = new Proxy([], {
+    ownKeys() { trapCalls += 1; throw new Error("array ownKeys trap"); },
+    getPrototypeOf() { trapCalls += 1; throw new Error("array prototype trap"); },
+  });
+  assert.throws(() => validateOrchestrationTaskRecord(record({ checkpoints: hostileArray })), /must not be a Proxy/);
+  const hostileResult = new Proxy({ status: "success" }, {
+    ownKeys() { trapCalls += 1; throw new Error("result ownKeys trap"); },
+    getPrototypeOf() { trapCalls += 1; throw new Error("result prototype trap"); },
+  });
+  assert.throws(() => validateOrchestrationTaskRecord(record({ result: hostileResult })), /must not contain Proxy values/);
+  assert.equal(trapCalls, 0);
+});
+
 test("copies result JSON data safely and rejects accessors, sparse arrays and hostile proxies", () => {
   let getterCalls = 0;
   const accessorResult = Object.defineProperty({}, "status", {
