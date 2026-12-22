@@ -46,3 +46,9 @@ test("Bii task dock ignores aborted queue-read errors", () => {
 test("a stale task read cannot clear the loading state for a newer request", () => {
   assert.match(source, /if \(tasksRequestRef\.current === controller\)/);
 });
+
+test("Bii distinguishes an empty queue from a task-service error", () => {
+  assert.match(source, /!loading && !error && records\.length === 0/);
+  assert.match(source, /No tasks yet\. Delegate a bounded request to start your queue\./);
+  assert.match(source, /<p role="alert"/);
+});
