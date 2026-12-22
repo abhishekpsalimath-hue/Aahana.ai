@@ -32,3 +32,17 @@ test("Bii task dock exposes its expanded state and controlled panel", () => {
 test("Bii task panel stays mounted so its aria-controls target always exists", () => {
   assert.match(source, /id="bii-task-dock-panel" hidden=\{!open\}/);
 });
+
+test("Bii task queue reads are abortable when the dock closes", () => {
+  assert.match(source, /const controller = new AbortController\(\)/);
+  assert.match(source, /signal: controller\.signal/);
+  assert.match(source, /tasksRequestRef\.current\?\.abort\(\)/);
+});
+
+test("Bii task dock ignores aborted queue-read errors", () => {
+  assert.match(source, /if \(loadError\.name !== "AbortError"\)/);
+});
+
+test("a stale task read cannot clear the loading state for a newer request", () => {
+  assert.match(source, /if \(tasksRequestRef\.current === controller\)/);
+});
