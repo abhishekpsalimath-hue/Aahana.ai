@@ -326,3 +326,19 @@ test("rejects proxy-backed extracted frame records without invoking proxy traps"
   }), /Rendered frame 1/);
   assert.equal(trapCalls, 0);
 });
+
+
+test("rejects aggregate extracted frame bytes above the inspection memory budget", async () => {
+  const oversizedFrame = (timestampMs) => {
+    const bytes = new Uint8Array(8 * 1024 * 1024);
+    bytes.set([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]);
+    return { timestampMs, mimeType: "image/png", bytes };
+  };
+  const frames = [0, 100, 200, 300, 400].map(oversizedFrame);
+  let inspectorCalls = 0;
+  await assert.rejects(evaluateRenderedVideoArtifact({
+    frames,
+    inspectTransition: async () => { inspectorCalls += 1; return good; },
+  }), /32 MiB aggregate inspection budget/);
+  assert.equal(inspectorCalls, 0);
+});
