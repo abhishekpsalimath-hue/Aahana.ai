@@ -14,9 +14,19 @@ function hasMatchingImageSignature(bytes, mimeType) {
     return bytes.byteLength >= 3 && bytes[0] === 0xff && bytes[1] === 0xd8 && bytes[2] === 0xff;
   }
   if (mimeType === "image/webp") {
-    return bytes.byteLength >= 12 &&
-      bytes[0] === 0x52 && bytes[1] === 0x49 && bytes[2] === 0x46 && bytes[3] === 0x46 &&
-      bytes[8] === 0x57 && bytes[9] === 0x45 && bytes[10] === 0x42 && bytes[11] === 0x50;
+    if (bytes.byteLength < 24 ||
+        bytes[0] !== 0x52 || bytes[1] !== 0x49 || bytes[2] !== 0x46 || bytes[3] !== 0x46 ||
+        bytes[8] !== 0x57 || bytes[9] !== 0x45 || bytes[10] !== 0x42 || bytes[11] !== 0x50) {
+      return false;
+    }
+    const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
+    const riffSize = view.getUint32(4, true);
+    const chunkSize = view.getUint32(16, true);
+    const chunkType = String.fromCharCode(bytes[12], bytes[13], bytes[14], bytes[15]);
+    const supportedChunk = chunkType === "VP8 " || chunkType === "VP8L" || chunkType === "VP8X";
+    const paddedChunkSize = chunkSize + (chunkSize % 2);
+    return supportedChunk && chunkSize > 0 && riffSize >= 12 &&
+      riffSize + 8 <= bytes.byteLength && paddedChunkSize <= riffSize - 12;
   }
   return false;
 }
