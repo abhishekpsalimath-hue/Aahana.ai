@@ -346,3 +346,16 @@ Fresh GitHub, Vercel project/deployment and public platform-status inspection. A
 - Flow remains dry-run/review-request-only; Shield remains evidence/review-oriented; self-build workers remain disabled.
 - No production migration/schema/RLS/Auth/grant/data, credential/provider/billing, paid inference, external side effect, merge, alias promotion or worker activation occurred.
 - Next safe work: complete exact-head independent review/acceptance for candidates with matching previews; reconcile Bii RPC contract without applying it to production; continue historical ID mapping and source-grounded ledger construction. Do not create task IDs until the source audit establishes non-duplication.
+
+
+### Section 18 — 22 Dec 2026, 22:13 IST: Bii CAS exact-head CI checkpoint
+
+- Bii read-only CAS PR #789 current head observed as `bbcfc55047919fe46d62c410a04435d9e73d7aa6`, branch `fix/bii-readonly-cas-db-guard-20261222`, stacked on parent PR #786 (base SHA `c8c5d7466834332a8c4268819119a1021c583000`). PR #789 remains open and draft.
+- Exact-head Flow/Shield quality gate run **51108803388**: completed success. Job **157823301309** completed PostgreSQL security regression, locked dependency install, full Node test suite and production build successfully.
+- Exact-head orchestration SQL integration run **51108803468**: completed success. Job **157823300517** applied the baseline fixture, original migration and CAS guard in disposable PostgreSQL 16, then passed lifecycle, lease fencing, owner isolation, audit atomicity, concurrent claim locking and recovery.
+- Earlier run **51107979343** failed on a static migration-regex assertion while **51107979459** passed SQL integration; those historical failures remain failures and are not overwritten by this later successful exact-head evidence.
+- Independent review gate remains open: #789 has a COMMENTED review only (not approval); #786 has no submitted review. Parent/dependency ordering remains unresolved.
+- Exact-head Vercel preview lookup for `bbcfc55047919fe46d62c410a04435d9e73d7aa6` returned no deployment. Therefore preview verification and authenticated browser/device acceptance are absent. No deployment retry was made.
+- Production remains deployment `dpl_8FGic6xG449ArihnXJZrcvuqTjXN`, READY on main SHA `89f7c4419ad531bb91e70c65b220a408fc8552d8`; runtime log query for 15:53:41–16:43:41 UTC returned no logs. This does not prove authenticated feature acceptance.
+- No merge, production migration, worker activation, or Student Mode change. #789 is CI-tested only; it is not preview-, browser/device-, or production-released.
+- Next actions: independent SQL/security review of #786 then #789; reconcile stacked dependency; obtain a fresh exact-head preview only when the project/team deployment gate is demonstrably available; perform authenticated lifecycle acceptance before considering promotion.
