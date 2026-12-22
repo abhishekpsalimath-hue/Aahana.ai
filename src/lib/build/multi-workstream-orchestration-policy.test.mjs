@@ -316,10 +316,11 @@ test("snapshots task records and nested evidence without invoking getters", () =
   assert.equal(getterCalls, 0);
 
   const hostileProxy = new Proxy(record(), {
+    ownKeys() { getterCalls += 1; throw new Error("untrusted ownKeys trap"); },
+    getPrototypeOf() { getterCalls += 1; throw new Error("untrusted prototype trap"); },
     get() { getterCalls += 1; throw new Error("untrusted get trap"); },
   });
-  const safe = validateOrchestrationTaskRecord(hostileProxy);
-  assert.equal(safe.title, "Improve chat reliability");
+  assert.throws(() => validateOrchestrationTaskRecord(hostileProxy), /must not be a Proxy/);
   assert.equal(getterCalls, 0);
 
   const nested = record({
