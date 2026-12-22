@@ -286,3 +286,19 @@ Append-only evidence checkpoint. Exact-head CI and preview observations only; no
 - The exact-head #782 test failure was investigated from job logs: the oversized dependency-list test expected the specific maximum-length error, while the dense-array validator returned a generic malformed-array error first. The validator now reports the explicit bound for oversized dense arrays while retaining rejection of sparse/accessor/proxy-backed structures. The corrected exact head passed its Interactive Experience Lab workflow.
 - No merge, production alias promotion, paid provider call, production Auth/RLS/grant/secret/schema change, or autonomous worker activation is claimed.
 - The authorized workstream allocation remains 450 / 525 / 150 / 225 / 150 = 1,500. This checkpoint adds no task IDs and does not complete the grounded successor ledger or historical 500-task migration mapping.
+
+
+## 17. Student Mode persistence validation evidence — 2026-12-22 18:20 IST
+
+Append-only checkpoint for the newly opened Student Mode candidate. This records deployment evidence without overstating CI or learner acceptance.
+
+| PR | Scope | Exact head | Exact-head CI | Exact-head preview | Remaining gate |
+|---|---|---|---|---|---|
+| #783 | Reject malformed/non-canonical persisted learning-journey completion timestamps while preserving the existing Student Mode structure | `943470a8fd7e6dfb65318ca369c039789f527bfa` | No GitHub Actions `pull_request` or `push` workflow run returned for this SHA. The Vercel build completed successfully; this is not a substitute for the full repository CI suite. | READY deployment `dpl_B6BU4WtgWCvHMJ7THpbdHReAi7e4`; URL https://aahana-euk1uvddf-abhishekpsalimath-8291s-projects.vercel.app ; Vercel metadata SHA matches exact head; alias error is null. | Independent review, full exact-head CI, authenticated learner read/restore, and browser/device acceptance. Keep draft/unmerged. |
+
+### Accounting and safety
+
+- #783 has no canonical successor task ID yet. Allocation awaits historical V1–V4 reconciliation; this PR is not counted as an instantiated 1,500-ledger assignment.
+- The change validates the persisted `completedAt` value by requiring a finite parse and exact ISO round-trip. Regression cases cover malformed, impossible, date-only, offset-formatted, empty and missing values.
+- Student Mode layout, navigation, learning structure, prompts, routes, data boundaries and established learner interactions remain protected. No production data/security, Auth, consent, provider, billing or configuration changes were made.
+- No merge, production promotion, paid provider use or autonomous worker activation is claimed.
