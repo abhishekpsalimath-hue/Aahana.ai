@@ -71,6 +71,30 @@ test("verifies registered read-only output shape and rejects forged success enve
   }), false);
 });
 
+test("rejects accessor-backed, symbol-keyed and non-plain handler inputs without invoking getters", () => {
+  let getterCalls = 0;
+  const accessorInput = Object.defineProperty({}, "date", {
+    enumerable: true,
+    get() { getterCalls += 1; return "2026-12-04"; },
+  });
+  assert.throws(() => runAahanaTaskHandler({
+    handlerId: "agent.daily-backlog.prepare",
+    input: accessorInput,
+  }), /accessors or hidden fields/);
+  assert.equal(getterCalls, 0);
+
+  const symbolInput = { date: "2026-12-04", now: 1 };
+  symbolInput[Symbol("unexpected")] = true;
+  assert.throws(() => runAahanaTaskHandler({
+    handlerId: "agent.daily-backlog.prepare", input: symbolInput,
+  }), /unsupported fields/);
+
+  assert.throws(() => runAahanaTaskHandler({
+    handlerId: "agent.daily-backlog.prepare",
+    input: Object.assign(Object.create({ inherited: true }), { date: "2026-12-04", now: 1 }),
+  }), /plain data object/);
+});
+
 test("does not accept task records or user-controlled handler implementations", () => {
   assert.throws(() => runAahanaTaskHandler({
     handlerId: "agent.daily-backlog.prepare",
