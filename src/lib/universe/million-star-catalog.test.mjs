@@ -90,3 +90,33 @@ test("covers the full million-star catalog exactly once across ten bounded chunk
   assert.equal(nextExpectedStart, totalCount);
   assert.equal(generatedCount, totalCount);
 });
+
+test("preserves full-sky coverage while concentrating more stars near the galactic plane", () => {
+  const chunk = createUniverseStarCatalogChunk({
+    start: 0,
+    count: 20_000,
+    totalCount: 1_000_000,
+    radius: 92,
+    seed: 20261222,
+  });
+  let planeStars = 0;
+  const octants = new Set();
+  let northernCap = 0;
+  let southernCap = 0;
+
+  for (let index = 0; index < chunk.count; index += 1) {
+    const offset = index * 3;
+    const x = chunk.positions[offset];
+    const y = chunk.positions[offset + 1];
+    const z = chunk.positions[offset + 2];
+    const latitude = Math.asin(Math.max(-1, Math.min(1, y / Math.hypot(x, y, z))));
+    if (Math.abs(latitude) < 0.2) planeStars += 1;
+    if (latitude > 1.0) northernCap += 1;
+    if (latitude < -1.0) southernCap += 1;
+    octants.add((x >= 0 ? "x+" : "x-") + (y >= 0 ? "y+" : "y-") + (z >= 0 ? "z+" : "z-"));
+  }
+
+  assert.ok(planeStars / chunk.count > 0.35, "galactic plane should be visibly denser than an isotropic sky");
+  assert.ok(northernCap > 0 && southernCap > 0, "catalog should retain both polar caps");
+  assert.equal(octants.size, 8, "catalog should cover all eight sky octants");
+});
