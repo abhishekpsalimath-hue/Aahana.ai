@@ -3,6 +3,7 @@
 import { useEffect, useRef } from "react";
 import * as THREE from "three";
 import { getUniverseRenderProfile } from "@/lib/universe/render-quality.mjs";
+import { subscribeToNetworkPreferenceChanges } from "@/lib/universe/network-preference.mjs";
 import { shouldRenderUniverseFrame, shouldScheduleStaticUniverseRedraw, shouldScheduleUniverseFrame } from "@/lib/universe/frame-policy.mjs";
 import { createCosmicDustField } from "@/lib/universe/cosmic-dust-field.mjs";
 import { createStarfieldLayerData } from "@/lib/universe/starfield-data.mjs";
@@ -1001,7 +1002,7 @@ if(uSurfaceStyle<.5){
     const onConnectionChange = () => resize();
     motionQuery?.addEventListener?.("change", onMotionChange);
     compactQuery?.addEventListener?.("change", onCompactChange);
-    connection?.addEventListener?.("change", onConnectionChange);
+    const unsubscribeConnectionChanges = subscribeToNetworkPreferenceChanges(connection, onConnectionChange);
     const pointer = { x: 0, y: 0, tx: 0, ty: 0 };
     let dragging = false;
     let touchCandidate = null;
@@ -1340,7 +1341,7 @@ if(uSurfaceStyle<.5){
       delete host.dataset.universeContext;
       motionQuery?.removeEventListener?.("change", onMotionChange);
       compactQuery?.removeEventListener?.("change", onCompactChange);
-      connection?.removeEventListener?.("change", onConnectionChange);
+      unsubscribeConnectionChanges();
       observer.disconnect();
       visibilityObserver?.disconnect();
       window.removeEventListener("pointerdown", onPointerDown, true);
