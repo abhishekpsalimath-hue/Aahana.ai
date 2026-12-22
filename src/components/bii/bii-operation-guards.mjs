@@ -141,8 +141,15 @@ export function validateBiiAgentPlan(input) {
       errors.push(`Step ${index + 1} must have 1–5 bounded success criteria.`);
     }
     const dependsOn = step.dependsOn === undefined ? [] : readDenseArray(step.dependsOn);
+    const dependencyIds = new Set();
     if (!dependsOn || dependsOn.length > 12 ||
-        dependsOn.some((dependency) => typeof dependency !== "string" || dependency === step.id)) {
+        dependsOn.some((dependency) =>
+          typeof dependency !== "string" ||
+          !/^step_[a-z0-9_-]{1,40}$/.test(dependency) ||
+          dependency === step.id ||
+          dependencyIds.has(dependency) ||
+          !dependencyIds.add(dependency)
+        )) {
       errors.push(`Step ${index + 1} has invalid dependencies.`);
     }
     const approvalRequired = BII_AGENT_APPROVAL_CAPABILITIES.has(step.capability) ||
