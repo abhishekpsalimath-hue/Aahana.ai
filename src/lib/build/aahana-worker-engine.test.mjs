@@ -42,7 +42,7 @@ function fakeRepository(record = claimedTask()) {
         return { status: "updated", record: { revision, task: { ...record.task, state: "checkpointed", lease: record.task.lease, updatedAt: input.now, checkpoints: [input.checkpoint] } } };
       }
       if (input.event === "complete") {
-        return { status: "updated", record: { revision, task: { ...record.task, state: "completed", lease: null, updatedAt: input.now, checkpoints: [{ checkpointId: "c1", summary: "verified", evidenceRef: "test://aahana/worker", at: input.now - 1 }] } } };
+        return { status: "updated", record: { revision, task: { ...record.task, state: "completed", lease: null, updatedAt: input.now, checkpoints: [...record.task.checkpoints, { ...input.checkpoint, at: input.now }], result: input.result } } };
       }
       if (input.event === "release") return { status: "updated", record: { revision, task: { ...record.task, state: "queued", lease: null, updatedAt: input.now } } };
       if (input.event === "fail") return { status: "updated", record: { revision, task: { ...record.task, state: "failed", lease: null, updatedAt: input.now } } };
@@ -65,13 +65,13 @@ test("worker claims and executes exactly one registered read-only handler", asyn
   assert.equal(result.status, "completed");
   assert.equal(result.executed, true);
   assert.equal(result.handlerId, "agent.workstream.inventory");
-  assert.deepEqual(repository.transitions.map((item) => item.event), ["checkpoint", "complete"]);
+  assert.deepEqual(repository.transitions.map((item) => item.event), ["complete"]);
   assert.ok(repository.transitions.every((item) => item.claimToken === "lease-token-123456"));
   const completion = repository.transitions.find((item) => item.event === "complete");
   assert.equal(completion.result.handlerId, "agent.workstream.inventory");
   assert.equal(completion.result.sideEffectsPerformed, false);
   assert.equal(completion.result.result.status, "inventory-ready");
-  assert.match(repository.transitions.find((item) => item.event === "checkpoint").checkpoint.evidenceRef, /^report:\/\//);
+  assert.match(completion.checkpoint.evidenceRef, /^report:\/\//);
 });
 
 test("draft changes are released without execution or approval", async () => {
@@ -95,7 +95,7 @@ test("worker enforces lease bounds and requires repository methods", async () =>
   await assert.rejects(() => runAahanaWorkerCycle({ repository: fakeRepository(), ownerId, workerId, leaseDurationMs: 1 }));
 });
 
-test("worker failure after checkpoint uses the checkpoint revision when releasing the lease", async () => {
+test("worker failure during atomic completion uses the original claimed revision", async () => {
   const repository = fakeRepository();
   const originalTransition = repository.transition.bind(repository);
   repository.transition = async (input) => {
@@ -107,8 +107,8 @@ test("worker failure after checkpoint uses the checkpoint revision when releasin
     /simulated completion failure/,
   );
   const failure = repository.transitions.find((item) => item.event === "fail");
-  assert.equal(failure.expectedRevision, 2);
-  assert.equal(failure.now, 103);
+  assert.equal(failure.expectedRevision, 1);
+  assert.equal(failure.now, 102);
 });
 
 test("worker rejects claimed records with expired or malformed lease evidence", async () => {
