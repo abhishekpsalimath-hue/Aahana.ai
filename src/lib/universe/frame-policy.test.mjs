@@ -49,6 +49,8 @@ test("rejects invalid timing inputs rather than bypassing the frame throttle", (
   assert.equal(shouldRenderUniverseFrame({ lastFrameTime: 100, currentTime: 110, frameIntervalMs: -1 }), false);
   assert.equal(shouldRenderUniverseFrame({ lastFrameTime: 100, currentTime: 110, frameIntervalMs: Number.NaN }), false);
   assert.equal(shouldRenderUniverseFrame({ lastFrameTime: Number.POSITIVE_INFINITY, currentTime: 110, frameIntervalMs: 16 }), false);
+  assert.equal(shouldRenderUniverseFrame({ lastFrameTime: -1, currentTime: 110, frameIntervalMs: 16 }), false);
+  assert.equal(shouldRenderUniverseFrame({ lastFrameTime: 100, currentTime: -1, frameIntervalMs: 16 }), false);
   assert.equal(shouldRenderUniverseFrame({ lastFrameTime: 100, currentTime: Number.NaN, frameIntervalMs: 16 }), false);
 });
 
