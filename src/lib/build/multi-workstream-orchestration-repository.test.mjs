@@ -408,6 +408,42 @@ test("recovers an expired checkpoint lease and fences the previous worker after 
   }), /current unexpired claim token/);
 });
 
+test("atomic CAS rejects a claim replaced after the repository's pre-read", async () => {
+  const adapter = makeAdapter();
+  const repository = createOrchestrationTaskRepository(adapter);
+  await repository.enqueue(makeTask({ actionScope: "read-only" }));
+  const claimed = await repository.claimNext({
+    ownerId: "owner-1", workerId: "worker-1", workstream: "core-assistant",
+    now: 110, leaseExpiresAt: 200,
+  });
+  const originalCas = adapter.compareAndSwap.bind(adapter);
+  adapter.compareAndSwap = async (input) => {
+    const index = "owner-1::task-1";
+    const current = await adapter.getOwned("owner-1", "task-1");
+    const replaced = {
+      revision: current.revision,
+      task: { ...current.task, lease: { workerId: "worker-2", claimToken: "replacement-claim-token", expiresAt: 300 } },
+    };
+    // Simulate recovery/reclaim racing between the read and the atomic CAS.
+    const rows = adapter.__rows;
+    if (rows) rows.set(index, replaced);
+    else {
+      const original = adapter.getOwned;
+      adapter.getOwned = async (ownerId, taskId) => {
+        if (ownerId === "owner-1" && taskId === "task-1") return replaced;
+        return original(ownerId, taskId);
+      };
+    }
+    return originalCas(input);
+  };
+  const outcome = await repository.transition({
+    ownerId: "owner-1", taskId: "task-1", expectedRevision: claimed.revision,
+    claimToken: claimed.task.lease.claimToken, event: "fail", now: 120,
+  });
+  assert.equal(outcome.status, "conflict");
+  assert.equal(adapter.events.at(-1).event, "task.claimed");
+});
+
 test("marks a task failed when its final allowed lease expires", async () => {
   const repository = createOrchestrationTaskRepository(makeAdapter());
   await repository.enqueue(makeTask({ attempt: 2, maxAttempts: 3 }));
