@@ -871,7 +871,7 @@ if(uSurfaceStyle<.5){
     // Million-star deep-sky catalog. Generate in bounded CPU chunks, then upload
     // once as a single GPU point cloud. Lower-capability devices receive a
     // deterministic sampled subset so the logical catalog remains one million.
-    const millionStarTarget = compact ? 180_000 : 1_000_000;
+    const millionStarTarget = activeRenderProfile.starCount;
     const millionStarPositions = new Float32Array(millionStarTarget * 3);
     const millionStarColors = new Float32Array(millionStarTarget * 3);
     const millionStarSizes = new Float32Array(millionStarTarget);
