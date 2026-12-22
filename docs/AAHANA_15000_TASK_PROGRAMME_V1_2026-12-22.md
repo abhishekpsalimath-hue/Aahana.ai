@@ -101,7 +101,123 @@ Statuses are separate evidence stages: proposed, assigned, implemented, CI-teste
 | Blocker | Exact-head CI/build, fresh preview, independent review and authenticated device acceptance. |
 | Next action | Verify exact-head Actions; after Vercel quota window, obtain a matching preview and perform visual/performance acceptance. |
 
-## 7. Protected invariants and release safety
+## 7. Grounded assignments across Student Mode, Core Intelligence, Flow and Shield
+
+### Student Mode — invalid quiz payload recovery
+
+| Field | Evidence |
+|---|---|
+| Stable ID | `SM15-00001` |
+| Programme/category | Student Mode / quiz response validation and recovery |
+| Owner | Aahana engineering |
+| Priority | P1 reliability |
+| Source / requirement | `src/app/learn/learning-studio.jsx`, `src/lib/learning/quiz-payload.mjs`, and tests. Malformed or truncated model quiz JSON must never be rendered as a playable quiz; learners need a recoverable explanation and retry path. |
+| Acceptance criteria | (1) Only schema-valid quiz payloads render in InteractiveQuiz. (2) Malformed/truncated candidates use existing feedback/retry surface, including prefixed and fenced JSON. (3) Parser tests cover valid, fenced, prefixed, truncated, malformed and schema-invalid cases. (4) Existing Student Mode layout, navigation, prompts, routes, learning structure and data boundaries remain unchanged. (5) Exact-head CI/build, preview and authenticated learner acceptance pass. |
+| Dependencies | Existing quiz schema and Student Mode feedback/retry UI |
+| Conflict key | `src/app/learn/learning-studio.jsx + src/lib/learning/quiz-payload.mjs` |
+| Status | Implemented; exact-head CI pending |
+| Branch / PR / commit | [PR #735](https://github.com/abhishekpsalimath-hue/Aahana.ai/pull/735) / `ba9d1fdc35a15eb106f1e055a3137f3721f2907e` |
+| CI/build evidence | No exact-head Actions run returned for this SHA at checkpoint time. |
+| Preview / device evidence | Not supplied; READY preview and authenticated learner acceptance pending. |
+| Production status | Not released. |
+| Blocker / next action | Wait for exact-head CI/build, then obtain preview and validate valid/invalid quiz rendering without altering the protected Student Mode experience. |
+
+### Core Intelligence — safe image-edit provider failure handling
+
+| Field | Evidence |
+|---|---|
+| Stable ID | `CI15-00001` |
+| Programme/category | Core Intelligence / image editing provider reliability and safe errors |
+| Owner | Aahana engineering |
+| Priority | P1 reliability and privacy |
+| Source / requirement | `src/app/api/images/edit/route.js` and `src/lib/creative/image-provider-errors.mjs`. Reference-image editing must return stable actionable classifications for provider auth, permission, rate limit, rejected prompt, invalid request and outage without leaking raw provider diagnostics. |
+| Acceptance criteria | (1) Edit endpoint uses the shared provider failure classifier. (2) Response includes stable code and actionable safe message. (3) Logs contain provider status and safe code, not raw provider message. (4) Tests cover all known categories and malformed/unknown error payloads. (5) Exact-head CI/build, preview and authenticated error-path acceptance pass. |
+| Dependencies | Shared image provider failure classifier and bounded edit request handling |
+| Conflict key | `src/app/api/images/edit/route.js + src/lib/creative/image-provider-errors.mjs` |
+| Status | CI-tested; preview/review pending |
+| Branch / PR / commit | [PR #747](https://github.com/abhishekpsalimath-hue/Aahana.ai/pull/747) / `d44a0fc0a8baafc1c4b1bdd10459b0e520013ead` |
+| CI/build evidence | Exact-head workflows 50965570052 (interactive experience lab), 50965570115 (creative generation) and 50965570055 (image provider output validation) all passed. |
+| Preview / device evidence | Fresh preview and authenticated acceptance not supplied. |
+| Production status | Not released. |
+| Blocker / next action | Independent review and preview/error-path acceptance; no provider calls or quota/credential changes are authorized by this assignment. |
+
+### Core Intelligence — explicit relative freshness intent routing
+
+| Field | Evidence |
+|---|---|
+| Stable ID | `CI15-00002` |
+| Programme/category | Core Intelligence / research intent and temporal freshness routing |
+| Owner | Aahana engineering |
+| Priority | P1 capability reliability |
+| Source / requirement | `src/lib/chat/research-intent.mjs` and `tests/research-intent.test.mjs`. Explicit windows such as last 24 hours, past 7 days, previous 30 days, last quarter and this year must invoke live research, while stable conceptual questions mentioning time units must not. |
+| Acceptance criteria | (1) Explicit relative freshness windows route to live web research. (2) Stable conceptual prompts remain non-freshness queries. (3) Positive and negative regression tests cover the documented cases. (4) Full exact-head application tests/build, preview and authenticated request-path acceptance pass. |
+| Dependencies | Existing research-intent classifier |
+| Conflict key | `src/lib/chat/research-intent.mjs + tests/research-intent.test.mjs` |
+| Status | Targeted CI-tested; full suite/build and preview pending |
+| Branch / PR / commit | [PR #776](https://github.com/abhishekpsalimath-hue/Aahana.ai/pull/776) / `1106ae963a773c915f20942be4a46cf9bc1cb92b` |
+| CI/build evidence | Interactive experience lab workflow 50983242022 passed. This is targeted workflow evidence only; no full exact-head application build is claimed. |
+| Preview / device evidence | Not supplied. |
+| Production status | Not released. |
+| Blocker / next action | Obtain full suite/build, preview and independent review; verify live research routing end-to-end without inventing research results. |
+
+### Aahana Flow — canonical approval workflow UUID validation
+
+| Field | Evidence |
+|---|---|
+| Stable ID | `FL15-00001` |
+| Programme/category | Aahana Flow / approval request identifier validation |
+| Owner | Aahana engineering |
+| Priority | P1 input integrity |
+| Source / requirement | `src/lib/flow/approval-decision.mjs` and `tests/flow-approval-decision.test.mjs`. Malformed workflow IDs must be rejected at the API validation boundary before a database UUID cast can fail as an internal error. |
+| Acceptance criteria | (1) Only canonical UUID workflow IDs are accepted. (2) Suffixes, non-UUID IDs, extra keys, inherited properties, symbols and accessors are rejected safely. (3) Only review-request submission is accepted; client approval/rejection/revocation is never granted. (4) Exact-head CI/build, preview and request-boundary acceptance pass. (5) Flow remains dry-run/review-request-only. |
+| Dependencies | Existing Flow approval request validation and deployed RPC contract |
+| Conflict key | `src/lib/flow/approval-decision.mjs + tests/flow-approval-decision.test.mjs` |
+| Status | CI-tested; preview/review pending |
+| Branch / PR / commit | [PR #752](https://github.com/abhishekpsalimath-hue/Aahana.ai/pull/752) / `bc9feed264bfb6f87dae726637f19a8b16ad7e71` |
+| CI/build evidence | Flow and Shield quality gate workflow 50894970729 passed on the exact head. |
+| Preview / device evidence | Fresh preview and authenticated acceptance not supplied. |
+| Production status | Not released. |
+| Blocker / next action | Independent review and preview validation; keep external execution disabled. |
+
+### Aahana Shield — authorization scope plain-data validation
+
+| Field | Evidence |
+|---|---|
+| Stable ID | `SH15-00001` |
+| Programme/category | Aahana Shield / authorization scope validation and data integrity |
+| Owner | Aahana engineering |
+| Priority | P1 security boundary |
+| Source / requirement | `src/lib/shield/assessment-scope.mjs` and `src/lib/shield/assessment-scope.test.mjs`. Assessment authorization scopes must reject accessors, inherited properties, sparse/decorated arrays, non-canonical timestamps and unsafe expiry values. |
+| Acceptance criteria | (1) Only plain own-data records are accepted. (2) Dense undecorated string arrays are required. (3) Expiry timestamps must be canonical ISO strings within the permitted future window. (4) Throwing getters and malformed inputs fail closed. (5) Exact-head CI/build, preview and non-executing request-boundary acceptance pass. |
+| Dependencies | Existing Shield scope validation and assessment record policy |
+| Conflict key | `src/lib/shield/assessment-scope.mjs + src/lib/shield/assessment-scope.test.mjs` |
+| Status | CI-tested; preview/review pending |
+| Branch / PR / commit | [PR #756](https://github.com/abhishekpsalimath-hue/Aahana.ai/pull/756) / `ec93fc1c849086aded939a21bb03e3d6bc2bceca` |
+| CI/build evidence | Flow and Shield quality gate workflow 50965571270 passed on the exact head. |
+| Preview / device evidence | Fresh preview not supplied; independent review pending. |
+| Production status | Not released. |
+| Blocker / next action | Obtain preview and independent review. Shield remains non-executing; no network activity, migrations, grants or production policy changes. |
+
+### Aahana Shield — framework build-output and response-header regression guard
+
+| Field | Evidence |
+|---|---|
+| Stable ID | `SH15-00002` |
+| Programme/category | Aahana Shield / framework hardening and response security headers |
+| Owner | Aahana engineering |
+| Priority | P1 security regression prevention |
+| Source / requirement | `next.config.js` and `src/lib/shield/next-config-security.test.mjs`. Keep Next.js output on the safe default `.next` path, disable the X-Powered-By header and retain existing response security headers. This guard does not replace the separate patched-dependency upgrade requirement. |
+| Acceptance criteria | (1) `poweredByHeader` is false. (2) No unsafe custom `distDir` is introduced. (3) Existing security headers remain present and cover all app paths. (4) Exact-head CI/build, preview and response-header acceptance pass. (5) Dependency upgrade is tracked separately; do not claim this guard patches the vulnerable framework version. |
+| Dependencies | Existing Next.js configuration and response security header contract |
+| Conflict key | `next.config.js + src/lib/shield/next-config-security.test.mjs` |
+| Status | CI-tested; preview/review pending |
+| Branch / PR / commit | [PR #780](https://github.com/abhishekpsalimath-hue/Aahana.ai/pull/780) / `79ecf9f2286f815f640f64c81f45fd2ef227ced0` |
+| CI/build evidence | Workflows 51016646315 (interactive experience lab) and 51016646300 (Flow and Shield quality gate) passed on the exact head. |
+| Preview / device evidence | Fresh preview and independent review not supplied. |
+| Production status | Not released. |
+| Blocker / next action | Independent review and fresh preview; keep the separate Next.js patched-version upgrade tracked and do not treat this config guard as a substitute. |
+
+## 8. Protected invariants and release safety
 
 - Student Mode layouts, navigation, learning structure, prompts, routes, data boundaries and established behaviour are protected. No redesign/regression without separate explicit approval.
 - Core Intelligence must be verified end-to-end; route/UI presence is not proof of capability.
@@ -111,7 +227,7 @@ Statuses are separate evidence stages: proposed, assigned, implemented, CI-teste
 - No paid provider calls/spend, credential/provider/billing changes, external side effects, production migrations or data changes without specific authorization and verified controls.
 - Production promotion requires exact-head CI/build, fresh exact-head READY preview, applicable independent review, security/data-integrity checks, no critical regressions, authenticated desktop and Android/mobile acceptance, then production READY/alias/runtime verification.
 
-## 8. Migration and audit plan
+## 9. Migration and audit plan
 
 1. Preserve and hash/verify historical 500-task V1–V4 and 1,500-task successor records; keep issue #740 and PR #741 intact.
 2. Inventory current main source tree, all open/closed issues and PRs, task ledgers, tests, CI runs, previews and production evidence.
@@ -121,10 +237,10 @@ Statuses are separate evidence stages: proposed, assigned, implemented, CI-teste
 6. Work in isolated branches by conflict key; do not edit overlapping paths concurrently.
 7. Promote only after all release gates and post-deploy verification.
 
-## 9. Current accounting
+## 10. Current accounting
 
 - Target assignments: 15,000.
-- Grounded records instantiated in this successor file: 3 (2 P1 UI & Universe Design; 1 other Experience & Visual Engineering).
+- Grounded records instantiated in this successor file: 9 (2 P1 UI & Universe Design; 1 other Experience & Visual Engineering; 1 Student Mode; 2 Core Intelligence; 1 Flow; 2 Shield).
 - Remaining assignments: not yet grounded/instantiated; do not represent this as a complete task ledger.
 - Implemented / CI-tested / preview-verified / browser-device-verified / production-released: track per record only; no aggregate completion is inferred from this inception checkpoint.
 - Historical 500 and prior 1,500 programmes remain preserved and are not re-counted as new assignments.
