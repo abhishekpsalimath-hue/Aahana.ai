@@ -77,7 +77,12 @@ begin
         case
           -- CASE guarantees the UUID cast is never evaluated for malformed tokens;
           -- boolean AND terms alone do not guarantee left-to-right evaluation.
-          when coalesce(p_audit_event ->> 'claimToken' ~* '^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}
+          when coalesce(p_audit_event ->> 'claimToken' ~* '^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$', false)
+            then t.lease_token = (p_audit_event ->> 'claimToken')::uuid
+          else false
+        end
+        and coalesce(p_audit_event ->> 'occurredAt' ~ '^[0-9]+$', false)
+        and t.lease_expires_at > to_timestamp(((p_audit_event ->> 'occurredAt')::numeric) / 1000)
       -- Claim RPC is the only path that may turn a read-only queued task into a
       -- running task. CAS cannot manufacture a lease or finish work off-queue.
       when v_task ->> 'actionScope' = 'read-only'
