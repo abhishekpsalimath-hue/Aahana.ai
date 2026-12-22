@@ -376,3 +376,22 @@ test("rejects accessor-backed, sparse, and proxy frame collections before readin
   }), /extracted frames/);
   assert.equal(trapCalls, 0);
 });
+
+
+test("rejects shared-memory frame buffers before inspection", async (t) => {
+  if (typeof SharedArrayBuffer === "undefined") {
+    t.skip("SharedArrayBuffer is unavailable in this runtime");
+    return;
+  }
+  const shared = new Uint8Array(new SharedArrayBuffer(10));
+  shared.set([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, 1, 2]);
+  let inspectorCalls = 0;
+  await assert.rejects(evaluateRenderedVideoArtifact({
+    frames: [
+      { timestampMs: 0, mimeType: "image/png", bytes: shared },
+      frame(100, 2),
+    ],
+    inspectTransition: async () => { inspectorCalls += 1; return good; },
+  }), /Rendered frame 1/);
+  assert.equal(inspectorCalls, 0);
+});
