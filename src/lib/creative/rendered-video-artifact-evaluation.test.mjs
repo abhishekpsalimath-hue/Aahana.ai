@@ -48,7 +48,7 @@ test("low transition scores require revision even without hard-failure tags", as
 
 test("rejects metadata-only plans, malformed frames and unordered timestamps", async () => {
   const inspectTransition = async () => good;
-  await assert.rejects(() => evaluateRenderedVideoArtifact({ shots: [], inspectTransition }), /extracted frames/);
+  assert.throws(() => evaluateRenderedVideoArtifact({ shots: [], inspectTransition }), /extracted frames/);
   await assert.rejects(() => evaluateRenderedVideoArtifact({
     frames: [{ timestampMs: 0, mimeType: "image/png" }, frame(100, 2)], inspectTransition,
   }), /Rendered frame/);
