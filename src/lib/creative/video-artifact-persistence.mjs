@@ -4,9 +4,23 @@ export const VIDEO_ARTIFACT_BUCKET = "aahana-private";
 export const MAX_VIDEO_ARTIFACT_BYTES = 100 * 1024 * 1024;
 
 function hasIsoBmffFileTypeBox(bytes) {
-  return bytes instanceof Uint8Array && bytes.byteLength >= 12 &&
-    bytes[4] === 0x66 && bytes[5] === 0x74 &&
-    bytes[6] === 0x79 && bytes[7] === 0x70;
+  if (!(bytes instanceof Uint8Array) || bytes.byteLength < 16 ||
+      bytes[4] !== 0x66 || bytes[5] !== 0x74 ||
+      bytes[6] !== 0x79 || bytes[7] !== 0x70) {
+    return false;
+  }
+
+  const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
+  const size = view.getUint32(0);
+  if (size === 1) {
+    if (bytes.byteLength < 24) return false;
+    const extendedSize = view.getBigUint64(8);
+    return extendedSize >= 24n && extendedSize <= BigInt(bytes.byteLength);
+  }
+
+  // A regular ftyp box contains the 8-byte box header, major brand,
+  // and minor version. Zero-sized boxes are not accepted for this guard.
+  return size >= 16 && size <= bytes.byteLength;
 }
 
 async function readBoundedVideoResponse(response, maxBytes) {
