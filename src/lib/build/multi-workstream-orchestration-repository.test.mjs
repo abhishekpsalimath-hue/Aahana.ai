@@ -102,11 +102,13 @@ function makeAdapter() {
       const index = ownerId + "::" + taskId;
       const current = rows.get(index);
       if (!current || current.revision !== expectedRevision) return { updated: false };
-      const fencedToken = auditEvent.claimToken ?? null;
-      const fencedAt = Number(auditEvent.occurredAt);
+      const fencedAuditEvent = { ...auditEvent, claimToken, occurredAt: String(now) };
+      const fencedToken = fencedAuditEvent.claimToken ?? null;
+      const fencedAt = Number(fencedAuditEvent.occurredAt);
       if (fencedToken !== null && (!current.task.lease || current.task.lease.claimToken !== fencedToken || current.task.lease.expiresAt <= fencedAt)) return { updated: false };
       rows.set(index, nextRecord);
-      events.push({ ...auditEvent });
+      const { claimToken: omittedClaimToken, ...persistedAuditEvent } = fencedAuditEvent;
+      events.push(persistedAuditEvent);
       return { updated: true, record: nextRecord };
     },
     async verifyOwnerDecision({ ownerId, approverId }) {
@@ -193,11 +195,11 @@ test("records checkpoints, requests owner review, verifies owner and completes d
     checkpoint: { checkpointId: "cp-1", summary: "Unit tests passed", evidenceRef: "ci://run/123" },
   });
   assert.equal(checkpointed.record.task.state, "checkpointed");
-  assert.equal(checkpointed.record.task.lease.claimToken, claimed.task.lease.claimToken);
+  assert.equal(checkpointed.record.task.lease, null);
   assert.equal(adapter.casCalls.at(-1).claimToken, claimed.task.lease.claimToken);
   const review = await repository.transition({
     ownerId: "owner-1", taskId: "task-1", expectedRevision: checkpointed.record.revision,
-    claimToken: claimed.task.lease.claimToken, event: "request-owner-review", now: 130,
+    event: "request-owner-review", now: 130,
   });
   assert.equal(review.record.task.state, "awaiting-owner-review");
   await assert.rejects(repository.transition({
@@ -220,25 +222,27 @@ test("records checkpoints, requests owner review, verifies owner and completes d
   assert.deepEqual(completed.record.task.result, { verified: true, summary: "Owner-approved draft completed." });
 });
 
-test("persists a bounded verified result atomically with task completion", async () => {
-  const repository = createOrchestrationTaskRepository(makeAdapter());
+test("persists a bounded verified result and checkpoint in one atomic completion", async () => {
+  const adapter = makeAdapter();
+  const repository = createOrchestrationTaskRepository(adapter);
   await repository.enqueue(makeTask({ actionScope: "read-only" }));
   const claimed = await repository.claimNext({
     ownerId: "owner-1", workerId: "worker-1", workstream: "core-assistant",
     now: 110, leaseExpiresAt: 200,
   });
-  const checkpointed = await repository.transition({
-    ownerId: "owner-1", taskId: "task-1", expectedRevision: claimed.revision,
-    claimToken: claimed.task.lease.claimToken, event: "checkpoint", now: 120,
-    checkpoint: { checkpointId: "cp-result", summary: "Output verified", evidenceRef: "report://task/task-1" },
-  });
   const result = { handlerId: "agent.inventory", verified: true, items: [{ id: "one" }] };
   const completed = await repository.transition({
-    ownerId: "owner-1", taskId: "task-1", expectedRevision: checkpointed.record.revision,
-    claimToken: claimed.task.lease.claimToken, event: "complete", now: 130, result,
+    ownerId: "owner-1", taskId: "task-1", expectedRevision: claimed.revision,
+    claimToken: claimed.task.lease.claimToken, event: "complete", now: 120,
+    checkpoint: { checkpointId: "cp-result", summary: "Output verified", evidenceRef: "report://task/task-1" },
+    result,
   });
   assert.deepEqual(completed.record.task.result, result);
   assert.equal(Object.isFrozen(completed.record.task.result), true);
+  assert.equal(completed.record.task.checkpoints.length, 1);
+  assert.equal(completed.record.task.lease, null);
+  assert.equal(adapter.events.at(-1).claimToken, undefined);
+  assert.equal(adapter.events.at(-1).occurredAt, "120");
   const secondRepository = createOrchestrationTaskRepository(makeAdapter());
   await secondRepository.enqueue(makeTask({ taskId: "task-2", idempotencyKey: "idempotency-2", actionScope: "read-only" }));
   const secondClaim = await secondRepository.claimNext({
@@ -283,7 +287,7 @@ test("requires checkpoint evidence before completion and owner approval for draf
   await assert.rejects(repository.transition({
     ownerId: "owner-1", taskId: "task-1", expectedRevision: claimed.revision,
     claimToken: claimed.task.lease.claimToken, event: "complete", now: 120,
-  }), /transition denied/);
+  }), /Completion requires verified checkpoint evidence/);
 });
 
 test("supports rejection and safe release/requeue without retaining leases", async () => {
@@ -328,19 +332,16 @@ test("uses compare-and-swap revisions to detect concurrent task updates", async 
     ownerId: "owner-1", workerId: "worker-1", workstream: "core-assistant",
     now: 110, leaseExpiresAt: 200,
   });
-  const cp = await repository.transition({
-    ownerId: "owner-1", taskId: "task-1", expectedRevision: claimed.revision,
-    claimToken: claimed.task.lease.claimToken, event: "checkpoint", now: 120,
-    checkpoint: { checkpointId: "cp-1", summary: "Tests passed", evidenceRef: "ci://run/123" },
-  });
   const [one, two] = await Promise.all([
     repository.transition({
-      ownerId: "owner-1", taskId: "task-1", expectedRevision: cp.record.revision,
-      claimToken: claimed.task.lease.claimToken, event: "complete", now: 130, result: { verified: true, summary: "Tests passed." },
+      ownerId: "owner-1", taskId: "task-1", expectedRevision: claimed.revision,
+      claimToken: claimed.task.lease.claimToken, event: "complete", now: 120,
+      checkpoint: { checkpointId: "cp-1", summary: "Tests passed", evidenceRef: "ci://run/123" },
+      result: { verified: true, summary: "Tests passed." },
     }),
     repository.transition({
-      ownerId: "owner-1", taskId: "task-1", expectedRevision: cp.record.revision,
-      claimToken: claimed.task.lease.claimToken, event: "fail", now: 130,
+      ownerId: "owner-1", taskId: "task-1", expectedRevision: claimed.revision,
+      claimToken: claimed.task.lease.claimToken, event: "fail", now: 120,
     }),
   ]);
   assert.equal([one, two].filter((item) => item.status === "updated").length, 1);
@@ -386,7 +387,7 @@ test("recovers expired leases atomically and fences stale workers by revision", 
   assert.equal(reclaimed.task.lease.workerId, "worker-2");
 });
 
-test("recovers an expired checkpoint lease and fences the previous worker after reclaim", async () => {
+test("checkpointed work is unleased, reclaimed, and stale workers are fenced after expiry", async () => {
   const repository = createOrchestrationTaskRepository(makeAdapter());
   await repository.enqueue(makeTask({ actionScope: "read-only" }));
   const first = await repository.claimNext({
@@ -398,21 +399,29 @@ test("recovers an expired checkpoint lease and fences the previous worker after 
     claimToken: first.task.lease.claimToken, event: "checkpoint", now: 120,
     checkpoint: { checkpointId: "lease-cp", summary: "Partial work verified", evidenceRef: "ci://run/lease" },
   });
-  assert.ok(checkpointed.record.task.lease);
+  assert.equal(checkpointed.record.task.state, "checkpointed");
+  assert.equal(checkpointed.record.task.lease, null);
+  const second = await repository.claimNext({
+    ownerId: "owner-1", workerId: "worker-2", workstream: "core-assistant",
+    now: 130, leaseExpiresAt: 150,
+  });
+  assert.notEqual(second.task.lease.claimToken, first.task.lease.claimToken);
   const recovered = await repository.recoverExpiredLeases({ ownerId: "owner-1", now: 150 });
   assert.equal(recovered.length, 1);
   assert.equal(recovered[0].task.state, "checkpointed");
   assert.equal(recovered[0].task.lease, null);
-  const second = await repository.claimNext({
-    ownerId: "owner-1", workerId: "worker-2", workstream: "core-assistant",
+  const third = await repository.claimNext({
+    ownerId: "owner-1", workerId: "worker-3", workstream: "core-assistant",
     now: 160, leaseExpiresAt: 250,
   });
-  assert.notEqual(second.task.lease.claimToken, first.task.lease.claimToken);
-  await assert.rejects(repository.transition({
-    ownerId: "owner-1", taskId: "task-1", expectedRevision: second.revision,
-    claimToken: first.task.lease.claimToken, event: "complete", now: 170,
+  assert.notEqual(third.task.lease.claimToken, second.task.lease.claimToken);
+  const stale = await repository.transition({
+    ownerId: "owner-1", taskId: "task-1", expectedRevision: third.revision,
+    claimToken: second.task.lease.claimToken, event: "complete", now: 170,
+    checkpoint: { checkpointId: "stale-cp", summary: "Stale", evidenceRef: "ci://run/stale" },
     result: { verified: true, summary: "Stale worker must not complete." },
-  }), /current unexpired claim token/);
+  });
+  assert.equal(stale.status, "conflict");
 });
 
 test("atomic CAS rejects a claim replaced after the repository's pre-read", async () => {
@@ -514,7 +523,7 @@ test("does not append an audit event when compare-and-swap loses a race", async 
   const before = adapter.events.length;
   const stale = await repository.transition({
     ownerId: "owner-1", taskId: "task-1", expectedRevision: checkpointed.record.revision - 1,
-    event: "complete", now: 130, result: { verified: true, summary: "Tests passed." },
+    event: "complete", now: 130, checkpoint: { checkpointId: "cp-stale", summary: "Tests passed", evidenceRef: "ci://run/123" }, result: { verified: true, summary: "Tests passed." },
   });
   assert.equal(stale.status, "conflict");
   assert.equal(adapter.events.length, before);
