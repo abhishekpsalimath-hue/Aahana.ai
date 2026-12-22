@@ -31,6 +31,7 @@ export default function BiiTaskDock({ prompt = "" }) {
   const rootRef = useRef(null);
   const wasOpenRef = useRef(false);
   const tasksRequestRef = useRef(null);
+  const openRef = useRef(false);
   const [title, setTitle] = useState("");
   const [records, setRecords] = useState([]);
   const [evidenceRefs, setEvidenceRefs] = useState({});
@@ -40,6 +41,7 @@ export default function BiiTaskDock({ prompt = "" }) {
   const [notice, setNotice] = useState("");
 
   const loadTasks = useCallback(async () => {
+    if (!openRef.current) return;
     tasksRequestRef.current?.abort();
     const controller = new AbortController();
     tasksRequestRef.current = controller;
@@ -68,6 +70,7 @@ export default function BiiTaskDock({ prompt = "" }) {
   }, []);
 
   useEffect(() => {
+    openRef.current = open;
     if (!open) {
       if (wasOpenRef.current) rootRef.current?.querySelector('button')?.focus();
       wasOpenRef.current = false;
