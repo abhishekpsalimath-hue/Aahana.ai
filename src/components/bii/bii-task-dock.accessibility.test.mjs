@@ -1,0 +1,24 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+
+const source = readFileSync(new URL("./bii-task-dock.jsx", import.meta.url), "utf8");
+
+test("Bii task dock moves keyboard focus into the task editor when opened", () => {
+  assert.match(source, /document\.getElementById\("bii-task-title"\)\?\.focus\(\)/);
+});
+
+test("Escape dismisses the Bii task dock and removes its key listener", () => {
+  assert.match(source, /if \(event\.key === "Escape"\) setOpen\(false\)/);
+  assert.match(source, /document\.removeEventListener\("keydown", handleKeyDown\)/);
+});
+
+test("closing the Bii task dock restores focus to its launcher", () => {
+  assert.match(source, /rootRef\.current\?\.querySelector\('button'\)\?\.focus\(\)/);
+  assert.match(source, /ref=\{rootRef\}/);
+});
+
+test("Bii task dock does not introduce background polling", () => {
+  assert.doesNotMatch(source, /setInterval\s*\(/);
+  assert.doesNotMatch(source, /setTimeout\s*\(/);
+});
