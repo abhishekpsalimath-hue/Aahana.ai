@@ -56,10 +56,9 @@ export async function POST(request) {
     return privateJson({ error: "The private worker identity is not configured." }, 503);
   }
 
-  const repository = serviceRepository(ownerId);
-  if (!repository) return privateJson({ error: "The secure task service is not configured." }, 503);
-
   try {
+    const repository = serviceRepository(ownerId);
+    if (!repository) return privateJson({ error: "The secure task service is not configured." }, 503);
     const result = await runAahanaWorkerCycle({ repository, ownerId, workerId, now: Date.now() });
     return privateJson({
       status: result.status,
@@ -70,8 +69,9 @@ export async function POST(request) {
       ...(result.revision ? { revision: result.revision } : {}),
       ...(result.reason ? { reason: result.reason } : {}),
     });
-  } catch (error) {
-    console.error("Aahana private worker cycle failed:", error?.message || "unknown error");
+  } catch {
+    // Keep upstream RPC/configuration details out of logs and HTTP responses.
+    console.error("Aahana private worker cycle failed.");
     return privateJson({ error: "The worker cycle failed safely. Inspect private server logs." }, 503);
   }
 }
