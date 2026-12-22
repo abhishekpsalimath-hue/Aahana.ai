@@ -8,23 +8,72 @@ const HANDLER_BY_TITLE = new Map([
   ["List approved autonomous workstreams", "agent.workstream.inventory"],
 ]);
 
-function snapshotPlainDataRecord(value) {
-  if (!value || typeof value !== "object" || Array.isArray(value) || nodeTypes.isProxy(value)) return null;
+const INVALID_SNAPSHOT = Symbol("invalid-plain-data-snapshot");
+const MAX_SNAPSHOT_DEPTH = 32;
+const MAX_SNAPSHOT_NODES = 10_000;
+
+function snapshotPlainDataValue(value, seen = new WeakSet(), budget = { remaining: MAX_SNAPSHOT_NODES }, depth = 0) {
+  if (value === null || typeof value === "string" || typeof value === "boolean") return value;
+  if (typeof value === "number") return Number.isFinite(value) ? value : INVALID_SNAPSHOT;
+  if (typeof value !== "object" || depth > MAX_SNAPSHOT_DEPTH ||
+      budget.remaining <= 0 || nodeTypes.isProxy(value) || seen.has(value)) {
+    return INVALID_SNAPSHOT;
+  }
+  budget.remaining -= 1;
+  seen.add(value);
   try {
+    if (Array.isArray(value)) {
+      if (Object.getPrototypeOf(value) !== Array.prototype) return INVALID_SNAPSHOT;
+      const lengthDescriptor = Object.getOwnPropertyDescriptor(value, "length");
+      if (!lengthDescriptor || !Number.isSafeInteger(lengthDescriptor.value) ||
+          lengthDescriptor.value < 0 || lengthDescriptor.value > MAX_SNAPSHOT_NODES) {
+        return INVALID_SNAPSHOT;
+      }
+      const snapshot = [];
+      const keys = Reflect.ownKeys(value);
+      if (keys.length !== lengthDescriptor.value + 1) return INVALID_SNAPSHOT;
+      for (let index = 0; index < lengthDescriptor.value; index += 1) {
+        const descriptor = Object.getOwnPropertyDescriptor(value, String(index));
+        if (!descriptor || !descriptor.enumerable || !Object.hasOwn(descriptor, "value")) {
+          return INVALID_SNAPSHOT;
+        }
+        const item = snapshotPlainDataValue(descriptor.value, seen, budget, depth + 1);
+        if (item === INVALID_SNAPSHOT) return INVALID_SNAPSHOT;
+        snapshot.push(item);
+      }
+      for (const key of keys) {
+        if (key !== "length" && (typeof key !== "string" || !/^(0|[1-9][0-9]*)$/.test(key) ||
+            Number(key) >= lengthDescriptor.value)) return INVALID_SNAPSHOT;
+      }
+      return snapshot;
+    }
+
     const prototype = Object.getPrototypeOf(value);
-    if (prototype !== Object.prototype && prototype !== null) return null;
+    if (prototype !== Object.prototype && prototype !== null) return INVALID_SNAPSHOT;
     const snapshot = Object.create(null);
     for (const key of Reflect.ownKeys(value)) {
-      if (typeof key !== "string") return null;
+      if (typeof key !== "string") return INVALID_SNAPSHOT;
       const descriptor = Object.getOwnPropertyDescriptor(value, key);
-      if (!descriptor || !descriptor.enumerable || !Object.hasOwn(descriptor, "value")) return null;
-      snapshot[key] = descriptor.value;
+      if (!descriptor || !descriptor.enumerable || !Object.hasOwn(descriptor, "value")) {
+        return INVALID_SNAPSHOT;
+      }
+      const item = snapshotPlainDataValue(descriptor.value, seen, budget, depth + 1);
+      if (item === INVALID_SNAPSHOT) return INVALID_SNAPSHOT;
+      snapshot[key] = item;
     }
     return snapshot;
   } catch {
     // Adapter/database values are untrusted input; reflection traps fail closed.
-    return null;
+    return INVALID_SNAPSHOT;
+  } finally {
+    seen.delete(value);
   }
+}
+
+function snapshotPlainDataRecord(value) {
+  const snapshot = snapshotPlainDataValue(value);
+  return snapshot && typeof snapshot === "object" && !Array.isArray(snapshot) &&
+    snapshot !== INVALID_SNAPSHOT ? snapshot : null;
 }
 
 function requiredId(value, name) {
@@ -32,6 +81,33 @@ function requiredId(value, name) {
     throw new TypeError(name + " must be a stable identifier.");
   }
   return value;
+}
+
+function verifyPersistedTransition(result, {
+  ownerId, taskId, revision, state, now, checkpointId, expectedResult,
+} = {}) {
+  const envelope = snapshotPlainDataRecord(result);
+  const record = snapshotPlainDataRecord(envelope?.record);
+  const task = snapshotPlainDataRecord(record?.task);
+  if (envelope?.status !== "updated" || !record || !task ||
+      record.revision !== revision ||
+      task.ownerId !== ownerId || task.taskId !== taskId ||
+      task.state !== state || task.updatedAt !== now || task.lease !== null) {
+    throw new Error("Worker transition failed persisted snapshot verification.");
+  }
+  if (checkpointId !== undefined) {
+    if (!Array.isArray(task.checkpoints) || !task.checkpoints.some((item) => {
+      const checkpoint = snapshotPlainDataRecord(item);
+      return checkpoint?.checkpointId === checkpointId;
+    })) {
+      throw new Error("Worker checkpoint was not present in the persisted task snapshot.");
+    }
+  }
+  if (expectedResult !== undefined &&
+      JSON.stringify(task.result) !== JSON.stringify(expectedResult)) {
+    throw new Error("Worker completion result did not match the persisted task snapshot.");
+  }
+  return record;
 }
 
 /** Fail-closed bearer-token check for a future private worker route. */
@@ -147,8 +223,11 @@ export async function runAahanaWorkerCycle({
       ownerId, taskId: task.taskId, expectedRevision: claimRevision,
       event: "checkpoint", checkpoint, now: checkpointAt,
     });
-    if (checkpointed.status !== "updated") throw new Error("Worker checkpoint revision conflict.");
-    failureRevision = checkpointed.record.revision;
+    const checkpointRecord = verifyPersistedTransition(checkpointed, {
+      ownerId, taskId: task.taskId, revision: claimRevision + 1,
+      state: "checkpointed", now: checkpointAt, checkpointId: checkpoint.checkpointId,
+    });
+    failureRevision = checkpointRecord.revision;
     const completionAt = readClock();
     if (!Number.isSafeInteger(completionAt) || completionAt < checkpointAt) {
       throw new Error("Worker clock moved backwards after checkpoint.");
@@ -158,10 +237,13 @@ export async function runAahanaWorkerCycle({
       throw new Error("Worker lease expired before completion; task recovery is required.");
     }
     const completed = await repository.transition({
-      ownerId, taskId: task.taskId, expectedRevision: checkpointed.record.revision,
+      ownerId, taskId: task.taskId, expectedRevision: checkpointRecord.revision,
       event: "complete", now: completionAt, result: output,
     });
-    if (completed.status !== "updated") throw new Error("Worker completion revision conflict.");
+    const completedRecord = verifyPersistedTransition(completed, {
+      ownerId, taskId: task.taskId, revision: checkpointRecord.revision + 1,
+      state: "completed", now: completionAt, expectedResult: output,
+    });
     return Object.freeze({
       status: "completed",
       claimed: true,
@@ -169,7 +251,7 @@ export async function runAahanaWorkerCycle({
       taskId: task.taskId,
       handlerId,
       output,
-      revision: completed.record.revision,
+      revision: completedRecord.revision,
     });
   } catch (error) {
     if (failureAt < lease.expiresAt) {
