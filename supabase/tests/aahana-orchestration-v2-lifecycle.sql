@@ -59,7 +59,7 @@ begin
     raise exception 'worker claimed another owner task';
   end if;
 
-  v_v_task_id := claimed #>> '{task,taskId}';
+  v_task_id := claimed #>> '{task,taskId}';
   token := claimed #>> '{task,lease,claimToken}';
   recovered := public.aahana_recover_expired_agent_tasks_v2(
     owner_a,now_at + interval '31 seconds',10,'{}'::jsonb
