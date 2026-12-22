@@ -3,10 +3,28 @@ const MAX_FRAME_BYTES = 8 * 1024 * 1024;
 const MAX_FRAMES = 120;
 const DIMENSIONS = ["subjectIdentity", "wardrobeContinuity", "propContinuity", "actionProgression", "cameraAxis", "screenDirection"];
 
+function hasMatchingImageSignature(bytes, mimeType) {
+  if (!(bytes instanceof Uint8Array)) return false;
+  if (mimeType === "image/png") {
+    return bytes.byteLength >= 8 &&
+      bytes[0] === 0x89 && bytes[1] === 0x50 && bytes[2] === 0x4e && bytes[3] === 0x47 &&
+      bytes[4] === 0x0d && bytes[5] === 0x0a && bytes[6] === 0x1a && bytes[7] === 0x0a;
+  }
+  if (mimeType === "image/jpeg") {
+    return bytes.byteLength >= 3 && bytes[0] === 0xff && bytes[1] === 0xd8 && bytes[2] === 0xff;
+  }
+  if (mimeType === "image/webp") {
+    return bytes.byteLength >= 12 &&
+      bytes[0] === 0x52 && bytes[1] === 0x49 && bytes[2] === 0x46 && bytes[3] === 0x46 &&
+      bytes[8] === 0x57 && bytes[9] === 0x45 && bytes[10] === 0x42 && bytes[11] === 0x50;
+  }
+  return false;
+}
+
 function validateFrame(frame, index) {
   if (!frame || typeof frame !== "object" || !(frame.bytes instanceof Uint8Array) ||
       frame.bytes.byteLength < 1 || frame.bytes.byteLength > MAX_FRAME_BYTES ||
-      !FRAME_TYPES.has(frame.mimeType) || !Number.isFinite(frame.timestampMs) || frame.timestampMs < 0) {
+      !FRAME_TYPES.has(frame.mimeType) || !hasMatchingImageSignature(frame.bytes, frame.mimeType) || !Number.isFinite(frame.timestampMs) || frame.timestampMs < 0) {
     throw new TypeError(`Rendered frame ${index + 1} must include timestamp, supported image type, and bounded bytes.`);
   }
 }
