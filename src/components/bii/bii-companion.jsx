@@ -72,6 +72,7 @@ export default function BiiCompanion({ state = "idle", label, compact = false, o
         <span className={styles.name}>Bii</span>
         <span className={styles.status} role="status" aria-live="polite">{status}</span>
       </button>
+      <a className={styles.agentLink} href="/agent" aria-label="Open Bii agent tasks">Agent tasks</a>
       {onDismiss ? <button type="button" className={styles.dismiss} onClick={onDismiss} aria-label="Hide Bii">×</button> : null}
     </section>
   );
