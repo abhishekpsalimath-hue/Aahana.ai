@@ -200,3 +200,22 @@ This append-only checkpoint records refreshed exact-head CI and preview lookups.
 - All listed PRs remain candidates, not production releases. No merge, production alias promotion, paid provider call, production data/security change, or autonomous worker activation is claimed.
 - These evidence rows must be mapped to existing grounded successor task records during the full audit. They do not create task IDs or count as additional tasks by themselves.
 - The five allocations remain authorized at 450 / 525 / 150 / 225 / 150. The 1,500 unique, fully grounded successor records and historical 500-to-five-programme mapping are still incomplete.
+
+
+## 14. Exact-head evidence refresh — 2026-12-22
+
+This checkpoint supersedes earlier status rows for PRs #693, #767 and #769 where their branch heads have advanced. It records CI and preview observations only; it does not claim production release, human acceptance or task-ledger completion.
+
+| PR | Current exact head | Exact-head CI evidence | Exact-head Vercel preview | Remaining acceptance |
+|---|---|---|---|---|
+| #693 Bii companion | `f9d1b13f962b9bafffccd04fa1e41e87e8c1bc2c` | Four passed: Private Image Upscale `50975213891`; Creative Generation `50975213648`; Interactive Experience Lab `50975213650`; Autonomous Self-Development `50975213744`. | No deployment returned for this SHA. | Founder approval of the bee character; independent review; authenticated desktop/mobile QA; actual voice, research, creation and execution lifecycle; safe runtime gates. |
+| #769 rendered-video frame signature validation | `0a4614159c6ae680beb21e506497a0877deb3fa2` | Interactive Experience Lab `50975167133` and Creative Generation `50975167095` passed. | No deployment returned for this SHA. | Independent review, preview and authenticated acceptance of actual extracted-frame flow. |
+| #767 MP4 container signature validation | `068d0b1a7126ffa9eeb0fcba0dbe6c88dee3089d` | Interactive Experience Lab `50972486879` and Creative Generation `50972486934` passed. | READY deployment `dpl_BDHoFNsJs7GQ2FGXRCPcsDHhRbcg`; URL `https://aahana-7mlzn7vfe-abhishekpsalimath-8291s-projects.vercel.app`; deployment metadata SHA matches exactly. | Independent review and authenticated browser/device verification; signature validation does not equal full MP4 decode or playback validation. |
+
+### Guardrails and accounting
+
+- All three PRs remain draft candidates. A READY Preview is not a production release and does not establish authenticated end-to-end user acceptance.
+- No production promotion, merge, paid provider call, production data/security change or autonomous worker activation is claimed.
+- The rendered-frame signature test correction fixes an invalid test fixture (the former alleged mismatch actually encoded a valid WebP signature); production validation was not weakened.
+- These PRs must be mapped to existing grounded successor task records. Evidence checkpoints do not create or count task IDs.
+- The 1,500-task allocation remains 450 Student Mode / 525 Core Intelligence / 150 Aahana Flow / 225 Aahana Shield / 150 Experience & Visual Engineering. Full unique task instantiation and historical 500-task mapping remain incomplete.
