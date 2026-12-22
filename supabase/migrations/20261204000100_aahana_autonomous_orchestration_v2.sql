@@ -336,12 +336,79 @@ begin
       )
     )
     and case
-      when t.status <> 'running' then true
-      else
-        coalesce(p_audit_event ->> 'claimToken' ~* '^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$', false)
-        and coalesce(p_audit_event ->> 'occurredAt' ~ '^[0-9]+$', false)
+      -- Worker-owned lifecycle writes are valid only against the currently
+      -- running row with its matching, unexpired fencing token.
+      when p_audit_event ->> 'actorType' = 'worker' then
+        t.status = 'running'
+        and coalesce(p_audit_event ->> 'event' in (
+          'task.checkpoint','task.request-owner-review','task.complete','task.fail','task.release'
+        ),false)
+        and coalesce(p_audit_event ->> 'claimToken' ~* '^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}
+  returning t.id,t.orchestration_record into v_id,v_record;
+  v_updated := found;
+  if v_updated then
+    insert into public.aahana_agent_task_events(task_id,event_type,severity,actor_type,actor_id,summary,details)
+    values(v_id,coalesce(p_audit_event->>'event','task.updated'),'info',
+      coalesce(p_audit_event->>'actorType','owner'),
+      case when p_audit_event->>'actorId' ~* '^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$'
+        then (p_audit_event->>'actorId')::uuid else null end,
+      'Task state updated',coalesce(p_audit_event,'{}'::jsonb) - 'claimToken');
+  else
+    select t.id,t.orchestration_record into v_id,v_record
+    from public.aahana_agent_tasks t where t.orchestration_task_id=p_task_id and t.owner_user_id=p_owner_user_id;
+  end if;
+  return jsonb_build_object('updated',v_updated,'record',v_record);
+end;
+$$;
+
+revoke all on function public.aahana_enqueue_agent_task_v2(uuid,text,jsonb,jsonb) from public,anon,authenticated;
+revoke all on function public.aahana_get_owned_agent_task_v2(uuid,text) from public,anon,authenticated;
+revoke all on function public.aahana_claim_agent_task_v2(uuid,text,text,timestamptz,timestamptz,jsonb) from public,anon,authenticated;
+revoke all on function public.aahana_recover_expired_agent_tasks_v2(uuid,timestamptz,integer,jsonb) from public,anon,authenticated;
+revoke all on function public.aahana_compare_and_swap_agent_task_v2(uuid,text,bigint,jsonb,jsonb) from public,anon,authenticated;
+grant execute on function public.aahana_enqueue_agent_task_v2(uuid,text,jsonb,jsonb) to service_role;
+grant execute on function public.aahana_get_owned_agent_task_v2(uuid,text) to service_role;
+grant execute on function public.aahana_claim_agent_task_v2(uuid,text,text,timestamptz,timestamptz,jsonb) to service_role;
+grant execute on function public.aahana_recover_expired_agent_tasks_v2(uuid,timestamptz,integer,jsonb) to service_role;
+grant execute on function public.aahana_compare_and_swap_agent_task_v2(uuid,text,bigint,jsonb,jsonb) to service_role;
+, false)
+        and coalesce(p_audit_event ->> 'occurredAt' ~ '^[0-9]+
+  returning t.id,t.orchestration_record into v_id,v_record;
+  v_updated := found;
+  if v_updated then
+    insert into public.aahana_agent_task_events(task_id,event_type,severity,actor_type,actor_id,summary,details)
+    values(v_id,coalesce(p_audit_event->>'event','task.updated'),'info',
+      coalesce(p_audit_event->>'actorType','owner'),
+      case when p_audit_event->>'actorId' ~* '^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$'
+        then (p_audit_event->>'actorId')::uuid else null end,
+      'Task state updated',coalesce(p_audit_event,'{}'::jsonb) - 'claimToken');
+  else
+    select t.id,t.orchestration_record into v_id,v_record
+    from public.aahana_agent_tasks t where t.orchestration_task_id=p_task_id and t.owner_user_id=p_owner_user_id;
+  end if;
+  return jsonb_build_object('updated',v_updated,'record',v_record);
+end;
+$$;
+
+revoke all on function public.aahana_enqueue_agent_task_v2(uuid,text,jsonb,jsonb) from public,anon,authenticated;
+revoke all on function public.aahana_get_owned_agent_task_v2(uuid,text) from public,anon,authenticated;
+revoke all on function public.aahana_claim_agent_task_v2(uuid,text,text,timestamptz,timestamptz,jsonb) from public,anon,authenticated;
+revoke all on function public.aahana_recover_expired_agent_tasks_v2(uuid,timestamptz,integer,jsonb) from public,anon,authenticated;
+revoke all on function public.aahana_compare_and_swap_agent_task_v2(uuid,text,bigint,jsonb,jsonb) from public,anon,authenticated;
+grant execute on function public.aahana_enqueue_agent_task_v2(uuid,text,jsonb,jsonb) to service_role;
+grant execute on function public.aahana_get_owned_agent_task_v2(uuid,text) to service_role;
+grant execute on function public.aahana_claim_agent_task_v2(uuid,text,text,timestamptz,timestamptz,jsonb) to service_role;
+grant execute on function public.aahana_recover_expired_agent_tasks_v2(uuid,timestamptz,integer,jsonb) to service_role;
+grant execute on function public.aahana_compare_and_swap_agent_task_v2(uuid,text,bigint,jsonb,jsonb) to service_role;
+, false)
         and t.lease_token = (p_audit_event ->> 'claimToken')::uuid
         and t.lease_expires_at > to_timestamp(((p_audit_event ->> 'occurredAt')::numeric) / 1000)
+      -- Only the authenticated owner may perform explicit review/cancellation
+      -- decisions without a worker lease. The repository verifies identity
+      -- before calling this service-role-only RPC.
+      when p_audit_event ->> 'actorType' = 'owner' then
+        coalesce(p_audit_event ->> 'event' in ('task.approve','task.reject','task.cancel'),false)
+      else false
     end
   returning t.id,t.orchestration_record into v_id,v_record;
   v_updated := found;
