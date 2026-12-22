@@ -283,13 +283,13 @@ export function createOrchestrationTaskRepository(adapter) {
       const nextRecord = freezeRecord(validatedNext, current.revision + 1);
       const auditActorId = decisionRequired
         ? requireId(ownerDecision.approverId, "Approver id")
-        : current.task.lease?.workerId || ownerId;
+        : event === "cancel" ? ownerId : current.task.lease?.workerId || ownerId;
       const auditEvent = Object.freeze({
         event: "task." + event,
         ownerId,
         taskId,
         actorId: auditActorId,
-        actorType: decisionRequired || auditActorId === ownerId ? "owner" : "worker",
+        actorType: decisionRequired || event === "cancel" || auditActorId === ownerId ? "owner" : "worker",
         fromState: current.task.state,
         toState: validatedNext.state,
         occurredAt: now,
