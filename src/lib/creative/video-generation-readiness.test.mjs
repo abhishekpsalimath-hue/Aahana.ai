@@ -129,3 +129,17 @@ test("does not treat the persistence environment flag as proof of a durable job 
   assert.equal(status.durableJobPersistenceVerified, false);
   assert.deepEqual(status.deliveryBlockers, ["video_job_persistence_not_verified"]);
 });
+
+
+test("never reports end-to-end delivery readiness from configuration alone", () => {
+  for (const env of [
+    {},
+    { AAHANA_VIDEO_GENERATION_ENABLED: "true", CLOUDFLARE_ACCOUNT_ID: "account", CLOUDFLARE_API_TOKEN: "token" },
+    { AAHANA_VIDEO_GENERATION_ENABLED: "true", AAHANA_VIDEO_PERSISTENCE_ENABLED: "true", CLOUDFLARE_ACCOUNT_ID: "account", CLOUDFLARE_API_TOKEN: "token" },
+  ]) {
+    const status = getVideoGenerationReadiness(env);
+    assert.equal(status.deliveryReady, false);
+    assert.equal(status.durableJobPersistenceVerified, false);
+    assert.equal(status.realOutputVerified, false);
+  }
+});
