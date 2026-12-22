@@ -188,6 +188,21 @@ test("agent plan validator rejects accessors, inherited records and sparse array
   assert.equal(getterCalled, false);
 });
 
+test("agent plan validator snapshots proxy-backed data without invoking get traps", () => {
+  const proxyGet = (target) => new Proxy(target, {
+    get() { throw new Error("untrusted get trap must not run"); },
+  });
+  const plan = validPlan();
+  assert.doesNotThrow(() => assert.equal(validateBiiAgentPlan(proxyGet(plan)).ok, true));
+
+  const stepPlan = validPlan();
+  stepPlan.steps[0] = proxyGet(stepPlan.steps[0]);
+  assert.doesNotThrow(() => assert.equal(validateBiiAgentPlan(stepPlan).ok, true));
+
+  const approvalStep = proxyGet({ capability: "external_message", risk: "external_side_effect" });
+  assert.doesNotThrow(() => assert.equal(isBiiAgentStepApprovalRequired(approvalStep), true));
+});
+
 test("approval helper fails closed for accessor-backed policy fields", () => {
   let getterCalled = false;
   const step = { capability: "web_research", risk: "read_only" };
