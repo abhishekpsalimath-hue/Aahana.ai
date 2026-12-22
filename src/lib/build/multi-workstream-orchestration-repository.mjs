@@ -195,6 +195,7 @@ export function createOrchestrationTaskRepository(adapter) {
         event,
         ownerApproved,
         ownerDecisionVerified: decision,
+        checkpointEvidenceProvided: checkpoint !== null,
       });
       if (!allowed.allowed) throw new Error("Orchestration transition denied: " + allowed.reason + ".");
 
@@ -224,6 +225,17 @@ export function createOrchestrationTaskRepository(adapter) {
         };
         if (event === "reject") next.state = "blocked";
       } else if (event === "complete") {
+        if (current.task.state === "claimed") {
+          if (!checkpoint || typeof checkpoint !== "object" || Array.isArray(checkpoint)) {
+            throw new TypeError("A verified checkpoint is required for atomic worker completion.");
+          }
+          next.checkpoints = [...current.task.checkpoints, {
+            checkpointId: checkpoint.checkpointId,
+            summary: checkpoint.summary,
+            evidenceRef: checkpoint.evidenceRef,
+            at: now,
+          }];
+        }
         next.state = "completed";
         next.lease = null;
         if (taskResult !== null) next.result = taskResult;
