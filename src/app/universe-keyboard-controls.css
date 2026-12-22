@@ -1,7 +1,0 @@
-
-/* Keyboard users need a visible boundary when the full-screen Universe region receives focus. */
-.aahana-universe-environment:focus-visible {
-  outline: 2px solid #cbb5ff;
-  outline-offset: -5px;
-  border-radius: 12px;
-}
