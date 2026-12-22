@@ -213,3 +213,21 @@ test("rejects a compare-and-swap acknowledgement with altered persisted fields",
   }), /without persisting the exact expected job snapshot/);
 });
 
+
+test("rejects a successful compare-and-swap acknowledgement without a persisted record", async () => {
+  const adapter = makeAdapter();
+  const repository = createVideoJobRepository({
+    ...adapter,
+    async compareAndSwap(input) {
+      const result = await adapter.compareAndSwap(input);
+      return result.updated ? { updated: true } : result;
+    },
+  });
+  await repository.createOrGet(makeJob());
+  await assert.rejects(repository.transition({
+    ownerId: "owner-1",
+    jobId: "video-job-1",
+    expectedRevision: 1,
+    apply: (job) => startVideoJob(job, 110),
+  }), /without returning its persisted record/);
+});
