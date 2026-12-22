@@ -1,9 +1,11 @@
 /**
  * Server-side persistence adapter for Aahana's existing agent-task queue.
  *
- * This adapter intentionally targets the v2 RPC contract. The currently deployed
- * claim RPC is global (not owner/workstream scoped) and MUST NOT be used by a
- * multi-owner worker. Deploy the matching database migration before enabling it.
+ * This adapter targets the owner- and workstream-scoped v2 RPC contract.
+ * Keep worker activation disabled until the deployed function definitions and
+ * the full claim/CAS lifecycle are independently verified against this adapter.
+ * In particular, the CAS database predicate must reject worker-owned writes for
+ * non-running rows even when the caller has service-role access.
  *
  * Never import this module from a client component. Supply a server-only Supabase
  * client (service_role key stays on the server) and an owner-verification callback
