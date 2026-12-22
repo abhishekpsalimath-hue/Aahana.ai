@@ -30,6 +30,7 @@ export default function BiiTaskDock({ prompt = "" }) {
   const [open, setOpen] = useState(false);
   const rootRef = useRef(null);
   const wasOpenRef = useRef(false);
+  const tasksRequestRef = useRef(null);
   const [title, setTitle] = useState("");
   const [records, setRecords] = useState([]);
   const [evidenceRefs, setEvidenceRefs] = useState({});
@@ -39,19 +40,30 @@ export default function BiiTaskDock({ prompt = "" }) {
   const [notice, setNotice] = useState("");
 
   const loadTasks = useCallback(async () => {
+    tasksRequestRef.current?.abort();
+    const controller = new AbortController();
+    tasksRequestRef.current = controller;
     setLoading(true);
     setError("");
     try {
       const response = await fetch("/api/agent/tasks?limit=30", {
         cache: "no-store",
         headers: { Accept: "application/json" },
+        signal: controller.signal,
       });
       const data = await readResponse(response, "Bii could not load your task queue.");
-      setRecords(Array.isArray(data.records) ? data.records : []);
+      if (!controller.signal.aborted) {
+        setRecords(Array.isArray(data.records) ? data.records : []);
+      }
     } catch (loadError) {
-      setError(loadError.message || "Bii task history is unavailable.");
+      if (loadError.name !== "AbortError") {
+        setError(loadError.message || "Bii task history is unavailable.");
+      }
     } finally {
-      setLoading(false);
+      if (tasksRequestRef.current === controller) {
+        tasksRequestRef.current = null;
+        setLoading(false);
+      }
     }
   }, []);
 
@@ -69,7 +81,12 @@ export default function BiiTaskDock({ prompt = "" }) {
       if (event.key === "Escape") setOpen(false);
     };
     document.addEventListener("keydown", handleKeyDown);
-    return () => document.removeEventListener("keydown", handleKeyDown);
+    return () => {
+      document.removeEventListener("keydown", handleKeyDown);
+      tasksRequestRef.current?.abort();
+      tasksRequestRef.current = null;
+      setLoading(false);
+    };
   }, [open, loadTasks]);
 
   function openDock() {
