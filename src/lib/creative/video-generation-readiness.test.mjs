@@ -90,7 +90,10 @@ test("reports configuration dimensions separately without exposing provider cred
   assert.equal(status.artifactPersistenceEnabled, false);
   assert.equal(status.providerEntitlement, "not_verified");
   assert.equal(status.realOutputVerified, false);
-  assert.deepEqual(status.blockers, []);
+  assert.deepEqual(status.blockers, [
+    "video_provider_entitlement_not_verified",
+    "video_real_output_not_verified",
+  ]);
   assert.doesNotMatch(JSON.stringify(status), /private-account|private-token/);
 });
 
@@ -100,7 +103,12 @@ test("reports all independent blockers when feature gate, provider and credentia
   assert.equal(status.featureFlagEnabled, false);
   assert.equal(status.credentialsConfigured, false);
   assert.equal(status.providerConfigured, true);
-  assert.deepEqual(status.blockers, ["video_feature_disabled", "video_provider_not_configured"]);
+  assert.deepEqual(status.blockers, [
+    "video_feature_disabled",
+    "video_provider_not_configured",
+    "video_provider_entitlement_not_verified",
+    "video_real_output_not_verified",
+  ]);
 });
 
 test("reports persistence readiness separately from provider readiness", () => {
