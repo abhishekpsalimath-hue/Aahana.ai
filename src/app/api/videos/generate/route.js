@@ -14,6 +14,39 @@ const ALLOWED_IMAGE_TYPES = new Set(["image/png", "image/jpeg", "image/webp"]);
 const MAX_IMAGE_BYTES = 2 * 1024 * 1024;
 const MAX_VIDEO_REQUEST_BYTES = MAX_IMAGE_BYTES + 128 * 1024;
 
+
+/**
+ * Authenticated, non-billable diagnostics for the video-generation workspace.
+ * Configuration readiness is deliberately distinct from provider entitlement
+ * and a verified playable output. This endpoint never contacts the provider.
+ */
+export async function GET() {
+  const supabase = await createClient();
+  const { data: { user }, error: authError } = await supabase.auth.getUser();
+  if (authError || !user) {
+    return NextResponse.json(
+      { error: "Please sign in to inspect video-generation status." },
+      { status: 401, headers: { "Cache-Control": "private, no-store" } }
+    );
+  }
+
+  const readiness = getVideoGenerationReadiness(process.env);
+  return NextResponse.json({
+    configured: readiness.enabled,
+    code: readiness.code,
+    message: readiness.message,
+    provider: readiness.providerId,
+    model: readiness.model,
+    featureFlagEnabled: readiness.featureFlagEnabled,
+    credentialsConfigured: readiness.credentialsConfigured,
+    providerConfigured: readiness.providerConfigured,
+    artifactPersistenceEnabled: readiness.artifactPersistenceEnabled,
+    providerEntitlement: readiness.providerEntitlement,
+    realOutputVerified: readiness.realOutputVerified,
+    blockers: readiness.blockers,
+  }, { headers: { "Cache-Control": "private, no-store" } });
+}
+
 export async function POST(request) {
   const supabase = await createClient();
   const { data: { user }, error: authError } = await supabase.auth.getUser();
