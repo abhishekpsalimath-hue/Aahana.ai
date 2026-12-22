@@ -11,13 +11,13 @@
 | Programme | Share | Target assignments | Grounded records instantiated in this file |
 |---|---:|---:|---:|
 | Student Mode | 30% | 4,500 | 2 |
-| Core Intelligence | 35% | 5,250 | 4 |
+| Core Intelligence | 35% | 5,250 | 5 |
 | Aahana Flow | 10% | 1,500 | 2 |
 | Aahana Shield | 15% | 2,250 | 3 |
 | Experience & Visual Engineering — total | 10% | 1,500 | 5 |
 | P1: UI & Universe Design (dedicated) | 5% of total | 750 | 4 |
 | Other Experience & Visual Engineering | 5% of total | 750 | 1 |
-| **Total** | **100%** | **15,000** | **16** |
+| **Total** | **100%** | **15,000** | **17** |
 
 Targets are exact allocation requirements, not assignment records. Do not use placeholders, ranges, reserved IDs, estimates or capacity rows to inflate the instantiated count.
 
@@ -197,6 +197,27 @@ Statuses are separate evidence stages: proposed, assigned, implemented, CI-teste
 | Preview / device evidence | No exact-head READY preview. Vercel daily deployment quota is blocking fresh previews; authenticated route acceptance not supplied. |
 | Production status | Not released; production remains on main `89f7c4419ad531bb91e70c65b220a408fc8552d8`. |
 | Blocker / next action | Wait for exact-head Actions, obtain a fresh preview after quota recovery, then independently review and test cancellation/abort on authenticated desktop and Android. No production/provider/database changes. |
+
+### Core Intelligence — authenticated video-generation readiness diagnostics
+
+| Field | Evidence |
+|---|---|
+| Stable ID | `CI15-00005` |
+| Programme/category | Core Intelligence / video-generation readiness, safe diagnostics and capability transparency |
+| Owner | Aahana engineering |
+| Priority | P1 capability reliability and privacy |
+| Source / requirement | PR #810 adds an authenticated GET endpoint to `src/app/api/videos/generate/route.js` and a public-field projection in `src/lib/creative/video-generation-readiness.mjs`. The existing POST route fails closed when video generation is not configured, but the workspace needs a safe way to distinguish feature configuration, credentials, provider setup, persistence, provider entitlement and a verified playable output without contacting the provider. |
+| Acceptance criteria | (1) Unauthenticated status requests return 401. (2) Authenticated status requests return only an explicit whitelist of readiness fields with private/no-store caching. (3) No provider call, quota reservation, paid inference, raw provider response, credential, account ID or raw error is exposed. (4) Provider entitlement and real playable output remain explicitly unverified until independently proven. (5) Tests verify the whitelist and secret redaction. (6) Exact-head creative-generation and interactive-experience CI/build pass. (7) Fresh exact-head preview, authenticated browser acceptance and independent review are separately recorded before release. |
+| Dependencies | Existing video-generation readiness resolver and authenticated Supabase server client |
+| Conflict key | `src/app/api/videos/generate/route.js + src/lib/creative/video-generation-readiness.mjs + src/lib/creative/video-generation-readiness.test.mjs` |
+| Status | Implemented; exact-head CI/build passed; preview and authenticated acceptance pending |
+| Branch / PR / commit | [PR #810](https://github.com/abhishekpsalimath-hue/Aahana.ai/pull/810) / `feat/video-generation-readiness-endpoint-20261223` / exact head `d98926b7bf4edca50196a98f53a1bba0bd416292`. |
+| CI/build evidence | Exact-head workflows 51140479804 (Aahana interactive experience lab checks) and 51140477891 (Aahana creative generation checks) both completed successfully on `d98926b7bf4edca50196a98f53a1bba0bd416292`. |
+| Preview evidence | No READY preview for this exact head; Vercel deployment quota remains a blocker. |
+| Browser/device evidence | Authenticated desktop and Android/mobile status-endpoint acceptance not supplied. |
+| Production status | Not released; no provider calls, paid inference, feature-flag activation or production configuration changes were made. |
+| Blocker | Fresh exact-head preview, independent review and authenticated status endpoint acceptance. |
+| Next action | Verify the 401 and authenticated whitelist response in a fresh preview without invoking the provider; keep entitlement and real-output state unverified until actual approved end-to-end evidence exists. |
 
 ### Aahana Flow — canonical approval workflow UUID validation
 
@@ -378,7 +399,7 @@ Statuses are separate evidence stages: proposed, assigned, implemented, CI-teste
 ## 10. Current accounting
 
 - Target assignments: 15,000.
-- Grounded records instantiated in this successor file: 16 (4 P1 UI & Universe Design; 1 other Experience & Visual Engineering; 2 Student Mode; 4 Core Intelligence; 2 Flow; 3 Shield).
-- Remaining assignments: 14,984 not yet grounded/instantiated; do not represent this as a complete task ledger.
+- Grounded records instantiated in this successor file: 17 (4 P1 UI & Universe Design; 1 other Experience & Visual Engineering; 2 Student Mode; 5 Core Intelligence; 2 Flow; 3 Shield).
+- Remaining assignments: 14,983 not yet grounded/instantiated; do not represent this as a complete task ledger.
 - Implemented / CI-tested / preview-verified / browser-device-verified / production-released: track per record only; no aggregate completion is inferred from this inception checkpoint.
 - Historical 500 and prior 1,500 programmes remain preserved and are not re-counted as new assignments.
