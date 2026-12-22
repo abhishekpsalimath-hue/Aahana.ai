@@ -245,7 +245,7 @@ export function canTransitionOrchestrationTask({ state, actionScope, event, owne
   const transitions = {
     queued: new Set(["claim", "block", "fail", "cancel"]),
     claimed: new Set(["checkpoint", "request-owner-review", "complete", "fail", "release", "cancel"]),
-    checkpointed: new Set(["claim", "request-owner-review", "complete", "fail", "release", "cancel"]),
+    checkpointed: new Set(["claim", "request-owner-review", "block", "cancel"]),
     "awaiting-owner-review": new Set(["approve", "reject", "complete", "fail", "cancel"]),
     blocked: new Set(["queue", "fail", "cancel"]),
     failed: new Set(["queue", "cancel"]),
@@ -309,7 +309,7 @@ export function validateOrchestrationTaskRecord(inputRecord) {
   if (record.state === "claimed" && !lease) throw new Error("Claimed tasks require a lease.");
   if (record.state === "claimed" && record.attempt < 1) throw new Error("Claimed tasks must have at least one attempt.");
   if (lease && lease.expiresAt <= updatedAt) throw new RangeError("A task lease must expire after the latest task update.");
-  if (!["claimed", "checkpointed"].includes(record.state) && lease) throw new Error("Only claimed or actively checkpointed tasks may hold an active lease.");
+  if (record.state !== "claimed" && lease) throw new Error("Only claimed tasks may hold an active lease.");
 
   const checkpointInputs = snapshotDenseArray(record.checkpoints, "checkpoints", 100);
   const checkpointIds = new Set();
