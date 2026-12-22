@@ -180,8 +180,7 @@ export function createOrchestrationTaskRepository(adapter) {
       const current = normalizeVersionedRecord(currentRaw, ownerId, taskId);
       if (current.revision !== expectedRevision) return Object.freeze({ status: "conflict", record: current });
       const workerOwnedEvents = new Set(["checkpoint", "request-owner-review", "complete", "fail", "release"]);
-      const leaseBoundWorkerTransition = workerOwnedEvents.has(event) &&
-        ["claimed", "checkpointed"].includes(current.task.state);
+      const leaseBoundWorkerTransition = workerOwnedEvents.has(event) && current.task.state === "claimed";
       if (leaseBoundWorkerTransition) {
         if (typeof claimToken !== "string" || claimToken.length < 16 || claimToken.length > 256 ||
             !current.task.lease || current.task.lease.claimToken !== claimToken ||
@@ -218,7 +217,7 @@ export function createOrchestrationTaskRepository(adapter) {
           throw new TypeError("A checkpoint evidence object is required.");
         }
         next.state = "checkpointed";
-        // Keep the active lease through completion/review; the atomic CAS fences it.
+        next.lease = null;
         next.checkpoints = [...current.task.checkpoints, {
           checkpointId: checkpoint.checkpointId,
           summary: checkpoint.summary,
@@ -237,8 +236,17 @@ export function createOrchestrationTaskRepository(adapter) {
         };
         if (event === "reject") next.state = "blocked";
       } else if (event === "complete") {
+        if (!checkpoint || typeof checkpoint !== "object" || Array.isArray(checkpoint)) {
+          throw new TypeError("Completion requires verified checkpoint evidence.");
+        }
         next.state = "completed";
         next.lease = null;
+        next.checkpoints = [...current.task.checkpoints, {
+          checkpointId: checkpoint.checkpointId,
+          summary: checkpoint.summary,
+          evidenceRef: checkpoint.evidenceRef,
+          at: now,
+        }];
         if (taskResult !== null) next.result = taskResult;
       } else if (event === "fail") {
         next.state = "failed";
@@ -260,6 +268,7 @@ export function createOrchestrationTaskRepository(adapter) {
 
       if (taskResult !== null && event !== "complete") throw new Error("Task results may only be persisted with completion.");
       if (event === "complete" && taskResult === null) throw new Error("A verified task result is required before completion.");
+      if (checkpoint !== null && !["checkpoint", "complete"].includes(event)) throw new Error("Checkpoint evidence may only be persisted with checkpoint or completion.");
       const validatedNext = validateOrchestrationTaskRecord(next);
       if (validatedNext.ownerId !== current.task.ownerId ||
           validatedNext.taskId !== current.task.taskId ||
