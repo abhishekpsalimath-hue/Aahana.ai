@@ -10,8 +10,18 @@ function exactObject(value, allowedKeys, name) {
   if (!value || typeof value !== "object" || Array.isArray(value)) {
     throw new TypeError(name + " must be an object.");
   }
-  if (Object.keys(value).some((key) => !allowedKeys.includes(key))) {
-    throw new TypeError(name + " contains unsupported fields.");
+  const prototype = Object.getPrototypeOf(value);
+  if (prototype !== Object.prototype && prototype !== null) {
+    throw new TypeError(name + " must be a plain data object.");
+  }
+  for (const key of Reflect.ownKeys(value)) {
+    if (typeof key !== "string" || !allowedKeys.includes(key)) {
+      throw new TypeError(name + " contains unsupported fields.");
+    }
+    const descriptor = Object.getOwnPropertyDescriptor(value, key);
+    if (!descriptor || !descriptor.enumerable || !Object.hasOwn(descriptor, "value")) {
+      throw new TypeError(name + " must not contain accessors or hidden fields.");
+    }
   }
 }
 
