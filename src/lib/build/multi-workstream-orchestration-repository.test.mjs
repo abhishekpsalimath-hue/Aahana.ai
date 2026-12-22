@@ -85,7 +85,7 @@ function makeAdapter() {
         state: "claimed",
         attempt: current.task.attempt + 1,
         updatedAt: now,
-        lease: { workerId, claimToken: "opaque-claim-token", expiresAt: leaseExpiresAt },
+        lease: { workerId, claimToken: workerId + "-opaque-claim-token-" + (current.revision + 1), expiresAt: leaseExpiresAt },
       };
       const record = { revision: current.revision + 1, task: next };
       rows.set(index, record);
@@ -377,6 +377,35 @@ test("recovers expired leases atomically and fences stale workers by revision", 
   });
   assert.equal(reclaimed.task.attempt, 2);
   assert.equal(reclaimed.task.lease.workerId, "worker-2");
+});
+
+test("recovers an expired checkpoint lease and fences the previous worker after reclaim", async () => {
+  const repository = createOrchestrationTaskRepository(makeAdapter());
+  await repository.enqueue(makeTask({ actionScope: "read-only" }));
+  const first = await repository.claimNext({
+    ownerId: "owner-1", workerId: "worker-1", workstream: "core-assistant",
+    now: 110, leaseExpiresAt: 150,
+  });
+  const checkpointed = await repository.transition({
+    ownerId: "owner-1", taskId: "task-1", expectedRevision: first.revision,
+    claimToken: first.task.lease.claimToken, event: "checkpoint", now: 120,
+    checkpoint: { checkpointId: "lease-cp", summary: "Partial work verified", evidenceRef: "ci://run/lease" },
+  });
+  assert.ok(checkpointed.record.task.lease);
+  const recovered = await repository.recoverExpiredLeases({ ownerId: "owner-1", now: 150 });
+  assert.equal(recovered.length, 1);
+  assert.equal(recovered[0].task.state, "checkpointed");
+  assert.equal(recovered[0].task.lease, null);
+  const second = await repository.claimNext({
+    ownerId: "owner-1", workerId: "worker-2", workstream: "core-assistant",
+    now: 160, leaseExpiresAt: 250,
+  });
+  assert.notEqual(second.task.lease.claimToken, first.task.lease.claimToken);
+  await assert.rejects(repository.transition({
+    ownerId: "owner-1", taskId: "task-1", expectedRevision: second.revision,
+    claimToken: first.task.lease.claimToken, event: "complete", now: 170,
+    result: { verified: true, summary: "Stale worker must not complete." },
+  }), /current unexpired claim token/);
 });
 
 test("marks a task failed when its final allowed lease expires", async () => {
