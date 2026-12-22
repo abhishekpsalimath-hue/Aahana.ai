@@ -16,6 +16,7 @@ on:
       - fix/build-preview-oidc-runtime-detection
       - integration/creative-continuity-mainline
       - integration/universe-starfield-motion-reduced-motion-20261211
+      - fix/bii-lease-fencing-current-base-20261222
       - fix/core-knowledge-intelligence-mainline
     paths:
       - "src/app/experience-lab/**"
