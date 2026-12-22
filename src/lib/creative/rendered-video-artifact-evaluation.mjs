@@ -66,17 +66,30 @@ export async function evaluateRenderedVideoArtifact({ frames, inspectTransition 
   }
   if (typeof inspectTransition !== "function") throw new TypeError("A rendered-frame visual inspector is required.");
   frames.forEach(validateFrame);
-  for (let index = 1; index < frames.length; index++) {
-    if (frames[index].timestampMs <= frames[index - 1].timestampMs) {
+  // Snapshot caller-owned buffers before the first await so later mutation cannot
+  // change which bytes are inspected or invalidate the recorded byte evidence.
+  const stableFrames = frames.map((frame) => Object.freeze({
+    timestampMs: frame.timestampMs,
+    mimeType: frame.mimeType,
+    bytes: new Uint8Array(frame.bytes),
+  }));
+  for (let index = 1; index < stableFrames.length; index++) {
+    if (stableFrames[index].timestampMs <= stableFrames[index - 1].timestampMs) {
       throw new RangeError("Rendered frame timestamps must be strictly increasing.");
     }
   }
 
   const transitions = [];
-  for (let index = 1; index < frames.length; index++) {
-    const previous = frames[index - 1];
-    const current = frames[index];
-    const assessment = await inspectTransition({ previous, current, transitionIndex: index - 1 });
+  for (let index = 1; index < stableFrames.length; index++) {
+    const previous = stableFrames[index - 1];
+    const current = stableFrames[index];
+    // Give the inspector isolated copies; a buggy or hostile adapter cannot mutate
+    // the canonical snapshot used by later transitions or evidence accounting.
+    const assessment = await inspectTransition({
+      previous: { ...previous, bytes: previous.bytes.slice() },
+      current: { ...current, bytes: current.bytes.slice() },
+      transitionIndex: index - 1,
+    });
     const hardFailureTags = validateAssessment(assessment, index);
     transitions.push(Object.freeze({
       fromMs: previous.timestampMs,
@@ -99,9 +112,9 @@ export async function evaluateRenderedVideoArtifact({ frames, inspectTransition 
     transitions: Object.freeze(transitions),
     hardFailureTags,
     evidence: Object.freeze({
-      inspectedFrameCount: frames.length,
+      inspectedFrameCount: stableFrames.length,
       inspectedTransitionCount: transitions.length,
-      inspectedFrameBytes: frames.reduce((sum, frame) => sum + frame.bytes.byteLength, 0),
+      inspectedFrameBytes: stableFrames.reduce((sum, frame) => sum + frame.bytes.byteLength, 0),
     }),
     scope: "rendered-frame visual assessment; does not infer continuity from shot metadata",
   });
