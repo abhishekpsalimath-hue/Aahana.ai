@@ -40,22 +40,34 @@ export async function runAahanaWorkerCycle({
   repository,
   ownerId,
   workerId,
-  now = Date.now(),
+  now,
+  clock,
   leaseDurationMs = 60_000,
 } = {}) {
+  let logicalNow = now;
+  const readClock = typeof clock === "function"
+    ? clock
+    : () => {
+      if (logicalNow !== undefined) {
+        logicalNow += 1;
+        return logicalNow;
+      }
+      return Date.now();
+    };
+  const claimNow = now ?? readClock();
   if (!repository || typeof repository.claimNext !== "function" || typeof repository.transition !== "function") {
     throw new TypeError("A server-side orchestration repository is required.");
   }
   requiredId(ownerId, "Owner id");
   requiredId(workerId, "Worker id");
-  if (!Number.isSafeInteger(now) || now < 0) throw new RangeError("now must be a non-negative integer timestamp.");
+  if (!Number.isSafeInteger(claimNow) || claimNow < 0) throw new RangeError("now must be a non-negative integer timestamp.");
   if (!Number.isSafeInteger(leaseDurationMs) || leaseDurationMs < 5_000 || leaseDurationMs > MAX_LEASE_MS) {
     throw new RangeError("Worker lease duration must be between 5 seconds and 5 minutes.");
   }
 
   const claimed = await repository.claimNext({
-    ownerId, workerId, workstream: "autonomous-agent", now,
-    leaseExpiresAt: now + leaseDurationMs,
+    ownerId, workerId, workstream: "autonomous-agent", now: claimNow,
+    leaseExpiresAt: claimNow + leaseDurationMs,
   });
   if (!claimed) return Object.freeze({ status: "idle", claimed: false, executed: false });
 
@@ -66,7 +78,7 @@ export async function runAahanaWorkerCycle({
       typeof task.taskId !== "string" || !/^[A-Za-z0-9][A-Za-z0-9._:-]{0,99}$/.test(task.taskId) ||
       typeof task.lease?.claimToken !== "string" || task.lease.claimToken.length < 16 ||
       task.lease.claimToken.length > 256 ||
-      !Number.isSafeInteger(task.lease.expiresAt) || task.lease.expiresAt <= now ||
+      !Number.isSafeInteger(task.lease.expiresAt) || task.lease.expiresAt <= claimNow ||
       !Number.isSafeInteger(claimed.revision) || claimed.revision < 1) {
     throw new Error("Claimed task failed owner, workstream, revision or live-lease verification.");
   }
@@ -88,7 +100,7 @@ export async function runAahanaWorkerCycle({
   }
 
   let failureRevision = claimed.revision;
-  let failureAt = now + 1;
+  let failureAt = claimNow + 1;
   try {
     const handlerInput = handlerId === "agent.daily-backlog.prepare"
       ? { date: new Date(now).toISOString().slice(0, 10), now }
@@ -97,6 +109,11 @@ export async function runAahanaWorkerCycle({
     if (!verifyAahanaTaskHandlerOutput({ handlerId, output })) {
       throw new Error("Task handler output failed its registered verification contract.");
     }
+    const checkpointAt = readClock();
+    if (!Number.isSafeInteger(checkpointAt) || checkpointAt < claimNow ||
+        checkpointAt >= task.lease.expiresAt) {
+      throw new Error("Worker lease expired before checkpoint; task recovery is required.");
+    }
     const checkpoint = {
       checkpointId: (workerId + ":" + task.taskId + ":" + claimed.revision).slice(0, 100),
       summary: "Verified read-only handler " + handlerId,
@@ -104,14 +121,18 @@ export async function runAahanaWorkerCycle({
     };
     const checkpointed = await repository.transition({
       ownerId, taskId: task.taskId, expectedRevision: claimed.revision,
-      event: "checkpoint", checkpoint, now: now + 1,
+      event: "checkpoint", checkpoint, now: checkpointAt,
     });
     if (checkpointed.status !== "updated") throw new Error("Worker checkpoint revision conflict.");
     failureRevision = checkpointed.record.revision;
-    failureAt = now + 3;
+    const completionAt = readClock();
+    if (!Number.isSafeInteger(completionAt) || completionAt < checkpointAt) {
+      throw new Error("Worker clock moved backwards after checkpoint.");
+    }
+    failureAt = completionAt + 1;
     const completed = await repository.transition({
       ownerId, taskId: task.taskId, expectedRevision: checkpointed.record.revision,
-      event: "complete", now: now + 2, result: output,
+      event: "complete", now: completionAt, result: output,
     });
     if (completed.status !== "updated") throw new Error("Worker completion revision conflict.");
     return Object.freeze({
