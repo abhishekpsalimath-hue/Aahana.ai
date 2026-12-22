@@ -17,6 +17,10 @@ export function getVideoGenerationReadiness(env = {}) {
   if (!featureFlagEnabled) blockers.push("video_feature_disabled");
   if (!providerConfigured) blockers.push("video_provider_unavailable");
   if (!credentialsConfigured) blockers.push("video_provider_not_configured");
+  // These are release-readiness blockers, not configuration blockers. Keep
+  // them visible until a paid provider check and a playable artifact are proven.
+  blockers.push("video_provider_entitlement_not_verified");
+  blockers.push("video_real_output_not_verified");
 
   let code = "video_ready";
   let message = "Video generation is configured. Provider entitlement and a real playable output have not been verified.";
