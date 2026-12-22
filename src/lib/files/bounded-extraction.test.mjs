@@ -94,3 +94,20 @@ test("removes an unpaired low surrogate after otherwise valid text", () => {
   assert.equal(output.length, 1);
   assert.equal(output.truncated, true);
 });
+
+test("removes unpaired high surrogates inside accepted text", () => {
+  const output = createBoundedTextCollector(3);
+  assert.equal(output.append("a\uD800b"), false);
+  assert.equal(output.text, "ab");
+  assert.equal(output.length, 2);
+  assert.equal(output.totalCharacters, 3);
+  assert.equal(output.truncated, true);
+});
+
+test("preserves valid surrogate pairs beside malformed surrogate code units", () => {
+  const output = createBoundedTextCollector(5);
+  assert.equal(output.append("a\uD800😀\uDC00b"), false);
+  assert.equal(output.text, "a😀b");
+  assert.equal(output.length, 4);
+  assert.equal(output.truncated, true);
+});
