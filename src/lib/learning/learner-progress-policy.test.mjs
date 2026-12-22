@@ -70,3 +70,17 @@ test("returns immutable normalized outcomes without retaining input objects", ()
   assert.notEqual(outcomes[0], source);
   assert.equal(Object.hasOwn(outcomes[0], "freeText"), false);
 });
+
+test("rejects proxies whose reflection traps throw without propagating the trap error", () => {
+  const throwingArray = new Proxy(
+    [{ conceptId: "math.fractions", correct: true }],
+    { getPrototypeOf() { throw new Error("untrusted array proxy"); } },
+  );
+  assert.equal(validateLearningOutcomes(throwingArray), null);
+
+  const throwingRecord = new Proxy(
+    { conceptId: "math.fractions", correct: true },
+    { ownKeys() { throw new Error("untrusted record proxy"); } },
+  );
+  assert.equal(validateLearningOutcomes([throwingRecord]), null);
+});
