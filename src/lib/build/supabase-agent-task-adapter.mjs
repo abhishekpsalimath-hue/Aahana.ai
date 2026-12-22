@@ -115,10 +115,15 @@ export function createSupabaseAgentTaskAdapter({ client, verifyOwnerDecision } =
         p_owner_user_id: input.ownerId,
         p_task_id: input.taskId,
         p_expected_revision: input.expectedRevision,
-        p_claim_token: input.claimToken,
-        p_now: new Date(input.now).toISOString(),
         p_next_record: input.nextRecord,
-        p_audit_event: input.auditEvent,
+        // The deployed RPC reads the fencing token and epoch-ms timestamp from
+        // its audit payload, validates them inside the row-locking UPDATE, and
+        // strips claimToken before persisting the audit details.
+        p_audit_event: {
+          ...input.auditEvent,
+          claimToken: input.claimToken,
+          occurredAt: String(input.now),
+        },
       }), "compare-and-swap RPC");
       if (typeof data.updated !== "boolean") throw new TypeError("compare-and-swap RPC must return updated.");
       return {
