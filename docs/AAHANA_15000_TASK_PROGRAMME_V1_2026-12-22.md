@@ -47,13 +47,13 @@ Statuses are separate evidence stages: proposed, assigned, implemented, CI-teste
 | Acceptance criteria | (1) `/universe-lab` mounts the existing UniverseLab component and does not redirect away. (2) Desktop workspace navigation exposes Universe. (3) Compact/mobile workspace navigation exposes Universe. (4) Student Mode route and protected structure remain unchanged. (5) Exact-head route regression test, full test suite and production build pass. (6) Fresh preview SHA matches the tested head. (7) Authenticated desktop and Android/mobile acceptance verifies navigation, deep link and return to Assistant without losing session. (8) Independent review and release gates pass before production promotion. |
 | Dependencies | Existing UniverseLab implementation and authenticated Assistant workspace |
 | Conflict key | `src/app/universe-lab/page.jsx + src/app/assistant-workspace.jsx` |
-| Status | preview-verified |
-| Branch / PR / commit | `feat/universe-soul-360-entry` / [PR #796](https://github.com/abhishekpsalimath-hue/Aahana.ai/pull/796) / original previewed head `8bf57db5b7690c0764c546b5c977fb07ac6fe0e6`; route regression test subsequently added at `c0c798f6f7f7dbb5470b2e405ee895913b59024e` and requires a new exact-head validation cycle |
-| CI/build evidence | Original head: workflows 51124391417, 51124391240, 51124391214 all succeeded. New test commit is not yet validated; do not inherit original-head CI as proof for the new head. |
-| Preview evidence | Original head: deployment `dpl_3KmiKupXkjDS8NdPCy7tL8QAgPT4`, READY, exact SHA `8bf57db5b7690c0764c546b5c977fb07ac6fe0e6`. New test commit has no matching preview verified yet. |
+| Status | CI-tested |
+| Branch / PR / commit | `feat/universe-soul-360-entry` / [PR #796](https://github.com/abhishekpsalimath-hue/Aahana.ai/pull/796) / current exact head `c0c798f6f7f7dbb5470b2e405ee895913b59024e`; route regression test added in this commit |
+| CI/build evidence | Current exact head: workflows 51126779215 (full test suite/build), 51126779093 (private image-upscale + app tests/build), 51126779186 (interactive experience lab + app tests/build) all succeeded. Commit check-run 157886562497 confirms `c0c798f6f7f7dbb5470b2e405ee895913b59024e`. |
+| Preview evidence | Deployment `dpl_3KmiKupXkjDS8NdPCy7tL8QAgPT4` is READY for prior SHA `8bf57db5b7690c0764c546b5c977fb07ac6fe0e6`; it does not match current head `c0c798f6f7f7dbb5470b2e405ee895913b59024e`. No fresh exact-head preview found at checkpoint. |
 | Browser/device evidence | Not supplied; authenticated desktop and Android/mobile acceptance outstanding |
 | Production status | Not released; production remains on main `89f7c4419ad531bb91e70c65b220a408fc8552d8` |
-| Blocker | Independent review, new exact-head CI/build and preview, authenticated desktop/Android acceptance, full visual/performance/accessibility review |
+| Blocker | Independent review, fresh exact-head preview, authenticated desktop/Android acceptance, full visual/performance/accessibility review |
 | Next action | Validate the new test commit; refresh preview; obtain independent review and authenticated device evidence. |
 
 ## 5. Protected invariants and release safety
