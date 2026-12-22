@@ -70,6 +70,11 @@ test("a pending grant can be cancelled only by a tenant-bound cancellation reque
     cancelledAt: "2026-12-10T01:00:00.000Z",
   });
   assert.equal(wrongTenant.ok, false);
+  const wrongRequester = transitionIntegrationGrant(pending, "cancel", {
+    tenantId: "tenant-a", requestedBy: "different-owner",
+    cancelledAt: "2026-12-10T01:00:00.000Z",
+  });
+  assert.equal(wrongRequester.ok, false);
   const cancelled = transitionIntegrationGrant(pending, "cancel", {
     tenantId: "tenant-a", requestedBy: "owner-1",
     cancelledAt: "2026-12-10T01:00:00.000Z",
