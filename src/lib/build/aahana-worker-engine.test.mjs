@@ -35,11 +35,8 @@ function fakeRepository(record = claimedTask()) {
     async transition(input) {
       transitions.push(input);
       const revision = input.expectedRevision + 1;
-      if (input.event === "checkpoint") {
-        return { status: "updated", record: { revision, task: { ...record.task, state: "checkpointed", lease: null, updatedAt: input.now, checkpoints: [input.checkpoint] } } };
-      }
       if (input.event === "complete") {
-        return { status: "updated", record: { revision, task: { ...record.task, state: "completed", lease: null, updatedAt: input.now, checkpoints: [{ checkpointId: "c1", summary: "verified", evidenceRef: "test://aahana/worker", at: input.now - 1 }] } } };
+        return { status: "updated", record: { revision, task: { ...record.task, state: "completed", lease: null, updatedAt: input.now, checkpoints: [input.checkpoint], result: input.result } } };
       }
       if (input.event === "release") return { status: "updated", record: { revision, task: { ...record.task, state: "queued", lease: null, updatedAt: input.now } } };
       if (input.event === "fail") return { status: "updated", record: { revision, task: { ...record.task, state: "failed", lease: null, updatedAt: input.now } } };
@@ -104,7 +101,7 @@ test("worker failure after checkpoint uses the checkpoint revision when releasin
   );
   const failure = repository.transitions.find((item) => item.event === "fail");
   assert.equal(failure.expectedRevision, 1);
-  assert.equal(failure.now, 103);
+  assert.equal(failure.now, 102);
 });
 
 test("worker rejects claimed records with expired or malformed lease evidence", async () => {
