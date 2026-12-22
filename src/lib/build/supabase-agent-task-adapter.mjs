@@ -115,6 +115,8 @@ export function createSupabaseAgentTaskAdapter({ client, verifyOwnerDecision } =
         p_owner_user_id: input.ownerId,
         p_task_id: input.taskId,
         p_expected_revision: input.expectedRevision,
+        p_claim_token: input.claimToken,
+        p_now: new Date(input.now).toISOString(),
         p_next_record: input.nextRecord,
         p_audit_event: input.auditEvent,
       }), "compare-and-swap RPC");
