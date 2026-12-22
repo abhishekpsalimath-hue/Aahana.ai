@@ -174,3 +174,29 @@ This checkpoint refreshes exact-head evidence for active candidates. It does not
 - The five allocations remain 450 / 525 / 150 / 225 / 150 = exactly 1,500 authorized slots, not 1,500 instantiated records.
 - The historical 500 stable IDs remain immutable. The charter's structural audit of 500 unique historical IDs is not yet a full scope-to-five-programme mapping or independent evidence revalidation.
 - CI-tested and preview-verified statuses above refer to PR candidates only; none is browser/device-verified or production-released by this checkpoint.
+
+
+## 13. Release evidence checkpoint — 2026-12-22 (follow-up)
+
+This append-only checkpoint records refreshed exact-head CI and preview lookups. It does not instantiate successor task IDs, certify independent review, or advance any candidate to production.
+
+| PR | Scope | Exact head | Exact-head GitHub Actions | Exact-head Vercel preview | Next gate |
+|---|---|---|---|---|---|
+| #693 | Bii bee companion and isolated worker/plan foundation | `953677a425f4daa6cb43b3f3624c3384765faa6a` | Four passed: Interactive Experience Lab `50970179378`; Private Image Upscale `50970179259`; Autonomous Self-Development `50970179262`; Creative Generation `50970179236`. | No deployment returned for this exact SHA. | Founder bee visual approval, authenticated desktop/mobile QA, independent review and real lifecycle integration remain open. Worker activation remains disabled. |
+| #766 | Fail-closed video delivery readiness reporting | `f10b7d996bf4fda20f39ede2c4acfed9fedfcbc6` | Interactive Experience Lab `50968637603` and Creative Generation `50968637550` passed. | No deployment returned for this exact SHA. | Production durable adapter and playable output are not verified; preview and review remain open. |
+| #767 | MP4 ISO-BMFF file-type header validation before persistence | `e506f40fd7c337bc8e560b23536cc5f90dd51b78` | Creative Generation `50969849665` and Interactive Experience Lab `50969849604` passed. | No deployment returned for this exact SHA. | Header validation is not full media decoding/safety certification; preview and review remain open. |
+| #768 | Bii plan dependency identifier validation | `e6d559056686dfc57258cac880571d4ee774ebd7` | Four passed: Autonomous Self-Development `50969875786`; Private Image Upscale `50969875664`; Creative Generation `50969875767`; Interactive Experience Lab `50969875691`. | No deployment returned for this exact SHA. | Preview, independent review and authenticated acceptance remain open. |
+| #765 | PNG/JPEG/WebP artifact signature validation | `e2be9e43dbce5585cd12aaabbcb3688f070b21ff` | Image Artifact Benchmark `50967876728`; Creative Generation `50967876775`; Interactive Experience Lab `50967876667` passed. | No deployment returned for this exact SHA. | Signature checks are not full decoding/perceptual quality; preview and review remain open. |
+| #764 | Exact video-job persistence acknowledgement contract | `d75800735aabc612a6acc7cbd6b4a080ddf98c33` | Interactive Experience Lab `50965573052` and Creative Generation `50965573041` passed. | No deployment returned for this exact SHA. | Repository contract only; production durable queue integration remains unverified. |
+| #760 | UTF-16 surrogate sanitization at extraction boundary | `9cc0f340208e26db5f7e5cafcf6221ba0fbb155e` | Interactive Experience Lab `50964536883` passed, including tests and production build. | No deployment returned for this exact SHA. | Independent review, preview and authenticated Files acceptance remain open. |
+| #753 | Student learning-progress plain-data boundary | `b843205feccf84a844428d73c6b1e0a18ebb8bb7` | Student learning-progress workflow `50963934430` passed. | `dpl_9URoaEbJ1YEeXZZjh3vv8PFSwFas`, READY, exact SHA match. | Authenticated learner/browser/device acceptance remains open; Student Mode structure is protected. |
+| #751 | Excel worksheet coordinate bounds | `b5f1a9faaa35fcd00c387e3355e4948d3d1d4d2e` | Interactive Experience Lab `50877930084` passed. | `dpl_CCimPa7qbbHdPFLjhFF1pWMoU54X`, READY, exact SHA match. | Independent review and authenticated spreadsheet acceptance remain open. |
+
+### Evidence and assignment boundaries
+
+- The Vercel deployment lookup returned zero deployments for the exact heads of #693, #760, #764, #765, #766, #767 and #768. Older previews are not substituted for current-head evidence.
+- #751 and #753 have READY previews whose recorded Git commit SHA matches the listed exact head.
+- The charter PR #741 remains a documentation-only candidate; its current head has no pull-request workflow runs returned in the lookup. No CI pass is inferred from that absence.
+- All listed PRs remain candidates, not production releases. No merge, production alias promotion, paid provider call, production data/security change, or autonomous worker activation is claimed.
+- These evidence rows must be mapped to existing grounded successor task records during the full audit. They do not create task IDs or count as additional tasks by themselves.
+- The five allocations remain authorized at 450 / 525 / 150 / 225 / 150. The 1,500 unique, fully grounded successor records and historical 500-to-five-programme mapping are still incomplete.
