@@ -198,3 +198,72 @@ test("inspector mutation cannot alter the next transition's canonical frame byte
   assert.deepEqual(observed, [[1, 2], [2, 3]]);
   assert.equal(result.evidence.inspectedFrameBytes, 30);
 });
+
+
+test("rejects accessor-backed visual assessments without invoking getters", async () => {
+  let getterCalls = 0;
+  const assessment = { ...good };
+  Object.defineProperty(assessment, "cameraAxis", {
+    enumerable: true,
+    get() { getterCalls += 1; return 5; },
+  });
+  await assert.rejects(evaluateRenderedVideoArtifact({
+    frames: [frame(0, 1), frame(100, 2)],
+    inspectTransition: async () => assessment,
+  }), /plain, structured visual assessment/);
+  assert.equal(getterCalls, 0);
+
+  const tags = [];
+  Object.defineProperty(tags, "0", {
+    enumerable: true,
+    configurable: true,
+    get() { getterCalls += 1; return "identity-jump"; },
+  });
+  tags.length = 1;
+  await assert.rejects(evaluateRenderedVideoArtifact({
+    frames: [frame(0, 1), frame(100, 2)],
+    inspectTransition: async () => ({ ...good, hardFailureTags: tags }),
+  }), /plain, structured visual assessment/);
+  assert.equal(getterCalls, 0);
+});
+
+test("rejects proxy-backed visual assessments without invoking proxy traps", async () => {
+  let trapCalls = 0;
+  const proxy = new Proxy({ ...good }, {
+    getPrototypeOf() { trapCalls += 1; return Object.prototype; },
+    ownKeys(target) { trapCalls += 1; return Reflect.ownKeys(target); },
+    getOwnPropertyDescriptor(target, key) {
+      trapCalls += 1;
+      return Reflect.getOwnPropertyDescriptor(target, key);
+    },
+  });
+  await assert.rejects(evaluateRenderedVideoArtifact({
+    frames: [frame(0, 1), frame(100, 2)],
+    inspectTransition: async () => proxy,
+  }), /plain, structured visual assessment/);
+  assert.equal(trapCalls, 0);
+
+  let tagTrapCalls = 0;
+  const proxyTags = new Proxy(["identity-jump"], {
+    getPrototypeOf() { tagTrapCalls += 1; return Array.prototype; },
+    ownKeys(target) { tagTrapCalls += 1; return Reflect.ownKeys(target); },
+  });
+  await assert.rejects(evaluateRenderedVideoArtifact({
+    frames: [frame(0, 1), frame(100, 2)],
+    inspectTransition: async () => ({ ...good, hardFailureTags: proxyTags }),
+  }), /plain, structured visual assessment/);
+  assert.equal(tagTrapCalls, 0);
+});
+
+test("rejects oversized and sparse hard-failure tag arrays", async () => {
+  const sparse = [];
+  sparse.length = 1;
+  await assert.rejects(evaluateRenderedVideoArtifact({
+    frames: [frame(0, 1), frame(100, 2)],
+    inspectTransition: async () => ({ ...good, hardFailureTags: sparse }),
+  }), /plain, structured visual assessment/);
+  await assert.rejects(evaluateRenderedVideoArtifact({
+    frames: [frame(0, 1), frame(100, 2)],
+    inspectTransition: async () => ({ ...good, hardFailureTags: Array(33).fill("identity-jump") }),
+  }), /plain, structured visual assessment/);
+});
