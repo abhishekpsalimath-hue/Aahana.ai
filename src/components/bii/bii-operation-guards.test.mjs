@@ -188,16 +188,16 @@ test("agent plan validator rejects accessors, inherited records and sparse array
   assert.equal(getterCalled, false);
 });
 
-test("agent plan validator snapshots proxy-backed data without invoking get traps", () => {
+test("agent plan validator rejects proxy-backed records without invoking get traps", () => {
   const proxyGet = (target) => new Proxy(target, {
     get() { throw new Error("untrusted get trap must not run"); },
   });
   const plan = validPlan();
-  assert.doesNotThrow(() => assert.equal(validateBiiAgentPlan(proxyGet(plan)).ok, true));
+  assert.doesNotThrow(() => assert.equal(validateBiiAgentPlan(proxyGet(plan)).ok, false));
 
   const stepPlan = validPlan();
   stepPlan.steps[0] = proxyGet(stepPlan.steps[0]);
-  assert.doesNotThrow(() => assert.equal(validateBiiAgentPlan(stepPlan).ok, true));
+  assert.doesNotThrow(() => assert.equal(validateBiiAgentPlan(stepPlan).ok, false));
 
   const approvalStep = proxyGet({ capability: "external_message", risk: "external_side_effect" });
   assert.doesNotThrow(() => assert.equal(isBiiAgentStepApprovalRequired(approvalStep), true));
@@ -241,7 +241,7 @@ test("agent plan validator fails closed on hostile proxies without leaking proxy
 });
 
 
-test("agent plan validator contains stateful proxy traps after initial record inspection", () => {
+test("agent plan validator rejects stateful proxy traps before relying on their data", () => {
   const statefulOwnKeys = (target) => {
     let calls = 0;
     return new Proxy(target, {
@@ -255,12 +255,12 @@ test("agent plan validator contains stateful proxy traps after initial record in
 
   const rootPlan = statefulOwnKeys(validPlan());
   assert.doesNotThrow(() => {
-    assert.equal(validateBiiAgentPlan(rootPlan).ok, true);
+    assert.equal(validateBiiAgentPlan(rootPlan).ok, false);
   });
 
   const nestedPlan = validPlan();
   nestedPlan.steps[0] = statefulOwnKeys(nestedPlan.steps[0]);
   assert.doesNotThrow(() => {
-    assert.equal(validateBiiAgentPlan(nestedPlan).ok, true);
+    assert.equal(validateBiiAgentPlan(nestedPlan).ok, false);
   });
 });
