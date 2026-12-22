@@ -27,12 +27,103 @@ function boundedEvidenceRef(value, field) {
 }
 const freeze = (value) => Object.freeze(value);
 
+function snapshotDataRecord(value, allowedKeys, field) {
+  let prototype;
+  let keys;
+  try {
+    if (!value || typeof value !== "object" || Array.isArray(value)) throw new TypeError(field + " must be an object.");
+    prototype = Object.getPrototypeOf(value);
+    keys = Reflect.ownKeys(value);
+  } catch (error) {
+    if (error instanceof TypeError && /must be an object/.test(error.message)) throw error;
+    throw new TypeError(field + " could not be safely inspected.");
+  }
+  if (prototype !== Object.prototype && prototype !== null) throw new TypeError(field + " must be a plain data object.");
+  const snapshot = Object.create(null);
+  for (const key of keys) {
+    if (typeof key !== "string" || !allowedKeys.includes(key)) throw new TypeError(field + " contains unsupported fields.");
+    let descriptor;
+    try { descriptor = Object.getOwnPropertyDescriptor(value, key); }
+    catch { throw new TypeError(field + " could not be safely inspected."); }
+    if (!descriptor || !descriptor.enumerable || !Object.hasOwn(descriptor, "value")) {
+      throw new TypeError(field + " must not contain accessors or hidden fields.");
+    }
+    snapshot[key] = descriptor.value;
+  }
+  return snapshot;
+}
+
+function snapshotDenseArray(value, field, maxLength = 100) {
+  let prototype;
+  let keys;
+  let length;
+  try {
+    if (!Array.isArray(value)) throw new TypeError(field + " must be an array.");
+    prototype = Object.getPrototypeOf(value);
+    keys = Reflect.ownKeys(value);
+    const descriptor = Object.getOwnPropertyDescriptor(value, "length");
+    length = descriptor?.value;
+  } catch (error) {
+    if (error instanceof TypeError && /must be an array/.test(error.message)) throw error;
+    throw new TypeError(field + " could not be safely inspected.");
+  }
+  if (prototype !== Array.prototype || !Number.isInteger(length) || length < 0 || length > maxLength ||
+      keys.length !== length + 1 || !keys.includes("length")) {
+    throw new TypeError(field + " must be a dense, bounded array.");
+  }
+  const result = [];
+  for (let index = 0; index < length; index += 1) {
+    let descriptor;
+    try { descriptor = Object.getOwnPropertyDescriptor(value, String(index)); }
+    catch { throw new TypeError(field + " could not be safely inspected."); }
+    if (!descriptor || !descriptor.enumerable || !Object.hasOwn(descriptor, "value")) {
+      throw new TypeError(field + " must contain only dense data entries.");
+    }
+    result.push(descriptor.value);
+  }
+  return result;
+}
+
+function snapshotJsonData(value, budget = { nodes: 0 }, depth = 0) {
+  budget.nodes += 1;
+  if (budget.nodes > 5000 || depth > 20) throw new RangeError("Task result exceeded safe JSON complexity limits.");
+  if (value === null || typeof value === "boolean") return value;
+  if (typeof value === "string") {
+    if (value.length > 16000) throw new RangeError("Task result contains an oversized string.");
+    return value;
+  }
+  if (typeof value === "number" && Number.isFinite(value)) return value;
+  if (Array.isArray(value)) {
+    return snapshotDenseArray(value, "Task result array", 1000)
+      .map((item) => snapshotJsonData(item, budget, depth + 1));
+  }
+  if (!value || typeof value !== "object") throw new TypeError("Task result must contain only JSON data.");
+  let keys;
+  let prototype;
+  try { prototype = Object.getPrototypeOf(value); keys = Reflect.ownKeys(value); }
+  catch { throw new TypeError("Task result could not be safely inspected."); }
+  if (prototype !== Object.prototype && prototype !== null) throw new TypeError("Task result must contain only plain data objects.");
+  const copy = Object.create(null);
+  for (const key of keys) {
+    if (typeof key !== "string" || key.length > 200) throw new TypeError("Task result contains unsupported object keys.");
+    let descriptor;
+    try { descriptor = Object.getOwnPropertyDescriptor(value, key); }
+    catch { throw new TypeError("Task result could not be safely inspected."); }
+    if (!descriptor || !descriptor.enumerable || !Object.hasOwn(descriptor, "value")) {
+      throw new TypeError("Task result must not contain accessors or hidden fields.");
+    }
+    copy[key] = snapshotJsonData(descriptor.value, budget, depth + 1);
+  }
+  return copy;
+}
+
 function boundedTaskResult(value) {
   if (!value || typeof value !== "object" || Array.isArray(value)) {
     throw new TypeError("Task result must be a JSON object.");
   }
+  const safeValue = snapshotJsonData(value);
   let serialized;
-  try { serialized = JSON.stringify(value); } catch {
+  try { serialized = JSON.stringify(safeValue); } catch {
     throw new TypeError("Task result must be serializable JSON.");
   }
   if (typeof serialized !== "string" || Buffer.byteLength(serialized, "utf8") > 64 * 1024) {
@@ -173,10 +264,12 @@ const TASK_STATES = new Set([
  * This intentionally excludes prompts, user content, credentials and arbitrary payloads.
  * It is a data contract only; it does not persist or claim a record.
  */
-export function validateOrchestrationTaskRecord(record) {
-  if (!record || typeof record !== "object" || Array.isArray(record)) {
-    throw new TypeError("Task record must be an object.");
-  }
+export function validateOrchestrationTaskRecord(inputRecord) {
+  const record = snapshotDataRecord(inputRecord, [
+    "taskId", "ownerId", "workstream", "idempotencyKey", "title", "actionScope", "state",
+    "priority", "attempt", "maxAttempts", "createdAt", "updatedAt", "lease", "checkpoints",
+    "ownerApproval", "result",
+  ], "Task record");
   const taskId = boundedText(record.taskId, "taskId", 100);
   const ownerId = boundedText(record.ownerId, "ownerId", 100);
   const workstream = boundedText(record.workstream, "workstream", 40);
@@ -198,11 +291,11 @@ export function validateOrchestrationTaskRecord(record) {
 
   let lease = null;
   if (record.lease !== null && record.lease !== undefined) {
-    if (!record.lease || typeof record.lease !== "object" || Array.isArray(record.lease)) throw new TypeError("lease must be null or an object.");
+    const leaseInput = snapshotDataRecord(record.lease, ["workerId", "claimToken", "expiresAt"], "lease");
     lease = freeze({
-      workerId: boundedText(record.lease.workerId, "lease.workerId", 100),
-      claimToken: boundedText(record.lease.claimToken, "lease.claimToken", 180),
-      expiresAt: timestamp(record.lease.expiresAt, "lease.expiresAt"),
+      workerId: boundedText(leaseInput.workerId, "lease.workerId", 100),
+      claimToken: boundedText(leaseInput.claimToken, "lease.claimToken", 180),
+      expiresAt: timestamp(leaseInput.expiresAt, "lease.expiresAt"),
     });
   }
   if (record.state === "claimed" && !lease) throw new Error("Claimed tasks require a lease.");
@@ -210,11 +303,11 @@ export function validateOrchestrationTaskRecord(record) {
   if (lease && lease.expiresAt <= updatedAt) throw new RangeError("A task lease must expire after the latest task update.");
   if (record.state !== "claimed" && lease) throw new Error("Only claimed tasks may hold an active lease.");
 
-  if (!Array.isArray(record.checkpoints) || record.checkpoints.length > 100) throw new RangeError("checkpoints must be an array containing at most 100 entries.");
+  const checkpointInputs = snapshotDenseArray(record.checkpoints, "checkpoints", 100);
   const checkpointIds = new Set();
   let previousCheckpointAt = createdAt;
-  const checkpoints = record.checkpoints.map((item) => {
-    if (!item || typeof item !== "object" || Array.isArray(item)) throw new TypeError("Checkpoint must be an object.");
+  const checkpoints = checkpointInputs.map((input) => {
+    const item = snapshotDataRecord(input, ["checkpointId", "summary", "evidenceRef", "at"], "checkpoint");
     const checkpointId = boundedText(item.checkpointId, "checkpointId", 100);
     const summary = boundedText(item.summary, "checkpoint.summary", 300);
     const evidenceRef = boundedEvidenceRef(item.evidenceRef, "checkpoint.evidenceRef");
@@ -234,14 +327,12 @@ export function validateOrchestrationTaskRecord(record) {
 
   let ownerApproval = null;
   if (record.ownerApproval !== null && record.ownerApproval !== undefined) {
-    if (!record.ownerApproval || typeof record.ownerApproval !== "object" || Array.isArray(record.ownerApproval)) {
-      throw new TypeError("ownerApproval must be null or an object.");
-    }
+    const approvalInput = snapshotDataRecord(record.ownerApproval, ["approved", "approverId", "evidenceRef", "approvedAt"], "ownerApproval");
     ownerApproval = freeze({
-      approved: record.ownerApproval.approved === true,
-      approverId: boundedText(record.ownerApproval.approverId, "ownerApproval.approverId", 100),
-      evidenceRef: boundedEvidenceRef(record.ownerApproval.evidenceRef, "ownerApproval.evidenceRef"),
-      approvedAt: timestamp(record.ownerApproval.approvedAt, "ownerApproval.approvedAt"),
+      approved: approvalInput.approved === true,
+      approverId: boundedText(approvalInput.approverId, "ownerApproval.approverId", 100),
+      evidenceRef: boundedEvidenceRef(approvalInput.evidenceRef, "ownerApproval.evidenceRef"),
+      approvedAt: timestamp(approvalInput.approvedAt, "ownerApproval.approvedAt"),
     });
     if (ownerApproval.approvedAt < createdAt || ownerApproval.approvedAt > updatedAt) throw new RangeError("Owner approval timestamp must fall within task lifetime.");
   }
