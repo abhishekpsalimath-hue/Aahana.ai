@@ -39,7 +39,7 @@ function fakeRepository(record = claimedTask()) {
         return { status: "updated", record: { revision, task: { ...record.task, state: "checkpointed", lease: null, updatedAt: input.now, checkpoints: [input.checkpoint] } } };
       }
       if (input.event === "complete") {
-        return { status: "updated", record: { revision, task: { ...record.task, state: "completed", lease: null, updatedAt: input.now, checkpoints: [{ checkpointId: "c1", summary: "verified", evidenceRef: "test://aahana/worker", at: input.now - 1 }] } } };
+        return { status: "updated", record: { revision, task: { ...record.task, state: "completed", lease: null, updatedAt: input.now, result: input.result, checkpoints: [{ checkpointId: "c1", summary: "verified", evidenceRef: "test://aahana/worker", at: input.now - 1 }] } } };
       }
       if (input.event === "release") return { status: "updated", record: { revision, task: { ...record.task, state: "queued", lease: null, updatedAt: input.now } } };
       if (input.event === "fail") return { status: "updated", record: { revision, task: { ...record.task, state: "failed", lease: null, updatedAt: input.now } } };
@@ -105,6 +105,45 @@ test("worker failure after checkpoint uses the checkpoint revision when releasin
   const failure = repository.transitions.find((item) => item.event === "fail");
   assert.equal(failure.expectedRevision, 2);
   assert.equal(failure.now, 103);
+});
+
+test("worker independently verifies persisted checkpoint owner, task, revision and state", async () => {
+  const repository = fakeRepository();
+  const originalTransition = repository.transition.bind(repository);
+  repository.transition = async (input) => {
+    const result = await originalTransition(input);
+    if (input.event !== "checkpoint") return result;
+    return {
+      ...result,
+      record: { ...result.record, task: { ...result.record.task, taskId: "different-task" } },
+    };
+  };
+  await assert.rejects(
+    () => runAahanaWorkerCycle({ repository, ownerId, workerId, now: 100 }),
+    /persisted snapshot verification/,
+  );
+  assert.equal(repository.transitions[0].event, "checkpoint");
+});
+
+test("worker rejects a completion acknowledgement whose persisted result differs from verified output", async () => {
+  const repository = fakeRepository();
+  const originalTransition = repository.transition.bind(repository);
+  repository.transition = async (input) => {
+    const result = await originalTransition(input);
+    if (input.event !== "complete") return result;
+    return {
+      ...result,
+      record: {
+        ...result.record,
+        task: { ...result.record.task, result: { forged: true } },
+      },
+    };
+  };
+  await assert.rejects(
+    () => runAahanaWorkerCycle({ repository, ownerId, workerId, now: 100 }),
+    /completion result did not match/,
+  );
+  assert.equal(repository.transitions.some((item) => item.event === "complete"), true);
 });
 
 test("worker rejects claimed records with expired or malformed lease evidence", async () => {
