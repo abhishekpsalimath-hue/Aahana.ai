@@ -17,7 +17,7 @@ export default function AahanaUniverseEnvironment() {
     if (!host) return undefined;
     let reducedMotion = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches === true;
     let compact = window.matchMedia?.("(max-width: 760px)").matches === true;
-    const readRenderProfile = () => getUniverseRenderProfile({ compact, devicePixelRatio: window.devicePixelRatio || 1, deviceMemory: navigator.deviceMemory, hardwareConcurrency: navigator.hardwareConcurrency });
+    const readRenderProfile = () => getUniverseRenderProfile({ compact, devicePixelRatio: window.devicePixelRatio || 1, deviceMemory: navigator.deviceMemory, hardwareConcurrency: navigator.hardwareConcurrency, saveData: navigator.connection?.saveData === true });
     // Hardware capability hints are stable during a session. Recompute only when
     // the viewport changes instead of querying them on every animation frame.
     let activeRenderProfile = readRenderProfile();
