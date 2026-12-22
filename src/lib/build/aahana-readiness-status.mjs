@@ -31,13 +31,6 @@ export function buildAahanaReadinessStatus(env = process.env) {
     registered: true,
     studentModeProtected: entry.id === "student-mode",
   }));
-  workstreams.push(Object.freeze({
-    id: "universe",
-    label: "Universe",
-    status: "experience-only-no-autonomous-handler",
-    registered: false,
-    studentModeProtected: false,
-  }));
 
   const blockers = [];
   if (missing.length) blockers.push("production-configuration-incomplete");
