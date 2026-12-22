@@ -40,8 +40,9 @@ function sameTaskSnapshot(left, right) {
  * - getOwned: owner-filtered task read.
  * - claimNextAtomic: one transaction selects and claims one eligible task,
  *   checks retry budget and active lease, increments attempt, writes a lease, and appends task.claimed.
- * - recoverExpiredLeases: atomically fences expired workers, recovers/requeues eligible tasks, and appends task.lease_expired.
- * - compareAndSwap: atomic owner-scoped revision check, replacement and immutable audit-event append.
+ * - recoverExpiredLeases: atomically fences expired claimed or checkpointed workers, recovers/requeues eligible tasks, and appends task.lease_expired.
+ * - claimNextAtomic must never reclaim a checkpointed record that still carries an unexpired lease.
+ * - compareAndSwap: atomic owner-scoped revision check, current unexpired claim-token fencing (when supplied), replacement and immutable audit-event append.
  * - verifyOwnerDecision: server-side check that the authenticated approver is the task owner.
  *
  * No database implementation or in-memory production fallback is supplied.
@@ -166,7 +167,7 @@ export function createOrchestrationTaskRepository(adapter) {
 
     async transition({
       ownerId: ownerInput, taskId: taskInput, expectedRevision, event, now,
-      checkpoint = null, ownerDecision = null, result: taskResult = null,
+      claimToken = null, checkpoint = null, ownerDecision = null, result: taskResult = null,
     } = {}) {
       const ownerId = requireId(ownerInput, "Owner id");
       const taskId = requireId(taskInput, "Task id");
@@ -178,6 +179,17 @@ export function createOrchestrationTaskRepository(adapter) {
       if (currentRaw === null) return Object.freeze({ status: "not_found", record: null });
       const current = normalizeVersionedRecord(currentRaw, ownerId, taskId);
       if (current.revision !== expectedRevision) return Object.freeze({ status: "conflict", record: current });
+      const workerOwnedEvents = new Set(["checkpoint", "request-owner-review", "complete", "fail", "release"]);
+      const leaseBoundWorkerTransition = workerOwnedEvents.has(event) && current.task.state === "claimed";
+      if (leaseBoundWorkerTransition) {
+        if (typeof claimToken !== "string" || claimToken.length < 16 || claimToken.length > 256 ||
+            !current.task.lease || current.task.lease.claimToken !== claimToken ||
+            current.task.lease.expiresAt <= now) {
+          throw new Error("Worker transition requires the current unexpired claim token.");
+        }
+      } else if (claimToken !== null) {
+        throw new Error("Claim tokens are accepted only for lease-bound worker transitions.");
+      }
 
       const ownerApproved = current.task.ownerApproval?.approved === true;
       const decisionRequired = event === "approve" || event === "reject";
@@ -224,8 +236,22 @@ export function createOrchestrationTaskRepository(adapter) {
         };
         if (event === "reject") next.state = "blocked";
       } else if (event === "complete") {
+        if (checkpoint !== null && (typeof checkpoint !== "object" || Array.isArray(checkpoint))) {
+          throw new TypeError("Completion checkpoint evidence must be an object.");
+        }
+        if (current.task.checkpoints.length === 0 && checkpoint === null) {
+          throw new TypeError("Completion requires verified checkpoint evidence.");
+        }
         next.state = "completed";
         next.lease = null;
+        if (checkpoint !== null) {
+          next.checkpoints = [...current.task.checkpoints, {
+            checkpointId: checkpoint.checkpointId,
+            summary: checkpoint.summary,
+            evidenceRef: checkpoint.evidenceRef,
+            at: now,
+          }];
+        }
         if (taskResult !== null) next.result = taskResult;
       } else if (event === "fail") {
         next.state = "failed";
@@ -247,6 +273,7 @@ export function createOrchestrationTaskRepository(adapter) {
 
       if (taskResult !== null && event !== "complete") throw new Error("Task results may only be persisted with completion.");
       if (event === "complete" && taskResult === null) throw new Error("A verified task result is required before completion.");
+      if (checkpoint !== null && !["checkpoint", "complete"].includes(event)) throw new Error("Checkpoint evidence may only be persisted with checkpoint or completion.");
       const validatedNext = validateOrchestrationTaskRecord(next);
       if (validatedNext.ownerId !== current.task.ownerId ||
           validatedNext.taskId !== current.task.taskId ||
@@ -256,15 +283,13 @@ export function createOrchestrationTaskRepository(adapter) {
       const nextRecord = freezeRecord(validatedNext, current.revision + 1);
       const auditActorId = decisionRequired
         ? requireId(ownerDecision.approverId, "Approver id")
-        : current.task.lease?.workerId || ownerId;
+        : event === "cancel" ? ownerId : current.task.lease?.workerId || ownerId;
       const auditEvent = Object.freeze({
         event: "task." + event,
         ownerId,
         taskId,
         actorId: auditActorId,
-        actorType: decisionRequired || auditActorId === ownerId ? "owner" : "worker",
-        // Carry the active lease token to the database CAS check, but strip it from persisted audit details.
-        claimToken: current.task.lease?.claimToken ?? null,
+        actorType: decisionRequired || event === "cancel" || auditActorId === ownerId ? "owner" : "worker",
         fromState: current.task.state,
         toState: validatedNext.state,
         occurredAt: now,
@@ -272,6 +297,8 @@ export function createOrchestrationTaskRepository(adapter) {
       });
       const compareAndSwapResult = await adapter.compareAndSwap({
         ownerId, taskId, expectedRevision, nextRecord, auditEvent,
+        claimToken: leaseBoundWorkerTransition ? claimToken : null,
+        now,
       });
       if (!compareAndSwapResult || typeof compareAndSwapResult.updated !== "boolean") {
         throw new TypeError("The orchestration adapter returned an invalid compare-and-swap result.");

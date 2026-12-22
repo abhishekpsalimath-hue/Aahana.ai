@@ -336,12 +336,25 @@ begin
       )
     )
     and case
-      when t.status <> 'running' then true
-      else
-        coalesce(p_audit_event ->> 'claimToken' ~* '^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$', false)
-        and coalesce(p_audit_event ->> 'occurredAt' ~ '^[0-9]+$', false)
+      -- Worker-owned lifecycle writes require the current running row and
+      -- the exact unexpired lease token issued by the atomic claim RPC.
+      when p_audit_event ->> 'actorType' = 'worker' then
+        t.status = 'running'
+        and coalesce(p_audit_event ->> 'event' in (
+          'task.checkpoint','task.request-owner-review','task.complete','task.fail','task.release'
+        ),false)
+        and coalesce(
+          p_audit_event ->> 'claimToken' ~* '^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$',
+          false
+        )
+        and coalesce(p_audit_event ->> 'occurredAt' ~ '^[0-9]+$',false)
         and t.lease_token = (p_audit_event ->> 'claimToken')::uuid
         and t.lease_expires_at > to_timestamp(((p_audit_event ->> 'occurredAt')::numeric) / 1000)
+      -- Owner decisions are a separate authority path; the server repository
+      -- verifies the authenticated owner before this service-role-only RPC.
+      when p_audit_event ->> 'actorType' = 'owner' then
+        coalesce(p_audit_event ->> 'event' in ('task.approve','task.reject','task.cancel'),false)
+      else false
     end
   returning t.id,t.orchestration_record into v_id,v_record;
   v_updated := found;
@@ -359,6 +372,7 @@ begin
   return jsonb_build_object('updated',v_updated,'record',v_record);
 end;
 $$;
+
 
 revoke all on function public.aahana_enqueue_agent_task_v2(uuid,text,jsonb,jsonb) from public,anon,authenticated;
 revoke all on function public.aahana_get_owned_agent_task_v2(uuid,text) from public,anon,authenticated;

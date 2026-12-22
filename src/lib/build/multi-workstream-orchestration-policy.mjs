@@ -245,7 +245,7 @@ export function canTransitionOrchestrationTask({ state, actionScope, event, owne
   const transitions = {
     queued: new Set(["claim", "block", "fail", "cancel"]),
     claimed: new Set(["checkpoint", "request-owner-review", "complete", "fail", "release", "cancel"]),
-    checkpointed: new Set(["claim", "request-owner-review", "complete", "fail", "release", "cancel"]),
+    checkpointed: new Set(["claim", "request-owner-review", "block", "cancel"]),
     "awaiting-owner-review": new Set(["approve", "reject", "complete", "fail", "cancel"]),
     blocked: new Set(["queue", "fail", "cancel"]),
     failed: new Set(["queue", "cancel"]),
@@ -255,7 +255,7 @@ export function canTransitionOrchestrationTask({ state, actionScope, event, owne
   if (!scopes.has(actionScope)) return freeze({ allowed: false, reason: "protected-action-scope" });
   if (!Object.hasOwn(transitions, state) || !transitions[state].has(event)) return freeze({ allowed: false, reason: "invalid-transition" });
   if (event === "complete" && actionScope === "draft-change" && (state !== "awaiting-owner-review" || !ownerApproved)) return freeze({ allowed: false, reason: "owner-approval-required" });
-  if (event === "complete" && actionScope === "read-only" && state !== "checkpointed") return freeze({ allowed: false, reason: "verification-checkpoint-required" });
+  if (event === "complete" && actionScope === "read-only" && state !== "claimed") return freeze({ allowed: false, reason: "active-claim-required" });
   if (event === "request-owner-review" && state !== "claimed" && state !== "checkpointed") return freeze({ allowed: false, reason: "review-evidence-required" });
   if ((event === "approve" || event === "reject") && state !== "awaiting-owner-review") return freeze({ allowed: false, reason: "owner-review-not-pending" });
   if ((event === "approve" || event === "reject") && ownerDecisionVerified !== true) return freeze({ allowed: false, reason: "verified-owner-decision-required" });

@@ -58,6 +58,22 @@ test("claim is explicitly owner- and workstream-scoped and returns no claim unch
   assert.equal(client.calls[0].args.p_worker_id, "w1");
 });
 
+test("compare-and-swap carries the claim fence in the deployed RPC audit argument", async () => {
+  const record = { revision: 3, task: { taskId: "t1", ownerId: "o1" } };
+  const claimToken = "123e4567-e89b-42d3-a456-426614174000";
+  const client = makeClient({ [AAHANA_AGENT_TASK_V2_RPC_NAMES.compareAndSwap]: { updated: true, record } });
+  const adapter = createSupabaseAgentTaskAdapter({ client, verifyOwnerDecision: async () => true });
+  await adapter.compareAndSwap({
+    ownerId: "o1", taskId: "t1", expectedRevision: 2, claimToken,
+    now: 1700000000000, nextRecord: record, auditEvent: { event: "task.complete" },
+  });
+  assert.equal(client.calls[0].name, "aahana_compare_and_swap_agent_task_v2");
+  assert.equal(client.calls[0].args.p_claim_token, undefined);
+  assert.equal(client.calls[0].args.p_now, undefined);
+  assert.equal(client.calls[0].args.p_audit_event.claimToken, claimToken);
+  assert.equal(client.calls[0].args.p_audit_event.occurredAt, "1700000000000");
+});
+
 test("owner decisions are delegated to the server-authenticated verifier", async () => {
   const client = makeClient();
   let received;
