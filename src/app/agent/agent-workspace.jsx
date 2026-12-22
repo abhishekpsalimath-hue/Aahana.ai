@@ -101,7 +101,7 @@ export default function AgentWorkspace() {
   async function decide(record, decision) {
     const taskId = record.task.taskId;
     const evidenceRef = String(evidenceRefs[taskId] || "").trim();
-    if (!/^(ci|pr|commit|artifact|test|report|approval|run):\\/\\/[A-Za-z0-9._~:/-]{1,280}$/.test(evidenceRef)) {
+    if (!/^(ci|pr|commit|artifact|test|report|approval|run):\/\/[A-Za-z0-9._~:/-]{1,280}$/.test(evidenceRef)) {
       setError("Add a valid evidence reference before approving or rejecting this change.");
       return;
     }
