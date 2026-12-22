@@ -51,3 +51,22 @@ test("rejects symbol and unsupported properties on outcome records", () => {
   withSymbol[Symbol("metadata")] = "ignored";
   assert.equal(validateLearningOutcomes([withSymbol]), null);
 });
+
+test("rejects decorated arrays with named or symbol metadata", () => {
+  const named = [{ conceptId: "math.fractions", correct: true }];
+  named.source = "untrusted";
+  assert.equal(validateLearningOutcomes(named), null);
+
+  const symbolized = [{ conceptId: "math.fractions", correct: true }];
+  symbolized[Symbol("source")] = "untrusted";
+  assert.equal(validateLearningOutcomes(symbolized), null);
+});
+
+test("returns immutable normalized outcomes without retaining input objects", () => {
+  const source = { conceptId: "math.fractions", correct: true };
+  const outcomes = validateLearningOutcomes([source]);
+  assert.ok(Object.isFrozen(outcomes));
+  assert.ok(Object.isFrozen(outcomes[0]));
+  assert.notEqual(outcomes[0], source);
+  assert.equal(Object.hasOwn(outcomes[0], "freeText"), false);
+});
