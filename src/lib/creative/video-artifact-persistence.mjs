@@ -15,12 +15,14 @@ function hasIsoBmffFileTypeBox(bytes) {
   if (size === 1) {
     if (bytes.byteLength < 24) return false;
     const extendedSize = view.getBigUint64(8);
-    return extendedSize >= 24n && extendedSize <= BigInt(bytes.byteLength);
+    return extendedSize >= 24n &&
+      (extendedSize - 24n) % 4n === 0n &&
+      extendedSize <= BigInt(bytes.byteLength);
   }
 
   // A regular ftyp box contains the 8-byte box header, major brand,
   // and minor version. Zero-sized boxes are not accepted for this guard.
-  return size >= 16 && size <= bytes.byteLength;
+  return size >= 16 && (size - 16) % 4 === 0 && size <= bytes.byteLength;
 }
 
 async function readBoundedVideoResponse(response, maxBytes) {
