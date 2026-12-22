@@ -373,5 +373,5 @@ test("copies result JSON data safely and rejects accessors, sparse arrays and ho
   const hostile = new Proxy({ status: "success" }, {
     ownKeys() { throw new Error("hostile result reflection"); },
   });
-  assert.throws(() => validateOrchestrationTaskRecord(record({ result: hostile })), /could not be safely inspected/);
+  assert.throws(() => validateOrchestrationTaskRecord(record({ result: hostile })), /must not contain Proxy values/);
 });
