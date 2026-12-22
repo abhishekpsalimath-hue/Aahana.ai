@@ -27,6 +27,9 @@ test("prepares the bounded 50-task proposal without persistence or execution", (
   assert.equal(result.result.persistencePerformed, false);
   assert.equal(result.result.ownerApprovalRequired, true);
   assert.equal(result.sideEffectsPerformed, false);
+  assert.equal(Object.isFrozen(result.result.batch), true);
+  assert.equal(Object.isFrozen(result.result.batch.tasks), true);
+  assert.equal(Object.isFrozen(result.result.batch.tasks[0]), true);
   assert.equal(result.outputBytes <= 64 * 1024, true);
 });
 
@@ -35,6 +38,8 @@ test("inventory excludes Student Mode entirely", () => {
   assert.equal(result.result.workstreams.some((item) => item.id === "student-mode"), false);
   assert.deepEqual(result.result.excludedWorkstreams, ["student-mode"]);
   assert.equal(result.sideEffectsPerformed, false);
+  assert.equal(Object.isFrozen(result.result.workstreams), true);
+  assert.equal(Object.isFrozen(result.result.workstreams[0]), true);
 });
 
 test("fails closed for unknown handlers, extra input fields and invalid dates", () => {
