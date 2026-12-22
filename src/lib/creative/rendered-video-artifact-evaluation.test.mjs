@@ -77,7 +77,10 @@ test("rejects frame bytes whose signature does not match the declared image MIME
 
 test("accepts correctly signed JPEG and WebP extracted frames", async () => {
   const jpeg = new Uint8Array([0xff, 0xd8, 0xff, 0x01]);
-  const webp = new Uint8Array([0x52, 0x49, 0x46, 0x46, 0, 0, 0, 0, 0x57, 0x45, 0x42, 0x50]);
+  const webp = new Uint8Array([
+    0x52, 0x49, 0x46, 0x46, 16, 0, 0, 0, 0x57, 0x45, 0x42, 0x50,
+    0x56, 0x50, 0x38, 0x20, 4, 0, 0, 0, 1, 2, 3, 4,
+  ]);
   const result = await evaluateRenderedVideoArtifact({
     frames: [
       { timestampMs: 0, mimeType: "image/jpeg", bytes: jpeg },
@@ -86,6 +89,30 @@ test("accepts correctly signed JPEG and WebP extracted frames", async () => {
     inspectTransition: async () => good,
   });
   assert.equal(result.accepted, true);
+});
+
+test("rejects truncated, out-of-bounds, and unsupported WebP RIFF chunks", async () => {
+  const inspectTransition = async () => good;
+  const invalidWebp = [
+    new Uint8Array([0x52, 0x49, 0x46, 0x46, 16, 0, 0, 0, 0x57, 0x45, 0x42, 0x50]),
+    new Uint8Array([
+      0x52, 0x49, 0x46, 0x46, 40, 0, 0, 0, 0x57, 0x45, 0x42, 0x50,
+      0x56, 0x50, 0x38, 0x20, 4, 0, 0, 0, 1, 2, 3, 4,
+    ]),
+    new Uint8Array([
+      0x52, 0x49, 0x46, 0x46, 16, 0, 0, 0, 0x57, 0x45, 0x42, 0x50,
+      0x57, 0x41, 0x56, 0x45, 4, 0, 0, 0, 1, 2, 3, 4,
+    ]),
+  ];
+  for (const bytes of invalidWebp) {
+    await assert.rejects(() => evaluateRenderedVideoArtifact({
+      frames: [
+        { timestampMs: 0, mimeType: "image/webp", bytes },
+        frame(100, 2),
+      ],
+      inspectTransition,
+    }), /Rendered frame/);
+  }
 });
 
 test("rejects missing visual inspector and malformed assessments", async () => {
