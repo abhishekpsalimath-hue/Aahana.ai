@@ -354,3 +354,39 @@ test("copies result JSON data safely and rejects accessors, sparse arrays and ho
   });
   assert.throws(() => validateOrchestrationTaskRecord(record({ result: hostile })), /could not be safely inspected/);
 });
+
+
+test("scheduler snapshots options and candidate records without invoking accessors or proxy get traps", () => {
+  let getterCalls = 0;
+  const hostileOptions = {};
+  Object.defineProperty(hostileOptions, "tasks", {
+    enumerable: true,
+    get() { getterCalls += 1; return [task("core-assistant")]; },
+  });
+  assert.throws(() => selectParallelWorkstreamCandidates(hostileOptions), /accessors or hidden fields/);
+  assert.equal(getterCalls, 0);
+
+  const hostileTask = new Proxy(task("core-assistant"), {
+    get() { getterCalls += 1; throw new Error("untrusted task getter"); },
+  });
+  const result = selectParallelWorkstreamCandidates({ tasks: [hostileTask], now: 900 });
+  assert.equal(result.selected[0].taskId, "task-core-assistant");
+  assert.equal(getterCalls, 0);
+});
+
+test("scheduler rejects accessor-backed and sparse nested scheduling arrays", () => {
+  let getterCalls = 0;
+  const hostileTask = task("core-assistant");
+  Object.defineProperty(hostileTask, "dependsOn", {
+    enumerable: true,
+    get() { getterCalls += 1; return []; },
+  });
+  assert.throws(() => selectParallelWorkstreamCandidates({ tasks: [hostileTask] }), /accessors or hidden fields/);
+  assert.equal(getterCalls, 0);
+
+  const sparse = [];
+  sparse.length = 1;
+  assert.throws(() => selectParallelWorkstreamCandidates({
+    tasks: [task("core-assistant", { conflictKeys: sparse })],
+  }), /dense, bounded array/);
+});
