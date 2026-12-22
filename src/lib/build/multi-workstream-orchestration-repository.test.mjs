@@ -102,7 +102,9 @@ function makeAdapter() {
       const index = ownerId + "::" + taskId;
       const current = rows.get(index);
       if (!current || current.revision !== expectedRevision) return { updated: false };
-      if (claimToken !== null && (!current.task.lease || current.task.lease.claimToken !== claimToken || current.task.lease.expiresAt <= now)) return { updated: false };
+      const fencedToken = auditEvent.claimToken ?? null;
+      const fencedAt = Number(auditEvent.occurredAt);
+      if (fencedToken !== null && (!current.task.lease || current.task.lease.claimToken !== fencedToken || current.task.lease.expiresAt <= fencedAt)) return { updated: false };
       rows.set(index, nextRecord);
       events.push({ ...auditEvent });
       return { updated: true, record: nextRecord };
