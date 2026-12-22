@@ -22,3 +22,9 @@ test("Bii task dock does not introduce background polling", () => {
   assert.doesNotMatch(source, /setInterval\s*\(/);
   assert.doesNotMatch(source, /setTimeout\s*\(/);
 });
+
+test("Bii task dock exposes its expanded state and controlled panel", () => {
+  assert.match(source, /aria-expanded=\\{open\\}/);
+  assert.match(source, /aria-controls="bii-task-dock-panel"/);
+  assert.match(source, /id="bii-task-dock-panel"/);
+});
