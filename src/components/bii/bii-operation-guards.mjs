@@ -102,15 +102,17 @@ export function validateBiiAgentPlan(input) {
   }
   if (!isBoundedText(input.goal, 1000)) errors.push("Goal must be 1–1000 characters.");
   if (!isBoundedText(input.summary, 1200)) errors.push("Summary must be 1–1200 characters.");
-  const suppliedSteps = readDenseArray(input.steps);\n  if (!suppliedSteps || suppliedSteps.length < 1 || suppliedSteps.length > 12) {
+
+  const steps = readDenseArray(input.steps);
+  if (!steps || steps.length < 1 || steps.length > 12) {
     errors.push("Plan must contain between 1 and 12 steps.");
     return { ok: false, errors, plan: null };
   }
 
   const ids = new Set();
   const normalizedSteps = [];
-  for (let index = 0; index < input.steps.length; index += 1) {
-    const step = input.steps[index];
+  for (let index = 0; index < steps.length; index += 1) {
+    const step = steps[index];
     if (!isPlainDataRecord(step)) {
       errors.push(`Step ${index + 1} must be an object.`);
       continue;
@@ -131,12 +133,14 @@ export function validateBiiAgentPlan(input) {
     if (!isBoundedText(step.title, 120)) errors.push(`Step ${index + 1} title must be 1–120 characters.`);
     if (!isBoundedText(step.instruction, 1600)) errors.push(`Step ${index + 1} instruction must be 1–1600 characters.`);
     if (!BII_AGENT_RISKS.has(step.risk)) errors.push(`Step ${index + 1} has an unsupported risk level.`);
-    if (!Array.isArray(step.successCriteria) || step.successCriteria.length < 1 || step.successCriteria.length > 5 ||
-        step.successCriteria.some((item) => !isBoundedText(item, 240))) {
+
+    const successCriteria = readDenseArray(step.successCriteria);
+    if (!successCriteria || successCriteria.length < 1 || successCriteria.length > 5 ||
+        successCriteria.some((item) => !isBoundedText(item, 240))) {
       errors.push(`Step ${index + 1} must have 1–5 bounded success criteria.`);
     }
-    const dependsOn = step.dependsOn === undefined ? [] : step.dependsOn;
-    if (!Array.isArray(dependsOn) || dependsOn.length > 12 ||
+    const dependsOn = step.dependsOn === undefined ? [] : readDenseArray(step.dependsOn);
+    if (!dependsOn || dependsOn.length > 12 ||
         dependsOn.some((dependency) => typeof dependency !== "string" || dependency === step.id)) {
       errors.push(`Step ${index + 1} has invalid dependencies.`);
     }
@@ -151,7 +155,7 @@ export function validateBiiAgentPlan(input) {
       capability: step.capability,
       title: typeof step.title === "string" ? step.title.trim() : "",
       instruction: typeof step.instruction === "string" ? step.instruction.trim() : "",
-      successCriteria: successCriteria ? successCriteria.map((item) => item.trim()) : [],
+      successCriteria: successCriteria ? successCriteria.map((item) => typeof item === "string" ? item.trim() : "") : [],
       risk: step.risk,
       dependsOn: dependsOn ? [...dependsOn] : [],
       approvalRequired,
@@ -164,7 +168,6 @@ export function validateBiiAgentPlan(input) {
     }
   }
 
-  // Reject dependency cycles before a scheduler can deadlock or loop.
   const byId = new Map(normalizedSteps.map((step) => [step.id, step]));
   const visiting = new Set();
   const visited = new Set();
@@ -191,11 +194,7 @@ export function validateBiiAgentPlan(input) {
   return {
     ok: true,
     errors: [],
-    plan: {
-      goal: input.goal.trim(),
-      summary: input.summary.trim(),
-      steps: normalizedSteps,
-    },
+    plan: { goal: input.goal.trim(), summary: input.summary.trim(), steps: normalizedSteps },
   };
 }
 
