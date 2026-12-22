@@ -1,10 +1,9 @@
 /**
  * Procedural, deterministic million-star catalog for the Aahana Universe.
  *
- * Generate bounded chunks instead of allocating a million THREE.Object3D
- * instances or one giant transient JS object graph. Each star is represented
- * by typed GPU-friendly attributes; callers can upload a chunk, render it,
- * then release CPU-side buffers before requesting the next chunk.
+ * Each star is generated from stateless (seed, global-index, channel) hashes.
+ * This avoids allocating a PRNG closure and direction array for every star,
+ * while preserving identical values regardless of chunk boundaries.
  */
 const MAX_STARS = 1_000_000;
 const MAX_CHUNK_SIZE = 100_000;
@@ -15,39 +14,21 @@ function finiteInteger(value, fallback, min, max) {
     : fallback;
 }
 
-function randomStream(seed, index) {
-  let state = (seed ^ Math.imul(index + 1, 0x9e3779b1)) >>> 0;
-  return () => {
-    state = (state + 0x6d2b79f5) >>> 0;
-    let value = state;
-    value = Math.imul(value ^ (value >>> 15), value | 1);
-    value ^= value + Math.imul(value ^ (value >>> 7), value | 61);
-    return ((value ^ (value >>> 14)) >>> 0) / 4294967296;
-  };
-}
-
-function sampleDirection(random) {
-  // A broad galactic plane with a diffuse halo: rejection sampling keeps
-  // coverage over the entire sphere while making the equatorial band richer.
-  for (let attempt = 0; attempt < 64; attempt += 1) {
-    const y = random() * 2 - 1;
-    const longitude = random() * Math.PI * 2;
-    const latitude = Math.asin(y);
-    const density = 0.28 + 0.72 * Math.exp(-Math.abs(latitude) / 0.19);
-    if (random() <= density) {
-      const horizontal = Math.sqrt(Math.max(0, 1 - y * y));
-      return [Math.cos(longitude) * horizontal, y, Math.sin(longitude) * horizontal];
-    }
-  }
-  // Deterministic safety fallback; effectively unreachable.
-  const y = random() * 2 - 1;
-  const longitude = random() * Math.PI * 2;
-  const horizontal = Math.sqrt(Math.max(0, 1 - y * y));
-  return [Math.cos(longitude) * horizontal, y, Math.sin(longitude) * horizontal];
+function randomAt(seed, index, channel) {
+  let value = (
+    seed
+    ^ Math.imul(index + 1, 0x9e3779b1)
+    ^ Math.imul(channel + 1, 0x85ebca6b)
+  ) >>> 0;
+  value = Math.imul(value ^ (value >>> 16), 0x7feb352d);
+  value = Math.imul(value ^ (value >>> 15), 0x846ca68b);
+  value ^= value >>> 16;
+  return (value >>> 0) / 4294967296;
 }
 
 /**
  * Creates one deterministic chunk from a virtual catalog of up to 1,000,000 stars.
+ * No per-star closures or temporary direction arrays are allocated.
  * @returns {{start:number,count:number,totalCount:number,positions:Float32Array,colors:Float32Array,sizes:Float32Array,opacities:Float32Array}}
  */
 export function createUniverseStarCatalogChunk({
@@ -73,30 +54,61 @@ export function createUniverseStarCatalogChunk({
 
   for (let localIndex = 0; localIndex < safeCount; localIndex += 1) {
     const globalIndex = safeStart + localIndex;
-    const random = randomStream(safeSeed, globalIndex);
-    const direction = sampleDirection(random);
-    // Slight radial variation avoids a perfectly thin shell.
-    const distance = safeRadius * (0.72 + Math.pow(random(), 0.72) * 0.28);
-    const offset = localIndex * 3;
-    positions[offset] = direction[0] * distance;
-    positions[offset + 1] = direction[1] * distance;
-    positions[offset + 2] = direction[2] * distance;
+    let directionX = 0;
+    let directionY = 0;
+    let directionZ = 0;
+    let accepted = false;
+    let channel = 0;
 
-    // Approximate stellar colour classes: mostly white/blue-white, with
-    // restrained warm stars. These are visual classes, not measured spectra.
-    const spectral = random();
+    // A broad galactic plane with a diffuse halo and full-sphere coverage.
+    for (let attempt = 0; attempt < 64; attempt += 1) {
+      const y = randomAt(safeSeed, globalIndex, attempt * 3) * 2 - 1;
+      const longitude = randomAt(safeSeed, globalIndex, attempt * 3 + 1) * Math.PI * 2;
+      const latitude = Math.asin(y);
+      const density = 0.28 + 0.72 * Math.exp(-Math.abs(latitude) / 0.19);
+      if (randomAt(safeSeed, globalIndex, attempt * 3 + 2) <= density) {
+        const horizontal = Math.sqrt(Math.max(0, 1 - y * y));
+        directionX = Math.cos(longitude) * horizontal;
+        directionY = y;
+        directionZ = Math.sin(longitude) * horizontal;
+        channel = (attempt + 1) * 3;
+        accepted = true;
+        break;
+      }
+    }
+
+    if (!accepted) {
+      const y = randomAt(safeSeed, globalIndex, 192) * 2 - 1;
+      const longitude = randomAt(safeSeed, globalIndex, 193) * Math.PI * 2;
+      const horizontal = Math.sqrt(Math.max(0, 1 - y * y));
+      directionX = Math.cos(longitude) * horizontal;
+      directionY = y;
+      directionZ = Math.sin(longitude) * horizontal;
+      channel = 195;
+    }
+
+    const distance = safeRadius * (
+      0.72 + Math.pow(randomAt(safeSeed, globalIndex, channel), 0.72) * 0.28
+    );
+    const offset = localIndex * 3;
+    positions[offset] = directionX * distance;
+    positions[offset + 1] = directionY * distance;
+    positions[offset + 2] = directionZ * distance;
+
+    // Approximate stellar colour classes, not measured spectra.
+    const spectral = randomAt(safeSeed, globalIndex, channel + 1);
     let r; let g; let b;
     if (spectral < 0.08) { r = 0.68; g = 0.78; b = 1.0; }
     else if (spectral < 0.22) { r = 0.82; g = 0.88; b = 1.0; }
     else if (spectral < 0.78) { r = 1.0; g = 0.96; b = 0.88; }
     else if (spectral < 0.94) { r = 1.0; g = 0.78; b = 0.58; }
     else { r = 1.0; g = 0.58; b = 0.38; }
-    const tint = 0.78 + random() * 0.22;
+    const tint = 0.78 + randomAt(safeSeed, globalIndex, channel + 2) * 0.22;
     colors[offset] = r * tint;
     colors[offset + 1] = g * tint;
     colors[offset + 2] = b * tint;
 
-    const brightness = Math.pow(random(), 2.8);
+    const brightness = Math.pow(randomAt(safeSeed, globalIndex, channel + 3), 2.8);
     sizes[localIndex] = 0.35 + brightness * 2.1;
     opacities[localIndex] = 0.16 + brightness * 0.78;
   }
