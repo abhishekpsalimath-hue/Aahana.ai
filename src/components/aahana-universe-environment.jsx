@@ -9,6 +9,7 @@ import { createStarfieldLayerData } from "@/lib/universe/starfield-data.mjs";
 import { createAllSkyStarfieldData } from "@/lib/universe/all-sky-starfield-data.mjs";
 import { createNebulaVolumeData } from "@/lib/universe/nebula-volume-data.mjs";
 import { createGalaxyStellarDepthData } from "@/lib/universe/galaxy-stellar-depth-data.mjs";
+import { createUniverseStarCatalogChunk } from "@/lib/universe/million-star-catalog.mjs";
 import { normalizeUniverseOrbitState } from "@/lib/universe/orbit-state.mjs";
 import { classifyUniverseTouchGesture, classifyUniverseTouchRelease } from "@/lib/universe/touch-orbit-gesture.mjs";
 import { getKeplerianMeanMotion, getKeplerianOrbitPath, getKeplerianPosition } from "@/lib/universe/orbital-mechanics.mjs";
@@ -867,6 +868,63 @@ if(uSurfaceStyle<.5){
     allSkyStars.frustumCulled = false;
     universe.add(allSkyStars);
 
+    // Million-star deep-sky catalog. Generate in bounded CPU chunks, then upload
+    // once as a single GPU point cloud. Lower-capability devices receive a
+    // deterministic sampled subset so the logical catalog remains one million.
+    const millionStarTarget = compact ? 180_000 : 1_000_000;
+    const millionStarPositions = new Float32Array(millionStarTarget * 3);
+    const millionStarColors = new Float32Array(millionStarTarget * 3);
+    const millionStarSizes = new Float32Array(millionStarTarget);
+    const millionStarOpacities = new Float32Array(millionStarTarget);
+    for (let start = 0; start < millionStarTarget; start += 100_000) {
+      const chunk = createUniverseStarCatalogChunk({
+        start,
+        count: Math.min(100_000, millionStarTarget - start),
+        totalCount: 1_000_000,
+        radius: 92,
+        seed: 20261222,
+      });
+      millionStarPositions.set(chunk.positions, start * 3);
+      millionStarColors.set(chunk.colors, start * 3);
+      millionStarSizes.set(chunk.sizes, start);
+      millionStarOpacities.set(chunk.opacities, start);
+    }
+    const millionStarGeometry = new THREE.BufferGeometry();
+    millionStarGeometry.setAttribute("position", new THREE.BufferAttribute(millionStarPositions, 3));
+    millionStarGeometry.setAttribute("color", new THREE.BufferAttribute(millionStarColors, 3));
+    millionStarGeometry.setAttribute("aSize", new THREE.BufferAttribute(millionStarSizes, 1));
+    millionStarGeometry.setAttribute("aOpacity", new THREE.BufferAttribute(millionStarOpacities, 1));
+    const millionStarMaterial = new THREE.ShaderMaterial({
+      transparent: true,
+      depthWrite: false,
+      vertexColors: true,
+      blending: THREE.AdditiveBlending,
+      uniforms: { uTime: { value: 0 }, uPixelRatio: { value: renderer.getPixelRatio() } },
+      vertexShader: `attribute float aSize; attribute float aOpacity; varying vec3 vColor; varying float vAlpha; uniform float uTime; uniform float uPixelRatio;
+        void main() {
+          vColor = color;
+          vec4 viewPosition = modelViewMatrix * vec4(position, 1.0);
+          gl_Position = projectionMatrix * viewPosition;
+          float phase = dot(position, vec3(0.071, 0.113, 0.047));
+          float twinkle = 0.84 + 0.16 * sin(uTime * (0.22 + fract(abs(phase)) * 0.7) + phase * 19.0);
+          gl_PointSize = clamp(aSize * uPixelRatio * (125.0 / max(1.0, -viewPosition.z)), 0.65, 3.2);
+          vAlpha = aOpacity * twinkle;
+        }`,
+      fragmentShader: `varying vec3 vColor; varying float vAlpha;
+        void main() {
+          vec2 point = gl_PointCoord - 0.5;
+          float radius = length(point);
+          float halo = exp(-radius * radius * 22.0);
+          float core = 1.0 - smoothstep(0.015, 0.18, radius);
+          float alpha = (halo * 0.24 + core * 0.76) * vAlpha * 0.58;
+          gl_FragColor = vec4(vColor, alpha);
+        }`,
+    });
+    const millionStarPoints = new THREE.Points(millionStarGeometry, millionStarMaterial);
+    millionStarPoints.frustumCulled = false;
+    millionStarPoints.renderOrder = -2;
+    universe.add(millionStarPoints);
+
     // A restrained volumetric dust field fills the gaps between star layers.
     // One point-cloud draw call adds depth without creating hundreds of meshes.
     const dustField = createCosmicDustField({
@@ -1231,6 +1289,7 @@ if(uSurfaceStyle<.5){
         if (material.uniforms.uPixelRatio) material.uniforms.uPixelRatio.value = pixelRatio;
       });
       allSkyMaterial.uniforms.uPixelRatio.value = pixelRatio;
+      millionStarMaterial.uniforms.uPixelRatio.value = pixelRatio;
       dustMaterial.uniforms.uPixelRatio.value = pixelRatio;
       renderer.setSize(width, height, false);
       camera.aspect = width / height;
@@ -1334,6 +1393,7 @@ if(uSurfaceStyle<.5){
           material.uniforms.uParallax.value.set(pointer.x * 1.15, -pointer.y * 0.82);
         });
         allSkyMaterial.uniforms.uTime.value = elapsed;
+        millionStarMaterial.uniforms.uTime.value = elapsed;
         [planetA,planetB,moon,planetC,planetD,moonC,moonD,planetE,planetF,moonE,planetG,moonF,planetH].forEach((body)=>{
           const shader=body.material.userData.surfaceShader;
           if(shader) shader.uniforms.uSurfaceTime.value=elapsed;
