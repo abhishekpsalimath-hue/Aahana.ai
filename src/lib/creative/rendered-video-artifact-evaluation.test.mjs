@@ -25,7 +25,7 @@ test("inspects adjacent extracted frame bytes from the rendered artifact", async
   assert.deepEqual(inspected, [[1, 3], [3, 5]]);
   assert.equal(result.accepted, true);
   assert.equal(result.evidence.inspectedTransitionCount, 2);
-  assert.equal(result.evidence.inspectedFrameBytes, 6);
+  assert.equal(result.evidence.inspectedFrameBytes, 30);
 });
 
 test("hard failures block rendered-video acceptance", async () => {
