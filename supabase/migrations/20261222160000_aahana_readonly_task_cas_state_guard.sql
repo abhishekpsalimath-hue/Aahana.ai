@@ -38,6 +38,7 @@ begin
      or (v_task ->> 'workstream' = 'student-mode' and v_task ->> 'actionScope' is distinct from 'read-only') then
     raise exception 'Invalid compare-and-swap task record' using errcode = '22023';
   end if;
+
   v_state := v_task ->> 'state';
   update public.aahana_agent_tasks t
   set orchestration_record=p_next_record,
@@ -55,12 +56,13 @@ begin
       lease_expires_at=case when v_state='claimed' then to_timestamp(((v_task #>> '{lease,expiresAt}')::numeric)/1000) else null end,
       worker_id=case when v_state='claimed' then v_task #>> '{lease,workerId}' else null end,
       updated_at=now()
-  where t.orchestration_task_id=p_task_id and t.owner_user_id=p_owner_user_id and t.revision=p_expected_revision
+  where t.orchestration_task_id=p_task_id
+    and t.owner_user_id=p_owner_user_id
+    and t.revision=p_expected_revision
     and t.workstream=v_task ->> 'workstream'
     and t.orchestration_record #>> '{task,actionScope}' = v_task ->> 'actionScope'
     and t.orchestration_record #>> '{task,idempotencyKey}' = v_task ->> 'idempotencyKey'
-    -- Database-level final approval: draft changes may only complete after
-    -- the owner reviewed this exact task and supplied bounded evidence.
+    -- Draft changes can complete only after owner review of this exact task.
     and (
       v_task ->> 'actionScope' <> 'draft-change'
       or v_state <> 'completed'
@@ -72,24 +74,28 @@ begin
         and coalesce(v_task #>> '{ownerApproval,approvedAt}','') ~ '^[0-9]+$'
       )
     )
+    -- Every write to a running row is fenced by its current, unexpired lease.
+    -- Nested CASE blocks ensure malformed token/timestamp strings never reach casts.
     and case
       when t.status = 'running' then
         case
-          -- CASE guarantees the UUID cast is never evaluated for malformed tokens;
-          -- boolean AND terms alone do not guarantee left-to-right evaluation.
-          when coalesce(p_audit_event ->> 'claimToken' ~* '^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$', false)
-            then t.lease_token = (p_audit_event ->> 'claimToken')::uuid
+          when coalesce(p_audit_event ->> 'claimToken' ~* '^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$',false)
+           and coalesce(p_audit_event ->> 'occurredAt' ~ '^[0-9]+$',false) then
+            case
+              when t.lease_token = (p_audit_event ->> 'claimToken')::uuid then
+                t.lease_expires_at > to_timestamp(((p_audit_event ->> 'occurredAt')::numeric) / 1000)
+              else false
+            end
           else false
         end
-        and coalesce(p_audit_event ->> 'occurredAt' ~ '^[0-9]+$', false)
-        and t.lease_expires_at > to_timestamp(((p_audit_event ->> 'occurredAt')::numeric) / 1000)
-      -- Claim RPC is the only path that may turn a read-only queued task into a
-      -- running task. CAS cannot manufacture a lease or finish work off-queue.
+      -- Claim RPC alone may turn a queued read-only task into a running task.
+      -- A service-role CAS cannot manufacture a lease or finish work off-queue.
       when v_task ->> 'actionScope' = 'read-only'
-        and v_state in ('claimed','checkpointed','completed','failed') then false
+       and v_state in ('claimed','checkpointed','completed','failed') then false
       else true
     end
   returning t.id,t.orchestration_record into v_id,v_record;
+
   v_updated := found;
   if v_updated then
     insert into public.aahana_agent_task_events(task_id,event_type,severity,actor_type,actor_id,summary,details)
@@ -100,58 +106,8 @@ begin
       'Task state updated',coalesce(p_audit_event,'{}'::jsonb) - 'claimToken');
   else
     select t.id,t.orchestration_record into v_id,v_record
-    from public.aahana_agent_tasks t where t.orchestration_task_id=p_task_id and t.owner_user_id=p_owner_user_id;
-  end if;
-  return jsonb_build_object('updated',v_updated,'record',v_record);
-end;
-$$;
-, false)
-            then t.lease_token = (p_audit_event ->> 'claimToken')::uuid
-          else false
-        end
-        and coalesce(p_audit_event ->> 'occurredAt' ~ '^[0-9]+
-      -- Claim RPC is the only path that may turn a read-only queued task into a
-      -- running task. CAS cannot manufacture a lease or finish work off-queue.
-      when v_task ->> 'actionScope' = 'read-only'
-        and v_state in ('claimed','checkpointed','completed','failed') then false
-      else true
-    end
-  returning t.id,t.orchestration_record into v_id,v_record;
-  v_updated := found;
-  if v_updated then
-    insert into public.aahana_agent_task_events(task_id,event_type,severity,actor_type,actor_id,summary,details)
-    values(v_id,coalesce(p_audit_event->>'event','task.updated'),'info',
-      coalesce(p_audit_event->>'actorType','owner'),
-      case when p_audit_event->>'actorId' ~* '^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$'
-        then (p_audit_event->>'actorId')::uuid else null end,
-      'Task state updated',coalesce(p_audit_event,'{}'::jsonb) - 'claimToken');
-  else
-    select t.id,t.orchestration_record into v_id,v_record
-    from public.aahana_agent_tasks t where t.orchestration_task_id=p_task_id and t.owner_user_id=p_owner_user_id;
-  end if;
-  return jsonb_build_object('updated',v_updated,'record',v_record);
-end;
-$$;
-, false)
-        and t.lease_expires_at > to_timestamp(((p_audit_event ->> 'occurredAt')::numeric) / 1000)
-      -- Claim RPC is the only path that may turn a read-only queued task into a
-      -- running task. CAS cannot manufacture a lease or finish work off-queue.
-      when v_task ->> 'actionScope' = 'read-only'
-        and v_state in ('claimed','checkpointed','completed','failed') then false
-      else true
-    end
-  returning t.id,t.orchestration_record into v_id,v_record;
-  v_updated := found;
-  if v_updated then
-    insert into public.aahana_agent_task_events(task_id,event_type,severity,actor_type,actor_id,summary,details)
-    values(v_id,coalesce(p_audit_event->>'event','task.updated'),'info',
-      coalesce(p_audit_event->>'actorType','owner'),
-      case when p_audit_event->>'actorId' ~* '^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$'
-        then (p_audit_event->>'actorId')::uuid else null end,
-      'Task state updated',coalesce(p_audit_event,'{}'::jsonb) - 'claimToken');
-  else
-    select t.id,t.orchestration_record into v_id,v_record
-    from public.aahana_agent_tasks t where t.orchestration_task_id=p_task_id and t.owner_user_id=p_owner_user_id;
+    from public.aahana_agent_tasks t
+    where t.orchestration_task_id=p_task_id and t.owner_user_id=p_owner_user_id;
   end if;
   return jsonb_build_object('updated',v_updated,'record',v_record);
 end;
