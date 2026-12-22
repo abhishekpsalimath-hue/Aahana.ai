@@ -1,5 +1,6 @@
 const FRAME_TYPES = new Set(["image/png", "image/jpeg", "image/webp"]);
 const MAX_FRAME_BYTES = 8 * 1024 * 1024;
+const MAX_TOTAL_FRAME_BYTES = 32 * 1024 * 1024;
 const MAX_FRAMES = 120;
 import { types as utilTypes } from "node:util";
 
@@ -100,6 +101,10 @@ export async function evaluateRenderedVideoArtifact({ frames, inspectTransition 
   }
   if (typeof inspectTransition !== "function") throw new TypeError("A rendered-frame visual inspector is required.");
   const validatedFrames = frames.map(validateFrame);
+  const totalFrameBytes = validatedFrames.reduce((total, frame) => total + frame.bytes.byteLength, 0);
+  if (totalFrameBytes > MAX_TOTAL_FRAME_BYTES) {
+    throw new RangeError("Rendered frames exceed the 32 MiB aggregate inspection budget.");
+  }
   // Snapshot caller-owned buffers before the first await so later mutation cannot
   // change which bytes are inspected or invalidate the recorded byte evidence.
   const stableFrames = validatedFrames.map((frame) => Object.freeze({
