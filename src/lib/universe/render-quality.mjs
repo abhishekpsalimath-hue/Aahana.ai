@@ -2,9 +2,15 @@
  * Conservative GPU budget for the full-screen universe scene.
  * Device hints set quality ceilings; they are not measured performance claims.
  */
-export function getUniverseRenderProfile({
-  compact = false, devicePixelRatio = 1, deviceMemory = null, hardwareConcurrency = null,
-} = {}) {
+export function getUniverseRenderProfile(options = {}) {
+  // Device capability hints are optional and may be unavailable during
+  // server rendering or supplied by a partially initialized caller.
+  const input = options && typeof options === "object" ? options : {};
+  const compact = input.compact === true;
+  const devicePixelRatio = input.devicePixelRatio;
+  const deviceMemory = input.deviceMemory;
+  const hardwareConcurrency = input.hardwareConcurrency;
+
   const lowPower = compact && (
     (Number.isFinite(deviceMemory) && deviceMemory > 0 && deviceMemory <= 4) ||
     (Number.isFinite(hardwareConcurrency) && hardwareConcurrency > 0 && hardwareConcurrency <= 4)
