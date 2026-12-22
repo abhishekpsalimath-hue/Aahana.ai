@@ -299,3 +299,54 @@ test("Student Mode accepts read-only records but rejects automatic draft changes
     workstream: "student-mode", actionScope: "draft-change",
   })), /not approved for this workstream/);
 });
+
+
+test("snapshots task records and nested evidence without invoking getters", () => {
+  let getterCalls = 0;
+  const hostile = record();
+  Object.defineProperty(hostile, "title", {
+    enumerable: true,
+    get() { getterCalls += 1; return "mutated title"; },
+  });
+  assert.throws(() => validateOrchestrationTaskRecord(hostile), /accessors or hidden fields/);
+  assert.equal(getterCalls, 0);
+
+  const hostileProxy = new Proxy(record(), {
+    get() { getterCalls += 1; throw new Error("untrusted get trap"); },
+  });
+  const safe = validateOrchestrationTaskRecord(hostileProxy);
+  assert.equal(safe.title, "Improve chat reliability");
+  assert.equal(getterCalls, 0);
+
+  const nested = record({
+    state: "checkpointed",
+    updatedAt: 150,
+    checkpoints: [Object.defineProperty({
+      checkpointId: "cp-safe", summary: "Verified", evidenceRef: "ci://run/123", at: 150,
+    }, "summary", {
+      enumerable: true,
+      get() { getterCalls += 1; return "forged"; },
+    })],
+  });
+  assert.throws(() => validateOrchestrationTaskRecord(nested), /accessors or hidden fields/);
+  assert.equal(getterCalls, 0);
+});
+
+test("copies result JSON data safely and rejects accessors, sparse arrays and hostile proxies", () => {
+  let getterCalls = 0;
+  const accessorResult = Object.defineProperty({}, "status", {
+    enumerable: true,
+    get() { getterCalls += 1; return "success"; },
+  });
+  assert.throws(() => validateOrchestrationTaskRecord(record({ result: accessorResult })), /accessors or hidden fields/);
+  assert.equal(getterCalls, 0);
+
+  const sparse = [];
+  sparse.length = 1;
+  assert.throws(() => validateOrchestrationTaskRecord(record({ result: { items: sparse } })), /dense, bounded array/);
+
+  const hostile = new Proxy({ status: "success" }, {
+    ownKeys() { throw new Error("hostile result reflection"); },
+  });
+  assert.throws(() => validateOrchestrationTaskRecord(record({ result: hostile })), /could not be safely inspected/);
+});
