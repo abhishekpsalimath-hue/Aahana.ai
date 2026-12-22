@@ -1,4 +1,4 @@
-const HOSTNAME = /^(?=.{1,253}$)(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\\.)+[a-z]{2,63}$/i;
+const HOSTNAME = /^(?=.{1,253}$)(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z]{2,63}$/i;
 const MAX_SCOPE_DAYS = 30;
 const SCOPE_KEYS = new Set(["authorized", "authorizationNote", "assets", "expiresAt"]);
 
@@ -58,7 +58,7 @@ export function validateAssessmentScope(scope, now = Date.now()) {
   if (Object.keys(data).some((key) => !SCOPE_KEYS.has(key))) errors.push("Authorization scope contains unsupported properties.");
   if (data.authorized !== true) errors.push("Confirm that you own the asset or have written permission to assess it.");
   if (typeof data.authorizationNote !== "string" || data.authorizationNote.trim().length < 20 ||
-      data.authorizationNote.length > 1000 || /[\\u0000-\\u001f\\u007f]/.test(data.authorizationNote)) {
+      data.authorizationNote.length > 1000 || /[\u0000-\u001f\u007f]/.test(data.authorizationNote)) {
     errors.push("Provide an authorization note of 20–1000 characters.");
   }
   const suppliedAssets = readDenseStringArray(data.assets);
