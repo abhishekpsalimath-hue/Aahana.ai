@@ -10,14 +10,14 @@
 
 | Programme | Share | Target assignments | Grounded records instantiated in this file |
 |---|---:|---:|---:|
-| Student Mode | 30% | 4,500 | 0 |
-| Core Intelligence | 35% | 5,250 | 0 |
-| Aahana Flow | 10% | 1,500 | 0 |
-| Aahana Shield | 15% | 2,250 | 0 |
-| Experience & Visual Engineering — total | 10% | 1,500 | 2 |
-| P1: UI & Universe Design (dedicated) | 5% of total | 750 | 1 |
+| Student Mode | 30% | 4,500 | 1 |
+| Core Intelligence | 35% | 5,250 | 2 |
+| Aahana Flow | 10% | 1,500 | 1 |
+| Aahana Shield | 15% | 2,250 | 2 |
+| Experience & Visual Engineering — total | 10% | 1,500 | 4 |
+| P1: UI & Universe Design (dedicated) | 5% of total | 750 | 3 |
 | Other Experience & Visual Engineering | 5% of total | 750 | 1 |
-| **Total** | **100%** | **15,000** | **1** |
+| **Total** | **100%** | **15,000** | **10** |
 
 Targets are exact allocation requirements, not assignment records. Do not use placeholders, ranges, reserved IDs, estimates or capacity rows to inflate the instantiated count.
 
@@ -217,6 +217,27 @@ Statuses are separate evidence stages: proposed, assigned, implemented, CI-teste
 | Production status | Not released. |
 | Blocker / next action | Independent review and fresh preview; keep the separate Next.js patched-version upgrade tracked and do not treat this config guard as a substitute. |
 
+## 7. P1 UI & Universe Design — one-million-star renderer
+
+| Field | Evidence |
+|---|---|
+| Stable ID | `EV15-00003` |
+| Programme/category | P1 UI & Universe Design / scalable one-million-star sky catalog |
+| Owner | Aahana engineering |
+| Priority | P1 |
+| Source / requirement | Founder requirement for a one-million-star Universe. Existing all-sky starfield and nebula/galaxy depth work did not provide a million-entry deterministic catalog integrated into the live Three.js renderer. |
+| Acceptance criteria | (1) Deterministic logical catalog supports exactly up to 1,000,000 indexed stars. (2) CPU generation is bounded to chunks of at most 100,000. (3) Desktop uploads/renders 1,000,000 points through a single GPU point cloud; compact/mobile currently caps at 180,000 points from the same deterministic catalog. (4) Typed position/colour/size/opacity attributes and restrained shader twinkle. (5) Full-sphere distribution includes a denser galactic-plane band and diffuse halo. (6) Tests prove chunk-boundary determinism, bounds and safe range clamping. (7) Exact-head CI/build, fresh preview, authenticated desktop and Android frame-time/memory/thermal/visual acceptance, and independent review pass. (8) Student Mode remains unchanged. |
+| Dependencies | PR #801 spatial renderer foundation; existing all-sky starfield |
+| Conflict key | `src/components/aahana-universe-environment.jsx + src/lib/universe/million-star-catalog.mjs + src/lib/universe/million-star-catalog.test.mjs` |
+| Status | Implemented; exact-head CI, preview and device acceptance pending |
+| Branch / PR / commit | `feat/universe-million-star-catalog` / [PR #803](https://github.com/abhishekpsalimath-hue/Aahana.ai/pull/803) / exact head `d48f112ab4556ecbbd57bcfab90f7cf286abc9d7` |
+| CI/build evidence | No workflow runs returned for this exact SHA as of 2026-12-22 23:31 IST. Do not reuse PR #801 results. |
+| Preview evidence | No deployment found for this exact SHA. Vercel quota cooldown remains in effect; do not bypass it. |
+| Browser/device evidence | Not supplied. Real-device frame-time, memory, thermal and visual acceptance remain unmeasured; 180,000 is a conservative breakpoint cap, not a benchmark-derived tier. |
+| Production status | Not released. PR is draft and stacked on PR #801. |
+| Blocker | Exact-head CI/build, fresh preview after quota recovery, real desktop/Android performance acceptance and independent review. |
+| Next action | Verify exact-head Actions; after the Vercel quota window, obtain a matching preview and benchmark on authenticated desktop and Android devices before considering any default rollout. |
+
 ## 8. Protected invariants and release safety
 
 - Student Mode layouts, navigation, learning structure, prompts, routes, data boundaries and established behaviour are protected. No redesign/regression without separate explicit approval.
@@ -240,7 +261,7 @@ Statuses are separate evidence stages: proposed, assigned, implemented, CI-teste
 ## 10. Current accounting
 
 - Target assignments: 15,000.
-- Grounded records instantiated in this successor file: 9 (2 P1 UI & Universe Design; 1 other Experience & Visual Engineering; 1 Student Mode; 2 Core Intelligence; 1 Flow; 2 Shield).
+- Grounded records instantiated in this successor file: 10 (3 P1 UI & Universe Design; 1 other Experience & Visual Engineering; 1 Student Mode; 2 Core Intelligence; 1 Flow; 2 Shield).
 - Remaining assignments: not yet grounded/instantiated; do not represent this as a complete task ledger.
 - Implemented / CI-tested / preview-verified / browser-device-verified / production-released: track per record only; no aggregate completion is inferred from this inception checkpoint.
 - Historical 500 and prior 1,500 programmes remain preserved and are not re-counted as new assignments.
