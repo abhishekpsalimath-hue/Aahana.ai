@@ -9,7 +9,7 @@ declare
   duplicate_result jsonb;
   claimed jsonb;
   recovered jsonb;
-  task_id text;
+  v_task_id text;
   token text;
   event_count integer;
 begin
@@ -59,7 +59,7 @@ begin
     raise exception 'worker claimed another owner task';
   end if;
 
-  task_id := claimed #>> '{task,taskId}';
+  v_task_id := claimed #>> '{task,taskId}';
   token := claimed #>> '{task,lease,claimToken}';
   recovered := public.aahana_recover_expired_agent_tasks_v2(
     owner_a,now_at + interval '31 seconds',10,'{}'::jsonb
@@ -67,7 +67,7 @@ begin
   if jsonb_array_length(recovered) <> 1 or recovered #>> '{0,task,state}' <> 'queued' then
     raise exception 'expired lease was not safely recovered to queued';
   end if;
-  if exists(select 1 from public.aahana_agent_tasks where orchestration_task_id=task_id and lease_token is not null) then
+  if exists(select 1 from public.aahana_agent_tasks where orchestration_task_id=v_task_id and lease_token is not null) then
     raise exception 'lease token was not cleared during recovery';
   end if;
   if token is null then raise exception 'claim did not issue a lease token'; end if;
@@ -111,7 +111,7 @@ begin
     '{task,lease}','null'::jsonb
   );
   duplicate_result := public.aahana_compare_and_swap_agent_task_v2(
-    owner_a,task_id,2,rec,
+    owner_a,v_task_id,2,rec,
     jsonb_build_object('claimToken','cccccccc-cccc-4ccc-8ccc-cccccccccccc',
       'occurredAt',(extract(epoch from now_at + interval '1 second')*1000)::bigint)
   );
