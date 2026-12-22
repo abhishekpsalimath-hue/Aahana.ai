@@ -60,7 +60,6 @@ test("counts separator characters in the original size across multiple chunks", 
   assert.equal(output.truncated, false);
 });
 
-
 test("does not split a supplementary Unicode character at the extraction boundary", () => {
   const output = createBoundedTextCollector(1);
   assert.equal(output.append("😀x"), false);
@@ -76,5 +75,22 @@ test("preserves complete Unicode characters when truncation follows them", () =>
   assert.equal(output.text, "a😀");
   assert.equal(output.length, 3);
   assert.equal([...output.text].length, 2);
+  assert.equal(output.truncated, true);
+});
+
+test("does not emit an isolated low surrogate at the extraction boundary", () => {
+  const output = createBoundedTextCollector(1);
+  assert.equal(output.append("\uDC00x"), false);
+  assert.equal(output.text, "");
+  assert.equal(output.length, 0);
+  assert.equal(output.totalCharacters, 2);
+  assert.equal(output.truncated, true);
+});
+
+test("removes an unpaired low surrogate after otherwise valid text", () => {
+  const output = createBoundedTextCollector(2);
+  assert.equal(output.append("a\uDC00x"), false);
+  assert.equal(output.text, "a");
+  assert.equal(output.length, 1);
   assert.equal(output.truncated, true);
 });
