@@ -164,9 +164,17 @@ test("agent plan validator rejects accessors, inherited records and sparse array
   sparseSteps.steps = new Array(1);
   assert.equal(validateBiiAgentPlan(sparseSteps).ok, false);
 
+  const oversizedSparseSteps = validPlan();
+  oversizedSparseSteps.steps = new Array(0xffffffff);
+  assert.equal(validateBiiAgentPlan(oversizedSparseSteps).ok, false);
+
   const sparseCriteria = validPlan();
   sparseCriteria.steps[0].successCriteria = new Array(1);
   assert.equal(validateBiiAgentPlan(sparseCriteria).ok, false);
+
+  const oversizedCriteria = validPlan();
+  oversizedCriteria.steps[0].successCriteria = new Array(0xffffffff);
+  assert.equal(validateBiiAgentPlan(oversizedCriteria).ok, false);
 
   const accessorDependency = validPlan();
   const dependencies = [];
