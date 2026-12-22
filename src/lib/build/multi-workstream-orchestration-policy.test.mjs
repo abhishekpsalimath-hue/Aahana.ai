@@ -88,10 +88,10 @@ test("fails closed on unknown workstreams, non-queued tasks, duplicate identitie
   assert.throws(() => selectParallelWorkstreamCandidates({ tasks: [task("core-assistant")], activeWorkstreams: ["unknown"] }), /outside the approved/);
 });
 
-test("allows read-only work to complete only after a claim or checkpoint", () => {
+test("allows read-only completion only under an active claim with atomic checkpoint evidence", () => {
   assert.equal(canTransitionOrchestrationTask({ state: "queued", actionScope: "read-only", event: "complete" }).allowed, false);
-  assert.equal(canTransitionOrchestrationTask({ state: "claimed", actionScope: "read-only", event: "complete" }).allowed, false);
-  assert.equal(canTransitionOrchestrationTask({ state: "checkpointed", actionScope: "read-only", event: "complete" }).allowed, true);
+  assert.equal(canTransitionOrchestrationTask({ state: "claimed", actionScope: "read-only", event: "complete" }).allowed, true);
+  assert.equal(canTransitionOrchestrationTask({ state: "checkpointed", actionScope: "read-only", event: "complete" }).allowed, false);
 });
 
 test("requires the explicit owner-review state and approval for draft-change completion", () => {
@@ -154,17 +154,16 @@ test("validates and freezes a minimal task record while rejecting arbitrary payl
   assert.equal(Object.isFrozen(validated), true);
 });
 
-test("requires leases for claimed tasks and permits them only on active checkpointed tasks", () => {
+test("requires leases only for actively claimed tasks", () => {
   assert.throws(() => validateOrchestrationTaskRecord(record({ state: "claimed" })), /require a lease/);
   assert.throws(() => validateOrchestrationTaskRecord(record({
     state: "queued", lease: { workerId: "worker-1", claimToken: "opaque-token", expiresAt: 200 },
-  })), /Only claimed or actively checkpointed tasks/);
-  const checkpointedLease = validateOrchestrationTaskRecord(record({
+  })), /Only claimed tasks/);
+  assert.throws(() => validateOrchestrationTaskRecord(record({
     state: "checkpointed", updatedAt: 150,
     checkpoints: [{ checkpointId: "cp-lease", summary: "Verified", evidenceRef: "ci://run/lease", at: 150 }],
     lease: { workerId: "worker-1", claimToken: "opaque-token", expiresAt: 200 },
-  }));
-  assert.equal(checkpointedLease.lease.claimToken, "opaque-token");
+  })), /Only claimed tasks/);
   const claimed = validateOrchestrationTaskRecord(record({
     state: "claimed",
     attempt: 1,
