@@ -40,7 +40,8 @@ function sameTaskSnapshot(left, right) {
  * - getOwned: owner-filtered task read.
  * - claimNextAtomic: one transaction selects and claims one eligible task,
  *   checks retry budget and active lease, increments attempt, writes a lease, and appends task.claimed.
- * - recoverExpiredLeases: atomically fences expired workers, recovers/requeues eligible tasks, and appends task.lease_expired.
+ * - recoverExpiredLeases: atomically fences expired claimed or checkpointed workers, recovers/requeues eligible tasks, and appends task.lease_expired.
+ * - claimNextAtomic must never reclaim a checkpointed record that still carries an unexpired lease.
  * - compareAndSwap: atomic owner-scoped revision check, current unexpired claim-token fencing (when supplied), replacement and immutable audit-event append.
  * - verifyOwnerDecision: server-side check that the authenticated approver is the task owner.
  *
