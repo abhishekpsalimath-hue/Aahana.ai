@@ -1,7 +1,11 @@
 const FRAME_TYPES = new Set(["image/png", "image/jpeg", "image/webp"]);
 const MAX_FRAME_BYTES = 8 * 1024 * 1024;
 const MAX_FRAMES = 120;
+import { types as utilTypes } from "node:util";
+
 const DIMENSIONS = ["subjectIdentity", "wardrobeContinuity", "propContinuity", "actionProgression", "cameraAxis", "screenDirection"];
+const ASSESSMENT_KEYS = new Set([...DIMENSIONS, "hardFailureTags"]);
+const MAX_HARD_FAILURE_TAGS = 32;
 
 function hasMatchingImageSignature(bytes, mimeType) {
   if (!(bytes instanceof Uint8Array)) return false;
@@ -40,20 +44,37 @@ function validateFrame(frame, index) {
 }
 
 function validateAssessment(value, index) {
-  if (!value || typeof value !== "object" || Array.isArray(value)) {
-    throw new TypeError(`Transition ${index + 1} needs a structured visual assessment.`);
+  const fail = () => new TypeError(`Transition ${index + 1} needs a plain, structured visual assessment.`);
+  if (!value || typeof value !== "object" || utilTypes.isProxy(value) || Array.isArray(value)) throw fail();
+  const prototype = Object.getPrototypeOf(value);
+  if (prototype !== Object.prototype && prototype !== null) throw fail();
+  const descriptors = Object.getOwnPropertyDescriptors(value);
+  for (const key of Reflect.ownKeys(descriptors)) {
+    if (typeof key !== "string" || !ASSESSMENT_KEYS.has(key) ||
+        !descriptors[key].enumerable || !Object.hasOwn(descriptors[key], "value")) throw fail();
   }
+  const scores = Object.create(null);
   for (const key of DIMENSIONS) {
-    if (!Number.isInteger(value[key]) || value[key] < 1 || value[key] > 5) {
+    const descriptor = descriptors[key];
+    if (!descriptor || !Number.isInteger(descriptor.value) || descriptor.value < 1 || descriptor.value > 5) {
       throw new RangeError(`Transition ${index + 1} has invalid ${key} score (expected 1–5).`);
     }
+    scores[key] = descriptor.value;
   }
-  const tags = value.hardFailureTags ?? [];
-  if (!Array.isArray(tags) || tags.some((tag) => typeof tag !== "string" || !/^[a-z0-9][a-z0-9-]{0,79}$/.test(tag)) ||
-      new Set(tags).size !== tags.length) {
-    throw new TypeError(`Transition ${index + 1} has invalid hardFailureTags.`);
+  const tagDescriptor = descriptors.hardFailureTags;
+  const tags = tagDescriptor ? tagDescriptor.value : [];
+  if (!Array.isArray(tags) || utilTypes.isProxy(tags) || Object.getPrototypeOf(tags) !== Array.prototype ||
+      tags.length > MAX_HARD_FAILURE_TAGS || Reflect.ownKeys(tags).length !== tags.length + 1) throw fail();
+  const safeTags = [];
+  for (let index = 0; index < tags.length; index += 1) {
+    const descriptor = Object.getOwnPropertyDescriptor(tags, String(index));
+    const tag = descriptor?.value;
+    if (!descriptor || !descriptor.enumerable || !Object.hasOwn(descriptor, "value") ||
+        typeof tag !== "string" || !/^[a-z0-9][a-z0-9-]{0,79}$/.test(tag)) throw fail();
+    safeTags.push(tag);
   }
-  return tags;
+  if (new Set(safeTags).size !== safeTags.length) throw fail();
+  return { scores, hardFailureTags: safeTags };
 }
 
 /**
@@ -90,12 +111,12 @@ export async function evaluateRenderedVideoArtifact({ frames, inspectTransition 
       current: { ...current, bytes: current.bytes.slice() },
       transitionIndex: index - 1,
     });
-    const hardFailureTags = validateAssessment(assessment, index);
+    const { scores, hardFailureTags } = validateAssessment(assessment, index);
     transitions.push(Object.freeze({
       fromMs: previous.timestampMs,
       toMs: current.timestampMs,
-      scores: Object.fromEntries(DIMENSIONS.map((key) => [key, assessment[key]])),
-      hardFailureTags: [...hardFailureTags],
+      scores,
+      hardFailureTags,
     }));
   }
 
