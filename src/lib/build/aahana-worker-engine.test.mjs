@@ -305,3 +305,24 @@ test("worker refuses completion at the exact lease-expiry boundary after checkpo
   assert.deepEqual(repository.transitions.map((item) => item.event), ["checkpoint"]);
   assert.equal(repository.transitions.some((item) => item.event === "complete"), false);
 });
+
+
+test("worker rejects array subclasses in persisted checkpoint snapshots", async () => {
+  const repository = fakeRepository();
+  const originalTransition = repository.transition.bind(repository);
+  repository.transition = async (input) => {
+    const result = await originalTransition(input);
+    if (input.event !== "checkpoint") return result;
+    const subclassed = [...result.record.task.checkpoints];
+    Object.setPrototypeOf(subclassed, class CheckpointList extends Array {});
+    return {
+      ...result,
+      record: { ...result.record, task: { ...result.record.task, checkpoints: subclassed } },
+    };
+  };
+  await assert.rejects(
+    () => runAahanaWorkerCycle({ repository, ownerId, workerId, now: 100 }),
+    /persisted snapshot verification/,
+  );
+  assert.equal(repository.transitions[0].event, "checkpoint");
+});
