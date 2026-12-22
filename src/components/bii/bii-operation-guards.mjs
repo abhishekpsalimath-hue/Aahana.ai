@@ -50,21 +50,64 @@ const BII_AGENT_APPROVAL_RISKS = new Set([
   "external_side_effect", "destructive", "sensitive_data",
 ]);
 
-function isPlainDataRecord(value) {
+const INVALID_PLAIN_DATA = Symbol("invalid-plain-data");
+
+function snapshotPlainData(value, depth = 0, budget = { remaining: 256 }, seen = new Set()) {
+  if (value === null || typeof value === "string" || typeof value === "boolean" ||
+      (typeof value === "number" && Number.isFinite(value))) return value;
+  if (typeof value !== "object" || depth > 5 || budget.remaining <= 0 || seen.has(value)) {
+    return INVALID_PLAIN_DATA;
+  }
+  seen.add(value);
   try {
-    if (value === null || typeof value !== "object" || Array.isArray(value)) return false;
     const prototype = Object.getPrototypeOf(value);
-    if (prototype !== Object.prototype && prototype !== null) return false;
-    return Reflect.ownKeys(value).every((key) => {
-      if (typeof key !== "string") return false;
+    if (Array.isArray(value)) {
+      if (prototype !== Array.prototype) return INVALID_PLAIN_DATA;
+      const lengthDescriptor = Object.getOwnPropertyDescriptor(value, "length");
+      const length = lengthDescriptor?.value;
+      if (!Number.isSafeInteger(length) || length < 0 || length > 12) return INVALID_PLAIN_DATA;
+      const keys = Reflect.ownKeys(value);
+      if (keys.length !== length + 1) return INVALID_PLAIN_DATA;
+      const copy = [];
+      for (let index = 0; index < length; index += 1) {
+        const descriptor = Object.getOwnPropertyDescriptor(value, String(index));
+        if (!descriptor || !Object.hasOwn(descriptor, "value")) return INVALID_PLAIN_DATA;
+        budget.remaining -= 1;
+        const item = snapshotPlainData(descriptor.value, depth + 1, budget, seen);
+        if (item === INVALID_PLAIN_DATA) return INVALID_PLAIN_DATA;
+        copy.push(item);
+      }
+      if (keys.some((key) => key !== "length" &&
+          (typeof key !== "string" || !/^(0|[1-9]\\d*)$/.test(key) || Number(key) >= length))) {
+        return INVALID_PLAIN_DATA;
+      }
+      return copy;
+    }
+    if (prototype !== Object.prototype && prototype !== null) return INVALID_PLAIN_DATA;
+    const keys = Reflect.ownKeys(value);
+    if (keys.length > 16) return INVALID_PLAIN_DATA;
+    const copy = Object.create(null);
+    for (const key of keys) {
+      if (typeof key !== "string") return INVALID_PLAIN_DATA;
       const descriptor = Object.getOwnPropertyDescriptor(value, key);
-      return Boolean(descriptor && Object.hasOwn(descriptor, "value"));
-    });
+      if (!descriptor || !Object.hasOwn(descriptor, "value")) return INVALID_PLAIN_DATA;
+      budget.remaining -= 1;
+      const item = snapshotPlainData(descriptor.value, depth + 1, budget, seen);
+      if (item === INVALID_PLAIN_DATA) return INVALID_PLAIN_DATA;
+      Object.defineProperty(copy, key, { value: item, enumerable: true, writable: false, configurable: false });
+    }
+    return copy;
   } catch {
-    return false;
+    return INVALID_PLAIN_DATA;
+  } finally {
+    seen.delete(value);
   }
 }
 
+function isPlainDataRecord(value) {
+  return Boolean(value && typeof value === "object" && !Array.isArray(value) &&
+    (Object.getPrototypeOf(value) === Object.prototype || Object.getPrototypeOf(value) === null));
+}
 function readDenseArray(value, maxLength = 12) {
   try {
     if (!Array.isArray(value) || Object.getPrototypeOf(value) !== Array.prototype ||
@@ -96,7 +139,8 @@ const isBoundedText = (value, max) => typeof value === "string" && value.trim().
  */
 export function validateBiiAgentPlan(input) {
   const errors = [];
-  if (!isPlainDataRecord(input)) return { ok: false, errors: ["Plan must be an object."], plan: null };
+  input = snapshotPlainData(input);
+  if (input === INVALID_PLAIN_DATA || !isPlainDataRecord(input)) return { ok: false, errors: ["Plan must be an object."], plan: null };
   const planKeys = Reflect.ownKeys(input);
   if (planKeys.some((key) => typeof key !== "string" || !["goal", "summary", "steps"].includes(key))) {
     errors.push("Plan contains unsupported fields.");
@@ -201,7 +245,9 @@ export function validateBiiAgentPlan(input) {
 
 /** Approval is derived from trusted policy, never from a model-supplied boolean. */
 export function isBiiAgentStepApprovalRequired(step) {
-  if (!isPlainDataRecord(step) || !BII_AGENT_CAPABILITIES.has(step.capability) || !BII_AGENT_RISKS.has(step.risk)) return true;
+  step = snapshotPlainData(step);
+  if (step === INVALID_PLAIN_DATA || !isPlainDataRecord(step) ||
+      !BII_AGENT_CAPABILITIES.has(step.capability) || !BII_AGENT_RISKS.has(step.risk)) return true;
   return BII_AGENT_APPROVAL_CAPABILITIES.has(step.capability) ||
     BII_AGENT_APPROVAL_RISKS.has(step.risk);
 }
