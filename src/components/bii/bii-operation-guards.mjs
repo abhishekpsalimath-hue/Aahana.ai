@@ -65,9 +65,10 @@ function isPlainDataRecord(value) {
   }
 }
 
-function readDenseArray(value) {
+function readDenseArray(value, maxLength = 12) {
   try {
-    if (!Array.isArray(value) || Object.getPrototypeOf(value) !== Array.prototype) return null;
+    if (!Array.isArray(value) || Object.getPrototypeOf(value) !== Array.prototype ||
+        !Number.isSafeInteger(maxLength) || maxLength < 0 || value.length > maxLength) return null;
     const keys = Reflect.ownKeys(value);
     if (keys.length !== value.length + 1) return null;
     for (const key of keys) {
@@ -134,7 +135,7 @@ export function validateBiiAgentPlan(input) {
     if (!isBoundedText(step.instruction, 1600)) errors.push(`Step ${index + 1} instruction must be 1–1600 characters.`);
     if (!BII_AGENT_RISKS.has(step.risk)) errors.push(`Step ${index + 1} has an unsupported risk level.`);
 
-    const successCriteria = readDenseArray(step.successCriteria);
+    const successCriteria = readDenseArray(step.successCriteria, 5);
     if (!successCriteria || successCriteria.length < 1 || successCriteria.length > 5 ||
         successCriteria.some((item) => !isBoundedText(item, 240))) {
       errors.push(`Step ${index + 1} must have 1–5 bounded success criteria.`);
