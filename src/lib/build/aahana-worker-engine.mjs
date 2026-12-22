@@ -1,4 +1,5 @@
 import { timingSafeEqual } from "node:crypto";
+import { types as nodeTypes } from "node:util";
 import { runAahanaTaskHandler, verifyAahanaTaskHandlerOutput } from "./task-handler-registry.mjs";
 
 const MAX_LEASE_MS = 5 * 60 * 1000;
@@ -8,7 +9,7 @@ const HANDLER_BY_TITLE = new Map([
 ]);
 
 function snapshotPlainDataRecord(value) {
-  if (!value || typeof value !== "object" || Array.isArray(value)) return null;
+  if (!value || typeof value !== "object" || Array.isArray(value) || nodeTypes.isProxy(value)) return null;
   try {
     const prototype = Object.getPrototypeOf(value);
     if (prototype !== Object.prototype && prototype !== null) return null;
