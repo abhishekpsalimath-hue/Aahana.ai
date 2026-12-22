@@ -142,3 +142,35 @@ Current source-of-truth evidence:
 - This is preview/build evidence only. Authenticated desktop/mobile QA, independent review, founder visual acceptance of the refined bee, and real voice/research/create/execute lifecycle validation remain outstanding. PR #693 remains draft; no production promotion is authorized by this checkpoint.
 
 Programme tracking rule: this correction is evidence for the existing Bii workstream and must be mapped to an existing grounded task during the 1,500-task audit. Do not create duplicate task records solely to count this documentation correction.
+
+## 12. Release evidence checkpoint — 2026-12-22 07:13 IST
+
+This checkpoint refreshes exact-head evidence for active candidates. It does not assign task IDs or advance any task to production-released.
+
+| PR | Scope | Exact head | GitHub Actions | Vercel preview | Evidence boundary / next action |
+|---|---|---|---|---|---|
+| #758 | Exact provider artifact hostname validation | `f39af59e563fc0e7ba6abc51189f601d6ad85563` | Creative generation and interactive experience workflows both passed (runs 50937850172, 50937850183). | `dpl_EDA1TJ6ztyTRjbTvU87jfzdF4HJ1`, READY, exact SHA match. | No independent review or authenticated browser/device acceptance recorded. Keep draft. |
+| #759 | Video provider/storage diagnostic redaction and bounded error metadata | `3467661475fa487273242f89ee7b2358e68b930e` | Creative generation and interactive experience workflows both passed (runs 50930441042, 50930441059). | `dpl_3Wy89dgaNhj1Pkzx5PXJKzg41KYu`, READY, exact SHA match. | No independent review or authenticated browser/device acceptance recorded. Keep draft. |
+| #753 | Student learning-progress plain-data boundary | `01f9e2cdf1f23b963b5b4ef659fa0fceb9e07c9e` | Dedicated learning-progress workflow 50940487608 passed. | `dpl_7vbXMFFzpuoa2741gQA1325sRgBs`, READY, exact SHA match. | No authenticated learner/browser/device acceptance recorded. Protected Student Mode structure unchanged; keep draft. |
+| #752 | Flow approval UUID and hostile-input validation | `bc9feed264bfb6f87dae726637f19a8b16ad7e71` | Flow and Shield quality gate 50894970729 passed. | `dpl_Dju9FzCSSW2k1ps3Wkda49gnbHvc`, READY, exact SHA match. | Independent review and authenticated browser/device acceptance absent. Flow remains dry-run/review-request-only. |
+| #756 | Shield authorization-scope plain-data validation | `d70f15bdce553b185ef602592343ef7a27cfa692` | Flow and Shield quality gate 50881514424 passed. | No deployment found for this exact SHA. | Preview, independent review and authenticated acceptance pending. No production Auth/RLS/grant changes. |
+
+### Production snapshot
+
+- Production deployment `dpl_8FGic6xG449ArihnXJZrcvuqTjXN` is READY on main SHA `89f7c4419ad531bb91e70c65b220a408fc8552d8`.
+- Alias `aahana-ai.vercel.app` resolves to that production deployment; alias error is null.
+- The selected 24-hour production runtime-error aggregation returned no errors.
+- No candidate was merged or promoted. No authenticated browser/device acceptance was performed in this checkpoint.
+
+### Capacity and operating constraint
+
+- Vercel's current public Hobby limits documentation reports 100 deployments per rolling 24 hours and 100 builds per hour. The project has previously received `api-deployments-free-per-day` rate-limit failures.
+- The connected Vercel tools do not expose the team's remaining daily quota or actual Deployment Storage usage. Do not infer remaining capacity from the successful previews listed above.
+- Public references checked 2026-12-22: https://vercel.com/docs/limits and https://vercel.com/docs/plans/hobby. Vercel's 2026-09-16 retention announcement states Hobby includes 10 GB deployment storage and older previews may be removed: https://vercel.com/changelog/hobby-projects-now-retain-fewer-deployments-to-free-up-storage.
+
+### Assignment and status accounting
+
+- No new successor task IDs were instantiated in this checkpoint.
+- The five allocations remain 450 / 525 / 150 / 225 / 150 = exactly 1,500 authorized slots, not 1,500 instantiated records.
+- The historical 500 stable IDs remain immutable. The charter's structural audit of 500 unique historical IDs is not yet a full scope-to-five-programme mapping or independent evidence revalidation.
+- CI-tested and preview-verified statuses above refer to PR candidates only; none is browser/device-verified or production-released by this checkpoint.
