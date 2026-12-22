@@ -98,7 +98,7 @@ export async function runAahanaWorkerCycle({
   if (!handlerId) {
     const released = await repository.transition({
       ownerId, taskId: task.taskId, expectedRevision: claimRevision,
-      event: "release", now: now + 1,
+      claimToken: lease.claimToken, event: "release", now: now + 1,
     });
     if (released.status !== "updated") throw new Error("Unsupported task could not be safely released.");
     return Object.freeze({
@@ -127,14 +127,14 @@ export async function runAahanaWorkerCycle({
     };
     const checkpointed = await repository.transition({
       ownerId, taskId: task.taskId, expectedRevision: claimRevision,
-      event: "checkpoint", checkpoint, now: now + 1,
+      claimToken: lease.claimToken, event: "checkpoint", checkpoint, now: now + 1,
     });
     if (checkpointed.status !== "updated") throw new Error("Worker checkpoint revision conflict.");
     failureRevision = checkpointed.record.revision;
     failureAt = now + 3;
     const completed = await repository.transition({
       ownerId, taskId: task.taskId, expectedRevision: checkpointed.record.revision,
-      event: "complete", now: now + 2, result: output,
+      claimToken: lease.claimToken, event: "complete", now: now + 2, result: output,
     });
     if (completed.status !== "updated") throw new Error("Worker completion revision conflict.");
     return Object.freeze({
@@ -149,7 +149,7 @@ export async function runAahanaWorkerCycle({
   } catch (error) {
     await repository.transition({
       ownerId, taskId: task.taskId, expectedRevision: failureRevision,
-      event: "fail", now: failureAt,
+      claimToken: lease.claimToken, event: "fail", now: failureAt,
     }).catch(() => null);
     throw error;
   }
