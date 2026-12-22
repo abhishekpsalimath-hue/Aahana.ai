@@ -85,7 +85,6 @@ export default function BiiTaskDock({ prompt = "" }) {
       document.removeEventListener("keydown", handleKeyDown);
       tasksRequestRef.current?.abort();
       tasksRequestRef.current = null;
-      setLoading(false);
     };
   }, [open, loadTasks]);
 
