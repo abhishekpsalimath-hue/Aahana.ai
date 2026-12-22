@@ -267,3 +267,19 @@ test("rejects oversized and sparse hard-failure tag arrays", async () => {
     inspectTransition: async () => ({ ...good, hardFailureTags: Array(33).fill("identity-jump") }),
   }), /plain, structured visual assessment/);
 });
+
+
+test("rejects unexpected own assessment fields before accepting a transition", async () => {
+  const unexpected = { ...good, providerTrace: "untrusted-extra-field" };
+  await assert.rejects(evaluateRenderedVideoArtifact({
+    frames: [frame(0, 1), frame(100, 2)],
+    inspectTransition: async () => unexpected,
+  }), /plain, structured visual assessment/);
+
+  const symbolAssessment = { ...good };
+  symbolAssessment[Symbol("hidden-score")] = 5;
+  await assert.rejects(evaluateRenderedVideoArtifact({
+    frames: [frame(0, 1), frame(100, 2)],
+    inspectTransition: async () => symbolAssessment,
+  }), /plain, structured visual assessment/);
+});
