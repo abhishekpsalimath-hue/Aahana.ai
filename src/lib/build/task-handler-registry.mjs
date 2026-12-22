@@ -35,6 +35,40 @@ function exactObject(value, allowedKeys, name) {
   }
 }
 
+
+/** Copy bounded plain JSON data without invoking getters or toJSON hooks. */
+function clonePlainJson(value, seen = new WeakSet(), depth = 0) {
+  if (depth > 50) throw new TypeError("Output JSON exceeded the maximum nesting depth.");
+  if (value === null || typeof value === "string" || typeof value === "boolean") return value;
+  if (typeof value === "number" && Number.isFinite(value)) return value;
+  if (!value || typeof value !== "object" || seen.has(value)) throw new TypeError("Output must be finite, acyclic JSON data.");
+  seen.add(value);
+  if (Array.isArray(value)) {
+    if (Object.getPrototypeOf(value) !== Array.prototype || value.length > MAX_OUTPUT_BYTES) throw new TypeError("Output array is not bounded plain data.");
+    const keys = Reflect.ownKeys(value);
+    if (keys.length !== value.length + 1 || keys.some((key) => typeof key !== "string" || (key !== "length" && !/^(0|[1-9][0-9]*)$/.test(key)))) throw new TypeError("Output arrays must not contain holes or extra properties.");
+    const copy = [];
+    for (let i = 0; i < value.length; i += 1) {
+      const descriptor = Object.getOwnPropertyDescriptor(value, String(i));
+      if (!descriptor || !descriptor.enumerable || !Object.hasOwn(descriptor, "value")) throw new TypeError("Output arrays must contain data values only.");
+      copy.push(clonePlainJson(descriptor.value, seen, depth + 1));
+    }
+    seen.delete(value);
+    return copy;
+  }
+  const prototype = Object.getPrototypeOf(value);
+  if (prototype !== Object.prototype && prototype !== null) throw new TypeError("Output objects must be plain data objects.");
+  const copy = Object.create(null);
+  for (const key of Reflect.ownKeys(value)) {
+    if (typeof key !== "string") throw new TypeError("Output objects must not contain symbol keys.");
+    const descriptor = Object.getOwnPropertyDescriptor(value, key);
+    if (!descriptor || !descriptor.enumerable || !Object.hasOwn(descriptor, "value")) throw new TypeError("Output objects must contain data values only.");
+    copy[key] = clonePlainJson(descriptor.value, seen, depth + 1);
+  }
+  seen.delete(value);
+  return copy;
+}
+
 function validateDate(value) {
   if (typeof value !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(value)) {
     throw new TypeError("date must use YYYY-MM-DD.");
@@ -86,31 +120,31 @@ const handlers = new Map([
  */
 export function verifyAahanaTaskHandlerOutput({ handlerId, output } = {}) {
   const handler = handlers.get(handlerId);
-  if (!handler || !output || typeof output !== "object" || Array.isArray(output)) return false;
-  if (output.handlerId !== handlerId || output.workstream !== handler.workstream ||
-      output.actionScope !== "read-only" || output.sideEffectsPerformed !== false ||
-      !Number.isSafeInteger(output.outputBytes) || output.outputBytes < 1 ||
-      !output.result || typeof output.result !== "object" || Array.isArray(output.result)) return false;
+  if (!handler) return false;
+  let safeOutput;
+  try { safeOutput = clonePlainJson(output); } catch { return false; }
+  if (!safeOutput || Array.isArray(safeOutput) ||
+      safeOutput.handlerId !== handlerId || safeOutput.workstream !== handler.workstream ||
+      safeOutput.actionScope !== "read-only" || safeOutput.sideEffectsPerformed !== false ||
+      !Number.isSafeInteger(safeOutput.outputBytes) || safeOutput.outputBytes < 1 ||
+      !safeOutput.result || typeof safeOutput.result !== "object" || Array.isArray(safeOutput.result)) return false;
   let serialized;
-  try { serialized = JSON.stringify(output.result); } catch { return false; }
-  if (typeof serialized !== "string" || Buffer.byteLength(serialized, "utf8") !== output.outputBytes ||
-      output.outputBytes > MAX_OUTPUT_BYTES) return false;
-
+  try { serialized = JSON.stringify(safeOutput.result); } catch { return false; }
+  if (typeof serialized !== "string" || Buffer.byteLength(serialized, "utf8") !== safeOutput.outputBytes ||
+      safeOutput.outputBytes > MAX_OUTPUT_BYTES) return false;
   if (handlerId === "agent.daily-backlog.prepare") {
-    const result = output.result;
-    return result.status === "proposal-ready" &&
-      result.executionStarted === false && result.persistencePerformed === false &&
-      result.ownerApprovalRequired === true &&
+    const result = safeOutput.result;
+    return result.status === "proposal-ready" && result.executionStarted === false &&
+      result.persistencePerformed === false && result.ownerApprovalRequired === true &&
       result.batch?.proposedToday === 50 && result.batch?.tasks?.length === 50 &&
       result.batch?.executionStarted === false && result.batch?.persistencePerformed === false;
   }
   if (handlerId === "agent.workstream.inventory") {
-    return output.result.status === "inventory-ready" &&
-      output.result.executionStarted === false &&
-      Array.isArray(output.result.workstreams) &&
-      output.result.workstreams.length === AAHANA_WORKSTREAM_REGISTRY.filter((entry) => entry.id !== "student-mode").length &&
-      !output.result.workstreams.some((entry) => entry.id === "student-mode") &&
-      output.result.excludedWorkstreams?.includes("student-mode") === true;
+    return safeOutput.result.status === "inventory-ready" && safeOutput.result.executionStarted === false &&
+      Array.isArray(safeOutput.result.workstreams) &&
+      safeOutput.result.workstreams.length === AAHANA_WORKSTREAM_REGISTRY.filter((entry) => entry.id !== "student-mode").length &&
+      !safeOutput.result.workstreams.some((entry) => entry.id === "student-mode") &&
+      safeOutput.result.excludedWorkstreams?.includes("student-mode") === true;
   }
   return false;
 }
