@@ -146,9 +146,9 @@ export default function AgentWorkspace() {
         </header>
 
         <section className={styles.summary} aria-label="Task queue summary">
-          <div><span>Tasks</span><strong>{records.length}</strong></div>
-          <div><span>Awaiting your review</span><strong>{pendingReviews.length}</strong></div>
-          <div><span>Execution policy</span><strong>Approval-gated</strong></div>
+          <div><span>Tasks {serviceUnavailable ? "· unavailable" : "· loaded"}</span><strong>{serviceUnavailable ? "—" : records.length}</strong></div>
+          <div><span>Awaiting your review</span><strong>{serviceUnavailable ? "—" : pendingReviews.length}</strong></div>
+          <div><span>Execution policy</span><strong>Disabled · approval-gated</strong></div>
         </section>
 
         {serviceUnavailable && <p className={styles.error} role="status">Task queue is offline. Your existing data is unchanged. Private database configuration and verification are required before requests can be saved.</p>}
