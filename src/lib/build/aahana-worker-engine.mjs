@@ -130,10 +130,10 @@ export async function runAahanaWorkerCycle({
     if (!Number.isSafeInteger(completionAt) || completionAt < checkpointAt) {
       throw new Error("Worker clock moved backwards after checkpoint.");
     }
+    failureAt = completionAt + 1;
     if (completionAt >= task.lease.expiresAt) {
       throw new Error("Worker lease expired before completion; task recovery is required.");
     }
-    failureAt = completionAt + 1;
     const completed = await repository.transition({
       ownerId, taskId: task.taskId, expectedRevision: checkpointed.record.revision,
       event: "complete", now: completionAt, result: output,
