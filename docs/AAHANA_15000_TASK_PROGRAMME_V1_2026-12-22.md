@@ -326,9 +326,9 @@ Statuses are separate evidence stages: proposed, assigned, implemented, CI-teste
 | Acceptance criteria | (1) Dust samples are deterministic for a fixed seed. (2) Points are sampled isotropically inside a bounded 3D ellipsoid using uniform-volume radial sampling. (3) Regression tests prove ellipsoid containment and meaningful positive/negative extent on all three axes, including above/below the equatorial plane. (4) Existing count/spread/depth caps, typed GPU buffers, palette and renderer contract remain unchanged. (5) Exact-head CI/build passes. (6) Fresh preview, independent review and authenticated desktop/Android visual/performance acceptance are separately verified. |
 | Dependencies | Existing live cosmic dust point-cloud integration in `src/components/aahana-universe-environment.jsx` |
 | Conflict key | `src/lib/universe/cosmic-dust-field.mjs + src/lib/universe/cosmic-dust-field.test.mjs` |
-| Status | Implemented in draft PR; exact-head CI running; preview/device acceptance pending |
+| Status | Implemented; exact-head CI/build passed; preview/device acceptance pending |
 | Branch / PR / commit | `feat/universe-isotropic-cosmic-dust-20261223` / [PR #809](https://github.com/abhishekpsalimath-hue/Aahana.ai/pull/809) / exact head `6e518e857ad2550c384f0974fb00a3fa840230bb` |
-| CI/build evidence | Exact-head Aahana interactive experience lab workflow 51138960766 (run 2822) was created for `6e518e857ad2550c384f0974fb00a3fa840230bb` and is in progress. No test/build pass is claimed until completion. |
+| CI/build evidence | Exact-head Aahana interactive experience lab workflow 51138960766 (run 2822) completed successfully for `6e518e857ad2550c384f0974fb00a3fa840230bb` (GitHub Actions conclusion: success). This is exact-head CI evidence only; it does not establish a fresh preview, real-device acceptance or production release. |
 | Preview evidence | No exact-head READY preview; Vercel quota cooldown remains a blocker. |
 | Browser/device evidence | Not supplied. |
 | Production status | Not released; PR #809 is draft and unmerged. |
