@@ -1,6 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { buildAahanaReadinessStatus } from "./aahana-readiness-status.mjs";
+import { AAHANA_WORKSTREAM_IDS } from "./workstream-registry.mjs";
 
 test("reports missing worker configuration without exposing secret values", () => {
   const status = buildAahanaReadinessStatus({ VERCEL_ENV: "production" });
@@ -35,7 +36,10 @@ test("keeps Student Mode read-only and reports unfinished workstreams", () => {
   assert.equal(student.status, "protected-read-only");
   assert.equal(student.studentModeProtected, true);
   assert.equal(status.studentModeModified, false);
-  assert.ok(status.workstreams.some((item) => item.id === "universe" && item.registered === false));
+  const workstreamIds = status.workstreams.map((item) => item.id);
+  assert.deepEqual(workstreamIds, AAHANA_WORKSTREAM_IDS);
+  assert.equal(new Set(workstreamIds).size, workstreamIds.length);
+  assert.ok(status.workstreams.some((item) => item.id === "universe" && item.registered === true));
   assert.equal(status.ownerReviewUiIntegrated, true);
   assert.ok(status.blockers.includes("scheduled-worker-trigger-not-configured"));
 });
