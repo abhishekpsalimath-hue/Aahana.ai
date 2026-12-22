@@ -138,3 +138,32 @@ test("rejects missing visual inspector and malformed assessments", async () => {
     frames: [frame(0, 1), frame(100, 2)], inspectTransition: async () => ({ ...good, cameraAxis: 8 }),
   }), /cameraAxis/);
 });
+
+
+test("snapshots caller-owned frame buffers and isolates each async inspector call", async () => {
+  const frames = [frame(0, 1), frame(100, 2), frame(200, 3)];
+  const seen = [];
+  let releaseFirst;
+  const firstInspection = new Promise((resolve) => { releaseFirst = resolve; });
+  const pending = evaluateRenderedVideoArtifact({
+    frames,
+    inspectTransition: async ({ previous, current, transitionIndex }) => {
+      seen.push([previous.bytes[8], current.bytes[8]]);
+      if (transitionIndex === 0) {
+        // Mutate the inspector's private copies and pause while the caller mutates
+        // its original frame buffers. Neither mutation may affect transition two.
+        previous.bytes.fill(0);
+        current.bytes.fill(0);
+        await firstInspection;
+      }
+      return good;
+    },
+  });
+  frames[1].bytes.fill(0);
+  frames[2].bytes.fill(0);
+  releaseFirst();
+  const result = await pending;
+  assert.deepEqual(seen, [[1, 2], [2, 3]]);
+  assert.equal(result.evidence.inspectedFrameBytes, 30);
+  assert.equal(result.accepted, true);
+});
