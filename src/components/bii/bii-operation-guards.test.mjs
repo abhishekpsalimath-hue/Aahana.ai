@@ -145,3 +145,48 @@ test("approval helper fails closed for malformed or unknown capability and risk 
   assert.equal(isBiiAgentStepApprovalRequired({ capability: "unknown", risk: "read_only" }), true);
   assert.equal(isBiiAgentStepApprovalRequired({ capability: "web_research", risk: "unknown" }), true);
 });
+
+
+test("agent plan validator rejects accessors, inherited records and sparse arrays without invoking getters", () => {
+  const getterPlan = validPlan();
+  let getterCalled = false;
+  Object.defineProperty(getterPlan, "goal", {
+    enumerable: true,
+    get() { getterCalled = true; throw new Error("untrusted getter must not run"); },
+  });
+  assert.equal(validateBiiAgentPlan(getterPlan).ok, false);
+  assert.equal(getterCalled, false);
+
+  const inheritedPlan = Object.assign(Object.create({ summary: "inherited" }), validPlan());
+  assert.equal(validateBiiAgentPlan(inheritedPlan).ok, false);
+
+  const sparseSteps = validPlan();
+  sparseSteps.steps = new Array(1);
+  assert.equal(validateBiiAgentPlan(sparseSteps).ok, false);
+
+  const sparseCriteria = validPlan();
+  sparseCriteria.steps[0].successCriteria = new Array(1);
+  assert.equal(validateBiiAgentPlan(sparseCriteria).ok, false);
+
+  const accessorDependency = validPlan();
+  const dependencies = [];
+  Object.defineProperty(dependencies, "0", {
+    enumerable: true,
+    get() { getterCalled = true; throw new Error("untrusted array getter must not run"); },
+  });
+  dependencies.length = 1;
+  accessorDependency.steps[0].dependsOn = dependencies;
+  assert.equal(validateBiiAgentPlan(accessorDependency).ok, false);
+  assert.equal(getterCalled, false);
+});
+
+test("approval helper fails closed for accessor-backed policy fields", () => {
+  let getterCalled = false;
+  const step = { capability: "web_research", risk: "read_only" };
+  Object.defineProperty(step, "capability", {
+    enumerable: true,
+    get() { getterCalled = true; return "web_research"; },
+  });
+  assert.equal(isBiiAgentStepApprovalRequired(step), true);
+  assert.equal(getterCalled, false);
+});
