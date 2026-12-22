@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import styles from "./universe-lab.module.css";
 import ProjectWorkspace from "./project-workspace";
+import { buildUniverseAssistantHref } from "@/lib/universe/assistant-handoff.mjs";
 
 const worlds = [
   { id: "galaxies", name: "Galaxies", note: "Vast island universes, each holding billions of stars.", fact: "The Milky Way is a barred spiral galaxy, one among an enormous cosmic population.", guide: "Trace the spiral arms outward and notice how gravity gathers stars into vast structures.", experiment: "If you could watch a galaxy for a million years, what evidence would tell you its stars are orbiting a shared centre?", color: "#c7a7ff" },
@@ -159,16 +160,17 @@ export default function UniverseLab() {
   const rayControlY = 22 + gravityBend * 1.4;
   const active = worlds.find((world) => world.id === selected) || worlds[0];
   const choose = (id) => { setSelected(id); setJourneyStarted(true); setExperimentOpen(false); setCompanionQuestion(""); setCompanionStatus(""); };
-  const copyCompanionPrompt = async () => {
+  const openAssistantWithPrompt = (value, setStatus) => {
+    const href = buildUniverseAssistantHref(value);
+    if (!href) { setStatus("This request is empty or too long. Shorten it and try again."); return; }
+    // Navigation only: the user reviews the prepared prompt and explicitly presses Send in Assistant.
+    window.location.assign(href);
+  };
+  const copyCompanionPrompt = () => {
     const question = companionQuestion.trim();
     if (!question) return;
     const prompt = `Aahana, guide me deeper into ${active.name}. Context: ${active.fact} Your field note: ${active.guide} My question: ${question} Please explain clearly, build from first principles, and suggest one small way to explore this idea further.`;
-    try {
-      await navigator.clipboard.writeText(prompt);
-      setCompanionStatus("Question copied. Paste it into Aahana's assistant to continue.");
-    } catch {
-      setCompanionStatus("Clipboard access is unavailable here. Select and copy the question manually.");
-    }
+    openAssistantWithPrompt(prompt, setCompanionStatus);
   };
   const copyCreationBrief = async () => {
     const formats = {
@@ -185,14 +187,7 @@ export default function UniverseLab() {
       Creative brief: ${formats[creationFormat]}
       Additional direction: ${direction || "Choose a compelling direction suitable for a curious general audience."}
       Keep established science distinct from speculation. Make the result engaging, specific and useful.`;
-    try {
-      await navigator.clipboard.writeText(prompt);
-      setCreationPreview("");
-      setCreationStatus("Brief copied. Paste it into Aahana to continue with this creation.");
-    } catch {
-      setCreationPreview(prompt);
-      setCreationStatus("Clipboard unavailable. Your prepared brief is shown below for manual copying.");
-    }
+    openAssistantWithPrompt(prompt, setCreationStatus);
   };
   const comparisonWorld = worlds.find((world) => world.id === comparisonId && world.id !== selected)
     || worlds[(worlds.findIndex((world) => world.id === selected) + 1) % worlds.length];
@@ -214,14 +209,7 @@ export default function UniverseLab() {
       My comparison question: ${question}
 
       Build a clear synthesis: identify the underlying physical principles, meaningful similarities, important differences, and how the two ideas influence or relate to one another. Give one grounded analogy, flag where the analogy breaks down, distinguish established evidence from open questions, and finish with one experiment or observation that could deepen understanding. Do not invent a causal connection where none is established.`;
-    try {
-      await navigator.clipboard.writeText(prompt);
-      setComparisonPreview("");
-      setComparisonStatus("Comparison brief copied. Paste it into Aahana to explore the connection.");
-    } catch {
-      setComparisonPreview(prompt);
-      setComparisonStatus("Clipboard unavailable. Your comparison brief is shown below for manual copying.");
-    }
+    openAssistantWithPrompt(prompt, setComparisonStatus);
   };
   const toggleProjectSubject = (id) => {
     if (projectSubjects.includes(id)) {
