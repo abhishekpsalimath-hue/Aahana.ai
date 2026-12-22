@@ -199,7 +199,7 @@ function validateBiiAgentPlanUnchecked(input) {
   return {
     ok: true,
     errors: [],
-    plan: { goal: input.goal.trim(), summary: input.summary.trim(), steps: normalizedSteps },
+    plan: { goal: planData.goal.trim(), summary: planData.summary.trim(), steps: normalizedSteps },
   };
 }
 
