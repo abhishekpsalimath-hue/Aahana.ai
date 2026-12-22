@@ -31,6 +31,7 @@ on:
       - "src/app/api/videos/**"
       - "src/app/assistant-workspace.jsx"
       - "src/components/bii/**"
+      - "src/components/bii/**"
       - "src/app/astronaut-companion.jsx"
       - "src/lib/ui/**"
       - "src/components/universe-scene.jsx"
