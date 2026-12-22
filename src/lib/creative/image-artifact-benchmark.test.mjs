@@ -82,3 +82,12 @@ test("fails closed for missing or hostile byte-like inputs", () => {
   assert.equal(result.checks.artifact, false);
   assert.equal(result.artifactHash, null);
 });
+
+test("fails closed for non-string MIME metadata", () => {
+  const mimeType = { toString() { throw new Error("untrusted MIME metadata"); } };
+  const result = scoreImageArtifact({ ...valid, mimeType });
+  assert.equal(result.checks.mimeType, false);
+  assert.equal(result.checks.artifactSignature, false);
+  assert.equal(result.mimeType, null);
+  assert.equal(result.passed, false);
+});
