@@ -50,38 +50,42 @@ const BII_AGENT_APPROVAL_RISKS = new Set([
   "external_side_effect", "destructive", "sensitive_data",
 ]);
 
-function isPlainDataRecord(value) {
+function readOwnDataRecord(value) {
   try {
-    if (value === null || typeof value !== "object" || Array.isArray(value)) return false;
+    if (value === null || typeof value !== "object" || Array.isArray(value)) return null;
     const prototype = Object.getPrototypeOf(value);
-    if (prototype !== Object.prototype && prototype !== null) return false;
-    return Reflect.ownKeys(value).every((key) => {
-      if (typeof key !== "string") return false;
+    if (prototype !== Object.prototype && prototype !== null) return null;
+    const values = Object.create(null);
+    for (const key of Reflect.ownKeys(value)) {
+      if (typeof key !== "string") return null;
       const descriptor = Object.getOwnPropertyDescriptor(value, key);
-      return Boolean(descriptor && Object.hasOwn(descriptor, "value"));
-    });
+      if (!descriptor || !descriptor.enumerable || !Object.hasOwn(descriptor, "value")) return null;
+      values[key] = descriptor.value;
+    }
+    return values;
   } catch {
-    return false;
+    return null;
   }
 }
 
 function readDenseArray(value, maxLength = 12) {
   try {
     if (!Array.isArray(value) || Object.getPrototypeOf(value) !== Array.prototype ||
-        !Number.isSafeInteger(maxLength) || maxLength < 0 || value.length > maxLength) return null;
+        !Number.isSafeInteger(maxLength) || maxLength < 0) return null;
+    const lengthDescriptor = Object.getOwnPropertyDescriptor(value, "length");
+    const length = lengthDescriptor?.value;
+    if (!Number.isSafeInteger(length) || length < 0 || length > maxLength) return null;
     const keys = Reflect.ownKeys(value);
-    if (keys.length !== value.length + 1) return null;
+    if (keys.length !== length + 1) return null;
+    const entries = [];
     for (const key of keys) {
       if (key === "length") continue;
-      if (typeof key !== "string" || !/^(0|[1-9]\d*)$/.test(key) || Number(key) >= value.length) return null;
+      if (typeof key !== "string" || !/^(0|[1-9]\d*)$/.test(key) || Number(key) >= length) return null;
       const descriptor = Object.getOwnPropertyDescriptor(value, key);
-      if (!descriptor || !Object.hasOwn(descriptor, "value")) return null;
+      if (!descriptor || !descriptor.enumerable || !Object.hasOwn(descriptor, "value")) return null;
+      entries[Number(key)] = descriptor.value;
     }
-    const entries = [];
-    for (let index = 0; index < value.length; index += 1) {
-      if (!Object.hasOwn(value, index)) return null;
-      entries.push(Object.getOwnPropertyDescriptor(value, String(index)).value);
-    }
+    if (entries.length !== length || entries.some((_, index) => !Object.hasOwn(entries, index))) return null;
     return entries;
   } catch {
     return null;
@@ -96,15 +100,15 @@ const isBoundedText = (value, max) => typeof value === "string" && value.trim().
  */
 export function validateBiiAgentPlan(input) {
   const errors = [];
-  if (!isPlainDataRecord(input)) return { ok: false, errors: ["Plan must be an object."], plan: null };
-  const planKeys = Reflect.ownKeys(input);
-  if (planKeys.some((key) => typeof key !== "string" || !["goal", "summary", "steps"].includes(key))) {
+  const planData = readOwnDataRecord(input);
+  if (!planData) return { ok: false, errors: ["Plan must be an object."], plan: null };
+  if (Object.keys(planData).some((key) => !["goal", "summary", "steps"].includes(key))) {
     errors.push("Plan contains unsupported fields.");
   }
-  if (!isBoundedText(input.goal, 1000)) errors.push("Goal must be 1–1000 characters.");
-  if (!isBoundedText(input.summary, 1200)) errors.push("Summary must be 1–1200 characters.");
+  if (!isBoundedText(planData.goal, 1000)) errors.push("Goal must be 1–1000 characters.");
+  if (!isBoundedText(planData.summary, 1200)) errors.push("Summary must be 1–1200 characters.");
 
-  const steps = readDenseArray(input.steps);
+  const steps = readDenseArray(planData.steps);
   if (!steps || steps.length < 1 || steps.length > 12) {
     errors.push("Plan must contain between 1 and 12 steps.");
     return { ok: false, errors, plan: null };
@@ -113,13 +117,13 @@ export function validateBiiAgentPlan(input) {
   const ids = new Set();
   const normalizedSteps = [];
   for (let index = 0; index < steps.length; index += 1) {
-    const step = steps[index];
-    if (!isPlainDataRecord(step)) {
+    const step = readOwnDataRecord(steps[index]);
+    if (!step) {
       errors.push(`Step ${index + 1} must be an object.`);
       continue;
     }
     const allowedKeys = ["id", "specialist", "capability", "title", "instruction", "successCriteria", "risk", "dependsOn"];
-    if (Reflect.ownKeys(step).some((key) => typeof key !== "string" || !allowedKeys.includes(key))) {
+    if (Object.keys(step).some((key) => !allowedKeys.includes(key))) {
       errors.push(`Step ${index + 1} contains unsupported fields.`);
     }
     if (typeof step.id !== "string" || !/^step_[a-z0-9_-]{1,40}$/.test(step.id)) {
@@ -201,7 +205,8 @@ export function validateBiiAgentPlan(input) {
 
 /** Approval is derived from trusted policy, never from a model-supplied boolean. */
 export function isBiiAgentStepApprovalRequired(step) {
-  if (!isPlainDataRecord(step) || !BII_AGENT_CAPABILITIES.has(step.capability) || !BII_AGENT_RISKS.has(step.risk)) return true;
-  return BII_AGENT_APPROVAL_CAPABILITIES.has(step.capability) ||
-    BII_AGENT_APPROVAL_RISKS.has(step.risk);
+  const data = readOwnDataRecord(step);
+  if (!data || !BII_AGENT_CAPABILITIES.has(data.capability) || !BII_AGENT_RISKS.has(data.risk)) return true;
+  return BII_AGENT_APPROVAL_CAPABILITIES.has(data.capability) ||
+    BII_AGENT_APPROVAL_RISKS.has(data.risk);
 }
