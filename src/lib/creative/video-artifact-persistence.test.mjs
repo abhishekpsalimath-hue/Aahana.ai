@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { persistGeneratedVideoArtifact } from "./video-artifact-persistence.mjs";
 
 const trustedUrl = "https://vidgen.x.ai/private/generated-video.mp4?token=temporary";
-const bytes = new Uint8Array([0, 0, 0, 24, 102, 116, 121, 112]);
+const bytes = new Uint8Array([0, 0, 0, 24, 102, 116, 121, 112, 105, 115, 111, 109]);
 
 function makeSupabase({ insertError = null, signedError = null, uploadError = null } = {}) {
   const calls = { uploads: [], removals: [], inserts: [], deletes: [] };
@@ -84,6 +84,27 @@ test("rejects non-MP4 content and does not upload it", async () => {
     fetchImpl: async () => videoResponse({ type: "text/html" }),
   });
   assert.equal(result.code, "provider-content-type-rejected");
+  assert.equal(calls.uploads.length, 0);
+});
+
+test("rejects MP4-labelled payloads without an ISO-BMFF ftyp signature before upload", async () => {
+  const { supabase, calls } = makeSupabase();
+  const result = await persistGeneratedVideoArtifact({
+    supabase, userId: "user-123", providerUrl: trustedUrl,
+    fetchImpl: async () => videoResponse({ body: new Uint8Array([0, 0, 0, 24, 60, 104, 116, 109, 108, 62, 33, 45]) }),
+  });
+  assert.equal(result.code, "provider-container-signature-rejected");
+  assert.equal(calls.uploads.length, 0);
+  assert.equal(calls.inserts.length, 0);
+});
+
+test("rejects truncated MP4 file-type boxes before upload", async () => {
+  const { supabase, calls } = makeSupabase();
+  const result = await persistGeneratedVideoArtifact({
+    supabase, userId: "user-123", providerUrl: trustedUrl,
+    fetchImpl: async () => videoResponse({ body: new Uint8Array([0, 0, 0, 24, 102, 116, 121, 112]) }),
+  });
+  assert.equal(result.code, "provider-container-signature-rejected");
   assert.equal(calls.uploads.length, 0);
 });
 
