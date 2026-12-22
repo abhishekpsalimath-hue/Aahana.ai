@@ -229,9 +229,9 @@ Statuses are separate evidence stages: proposed, assigned, implemented, CI-teste
 | Acceptance criteria | (1) Allowlisted provider scopes only for email, spreadsheets, storage and webhook. (2) Require bounded safe tenant/connection/requester IDs and a server-side `vault:` reference; raw credentials rejected. (3) Grants start pending and cannot be activated by caller-supplied booleans/account references. (4) Cancellation is tenant-bound and uses canonical ISO timestamps. (5) Trusted snapshots only; cross-tenant and ungranted scopes denied. (6) Scope arrays are validated from length/index data descriptors without invoking getters; malformed/sparse/decorated/non-enumerable/proxy inputs fail closed. (7) Exact-head Flow/Shield PostgreSQL 16 regression, full tests/build, preview and independent review pass. |
 | Dependencies | Existing Flow review-request contract; no OAuth or connector activation |
 | Conflict key | `src/lib/flow/integration-contract.mjs + tests/flow-integration-contract.test.mjs` |
-| Status | Implemented on current main; exact-head CI not yet returned; preview and independent review pending |
-| Branch / PR / commit | `fix/flow-integration-scope-snapshot-20261222` / [PR #808](https://github.com/abhishekpsalimath-hue/Aahana.ai/pull/808) / exact head `8ac9e885e1db75d20c04e8e0208596cd94dc2429` |
-| CI/build evidence | No exact-head Flow/Shield workflow run returned at the checkpoint; no pass is claimed. |
+| Status | Implemented; exact-head Flow/Shield CI passed; preview and independent review pending |
+| Branch / PR / commit | `fix/flow-integration-scope-snapshot-20261222` / [PR #808](https://github.com/abhishekpsalimath-hue/Aahana.ai/pull/808) / exact head `c1534168b46553e6ce1bf769a75a7b718bc1f8cb` |
+| CI/build evidence | Exact-head Flow and Shield quality-gate workflow 51138003907 completed successfully on `c1534168b46553e6ce1bf769a75a7b718bc1f8cb`. Preview remains pending; do not infer device or production acceptance from CI. |
 | Preview / device evidence | No exact-head READY preview; authenticated connector acceptance not supplied. |
 | Production status | Not released; OAuth, provider credentials, triggers and external execution remain disabled. |
 | Blocker / next action | Obtain exact-head Flow/Shield PostgreSQL 16 regression and full build, then fresh preview and independent review. Keep all connector actions disabled. |
