@@ -1289,6 +1289,7 @@ if(uSurfaceStyle<.5){
         if (material.uniforms.uPixelRatio) material.uniforms.uPixelRatio.value = pixelRatio;
       });
       allSkyMaterial.uniforms.uPixelRatio.value = pixelRatio;
+      millionStarMaterial.uniforms.uPixelRatio.value = pixelRatio;
       dustMaterial.uniforms.uPixelRatio.value = pixelRatio;
       renderer.setSize(width, height, false);
       camera.aspect = width / height;
