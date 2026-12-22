@@ -156,12 +156,11 @@ export default function BiiTaskDock({ prompt = "" }) {
 
   return (
     <section ref={rootRef} aria-label="Bii task controls" style={{ position: "fixed", right: 18, bottom: 18, zIndex: 80, width: "min(390px, calc(100vw - 36px))", color: "#f7f0ff" }}>
-      {!open ? (
-        <button type="button" onClick={openDock} aria-expanded={open} style={{ display: "block", marginLeft: "auto", border: "1px solid #c7a7ee88", borderRadius: 999, padding: "10px 16px", color: "#fff", background: "linear-gradient(135deg,#68468e,#3a2857)", boxShadow: "0 8px 28px #10091d66", fontWeight: 650, cursor: "pointer" }}>
-          Delegate to Bii · View tasks
-        </button>
-      ) : (
-        <div style={{ maxHeight: "min(72vh, 680px)", overflowY: "auto", border: "1px solid #cbb2ed66", borderRadius: 20, padding: 16, background: "linear-gradient(155deg,#21162feF,#100d1bf7)", boxShadow: "0 18px 55px #07040dcc", backdropFilter: "blur(18px)" }}>
+      <button type="button" onClick={open ? () => setOpen(false) : openDock} aria-expanded={open} aria-controls="bii-task-dock-panel" style={{ display: "block", marginLeft: "auto", marginBottom: open ? 8 : 0, border: "1px solid #c7a7ee88", borderRadius: 999, padding: "10px 16px", color: "#fff", background: "linear-gradient(135deg,#68468e,#3a2857)", boxShadow: "0 8px 28px #10091d66", fontWeight: 650, cursor: "pointer" }}>
+        {open ? "Close Bii tasks" : "Delegate to Bii · View tasks"}
+      </button>
+      {open ? (
+        <div id="bii-task-dock-panel" style={{ maxHeight: "min(72vh, 680px)", overflowY: "auto", border: "1px solid #cbb2ed66", borderRadius: 20, padding: 16, background: "linear-gradient(155deg,#21162feF,#100d1bf7)", boxShadow: "0 18px 55px #07040dcc", backdropFilter: "blur(18px)" }}>
           <header style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 12, marginBottom: 12 }}>
             <div><div style={{ color: "#d4b9f4", fontSize: 10, letterSpacing: ".16em" }}>BII · YOUR TASKS</div><h2 style={{ margin: "4px 0 0", fontSize: 19 }}>Delegate with control</h2></div>
             <button type="button" onClick={() => setOpen(false)} aria-label="Close Bii tasks" style={{ border: "1px solid #ffffff35", borderRadius: 99, width: 32, height: 32, color: "#fff", background: "#ffffff12", cursor: "pointer" }}>×</button>
@@ -212,7 +211,7 @@ export default function BiiTaskDock({ prompt = "" }) {
           {notice ? <p role="status" style={{ color: "#d5f0d8", fontSize: 12, marginBottom: 0 }}>{notice}</p> : null}
           <p style={{ color: "#a99ab8", fontSize: 10, lineHeight: 1.5, marginBottom: 0 }}>Bii only reports persisted task state. Worker execution remains private and disabled until its release gates pass.</p>
         </div>
-      )}
+      ) : null}
     </section>
   );
 }
