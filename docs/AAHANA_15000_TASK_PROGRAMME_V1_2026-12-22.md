@@ -80,7 +80,28 @@ Statuses are separate evidence stages: proposed, assigned, implemented, CI-teste
 | Blocker | Preview quota window, independent review and authenticated desktop/Android acceptance. |
 | Next action | Obtain preview after quota window, perform the specified browser/device visual and performance checks, then independent review. Do not duplicate this work in another PR. |
 
-## 6. Protected invariants and release safety
+## 6. P1 UI & Universe Design — second grounded assignment
+
+| Field | Evidence |
+|---|---|
+| Stable ID | `EV15-00002` |
+| Programme/category | P1 UI & Universe Design / black-hole photon-ring lensing |
+| Owner | Aahana engineering |
+| Priority | P1 |
+| Source / requirement | `src/components/aahana-universe-environment.jsx` already contained a black event horizon, tilted accretion disk and diffuse halo, but no distinct photon-ring light structure. This is a separate visual outcome from nebula volumetric depth, galaxy stellar depth and orbit-state normalization in EV15-00001. |
+| Acceptance criteria | (1) Add two restrained shader-driven photon rings around the existing event horizon. (2) Animate fine luminous structure without introducing a new provider dependency. (3) Use a bounded profile with reduced segment counts/intensity for compact devices. (4) Unit tests cover desktop/compact profiles, radius bounds, finite values and immutability. (5) Exact-head full tests and production build pass. (6) Fresh preview SHA matches tested head. (7) Authenticated desktop and Android/mobile visual QA confirms ring visibility, scene readability, reduced-motion behaviour and acceptable frame performance. (8) Student Mode remains unchanged. |
+| Dependencies | EV15-00001 / PR #801 spatial Universe integration |
+| Conflict key | `src/components/aahana-universe-environment.jsx + src/lib/universe/black-hole-lensing-profile.mjs` |
+| Status | Implemented; exact-head CI pending |
+| Branch / PR / commit | `feat/universe-photon-ring-lensing-20261222` / [PR #802](https://github.com/abhishekpsalimath-hue/Aahana.ai/pull/802) / exact head `7b465155e079f4a43d98ddc7ea60c81f57bbd43e` |
+| CI/build evidence | Awaiting workflows for this exact head; do not reuse PR #801 workflow results. |
+| Preview evidence | Not available; preview must match the exact PR #802 head. |
+| Browser/device evidence | Pending authenticated desktop and Android/mobile visual/performance acceptance. |
+| Production status | Not released; stacked on PR #801 and remains draft. |
+| Blocker | Exact-head CI/build, fresh preview, independent review and authenticated device acceptance. |
+| Next action | Verify exact-head Actions; after Vercel quota window, obtain a matching preview and perform visual/performance acceptance. |
+
+## 7. Protected invariants and release safety
 
 - Student Mode layouts, navigation, learning structure, prompts, routes, data boundaries and established behaviour are protected. No redesign/regression without separate explicit approval.
 - Core Intelligence must be verified end-to-end; route/UI presence is not proof of capability.
@@ -90,7 +111,7 @@ Statuses are separate evidence stages: proposed, assigned, implemented, CI-teste
 - No paid provider calls/spend, credential/provider/billing changes, external side effects, production migrations or data changes without specific authorization and verified controls.
 - Production promotion requires exact-head CI/build, fresh exact-head READY preview, applicable independent review, security/data-integrity checks, no critical regressions, authenticated desktop and Android/mobile acceptance, then production READY/alias/runtime verification.
 
-## 7. Migration and audit plan
+## 8. Migration and audit plan
 
 1. Preserve and hash/verify historical 500-task V1–V4 and 1,500-task successor records; keep issue #740 and PR #741 intact.
 2. Inventory current main source tree, all open/closed issues and PRs, task ledgers, tests, CI runs, previews and production evidence.
@@ -100,10 +121,10 @@ Statuses are separate evidence stages: proposed, assigned, implemented, CI-teste
 6. Work in isolated branches by conflict key; do not edit overlapping paths concurrently.
 7. Promote only after all release gates and post-deploy verification.
 
-## 8. Current accounting
+## 9. Current accounting
 
 - Target assignments: 15,000.
-- Grounded records instantiated in this successor file: 2 (1 P1 UI & Universe Design; 1 other Experience & Visual Engineering).
+- Grounded records instantiated in this successor file: 3 (2 P1 UI & Universe Design; 1 other Experience & Visual Engineering).
 - Remaining assignments: not yet grounded/instantiated; do not represent this as a complete task ledger.
 - Implemented / CI-tested / preview-verified / browser-device-verified / production-released: track per record only; no aggregate completion is inferred from this inception checkpoint.
 - Historical 500 and prior 1,500 programmes remain preserved and are not re-counted as new assignments.
