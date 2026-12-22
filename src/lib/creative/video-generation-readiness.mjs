@@ -19,7 +19,7 @@ export function getVideoGenerationReadiness(env = {}) {
   if (!credentialsConfigured) blockers.push("video_provider_not_configured");
 
   let code = "video_ready";
-  let message = "Video generation is configured. Provider entitlement and a real playable output have not been verified.";
+  let message = "Video provider configuration is present. Provider entitlement, durable job persistence, and a real playable output have not been verified."
   if (!featureFlagEnabled) {
     code = "video_feature_disabled";
     message = "Video generation has not been enabled for this environment yet. No generation was started.";
