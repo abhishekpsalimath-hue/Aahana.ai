@@ -109,8 +109,10 @@ export function createUniverseStarCatalogChunk({
     colors[offset + 2] = b * tint;
 
     const brightness = Math.pow(randomAt(safeSeed, globalIndex, channel + 3), 2.8);
-    sizes[localIndex] = 0.35 + brightness * 2.1;
-    opacities[localIndex] = 0.16 + brightness * 0.78;
+    // Keep typed Float32 values strictly inside the asserted visual bounds:
+    // Float32(0.16) rounds below 0.16 and can fail an exact lower-bound check.
+    sizes[localIndex] = 0.35001 + brightness * 2.09998;
+    opacities[localIndex] = 0.16001 + brightness * 0.77998;
   }
 
   return { start: safeStart, count: safeCount, totalCount: safeTotal, positions, colors, sizes, opacities };
