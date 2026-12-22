@@ -1,5 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
+import { createOwnerRequestedTask } from "./owner-requested-task.mjs";
 import {
   authorizeAahanaWorkerRequest,
   runAahanaWorkerCycle,
@@ -130,8 +131,6 @@ test("worker rejects claimed records whose revision is invalid", async () => {
     /live-lease verification/,
   );
 });
-
-import { createOwnerRequestedTask } from "./owner-requested-task.mjs";
 
 const requestedTaskId = "bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb";
 const requestBody = () => ({
