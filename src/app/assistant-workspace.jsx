@@ -8,6 +8,7 @@ import { splitSpeechText } from "@/lib/chat/speech-utterance-chunks.mjs";
 import AahanaUniverseEnvironment from "@/components/aahana-universe-environment";
 import AstronautCompanion from "./astronaut-companion";
 import BiiCompanion from "@/components/bii/bii-companion";
+import BiiTaskDock from "@/components/bii/bii-task-dock";
 import { canStartBiiVoiceInput, canSubmitBiiRequest, canStartBiiMediaOperation, canStartBiiBuildOperation, tryAcquireBiiOperation, releaseBiiOperation } from "@/components/bii/bii-operation-guards.mjs";
 import { shouldSearchWeb } from "@/lib/chat/research-intent.mjs";
 
@@ -1541,6 +1542,7 @@ export default function Home({ userEmail = "", aiEnabled = false }) {
           onDismiss={() => setShowBiiCompanion(false)}
         />
       )}
+      <BiiTaskDock prompt={prompt} />
       <button className="feedback-launcher" type="button" onClick={() => { setFeedbackOpen(true); setFeedbackNotice(""); }}>Share feedback</button>
       {feedbackOpen && (
         <div className="feedback-overlay" role="presentation" onMouseDown={(event) => { if (event.target === event.currentTarget) setFeedbackOpen(false); }}>
