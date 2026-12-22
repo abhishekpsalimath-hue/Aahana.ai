@@ -230,8 +230,8 @@ Statuses are separate evidence stages: proposed, assigned, implemented, CI-teste
 | Dependencies | PR #801 spatial renderer foundation; existing all-sky starfield |
 | Conflict key | `src/components/aahana-universe-environment.jsx + src/lib/universe/million-star-catalog.mjs + src/lib/universe/million-star-catalog.test.mjs` |
 | Status | Implemented; exact-head CI, preview and device acceptance pending |
-| Branch / PR / commit | `feat/universe-million-star-catalog` / [PR #803](https://github.com/abhishekpsalimath-hue/Aahana.ai/pull/803) / exact head `9ae3fea313cef9bd9cc62ed1c1de52f19804bba1` |
-| CI/build evidence | No workflow runs returned for this exact SHA as of 2026-12-22 23:33 IST. Do not reuse PR #801 results. |
+| Branch / PR / commit | `feat/universe-million-star-catalog` / [PR #803](https://github.com/abhishekpsalimath-hue/Aahana.ai/pull/803) / exact head `f717211460266cfc5da3f0ddec706ce3b4182369` |
+| CI/build evidence | No workflow runs returned for this exact SHA as of 2026-12-22 23:33 IST. The PR's current head was re-fetched at the next execution checkpoint and is `f717211460266cfc5da3f0ddec706ce3b4182369`; the earlier recorded SHA `9ae3fea313cef9bd9cc62ed1c1de52f19804bba1` was stale. A fresh exact-head Actions lookup for `f717211460266cfc5da3f0ddec706ce3b4182369` also returned zero workflow runs. Do not reuse PR #801 results. |
 | Preview evidence | No deployment found for this exact SHA. Vercel quota cooldown remains in effect; do not bypass it. |
 | Browser/device evidence | Not supplied. Real-device frame-time, memory, thermal and visual acceptance remain unmeasured; 180,000 is a conservative breakpoint cap, not a benchmark-derived tier. |
 | Production status | Not released. PR is draft and stacked on PR #801. |
