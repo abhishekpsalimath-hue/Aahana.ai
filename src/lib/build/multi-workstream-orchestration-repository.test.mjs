@@ -57,8 +57,8 @@ function makeAdapter() {
     async recoverExpiredLeases({ ownerId, now, limit, auditEvent }) {
       const candidates = [...rows.entries()].filter(([index, record]) =>
         index.startsWith(ownerId + "::") &&
-        record.task.state === "claimed" &&
-        record.task.lease.expiresAt <= now).slice(0, limit);
+        ["claimed", "checkpointed"].includes(record.task.state) &&
+        record.task.lease && record.task.lease.expiresAt <= now).slice(0, limit);
       return candidates.map(([index, current]) => {
         const state = current.task.attempt >= current.task.maxAttempts
           ? "failed"
@@ -76,7 +76,7 @@ function makeAdapter() {
       const candidate = [...rows.entries()].find(([index, record]) =>
         index.startsWith(ownerId + "::") &&
         record.task.workstream === workstream &&
-        ["queued", "checkpointed"].includes(record.task.state) &&
+        (record.task.state === "queued" || (record.task.state === "checkpointed" && record.task.lease === null)) &&
         record.task.attempt < record.task.maxAttempts);
       if (!candidate) return null;
       const [index, current] = candidate;
@@ -424,7 +424,7 @@ test("passes immutable audit metadata for successful mutations without copying t
   });
   const checkpointed = await repository.transition({
     ownerId: "owner-1", taskId: "task-1", expectedRevision: claimed.revision,
-    event: "checkpoint", now: 120,
+    claimToken: claimed.task.lease.claimToken, event: "checkpoint", now: 120,
     checkpoint: { checkpointId: "audit-cp", summary: "Tests passed", evidenceRef: "ci://run/123" },
   });
   assert.deepEqual(adapter.events.map((event) => event.event), [
@@ -449,7 +449,7 @@ test("does not append an audit event when compare-and-swap loses a race", async 
   });
   const checkpointed = await repository.transition({
     ownerId: "owner-1", taskId: "task-1", expectedRevision: claimed.revision,
-    event: "checkpoint", now: 120,
+    claimToken: claimed.task.lease.claimToken, event: "checkpoint", now: 120,
     checkpoint: { checkpointId: "audit-cp", summary: "Tests passed", evidenceRef: "ci://run/123" },
   });
   const before = adapter.events.length;
