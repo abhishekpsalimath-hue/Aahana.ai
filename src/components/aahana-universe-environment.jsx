@@ -47,7 +47,9 @@ export default function AahanaUniverseEnvironment() {
     const universeFlow = new THREE.Group();
     scene.add(universeFlow);
     scene.fog = new THREE.FogExp2(0x090713, 0.012);
-    const camera = new THREE.PerspectiveCamera(43, 1, 0.1, 100);
+    // The 92-unit deep-sky shell sits around a camera roughly 20 units from its target.
+    // A 140-unit far plane keeps the opposite hemisphere inside the frustum during 360° orbit.
+    const camera = new THREE.PerspectiveCamera(43, 1, 0.1, 140);
     let cameraYaw = 0;
     let cameraPitch = 0;
     let cameraDistance = 20;
