@@ -219,3 +219,28 @@ This checkpoint supersedes earlier status rows for PRs #693, #767 and #769 where
 - The rendered-frame signature test correction fixes an invalid test fixture (the former alleged mismatch actually encoded a valid WebP signature); production validation was not weakened.
 - These PRs must be mapped to existing grounded successor task records. Evidence checkpoints do not create or count task IDs.
 - The 1,500-task allocation remains 450 Student Mode / 525 Core Intelligence / 150 Aahana Flow / 225 Aahana Shield / 150 Experience & Visual Engineering. Full unique task instantiation and historical 500-task mapping remain incomplete.
+
+
+## 15. Engineering evidence refresh — 2026-12-22 13:28 IST
+
+Append-only evidence refresh from current GitHub and Vercel lookups. This section does not instantiate successor task IDs or claim production promotion.
+
+| PR | Exact head | Current exact-head CI | Exact-head preview | Status / next action |
+|---|---|---|---|---|
+| #769 rendered-video frame signatures | `78e6b0c56f18542fd7d4613fec9fa2613dedb4b0` | Interactive Experience Lab `50996446308` passed; Creative Generation `50996446754` passed. | No deployment found for this SHA at lookup. | CI-tested only. Keep draft; obtain exact-head preview and independent review, then authenticated extracted-frame acceptance where required. |
+| #693 Bii bee companion | `4c4c7293ac6eff4de8129f7eb96378b29e1df2e7` | All five passed: Creative Generation `50994760672`; Flow and Shield `50994760537`; Private Image Upscale `50994760619`; Autonomous Self-Development `50994760599`; Interactive Experience Lab `50994760535`. | No deployment found for this SHA at lookup. | CI-tested only. Keep draft; fresh exact-head preview, independent review, founder bee visual acceptance and authenticated desktop/mobile QA remain open. Real full lifecycle integration is incomplete; worker activation remains disabled. |
+| #780 Next.js build-output/security-header guard | `5636ab691d721b72f6ce3387ea8d7b8133ffc143` | Interactive Experience Lab `51005575285` and Flow and Shield `51005575326` were in progress at lookup. | Deployment `dpl_F8ZmYaEwkKhCUbcQfwqzjid4fYDx` was QUEUED with matching Git SHA. | Implemented; CI and preview not yet verified. The code retains default `.next` output, disables `X-Powered-By`, and adds config regression tests. This does not replace the required Next.js dependency upgrade. |
+| Production main | `89f7c4419ad531bb91e70c65b220a408fc8552d8` | Not a candidate CI claim. | Production deployment `dpl_8FGic6xG449ArihnXJZrcvuqTjXN` READY. | Alias remains the production deployment. Vercel runtime-error aggregation for the latest 24 hours returned no runtime errors. No new feature has been promoted. |
+
+### Public security research refresh
+
+- Next.js published its December 2026 security release on **2026-12-15**. The official advisory identifies eight issues and documents fixed releases `16.5.2` for the 16.x line and `15.5.31` for the 15.x line: https://nextjs.org/blog/december-2026-security-release
+- Repository `main` still declares `next: 16.2.12` and `eslint-config-next: 16.2.12`. The package lockfile is present. No dependency/lockfile change is claimed in this checkpoint; a reproducible npm-generated lockfile update and compatibility validation remain required before the security upgrade can be considered complete.
+- The new #780 regression guard is defense-in-depth for the unsafe `distDir` configuration class; it does not remediate vulnerable framework code.
+
+### Programme accounting
+
+- No successor task IDs were instantiated in this refresh. Do not count evidence rows as task records or as new assignments.
+- The authorized allocations remain exactly 450 / 525 / 150 / 225 / 150 = 1,500. The historical 500-task structural audit remains 500 unique IDs, but full scope mapping and per-record evidence revalidation are incomplete.
+- CI-tested, preview-verified, browser/device-verified and production-released remain distinct states. No candidate above is browser/device-verified or production-released by this checkpoint.
+- Student Mode protected structure was not changed. Flow remains dry-run/review-request-only; Shield remains evidence/review-oriented; self-build workers remain disabled.
