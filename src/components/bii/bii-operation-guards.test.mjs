@@ -241,26 +241,22 @@ test("agent plan validator fails closed on hostile proxies without leaking proxy
 });
 
 
-test("agent plan validator rejects stateful proxy traps before relying on their data", () => {
-  const statefulOwnKeys = (target) => {
+test("agent plan validator fails closed when proxy descriptor traps change during inspection", () => {
+  const statefulDescriptors = (target) => {
     let calls = 0;
     return new Proxy(target, {
-      ownKeys(value) {
+      getOwnPropertyDescriptor(value, key) {
         calls += 1;
-        if (calls > 1) throw new Error("proxy changed after validation");
-        return Reflect.ownKeys(value);
+        if (calls > 1) throw new Error("proxy changed during descriptor inspection");
+        return Reflect.getOwnPropertyDescriptor(value, key);
       },
     });
   };
 
-  const rootPlan = statefulOwnKeys(validPlan());
-  assert.doesNotThrow(() => {
-    assert.equal(validateBiiAgentPlan(rootPlan).ok, false);
-  });
+  const rootPlan = statefulDescriptors(validPlan());
+  assert.equal(validateBiiAgentPlan(rootPlan).ok, false);
 
   const nestedPlan = validPlan();
-  nestedPlan.steps[0] = statefulOwnKeys(nestedPlan.steps[0]);
-  assert.doesNotThrow(() => {
-    assert.equal(validateBiiAgentPlan(nestedPlan).ok, false);
-  });
+  nestedPlan.steps[0] = statefulDescriptors(nestedPlan.steps[0]);
+  assert.equal(validateBiiAgentPlan(nestedPlan).ok, false);
 });
