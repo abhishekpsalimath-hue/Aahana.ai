@@ -73,3 +73,23 @@ test("rejects accessor, symbol-keyed and inherited owner task request fields wit
     body: inheritedBody, ownerId, taskId, now: 1000,
   }), /plain data object/);
 });
+
+
+test("fails closed when proxy prototype or property-descriptor inspection traps throw", () => {
+  const hostilePrototype = new Proxy({ ...base }, {
+    getPrototypeOf() { throw new Error("prototype trap"); },
+  });
+  assert.throws(() => createOwnerRequestedTask({
+    body: hostilePrototype, ownerId, taskId, now: 1000,
+  }), /could not be safely inspected/);
+
+  const hostileDescriptor = new Proxy({ ...base }, {
+    getOwnPropertyDescriptor(target, key) {
+      if (key === "title") throw new Error("descriptor trap");
+      return Reflect.getOwnPropertyDescriptor(target, key);
+    },
+  });
+  assert.throws(() => createOwnerRequestedTask({
+    body: hostileDescriptor, ownerId, taskId, now: 1000,
+  }), /could not be safely inspected/);
+});
