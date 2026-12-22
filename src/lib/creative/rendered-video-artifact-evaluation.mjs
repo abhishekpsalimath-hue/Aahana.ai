@@ -57,6 +57,27 @@ function validateFrame(frame, index) {
   return { timestampMs, mimeType, bytes };
 }
 
+function validateFrameCollection(frames) {
+  const fail = () => new TypeError("Rendered frames must be a dense plain array of frame records.");
+  if (!Array.isArray(frames) || utilTypes.isProxy(frames) || Object.getPrototypeOf(frames) !== Array.prototype) {
+    throw fail();
+  }
+  const descriptors = Object.getOwnPropertyDescriptors(frames);
+  const length = descriptors.length?.value;
+  if (!Number.isInteger(length) || length < 2 || length > MAX_FRAMES ||
+      Reflect.ownKeys(descriptors).length !== length + 1 ||
+      !descriptors.length || descriptors.length.enumerable || !Object.hasOwn(descriptors.length, "value")) {
+    throw fail();
+  }
+  const validated = [];
+  for (let index = 0; index < length; index += 1) {
+    const descriptor = descriptors[String(index)];
+    if (!descriptor || !descriptor.enumerable || !Object.hasOwn(descriptor, "value")) throw fail();
+    validated.push(validateFrame(descriptor.value, index));
+  }
+  return validated;
+}
+
 function validateAssessment(value, index) {
   const fail = () => new TypeError(`Transition ${index + 1} needs a plain, structured visual assessment.`);
   if (!value || typeof value !== "object" || utilTypes.isProxy(value) || Array.isArray(value)) throw fail();
@@ -96,11 +117,11 @@ function validateAssessment(value, index) {
  * inspectTransition receives the actual adjacent frame bytes and must assess their visual continuity.
  */
 export async function evaluateRenderedVideoArtifact({ frames, inspectTransition } = {}) {
-  if (!Array.isArray(frames) || frames.length < 2 || frames.length > MAX_FRAMES) {
+  if (!Array.isArray(frames) || utilTypes.isProxy(frames)) {
     throw new RangeError("Provide 2–120 extracted frames from the rendered video.");
   }
+  const validatedFrames = validateFrameCollection(frames);
   if (typeof inspectTransition !== "function") throw new TypeError("A rendered-frame visual inspector is required.");
-  const validatedFrames = frames.map(validateFrame);
   const totalFrameBytes = validatedFrames.reduce((total, frame) => total + frame.bytes.byteLength, 0);
   if (totalFrameBytes > MAX_TOTAL_FRAME_BYTES) {
     throw new RangeError("Rendered frames exceed the 32 MiB aggregate inspection budget.");
