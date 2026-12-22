@@ -93,6 +93,15 @@ test("live research recognises explicit relative time windows", () => {
   ]) assert.equal(shouldSearchWeb(prompt), true, prompt);
 });
 
+test("standalone relative time windows select live research", () => {
+  for (const prompt of [
+    "Summarise AI policy changes from the last 7 days.",
+    "Find papers published in the past 14 days.",
+    "What changed over the previous 3 weeks?",
+    "Review security incidents from the last 6 months.",
+  ]) assert.equal(shouldSearchWeb(prompt), true, prompt);
+});
+
 test("relative time-window detection does not force searches for stable concepts", () => {
   for (const prompt of [
     "Explain why a day has 24 hours.",
