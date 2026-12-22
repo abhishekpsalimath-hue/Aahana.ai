@@ -103,8 +103,9 @@ export function createVideoJobRepository(adapter) {
         throw new TypeError("The video-job adapter returned an invalid insert result.");
       }
       const record = normalizeRecord(result.record, ownerId, result.record?.job?.id);
-      if (record.job.id !== jobId && result.inserted) {
-        throw new Error("The video-job adapter inserted a different job identity.");
+      if (result.inserted && (record.job.id !== jobId || record.revision !== 1 ||
+          !sameSnapshot(record.job, canonical))) {
+        throw new Error("The video-job adapter acknowledged an insert without persisting the exact requested job snapshot.");
       }
       if (record.job.idempotencyKey !== idempotencyKey) {
         throw new Error("The video-job adapter returned a different idempotency key.");
