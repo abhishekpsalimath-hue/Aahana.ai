@@ -6,7 +6,7 @@ const MAX_LABEL = 80;
 
 export function normalizeLearningSubject(input) {
   if (typeof input !== "string") return "";
-  return input.normalize("NFKC").trim().replace(/\s+/g, " ").slice(0, MAX_SUBJECT);
+  return input.normalize("NFKC").trim().replace(/\\s+/g, " ").slice(0, MAX_SUBJECT);
 }
 
 export function validateLearningJourney(input) {
@@ -45,9 +45,14 @@ export function parseLearningJourney(content) {
   if (typeof content !== "string" || !content.startsWith(LEARNING_MEMORY_PREFIX)) return null;
   try {
     const value = JSON.parse(content.slice(LEARNING_MEMORY_PREFIX.length));
-    if (!value || typeof value !== "object" || Array.isArray(value) || typeof value.completedAt !== "string") return null;
+    if (!value || typeof value !== "object" || Array.isArray(value)) return null;
+    const completedAt = value.completedAt;
+    const parsedAt = typeof completedAt === "string" ? Date.parse(completedAt) : NaN;
+    const hasCanonicalTimestamp = Number.isFinite(parsedAt) &&
+      new Date(parsedAt).toISOString() === completedAt;
+    if (!hasCanonicalTimestamp) return null;
     const validated = validateLearningJourney(value);
-    return validated ? { ...validated, completedAt: value.completedAt } : null;
+    return validated ? { ...validated, completedAt } : null;
   } catch {
     return null;
   }
