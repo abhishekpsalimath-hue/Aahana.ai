@@ -56,3 +56,13 @@ describe("Aahana orchestration v2 migration safety contract", () => {
     assert.ok(migration.includes("to service_role;"));
   });
 });
+
+
+  it("uses canonical workstreams, limits claimable workstreams and rejects draft writes for read-only areas", () => {
+    for (const id of ["files-documents","multilingual-voice","assistance-experience","universe","sign-in-account","student-mode"]) {
+      assert.ok(migration.includes("'" + id + "'"));
+    }
+    assert.ok(migration.includes("v_task ->> 'workstream' in ('files-documents','multilingual-voice','assistance-experience','universe','sign-in-account','student-mode')"));
+    assert.ok(migration.includes("p_workstream in (\n       'core-assistant','creative-intelligence','autonomous-agent','flow','shield'"));
+    for (const legacy of ["graphicx","learning-videos","'games'"]) assert.ok(!migration.includes(legacy));
+  });
