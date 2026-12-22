@@ -179,6 +179,14 @@ export function createOrchestrationTaskRepository(adapter) {
       const current = normalizeVersionedRecord(currentRaw, ownerId, taskId);
       if (current.revision !== expectedRevision) return Object.freeze({ status: "conflict", record: current });
 
+      // Worker-owned transitions from a claimed state must arrive before lease expiry.
+      // Revision fencing alone is insufficient if no recovery worker has reclaimed the task.
+      if (current.task.state === "claimed" &&
+          ["checkpoint", "request-owner-review", "fail", "release"].includes(event) &&
+          (!current.task.lease || current.task.lease.expiresAt <= now)) {
+        throw new Error("The worker lease expired before this transition; recover the task before retrying.");
+      }
+
       const ownerApproved = current.task.ownerApproval?.approved === true;
       const decisionRequired = event === "approve" || event === "reject";
       let decision = false;
