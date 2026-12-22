@@ -149,6 +149,21 @@ test("worker rejects accessor-backed claim fields without invoking getters", asy
   assert.equal(getterCalls, 0);
 });
 
+test("worker rejects even benign Proxy claim envelopes before invoking reflection traps", async () => {
+  let traps = 0;
+  const proxiedTask = new Proxy(claimedTask().task, {
+    getPrototypeOf() { traps += 1; throw new Error("must not run"); },
+    ownKeys() { traps += 1; throw new Error("must not run"); },
+    getOwnPropertyDescriptor() { traps += 1; throw new Error("must not run"); },
+  });
+  const record = { revision: 1, task: proxiedTask };
+  await assert.rejects(
+    () => runAahanaWorkerCycle({ repository: fakeRepository(record), ownerId, workerId, now: 100 }),
+    /live-lease verification/,
+  );
+  assert.equal(traps, 0);
+});
+
 test("worker fails closed on proxy reflection traps and symbol-keyed claim data", async () => {
   const hostileProxy = claimedTask();
   hostileProxy.task = new Proxy(hostileProxy.task, {
