@@ -16,6 +16,7 @@ on:
       - integration/creative-continuity-mainline
       - integration/universe-starfield-motion-reduced-motion-20261211
       - fix/core-knowledge-intelligence-mainline
+      - fix/chat-stream-cancel-safe-current-main-20261222
     paths:
       - "src/app/experience-lab/**"
       - "src/app/universe-lab/**"
@@ -57,12 +58,15 @@ on:
       - feat/creative-director-multimodel-foundation
       - release/assistance-creative-mainline
       - integration/creative-continuity-mainline
+      - fix/chat-stream-cancel-safe-current-main-20261222
     paths:
       - "src/app/experience-lab/**"
       - "src/app/api/build/**"
       - "src/app/api/files/**"
       - "src/app/api/images/**"
       - "src/app/api/videos/**"
+      - "src/app/api/chat/**"
+      - "src/lib/chat/**"
       - "src/app/assistant-workspace.jsx"
       - "src/components/universe-scene.jsx"
       - "src/lib/build/**"
