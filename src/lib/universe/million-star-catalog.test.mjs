@@ -1,0 +1,53 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import {
+  createUniverseStarCatalogChunk,
+  UNIVERSE_STAR_CATALOG_LIMIT,
+  UNIVERSE_STAR_CATALOG_MAX_CHUNK,
+} from "./million-star-catalog.mjs";
+
+test("supports a one-million-star virtual catalog in bounded chunks", () => {
+  const chunk = createUniverseStarCatalogChunk({ start: 0, count: 100_000, totalCount: 1_000_000 });
+  assert.equal(UNIVERSE_STAR_CATALOG_LIMIT, 1_000_000);
+  assert.equal(UNIVERSE_STAR_CATALOG_MAX_CHUNK, 100_000);
+  assert.equal(chunk.totalCount, 1_000_000);
+  assert.equal(chunk.count, 100_000);
+  assert.equal(chunk.positions.length, 300_000);
+  assert.equal(chunk.colors.length, 300_000);
+  assert.equal(chunk.sizes.length, 100_000);
+  assert.equal(chunk.opacities.length, 100_000);
+});
+
+test("is deterministic and independent of chunk boundaries", () => {
+  const whole = createUniverseStarCatalogChunk({ start: 0, count: 100, totalCount: 100, seed: 77 });
+  const first = createUniverseStarCatalogChunk({ start: 0, count: 40, totalCount: 100, seed: 77 });
+  const second = createUniverseStarCatalogChunk({ start: 40, count: 60, totalCount: 100, seed: 77 });
+  assert.deepEqual(whole.positions.slice(0, 120), first.positions);
+  assert.deepEqual(whole.positions.slice(120), second.positions);
+  assert.deepEqual(whole.colors.slice(0, 120), first.colors);
+  assert.deepEqual(whole.colors.slice(120), second.colors);
+});
+
+test("keeps positions inside the configured spherical shell", () => {
+  const radius = 90;
+  const chunk = createUniverseStarCatalogChunk({ count: 2_000, totalCount: 2_000, radius, seed: 12 });
+  for (let index = 0; index < chunk.count; index += 1) {
+    const offset = index * 3;
+    const distance = Math.hypot(
+      chunk.positions[offset],
+      chunk.positions[offset + 1],
+      chunk.positions[offset + 2],
+    );
+    assert.ok(distance >= radius * 0.72 - 0.001);
+    assert.ok(distance <= radius + 0.001);
+    assert.ok(chunk.sizes[index] >= 0.35 && chunk.sizes[index] <= 2.45);
+    assert.ok(chunk.opacities[index] >= 0.16 && chunk.opacities[index] <= 0.94);
+  }
+});
+
+test("clamps unsafe ranges and returns empty chunks past the catalog end", () => {
+  assert.equal(createUniverseStarCatalogChunk({ start: 1_000_000, count: 10 }).count, 0);
+  assert.equal(createUniverseStarCatalogChunk({ start: -10, count: 10 }).start, 0);
+  assert.equal(createUniverseStarCatalogChunk({ count: 900_000 }).count, 100_000);
+  assert.equal(createUniverseStarCatalogChunk({ totalCount: 20, start: 15, count: 50 }).count, 5);
+});
