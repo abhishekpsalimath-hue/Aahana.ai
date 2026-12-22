@@ -8,23 +8,71 @@ const HANDLER_BY_TITLE = new Map([
   ["List approved autonomous workstreams", "agent.workstream.inventory"],
 ]);
 
-function snapshotPlainDataRecord(value) {
-  if (!value || typeof value !== "object" || Array.isArray(value) || nodeTypes.isProxy(value)) return null;
+const INVALID_SNAPSHOT = Symbol("invalid-plain-data-snapshot");
+const MAX_SNAPSHOT_DEPTH = 32;
+const MAX_SNAPSHOT_NODES = 10_000;
+
+function snapshotPlainDataValue(value, seen = new WeakSet(), budget = { remaining: MAX_SNAPSHOT_NODES }, depth = 0) {
+  if (value === null || typeof value === "string" || typeof value === "boolean") return value;
+  if (typeof value === "number") return Number.isFinite(value) ? value : INVALID_SNAPSHOT;
+  if (typeof value !== "object" || depth > MAX_SNAPSHOT_DEPTH ||
+      budget.remaining <= 0 || nodeTypes.isProxy(value) || seen.has(value)) {
+    return INVALID_SNAPSHOT;
+  }
+  budget.remaining -= 1;
+  seen.add(value);
   try {
+    if (Array.isArray(value)) {
+      const lengthDescriptor = Object.getOwnPropertyDescriptor(value, "length");
+      if (!lengthDescriptor || !Number.isSafeInteger(lengthDescriptor.value) ||
+          lengthDescriptor.value < 0 || lengthDescriptor.value > MAX_SNAPSHOT_NODES) {
+        return INVALID_SNAPSHOT;
+      }
+      const snapshot = [];
+      const keys = Reflect.ownKeys(value);
+      if (keys.length !== lengthDescriptor.value + 1) return INVALID_SNAPSHOT;
+      for (let index = 0; index < lengthDescriptor.value; index += 1) {
+        const descriptor = Object.getOwnPropertyDescriptor(value, String(index));
+        if (!descriptor || !descriptor.enumerable || !Object.hasOwn(descriptor, "value")) {
+          return INVALID_SNAPSHOT;
+        }
+        const item = snapshotPlainDataValue(descriptor.value, seen, budget, depth + 1);
+        if (item === INVALID_SNAPSHOT) return INVALID_SNAPSHOT;
+        snapshot.push(item);
+      }
+      for (const key of keys) {
+        if (key !== "length" && (typeof key !== "string" || !/^(0|[1-9][0-9]*)$/.test(key) ||
+            Number(key) >= lengthDescriptor.value)) return INVALID_SNAPSHOT;
+      }
+      return snapshot;
+    }
+
     const prototype = Object.getPrototypeOf(value);
-    if (prototype !== Object.prototype && prototype !== null) return null;
+    if (prototype !== Object.prototype && prototype !== null) return INVALID_SNAPSHOT;
     const snapshot = Object.create(null);
     for (const key of Reflect.ownKeys(value)) {
-      if (typeof key !== "string") return null;
+      if (typeof key !== "string") return INVALID_SNAPSHOT;
       const descriptor = Object.getOwnPropertyDescriptor(value, key);
-      if (!descriptor || !descriptor.enumerable || !Object.hasOwn(descriptor, "value")) return null;
-      snapshot[key] = descriptor.value;
+      if (!descriptor || !descriptor.enumerable || !Object.hasOwn(descriptor, "value")) {
+        return INVALID_SNAPSHOT;
+      }
+      const item = snapshotPlainDataValue(descriptor.value, seen, budget, depth + 1);
+      if (item === INVALID_SNAPSHOT) return INVALID_SNAPSHOT;
+      snapshot[key] = item;
     }
     return snapshot;
   } catch {
     // Adapter/database values are untrusted input; reflection traps fail closed.
-    return null;
+    return INVALID_SNAPSHOT;
+  } finally {
+    seen.delete(value);
   }
+}
+
+function snapshotPlainDataRecord(value) {
+  const snapshot = snapshotPlainDataValue(value);
+  return snapshot && typeof snapshot === "object" && !Array.isArray(snapshot) &&
+    snapshot !== INVALID_SNAPSHOT ? snapshot : null;
 }
 
 function requiredId(value, name) {
