@@ -222,7 +222,7 @@ test("persists a bounded verified result atomically with task completion", async
   });
   const checkpointed = await repository.transition({
     ownerId: "owner-1", taskId: "task-1", expectedRevision: claimed.revision,
-    event: "checkpoint", now: 120,
+    claimToken: claimed.task.lease.claimToken, event: "checkpoint", now: 120,
     checkpoint: { checkpointId: "cp-result", summary: "Output verified", evidenceRef: "report://task/task-1" },
   });
   const result = { handlerId: "agent.inventory", verified: true, items: [{ id: "one" }] };
@@ -240,7 +240,7 @@ test("persists a bounded verified result atomically with task completion", async
   });
   await assert.rejects(secondRepository.transition({
     ownerId: "owner-1", taskId: "task-2", expectedRevision: secondClaim.revision,
-    event: "checkpoint", now: 220,
+    claimToken: secondClaim.task.lease.claimToken, event: "checkpoint", now: 220,
     checkpoint: { checkpointId: "cp-invalid-result", summary: "No result on checkpoint", evidenceRef: "report://task/task-2" },
     result: { forged: true },
   }), /only be persisted with completion/);
@@ -303,7 +303,7 @@ test("uses compare-and-swap revisions to detect concurrent task updates", async 
   });
   const cp = await repository.transition({
     ownerId: "owner-1", taskId: "task-1", expectedRevision: claimed.revision,
-    event: "checkpoint", now: 120,
+    claimToken: claimed.task.lease.claimToken, event: "checkpoint", now: 120,
     checkpoint: { checkpointId: "cp-1", summary: "Tests passed", evidenceRef: "ci://run/123" },
   });
   const [one, two] = await Promise.all([
