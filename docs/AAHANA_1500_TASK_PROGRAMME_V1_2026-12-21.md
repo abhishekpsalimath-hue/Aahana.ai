@@ -268,3 +268,21 @@ Append-only status refresh from exact-head GitHub Actions and Vercel lookups. Ab
 - All listed engineering candidates remain unmerged. No production promotion, production data/security change, paid provider call, or autonomous worker activation is claimed.
 - The Bii worker path remains a gated engineering candidate; the bee identity and protected Student Mode boundaries remain unchanged.
 - Separate security follow-up: the repository's main manifest still pins Next.js and eslint-config-next at 16.2.12. The December 15, 2026 framework security release upgrade remains open; the #780 configuration regression guard is not a dependency remediation. Do not mark the framework security item complete until package and lockfile are updated together and exact-head CI/build evidence passes.
+
+
+## 16. Engineering evidence refresh — 2026-12-22 (afternoon)
+
+Append-only evidence checkpoint. Exact-head CI and preview observations only; no production release or successor task assignment is inferred.
+
+| PR | Scope | Exact head | Exact-head CI | Exact-head preview | Remaining gate |
+|---|---|---|---|---|---|
+| #780 | Next.js build-output and security-header regression guard | `79ecf9f2286f815f640f64c81f45fd2ef227ced0` | Interactive Experience Lab `51016646315` and Flow and Shield `51016646300` passed. | READY: `dpl_CBUZg81s16ptukFrCXiFbKFWs6wD`; https://aahana-96j0mgi30-abhishekpsalimath-8291s-projects.vercel.app ; Vercel metadata SHA matches exact head. | Independent review and authenticated preview acceptance. This is configuration defense-in-depth, not the pending Next.js package/lockfile security upgrade. |
+| #781 | Bii orchestration data proxy-boundary rejection | `240e5ceca17fa5adf61926af430712c79f67813b` | Interactive Experience Lab `51019777848` passed. | No deployment returned for exact SHA. | Independent review, exact-head preview and authenticated acceptance. No worker activation. |
+| #782 | Bii worker lease-expiry fencing | `e3f844775f8d2cb72fdc4adf4a4ee4808034e3bc` | Interactive Experience Lab `51020683038` passed after correcting the inherited oversized-array error classification in the policy validator. | No deployment returned for exact SHA. | Independent review and authenticated acceptance. Worker activation remains disabled; repository contract tests do not establish a production durable queue or scheduler. |
+
+### Accounting and guardrails
+
+- These PRs remain draft/unmerged candidates. CI success and READY preview are separate from independent review, authenticated browser/device acceptance and production release.
+- The exact-head #782 test failure was investigated from job logs: the oversized dependency-list test expected the specific maximum-length error, while the dense-array validator returned a generic malformed-array error first. The validator now reports the explicit bound for oversized dense arrays while retaining rejection of sparse/accessor/proxy-backed structures. The corrected exact head passed its Interactive Experience Lab workflow.
+- No merge, production alias promotion, paid provider call, production Auth/RLS/grant/secret/schema change, or autonomous worker activation is claimed.
+- The authorized workstream allocation remains 450 / 525 / 150 / 225 / 150 = 1,500. This checkpoint adds no task IDs and does not complete the grounded successor ledger or historical 500-task migration mapping.
