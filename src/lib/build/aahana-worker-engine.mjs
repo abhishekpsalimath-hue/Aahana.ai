@@ -23,6 +23,7 @@ function snapshotPlainDataValue(value, seen = new WeakSet(), budget = { remainin
   seen.add(value);
   try {
     if (Array.isArray(value)) {
+      if (Object.getPrototypeOf(value) !== Array.prototype) return INVALID_SNAPSHOT;
       const lengthDescriptor = Object.getOwnPropertyDescriptor(value, "length");
       if (!lengthDescriptor || !Number.isSafeInteger(lengthDescriptor.value) ||
           lengthDescriptor.value < 0 || lengthDescriptor.value > MAX_SNAPSHOT_NODES) {
