@@ -3,6 +3,12 @@ import { parseTrustedVideoArtifactUrl } from "./video-generation.mjs";
 export const VIDEO_ARTIFACT_BUCKET = "aahana-private";
 export const MAX_VIDEO_ARTIFACT_BYTES = 100 * 1024 * 1024;
 
+function hasIsoBmffFileTypeBox(bytes) {
+  return bytes instanceof Uint8Array && bytes.byteLength >= 12 &&
+    bytes[4] === 0x66 && bytes[5] === 0x74 &&
+    bytes[6] === 0x79 && bytes[7] === 0x70;
+}
+
 async function readBoundedVideoResponse(response, maxBytes) {
   const declaredLength = response.headers.get("content-length");
   if (declaredLength !== null) {
@@ -108,6 +114,9 @@ export async function persistGeneratedVideoArtifact({
       status: downloaded.reason === "too-large" ? 413 : 502,
       code: downloaded.reason === "too-large" ? "video-too-large" : "invalid-provider-video",
     };
+  }
+  if (!hasIsoBmffFileTypeBox(downloaded.bytes)) {
+    return { ok: false, status: 502, code: "provider-container-signature-rejected" };
   }
   if (signal?.aborted) return { ok: false, status: 499, code: "cancelled" };
 
