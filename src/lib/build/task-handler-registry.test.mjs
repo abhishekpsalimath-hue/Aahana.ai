@@ -135,3 +135,35 @@ test("rejects exotic, cyclic, sparse and symbol-bearing verification data", () =
   const symbolResult = { status: "inventory-ready" }; symbolResult[Symbol("unexpected")] = true;
   assert.equal(verifyAahanaTaskHandlerOutput({ handlerId: "agent.workstream.inventory", output: { ...trusted, result: symbolResult } }), false);
 });
+
+
+test("rejects proxy-backed verifier payloads without running proxy traps", () => {
+  const trusted = runAahanaTaskHandler({ handlerId: "agent.workstream.inventory" });
+  let trapCalls = 0;
+  const proxy = new Proxy({ ...trusted }, {
+    getPrototypeOf() { trapCalls += 1; return Object.prototype; },
+    ownKeys(target) { trapCalls += 1; return Reflect.ownKeys(target); },
+    getOwnPropertyDescriptor(target, key) { trapCalls += 1; return Reflect.getOwnPropertyDescriptor(target, key); },
+  });
+  assert.equal(verifyAahanaTaskHandlerOutput({ handlerId: "agent.workstream.inventory", output: proxy }), false);
+  assert.equal(trapCalls, 0);
+
+  const nestedProxy = new Proxy({ ...trusted.result }, {
+    getPrototypeOf() { trapCalls += 1; return Object.prototype; },
+    ownKeys(target) { trapCalls += 1; return Reflect.ownKeys(target); },
+  });
+  assert.equal(verifyAahanaTaskHandlerOutput({
+    handlerId: "agent.workstream.inventory",
+    output: { ...trusted, result: nestedProxy },
+  }), false);
+  assert.equal(trapCalls, 0);
+});
+
+test("bounds verifier cloning before serializing oversized untrusted payloads", () => {
+  const trusted = runAahanaTaskHandler({ handlerId: "agent.workstream.inventory" });
+  const oversized = { ...trusted, result: { status: "inventory-ready", padding: "x".repeat(70 * 1024) } };
+  assert.equal(verifyAahanaTaskHandlerOutput({
+    handlerId: "agent.workstream.inventory",
+    output: oversized,
+  }), false);
+});
