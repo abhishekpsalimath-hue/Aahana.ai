@@ -50,3 +50,25 @@ export function getVideoGenerationReadiness(env = {}) {
     blockers: Object.freeze(blockers),
   });
 }
+
+
+/**
+ * Whitelist the fields safe for an authenticated status response.
+ * Never expose account IDs, API tokens, provider responses, or raw errors.
+ */
+export function toPublicVideoGenerationStatus(status) {
+  return Object.freeze({
+    configured: status.enabled === true,
+    code: status.code,
+    message: status.message,
+    provider: status.providerId,
+    model: status.model,
+    featureFlagEnabled: status.featureFlagEnabled === true,
+    credentialsConfigured: status.credentialsConfigured === true,
+    providerConfigured: status.providerConfigured === true,
+    artifactPersistenceEnabled: status.artifactPersistenceEnabled === true,
+    providerEntitlement: status.providerEntitlement,
+    realOutputVerified: status.realOutputVerified === true,
+    blockers: [...status.blockers],
+  });
+}
