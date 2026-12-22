@@ -2,7 +2,11 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { evaluateRenderedVideoArtifact } from "./rendered-video-artifact-evaluation.mjs";
 
-const frame = (timestampMs, marker) => ({ timestampMs, mimeType: "image/png", bytes: new Uint8Array([marker, marker + 1]) });
+const frame = (timestampMs, marker, mimeType = "image/png") => ({
+  timestampMs,
+  mimeType,
+  bytes: new Uint8Array([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, marker, marker + 1]),
+});
 const good = {
   subjectIdentity: 5, wardrobeContinuity: 5, propContinuity: 4,
   actionProgression: 4, cameraAxis: 5, screenDirection: 4,
@@ -14,7 +18,7 @@ test("inspects adjacent extracted frame bytes from the rendered artifact", async
   const result = await evaluateRenderedVideoArtifact({
     frames,
     inspectTransition: async ({ previous, current }) => {
-      inspected.push([previous.bytes[0], current.bytes[0]]);
+      inspected.push([previous.bytes[8], current.bytes[8]]);
       return good;
     },
   });
@@ -51,6 +55,37 @@ test("rejects metadata-only plans, malformed frames and unordered timestamps", a
   await assert.rejects(() => evaluateRenderedVideoArtifact({
     frames: [frame(100, 1), frame(100, 2)], inspectTransition,
   }), /strictly increasing/);
+});
+
+test("rejects frame bytes whose signature does not match the declared image MIME type", async () => {
+  const inspectTransition = async () => good;
+  const mismatches = [
+    { mimeType: "image/png", bytes: new Uint8Array([0xff, 0xd8, 0xff, 0, 0, 0, 0, 0]) },
+    { mimeType: "image/jpeg", bytes: new Uint8Array([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]) },
+    { mimeType: "image/webp", bytes: new Uint8Array([0x52, 0x49, 0x46, 0x46, 0, 0, 0, 0, 0x57, 0x45, 0x42, 0x50]) },
+  ];
+  for (const mismatch of mismatches) {
+    await assert.rejects(() => evaluateRenderedVideoArtifact({
+      frames: [
+        { timestampMs: 0, ...mismatch },
+        frame(100, 2),
+      ],
+      inspectTransition,
+    }), /Rendered frame/);
+  }
+});
+
+test("accepts correctly signed JPEG and WebP extracted frames", async () => {
+  const jpeg = new Uint8Array([0xff, 0xd8, 0xff, 0x01]);
+  const webp = new Uint8Array([0x52, 0x49, 0x46, 0x46, 0, 0, 0, 0, 0x57, 0x45, 0x42, 0x50]);
+  const result = await evaluateRenderedVideoArtifact({
+    frames: [
+      { timestampMs: 0, mimeType: "image/jpeg", bytes: jpeg },
+      { timestampMs: 100, mimeType: "image/webp", bytes: webp },
+    ],
+    inspectTransition: async () => good,
+  });
+  assert.equal(result.accepted, true);
 });
 
 test("rejects missing visual inspector and malformed assessments", async () => {
