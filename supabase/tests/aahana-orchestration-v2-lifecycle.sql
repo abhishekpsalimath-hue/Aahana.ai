@@ -127,6 +127,16 @@ begin
   if coalesce((duplicate_result->>'updated')::boolean,true) then
     raise exception 'malformed claim token changed a running task';
   end if;
+  if duplicate_result #>> '{record,revision}' <> '2'
+     or (select status from public.aahana_agent_tasks where orchestration_task_id=task_id) <> 'running' then
+    raise exception 'malformed token changed the running task revision or status';
+  end if;
+  select count(*) into event_count from public.aahana_agent_task_events e
+    join public.aahana_agent_tasks t on t.id=e.task_id
+    where t.orchestration_task_id=task_id;
+  if event_count <> 2 then
+    raise exception 'malformed token appended an audit event';
+  end if;
   duplicate_result := public.aahana_compare_and_swap_agent_task_v2(
     owner_a,task_id,2,rec,
     jsonb_build_object('claimToken',token,
