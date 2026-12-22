@@ -995,8 +995,13 @@ if(uSurfaceStyle<.5){
       requestDraw();
     };
     const onCompactChange = (event) => { compact = event.matches; resize(); };
+    // The Network Information API can change while the scene is mounted.
+    // Reapply the render budget immediately when the user toggles data saver.
+    const connection = navigator.connection;
+    const onConnectionChange = () => resize();
     motionQuery?.addEventListener?.("change", onMotionChange);
     compactQuery?.addEventListener?.("change", onCompactChange);
+    connection?.addEventListener?.("change", onConnectionChange);
     const pointer = { x: 0, y: 0, tx: 0, ty: 0 };
     let dragging = false;
     let touchCandidate = null;
@@ -1335,6 +1340,7 @@ if(uSurfaceStyle<.5){
       delete host.dataset.universeContext;
       motionQuery?.removeEventListener?.("change", onMotionChange);
       compactQuery?.removeEventListener?.("change", onCompactChange);
+      connection?.removeEventListener?.("change", onConnectionChange);
       observer.disconnect();
       visibilityObserver?.disconnect();
       window.removeEventListener("pointerdown", onPointerDown, true);
