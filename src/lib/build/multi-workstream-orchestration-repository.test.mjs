@@ -435,3 +435,25 @@ test("does not append an audit event when compare-and-swap loses a race", async 
   assert.equal(stale.status, "conflict");
   assert.equal(adapter.events.length, before);
 });
+
+
+test("rejects worker transitions after the claimed lease expires even before recovery", async () => {
+  const repository = createOrchestrationTaskRepository(makeAdapter());
+  await repository.enqueue(makeTask({ actionScope: "read-only" }));
+  const claimed = await repository.claimNext({
+    ownerId: "owner-1", workerId: "worker-1", workstream: "core-assistant",
+    now: 110, leaseExpiresAt: 150,
+  });
+  await assert.rejects(repository.transition({
+    ownerId: "owner-1", taskId: "task-1", expectedRevision: claimed.revision,
+    event: "checkpoint", now: 150,
+    checkpoint: { checkpointId: "late-cp", summary: "Late result", evidenceRef: "ci://run/late" },
+  }), /lease expired/);
+  await assert.rejects(repository.transition({
+    ownerId: "owner-1", taskId: "task-1", expectedRevision: claimed.revision,
+    event: "release", now: 151,
+  }), /lease expired/);
+  const stillClaimed = await repository.getOwned("owner-1", "task-1");
+  assert.equal(stillClaimed.task.state, "claimed");
+  assert.equal(stillClaimed.task.lease.workerId, "worker-1");
+});
