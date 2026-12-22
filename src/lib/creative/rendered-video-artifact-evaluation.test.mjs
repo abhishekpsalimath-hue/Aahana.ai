@@ -48,11 +48,11 @@ test("low transition scores require revision even without hard-failure tags", as
 
 test("rejects metadata-only plans, malformed frames and unordered timestamps", async () => {
   const inspectTransition = async () => good;
-  await assert.rejects(() => evaluateRenderedVideoArtifact({ shots: [], inspectTransition }), /extracted frames/);
-  await assert.rejects(() => evaluateRenderedVideoArtifact({
+  await assert.rejects(evaluateRenderedVideoArtifact({ shots: [], inspectTransition }), /extracted frames/);
+  await assert.rejects(evaluateRenderedVideoArtifact({
     frames: [{ timestampMs: 0, mimeType: "image/png" }, frame(100, 2)], inspectTransition,
   }), /Rendered frame/);
-  await assert.rejects(() => evaluateRenderedVideoArtifact({
+  await assert.rejects(evaluateRenderedVideoArtifact({
     frames: [frame(100, 1), frame(100, 2)], inspectTransition,
   }), /strictly increasing/);
 });
@@ -65,7 +65,7 @@ test("rejects frame bytes whose signature does not match the declared image MIME
     { mimeType: "image/webp", bytes: new Uint8Array([0x52, 0x49, 0x46, 0x46, 0, 0, 0, 0, 0x57, 0x41, 0x56, 0x45]) },
   ];
   for (const mismatch of mismatches) {
-    await assert.rejects(() => evaluateRenderedVideoArtifact({
+    await assert.rejects(evaluateRenderedVideoArtifact({
       frames: [
         { timestampMs: 0, ...mismatch },
         frame(100, 2),
@@ -105,7 +105,7 @@ test("rejects truncated, out-of-bounds, and unsupported WebP RIFF chunks", async
     ]),
   ];
   for (const bytes of invalidWebp) {
-    await assert.rejects(() => evaluateRenderedVideoArtifact({
+    await assert.rejects(evaluateRenderedVideoArtifact({
       frames: [
         { timestampMs: 0, mimeType: "image/webp", bytes },
         frame(100, 2),
@@ -116,8 +116,8 @@ test("rejects truncated, out-of-bounds, and unsupported WebP RIFF chunks", async
 });
 
 test("rejects missing visual inspector and malformed assessments", async () => {
-  await assert.rejects(() => evaluateRenderedVideoArtifact({ frames: [frame(0, 1), frame(100, 2)] }), /inspector/);
-  await assert.rejects(() => evaluateRenderedVideoArtifact({
+  await assert.rejects(evaluateRenderedVideoArtifact({ frames: [frame(0, 1), frame(100, 2)] }), /inspector/);
+  await assert.rejects(evaluateRenderedVideoArtifact({
     frames: [frame(0, 1), frame(100, 2)], inspectTransition: async () => ({ ...good, cameraAxis: 8 }),
   }), /cameraAxis/);
 });
