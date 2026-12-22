@@ -230,8 +230,8 @@ Statuses are separate evidence stages: proposed, assigned, implemented, CI-teste
 | Dependencies | SH15-00001 / PR #756 authorization-scope validator |
 | Conflict key | `src/lib/shield/assessment-scope.mjs + src/lib/shield/assessment-scope.test.mjs` |
 | Status | Implemented; local targeted test suite 9/9 passed; exact-head CI and preview pending |
-| Branch / PR / commit | `fix/shield-descriptor-snapshot-validation` / [PR #805](https://github.com/abhishekpsalimath-hue/Aahana.ai/pull/805) / exact head `24b82517915386afc9d403b0fbcfa78a968aa24d` |
-| CI/build evidence | Flow and Shield quality gate workflow 51135851818 was in progress at the checkpoint; no completion is claimed. |
+| Branch / PR / commit | `fix/shield-descriptor-snapshot-validation` / [PR #805](https://github.com/abhishekpsalimath-hue/Aahana.ai/pull/805) / exact head `6aef32663eb8852f4f7983a391abf1ff9b24fc76` |
+| CI/build evidence | Flow and Shield quality gate workflow 51135851818 failed on the prior head because the hostname/control-character regexes were over-escaped in the first patch; the regexes were corrected in commit `6aef32663eb8852f4f7983a391abf1ff9b24fc76`. A new exact-head run has not yet appeared; no pass is claimed. |
 | Preview / device evidence | No exact-head READY preview; authenticated acceptance not supplied. |
 | Production status | Not released. |
 | Blocker / next action | Complete exact-head CI/build, obtain a fresh preview after quota recovery, and complete independent security review. Keep all assessment execution disabled. |
