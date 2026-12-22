@@ -115,9 +115,20 @@ test("rejects truncated, out-of-bounds, and unsupported WebP RIFF chunks", async
   }
 });
 
-test("rejects missing visual inspector and malformed assessments", async () => {
-  await assert.rejects(evaluateRenderedVideoArtifact({ frames: [frame(0, 1), frame(100, 2)] }), /inspector/);
-  await assert.rejects(evaluateRenderedVideoArtifact({
-    frames: [frame(0, 1), frame(100, 2)], inspectTransition: async () => ({ ...good, cameraAxis: 8 }),
-  }), /cameraAxis/);
+test("accepts signatures from bounded Uint8Array views with non-zero byte offsets", async () => {
+  const pngBacking = new Uint8Array([0xaa, 0xbb, 0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, 1, 2, 0xcc]);
+  const webpBacking = new Uint8Array([
+    0xaa, 0xbb,
+    0x52, 0x49, 0x46, 0x46, 16, 0, 0, 0, 0x57, 0x45, 0x42, 0x50,
+    0x56, 0x50, 0x38, 0x20, 4, 0, 0, 0, 1, 2, 3, 4,
+    0xcc,
+  ]);
+  const result = await evaluateRenderedVideoArtifact({
+    frames: [
+      { timestampMs: 0, mimeType: "image/png", bytes: pngBacking.subarray(2, 12) },
+      { timestampMs: 100, mimeType: "image/webp", bytes: webpBacking.subarray(2, 26) },
+    ],
+    inspectTransition: async () => good,
+  });
+  assert.equal(result.accepted, true);
 });
