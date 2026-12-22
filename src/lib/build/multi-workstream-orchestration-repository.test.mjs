@@ -246,6 +246,26 @@ test("persists a bounded verified result atomically with task completion", async
   }), /only be persisted with completion/);
 });
 
+test("rejects a worker transition with a replaced or expired claim token", async () => {
+  const repository = createOrchestrationTaskRepository(makeAdapter());
+  await repository.enqueue(makeTask({ actionScope: "read-only" }));
+  const claimed = await repository.claimNext({
+    ownerId: "owner-1", workerId: "worker-1", workstream: "core-assistant",
+    now: 110, leaseExpiresAt: 150,
+  });
+  const checkpoint = {
+    checkpointId: "fence-cp", summary: "Verified checkpoint", evidenceRef: "ci://run/fence",
+  };
+  await assert.rejects(repository.transition({
+    ownerId: "owner-1", taskId: "task-1", expectedRevision: claimed.revision,
+    claimToken: "replaced-claim-token-123", event: "checkpoint", now: 120, checkpoint,
+  }), /current unexpired claim token/);
+  await assert.rejects(repository.transition({
+    ownerId: "owner-1", taskId: "task-1", expectedRevision: claimed.revision,
+    claimToken: claimed.task.lease.claimToken, event: "checkpoint", now: 150, checkpoint,
+  }), /current unexpired claim token/);
+});
+
 test("requires checkpoint evidence before completion and owner approval for draft changes", async () => {
   const repository = createOrchestrationTaskRepository(makeAdapter());
   await repository.enqueue(makeTask({ actionScope: "read-only" }));
