@@ -200,3 +200,15 @@ test("accepts only HTTPS MP4 artifacts from documented video-provider output hos
     assert.equal(parseTrustedVideoArtifactUrl(value), null, String(value));
   }
 });
+
+test("canonicalizes trusted host casing and default HTTPS port but rejects noncanonical authority variants", () => {
+  assert.equal(parseTrustedVideoArtifactUrl("https://VIDGEN.X.AI:443/output/video.mp4")?.hostname, "vidgen.x.ai");
+  for (const value of [
+    "https://vidgen.x.ai.:443/output/video.mp4",
+    "https://vidgen.x.ai:444/output/video.mp4",
+    "https://vidgen.x.ai/output/video.mp4#fragment",
+    "https://examples.aig.cloudflare.com.:443/output/video.mp4",
+  ]) {
+    assert.equal(parseTrustedVideoArtifactUrl(value), null, value);
+  }
+});
