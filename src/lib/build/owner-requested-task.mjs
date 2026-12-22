@@ -1,14 +1,32 @@
 import { validateOrchestrationTaskRecord } from "./multi-workstream-orchestration-policy.mjs";
 
+function assertPlainDataRecord(value, allowedKeys) {
+  if (!value || typeof value !== "object" || Array.isArray(value)) {
+    throw new TypeError("A task request object is required.");
+  }
+  const prototype = Object.getPrototypeOf(value);
+  if (prototype !== Object.prototype && prototype !== null) {
+    throw new TypeError("Task request must be a plain data object.");
+  }
+  for (const key of Reflect.ownKeys(value)) {
+    if (typeof key !== "string" || !allowedKeys.has(key)) {
+      throw new TypeError("The task request contains unsupported fields.");
+    }
+    const descriptor = Object.getOwnPropertyDescriptor(value, key);
+    if (!descriptor || !descriptor.enumerable || !Object.hasOwn(descriptor, "value")) {
+      throw new TypeError("Task request must not contain accessors or hidden fields.");
+    }
+  }
+}
+
 const WORKSTREAMS = new Set([
   "core-assistant", "creative-intelligence", "autonomous-agent", "flow",
   "shield", "student-mode", "graphicx", "learning-videos", "games",
 ]);
 
 export function createOwnerRequestedTask({ body, ownerId, taskId, now = Date.now() } = {}) {
-  if (!body || typeof body !== "object" || Array.isArray(body)) {
-    throw new TypeError("A task request object is required.");
-  }
+  const allowedKeys = new Set(["title", "workstream", "actionScope", "idempotencyKey", "priority"]);
+  assertPlainDataRecord(body, allowedKeys);
   if (typeof ownerId !== "string" || !/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(ownerId)) {
     throw new TypeError("An authenticated owner UUID is required.");
   }
@@ -16,10 +34,6 @@ export function createOwnerRequestedTask({ body, ownerId, taskId, now = Date.now
     throw new TypeError("A task UUID is required.");
   }
   if (!Number.isSafeInteger(now) || now < 0) throw new RangeError("Task time must be a non-negative integer.");
-  const allowedKeys = new Set(["title", "workstream", "actionScope", "idempotencyKey", "priority"]);
-  if (Object.keys(body).some((key) => !allowedKeys.has(key))) {
-    throw new TypeError("The task request contains unsupported fields.");
-  }
   if (typeof body.title !== "string" || !body.title.trim() || body.title.trim().length > 160) {
     throw new TypeError("Task title must contain 1 to 160 characters.");
   }
