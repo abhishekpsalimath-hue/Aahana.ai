@@ -27,3 +27,26 @@ test("handles missing and invalid device hints", () => {
   const profile = getUniverseRenderProfile({ compact: true, devicePixelRatio: Number.NaN, deviceMemory: null, hardwareConcurrency: -1 });
   assert.equal(profile.pixelRatio, 0.9);
 });
+
+test("clamps invalid and extreme pixel ratios to safe render bounds", () => {
+  assert.equal(getUniverseRenderProfile({ compact: true, devicePixelRatio: 0.1 }).pixelRatio, 0.65);
+  assert.equal(getUniverseRenderProfile({ compact: true, devicePixelRatio: 12 }).pixelRatio, 0.9);
+  assert.equal(getUniverseRenderProfile({ compact: false, devicePixelRatio: 12 }).pixelRatio, 1.25);
+});
+
+test("treats invalid device hints as unknown rather than low-power evidence", () => {
+  const profile = getUniverseRenderProfile({
+    compact: true,
+    devicePixelRatio: 2,
+    deviceMemory: Number.POSITIVE_INFINITY,
+    hardwareConcurrency: Number.NaN,
+  });
+  assert.equal(profile.lowPower, false);
+  assert.equal(profile.pixelRatio, 0.9);
+  assert.equal(profile.frameIntervalMs, 34);
+});
+
+test("returns an immutable render profile", () => {
+  const profile = getUniverseRenderProfile({ compact: true });
+  assert.equal(Object.isFrozen(profile), true);
+});
