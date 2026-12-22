@@ -73,19 +73,15 @@ begin
       )
     )
     and case
-      -- A read-only worker must not complete, fail, checkpoint, or manufacture a
-      -- claimed state from a queued/blocked row. Require the same live persisted
-      -- lease fence even when the current row is not yet marked running.
-      when t.status = 'running'
-        or (
-          v_task ->> 'actionScope' = 'read-only'
-          and v_state in ('claimed','checkpointed','completed','failed')
-        )
-      then
+      when t.status = 'running' then
         coalesce(p_audit_event ->> 'claimToken' ~* '^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$', false)
         and coalesce(p_audit_event ->> 'occurredAt' ~ '^[0-9]+$', false)
         and t.lease_token = (p_audit_event ->> 'claimToken')::uuid
         and t.lease_expires_at > to_timestamp(((p_audit_event ->> 'occurredAt')::numeric) / 1000)
+      -- Claim RPC is the only path that may turn a read-only queued task into a
+      -- running task. CAS cannot manufacture a lease or finish work off-queue.
+      when v_task ->> 'actionScope' = 'read-only'
+        and v_state in ('claimed','checkpointed','completed','failed') then false
       else true
     end
   returning t.id,t.orchestration_record into v_id,v_record;
