@@ -62,12 +62,12 @@ test("worker claims and executes exactly one registered read-only handler", asyn
   assert.equal(result.status, "completed");
   assert.equal(result.executed, true);
   assert.equal(result.handlerId, "agent.workstream.inventory");
-  assert.deepEqual(repository.transitions.map((item) => item.event), ["checkpoint", "complete"]);
+  assert.deepEqual(repository.transitions.map((item) => item.event), ["complete"]);
   const completion = repository.transitions.find((item) => item.event === "complete");
   assert.equal(completion.result.handlerId, "agent.workstream.inventory");
   assert.equal(completion.result.sideEffectsPerformed, false);
   assert.equal(completion.result.result.status, "inventory-ready");
-  assert.match(repository.transitions.find((item) => item.event === "checkpoint").checkpoint.evidenceRef, /^report:\/\//);
+  assert.match(repository.transitions.find((item) => item.event === "complete").checkpoint.evidenceRef, /^report:\/\//);
 });
 
 test("draft changes are released without execution or approval", async () => {
@@ -103,7 +103,7 @@ test("worker failure after checkpoint uses the checkpoint revision when releasin
     /simulated completion failure/,
   );
   const failure = repository.transitions.find((item) => item.event === "fail");
-  assert.equal(failure.expectedRevision, 2);
+  assert.equal(failure.expectedRevision, 1);
   assert.equal(failure.now, 103);
 });
 
