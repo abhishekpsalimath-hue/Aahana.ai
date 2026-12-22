@@ -9,8 +9,9 @@ declare
   duplicate_result jsonb;
   claimed jsonb;
   recovered jsonb;
-  task_id text;
+  v_task_id text;
   token text;
+  event_count integer;
 begin
   rec := jsonb_build_object('revision',1,'task',jsonb_build_object(
     'taskId','ci-readonly-1','ownerId',owner_a::text,'idempotencyKey','ci-idem-1',
@@ -58,7 +59,7 @@ begin
     raise exception 'worker claimed another owner task';
   end if;
 
-  task_id := claimed #>> '{task,taskId}';
+  v_task_id := claimed #>> '{task,taskId}';
   token := claimed #>> '{task,lease,claimToken}';
   recovered := public.aahana_recover_expired_agent_tasks_v2(
     owner_a,now_at + interval '31 seconds',10,'{}'::jsonb
@@ -66,7 +67,7 @@ begin
   if jsonb_array_length(recovered) <> 1 or recovered #>> '{0,task,state}' <> 'queued' then
     raise exception 'expired lease was not safely recovered to queued';
   end if;
-  if exists(select 1 from public.aahana_agent_tasks where orchestration_task_id=task_id and lease_token is not null) then
+  if exists(select 1 from public.aahana_agent_tasks where orchestration_task_id=v_task_id and lease_token is not null) then
     raise exception 'lease token was not cleared during recovery';
   end if;
   if token is null then raise exception 'claim did not issue a lease token'; end if;
@@ -98,7 +99,7 @@ begin
   if claimed #>> '{task,taskId}' <> 'ci-cas-1' then
     raise exception 'could not claim isolated CAS test task';
   end if;
-  task_id := claimed #>> '{task,taskId}';
+  v_task_id := claimed #>> '{task,taskId}';
   token := claimed #>> '{task,lease,claimToken}';
 
   -- A stale token cannot mutate a running task; the current token can.
@@ -110,15 +111,34 @@ begin
     '{task,lease}','null'::jsonb
   );
   duplicate_result := public.aahana_compare_and_swap_agent_task_v2(
-    owner_a,task_id,2,rec,
+    owner_a,v_task_id,2,rec,
     jsonb_build_object('claimToken','cccccccc-cccc-4ccc-8ccc-cccccccccccc',
       'occurredAt',(extract(epoch from now_at + interval '1 second')*1000)::bigint)
   );
   if coalesce((duplicate_result->>'updated')::boolean,true) then
     raise exception 'stale claim token changed a running task';
   end if;
+  -- A malformed UUID must fail closed as updated=false, not leak a cast exception.
   duplicate_result := public.aahana_compare_and_swap_agent_task_v2(
-    owner_a,task_id,2,rec,
+    owner_a,v_task_id,2,rec,
+    jsonb_build_object('claimToken','not-a-uuid',
+      'occurredAt',(extract(epoch from now_at + interval '1 second')*1000)::bigint)
+  );
+  if coalesce((duplicate_result->>'updated')::boolean,true) then
+    raise exception 'malformed claim token changed a running task';
+  end if;
+  if duplicate_result #>> '{record,revision}' <> '2'
+     or (select status from public.aahana_agent_tasks where orchestration_task_id=v_task_id) <> 'running' then
+    raise exception 'malformed token changed the running task revision or status';
+  end if;
+  select count(*) into event_count from public.aahana_agent_task_events e
+    join public.aahana_agent_tasks t on t.id=e.task_id
+    where t.orchestration_task_id=v_task_id;
+  if event_count <> 2 then
+    raise exception 'malformed token appended an audit event';
+  end if;
+  duplicate_result := public.aahana_compare_and_swap_agent_task_v2(
+    owner_a,v_task_id,2,rec,
     jsonb_build_object('claimToken',token,
       'occurredAt',(extract(epoch from now_at + interval '1 second')*1000)::bigint)
   );
@@ -128,12 +148,109 @@ begin
 
   -- Revision CAS rejects a stale revision and returns the current record.
   duplicate_result := public.aahana_compare_and_swap_agent_task_v2(
-    owner_a,task_id,2,rec,'{}'::jsonb
+    owner_a,v_task_id,2,rec,'{}'::jsonb
   );
   if coalesce((duplicate_result->>'updated')::boolean,true)
      or duplicate_result #>> '{record,revision}' <> '3' then
     raise exception 'revision conflict did not return the current record';
   end if;
+
+  -- A read-only task cannot bypass claim/lease fencing with queued -> completed.
+  rec := jsonb_build_object('revision',1,'task',jsonb_build_object(
+    'taskId','ci-readonly-direct-complete','ownerId',owner_a::text,'idempotencyKey','ci-readonly-direct-complete-idem',
+    'title','Reject unclaimed completion','state','queued','workstream','shield',
+    'actionScope','read-only','priority',100,'maxAttempts',3,'attempt',0,
+    'checkpoints',jsonb_build_array(),
+    'createdAt',extract(epoch from now_at)*1000,'updatedAt',extract(epoch from now_at)*1000
+  ));
+  perform public.aahana_enqueue_agent_task_v2(owner_a,'ci-readonly-direct-complete-idem',rec,'{}'::jsonb);
+  rec := jsonb_set(jsonb_set(jsonb_set(rec,'{revision}','2'::jsonb),'{task,state}','"completed"'::jsonb),
+    '{task,result}',jsonb_build_object('verified',true,'summary','Must not bypass claim'));
+  rec := jsonb_set(rec,'{task,checkpoints}',jsonb_build_array(jsonb_build_object(
+    'checkpointId','unclaimed-checkpoint','summary','No lease','evidenceRef','test://unclaimed'
+  )));
+  duplicate_result := public.aahana_compare_and_swap_agent_task_v2(
+    owner_a,'ci-readonly-direct-complete',1,rec,
+    jsonb_build_object('event','task.complete','actorType','worker',
+      'occurredAt',(extract(epoch from now_at + interval '1 second')*1000)::bigint)
+  );
+  if coalesce((duplicate_result->>'updated')::boolean,true) then
+    raise exception 'queued read-only task bypassed claim/lease fence';
+  end if;
+  if (select status from public.aahana_agent_tasks where orchestration_task_id='ci-readonly-direct-complete') <> 'queued' then
+    raise exception 'rejected unclaimed completion changed queue status';
+  end if;
+  select count(*) into event_count from public.aahana_agent_task_events e
+    join public.aahana_agent_tasks t on t.id=e.task_id
+    where t.orchestration_task_id='ci-readonly-direct-complete';
+  if event_count <> 1 then raise exception 'rejected CAS appended an audit event'; end if;
+
+  -- The same task completes only after an atomic claim and a live token.
+  claimed := public.aahana_claim_agent_task_v2(
+    owner_a,'ci-worker-complete','shield',now_at,now_at + interval '30 seconds','{}'::jsonb
+  );
+  if claimed #>> '{task,taskId}' <> 'ci-readonly-direct-complete' then
+    raise exception 'could not claim read-only completion regression task';
+  end if;
+  token := claimed #>> '{task,lease,claimToken}';
+  rec := jsonb_set(jsonb_set(jsonb_set(claimed,'{revision}','3'::jsonb),
+    '{task,state}','"completed"'::jsonb),'{task,lease}','null'::jsonb);
+  rec := jsonb_set(rec,'{task,checkpoints}',jsonb_build_array(jsonb_build_object(
+    'checkpointId','claimed-checkpoint','summary','Claimed completion','evidenceRef','test://claimed'
+  )));
+  rec := jsonb_set(rec,'{task,result}',jsonb_build_object('verified',true,'summary','Claimed completion'));
+  duplicate_result := public.aahana_compare_and_swap_agent_task_v2(
+    owner_a,'ci-readonly-direct-complete',2,rec,
+    jsonb_build_object('event','task.complete','actorType','worker','claimToken',token,
+      'occurredAt',(extract(epoch from now_at + interval '1 second')*1000)::bigint)
+  );
+  if coalesce((duplicate_result->>'updated')::boolean,false) is not true then
+    raise exception 'valid claimed read-only completion was rejected';
+  end if;
+  if (select status from public.aahana_agent_tasks where orchestration_task_id='ci-readonly-direct-complete') <> 'succeeded'
+     or exists(select 1 from public.aahana_agent_tasks where orchestration_task_id='ci-readonly-direct-complete' and lease_token is not null)
+     or public.aahana_get_owned_agent_task_v2(owner_a,'ci-readonly-direct-complete') #>> '{task,result,verified}' <> 'true' then
+    raise exception 'valid completion did not atomically persist result and release lease';
+  end if;
+  select count(*) into event_count from public.aahana_agent_task_events e
+    join public.aahana_agent_tasks t on t.id=e.task_id
+    where t.orchestration_task_id='ci-readonly-direct-complete';
+  if event_count <> 3 then raise exception 'successful claim/completion audit append count is incorrect'; end if;
+
+  -- An expired token is rejected even if the caller still has the old claim.
+  rec := jsonb_build_object('revision',1,'task',jsonb_build_object(
+    'taskId','ci-readonly-expired-complete','ownerId',owner_a::text,'idempotencyKey','ci-readonly-expired-complete-idem',
+    'title','Reject expired completion','state','queued','workstream','flow',
+    'actionScope','read-only','priority',100,'maxAttempts',3,'attempt',0,
+    'checkpoints',jsonb_build_array(),
+    'createdAt',extract(epoch from now_at)*1000,'updatedAt',extract(epoch from now_at)*1000
+  ));
+  perform public.aahana_enqueue_agent_task_v2(owner_a,'ci-readonly-expired-complete-idem',rec,'{}'::jsonb);
+  claimed := public.aahana_claim_agent_task_v2(
+    owner_a,'ci-worker-expired','flow',now_at,now_at + interval '30 seconds','{}'::jsonb
+  );
+  if claimed #>> '{task,taskId}' <> 'ci-readonly-expired-complete' then
+    raise exception 'could not claim expired-token regression task';
+  end if;
+  token := claimed #>> '{task,lease,claimToken}';
+  rec := jsonb_set(jsonb_set(jsonb_set(claimed,'{revision}','3'::jsonb),
+    '{task,state}','"completed"'::jsonb),'{task,lease}','null'::jsonb);
+  rec := jsonb_set(rec,'{task,checkpoints}',jsonb_build_array(jsonb_build_object(
+    'checkpointId','expired-checkpoint','summary','Expired','evidenceRef','test://expired'
+  )));
+  rec := jsonb_set(rec,'{task,result}',jsonb_build_object('verified',true,'summary','Expired completion'));
+  duplicate_result := public.aahana_compare_and_swap_agent_task_v2(
+    owner_a,'ci-readonly-expired-complete',2,rec,
+    jsonb_build_object('event','task.complete','actorType','worker','claimToken',token,
+      'occurredAt',(extract(epoch from now_at + interval '31 seconds')*1000)::bigint)
+  );
+  if coalesce((duplicate_result->>'updated')::boolean,true) then
+    raise exception 'expired worker lease completed a read-only task';
+  end if;
+  select count(*) into event_count from public.aahana_agent_task_events e
+    join public.aahana_agent_tasks t on t.id=e.task_id
+    where t.orchestration_task_id='ci-readonly-expired-complete';
+  if event_count <> 2 then raise exception 'expired CAS appended an audit event'; end if;
 
   -- Draft-change work cannot complete until the owner approves that exact review.
   rec := jsonb_build_object('revision',1,'task',jsonb_build_object(

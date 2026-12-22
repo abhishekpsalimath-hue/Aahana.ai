@@ -1,0 +1,56 @@
+name: Aahana orchestration SQL integration
+
+on:
+  pull_request:
+    paths:
+      - "supabase/**"
+      - ".github/workflows/aahana-orchestration-sql.yml"
+  push:
+    branches:
+      - main
+    paths:
+      - "supabase/**"
+      - ".github/workflows/aahana-orchestration-sql.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  postgres-integration:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: aahana_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres -d aahana_test"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    env:
+      DATABASE_URL: postgresql://postgres:postgres@localhost:5432/aahana_test
+      PGHOST: localhost
+      PGPORT: "5432"
+      PGUSER: postgres
+      PGPASSWORD: postgres
+      PGDATABASE: aahana_test
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install PostgreSQL client
+        run: sudo apt-get update && sudo apt-get install -y postgresql-client
+      - name: Create disposable baseline schema
+        run: psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f supabase/tests/aahana-orchestration-v2-fixture.sql
+      - name: Apply original orchestration migration to disposable database
+        run: psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f supabase/migrations/20261204000100_aahana_autonomous_orchestration_v2.sql
+      - name: Apply read-only CAS guard migration to disposable database
+        run: psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f supabase/migrations/20261222160000_aahana_readonly_task_cas_state_guard.sql
+      - name: Verify lifecycle, lease fencing, owner isolation and audit atomicity
+        run: psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f supabase/tests/aahana-orchestration-v2-lifecycle.sql
+      - name: Verify concurrent claim locking and recovery
+        run: bash supabase/tests/aahana-orchestration-v2-concurrency.sh
