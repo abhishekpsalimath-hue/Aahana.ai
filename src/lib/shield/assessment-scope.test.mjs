@@ -76,6 +76,10 @@ test("rejects accessor, inherited, sparse and decorated authorization scope data
   const sparseAssets = new Array(1);
   assert.equal(validateAssessmentScope({ ...validScope(), assets: sparseAssets }, NOW).valid, false);
 
+  // Oversized sparse arrays must be rejected before any length-proportional scan.
+  const oversizedAssets = new Array(0xffffffff);
+  assert.equal(validateAssessmentScope({ ...validScope(), assets: oversizedAssets }, NOW).valid, false);
+
   const decoratedAssets = ["example.com"];
   decoratedAssets.extra = "unexpected";
   assert.equal(validateAssessmentScope({ ...validScope(), assets: decoratedAssets }, NOW).valid, false);
