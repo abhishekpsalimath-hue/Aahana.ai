@@ -11,13 +11,13 @@
 | Programme | Share | Target assignments | Grounded records instantiated in this file |
 |---|---:|---:|---:|
 | Student Mode | 30% | 4,500 | 1 |
-| Core Intelligence | 35% | 5,250 | 2 |
+| Core Intelligence | 35% | 5,250 | 3 |
 | Aahana Flow | 10% | 1,500 | 1 |
 | Aahana Shield | 15% | 2,250 | 2 |
 | Experience & Visual Engineering — total | 10% | 1,500 | 4 |
 | P1: UI & Universe Design (dedicated) | 5% of total | 750 | 3 |
 | Other Experience & Visual Engineering | 5% of total | 750 | 1 |
-| **Total** | **100%** | **15,000** | **10** |
+| **Total** | **100%** | **15,000** | **11** |
 
 Targets are exact allocation requirements, not assignment records. Do not use placeholders, ranges, reserved IDs, estimates or capacity rows to inflate the instantiated count.
 
@@ -238,6 +238,27 @@ Statuses are separate evidence stages: proposed, assigned, implemented, CI-teste
 | Blocker | Exact-head CI/build, fresh preview after quota recovery, real desktop/Android performance acceptance and independent review. |
 | Next action | Verify exact-head Actions; after the Vercel quota window, obtain a matching preview and benchmark on authenticated desktop and Android devices before considering any default rollout. |
 
+### Core Intelligence — video continuity shot-sequence integrity (mapped historical implementation)
+
+| Field | Evidence |
+|---|---|
+| Stable ID | `CI15-00003` |
+| Programme/category | Core Intelligence / Creator Studio video continuity and storyboard integrity |
+| Owner | Aahana engineering |
+| Priority | P1 capability correctness |
+| Source / requirement | Founder requirement in issue #8 for structured video storyboards, shot continuity and reliable generation workflows. Historical 500-task assignment CI-028 is implemented in PR #636; this successor record maps that distinct outcome without reimplementing it or taking duplicate completion credit. |
+| Acceptance criteria | (1) A known benchmark case requires its exact configured shot count. (2) Shot numbers are unique bounded integers and the sequence is contiguous; reordered, duplicate, sparse and gapped shot plans are rejected or reported. (3) Identity, wardrobe, props, camera axis, screen direction and temporal progression drift are surfaced as structured issues. (4) The output explicitly identifies itself as metadata-only preflight, never rendered-video or perceptual-quality verification. (5) Exact-head CI and production build pass. (6) Fresh exact-head preview, authenticated desktop/mobile workflow acceptance and independent review are separately recorded before release. |
+| Dependencies | Existing benchmark case definitions and storyboard metadata contract |
+| Conflict key | `src/lib/creative/video-continuity-preflight.mjs + src/lib/creative/video-continuity-preflight.test.mjs` |
+| Status | Implemented; exact-head CI-tested; preview/device acceptance pending |
+| Branch / PR / commit | `feat/video-readiness-endpoint-ci022-20261218` / [PR #636](https://github.com/abhishekpsalimath-hue/Aahana.ai/pull/636) / exact head `f55a486d654f28f3c2d5b383261447cba00fc1bc`; mapped from historical 500-task assignment CI-028. |
+| CI/build evidence | Exact-head workflows 50132762152 (Aahana creative generation checks) and 50132763548 (Aahana interactive experience lab checks) completed successfully. PR #636 records 817 tests passed, zero failed, and successful Next.js production builds on this exact head. |
+| Preview evidence | No exact-head READY preview is claimed; Vercel preview quota remains a blocker. |
+| Browser/device evidence | Authenticated desktop/mobile workflow acceptance not supplied. |
+| Production status | Not released; PR #636 remains draft and unmerged. |
+| Blocker | Fresh exact-head preview, independent review and authenticated desktop/mobile acceptance. |
+| Next action | Reconcile review and preview after quota recovery; validate sequence errors and metadata-only disclosure in the actual Creator Studio request path without invoking paid providers. |
+
 ## 8. Protected invariants and release safety
 
 - Student Mode layouts, navigation, learning structure, prompts, routes, data boundaries and established behaviour are protected. No redesign/regression without separate explicit approval.
@@ -261,7 +282,7 @@ Statuses are separate evidence stages: proposed, assigned, implemented, CI-teste
 ## 10. Current accounting
 
 - Target assignments: 15,000.
-- Grounded records instantiated in this successor file: 10 (3 P1 UI & Universe Design; 1 other Experience & Visual Engineering; 1 Student Mode; 2 Core Intelligence; 1 Flow; 2 Shield).
-- Remaining assignments: not yet grounded/instantiated; do not represent this as a complete task ledger.
+- Grounded records instantiated in this successor file: 11 (3 P1 UI & Universe Design; 1 other Experience & Visual Engineering; 1 Student Mode; 3 Core Intelligence; 1 Flow; 2 Shield).
+- Remaining assignments: 14,989 not yet grounded/instantiated; do not represent this as a complete task ledger.
 - Implemented / CI-tested / preview-verified / browser-device-verified / production-released: track per record only; no aggregate completion is inferred from this inception checkpoint.
 - Historical 500 and prior 1,500 programmes remain preserved and are not re-counted as new assignments.
