@@ -239,3 +239,28 @@ test("agent plan validator fails closed on hostile proxies without leaking proxy
   proxiedDependenciesPlan.steps[0].dependsOn = hostile([], "ownKeys");
   assert.doesNotThrow(() => assert.equal(validateBiiAgentPlan(proxiedDependenciesPlan).ok, false));
 });
+
+
+test("agent plan validator contains stateful proxy traps after initial record inspection", () => {
+  const statefulOwnKeys = (target) => {
+    let calls = 0;
+    return new Proxy(target, {
+      ownKeys(value) {
+        calls += 1;
+        if (calls > 1) throw new Error("proxy changed after validation");
+        return Reflect.ownKeys(value);
+      },
+    });
+  };
+
+  const rootPlan = statefulOwnKeys(validPlan());
+  assert.doesNotThrow(() => {
+    assert.equal(validateBiiAgentPlan(rootPlan).ok, false);
+  });
+
+  const nestedPlan = validPlan();
+  nestedPlan.steps[0] = statefulOwnKeys(nestedPlan.steps[0]);
+  assert.doesNotThrow(() => {
+    assert.equal(validateBiiAgentPlan(nestedPlan).ok, false);
+  });
+});
