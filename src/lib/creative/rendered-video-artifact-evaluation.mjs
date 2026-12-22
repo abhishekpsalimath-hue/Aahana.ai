@@ -51,6 +51,7 @@ function validateFrame(frame, index) {
   const mimeType = descriptors.mimeType.value;
   const bytes = descriptors.bytes.value;
   if (!(bytes instanceof Uint8Array) || utilTypes.isProxy(bytes) ||
+      (typeof SharedArrayBuffer !== "undefined" && bytes.buffer instanceof SharedArrayBuffer) ||
       bytes.byteLength < 1 || bytes.byteLength > MAX_FRAME_BYTES ||
       !FRAME_TYPES.has(mimeType) || !hasMatchingImageSignature(bytes, mimeType) ||
       !Number.isFinite(timestampMs) || timestampMs < 0) throw invalid();
