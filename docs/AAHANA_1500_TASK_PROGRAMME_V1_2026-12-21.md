@@ -302,3 +302,24 @@ Append-only checkpoint for the newly opened Student Mode candidate. This records
 - The change validates the persisted `completedAt` value by requiring a finite parse and exact ISO round-trip. Regression cases cover malformed, impossible, date-only, offset-formatted, empty and missing values.
 - Student Mode layout, navigation, learning structure, prompts, routes, data boundaries and established learner interactions remain protected. No production data/security, Auth, consent, provider, billing or configuration changes were made.
 - No merge, production promotion, paid provider use or autonomous worker activation is claimed.
+
+
+## 18. Release engineering checkpoint — 2026-12-22 19:13 IST
+
+Freshly checked against GitHub and Vercel. This is append-only evidence; it does not advance any task to production-released.
+
+| Surface / PR | Exact identity | Current evidence | Release decision / next action |
+|---|---|---|---|
+| Production main | `89f7c4419ad531bb91e70c65b220a408fc8552d8` | Production deployment `dpl_8FGic6xG449ArihnXJZrcvuqTjXN` is READY. The `aahana-ai.vercel.app` alias resolves to that deployment. GitHub commit status is success (Vercel deployment complete). Last 30-minute production runtime-log query returned no records; runtime-error query returned none. | Keep current production unchanged. Absence of logs is not authenticated browser acceptance. |
+| #786 Bii atomic lease-token fencing | `df022341eaf86d47a31e96f674fd70cfa5ebe5e8` | Exact-head GitHub Actions run `51066632013` / check `157676309553` succeeded. PR reports 864 tests passed and `next build` completed. Vercel returned no deployment for this exact SHA; PR records the Preview check as `build-rate-limit`. | Do not retry deployment in this run. No merge: independent review, exact-head READY preview, authenticated lifecycle acceptance, and the explicitly excluded matching Supabase RPC/migration contract are outstanding. No production migration or worker activation. |
+| #780 Shield build-output/header regression guard | `79ecf9f2286f815f640f64c81f45fd2ef227ced0` | Both exact-head checks succeeded: `verify` run `51016646315` and PostgreSQL 16 security regression/tests/build run `51016646300`. Exact-head preview `dpl_CBUZg81s16ptukFrCXiFbKFWs6wD` is READY and its Vercel metadata SHA matches. | No independent review is recorded and no authenticated browser acceptance is recorded. Keep draft/unmerged. This guard does not remediate the separately identified Next.js package/lockfile security upgrade. |
+| Programme charter PR #741 | Branch `programme/1500-task-successor-v1-20261221` | This file remains the allocation/schema and append-only evidence charter. Reserved ID ranges are not task records. | Continue the historical V1–V4 500-ID reconciliation and source-grounded successor instantiation. Do not claim 1,500 task records or completion. |
+
+### Accounting and safety at this checkpoint
+
+- Exact allocation remains Student Mode 450, Core Intelligence 525, Aahana Flow 150, Aahana Shield 225, Experience & Visual Engineering 150; total 1,500.
+- No new task ID is instantiated by this checkpoint. Historical 500-task ledgers remain immutable.
+- The project metadata currently reports its latest overall deployment as ERROR because a newer non-production deployment failed; this does not change the separately verified production alias, which remains on the READY production deployment above.
+- Flow remains dry-run/review-request-only. Shield remains evidence/review-oriented. Bii self-build workers remain disabled.
+- No production deployment, database/security/data change, paid provider call, external side effect, or worker activation occurred.
+- Next safe action: resolve the Bii persistence-contract dependency through a separately reviewed migration design and clean replay evidence before any database change is authorized; meanwhile continue isolated, testable work that does not overlap the blocked persistence paths.
