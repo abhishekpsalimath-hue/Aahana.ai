@@ -179,6 +179,13 @@ export function createOrchestrationTaskRepository(adapter) {
       const current = normalizeVersionedRecord(currentRaw, ownerId, taskId);
       if (current.revision !== expectedRevision) return Object.freeze({ status: "conflict", record: current });
 
+      // All worker-owned transitions require a live lease, including atomic completion.
+      if (current.task.state === "claimed" &&
+          ["checkpoint", "request-owner-review", "complete", "fail", "release"].includes(event) &&
+          (!current.task.lease || current.task.lease.expiresAt <= now)) {
+        throw new Error("The worker lease expired before this transition; recover the task before retrying.");
+      }
+
       const ownerApproved = current.task.ownerApproval?.approved === true;
       const decisionRequired = event === "approve" || event === "reject";
       let decision = false;
