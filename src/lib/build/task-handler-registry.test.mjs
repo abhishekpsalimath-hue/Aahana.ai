@@ -106,3 +106,37 @@ test("does not accept task records or user-controlled handler implementations", 
     input: { date: "2026-12-04", now: 1, run: () => "unsafe" },
   }), /unsupported fields/);
 });
+
+
+test("snapshots validated Proxy input without invoking get traps and contains reflection failures", () => {
+  let getCalls = 0;
+  const proxiedInput = new Proxy({ date: "2026-12-04", now: 1000 }, {
+    get() {
+      getCalls += 1;
+      throw new Error("untrusted get trap must not run");
+    },
+  });
+  const result = runAahanaTaskHandler({
+    handlerId: "agent.daily-backlog.prepare",
+    input: proxiedInput,
+  });
+  assert.equal(result.result.status, "proposal-ready");
+  assert.equal(result.result.batch.tasks.length, 50);
+  assert.equal(getCalls, 0);
+
+  const hostilePrototype = new Proxy({ date: "2026-12-04", now: 1000 }, {
+    getPrototypeOf() { throw new Error("hostile prototype trap"); },
+  });
+  assert.throws(() => runAahanaTaskHandler({
+    handlerId: "agent.daily-backlog.prepare",
+    input: hostilePrototype,
+  }), /could not be safely inspected/);
+
+  const hostileKeys = new Proxy({ date: "2026-12-04", now: 1000 }, {
+    ownKeys() { throw new Error("hostile keys trap"); },
+  });
+  assert.throws(() => runAahanaTaskHandler({
+    handlerId: "agent.daily-backlog.prepare",
+    input: hostileKeys,
+  }), /could not be safely inspected/);
+});
