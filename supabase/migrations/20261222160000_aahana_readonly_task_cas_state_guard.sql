@@ -74,9 +74,60 @@ begin
     )
     and case
       when t.status = 'running' then
-        coalesce(p_audit_event ->> 'claimToken' ~* '^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$', false)
-        and coalesce(p_audit_event ->> 'occurredAt' ~ '^[0-9]+$', false)
-        and t.lease_token = (p_audit_event ->> 'claimToken')::uuid
+        case
+          -- CASE guarantees the UUID cast is never evaluated for malformed tokens;
+          -- boolean AND terms alone do not guarantee left-to-right evaluation.
+          when coalesce(p_audit_event ->> 'claimToken' ~* '^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}
+      -- Claim RPC is the only path that may turn a read-only queued task into a
+      -- running task. CAS cannot manufacture a lease or finish work off-queue.
+      when v_task ->> 'actionScope' = 'read-only'
+        and v_state in ('claimed','checkpointed','completed','failed') then false
+      else true
+    end
+  returning t.id,t.orchestration_record into v_id,v_record;
+  v_updated := found;
+  if v_updated then
+    insert into public.aahana_agent_task_events(task_id,event_type,severity,actor_type,actor_id,summary,details)
+    values(v_id,coalesce(p_audit_event->>'event','task.updated'),'info',
+      coalesce(p_audit_event->>'actorType','owner'),
+      case when p_audit_event->>'actorId' ~* '^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$'
+        then (p_audit_event->>'actorId')::uuid else null end,
+      'Task state updated',coalesce(p_audit_event,'{}'::jsonb) - 'claimToken');
+  else
+    select t.id,t.orchestration_record into v_id,v_record
+    from public.aahana_agent_tasks t where t.orchestration_task_id=p_task_id and t.owner_user_id=p_owner_user_id;
+  end if;
+  return jsonb_build_object('updated',v_updated,'record',v_record);
+end;
+$$;
+, false)
+            then t.lease_token = (p_audit_event ->> 'claimToken')::uuid
+          else false
+        end
+        and coalesce(p_audit_event ->> 'occurredAt' ~ '^[0-9]+
+      -- Claim RPC is the only path that may turn a read-only queued task into a
+      -- running task. CAS cannot manufacture a lease or finish work off-queue.
+      when v_task ->> 'actionScope' = 'read-only'
+        and v_state in ('claimed','checkpointed','completed','failed') then false
+      else true
+    end
+  returning t.id,t.orchestration_record into v_id,v_record;
+  v_updated := found;
+  if v_updated then
+    insert into public.aahana_agent_task_events(task_id,event_type,severity,actor_type,actor_id,summary,details)
+    values(v_id,coalesce(p_audit_event->>'event','task.updated'),'info',
+      coalesce(p_audit_event->>'actorType','owner'),
+      case when p_audit_event->>'actorId' ~* '^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$'
+        then (p_audit_event->>'actorId')::uuid else null end,
+      'Task state updated',coalesce(p_audit_event,'{}'::jsonb) - 'claimToken');
+  else
+    select t.id,t.orchestration_record into v_id,v_record
+    from public.aahana_agent_tasks t where t.orchestration_task_id=p_task_id and t.owner_user_id=p_owner_user_id;
+  end if;
+  return jsonb_build_object('updated',v_updated,'record',v_record);
+end;
+$$;
+, false)
         and t.lease_expires_at > to_timestamp(((p_audit_event ->> 'occurredAt')::numeric) / 1000)
       -- Claim RPC is the only path that may turn a read-only queued task into a
       -- running task. CAS cannot manufacture a lease or finish work off-queue.
