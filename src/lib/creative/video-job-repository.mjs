@@ -159,7 +159,10 @@ export function createVideoJobRepository(adapter) {
           record: latest === null ? null : normalizeRecord(latest, ownerId, jobId),
         });
       }
-      const persisted = normalizeRecord(result.record ?? nextRecord, ownerId, jobId);
+      if (!result.record) {
+        throw new Error("The video-job adapter acknowledged a write without returning its persisted record.");
+      }
+      const persisted = normalizeRecord(result.record, ownerId, jobId);
       if (persisted.revision !== nextRecord.revision ||
           !sameSnapshot(persisted.job, nextRecord.job)) {
         throw new Error("The video-job adapter acknowledged a write without persisting the exact expected job snapshot.");
