@@ -16,6 +16,7 @@ on:
       - integration/creative-continuity-mainline
       - integration/universe-starfield-motion-reduced-motion-20261211
       - fix/core-knowledge-intelligence-mainline
+      - fix/student-invalid-quiz-recovery-stu032-20261221
       - ci/student-mode-quiz-payload-20261222
     paths:
       - "src/app/experience-lab/**"
