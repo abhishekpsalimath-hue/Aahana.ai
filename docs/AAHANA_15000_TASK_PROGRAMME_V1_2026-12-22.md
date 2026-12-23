@@ -806,3 +806,15 @@ The prior checkpoint correctly records excessive `TRUNCATE` ACLs on the two Shie
 ## Canonical allocation reconciliation — 23 Dec 2026 (superseding)
 
 After adding EV15-00752, the authoritative grounded breakdown is: Student Mode **2**, Core Intelligence **5**, Aahana Flow **2**, Aahana Shield **5**, P1 UI & Universe Design **4**, other Experience & Visual Engineering **2**; total **20 grounded / 15,000**. Remaining ungrounded/uninstantiated: **14,980**. This is assignment accounting only, not a claim that all 20 are implemented, preview-verified, device-accepted or production-released. Earlier interim totals are retained as history and superseded by this reconciliation.
+
+
+### SH15-00006 follow-up evidence — quota RPC and call-path boundary (23 Dec 2026)
+
+A second read-only inspection refined the same assignment; no new assignment ID is created.
+
+- Live `reserve_my_ai_request(integer)` is `SECURITY DEFINER`, has an empty `search_path`, derives the caller from `auth.uid()`, fixes the daily limit at 10, rejects a caller-supplied limit other than 10, and atomically increments the caller's India-day usage row with an upsert/row-conflict guard. Its EXECUTE ACL includes `authenticated`, `postgres` and `service_role`.
+- This quota RPC's own contract is correctly fixed to 10; it does not repair the separate direct `save_ai_reply` call path. The normal `/api/chat` route calls the quota RPC before saving the user message and later calls `save_ai_reply` for both buffered research replies and completed streaming replies.
+- The reply RPC is therefore the critical gap: direct authenticated invocation can insert an assistant-role row without traversing the route's quota reservation. The same-owner limitation remains; cross-tenant access has not been demonstrated.
+- GitHub code search did not return indexed callsite results, so the verified callsites above are from direct inspection of the full current `src/app/api/chat/route.js` source, not a complete repository-wide callsite proof. A repository-wide source and generated-client scan remains an acceptance task.
+- Remediation design direction: a trusted server-only persistence boundary must own assistant-role insertion and quota reservation; do not expose a service-role credential to browser bundles. Reconcile authoritative migration history first, preserve the current quota's fixed-limit and India-day semantics, and test atomicity/race behaviour in PostgreSQL 16 before proposing any production grant/schema change.
+- No production permission, schema, Auth, RLS, data or deployment change occurred. SH15-00006 remains audit/grounding only.
