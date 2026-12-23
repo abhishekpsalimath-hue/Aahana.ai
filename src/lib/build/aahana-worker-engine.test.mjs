@@ -85,6 +85,30 @@ test("worker rejects a claimed task with a missing or expired fencing lease", as
   assert.deepEqual(expiredRepository.transitions, []);
 });
 
+
+test("worker reads a fresh clock for checkpoint and completion transitions", async () => {
+  const repository = fakeRepository();
+  const times = [100, 200, 300];
+  const result = await runAahanaWorkerCycle({
+    repository, ownerId, workerId, clock: () => times.shift(),
+  });
+  assert.equal(result.status, "completed");
+  assert.deepEqual(repository.transitions.map((item) => item.now), [200, 300]);
+});
+
+test("worker refuses to checkpoint after its lease expires during handler execution", async () => {
+  const repository = fakeRepository();
+  const times = [100, 60_100, 60_101];
+  await assert.rejects(
+    () => runAahanaWorkerCycle({
+      repository, ownerId, workerId, clock: () => times.shift(),
+    }),
+    /lease expired before checkpoint/,
+  );
+  assert.deepEqual(repository.transitions.map((item) => item.event), ["fail"]);
+  assert.equal(repository.transitions[0].now, 60_101);
+});
+
 test("draft changes are released without execution or approval", async () => {
   const repository = fakeRepository(claimedTask({ actionScope: "draft-change" }));
   const result = await runAahanaWorkerCycle({ repository, ownerId, workerId, now: 100 });
