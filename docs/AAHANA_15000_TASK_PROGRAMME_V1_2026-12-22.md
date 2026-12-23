@@ -498,7 +498,7 @@ For PR #812, the earlier BUILDING/QUEUED preview state in Sections 11–12 is su
 | Dependencies | Existing authenticated Shield workspace; no provider, external service or database dependency |
 | Conflict key | `src/lib/shield/phishing-url-triage.mjs + src/lib/shield/phishing-url-triage.test.mjs + src/app/shield/phishing-url-review.jsx + src/app/shield/phishing-url-review.module.css + src/app/shield/shield-workspace.jsx` |
 | Status | Implemented in draft PR; latest exact-head PostgreSQL 16 security regression, full test suite and production build passed; preview/device/production acceptance not verified |
-| Branch / PR / commit | `shield/local-phishing-triage-v1` / [PR #815](https://github.com/abhishekpsalimath-hue/Aahana.ai/pull/815) / latest exact head `9b9d1ac65f9daf67d561d545694a1140aed3fae6` |
+| Branch / PR / commit | `shield/local-phishing-triage-v1` / [PR #815](https://github.com/abhishekpsalimath-hue/Aahana.ai/pull/815) / latest exact head `57552e6b7db0307c77d4b4873ce3d7d5faca286f` |
 | CI/build evidence | Latest exact-head Flow and Shield quality gate run [51216388726](https://github.com/abhishekpsalimath-hue/Aahana.ai/actions/runs/51216388726) completed SUCCESS on `9b9d1ac65f9daf67d561d545694a1140aed3fae6`; PostgreSQL 16 security regression, locked dependency installation, complete test suite and production build steps all passed. |
 | Preview evidence | No exact-head Vercel deployment verified. |
 | Browser/device evidence | Authenticated desktop and Android acceptance not supplied. |
@@ -893,3 +893,12 @@ No CI result, queued deployment, or previous-head preview is credited as latest-
 - Remaining ungrounded/uninstantiated: **14,978**.
 - Category breakdown: Student Mode **2**, Core Intelligence **5**, Flow **2**, Shield **8**, P1 UI & Universe Design **4**, other Experience **1**.
 - SH15-00008 is implemented in a draft test-only PR but is not CI-tested, preview-verified, device-accepted or production-released until those separate gates pass.
+
+
+## Append-only latest Shield verification snapshot — 23 Dec 2026
+- SH15-00004 / PR #815 latest head `57552e6b7db0307c77d4b4873ce3d7d5faca286f`: exact-head Flow and Shield workflow [51238144670](https://github.com/abhishekpsalimath-hue/Aahana.ai/actions/runs/51238144670) completed SUCCESS. PostgreSQL 16 security regression, `npm ci`, full `npm test` suite and `next build` all passed.
+- Added regression cases for legacy integer, hexadecimal, octal and shortened IPv4 host spellings. WHATWG URL normalization maps these to `127.0.0.1`, which the existing IP-literal detector flags. This remains part of SH15-00004, not a new assignment.
+- Exact-SHA Vercel deployment `dpl_AGPnNuYCHanMynWcW8CUtSe75aWi` is now BUILDING (not READY); it records the exact same SHA. Do not count as preview verified until Vercel reports READY.
+- SH15-00008 / draft PR #818 exact head `6c403c22e99651fe4fc5af802c619c5f7e23b5b9`: Flow and Shield workflow [51238351304](https://github.com/abhishekpsalimath-hue/Aahana.ai/actions/runs/51238351304) is IN_PROGRESS; no passing CI is yet claimed. No exact-SHA preview deployment was returned.
+- Current programme accounting: **22 / 15,000** grounded unique assignments; **14,978** ungrounded/uninstantiated. Implemented artifacts **19 / 22**; exact-head CI/build passed **17 / 22**; exact-head READY previews **3 / 22**; authenticated desktop/Android acceptance **0 / 22**; production releases **0 / 22**. Counts are evidence-stage snapshots, not release claims.
+- The prior 17/18 assignment stage accounting is superseded by the new SH15-00005 through SH15-00008 entries. Historical 500-task and 1,500-task evidence remains preserved.
