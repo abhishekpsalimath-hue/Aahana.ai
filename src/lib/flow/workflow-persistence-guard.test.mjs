@@ -12,8 +12,10 @@ test("approval and persisted dry-run actions require the exact saved workflow sn
   assert.match(source, /disabled=\{busy\|\|!savedWorkflowIsCurrent\} onClick=\{\(\)=>persistDryRun/);
 });
 
-test("saving a new workflow revision invalidates the previous dry-run retry key", () => {
-  assert.match(source, /setSavedWorkflowFingerprint\(JSON\.stringify\(\{id:data\.workflow\.workflow_key,name:data\.workflow\.name,steps:data\.workflow\.definition\.steps\|\|\[\]\}\)\);pendingRunKey\.current=null/);
+test("saving a new workflow revision refreshes saved choices and invalidates the previous dry-run retry key", () => {
+  assert.match(source, /setSavedWorkflowFingerprint\(JSON\.stringify\(\{id:data\.workflow\.workflow_key,name:data\.workflow\.name,steps:data\.workflow\.definition\.steps\|\|\[\]\}\)\)/);
+  assert.match(source, /setSavedWorkflows\(current=>\[data\.workflow,/);
+  assert.match(source, /setSavedWorkflows\(current=>\[data\.workflow,.*?pendingRunKey\.current=null/);
 });
 
 test("Flow restores and displays persisted approvals and dry-run history", () => {
