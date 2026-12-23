@@ -183,10 +183,12 @@ test("rejects malformed storyboard data before provider settings are accepted", 
 
 test("accepts only HTTPS MP4 artifacts from documented video-provider output hosts", () => {
   assert.equal(parseTrustedVideoArtifactUrl("https://examples.aig.cloudflare.com/xai/grok-imagine-video/video.mp4")?.hostname, "examples.aig.cloudflare.com");
-  assert.equal(parseTrustedVideoArtifactUrl("https://cdn.vidgen.x.ai/output/video.mp4?token=abc")?.hostname, "cdn.vidgen.x.ai");
+  assert.equal(parseTrustedVideoArtifactUrl("https://vidgen.x.ai/output/video.mp4?token=abc")?.hostname, "vidgen.x.ai");
   for (const value of [
     "http://examples.aig.cloudflare.com/video.mp4",
     "https://examples.aig.cloudflare.com.evil.test/video.mp4",
+    "https://attacker.vidgen.x.ai/video.mp4",
+    "https://sub.examples.aig.cloudflare.com/video.mp4",
     "https://evil.test/video.mp4",
     "https://user:pass@vidgen.x.ai/video.mp4",
     "https://vidgen.x.ai/video.webm",
@@ -196,5 +198,17 @@ test("accepts only HTTPS MP4 artifacts from documented video-provider output hos
     null,
   ]) {
     assert.equal(parseTrustedVideoArtifactUrl(value), null, String(value));
+  }
+});
+
+test("canonicalizes trusted host casing and default HTTPS port but rejects noncanonical authority variants", () => {
+  assert.equal(parseTrustedVideoArtifactUrl("https://VIDGEN.X.AI:443/output/video.mp4")?.hostname, "vidgen.x.ai");
+  for (const value of [
+    "https://vidgen.x.ai.:443/output/video.mp4",
+    "https://vidgen.x.ai:444/output/video.mp4",
+    "https://vidgen.x.ai/output/video.mp4#fragment",
+    "https://examples.aig.cloudflare.com.:443/output/video.mp4",
+  ]) {
+    assert.equal(parseTrustedVideoArtifactUrl(value), null, value);
   }
 });
