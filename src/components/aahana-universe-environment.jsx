@@ -872,7 +872,6 @@ if(uSurfaceStyle<.5){
     // Million-star catalog geometry is replaced only after a cancellable,
     // debounced background-in-the-event-loop build has completed. The current
     // GPU buffer stays visible throughout the transition.
-    let millionStarTarget = 0;
     const createMillionStarGeometry = ({ positions, colors, sizes, opacities }) => {
       const geometry = new THREE.BufferGeometry();
       geometry.setAttribute("position", new THREE.BufferAttribute(positions, 3));
@@ -881,7 +880,7 @@ if(uSurfaceStyle<.5){
       geometry.setAttribute("aOpacity", new THREE.BufferAttribute(opacities, 1));
       return geometry;
     };
-    let millionStarGeometry = createMillionStarGeometry({
+    const millionStarGeometry = createMillionStarGeometry({
       positions: new Float32Array(0),
       colors: new Float32Array(0),
       sizes: new Float32Array(0),
@@ -1285,9 +1284,7 @@ if(uSurfaceStyle<.5){
         if (disposed) return;
         const nextGeometry = createMillionStarGeometry(buffers);
         const previousGeometry = millionStarPoints.geometry;
-        millionStarGeometry = nextGeometry;
         millionStarPoints.geometry = nextGeometry;
-        millionStarTarget = target;
         previousGeometry.dispose();
         requestDraw();
       },
