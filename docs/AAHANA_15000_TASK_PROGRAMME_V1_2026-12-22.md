@@ -451,3 +451,13 @@ This section supersedes the earlier in-progress statuses in Section 11 for the e
 - PRs #811, #814 and #812 remain drafts. Independent reviews and authenticated desktop/Android acceptance are still missing.
 - Production remains on main SHA `89f7c4419ad531bb91e70c65b220a408fc8552d8`; no new Universe or readiness code is production-live.
 - Successor accounting remains 17 grounded assignments and 14,983 ungrounded/uninstantiated. Do not infer additional assignment completion from CI runs.
+
+
+## 13. Preview supersession — 23 December 2026
+
+For PR #812, the earlier BUILDING/QUEUED preview state in Sections 11–12 is superseded:
+
+- Exact-head deployment `dpl_xWiPCmFFSPaAFh7xVypJLBQABnhi` for `cddd25c98d06bea904ca389fd12300b9c3e851ed` reached READY.
+- Branch alias `aahana-ai-git-fix-readi-af0894-abhishekpsalimath-8291s-projects.vercel.app` resolves to this same deployment and SHA; Vercel combined status is success.
+- Independent review and authenticated desktop/Android acceptance remain outstanding. PR #812 remains draft; its v2 migration is not applied and worker flags remain disabled.
+- No production promotion or production data/security-policy change occurred.
