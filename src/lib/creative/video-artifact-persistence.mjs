@@ -48,6 +48,26 @@ async function readBoundedVideoResponse(response, maxBytes) {
   return { ok: true, bytes };
 }
 
+async function cleanupPersistedVideoArtifact({ supabase, objectPath, file, userId }) {
+  let cleanupFailed = false;
+  if (file?.id) {
+    try {
+      const { error } = await supabase.from("user_files").delete()
+        .eq("id", file.id).eq("user_id", userId);
+      cleanupFailed ||= Boolean(error);
+    } catch {
+      cleanupFailed = true;
+    }
+  }
+  try {
+    const { error } = await supabase.storage.from(VIDEO_ARTIFACT_BUCKET).remove([objectPath]);
+    cleanupFailed ||= Boolean(error);
+  } catch {
+    cleanupFailed = true;
+  }
+  return !cleanupFailed;
+}
+
 /**
  * Download a completed provider artifact and save it to the user's private
  * library. The caller must pass an authenticated Supabase session client.
@@ -154,16 +174,36 @@ export async function persistGeneratedVideoArtifact({
   }).select("id, project_id, original_filename, mime_type, size_bytes, created_at").single();
 
   if (insertError || !file) {
-    await supabase.storage.from(VIDEO_ARTIFACT_BUCKET).remove([objectPath]);
+    try { await supabase.storage.from(VIDEO_ARTIFACT_BUCKET).remove([objectPath]); } catch {}
     return { ok: false, status: 503, code: "video-library-record-failed" };
+  }
+
+  // Metadata insertion is asynchronous too: cancellation here must roll back
+  // both the library row and uploaded object before any playback URL is issued.
+  if (signal?.aborted) {
+    const cleaned = await cleanupPersistedVideoArtifact({ supabase, objectPath, file, userId });
+    return {
+      ok: false,
+      status: 499,
+      code: cleaned ? "cancelled" : "cancelled-artifact-cleanup-failed",
+    };
   }
 
   const { data: signed, error: signedError } = await supabase.storage
     .from(VIDEO_ARTIFACT_BUCKET).createSignedUrl(objectPath, 3600);
   if (signedError || !signed?.signedUrl) {
-    await supabase.from("user_files").delete().eq("id", file.id).eq("user_id", userId);
-    await supabase.storage.from(VIDEO_ARTIFACT_BUCKET).remove([objectPath]);
+    await cleanupPersistedVideoArtifact({ supabase, objectPath, file, userId });
     return { ok: false, status: 503, code: "video-playback-url-failed" };
+  }
+
+  // Do not return a signed URL if cancellation arrives while signing is pending.
+  if (signal?.aborted) {
+    const cleaned = await cleanupPersistedVideoArtifact({ supabase, objectPath, file, userId });
+    return {
+      ok: false,
+      status: 499,
+      code: cleaned ? "cancelled" : "cancelled-artifact-cleanup-failed",
+    };
   }
 
   return {
