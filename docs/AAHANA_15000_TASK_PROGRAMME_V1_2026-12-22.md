@@ -1365,3 +1365,14 @@ Verification-only refinement of the existing million-star P1 Universe assignment
 - The branch moves four star-catalog typed-array allocations and generation into a dedicated module Web Worker, transfers completed buffers, cancels/terminates stale work and validates returned buffer sizes. The change does not prove GPU performance, total peak memory, thermal suitability or frame-time on real devices.
 - PR remains draft/open and currently non-mergeable against its stacked base. Compare result: head is 29 commits ahead and 10 behind; merge base `4ce9770c566f622a9ca340182d5950405144b2f3`. The conflict is an integration-history issue requiring careful reconstruction/rebase onto the intended latest Universe head; do not retarget to main or merge as-is.
 - Exact-SHA Vercel lookup returned no deployment; no fresh READY preview. Authenticated desktop/Android memory, allocation/GC pause, frame-time and thermal measurements remain outstanding. No production or Student Mode changes.
+
+
+## P1 Universe worker integration review — 23 Dec 2026, 20:00 IST
+
+Append-only review evidence for existing P1 Universe assignment EV15-00003 / PR #811 scope; no new Stable ID.
+
+- Re-read PR #814's complete changed-file list and patch against its declared stacked base. The worker branch overlaps #811 in `.github/workflows/experience-lab-checks.yml`, `src/components/aahana-universe-environment.jsx`, `src/lib/universe/render-quality.mjs`, and `src/lib/universe/render-quality.test.mjs`; it also imports #811-owned `million-star-catalog.mjs`.
+- The prior 29-ahead/10-behind divergence therefore affects shared implementation surfaces, not just unrelated commit history. Do not retarget or merge #814 as-is. Safe reconstruction requires a new branch from the current #811 head, selective replay of the worker client/worker/transition modules and their tests, then deliberate reconciliation of the shared renderer, render profile, tests and workflow before exact-head CI.
+- Additional failure-mode gap: when Worker construction/execution fails, the current renderer marks a dataset error but leaves the million-star geometry empty for that session. The all-sky layers remain visible, but there is no bounded lower-tier catalog fallback or explicit user-visible degraded-mode contract. Add and test a deterministic fallback (or formally define catalog absence as an accepted degraded state) before treating worker-offload as resilient.
+- No branch was mutated, no PR retargeted/merged, no deployment attempted, and no production or Student Mode change made. The existing PR #814 push workflow remains successful (839 tests, build, 32/32 pages), but it does not clear the integration, fallback, real-device performance, preview or release gates.
+- Programme assignment identity count remains 26 / 15,000; 14,974 assignments remain uninstantiated. This is review evidence only, not a new assignment or implementation completion.
