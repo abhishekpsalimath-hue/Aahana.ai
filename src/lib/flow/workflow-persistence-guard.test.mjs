@@ -51,22 +51,22 @@ test("Flow and Shield mutation endpoints bound JSON bodies before parsing", asyn
 
 
 test("Flow workspace exposes review-request submission but no client-side approval or rejection controls", () => {
-  assert.match(source, /onClick=\\{\\(\\)=>submitApproval\\("submitted"\\)\\}/);
-  assert.doesNotMatch(source, /submitApproval\\("approved"\\)/);
-  assert.doesNotMatch(source, /submitApproval\\("rejected"\\)/);
+  assert.match(source, /onClick=\{\(\)=>submitApproval\("submitted"\)\}/);
+  assert.doesNotMatch(source, /submitApproval\("approved"\)/);
+  assert.doesNotMatch(source, /submitApproval\("rejected"\)/);
 });
 
 test("Flow restores any saved account workflow and validates its saved definition before selection", async () => {
-  assert.match(source, /const workflows=Array\\.isArray\\(data\\.workflows\\)\\?data\\.workflows:\\[\\]/);
-  assert.match(source, /workflows\\.find\\(x=>x\\.workflow_key==="enquiries"\\)\\|\\|workflows\\[0\\]/);
-  assert.match(source, /function restoreSavedWorkflow\\(id\\)/);
-  assert.match(source, /const validation=validateWorkflow\\(candidate\\)/);
-  assert.match(source, /savedWorkflows\\.map\\(item=>/);
-  assert.match(source, /setSavedWorkflowRevision\\(saved\\.revision\\)/);
-  assert.match(source, /setSavedWorkflows\\(current=>\\[data\\.workflow,/);
+  assert.match(source, /const workflows=Array\.isArray\(data\.workflows\)\?data\.workflows:\[\]/);
+  assert.match(source, /workflows\.find\(x=>x\.workflow_key==="enquiries"\)\|\|workflows\[0\]/);
+  assert.match(source, /function restoreSavedWorkflow\(id\)/);
+  assert.match(source, /const validation=validateWorkflow\(candidate\)/);
+  assert.match(source, /savedWorkflows\.map\(item=>/);
+  assert.match(source, /setSavedWorkflowRevision\(saved\.revision\)/);
+  assert.match(source, /setSavedWorkflows\(current=>\[data\.workflow,/);
   const route = await readFile(new URL("../../app/api/flow/workflows/route.js", import.meta.url), "utf8");
-  assert.match(route, /\\.eq\\("user_id", user\\.id\\)/);
-  assert.match(route, /\\.limit\\(100\\)/);
+  assert.match(route, /\.eq\("user_id", user\.id\)/);
+  assert.match(route, /\.limit\(100\)/);
 });
 
 test("Flow exposes a visible keyboard focus indicator on every primary interactive surface", async () => {
