@@ -1103,3 +1103,37 @@ Verification-only checkpoint; no new assignment ID or implementation credit is c
 | Preview / device evidence | No exact-head READY preview or authenticated device acceptance recorded. |
 | Production status | Not released. No paid inference, provider configuration, credentials, billing, feature flags or production settings changed. |
 | Blocker / next action | Complete exact-head CI; review client rendering of the descriptor; obtain exact-SHA preview and real artifact/device evidence. Native multi-shot rendering/assembly remains a separate capability and is not implemented by this assignment. |
+
+
+## SH15-00004 latest-head preview and live Shield ACL reconciliation — 23 Dec 2026
+
+This is a verification-only update to the existing SH15-00004 and SH15-00005 scopes. No new assignment IDs are created.
+
+### SH15-00004 — offline phishing URL triage
+
+- PR #815 latest head: `57552e6b7db0307c77d4b4873ce3d7d5faca286f`.
+- Exact-head Flow and Shield quality gate [51238144670](https://github.com/abhishekpsalimath-hue/Aahana.ai/actions/runs/51238144670): SUCCESS, including PostgreSQL 16 regression, locked dependency install, full test suite and production build.
+- Vercel deployment `dpl_AGPnNuYCHanMynWcW8CUtSe75aWi` independently inspected: state/readyState READY; Git SHA exactly matches the PR head; branch alias `aahana-ai-git-shield-lo-369b96-abhishekpsalimath-8291s-projects.vercel.app` is attached. This supersedes the previous rate-limit/no-preview checkpoint for the older heads.
+- PR remains draft/open. Review submissions: zero; inline review threads: zero. No authenticated desktop or Android acceptance evidence. Preview is not a production release.
+- URL triage remains offline-only: no DNS, HTTP fetch, redirect, reputation feed or file scanning. The IPv4 alternate-spelling hardening is covered by this exact-head CI.
+ 
+### Read-only production Shield / database audit
+
+- Active Supabase project `hkzgkdtfzrexpiwvodwk` is ACTIVE_HEALTHY. No Edge Functions are deployed; endpoint/malware scanning must not be described as live.
+- Supabase security checks report leaked-password protection disabled and 10 authenticated-executable SECURITY DEFINER functions. Catalog inspection shows the reviewed SECURITY DEFINER functions are owned by postgres and set `search_path=""`; anon EXECUTE is false for all inspected functions. Authenticated execution is present for selected owner/reviewer/Flow/quota RPCs and must be evaluated by their identity/ownership guards, not revoked wholesale.
+- Read-only table ACL inspection confirms RLS is enabled on the reviewed public tables, but the anon role still has broad direct table privileges on `creator_workspace_documents`, `flow_approval_events`, `flow_execution_runs`, `flow_workflows`, `shield_assessments`, and `shield_evidence_reviews` (SELECT/INSERT/UPDATE/DELETE and additional table privileges); anon SELECT remains on `shield_reviewer_authorizations` and `shield_verification_events`. The corresponding inspected policies are authenticated-only, so the catalog evidence does not by itself prove anon row access. This remains unnecessary privilege surface and requires careful least-privilege cleanup after migration lineage is recovered.
+- RLS policy review shows owner-bound predicates for Shield assessments/evidence, explicit authorized-reviewer scope for reads, and authenticated-only policies. Flow execution inserts are constrained to `dry_run`. These are catalog-level findings; no cross-user authenticated runtime penetration test is claimed.
+- Migration lineage issue [#470](https://github.com/abhishekpsalimath-hue/Aahana.ai/issues/470) remains OPEN: applied production migration versions are missing/mismatched in repository history. No ACL, RLS, Auth, schema, data or migration change was made. Production remediation remains blocked pending authoritative lineage recovery and explicit approval.
+- Vercel production deployment remains READY on main SHA `89f7c4419ad531bb91e70c65b220a408fc8552d8`, with production aliases `aahana-ai.vercel.app`, `aahana-ai-abhishekpsalimath-8291s-projects.vercel.app`, and `aahana-ai-git-main-abhishekpsalimath-8291s-projects.vercel.app`. The Shield preview was not promoted. Vercel reported no production runtime error clusters in the last 24 hours; this is not proof of zero application defects.
+- PR #815 remains unmerged; no independent review, authenticated desktop/Android acceptance or production release is recorded.
+
+### CI15-00007 exact-head CI supersession
+
+- PR #822 head `7862522c92f180cfd96590f241dabe71e636128e`: interactive-experience workflow [51245561419](https://github.com/abhishekpsalimath-hue/Aahana.ai/actions/runs/51245561419) and creative-generation workflow [51245561464](https://github.com/abhishekpsalimath-hue/Aahana.ai/actions/runs/51245561464) both completed SUCCESS.
+- This supersedes the pending CI note in the original CI15-00007 record. Exact-head preview, independent review, UI/client acceptance, authenticated device acceptance and production release remain outstanding. The assignment does not implement native multi-shot rendering.
+
+### Accounting correction and safeguards
+
+- Recounting the actual `| Stable ID |` assignment records in this canonical ledger yields **26 distinct grounded assignments**, not 25 as stated in the prior issue #797 continuation comment. The actual category breakdown is Student Mode **2**, Core Intelligence **7**, Flow **2**, Shield **9**, P1 UI & Universe Design **4**, other Experience & Visual Engineering **2**. This correction changes no assignment record and preserves all historical checkpoint text as history.
+- Do not infer stage totals from older snapshots: recalculate implemented, exact-head CI, preview, authenticated desktop/Android acceptance and production-live separately from each current record before publishing a new aggregate. No authenticated device acceptance or production release is evidenced by this checkpoint.
+- No production migration, grant, RLS, Auth, schema, data, credential, provider, billing, worker activation or external side effect occurred. Flow remains dry-run/review-only; Bii remains disabled; Student Mode remains protected.
