@@ -5,7 +5,7 @@ import { persistGeneratedVideoArtifact } from "./video-artifact-persistence.mjs"
 const trustedUrl = "https://vidgen.x.ai/private/generated-video.mp4?token=temporary";
 const bytes = new Uint8Array([0, 0, 0, 24, 102, 116, 121, 112]);
 
-function makeSupabase({ insertError = null, signedError = null, uploadError = null, onUpload = null, removeThrows = false } = {}) {
+function makeSupabase({ insertError = null, signedError = null, uploadError = null, onUpload = null, onInsert = null, onSigned = null, removeThrows = false } = {}) {
   const calls = { uploads: [], removals: [], inserts: [], deletes: [] };
   const supabase = {
     storage: {
@@ -23,6 +23,7 @@ function makeSupabase({ insertError = null, signedError = null, uploadError = nu
           },
           async createSignedUrl(path, expiresIn) {
             calls.signed = { bucket, path, expiresIn };
+            onSigned?.();
             return { data: signedError ? null : { signedUrl: "https://private.example/signed-video" }, error: signedError };
           },
         };
@@ -36,6 +37,7 @@ function makeSupabase({ insertError = null, signedError = null, uploadError = nu
             select() {
               return {
                 async single() {
+                  onInsert?.();
                   return { data: insertError ? null : {
                     id: "file-123",
                     project_id: null,
@@ -165,6 +167,34 @@ test("returns a bounded cleanup failure when cancellation cleanup throws", async
   assert.equal(calls.removals.length, 1);
   assert.equal(calls.inserts.length, 0);
   assert.equal(calls.signed, undefined);
+});
+
+test("rolls back the library row and object when cancellation arrives during metadata insertion", async () => {
+  const controller = new AbortController();
+  const { supabase, calls } = makeSupabase({ onInsert: () => controller.abort() });
+  const result = await persistGeneratedVideoArtifact({
+    supabase, userId: "owner-123", providerUrl: trustedUrl, signal: controller.signal,
+    fetchImpl: async () => videoResponse(),
+  });
+  assert.deepEqual(result, { ok: false, status: 499, code: "cancelled" });
+  assert.equal(calls.inserts.length, 1);
+  assert.equal(calls.deletes.length, 1);
+  assert.equal(calls.removals.length, 1);
+  assert.equal(calls.signed, undefined);
+});
+
+test("does not return a signed URL when cancellation arrives while signing is pending", async () => {
+  const controller = new AbortController();
+  const { supabase, calls } = makeSupabase({ onSigned: () => controller.abort() });
+  const result = await persistGeneratedVideoArtifact({
+    supabase, userId: "owner-123", providerUrl: trustedUrl, signal: controller.signal,
+    fetchImpl: async () => videoResponse(),
+  });
+  assert.deepEqual(result, { ok: false, status: 499, code: "cancelled" });
+  assert.equal(calls.deletes.length, 1);
+  assert.equal(calls.removals.length, 1);
+  assert.equal(calls.signed.expiresIn, 3600);
+  assert.equal(Object.hasOwn(result, "videoUrl"), false);
 });
 
 test("removes an uploaded object if its library record cannot be created", async () => {
