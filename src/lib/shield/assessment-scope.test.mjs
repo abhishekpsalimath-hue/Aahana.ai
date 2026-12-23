@@ -55,6 +55,43 @@ test("creates a frozen, non-executing assessment record only for valid scope", (
   }).ok, false);
 });
 
+test("requires canonical ISO creation timestamps for immutable assessment history", () => {
+  for (const createdAt of ["2026-12-05", "December 5, 2026"]) {
+    const result = createAssessmentRecord(validScope(), {
+      assessmentId: "shield-review-date",
+      createdAt,
+      now: NOW,
+    });
+    assert.equal(result.ok, false, createdAt);
+  }
+});
+
+test("snapshots assessment metadata without invoking getters or proxy get traps", () => {
+  let getterCalls = 0;
+  const accessorOptions = { assessmentId: "shield-review-accessor", now: NOW };
+  Object.defineProperty(accessorOptions, "createdAt", {
+    enumerable: true,
+    get() {
+      getterCalls += 1;
+      throw new Error("metadata getter must not execute");
+    },
+  });
+  assert.doesNotThrow(() => createAssessmentRecord(validScope(), accessorOptions));
+  assert.equal(createAssessmentRecord(validScope(), accessorOptions).ok, false);
+  assert.equal(getterCalls, 0);
+
+  let proxyGetCalls = 0;
+  const proxyOptions = new Proxy({ assessmentId: "shield-review-proxy", now: NOW }, {
+    get() {
+      proxyGetCalls += 1;
+      throw new Error("metadata get trap must not execute");
+    },
+  });
+  const result = createAssessmentRecord(validScope(), proxyOptions);
+  assert.equal(result.ok, true);
+  assert.equal(proxyGetCalls, 0);
+});
+
 test("rejects accessor, inherited, sparse and decorated authorization scope data", () => {
   const getterScope = validScope();
   Object.defineProperty(getterScope, "authorized", { enumerable: true, get() { throw new Error("must not execute"); } });
