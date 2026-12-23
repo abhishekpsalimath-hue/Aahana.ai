@@ -400,7 +400,7 @@ Statuses are separate evidence stages: proposed, assigned, implemented, CI-teste
 
 - Target assignments: 15,000.
 - Grounded records instantiated in this successor file: 18 (4 P1 UI & Universe Design; 1 other Experience & Visual Engineering; 2 Student Mode; 5 Core Intelligence; 2 Flow; 4 Shield).
-- Remaining assignments: 14,983 not yet grounded/instantiated; do not represent this as a complete task ledger.
+- Remaining assignments: 14,982 not yet grounded/instantiated; do not represent this as a complete task ledger.
 - Implemented / CI-tested / preview-verified / browser-device-verified / production-released: track per record only; no aggregate completion is inferred from this inception checkpoint.
 - Historical 500 and prior 1,500 programmes remain preserved and are not re-counted as new assignments.
 
@@ -426,7 +426,7 @@ This section updates verification evidence for existing assignments only. It cre
 ### Aggregate accounting unchanged
 
 - Grounded successor records: 17 of 15,000.
-- Remaining ungrounded/uninstantiated: 14,983.
+- Remaining ungrounded/uninstantiated: 14,982.
 - No additional assignment, implementation, preview, device-acceptance or production-live credit is inferred from this update.
 
 
@@ -450,7 +450,7 @@ This section supersedes the earlier in-progress statuses in Section 11 for the e
 
 - PRs #811, #814 and #812 remain drafts. Independent reviews and authenticated desktop/Android acceptance are still missing.
 - Production remains on main SHA `89f7c4419ad531bb91e70c65b220a408fc8552d8`; no new Universe or readiness code is production-live.
-- Successor accounting remains 17 grounded assignments and 14,983 ungrounded/uninstantiated. Do not infer additional assignment completion from CI runs.
+- Successor accounting remains 18 grounded assignments and 14,982 ungrounded/uninstantiated. Do not infer additional assignment completion from CI runs.
 
 
 ## 13. Preview supersession — 23 December 2026
@@ -499,10 +499,19 @@ For PR #812, the earlier BUILDING/QUEUED preview state in Sections 11–12 is su
 | Conflict key | `src/lib/shield/phishing-url-triage.mjs + src/lib/shield/phishing-url-triage.test.mjs + src/app/shield/phishing-url-review.jsx + src/app/shield/phishing-url-review.module.css + src/app/shield/shield-workspace.jsx` |
 | Status | Implemented in draft PR; exact-head CI pending; preview/device/production acceptance not verified |
 | Branch / PR / commit | `shield/local-phishing-triage-v1` / [PR #815](https://github.com/abhishekpsalimath-hue/Aahana.ai/pull/815) / exact head `6a19104c41e4f4f141f9fd7d5308cbc58d9e083b` |
-| CI/build evidence | No exact-head workflow run returned at the first post-PR lookup. Do not count tests as passed until GitHub Actions reports success on this exact SHA. |
+| CI/build evidence | Exact-head Flow and Shield quality gate run [51214851404](https://github.com/abhishekpsalimath-hue/Aahana.ai/actions/runs/51214851404) completed SUCCESS on `6a19104c41e4f4f141f9fd7d5308cbc58d9e083b`; PostgreSQL 16 security regression, locked dependency installation, complete test suite and production build steps all passed. |
 | Preview evidence | No exact-head Vercel deployment verified. |
 | Browser/device evidence | Authenticated desktop and Android acceptance not supplied. |
 | Production status | Not released; no production changes. |
 | Blocker | Exact-head CI/build, preview quota availability, independent review and authenticated device acceptance. |
 | Next action | Verify exact-head CI/build; then obtain one fresh preview when quota permits and complete independent desktop/Android acceptance. Keep the feature clearly labelled offline heuristic triage, not a live scanner. |
 
+
+
+## Append-only SH15-00004 verification update — 23 Dec 2026
+- Exact-head Flow and Shield quality gate workflow [51214851404](https://github.com/abhishekpsalimath-hue/Aahana.ai/actions/runs/51214851404) completed SUCCESS on `6a19104c41e4f4f141f9fd7d5308cbc58d9e083b`.
+- The PostgreSQL 16 security regression, locked dependency installation, complete test suite and production build steps all completed successfully.
+- Exact-SHA Vercel preview lookup returned zero deployments. No deployment was created; preview quota was not bypassed.
+- PR #815 remains draft/open. Independent review and authenticated desktop/Android acceptance remain outstanding.
+- No production release or live scanning integration is claimed. SH15-00004 is implemented and CI-tested, not preview/device/production verified.
+- Grounded successor accounting is 18 / 15,000; 14,982 remain ungrounded/uninstantiated. Historical 500-task and 1,500-task records remain preserved.
