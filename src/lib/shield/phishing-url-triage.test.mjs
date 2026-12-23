@@ -19,6 +19,14 @@ test("flags embedded credentials and IP-literal destinations", () => {
   assert.ok(analyzePhishingUrl("https://[2001:db8::1]/").signals.some((item) => item.code === "ip-literal-host"));
 });
 
+test("flags unencrypted HTTP and ports that do not match the URL scheme", () => {
+  assert.ok(analyzePhishingUrl("http://example.com/login").signals.some((item) => item.code === "unencrypted-http"));
+  assert.ok(analyzePhishingUrl("https://example.com:80/").signals.some((item) => item.code === "non-standard-port"));
+  assert.ok(analyzePhishingUrl("http://example.com:443/").signals.some((item) => item.code === "non-standard-port"));
+  assert.equal(analyzePhishingUrl("https://example.com:443/").signals.some((item) => item.code === "non-standard-port"), false);
+  assert.equal(analyzePhishingUrl("http://example.com:80/").signals.some((item) => item.code === "non-standard-port"), false);
+});
+
 test("flags punycode, unusual ports, deep hostnames, and encoded delimiters", () => {
   assert.ok(analyzePhishingUrl("https://xn--pple-43d.example/").signals.some((item) => item.code === "punycode-host"));
   assert.ok(analyzePhishingUrl("https://example.com:8443/").signals.some((item) => item.code === "non-standard-port"));
