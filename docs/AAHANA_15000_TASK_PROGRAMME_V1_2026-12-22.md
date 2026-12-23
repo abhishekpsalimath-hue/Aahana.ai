@@ -497,8 +497,8 @@ For PR #812, the earlier BUILDING/QUEUED preview state in Sections 11–12 is su
 | Acceptance criteria | (1) Accept only bounded HTTP/HTTPS URLs. (2) Reject malformed, oversized, whitespace/control-character and ambiguous-backslash input. (3) Flag embedded credentials, IP-literal hosts, punycode labels, unencrypted HTTP, non-standard ports, unusually deep hostnames, encoded path delimiters and unusually long URLs. (4) Never label a URL safe; an empty heuristic result must say only “no obvious indicators found.” (5) The module must not open URLs, resolve DNS, follow redirects, fetch content, query reputation services or scan files. (6) UI exposes only the parsed hostname and advisory signals; does not persist the submitted URL. (7) Deterministic regression tests cover positive and negative cases. (8) Exact-head CI/build, fresh preview, independent review and authenticated desktop/Android acceptance remain required. |
 | Dependencies | Existing authenticated Shield workspace; no provider, external service or database dependency |
 | Conflict key | `src/lib/shield/phishing-url-triage.mjs + src/lib/shield/phishing-url-triage.test.mjs + src/app/shield/phishing-url-review.jsx + src/app/shield/phishing-url-review.module.css + src/app/shield/shield-workspace.jsx` |
-| Status | Implemented in draft PR; exact-head CI/build passed; preview/device/production acceptance not verified |
-| Branch / PR / commit | `shield/local-phishing-triage-v1` / [PR #815](https://github.com/abhishekpsalimath-hue/Aahana.ai/pull/815) / latest exact head `5df095c02f5be569e5c93701ef1632398ea54d03` |
+| Status | Implemented in draft PR; prior head passed exact-head CI/build; latest enhancement awaits CI because Vercel reports deployment rate limit; preview/device/production acceptance not verified |
+| Branch / PR / commit | `shield/local-phishing-triage-v1` / [PR #815](https://github.com/abhishekpsalimath-hue/Aahana.ai/pull/815) / latest exact head `6384dad3073b74d8b1359c73baa452e81e40f125` |
 | CI/build evidence | Latest exact-head Flow and Shield quality gate run [51215187222](https://github.com/abhishekpsalimath-hue/Aahana.ai/actions/runs/51215187222) completed SUCCESS on `5df095c02f5be569e5c93701ef1632398ea54d03`; PostgreSQL 16 security regression, locked dependency installation, complete test suite and production build steps all passed. Earlier run 51214851404 passed on the prior head. |
 | Preview evidence | No exact-head Vercel deployment verified. |
 | Browser/device evidence | Authenticated desktop and Android acceptance not supplied. |
@@ -656,3 +656,11 @@ This append records verification state only. It does not create new assignment i
 - No exact-head READY preview is recorded. Latest Vercel status is blocked by `api-deployments-free-per-day`. PR remains draft/unmerged; independent approval and authenticated desktop/Android acceptance remain outstanding. No production promotion is claimed.
 
 No assignment count is added for these refinements. Do not count CI success as preview, device acceptance or production release.
+
+
+## Append-only SH15-00004 continuation — 23 Dec 2026
+- Added local-only/reserved-host indicators for `localhost`, `.localhost`, `.local`, `.internal`, `.test` and `.invalid`, with deterministic regression cases. This is an in-scope refinement of SH15-00004, not a new assignment.
+- Latest PR #815 head: `6384dad3073b74d8b1359c73baa452e81e40f125`.
+- The previous head `5df095c02f5be569e5c93701ef1632398ea54d03` remains the last exact head with a verified passing Flow and Shield quality gate (run 51215187222).
+- Latest commit status contains a Vercel failure: “Deployment rate limited — retry in 24 hours” (status timestamp 2026-12-23T01:13:39Z). No GitHub Actions run or exact-head preview was returned for the latest SHA. Do not count the new code as CI-tested yet. Do not retry deployment or bypass the quota; recheck after the stated window (no earlier than 2026-12-24 06:43 IST).
+- The branch remains draft/unmerged. Independent review, authenticated desktop/Android acceptance and production release remain outstanding.
