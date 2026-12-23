@@ -29,7 +29,12 @@ export function joinPdfTextItems(items) {
 
   for (const item of items) {
     const value = typeof item?.str === "string" ? item.str : "";
-    if (!value) continue;
+    if (!value) {
+      // PDF.js may emit empty text items carrying the end-of-line marker.
+      // Preserve that boundary so the next visible item starts on a new line.
+      if (item?.hasEOL) previousHasEol = true;
+      continue;
+    }
 
     const y = Array.isArray(item.transform) && Number.isFinite(item.transform[5])
       ? item.transform[5]
