@@ -1182,3 +1182,16 @@ This is implementation evidence for the existing SH15-00006 assignment, not a ne
 - This remains proposal/test evidence only. The SQL migration is unapplied; 42-live/22-tracked migration lineage issue #470 remains open; service-role environment presence remains unverified; independent security review, exact-head preview, authenticated desktop/Android acceptance and production release remain outstanding.
 - PR #823 deployment cooldown from its latest Vercel 402 at 2026-12-23T04:18:49Z ends 2026-12-24T04:18:49Z (09:48:49 IST). Do not attempt before then; check quota again before any retry.
 - Assignment count and identity do not change: 26 grounded unique assignments. No new assignment ID is claimed. No production settings or data changed.
+
+
+### SH15-00006 exact-head CI and preview verification — 23 Dec 2026, 11:31 IST
+
+- Existing assignment only; no new task ID and no change to the grounded assignment count (**26 / 15,000**).
+- Current PR #823 head: `6e7f974b5473277e0c27d627d920ce852103786d`; draft/open, unmerged.
+- All four exact-head workflows completed SUCCESS: Flow and Shield quality gate [51261342036](https://github.com/abhishekpsalimath-hue/Aahana.ai/actions/runs/51261342036), Gemini integration [51261342058](https://github.com/abhishekpsalimath-hue/Aahana.ai/actions/runs/51261342058), interactive experience [51261342132](https://github.com/abhishekpsalimath-hue/Aahana.ai/actions/runs/51261342132), autonomous self-development [51261342056](https://github.com/abhishekpsalimath-hue/Aahana.ai/actions/runs/51261342056).
+- Flow/Shield job exact evidence: PostgreSQL 16.16 regression passed; complete Node test suite **809 passed, 0 failed**; Next.js production build compiled; static pages **32/32** generated.
+- Fresh exact-head Vercel Preview independently verified READY: deployment `dpl_Abf5AeMz9JmhRTsdSmwJzEHUj3xP`, SHA exactly matches `6e7f974b5473277e0c27d627d920ce852103786d`, URL https://aahana-6sl506857-abhishekpsalimath-8291s-projects.vercel.app. This is preview only, not production.
+- Independent review submissions: 0; review threads: 0. Authenticated desktop and Android acceptance: not performed/not evidenced. Production release: not released.
+- The `SUPABASE_SERVICE_ROLE_KEY` presence in Vercel environment remains unverified. The server helper deliberately fails closed if absent; do not claim successful assistant persistence in preview until an authorized runtime check proves the key is configured without exposing it.
+- SQL migration remains proposal-only. Production migration lineage discrepancy and explicit-approval requirement remain unresolved; no production grants, schema, RLS, Auth, data, credentials, Vercel environment or deployment target were changed.
+- Stage accounting for SH15-00006: implemented **yes**; exact-head CI/PostgreSQL/build **passed**; exact-head preview **READY**; independent review **pending**; authenticated desktop/Android **pending**; production **not released**.
