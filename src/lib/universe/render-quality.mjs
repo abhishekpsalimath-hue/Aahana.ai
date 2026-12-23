@@ -17,5 +17,8 @@ export function getUniverseRenderProfile({
       pixelRatioCap,
     )),
     frameIntervalMs: compact ? (lowPower ? 40 : 34) : 24,
+    // Keep the million-star catalog available on desktop while bounding GPU
+    // point count on phones with limited memory/CPU headroom.
+    starCount: compact ? (lowPower ? 80_000 : 180_000) : 1_000_000,
   });
 }
