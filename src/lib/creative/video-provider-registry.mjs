@@ -62,3 +62,17 @@ export function validateVideoProviderRequest(provider, { prompt, duration, aspec
   if (hasReferenceImage && !capabilities.imageToVideo) return { ok: false, error: "The selected provider does not support image-to-video." };
   return { ok: true };
 }
+
+/** Describe whether a provider can execute storyboard shots as distinct native shots. */
+export function describeVideoStoryboardExecution(provider, storyboard) {
+  if (!storyboard || !Array.isArray(storyboard.shots) || storyboard.shots.length < 2) return null;
+  const nativeMultiShot = provider?.capabilities?.multiShotNative === true;
+  return Object.freeze({
+    shotsRequested: storyboard.shots.length,
+    executionMode: nativeMultiShot ? "native-multi-shot" : "single-generation-prompt-guided",
+    nativeMultiShot,
+    note: nativeMultiShot
+      ? "The selected provider declares native multi-shot support."
+      : "Shot boundaries are included in one generation prompt; distinct clips and exact edit boundaries are not guaranteed.",
+  });
+}
