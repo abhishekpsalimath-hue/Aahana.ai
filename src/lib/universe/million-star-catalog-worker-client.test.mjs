@@ -88,3 +88,26 @@ test("reports worker errors without leaking raw worker diagnostics", () => {
   assert.equal(message, "The Universe star catalogue worker failed.");
   assert.equal(worker.terminated, true);
 });
+
+test("rejects correctly typed but truncated worker buffers", () => {
+  const worker = fakeWorker();
+  let message = "";
+  createUniverseStarCatalogWorker({
+    target: 2,
+    workerFactory: () => worker,
+    onComplete: () => {},
+    onError: (error) => { message = error.message; },
+  });
+  worker.emit({
+    type: "complete",
+    buffers: {
+      target: 2,
+      positions: new Float32Array(3),
+      colors: new Float32Array(6),
+      sizes: new Float32Array(2),
+      opacities: new Float32Array(2),
+    },
+  });
+  assert.equal(message, "The Universe star catalogue worker returned invalid buffers.");
+  assert.equal(worker.terminated, true);
+});
