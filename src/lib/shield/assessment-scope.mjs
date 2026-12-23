@@ -96,19 +96,27 @@ export function validateAssessmentScope(scope, now = Date.now()) {
   };
 }
 
-export function createAssessmentRecord(scope, { assessmentId, createdAt, now = Date.now() } = {}) {
+export function createAssessmentRecord(scope, options = {}) {
+  const data = readPlainDataRecord(options);
+  const optionKeys = new Set(["assessmentId", "createdAt", "now"]);
+  if (!data || Object.keys(data).some((key) => !optionKeys.has(key))) {
+    return { ok: false, errors: ["Assessment metadata must be a plain data record."], record: null };
+  }
+
+  const now = data.now ?? Date.now();
   const validation = validateAssessmentScope(scope, now);
   if (!validation.valid) return { ok: false, errors: validation.errors, record: null };
-  if (typeof assessmentId !== "string" || !/^[a-zA-Z0-9_-]{1,64}$/.test(assessmentId)) {
+  if (typeof data.assessmentId !== "string" || !/^[a-zA-Z0-9_-]{1,64}$/.test(data.assessmentId)) {
     return { ok: false, errors: ["A safe assessment identifier is required."], record: null };
   }
-  const effectiveCreatedAt = createdAt ?? new Date(now).toISOString();
+  const effectiveCreatedAt = data.createdAt ?? new Date(now).toISOString();
   const createdTimestamp = typeof effectiveCreatedAt === "string" ? Date.parse(effectiveCreatedAt) : NaN;
-  if (!Number.isFinite(createdTimestamp) || createdTimestamp > now || createdTimestamp < now - MAX_SCOPE_DAYS * 86400000) {
-    return { ok: false, errors: ["Assessment creation time must be valid, non-future and within the last 30 days."], record: null };
+  if (!Number.isFinite(createdTimestamp) || new Date(createdTimestamp).toISOString() !== effectiveCreatedAt ||
+      createdTimestamp > now || createdTimestamp < now - MAX_SCOPE_DAYS * 86400000) {
+    return { ok: false, errors: ["Assessment creation time must be a canonical ISO timestamp within the last 30 days."], record: null };
   }
   const record = deepFreeze({
-    assessmentId,
+    assessmentId: data.assessmentId,
     createdAt: new Date(createdTimestamp).toISOString(),
     scope: validation.normalized,
     status: "scope-approved-awaiting-independent-review",
