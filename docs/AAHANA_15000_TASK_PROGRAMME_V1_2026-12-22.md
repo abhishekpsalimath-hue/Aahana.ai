@@ -916,3 +916,9 @@ No CI result, queued deployment, or previous-head preview is credited as latest-
 - PostgreSQL 16 security regression, locked dependency installation, full Node test suite and Next production build all completed SUCCESS.
 - Exact-SHA Vercel preview lookup returned zero deployments; no deployment or quota bypass. Independent review and authenticated desktop/Android acceptance remain pending.
 - Updated stage accounting: **22 / 15,000** grounded; **20 / 22** implemented; **18 / 22** exact-head CI/build passed; **4 / 22** exact-head READY previews; **0 / 22** authenticated desktop/Android accepted; **0 / 22** production released.
+
+
+## Append-only preview runtime-observability access note
+- PR #815 exact-head preview deployment remains READY for SHA `57552e6b7db0307c77d4b4873ce3d7d5faca286f`.
+- A scoped Vercel runtime-log query for that preview returned HTTP 403 Forbidden before results. This is an access failure, not evidence that logs are empty or that the app has no runtime errors.
+- No automatic retry or CLI fallback was available in this session. Preview runtime verification therefore remains outstanding, along with authenticated desktop/Android acceptance and independent review.
