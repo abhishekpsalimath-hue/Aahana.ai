@@ -64,6 +64,7 @@ jobs:
           psql --host 127.0.0.1 --username postgres --dbname aahana_ci
           --set ON_ERROR_STOP=1
           --file supabase/tests/flow-approval-audit-guard.sql
+          --file supabase/tests/shield-trusted-assistant-reply-boundary.sql
       - name: Install locked dependencies
         run: npm ci --ignore-scripts --no-audit --no-fund
       - name: Run complete test suite and production build
