@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { createClient } from "@/lib/supabase/server";
 import { readBoundedJsonRequest } from "@/lib/http/bounded-json-request.mjs";
 import { isValidDateOnly } from "@/lib/validation/date-only";
+import { isKnownSecurityControlId } from "@/lib/shield/evidence-control-boundary.mjs";
 
 export async function GET(request) {
   const supabase = await createClient();
@@ -26,7 +27,7 @@ export async function POST(request) {
   if (!parsedBody.ok) return NextResponse.json({ error: parsedBody.error }, { status: parsedBody.status });
   const body = parsedBody.value;
   const { assessmentId, controlId, reviewStatus, evidenceReference = "", remediationOwner = "", dueDate = null } = body || {};
-  if (typeof assessmentId !== "string" || typeof controlId !== "string" || !/^[a-z0-9_-]{1,100}$/i.test(controlId) ||
+  if (typeof assessmentId !== "string" || !isKnownSecurityControlId(controlId) ||
       !["not_reviewed","evidence_present","gap_found"].includes(reviewStatus) ||
       typeof evidenceReference !== "string" || evidenceReference.length > 2000 ||
       typeof remediationOwner !== "string" || remediationOwner.length > 120 ||
