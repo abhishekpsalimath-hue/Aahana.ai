@@ -748,3 +748,20 @@ The following is the current count. Earlier append-only checkpoint totals are pr
 - No production grants, RLS, schema, Auth, data, credentials, provider, billing or worker settings changed.
 - Programme assignment totals remain 20 grounded / 15,000: Student 2, Core 5, Flow 2, Shield 6, P1 Universe 4, other Experience 1. Stage counts remain the last verified ledger values: 19 implemented / 20; 17 exact-head CI/test / 20; 4 exact-head READY previews / 20; 0 authenticated desktop/Android accepted; 0 production-released.
 - Next action: recover exact migration lineage; inspect effective policies and grants with independent review; prepare (but do not apply) a least-privilege remediation proposal. Keep Flow review-only and Bii workers disabled.
+
+
+## Scheduled Shield checkpoint — 23 Dec 2026, 07:30 IST
+
+This is a read-only evidence refresh. It adds no assignment ID and does not change any implementation or release-stage count.
+
+- Supabase migration inventory still returns **42 applied versions**. The canonical migration-lineage blocker remains open in issue #470; no authoritative recovery artifact or isolated replay evidence was found in this run.
+- Fresh table privilege query: RLS remains enabled on all four Shield tables. The two primary tables, `shield_assessments` and `shield_evidence_reviews`, still report anon SELECT/INSERT/UPDATE/DELETE grants; authenticated has all four as well. `shield_reviewer_authorizations` and `shield_verification_events` report SELECT only for anon/authenticated. The four tables' policies are authenticated-only and owner/reviewer scoped. Grants plus RLS must be evaluated together: this is a concrete least-privilege defect candidate, not proof of anonymous row exposure.
+- Fresh Security Advisor: 10 authenticated-executable SECURITY DEFINER warnings and leaked-password protection disabled. These are review findings, not automatic proof of exploitability. Function inventory and advisor findings were read-only; no grants or Auth settings changed.
+- Supabase Edge Function inventory remains empty. Genuine endpoint/malware scanning and live URL reputation remain unimplemented.
+- PR #815 / SH15-00004 exact head `9b9d1ac65f9daf67d561d545694a1140aed3fae6`: Flow/Shield quality gate 51216388726 SUCCESS. PR #816 / SH15-00005 exact head `cea7d0fe476f7971338d74ddc57b9085fd56af13`: gate 51215483377 SUCCESS. Both PRs remain draft/open and have zero submitted review records. Exact-SHA Vercel deployment queries still return zero for both heads; no authenticated desktop/Android acceptance.
+- Vercel read-only deployment history now shows READY preview deployments for other commits on the project after the previously reported retry time, including programme-ledger commits `6744d84154421c79c5a0bb752477d756ba488fc6` and `385fc8d4d4844193dbbe425a3cc63a26a3ac131a`. This indicates the project deployment quota appears to have cleared; it does **not** supply previews for #815/#816. No deployment was triggered in this run.
+- Production remains READY on deployment `dpl_8FGic6xG449ArihnXJZrcvuqTjXN`, SHA `89f7c4419ad531bb91e70c65b220a408fc8552d8`, with `aahana-ai.vercel.app` and the main alias. GitHub main is `cb4971eb9516aa29c975b5469650effaac7ac68b`, so Production is behind main. The GitHub API also reports main branch protection disabled; no repository protection setting was changed.
+- Canonical assignment accounting remains **20 grounded / 15,000**: Student 2, Core 5, Flow 2, Shield 6, P1 Universe 4, other Experience 1; 14,980 remain ungrounded/uninstantiated. Stage counts remain **19 implemented / 20; 17 exact-head CI/test / 20; 4 exact-head READY previews / 20; 0 authenticated desktop/Android accepted; 0 production-released**.
+- No production database, schema, RLS, grants, Auth, data, credentials, provider, billing, worker or deployment settings were changed.
+
+Next safe Shield action remains a reviewed remediation design for the least-privilege grants and SH15-00006 server-only assistant-reply/quota boundary, but database remediation is blocked by issue #470 and requires explicit approval. Do not infer or synthesize missing migration SQL.
