@@ -5,7 +5,7 @@ import { persistGeneratedVideoArtifact } from "./video-artifact-persistence.mjs"
 const trustedUrl = "https://vidgen.x.ai/private/generated-video.mp4?token=temporary";
 const bytes = new Uint8Array([0, 0, 0, 24, 102, 116, 121, 112]);
 
-function makeSupabase({ insertError = null, signedError = null, uploadError = null, onUpload = null } = {}) {
+function makeSupabase({ insertError = null, signedError = null, uploadError = null, onUpload = null, removeThrows = false } = {}) {
   const calls = { uploads: [], removals: [], inserts: [], deletes: [] };
   const supabase = {
     storage: {
@@ -18,6 +18,7 @@ function makeSupabase({ insertError = null, signedError = null, uploadError = nu
           },
           async remove(paths) {
             calls.removals.push({ bucket, paths });
+            if (removeThrows) throw new Error("storage transport unavailable");
             return { error: null };
           },
           async createSignedUrl(path, expiresIn) {
@@ -138,6 +139,29 @@ test("cleans up an uploaded artifact when the request is cancelled during storag
   assert.equal(result.status, 499);
   assert.equal(result.code, "cancelled");
   assert.equal(calls.uploads.length, 1);
+  assert.equal(calls.removals.length, 1);
+  assert.equal(calls.inserts.length, 0);
+  assert.equal(calls.signed, undefined);
+});
+
+test("returns a bounded cleanup failure when cancellation cleanup throws", async () => {
+  const controller = new AbortController();
+  const { supabase, calls } = makeSupabase({
+    onUpload: () => controller.abort(),
+    removeThrows: true,
+  });
+  const result = await persistGeneratedVideoArtifact({
+    supabase,
+    userId: "owner-123",
+    providerUrl: trustedUrl,
+    signal: controller.signal,
+    fetchImpl: async () => videoResponse(),
+  });
+  assert.deepEqual(result, {
+    ok: false,
+    status: 499,
+    code: "cancelled-artifact-cleanup-failed",
+  });
   assert.equal(calls.removals.length, 1);
   assert.equal(calls.inserts.length, 0);
   assert.equal(calls.signed, undefined);
