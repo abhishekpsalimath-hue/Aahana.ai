@@ -80,3 +80,22 @@ test("flags local-only and reserved hostnames without treating them as public de
     false,
   );
 });
+
+
+test("flags WHATWG-normalized alternate IPv4 host representations", () => {
+  // The URL parser canonicalizes legacy integer, hexadecimal, octal and
+  // shortened IPv4 forms before hostname inspection. Keep that normalization
+  // covered so these forms cannot bypass the IP-literal warning.
+  for (const host of [
+    "2130706433",
+    "0x7f000001",
+    "0177.1",
+    "127.1",
+  ]) {
+    const result = analyzePhishingUrl(`https://${host}/login`);
+    assert.equal(result.ok, true, host);
+    assert.equal(result.hostname, "127.0.0.1", host);
+    assert.ok(result.signals.some((item) => item.code === "ip-literal-host"), host);
+    assert.equal(result.assessment, "review_required");
+  }
+});
