@@ -1,0 +1,535 @@
+# Aahana AI — 15,000-task engineering programme (successor V1)
+
+- Authority: founder directive [issue #797](https://github.com/abhishekpsalimath-hue/Aahana.ai/issues/797).
+- Historical continuity: preserve issue #740, PR #741, the 1,500-programme records, and all V1–V4 500-task ledgers, IDs, branches, PRs, commits and evidence unchanged.
+- This is a new versioned successor. It does not rewrite or silently supersede historical artifacts.
+- Status at inception: allocation is authorized; the full repository/issue/PR/test audit and 15,000-record instantiation are incomplete. This file is not a claim that 15,000 assignments exist or are complete.
+- Baseline main: `89f7c4419ad531bb91e70c65b220a408fc8552d8`.
+
+## 1. Exact allocation
+
+| Programme | Share | Target assignments | Grounded records instantiated in this file |
+|---|---:|---:|---:|
+| Student Mode | 30% | 4,500 | 2 |
+| Core Intelligence | 35% | 5,250 | 5 |
+| Aahana Flow | 10% | 1,500 | 2 |
+| Aahana Shield | 15% | 2,250 | 4 |
+| Experience & Visual Engineering — total | 10% | 1,500 | 5 |
+| P1: UI & Universe Design (dedicated) | 5% of total | 750 | 4 |
+| Other Experience & Visual Engineering | 5% of total | 750 | 1 |
+| **Total** | **100%** | **15,000** | **18** |
+
+Targets are exact allocation requirements, not assignment records. Do not use placeholders, ranges, reserved IDs, estimates or capacity rows to inflate the instantiated count.
+
+## 2. Stable ID namespaces
+
+- Student Mode: `SM15-00001` through `SM15-04500`
+- Core Intelligence: `CI15-00001` through `CI15-05250`
+- Aahana Flow: `FL15-00001` through `FL15-01500`
+- Aahana Shield: `SH15-00001` through `SH15-02250`
+- P1 UI & Universe Design: `EV15-00001` through `EV15-00750`
+- Other Experience & Visual Engineering: `EV15-00751` through `EV15-01500`
+
+An ID may be instantiated only when backed by a distinct source path, observed defect, test gap, issue/PR, user-visible gap or verified requirement. These ranges define the namespace only; they are not records.
+
+## 3. Required record fields
+
+Every instantiated assignment must include: stable ID; programme/category; owner; priority; grounding evidence; measurable acceptance criteria; dependencies; path conflict key; status; branch/PR/commit; exact-head CI/test/build run IDs and outcomes; exact-head preview deployment ID/SHA/state; authenticated desktop and Android/mobile evidence where applicable; production deployment/alias/runtime evidence; blocker; next action.
+
+Statuses are separate evidence stages: proposed, assigned, implemented, CI-tested, preview-verified, browser/device-verified and production-released. Do not advance a status because a later stage is expected.
+
+## 4. First grounded record
+
+| Field | Evidence |
+|---|---|
+| Stable ID | `EV15-00751` |
+| Programme/category | Other Experience & Visual Engineering / Universe entry and route reachability |
+| Owner | Aahana engineering |
+| Priority | P0 user-visible access gap |
+| Source / requirement | `src/app/universe-lab/page.jsx` redirected users to `/` rather than mounting the existing Universe explorer. Workspace desktop and compact/mobile navigation lacked a Universe destination. Founder directive #797 requires a first-class, usable Universe experience. |
+| Acceptance criteria | (1) `/universe-lab` mounts the existing UniverseLab component and does not redirect away. (2) Desktop workspace navigation exposes Universe. (3) Compact/mobile workspace navigation exposes Universe. (4) Student Mode route and protected structure remain unchanged. (5) Exact-head route regression test, full test suite and production build pass. (6) Fresh preview SHA matches the tested head. (7) Authenticated desktop and Android/mobile acceptance verifies navigation, deep link and return to Assistant without losing session. (8) Independent review and release gates pass before production promotion. |
+| Dependencies | Existing UniverseLab implementation and authenticated Assistant workspace |
+| Conflict key | `src/app/universe-lab/page.jsx + src/app/assistant-workspace.jsx` |
+| Status | preview-verified |
+| Branch / PR / commit | `feat/universe-soul-360-entry` / [PR #796](https://github.com/abhishekpsalimath-hue/Aahana.ai/pull/796) / current exact head `36b31b9c861f2d7f4956be64f2061daa32e1b09d`; includes route regression tests and a bounded, URL-encoded handoff from Universe companion/creation/comparison actions into the Assistant prompt field. User must explicitly press Send; handoff itself triggers no provider call. |
+| CI/build evidence | Current exact head: workflows 51127629800 (full test suite and production build), 51127629815 (private image-upscale tests plus application suite/build), and 51127629860 (interactive experience lab suite/build) all completed successfully. Check runs 157889533133, 157889533055 and 157889533047 each report success. The intermediate head `45f2acf86fbd7e9909b7c7e46b9ce06a08062bc2` had an over-broad test assertion; it was narrowed and the current exact head passed. |
+| Preview evidence | Exact-head preview: deployment `dpl_AA6Hibh1J5bWEm7YhRsponUwTsSS`, READY, commit SHA `36b31b9c861f2d7f4956be64f2061daa32e1b09d`; preview alias `aahana-ai-git-feat-univ-737ec8-abhishekpsalimath-8291s-projects.vercel.app`. An earlier automatic deployment attempt hit `api-deployments-free-per-day`; no manual retry was made. A later Git-triggered deployment for the current exact head completed READY. |
+| Browser/device evidence | Not supplied; authenticated desktop and Android/mobile acceptance outstanding |
+| Production status | Not released; production remains on main `89f7c4419ad531bb91e70c65b220a408fc8552d8` |
+| Blocker | Independent review, authenticated desktop/Android acceptance, full visual/performance/accessibility review. Full end-to-end image/video/research actions remain unconnected and must stay clearly marked as not started. |
+| Next action | Obtain independent review and authenticated desktop/Android acceptance; complete visual, touch, keyboard, reduced-motion, WebGL fallback/context-loss and performance checks. Keep full provider-backed creation actions clearly unstarted until separately authorized. |
+
+## 5. P1 UI & Universe Design — first grounded assignment
+
+| Field | Evidence |
+|---|---|
+| Stable ID | `EV15-00001` |
+| Programme/category | P1 UI & Universe Design / immersive 360-degree spatial depth and orbit stability |
+| Owner | Aahana engineering |
+| Priority | P1 |
+| Source / requirement | `src/components/aahana-universe-environment.jsx` previously rendered nebulae and distant galaxies primarily as flat planes/meshes; repeated pointer/touch orbit could accumulate unbounded yaw. Founder directive #797 reserves 750 assignments for a genuinely immersive, full-sky Universe experience. |
+| Acceptance criteria | (1) Nebula volume points occupy deterministic bounded 3D ellipsoids. (2) Galaxy stellar depth follows multi-arm disk geometry and remains attached to galaxy transforms. (3) Orbit yaw remains normalized and pitch bounded through repeated 360-degree pointer/touch exploration. (4) Tests cover deterministic generation, geometry bounds, all-sky coverage and orbit state. (5) Exact-head CI and production build pass. (6) Fresh preview SHA matches tested head. (7) Authenticated desktop and Android/mobile acceptance confirms spatial readability, pointer/touch orbit, reduced-motion behaviour and mid-range device performance. (8) Student Mode remains unchanged. |
+| Dependencies | Existing Universe workspace integration in PR #796 and existing Universe renderer |
+| Conflict key | `src/components/aahana-universe-environment.jsx + src/lib/universe/{nebula-volume-data,galaxy-stellar-depth-data,orbit-state}.mjs` |
+| Status | CI-tested; preview/device acceptance pending |
+| Branch / PR / commit | `feat/universe-integrated-current-main` / [PR #801](https://github.com/abhishekpsalimath-hue/Aahana.ai/pull/801) / latest exact head `63210b0dfb8ec66e7b4a435dbdaf9e10d49b2521` |
+| CI/build evidence | Latest exact-head workflows 51138843103 (creative generation), 51138842759 (private image upscale), and 51138843097 (interactive experience lab) all completed successfully on `63210b0dfb8ec66e7b4a435dbdaf9e10d49b2521`. This supersedes the older `2c9421c956aab96ff650b8ebae666def4874071a` CI checkpoint; preview and device acceptance are still pending. |
+| Preview evidence | No READY preview for this exact head. Vercel deployment attempt was blocked by `api-deployments-free-per-day` (more than 100 deployments; retry window 24 hours). No quota bypass or repeated deployment attempt. |
+| Browser/device evidence | Authenticated desktop and Android/mobile visual, pointer/touch, reduced-motion and mid-range performance acceptance not supplied. |
+| Production status | Not released; PR remains draft and production is not changed. |
+| Blocker | Preview quota window, independent review and authenticated desktop/Android acceptance. |
+| Next action | Obtain preview after quota window, perform the specified browser/device visual and performance checks, then independent review. Do not duplicate this work in another PR. |
+
+## 6. P1 UI & Universe Design — second grounded assignment
+
+| Field | Evidence |
+|---|---|
+| Stable ID | `EV15-00002` |
+| Programme/category | P1 UI & Universe Design / black-hole photon-ring lensing |
+| Owner | Aahana engineering |
+| Priority | P1 |
+| Source / requirement | `src/components/aahana-universe-environment.jsx` already contained a black event horizon, tilted accretion disk and diffuse halo, but no distinct photon-ring light structure. This is a separate visual outcome from nebula volumetric depth, galaxy stellar depth and orbit-state normalization in EV15-00001. |
+| Acceptance criteria | (1) Add two restrained shader-driven photon rings around the existing event horizon. (2) Animate fine luminous structure without introducing a new provider dependency. (3) Use a bounded profile with reduced segment counts/intensity for compact devices. (4) Unit tests cover desktop/compact profiles, radius bounds, finite values and immutability. (5) Exact-head full tests and production build pass. (6) Fresh preview SHA matches tested head. (7) Authenticated desktop and Android/mobile visual QA confirms ring visibility, scene readability, reduced-motion behaviour and acceptable frame performance. (8) Student Mode remains unchanged. |
+| Dependencies | EV15-00001 / PR #801 spatial Universe integration |
+| Conflict key | `src/components/aahana-universe-environment.jsx + src/lib/universe/black-hole-lensing-profile.mjs` |
+| Status | Implemented; exact-head CI queued via stacked PR #807; preview/device acceptance pending |
+| Branch / PR / commit | `feat/universe-photon-ring-lensing-20261222` / [PR #802](https://github.com/abhishekpsalimath-hue/Aahana.ai/pull/802) / exact head `7b465155e079f4a43d98ddc7ea60c81f57bbd43e` |
+| CI/build evidence | Awaiting workflows for this exact head; do not reuse PR #801 workflow results. |
+| Preview evidence | Not available; preview must match the exact PR #802 head. |
+| Browser/device evidence | Pending authenticated desktop and Android/mobile visual/performance acceptance. |
+| Production status | Not released; stacked on PR #801 and remains draft. |
+| Blocker | Exact-head CI/build, fresh preview, independent review and authenticated device acceptance. |
+| Next action | Verify exact-head Actions; after Vercel quota window, obtain a matching preview and perform visual/performance acceptance. |
+
+## 7. Grounded assignments across Student Mode, Core Intelligence, Flow and Shield
+
+### Student Mode — invalid quiz payload recovery
+
+| Field | Evidence |
+|---|---|
+| Stable ID | `SM15-00001` |
+| Programme/category | Student Mode / quiz response validation and recovery |
+| Owner | Aahana engineering |
+| Priority | P1 reliability |
+| Source / requirement | `src/app/learn/learning-studio.jsx`, `src/lib/learning/quiz-payload.mjs`, and tests. Malformed or truncated model quiz JSON must never be rendered as a playable quiz; learners need a recoverable explanation and retry path. |
+| Acceptance criteria | (1) Only schema-valid quiz payloads render in InteractiveQuiz. (2) Malformed/truncated candidates use existing feedback/retry surface, including prefixed and fenced JSON. (3) Parser tests cover valid, fenced, prefixed, truncated, malformed and schema-invalid cases. (4) Existing Student Mode layout, navigation, prompts, routes, learning structure and data boundaries remain unchanged. (5) Exact-head CI/build, preview and authenticated learner acceptance pass. |
+| Dependencies | Existing quiz schema and Student Mode feedback/retry UI |
+| Conflict key | `src/app/learn/learning-studio.jsx + src/lib/learning/quiz-payload.mjs` |
+| Status | Implemented; exact-head CI pending |
+| Branch / PR / commit | [PR #735](https://github.com/abhishekpsalimath-hue/Aahana.ai/pull/735) / `ba9d1fdc35a15eb106f1e055a3137f3721f2907e` |
+| CI/build evidence | No exact-head Actions run returned for this SHA at checkpoint time. |
+| Preview / device evidence | Not supplied; READY preview and authenticated learner acceptance pending. |
+| Production status | Not released. |
+| Blocker / next action | Wait for exact-head CI/build, then obtain preview and validate valid/invalid quiz rendering without altering the protected Student Mode experience. |
+
+### Student Mode — exact-head CI path coverage for learning and quiz payloads
+
+| Field | Evidence |
+|---|---|
+| Stable ID | `SM15-00002` |
+| Programme/category | Student Mode / CI path filters and regression gate coverage |
+| Owner | Aahana engineering |
+| Priority | P1 release reliability |
+| Source / requirement | PR #735 modifies `src/app/learn/learning-studio.jsx`, `src/lib/learning/quiz-payload.mjs` and its tests, but the interactive experience workflow path filters omitted `src/app/learn/**` and `src/lib/learning/**`. The exact-head Actions lookup for PR #735 returned no runs, so the Student Mode recovery change lacked reproducible full-suite/build verification. |
+| Acceptance criteria | (1) Student Mode learn routes and learning library paths are included in pull-request and push filters. (2) The dedicated Student Mode recovery branch is included in the workflow branch filters. (3) The existing `npm ci` and `npm run build` gate runs unchanged. (4) Exact-head run covers quiz-payload tests and production build. (5) No Student Mode runtime code, layout, navigation, learning prompts, routes or data changes are introduced by this CI-only task. |
+| Dependencies | SM15-00001 / PR #735 quiz payload recovery |
+| Conflict key | `.github/workflows/experience-lab-checks.yml` |
+| Status | Exact-head CI/build passed; preview and authenticated learner acceptance pending |
+| Branch / PR / commit | `ci/student-mode-quiz-payload-20261222` / [PR #807](https://github.com/abhishekpsalimath-hue/Aahana.ai/pull/807) / exact head `35ea82508be84ccc4c095bbd809e565f16f7d8d6` |
+| CI/build evidence | Interactive experience lab push workflow 51137256156 completed successfully: 817 tests passed / 0 failed; optimized production build compiled successfully and generated 32/32 static pages. |
+| Preview / device evidence | No exact-head READY preview; authenticated learner acceptance remains pending. |
+| Production status | Not released. |
+| Blocker / next action | Wait for exact-head full tests/build; then fresh preview after quota recovery and authenticated learner acceptance. Keep Student Mode protected and unchanged. |
+
+### Core Intelligence — safe image-edit provider failure handling
+
+| Field | Evidence |
+|---|---|
+| Stable ID | `CI15-00001` |
+| Programme/category | Core Intelligence / image editing provider reliability and safe errors |
+| Owner | Aahana engineering |
+| Priority | P1 reliability and privacy |
+| Source / requirement | `src/app/api/images/edit/route.js` and `src/lib/creative/image-provider-errors.mjs`. Reference-image editing must return stable actionable classifications for provider auth, permission, rate limit, rejected prompt, invalid request and outage without leaking raw provider diagnostics. |
+| Acceptance criteria | (1) Edit endpoint uses the shared provider failure classifier. (2) Response includes stable code and actionable safe message. (3) Logs contain provider status and safe code, not raw provider message. (4) Tests cover all known categories and malformed/unknown error payloads. (5) Exact-head CI/build, preview and authenticated error-path acceptance pass. |
+| Dependencies | Shared image provider failure classifier and bounded edit request handling |
+| Conflict key | `src/app/api/images/edit/route.js + src/lib/creative/image-provider-errors.mjs` |
+| Status | CI-tested; preview/review pending |
+| Branch / PR / commit | [PR #747](https://github.com/abhishekpsalimath-hue/Aahana.ai/pull/747) / `d44a0fc0a8baafc1c4b1bdd10459b0e520013ead` |
+| CI/build evidence | Exact-head workflows 50965570052 (interactive experience lab), 50965570115 (creative generation) and 50965570055 (image provider output validation) all passed. |
+| Preview / device evidence | Fresh preview and authenticated acceptance not supplied. |
+| Production status | Not released. |
+| Blocker / next action | Independent review and preview/error-path acceptance; no provider calls or quota/credential changes are authorized by this assignment. |
+
+### Core Intelligence — explicit relative freshness intent routing
+
+| Field | Evidence |
+|---|---|
+| Stable ID | `CI15-00002` |
+| Programme/category | Core Intelligence / research intent and temporal freshness routing |
+| Owner | Aahana engineering |
+| Priority | P1 capability reliability |
+| Source / requirement | `src/lib/chat/research-intent.mjs` and `tests/research-intent.test.mjs`. Explicit windows such as last 24 hours, past 7 days, previous 30 days, last quarter and this year must invoke live research, while stable conceptual questions mentioning time units must not. |
+| Acceptance criteria | (1) Explicit relative freshness windows route to live web research. (2) Stable conceptual prompts remain non-freshness queries. (3) Positive and negative regression tests cover the documented cases. (4) Full exact-head application tests/build, preview and authenticated request-path acceptance pass. |
+| Dependencies | Existing research-intent classifier |
+| Conflict key | `src/lib/chat/research-intent.mjs + tests/research-intent.test.mjs` |
+| Status | Targeted CI-tested; full suite/build and preview pending |
+| Branch / PR / commit | [PR #776](https://github.com/abhishekpsalimath-hue/Aahana.ai/pull/776) / `1106ae963a773c915f20942be4a46cf9bc1cb92b` |
+| CI/build evidence | Interactive experience lab workflow 50983242022 passed. This is targeted workflow evidence only; no full exact-head application build is claimed. |
+| Preview / device evidence | Not supplied. |
+| Production status | Not released. |
+| Blocker / next action | Obtain full suite/build, preview and independent review; verify live research routing end-to-end without inventing research results. |
+
+### Core Intelligence — chat stream cancellation, abort and finalization integrity
+
+| Field | Evidence |
+|---|---|
+| Stable ID | `CI15-00004` |
+| Programme/category | Core Intelligence / streaming completion, cancellation and persistence lifecycle |
+| Owner | Aahana engineering |
+| Priority | P1 reliability and data integrity |
+| Source / requirement | Open issue [#405](https://github.com/abhishekpsalimath-hue/Aahana.ai/issues/405). Current main used a long-running async `ReadableStream.start()` pump, so downstream cancellation could be delayed while upstream reads or assistant-reply persistence were pending. Legacy PR #477 contains related work but is 46 commits behind current main and was not reused as a merge candidate. |
+| Acceptance criteria | (1) `ReadableStream.start()` returns synchronously and upstream reads run in an independent pump. (2) Downstream cancellation and request abort cancel upstream reads. (3) Request abort errors a still-open downstream stream; no enqueue/close occurs after cancellation. (4) Upstream reader lock is released on all pump exit paths. (5) Persistence completion is cancellation-aware and duplicate finish notifications persist/close at most once. (6) Deterministic Web Streams tests cover cancellation during persistence, abort during persistence, cancellation/abort during pending upstream reads and duplicate finalization. (7) Exact-head full test suite/build, fresh preview, independent review and authenticated desktop/Android route acceptance pass. (8) No provider-backed or paid E2E is run without separately approved test access. |
+| Dependencies | Existing `finishAssistantStream` helper and chat SSE parser |
+| Conflict key | `src/app/api/chat/route.js + src/lib/chat/{stream-completion,assistant-stream-source}.mjs + tests` |
+| Status | Implemented on current main baseline; exact-head CI/build passed, preview/device acceptance pending |
+| Branch / PR / commit | `fix/chat-stream-cancel-safe-current-main-20261222` / [PR #806](https://github.com/abhishekpsalimath-hue/Aahana.ai/pull/806) / exact head `0bde8f2ad4e6e22de2b1ac865ce3163a4da99f8f` |
+| CI/build evidence | Exact-head interactive experience lab workflow 51136694799 and Gemini Integration Checks 51136694735 both completed successfully on `0bde8f2ad4e6e22de2b1ac865ce3163a4da99f8f`. Each run reported 813 passed / 0 failed; the optimized production build compiled successfully and generated 32/32 static pages. Workflow path filters were updated to include this branch and chat route/library paths. |
+| Preview / device evidence | No exact-head READY preview. Vercel daily deployment quota is blocking fresh previews; authenticated route acceptance not supplied. |
+| Production status | Not released; production remains on main `89f7c4419ad531bb91e70c65b220a408fc8552d8`. |
+| Blocker / next action | Wait for exact-head Actions, obtain a fresh preview after quota recovery, then independently review and test cancellation/abort on authenticated desktop and Android. No production/provider/database changes. |
+
+### Core Intelligence — authenticated video-generation readiness diagnostics
+
+| Field | Evidence |
+|---|---|
+| Stable ID | `CI15-00005` |
+| Programme/category | Core Intelligence / video-generation readiness, safe diagnostics and capability transparency |
+| Owner | Aahana engineering |
+| Priority | P1 capability reliability and privacy |
+| Source / requirement | PR #810 adds an authenticated GET endpoint to `src/app/api/videos/generate/route.js` and a public-field projection in `src/lib/creative/video-generation-readiness.mjs`. The existing POST route fails closed when video generation is not configured, but the workspace needs a safe way to distinguish feature configuration, credentials, provider setup, persistence, provider entitlement and a verified playable output without contacting the provider. |
+| Acceptance criteria | (1) Unauthenticated status requests return 401. (2) Authenticated status requests return only an explicit whitelist of readiness fields with private/no-store caching. (3) No provider call, quota reservation, paid inference, raw provider response, credential, account ID or raw error is exposed. (4) Provider entitlement and real playable output remain explicitly unverified until independently proven. (5) Tests verify the whitelist and secret redaction. (6) Exact-head creative-generation and interactive-experience CI/build pass. (7) Fresh exact-head preview, authenticated browser acceptance and independent review are separately recorded before release. |
+| Dependencies | Existing video-generation readiness resolver and authenticated Supabase server client |
+| Conflict key | `src/app/api/videos/generate/route.js + src/lib/creative/video-generation-readiness.mjs + src/lib/creative/video-generation-readiness.test.mjs` |
+| Status | Implemented; latest exact-head CI/build passed; preview and authenticated acceptance pending |
+| Branch / PR / commit | [PR #810](https://github.com/abhishekpsalimath-hue/Aahana.ai/pull/810) / `feat/video-generation-readiness-endpoint-20261223` / exact head `63bbb8e9410ba099b67c0ea00b2dede4f2cdc8ca`. |
+| CI/build evidence | Latest exact-head workflows 51140938817 (Aahana creative generation checks) and 51140938834 (Aahana interactive experience lab checks) both completed successfully on `63bbb8e9410ba099b67c0ea00b2dede4f2cdc8ca`. Earlier head `d98926b7bf4edca50196a98f53a1bba0bd416292` also passed, but only the latest-head runs are used for current validation. |
+| Preview evidence | No READY preview for this exact head; Vercel deployment quota remains a blocker. |
+| Browser/device evidence | Authenticated desktop and Android/mobile status-endpoint acceptance not supplied. |
+| Production status | Not released; no provider calls, paid inference, feature-flag activation or production configuration changes were made. |
+| Blocker | Fresh exact-head preview, independent review and authenticated status endpoint acceptance. |
+| Next action | Verify the 401 and authenticated whitelist response in a fresh preview without invoking the provider; keep entitlement and real-output state unverified until actual approved end-to-end evidence exists. |
+
+### Aahana Flow — canonical approval workflow UUID validation
+
+| Field | Evidence |
+|---|---|
+| Stable ID | `FL15-00001` |
+| Programme/category | Aahana Flow / approval request identifier validation |
+| Owner | Aahana engineering |
+| Priority | P1 input integrity |
+| Source / requirement | `src/lib/flow/approval-decision.mjs` and `tests/flow-approval-decision.test.mjs`. Malformed workflow IDs must be rejected at the API validation boundary before a database UUID cast can fail as an internal error. |
+| Acceptance criteria | (1) Only canonical UUID workflow IDs are accepted. (2) Suffixes, non-UUID IDs, extra keys, inherited properties, symbols and accessors are rejected safely. (3) Only review-request submission is accepted; client approval/rejection/revocation is never granted. (4) Exact-head CI/build, preview and request-boundary acceptance pass. (5) Flow remains dry-run/review-request-only. |
+| Dependencies | Existing Flow approval request validation and deployed RPC contract |
+| Conflict key | `src/lib/flow/approval-decision.mjs + tests/flow-approval-decision.test.mjs` |
+| Status | Exact-head CI and fresh preview verified; independent review and authenticated acceptance pending |
+| Branch / PR / commit | [PR #752](https://github.com/abhishekpsalimath-hue/Aahana.ai/pull/752) / `bc9feed264bfb6f87dae726637f19a8b16ad7e71` |
+| CI/build evidence | Flow and Shield quality gate workflow 50894970729 passed on the exact head. |
+| Preview / device evidence | Exact-head Vercel deployment `dpl_Dju9FzCSSW2k1ps3Wkda49gnbHvc` is READY; preview `https://aahana-7fnc11w46-abhishekpsalimath-8291s-projects.vercel.app`. Authenticated acceptance and independent review remain pending. |
+| Production status | Not released. |
+| Blocker / next action | Independent review and authenticated request-boundary validation; keep external execution disabled. |
+
+### Aahana Flow — provider scope, vault-reference and pending-consent contract
+
+| Field | Evidence |
+|---|---|
+| Stable ID | `FL15-00002` |
+| Programme/category | Aahana Flow / connector scope allowlists, consent lifecycle and tenant isolation |
+| Owner | Aahana engineering |
+| Priority | P1 security and execution boundary |
+| Source / requirement | Open issue [#426](https://github.com/abhishekpsalimath-hue/Aahana.ai/issues/426). Legacy PR #455 contains a useful connector contract but is 48 commits behind current main and its scope-array validator reads `value.length`, allowing a Proxy `get` trap to execute. It is not used as a merge candidate. |
+| Acceptance criteria | (1) Allowlisted provider scopes only for email, spreadsheets, storage and webhook. (2) Require bounded safe tenant/connection/requester IDs and a server-side `vault:` reference; raw credentials rejected. (3) Grants start pending and cannot be activated by caller-supplied booleans/account references. (4) Cancellation is tenant-bound and uses canonical ISO timestamps. (5) Trusted snapshots only; cross-tenant and ungranted scopes denied. (6) Scope arrays are validated from length/index data descriptors without invoking getters; malformed/sparse/decorated/non-enumerable/proxy inputs fail closed. (7) Exact-head Flow/Shield PostgreSQL 16 regression, full tests/build, preview and independent review pass. |
+| Dependencies | Existing Flow review-request contract; no OAuth or connector activation |
+| Conflict key | `src/lib/flow/integration-contract.mjs + tests/flow-integration-contract.test.mjs` |
+| Status | Implemented; exact-head Flow/Shield CI passed; preview and independent review pending |
+| Branch / PR / commit | `fix/flow-integration-scope-snapshot-20261222` / [PR #808](https://github.com/abhishekpsalimath-hue/Aahana.ai/pull/808) / exact head `c1534168b46553e6ce1bf769a75a7b718bc1f8cb` |
+| CI/build evidence | Exact-head Flow and Shield quality-gate workflow 51138003907 completed successfully on `c1534168b46553e6ce1bf769a75a7b718bc1f8cb`. Preview remains pending; do not infer device or production acceptance from CI. |
+| Preview / device evidence | No exact-head READY preview; authenticated connector acceptance not supplied. |
+| Production status | Not released; OAuth, provider credentials, triggers and external execution remain disabled. |
+| Blocker / next action | Obtain exact-head Flow/Shield PostgreSQL 16 regression and full build, then fresh preview and independent review. Keep all connector actions disabled. |
+
+### Aahana Shield — authorization scope plain-data validation
+
+| Field | Evidence |
+|---|---|
+| Stable ID | `SH15-00001` |
+| Programme/category | Aahana Shield / authorization scope validation and data integrity |
+| Owner | Aahana engineering |
+| Priority | P1 security boundary |
+| Source / requirement | `src/lib/shield/assessment-scope.mjs` and `src/lib/shield/assessment-scope.test.mjs`. Assessment authorization scopes must reject accessors, inherited properties, sparse/decorated arrays, non-canonical timestamps and unsafe expiry values. |
+| Acceptance criteria | (1) Only plain own-data records are accepted. (2) Dense undecorated string arrays are required. (3) Expiry timestamps must be canonical ISO strings within the permitted future window. (4) Throwing getters and malformed inputs fail closed. (5) Exact-head CI/build, preview and non-executing request-boundary acceptance pass. |
+| Dependencies | Existing Shield scope validation and assessment record policy |
+| Conflict key | `src/lib/shield/assessment-scope.mjs + src/lib/shield/assessment-scope.test.mjs` |
+| Status | PR #756 exact-head CI-tested; descriptor-snapshot follow-up PR #805 exact-head CI/build passed; preview and independent review pending |
+| Branch / PR / commit | [PR #756](https://github.com/abhishekpsalimath-hue/Aahana.ai/pull/756) / `ec93fc1c849086aded939a21bb03e3d6bc2bceca`; follow-up [PR #805](https://github.com/abhishekpsalimath-hue/Aahana.ai/pull/805) / `6aef32663eb8852f4f7983a391abf1ff9b24fc76` |
+| CI/build evidence | Corrected exact head `6aef32663eb8852f4f7983a391abf1ff9b24fc76` passed Flow and Shield quality-gate workflow 51136134537: PostgreSQL 16 security regression passed, full suite 810/810, optimized production build compiled and generated 32/32 static pages. |
+| Preview / device evidence | Fresh exact-head preview blocked by Vercel daily deployment quota; independent review pending. |
+| Production status | Not released. |
+| Blocker / next action | Obtain a fresh preview after quota recovery and complete independent security review. Shield remains non-executing; no network activity, migrations, grants or production policy changes. |
+
+### Aahana Shield — framework build-output and response-header regression guard
+
+| Field | Evidence |
+|---|---|
+| Stable ID | `SH15-00002` |
+| Programme/category | Aahana Shield / framework hardening and response security headers |
+| Owner | Aahana engineering |
+| Priority | P1 security regression prevention |
+| Source / requirement | `next.config.js` and `src/lib/shield/next-config-security.test.mjs`. Keep Next.js output on the safe default `.next` path, disable the X-Powered-By header and retain existing response security headers. This guard does not replace the separate patched-dependency upgrade requirement. |
+| Acceptance criteria | (1) `poweredByHeader` is false. (2) No unsafe custom `distDir` is introduced. (3) Existing security headers remain present and cover all app paths. (4) Exact-head CI/build, preview and response-header acceptance pass. (5) Dependency upgrade is tracked separately; do not claim this guard patches the vulnerable framework version. |
+| Dependencies | Existing Next.js configuration and response security header contract |
+| Conflict key | `next.config.js + src/lib/shield/next-config-security.test.mjs` |
+| Status | CI-tested; preview/review pending |
+| Branch / PR / commit | [PR #780](https://github.com/abhishekpsalimath-hue/Aahana.ai/pull/780) / `79ecf9f2286f815f640f64c81f45fd2ef227ced0` |
+| CI/build evidence | Workflows 51016646315 (interactive experience lab) and 51016646300 (Flow and Shield quality gate) passed on the exact head. |
+| Preview / device evidence | Fresh preview and independent review not supplied. |
+| Production status | Not released. |
+| Blocker / next action | Independent review and fresh preview; keep the separate Next.js patched-version upgrade tracked and do not treat this config guard as a substitute. |
+
+### Aahana Shield — proxy-safe authorization descriptor snapshots
+
+| Field | Evidence |
+|---|---|
+| Stable ID | `SH15-00003` |
+| Programme/category | Aahana Shield / authorization scope integrity against proxy/get-trap inputs |
+| Owner | Aahana engineering |
+| Priority | P1 security boundary |
+| Source / requirement | Follow-up review of `src/lib/shield/assessment-scope.mjs` found that the validator inspected own data descriptors, then read the original scope and asset array through ordinary property access. Proxy `get` traps could still execute or throw after the initial check. |
+| Acceptance criteria | (1) Snapshot scope values into a null-prototype record using own data descriptors only. (2) Snapshot dense asset arrays from indexed data descriptors without invoking getters or `.map()`. (3) Reject malformed/accessor/non-enumerable/sparse/decorated records. (4) Throwing descriptor-inspection traps fail closed without escaping. (5) Assessment remains non-executing with no network activity. (6) Exact-head CI/build, preview and independent review pass. |
+| Dependencies | SH15-00001 / PR #756 authorization-scope validator |
+| Conflict key | `src/lib/shield/assessment-scope.mjs + src/lib/shield/assessment-scope.test.mjs` |
+| Status | Implemented; local targeted test suite 9/9 passed; exact-head CI/build passed; preview and independent review pending |
+| Branch / PR / commit | `fix/shield-descriptor-snapshot-validation` / [PR #805](https://github.com/abhishekpsalimath-hue/Aahana.ai/pull/805) / exact head `6aef32663eb8852f4f7983a391abf1ff9b24fc76` |
+| CI/build evidence | Corrected exact head `6aef32663eb8852f4f7983a391abf1ff9b24fc76` passed Flow and Shield quality-gate workflow 51136134537. The PostgreSQL 16 security regression passed; the complete test suite reported 810 passed / 0 failed; the optimized production build compiled successfully and generated 32/32 static pages. Prior run 51135851818 failed due an over-escaped regex in the first patch; that was corrected and rerun successfully. |
+| Preview / device evidence | No exact-head READY preview; authenticated acceptance not supplied. |
+| Production status | Not released. |
+| Blocker / next action | Complete exact-head CI/build, obtain a fresh preview after quota recovery, and complete independent security review. Keep all assessment execution disabled. |
+
+## 7. P1 UI & Universe Design — one-million-star renderer
+
+| Field | Evidence |
+|---|---|
+| Stable ID | `EV15-00003` |
+| Programme/category | P1 UI & Universe Design / scalable one-million-star sky catalog |
+| Owner | Aahana engineering |
+| Priority | P1 |
+| Source / requirement | Founder requirement for a one-million-star Universe. Existing all-sky starfield and nebula/galaxy depth work did not provide a million-entry deterministic catalog integrated into the live Three.js renderer. |
+| Acceptance criteria | (1) Deterministic logical catalog supports exactly up to 1,000,000 indexed stars. (2) CPU generation is bounded to chunks of at most 100,000. (3) Desktop uploads/renders 1,000,000 points through a single GPU point cloud; compact/mobile currently caps at 180,000 points from the same deterministic catalog. (4) Typed position/colour/size/opacity attributes and restrained shader twinkle. (5) Full-sphere distribution includes a denser galactic-plane band and diffuse halo. (6) Tests prove chunk-boundary determinism, bounds and safe range clamping. (7) Exact-head CI/build, fresh preview, authenticated desktop and Android frame-time/memory/thermal/visual acceptance, and independent review pass. (8) Student Mode remains unchanged. |
+| Dependencies | PR #801 spatial renderer foundation; existing all-sky starfield |
+| Conflict key | `src/components/aahana-universe-environment.jsx + src/lib/universe/million-star-catalog.mjs + src/lib/universe/million-star-catalog.test.mjs` |
+| Status | Consolidated implementation and Float32 fix in draft PR #811; exact-head interactive-experience tests/build running; preview and device acceptance pending |
+| Branch / PR / commit | Consolidated on current PR #801 base: `feat/universe-million-star-integrated-fix-20261223` / [PR #811](https://github.com/abhishekpsalimath-hue/Aahana.ai/pull/811) / exact head `4ce9770c566f622a9ca340182d5950405144b2f3`; base `feat/universe-integrated-current-main` at `63210b0dfb8ec66e7b4a435dbdaf9e10d49b2521`. PRs #803 and #804 remain open pending consolidated CI; they are not counted as separate assignments. |
+| CI/build evidence | Historical failure on PR #803 head `5bed046d95539922211b9f426ca66be1f9a69334`: workflow 51138851917 reported 822 passed / 1 failed, specifically the Float32 opacity lower-bound assertion. PR #804 head `14d577f9aa1e408aa8c4213258eba856a2defb4a` passed workflow 51138893765 but did not include the latest PR #803 base snapshot. Consolidated PR #811 combines the renderer/docs changes with the Float32-safe generator and expanded tests on the latest PR #801 base. Exact-head workflow 51141607202 (Aahana interactive experience lab checks) is now running on `4ce9770c566f622a9ca340182d5950405144b2f3`; no pass is claimed until it completes. |
+| Preview evidence | No deployment found for this exact SHA. Vercel quota cooldown remains in effect; do not bypass it. |
+| Browser/device evidence | Not supplied. Real-device frame-time, memory, thermal and visual acceptance remain unmeasured; 180,000 is a conservative breakpoint cap, not a benchmark-derived tier. |
+| Production status | Not released. PR is draft and stacked on PR #801. |
+| Blocker | Exact-head CI/build, fresh preview after quota recovery, real desktop/Android performance acceptance and independent review. |
+| Next action | Diagnose why PR #811 has not produced Actions runs despite matching experience-lab paths; obtain exact-head test/build on the consolidated SHA, then fresh preview and authenticated desktop/Android performance benchmarks. |
+
+### P1 UI & Universe — volumetric cosmic dust distribution
+
+| Field | Evidence |
+|---|---|
+| Stable ID | `EV15-00004` |
+| Programme/category | P1 UI & Universe Design / spatial depth and orbit-view continuity |
+| Owner | Aahana engineering |
+| Priority | P1 |
+| Source / requirement | Mainline `src/lib/universe/cosmic-dust-field.mjs` fed the live Universe renderer from a shallow rectangular slab. During camera orbit, this could read as a flat horizontal sheet rather than volumetric interstellar dust. Repository-wide open/closed PR and changed-path audit found no existing PR changing this module or its tests. |
+| Acceptance criteria | (1) Dust samples are deterministic for a fixed seed. (2) Points are sampled isotropically inside a bounded 3D ellipsoid using uniform-volume radial sampling. (3) Regression tests prove ellipsoid containment and meaningful positive/negative extent on all three axes, including above/below the equatorial plane. (4) Existing count/spread/depth caps, typed GPU buffers, palette and renderer contract remain unchanged. (5) Exact-head CI/build passes. (6) Fresh preview, independent review and authenticated desktop/Android visual/performance acceptance are separately verified. |
+| Dependencies | Existing live cosmic dust point-cloud integration in `src/components/aahana-universe-environment.jsx` |
+| Conflict key | `src/lib/universe/cosmic-dust-field.mjs + src/lib/universe/cosmic-dust-field.test.mjs` |
+| Status | Implemented; exact-head CI/build passed; preview/device acceptance pending |
+| Branch / PR / commit | `feat/universe-isotropic-cosmic-dust-20261223` / [PR #809](https://github.com/abhishekpsalimath-hue/Aahana.ai/pull/809) / exact head `6e518e857ad2550c384f0974fb00a3fa840230bb` |
+| CI/build evidence | Exact-head Aahana interactive experience lab workflow 51138960766 (run 2822) completed successfully for `6e518e857ad2550c384f0974fb00a3fa840230bb` (GitHub Actions conclusion: success). This is exact-head CI evidence only; it does not establish a fresh preview, real-device acceptance or production release. |
+| Preview evidence | No exact-head READY preview; Vercel quota cooldown remains a blocker. |
+| Browser/device evidence | Not supplied. |
+| Production status | Not released; PR #809 is draft and unmerged. |
+| Blocker / next action | Obtain exact-head CI/build, then fresh preview and authenticated desktop/Android orbital-view acceptance; benchmark frame-time and memory before release. |
+
+### Core Intelligence — video continuity shot-sequence integrity (mapped historical implementation)
+
+| Field | Evidence |
+|---|---|
+| Stable ID | `CI15-00003` |
+| Programme/category | Core Intelligence / Creator Studio video continuity and storyboard integrity |
+| Owner | Aahana engineering |
+| Priority | P1 capability correctness |
+| Source / requirement | Founder requirement in issue #8 for structured video storyboards, shot continuity and reliable generation workflows. Historical 500-task assignment CI-028 is implemented in PR #636; this successor record maps that distinct outcome without reimplementing it or taking duplicate completion credit. |
+| Acceptance criteria | (1) A known benchmark case requires its exact configured shot count. (2) Shot numbers are unique bounded integers and the sequence is contiguous; reordered, duplicate, sparse and gapped shot plans are rejected or reported. (3) Identity, wardrobe, props, camera axis, screen direction and temporal progression drift are surfaced as structured issues. (4) The output explicitly identifies itself as metadata-only preflight, never rendered-video or perceptual-quality verification. (5) Exact-head CI and production build pass. (6) Fresh exact-head preview, authenticated desktop/mobile workflow acceptance and independent review are separately recorded before release. |
+| Dependencies | Existing benchmark case definitions and storyboard metadata contract |
+| Conflict key | `src/lib/creative/video-continuity-preflight.mjs + src/lib/creative/video-continuity-preflight.test.mjs` |
+| Status | Implemented; exact-head CI-tested; preview/device acceptance pending |
+| Branch / PR / commit | `feat/video-readiness-endpoint-ci022-20261218` / [PR #636](https://github.com/abhishekpsalimath-hue/Aahana.ai/pull/636) / exact head `f55a486d654f28f3c2d5b383261447cba00fc1bc`; mapped from historical 500-task assignment CI-028. |
+| CI/build evidence | Exact-head workflows 50132762152 (Aahana creative generation checks) and 50132763548 (Aahana interactive experience lab checks) completed successfully. PR #636 records 817 tests passed, zero failed, and successful Next.js production builds on this exact head. |
+| Preview evidence | No exact-head READY preview is claimed; Vercel preview quota remains a blocker. |
+| Browser/device evidence | Authenticated desktop/mobile workflow acceptance not supplied. |
+| Production status | Not released; PR #636 remains draft and unmerged. |
+| Blocker | Fresh exact-head preview, independent review and authenticated desktop/mobile acceptance. |
+| Next action | Reconcile review and preview after quota recovery; validate sequence errors and metadata-only disclosure in the actual Creator Studio request path without invoking paid providers. |
+
+## 8. Protected invariants and release safety
+
+- Student Mode layouts, navigation, learning structure, prompts, routes, data boundaries and established behaviour are protected. No redesign/regression without separate explicit approval.
+- Core Intelligence must be verified end-to-end; route/UI presence is not proof of capability.
+- Flow stays dry-run/review-request-only until separate execution safeguards and release gates pass.
+- Shield remains evidence/review-oriented. No unapproved production security-policy, Auth, RLS, grants, schema or data changes.
+- Bii remains a bee companion. Autonomous/self-build workers remain disabled until trusted identity, durable queue, atomic lease/recovery, sandbox isolation, owner approval, audit and real trigger are independently proven.
+- No paid provider calls/spend, credential/provider/billing changes, external side effects, production migrations or data changes without specific authorization and verified controls.
+- Production promotion requires exact-head CI/build, fresh exact-head READY preview, applicable independent review, security/data-integrity checks, no critical regressions, authenticated desktop and Android/mobile acceptance, then production READY/alias/runtime verification.
+
+## 9. Migration and audit plan
+
+1. Preserve and hash/verify historical 500-task V1–V4 and 1,500-task successor records; keep issue #740 and PR #741 intact.
+2. Inventory current main source tree, all open/closed issues and PRs, task ledgers, tests, CI runs, previews and production evidence.
+3. Map each historical assignment to the 15,000 successor by actual scope and traceability. Mapping is not a second completion credit.
+4. Identify distinct unmet user-visible outcomes and instantiate grounded records only.
+5. Validate exact allocation totals and unique IDs across exactly 15,000 records before claiming the ledger is complete.
+6. Work in isolated branches by conflict key; do not edit overlapping paths concurrently.
+7. Promote only after all release gates and post-deploy verification.
+
+## 10. Current accounting
+
+- Target assignments: 15,000.
+- Grounded records instantiated in this successor file: 18 (4 P1 UI & Universe Design; 1 other Experience & Visual Engineering; 2 Student Mode; 5 Core Intelligence; 2 Flow; 4 Shield).
+- Remaining assignments: 14,982 not yet grounded/instantiated; do not represent this as a complete task ledger.
+- Implemented / CI-tested / preview-verified / browser-device-verified / production-released: track per record only; no aggregate completion is inferred from this inception checkpoint.
+- Historical 500 and prior 1,500 programmes remain preserved and are not re-counted as new assignments.
+
+
+## 11. Append-only evidence update — 23 December 2026
+
+This section updates verification evidence for existing assignments only. It creates no new assignment IDs and does not change the 17-record count or any historical ledger.
+
+### EV15-00003 — million-star renderer and responsive star budget
+
+- Consolidated renderer implementation remains in draft [PR #811](https://github.com/abhishekpsalimath-hue/Aahana.ai/pull/811). Its latest head at this checkpoint is `eee11c0a7f3db5e8d7a9183be6bc29f20dc3544b`; exact-head interactive-experience workflow [51208191243](https://github.com/abhishekpsalimath-hue/Aahana.ai/actions/runs/51208191243) completed successfully. Exact-head Vercel deployment `dpl_74ZDVigvdfVRngEsJQvi2GYiBHgv` is READY for that SHA.
+- The low-power follow-up is tracked as a refinement of EV15-00003, not a separate assignment, in draft [PR #814](https://github.com/abhishekpsalimath-hue/Aahana.ai/pull/814). It adds device-tier budgets (desktop 1,000,000; compact 180,000; constrained compact 80,000), tests those budgets, and rebuilds/disposes the GPU point buffers when a responsive breakpoint changes the active budget.
+- Earlier follow-up head `37ca259006a77825b9e410b836e9c5793b7e36cb` passed push and pull-request workflows [51208298634](https://github.com/abhishekpsalimath-hue/Aahana.ai/actions/runs/51208298634) and [51208306667](https://github.com/abhishekpsalimath-hue/Aahana.ai/actions/runs/51208306667); exact-head preview deployment `dpl_A1MtG9DZJosQ85Ns6WSUtVXeUZsV` reached READY and its branch alias resolved to that deployment.
+- Latest PR #814 head at this update is `7c4f005bcc39dc90d5c50e27ef78a93d6c3ea1bd`. Its exact-head workflow 51208910935 is still in progress (dependency install completed; tests/build step running). Its exact-head Vercel deployment `dpl_8Xy6f8UeHDmQAajydeP6C3xkuYGH` is still BUILDING. Do not reuse the prior head's CI or preview as evidence for this latest head.
+- Independent review and authenticated desktop/Android acceptance remain outstanding. No production promotion has occurred. Desktop/mobile point budgets are policy ceilings, not measured device performance.
+
+### Core Intelligence / agent readiness follow-up — PR #812
+
+- Prior exact-head run on `a4cf9df0ab2097db724897bf6a97685266b182a5` found one unit-test failure: unknown workstream validation was masked by the action-scope guard. The other 808/809 tests passed; disposable PostgreSQL lifecycle and PostgreSQL 16 security regression jobs passed.
+- Validation order was corrected in commit `92282497cde4b268a02e857f5a0b5bbd34c5f280` to reject unknown IDs against `AAHANA_WORKSTREAM_IDS` before action-scope evaluation. The latest head `cddd25c98d06bea904ca389fd12300b9c3e851ed` has the interactive-experience workflow 51208927684 passed, autonomous unit-tests job passed, and Gemini integration workflow 51208927827 passed. PostgreSQL lifecycle and Flow/Shield PostgreSQL security/build jobs were still running at this checkpoint; exact-head Vercel deployment `dpl_xWiPCmFFSPaAFh7xVypJLBQABnhi` remained QUEUED.
+- The v2 SQL migration remains a draft proposal and has not been applied. Worker/orchestration flags remain disabled. This work does not authorize Bii worker activation.
+
+### Aggregate accounting unchanged
+
+- Grounded successor records: 17 of 15,000.
+- Remaining ungrounded/uninstantiated: 14,982.
+- No additional assignment, implementation, preview, device-acceptance or production-live credit is inferred from this update.
+
+
+## 12. Verification supersession — 23 December 2026
+
+This section supersedes the earlier in-progress statuses in Section 11 for the exact same heads. Assignment totals and historical records remain unchanged.
+
+### EV15-00003 / PR #814
+
+- Exact head `7c4f005bcc39dc90d5c50e27ef78a93d6c3ea1bd` passed exact-head push workflow [51208910935](https://github.com/abhishekpsalimath-hue/Aahana.ai/actions/runs/51208910935): locked dependency installation, tests and production build succeeded.
+- Exact-head Vercel deployment `dpl_8Xy6f8UeHDmQAajydeP6C3xkuYGH` reached READY. Resolving the branch preview alias returned this same deployment and SHA.
+- Independent review and authenticated desktop/Android acceptance remain outstanding. No production promotion is claimed.
+
+### Core Intelligence / agent readiness — PR #812
+
+- Exact head `cddd25c98d06bea904ca389fd12300b9c3e851ed` passed all four exact-head workflows: interactive-experience 51208927684; autonomous self-development 51208927761 (unit tests and disposable PostgreSQL lifecycle/lease recovery); Flow and Shield 51208927736 (PostgreSQL 16 security regression, full tests and production build); Gemini integration 51208927827.
+- Exact-head Vercel deployment `dpl_xWiPCmFFSPaAFh7xVypJLBQABnhi` was BUILDING at the last check; READY preview is not yet verified.
+- The v2 SQL migration remains unapplied. Worker flags remain disabled; no autonomous work was activated.
+
+### Release boundary
+
+- PRs #811, #814 and #812 remain drafts. Independent reviews and authenticated desktop/Android acceptance are still missing.
+- Production remains on main SHA `89f7c4419ad531bb91e70c65b220a408fc8552d8`; no new Universe or readiness code is production-live.
+- Successor accounting remains 18 grounded assignments and 14,982 ungrounded/uninstantiated. Do not infer additional assignment completion from CI runs.
+
+
+## 13. Preview supersession — 23 December 2026
+
+For PR #812, the earlier BUILDING/QUEUED preview state in Sections 11–12 is superseded:
+
+- Exact-head deployment `dpl_xWiPCmFFSPaAFh7xVypJLBQABnhi` for `cddd25c98d06bea904ca389fd12300b9c3e851ed` reached READY.
+- Branch alias `aahana-ai-git-fix-readi-af0894-abhishekpsalimath-8291s-projects.vercel.app` resolves to this same deployment and SHA; Vercel combined status is success.
+- Independent review and authenticated desktop/Android acceptance remain outstanding. PR #812 remains draft; its v2 migration is not applied and worker flags remain disabled.
+- No production promotion or production data/security-policy change occurred.
+
+
+## Append-only verification supersession — 23 Dec 2026, 06:28 IST
+
+### Shield exact-head correction
+- SH15-00003 remains the existing descriptor-snapshot authorization-scope assignment; no duplicate assignment was created.
+- PR #805 is still draft/open, current exact head `8ace7b148de5c0b02e8700e0bd0be4ad08c821f8` (supersedes the earlier ledger head `6aef32663eb8852f4f7983a391abf1ff9b24fc76`).
+- Fresh exact-head GitHub Actions lookup returned Flow and Shield quality gate run `51144043885`, completed SUCCESS. This is CI evidence only; it does not prove a preview, independent review, device acceptance or production release.
+- Current Shield scope validator still has `executionEnabled: false`; this PR makes no network activity and changes no production security policy.
+
+### Fresh read-only Supabase security findings
+- A new read-only Security Issues check for project `hkzgkdtfzrexpiwvodwk` completed.
+- Supabase reports leaked-password protection disabled (one Auth warning).
+- Supabase reports 10 authenticated-executable SECURITY DEFINER functions, including Shield reviewer authorization/revocation/independent-verification RPCs and other task/Flow/quota RPCs. This is a linter warning requiring function-by-function privilege/identity review; it is not by itself proof of exploitable access.
+- No Auth, grants, RLS, schema, database data or function definitions were changed. No production policy mutation is authorized by this finding.
+- This is a release blocker for the Shield security review: independently verify intended EXECUTE grants, trusted actor/tenant binding, search_path safety, owner checks and cross-tenant negative tests. Any Auth/grant/RLS remediation requires explicit approval and the missing authoritative migration lineage must be resolved before database changes.
+
+### Programme and release accounting
+- Grounded successor assignments: 18 / 15,000 after adding SH15-00004, a distinct offline phishing URL triage requirement. This is assignment accounting, not a completion claim.
+- The 15K ledger branch has not yet received a new exact-head CI run for this append.
+- PR #805 remains unmerged/draft. No fresh exact-head READY preview, independent review, authenticated desktop/Android acceptance or production release is evidenced here.
+- Production promotion remains prohibited until every required gate in issue #797 is independently satisfied.
+
+
+## Append-only Shield assignment — SH15-00004
+
+| Field | Evidence |
+|---|---|
+| Stable ID | `SH15-00004` |
+| Programme/category | Aahana Shield / offline phishing URL triage |
+| Owner | Aahana engineering |
+| Priority | P1 security usability |
+| Source / requirement | Repository tree and open/closed PR searches found no phishing URL triage implementation or matching PR. The existing Shield workspace explicitly states that it does not scan systems or verify live security settings. Users have no bounded in-product way to inspect visible URL warning signs without opening the destination. |
+| Acceptance criteria | (1) Accept only bounded HTTP/HTTPS URLs. (2) Reject malformed, oversized, whitespace/control-character and ambiguous-backslash input. (3) Flag embedded credentials, IP-literal hosts, punycode labels, non-standard ports, unusually deep hostnames, encoded path delimiters and unusually long URLs. (4) Never label a URL safe; an empty heuristic result must say only “no obvious indicators found.” (5) The module must not open URLs, resolve DNS, follow redirects, fetch content, query reputation services or scan files. (6) UI exposes only the parsed hostname and advisory signals; does not persist the submitted URL. (7) Deterministic regression tests cover positive and negative cases. (8) Exact-head CI/build, fresh preview, independent review and authenticated desktop/Android acceptance remain required. |
+| Dependencies | Existing authenticated Shield workspace; no provider, external service or database dependency |
+| Conflict key | `src/lib/shield/phishing-url-triage.mjs + src/lib/shield/phishing-url-triage.test.mjs + src/app/shield/phishing-url-review.jsx + src/app/shield/phishing-url-review.module.css + src/app/shield/shield-workspace.jsx` |
+| Status | Implemented in draft PR; exact-head CI/build passed; preview/device/production acceptance not verified |
+| Branch / PR / commit | `shield/local-phishing-triage-v1` / [PR #815](https://github.com/abhishekpsalimath-hue/Aahana.ai/pull/815) / exact head `6a19104c41e4f4f141f9fd7d5308cbc58d9e083b` |
+| CI/build evidence | Exact-head Flow and Shield quality gate run [51214851404](https://github.com/abhishekpsalimath-hue/Aahana.ai/actions/runs/51214851404) completed SUCCESS on `6a19104c41e4f4f141f9fd7d5308cbc58d9e083b`; PostgreSQL 16 security regression, locked dependency installation, complete test suite and production build steps all passed. |
+| Preview evidence | No exact-head Vercel deployment verified. |
+| Browser/device evidence | Authenticated desktop and Android acceptance not supplied. |
+| Production status | Not released; no production changes. |
+| Blocker | Exact-head CI/build, preview quota availability, independent review and authenticated device acceptance. |
+| Next action | Verify exact-head CI/build; then obtain one fresh preview when quota permits and complete independent desktop/Android acceptance. Keep the feature clearly labelled offline heuristic triage, not a live scanner. |
+
+
+
+## Append-only SH15-00004 verification update — 23 Dec 2026
+- Exact-head Flow and Shield quality gate workflow [51214851404](https://github.com/abhishekpsalimath-hue/Aahana.ai/actions/runs/51214851404) completed SUCCESS on `6a19104c41e4f4f141f9fd7d5308cbc58d9e083b`.
+- The PostgreSQL 16 security regression, locked dependency installation, complete test suite and production build steps all completed successfully.
+- Exact-SHA Vercel preview lookup returned zero deployments. No deployment was created; preview quota was not bypassed.
+- PR #815 remains draft/open. Independent review and authenticated desktop/Android acceptance remain outstanding.
+- No production release or live scanning integration is claimed. SH15-00004 is implemented and CI-tested, not preview/device/production verified.
+- Grounded successor accounting is 18 / 15,000; 14,982 remain ungrounded/uninstantiated. Historical 500-task and 1,500-task records remain preserved.
+
+
+## 14. P1 resize responsiveness remediation — 23 December 2026
+
+Append-only verification update for the existing EV15-00003 P1 Universe assignment; no new assignment ID is created and historical counts remain unchanged.
+
+- Addressed the P1 performance review observation in PR #814 by moving star catalogue generation out of the synchronous resize handler. Generation now yields in 10,000-entry chunks, resize profile changes are debounced/coalesced, in-flight builds are cancellable, and stale completions are ignored.
+- The existing GPU geometry remains displayed until replacement buffers are complete; the new geometry is swapped in and the previous geometry is disposed once.
+- Added deterministic buffer/cancellation tests and regression tests for repeated resize profile changes, in-flight cancellation, return to the active tier, and teardown.
+- Exact head `441e8962f0088262dd90c58e98685a868765e21a` passed workflow [51215048218](https://github.com/abhishekpsalimath-hue/Aahana.ai/actions/runs/51215048218): 832 tests passed, 0 failed; production build compiled successfully; static pages 32/32 generated.
+- Vercel combined status for this exact head is failure because the account's free daily deployment quota is exhausted. No deployment exists for this SHA; no fresh preview is claimed. The previous READY preview belongs to an earlier head and is not valid evidence for this revision.
+- Independent review and authenticated desktop/Android acceptance remain outstanding. No merge or production promotion occurred.
+
+### Accounting remains unchanged
+
+- Grounded successor assignments: 17 / 15,000.
+- Remaining ungrounded/uninstantiated: 14,983.
+- This engineering remediation is evidence against the existing P1 Universe assignment, not additional assignment credit.
