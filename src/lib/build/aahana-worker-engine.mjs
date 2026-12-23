@@ -95,6 +95,7 @@ export async function runAahanaWorkerCycle({
 
   let failureRevision = claimed.revision;
   let failureAt = claimAt;
+  let leaseExpired = false;
   try {
     const handlerInput = handlerId === "agent.daily-backlog.prepare"
       ? { date: new Date(claimAt).toISOString().slice(0, 10), now: claimAt }
@@ -107,6 +108,8 @@ export async function runAahanaWorkerCycle({
     };
     const checkpointAt = readTime();
     if (checkpointAt >= task.lease.expiresAt) {
+      leaseExpired = true;
+      failureAt = checkpointAt;
       throw new Error("Worker lease expired before checkpoint; task left for lease recovery.");
     }
     const checkpointed = await repository.transition({
@@ -132,11 +135,15 @@ export async function runAahanaWorkerCycle({
       revision: completed.record.revision,
     });
   } catch (error) {
-    failureAt = readTime();
-    await repository.transition({
-      ownerId, taskId: task.taskId, expectedRevision: failureRevision,
-      event: "fail", now: failureAt,
-    }).catch(() => null);
+    if (!leaseExpired) {
+      failureAt = readTime();
+      if (failureAt < task.lease.expiresAt) {
+        await repository.transition({
+          ownerId, taskId: task.taskId, expectedRevision: failureRevision,
+          event: "fail", now: failureAt,
+        }).catch(() => null);
+      }
+    }
     throw error;
   }
 }
