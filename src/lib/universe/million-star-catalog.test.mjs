@@ -122,61 +122,47 @@ test("preserves full-sky coverage while concentrating more stars near the galact
 });
 
 
-test("stratified mobile samples span the virtual catalog and retain all-sky coverage", () => {
+
+test("stratified compact samples span the virtual catalog with full-sky coverage", () => {
   const totalCount = 1_000_000;
-  const indexStride = 13;
+  const sampleCount = 80_000;
   const chunk = createUniverseStarCatalogChunk({
-    start: 0,
-    count: 80_000,
-    totalCount,
-    indexStride,
-    radius: 92,
-    seed: 20261222,
+    start: 0, count: sampleCount, totalCount, sampleCount,
+    radius: 92, seed: 20261222,
   });
-  assert.equal(chunk.count, 76_924);
-  assert.equal(chunk.indexStride, indexStride);
+  assert.equal(chunk.count, sampleCount);
+  assert.equal(chunk.sampleCount, sampleCount);
   let planeStars = 0;
   let north = 0;
   let south = 0;
   const octants = new Set();
   for (let index = 0; index < chunk.count; index += 1) {
     const offset = index * 3;
-    const x = chunk.positions[offset];
-    const y = chunk.positions[offset + 1];
-    const z = chunk.positions[offset + 2];
+    const x = chunk.positions[offset], y = chunk.positions[offset + 1], z = chunk.positions[offset + 2];
     const latitude = Math.asin(y / Math.hypot(x, y, z));
     if (Math.abs(latitude) < 0.2) planeStars += 1;
     if (latitude > 1) north += 1;
     if (latitude < -1) south += 1;
     octants.add((x >= 0 ? "x+" : "x-") + (y >= 0 ? "y+" : "y-") + (z >= 0 ? "z+" : "z-"));
   }
-  assert.ok(chunk.start + (chunk.count - 1) * indexStride < totalCount);
-  assert.ok(chunk.start + (chunk.count - 1) * indexStride > 990_000, "sample must reach the far end of the catalog");
+  const lastCatalogIndex = Math.floor((sampleCount - 1) * totalCount / sampleCount);
+  assert.ok(lastCatalogIndex > 990_000 && lastCatalogIndex < totalCount);
   assert.ok(planeStars / chunk.count > 0.22);
   assert.ok(north > 0 && south > 0);
   assert.equal(octants.size, 8);
 });
 
-
-test("supports the medium mobile tier without leaving holes in its output buffer", () => {
-  const totalCount = 1_000_000;
-  const targetCount = 180_000;
-  const stride = Math.floor(totalCount / targetCount);
-  let generated = 0;
-  let lastCatalogIndex = -1;
-  for (let outputStart = 0; outputStart < targetCount; outputStart += 100_000) {
+test("samples the medium compact tier across the complete virtual catalog", () => {
+  const totalCount = 1_000_000, sampleCount = 180_000;
+  let generated = 0, lastCatalogIndex = -1;
+  for (let outputStart = 0; outputStart < sampleCount; outputStart += 100_000) {
     const chunk = createUniverseStarCatalogChunk({
-      start: outputStart * stride,
-      count: Math.min(100_000, targetCount - outputStart),
-      totalCount,
-      indexStride: stride,
-      seed: 20261222,
+      start: outputStart, count: Math.min(100_000, sampleCount - outputStart),
+      totalCount, sampleCount, seed: 20261222,
     });
     generated += chunk.count;
-    lastCatalogIndex = chunk.start + (chunk.count - 1) * chunk.indexStride;
+    lastCatalogIndex = Math.floor((outputStart + chunk.count - 1) * totalCount / sampleCount);
   }
-  assert.equal(stride, 5);
-  assert.equal(generated, targetCount);
-  assert.ok(lastCatalogIndex < totalCount);
-  assert.ok(lastCatalogIndex > 990_000);
+  assert.equal(generated, sampleCount);
+  assert.ok(lastCatalogIndex > 990_000 && lastCatalogIndex < totalCount);
 });
