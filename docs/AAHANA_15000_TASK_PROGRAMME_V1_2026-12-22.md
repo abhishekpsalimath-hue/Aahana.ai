@@ -13,11 +13,11 @@
 | Student Mode | 30% | 4,500 | 2 |
 | Core Intelligence | 35% | 5,250 | 5 |
 | Aahana Flow | 10% | 1,500 | 2 |
-| Aahana Shield | 15% | 2,250 | 4 |
+| Aahana Shield | 15% | 2,250 | 5 |
 | Experience & Visual Engineering — total | 10% | 1,500 | 5 |
 | P1: UI & Universe Design (dedicated) | 5% of total | 750 | 4 |
 | Other Experience & Visual Engineering | 5% of total | 750 | 1 |
-| **Total** | **100%** | **15,000** | **18** |
+| **Total** | **100%** | **15,000** | **19** |
 
 Targets are exact allocation requirements, not assignment records. Do not use placeholders, ranges, reserved IDs, estimates or capacity rows to inflate the instantiated count.
 
@@ -628,3 +628,8 @@ This append supersedes the earlier SH15-00003 head and preview state; it is a re
 - PR #805 remains draft/unmerged. Independent review, authenticated desktop/Android acceptance and production runtime verification remain outstanding. No production promotion or database/Auth/RLS/grant change occurred.
 
 Aggregate remains **19 grounded / 15,000**; **14,981** remain ungrounded/uninstantiated. SH15-00003 is implemented, CI-tested and preview-verified only; it is not device-accepted or production-released.
+
+
+## Canonical allocation reconciliation — 23 Dec 2026
+
+This append reconciles the opening allocation table with the latest grounded record SH15-00005 and supersedes stale interim totals elsewhere in the historical append trail. The authoritative current breakdown is: Student Mode **2**, Core Intelligence **5**, Aahana Flow **2**, Aahana Shield **5**, P1 UI & Universe Design **4**, other Experience & Visual Engineering **1**; total **19 grounded / 15,000**. Remaining ungrounded/uninstantiated: **14,981**. This is assignment accounting only; it does not imply that all 19 records are implemented, preview-verified, device-accepted or production-released. Historical checkpoints are retained as history and must not be read as current totals.
