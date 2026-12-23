@@ -1,0 +1,21 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { readFile } from "node:fs/promises";
+
+const css = await readFile(new URL("../../app/globals.css", import.meta.url), "utf8");
+
+test("assistant composer reserves a real three-line textarea on desktop and mobile", () => {
+  const desktop = css.match(/\.composer textarea\s*\{([^}]+)\}/);
+  assert.ok(desktop, "desktop composer textarea rule exists");
+  assert.match(desktop[1], /height:\s*84px/);
+  assert.match(desktop[1], /min-height:\s*84px/);
+  assert.match(desktop[1], /max-height:\s*84px/);
+  assert.match(desktop[1], /line-height:\s*1\.55/);
+  assert.match(desktop[1], /padding:\s*4px 2px 8px/);
+
+  const mobile = css.match(/@media\s*\(max-width:\s*640px\)\s*\{[\s\S]*?\.composer textarea\s*\{([^}]+)\}/);
+  assert.ok(mobile, "mobile composer textarea rule exists");
+  assert.match(mobile[1], /height:\s*84px/);
+  assert.match(mobile[1], /min-height:\s*84px/);
+  assert.match(mobile[1], /max-height:\s*84px/);
+});
