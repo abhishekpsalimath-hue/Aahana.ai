@@ -866,3 +866,30 @@ No CI result, queued deployment, or previous-head preview is credited as latest-
 - Current category breakdown: Student Mode **2**, Core Intelligence **5**, Aahana Flow **2**, Aahana Shield **7**, P1 UI & Universe Design **4**, other Experience & Visual Engineering **1**.
 - SH15-00007 is audit/grounding only; it is not implemented, CI-tested, preview-verified, device-accepted or production-released.
 - This does not authorize autonomous write execution; Flow remains dry-run/review-only and Bii worker remains disabled.
+
+
+## SH15-00008 — Shield reviewer RPC privilege regression contract
+
+| Field | Evidence / acceptance |
+|---|---|
+| Stable ID | `SH15-00008` |
+| Programme/category | Aahana Shield / authenticated reviewer authorization and privileged-function boundary |
+| Priority | P1 security regression prevention |
+| Source / requirement | Read-only live catalog inspection confirmed three SECURITY DEFINER reviewer RPCs (`authorize_shield_reviewer`, `revoke_shield_reviewer`, `record_shield_independent_verification`) with empty `search_path`, EXECUTE denied to `anon`, and EXECUTE granted to `authenticated` and `service_role`. Existing migration source explicitly expresses these controls, but the static regression suite did not assert the function-level search-path and EXECUTE-grant contract. |
+| Acceptance criteria | (1) Regression test covers all three exact function signatures. (2) Each definition must pin an empty `search_path`. (3) Migration must revoke PUBLIC and anon EXECUTE. (4) Migration must grant EXECUTE only to intended authenticated/service_role principals. (5) Exact-head full test/build, preview, independent review and authenticated desktop/Android checks remain separate gates. (6) This test does not substitute for live catalog ACL verification. |
+| Conflict key | `supabase/migrations/20261205203203_shield_independent_reviewer_authorization.sql + src/lib/shield/independent-reviewer-security.test.mjs` |
+| Branch / PR / commit | `shield/reviewer-rpc-privilege-regression-v1` / [PR #818](https://github.com/abhishekpsalimath-hue/Aahana.ai/pull/818) / exact head `6c403c22e99651fe4fc5af802c619c5f7e23b5b9` |
+| Status | Test-only implementation in draft PR; exact-head CI pending. No production migration, grant, RLS, Auth, schema or data change. |
+| CI/build evidence | Pending exact-head Flow and Shield workflow. |
+| Preview evidence | Not yet verified; Vercel preview rate-limit status remains a release blocker. |
+| Browser/device evidence | Authenticated desktop and Android acceptance not performed. |
+| Production status | Not released; no production change made. |
+| Blocker | Exact-head CI/build, preview, independent review and authenticated desktop/Android acceptance. |
+| Next action | Verify exact-head CI; keep draft and test-only. |
+
+### Aggregate accounting after SH15-00008
+
+- Grounded successor assignments: **22 / 15,000**.
+- Remaining ungrounded/uninstantiated: **14,978**.
+- Category breakdown: Student Mode **2**, Core Intelligence **5**, Flow **2**, Shield **8**, P1 UI & Universe Design **4**, other Experience **1**.
+- SH15-00008 is implemented in a draft test-only PR but is not CI-tested, preview-verified, device-accepted or production-released until those separate gates pass.
