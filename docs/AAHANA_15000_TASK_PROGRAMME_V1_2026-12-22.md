@@ -696,3 +696,14 @@ No assignment count is added for these refinements. Do not count CI success as p
 - Latest branch/PR #815 head: `9b9d1ac65f9daf67d561d545694a1140aed3fae6`.
 - Local/reserved-host detection now normalizes a terminal DNS root dot before checking local-only/reserved suffixes; tests include `localhost.` and `printer.local.`.
 - CI/preview status remains blocked by the already-recorded Vercel deployment-rate-limit status on the preceding head; no latest-head workflow or preview is yet verified. The prior successful CI evidence remains only for `5df095c02f5be569e5c93701ef1632398ea54d03`.
+
+
+## Append-only Shield privileged-function review — 23 Dec 2026
+- Read-only Supabase security findings list 10 authenticated-executable SECURITY DEFINER functions in the exposed public schema.
+- Fetched definitions for all 10. Each inspected definition has `SET search_path TO ''`, derives the actor from `auth.uid()`, and rejects a null authenticated identity. No anon EXECUTE privilege was returned for these functions.
+- The three Shield functions inspected:
+  - `authorize_shield_reviewer`: requires assessment ownership by `auth.uid()`, rejects self-review, checks archived/expiry state, and creates a scoped reviewer grant.
+  - `revoke_shield_reviewer`: revokes only a grant matching assessment, owner `auth.uid()`, reviewer and active state.
+  - `record_shield_independent_verification`: requires a live, unexpired, non-archived assessment and active reviewer grant, locks assessment/grant/review rows, rejects self-verification, writes the verified state and immutable verification event.
+- This source/privilege review did not identify an obvious unauthenticated execution path in these three Shield RPCs. The Supabase linter warning remains because authenticated users can execute SECURITY DEFINER functions; it is not itself proof of exploitability. Two-account cross-tenant runtime acceptance is still missing.
+- No production grant, RLS, function, Auth, schema or data changes were made.
