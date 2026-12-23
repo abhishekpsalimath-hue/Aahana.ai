@@ -17,6 +17,7 @@ on:
       - fix/build-workspace-size-preflight
       - fix/build-preview-oidc-runtime-detection
       - integration/creative-continuity-mainline
+      - fix/universe-low-power-star-budget-20261223
       - integration/universe-starfield-motion-reduced-motion-20261211
       - fix/core-knowledge-intelligence-mainline
     paths:
@@ -35,6 +36,8 @@ on:
       - "src/app/astronaut-companion.jsx"
       - "src/lib/ui/**"
       - "src/components/universe-scene.jsx"
+      - "src/components/aahana-universe-environment.jsx"
+      - "src/lib/universe/**"
       - "src/components/aahana-universe-environment.jsx"
       - "src/app/globals.css"
       - "src/lib/build/**"
