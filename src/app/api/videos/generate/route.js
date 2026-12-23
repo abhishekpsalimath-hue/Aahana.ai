@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { createClient } from "@/lib/supabase/server";
 import { parseVideoGenerationInput, validateVideoReferenceImage, hasCompletedVideoProviderResult, parseTrustedVideoArtifactUrl } from "@/lib/creative/video-generation.mjs";
-import { resolveVideoProvider, validateVideoProviderRequest } from "@/lib/creative/video-provider-registry.mjs";
+import { resolveVideoProvider, validateVideoProviderRequest, describeVideoStoryboardExecution } from "@/lib/creative/video-provider-registry.mjs";
 import { getVideoGenerationReadiness } from "@/lib/creative/video-generation-readiness.mjs";
 import { readBoundedRequestBody, readBoundedResponseJson } from "@/lib/http/bounded-request-body.mjs";
 import { reserveDailyAiRequest } from "@/lib/chat/ai-request-quota.mjs";
@@ -211,6 +211,7 @@ export async function POST(request) {
       aspectRatio: input.aspectRatio,
       resolution: input.resolution,
       mode: imageFile ? "image-to-video" : "text-to-video",
+      ...(input.storyboard ? { storyboardExecution: describeVideoStoryboardExecution(provider, input.storyboard) } : {}),
     }, { headers: { "Cache-Control": "private, no-store" } });
   } catch (error) {
     if (request.signal.aborted || error?.name === "AbortError") {
