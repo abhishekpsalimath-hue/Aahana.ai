@@ -53,7 +53,8 @@ export function analyzePhishingUrl(input) {
   if (parsed.username || parsed.password) {
     signals.push(signal("embedded-credentials", "Credentials embedded in URL", "The authority section contains a username or password. This can disguise the actual destination."));
   }
-  if (host === "localhost" || host.endsWith(".localhost") || host.endsWith(".local") || host.endsWith(".internal") || host.endsWith(".test") || host.endsWith(".invalid")) {
+  const hostnameWithoutRootDot = host.endsWith(".") ? host.slice(0, -1) : host;
+  if (hostnameWithoutRootDot === "localhost" || hostnameWithoutRootDot.endsWith(".localhost") || hostnameWithoutRootDot.endsWith(".local") || hostnameWithoutRootDot.endsWith(".internal") || hostnameWithoutRootDot.endsWith(".test") || hostnameWithoutRootDot.endsWith(".invalid")) {
     signals.push(signal("non-public-hostname", "Local or reserved hostname", "This hostname uses a local-only or reserved suffix and may not identify a public website. Verify the destination through a trusted channel."));
   }
   if (isIpLiteral(host)) {
