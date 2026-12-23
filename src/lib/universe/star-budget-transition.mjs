@@ -5,12 +5,13 @@ export function createDebouncedStarBudgetTransition({
   cancelSchedule = (handle) => clearTimeout(handle),
   build,
   onReady,
+  onError = () => {},
 }) {
   if (!Number.isInteger(initialTarget) || initialTarget < 0) {
     throw new RangeError("Initial star budget must be a non-negative integer.");
   }
-  if (typeof build !== "function" || typeof onReady !== "function") {
-    throw new TypeError("Star budget build and ready callbacks are required.");
+  if (typeof build !== "function" || typeof onReady !== "function" || typeof onError !== "function") {
+    throw new TypeError("Star budget build, ready, and error callbacks are required.");
   }
 
   let activeTarget = initialTarget;
@@ -41,12 +42,31 @@ export function createDebouncedStarBudgetTransition({
     debounceHandle = schedule(() => {
       debounceHandle = null;
       if (disposed || currentGeneration !== generation) return;
-      cancelActiveBuild = build(target, (value) => {
+
+      let completedSynchronously = false;
+      try {
+        const cancelBuild = build(target, (value) => {
+          if (disposed || currentGeneration !== generation) return;
+          activeTarget = target;
+          cancelActiveBuild = null;
+          completedSynchronously = true;
+          onReady(value, target);
+        });
+
+        // A test adapter or cache may complete synchronously. Do not retain a
+        // stale disposer after its completion callback has already run.
+        if (typeof cancelBuild === "function") {
+          if (completedSynchronously || disposed || currentGeneration !== generation) {
+            cancelBuild();
+          } else {
+            cancelActiveBuild = cancelBuild;
+          }
+        }
+      } catch (error) {
         if (disposed || currentGeneration !== generation) return;
-        activeTarget = target;
         cancelActiveBuild = null;
-        onReady(value, target);
-      });
+        onError(error, target);
+      }
     }, delayMs);
   };
 
