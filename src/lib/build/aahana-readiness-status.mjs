@@ -38,7 +38,8 @@ export function buildAahanaReadinessStatus(env = process.env) {
   if (!workerEnabled) blockers.push("worker-feature-flag-disabled");
   blockers.push(
     "scheduled-worker-trigger-not-configured",
-    "workstream-execution-handlers-incomplete"
+    "workstream-execution-handlers-incomplete",
+    "owner-decision-verifier-not-configured"
   );
 
   return Object.freeze({
@@ -53,6 +54,7 @@ export function buildAahanaReadinessStatus(env = process.env) {
     }),
     featureFlags: Object.freeze({ orchestrationEnabled, workerEnabled }),
     ownerReviewUiIntegrated: true,
+    ownerDecisionVerifierConfigured: false,
     registeredHandlerIds: Object.freeze(handlerIds),
     workstreams: Object.freeze(workstreams),
     blockers: Object.freeze([...new Set(blockers)]),
