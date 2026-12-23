@@ -11,13 +11,13 @@
 | Programme | Share | Target assignments | Grounded records instantiated in this file |
 |---|---:|---:|---:|
 | Student Mode | 30% | 4,500 | 2 |
-| Core Intelligence | 35% | 5,250 | 5 |
+| Core Intelligence | 35% | 5,250 | 7 |
 | Aahana Flow | 10% | 1,500 | 2 |
-| Aahana Shield | 15% | 2,250 | 6 |
+| Aahana Shield | 15% | 2,250 | 9 |
 | Experience & Visual Engineering — total | 10% | 1,500 | 6 |
 | P1: UI & Universe Design (dedicated) | 5% of total | 750 | 4 |
 | Other Experience & Visual Engineering | 5% of total | 750 | 2 |
-| **Total** | **100%** | **15,000** | **21** |
+| **Total** | **100%** | **15,000** | **26** |
 
 Targets are exact allocation requirements, not assignment records. Do not use placeholders, ranges, reserved IDs, estimates or capacity rows to inflate the instantiated count.
 
@@ -1252,3 +1252,8 @@ This is implementation evidence for the existing SH15-00006 assignment, not a ne
 - Added regression tests for desktop, standard compact, low-power compact and invalid/missing device hints.
 - Exact-head workflow lookup currently returns no run for `d01637c75fdef663e71976d78f07e95cf906c554`; CI/build are **pending**, not passed. No exact-head preview exists due the Vercel free daily deployment limit. The older PR #811 CI/preview evidence does not apply to this head.
 - No real-device frame-time/memory/GC measurement, independent review, authenticated desktop/Android acceptance or production release is claimed. Keep the one-million logical catalog and ensure the renderer's compact-device subset remains deterministic and mobile-safe.
+
+
+## Canonical assignment-count reconciliation — 23 Dec 2026
+
+A re-read of every stable assignment ID in this ledger confirms **26 grounded unique assignments** (not 21, 22, 23 or 24 as stated in older checkpoint notes). Category counts: Student Mode **2**, Core Intelligence **7**, Aahana Flow **2**, Aahana Shield **9**, P1 UI & Universe Design **4**, other Experience & Visual Engineering **2**. Experience total is **6**. Remaining uninstantiated: **14,974**. These are assignment-identity counts only; they do not imply implementation, CI, preview, device acceptance or production release. Older checkpoint counts and category breakdowns above are historical snapshots and are superseded by this reconciliation. No assignment IDs were added or removed by this correction.
