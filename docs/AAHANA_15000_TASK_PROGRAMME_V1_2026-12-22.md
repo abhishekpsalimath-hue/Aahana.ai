@@ -922,3 +922,30 @@ No CI result, queued deployment, or previous-head preview is credited as latest-
 - PR #815 exact-head preview deployment remains READY for SHA `57552e6b7db0307c77d4b4873ce3d7d5faca286f`.
 - A scoped Vercel runtime-log query for that preview returned HTTP 403 Forbidden before results. This is an access failure, not evidence that logs are empty or that the app has no runtime errors.
 - No automatic retry or CLI fallback was available in this session. Preview runtime verification therefore remains outstanding, along with authenticated desktop/Android acceptance and independent review.
+
+
+## Append-only Shield live ACL and runtime checkpoint — 23 Dec 2026, 09:35 IST
+
+### Exact-head CI and preview recheck
+- SH15-00004 / PR #815 exact head `57552e6b7db0307c77d4b4873ce3d7d5faca286f`: Flow and Shield workflow [51238144670](https://github.com/abhishekpsalimath-hue/Aahana.ai/actions/runs/51238144670) remains SUCCESS. Exact-SHA preview `dpl_AGPnNuYCHanMynWcW8CUtSe75aWi` remains READY.
+- SH15-00005 / PR #816 exact head `cea7d0fe476f7971338d74ddc57b9085fd56af13`: Flow and Shield workflow [51215483377](https://github.com/abhishekpsalimath-hue/Aahana.ai/actions/runs/51215483377) remains SUCCESS.
+- SH15-00008 / PR #818 exact head `6c403c22e99651fe4fc5af802c619c5f7e23b5b9`: Flow and Shield workflow [51238351304](https://github.com/abhishekpsalimath-hue/Aahana.ai/actions/runs/51238351304) completed SUCCESS. Exact-SHA Vercel lookup still returns no deployment.
+- No PR was merged and no production promotion occurred.
+
+### Fresh read-only Supabase checks
+- Connected project `hkzgkdtfzrexpiwvodwk` is ACTIVE_HEALTHY. A current Edge Function inventory returned an empty list; no genuine endpoint/malware scanning integration is deployed. Do not claim live scanning.
+- The three Shield reviewer SECURITY DEFINER RPCs (`authorize_shield_reviewer`, `revoke_shield_reviewer`, `record_shield_independent_verification`) all currently pin an empty `search_path`; catalog ACLs list only postgres, authenticated and service_role EXECUTE. PUBLIC/anon are not present in the observed ACL strings.
+- Current Shield RLS policies returned by `pg_policies` are scoped to `authenticated`; owner/reviewer conditions remain visible for assessments/evidence, and reviewer grant/event read policies are identity-scoped.
+- Privilege inspection still reports broad table-level anon CRUD and TRUNCATE grants on `shield_assessments` and `shield_evidence_reviews`, despite the authenticated-only RLS policies. RLS does not govern TRUNCATE. This is a least-privilege hardening concern; this read-only check did not demonstrate a remotely reachable TRUNCATE path or exploit. Do not change production grants without explicit approval and migration-lineage recovery.
+- Migration inventory still ends at the existing 2026-12-08 lineage; no migration was applied. The known migration reconciliation blocker remains.
+
+### Runtime and deployment evidence
+- Vercel returned no runtime-log records for preview deployment `dpl_AGPnNuYCHanMynWcW8CUtSe75aWi` during the sampled 30-minute window ending 2026-12-23 09:35 IST. Production returned no runtime-log records for its sampled 30-minute window either. This means no records were returned in those windows; it is not proof of absence of runtime defects or full health.
+- Latest production deployment remains READY `dpl_8FGic6xG449ArihnXJZrcvuqTjXN` on main SHA `89f7c4419ad531bb91e70c65b220a408fc8552d8`, created 2026-12-18 18:09:40Z. It does not contain the current draft PR heads.
+- Latest Vercel deployment-rate-limit failure on PR #818 was recorded at 2026-12-23 03:31:10Z with a 24-hour retry window. Do not attempt a new deployment before 2026-12-24 03:31:10Z (09:01:10 IST), and then only check whether quota has cleared; no bypass or paid upgrade.
+
+### Accounting and release gates
+- Canonical successor remains **22 / 15,000** grounded unique assignments: Student 2, Core 5, Flow 2, Shield 8, P1 Universe 4, other Experience 1; **14,978** remain ungrounded/uninstantiated. No new assignment was created in this checkpoint.
+- Stage counts remain **20 / 22 implemented**, **18 / 22 exact-head CI/build passed**, **4 / 22 exact-head READY previews**, **0 / 22 authenticated desktop/Android accepted**, **0 / 22 production released**.
+- PRs remain draft. Independent review, authenticated desktop/Android acceptance, runtime verification and production release gates remain open. Historical 500-task and 1,500-task evidence remains preserved.
+- No production Auth, RLS, grant, schema, data, migration, credentials, provider, billing or worker-setting changes were made.
