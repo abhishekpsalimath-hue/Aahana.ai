@@ -20,6 +20,7 @@ on:
       - integration/creative-continuity-mainline
       - integration/universe-starfield-motion-reduced-motion-20261211
       - fix/core-knowledge-intelligence-mainline
+      - feat/universe-million-star-integrated-fix-20261223
     paths:
       - "src/app/experience-lab/**"
       - "src/app/universe-lab/**"
