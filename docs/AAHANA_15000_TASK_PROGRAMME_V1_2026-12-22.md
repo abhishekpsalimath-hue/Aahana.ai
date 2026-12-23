@@ -498,7 +498,7 @@ For PR #812, the earlier BUILDING/QUEUED preview state in Sections 11–12 is su
 | Dependencies | Existing authenticated Shield workspace; no provider, external service or database dependency |
 | Conflict key | `src/lib/shield/phishing-url-triage.mjs + src/lib/shield/phishing-url-triage.test.mjs + src/app/shield/phishing-url-review.jsx + src/app/shield/phishing-url-review.module.css + src/app/shield/shield-workspace.jsx` |
 | Status | Implemented in draft PR; prior head passed exact-head CI/build; latest enhancement awaits CI because Vercel reports deployment rate limit; preview/device/production acceptance not verified |
-| Branch / PR / commit | `shield/local-phishing-triage-v1` / [PR #815](https://github.com/abhishekpsalimath-hue/Aahana.ai/pull/815) / latest exact head `6384dad3073b74d8b1359c73baa452e81e40f125` |
+| Branch / PR / commit | `shield/local-phishing-triage-v1` / [PR #815](https://github.com/abhishekpsalimath-hue/Aahana.ai/pull/815) / latest exact head `9b9d1ac65f9daf67d561d545694a1140aed3fae6` |
 | CI/build evidence | Latest exact-head Flow and Shield quality gate run [51215187222](https://github.com/abhishekpsalimath-hue/Aahana.ai/actions/runs/51215187222) completed SUCCESS on `5df095c02f5be569e5c93701ef1632398ea54d03`; PostgreSQL 16 security regression, locked dependency installation, complete test suite and production build steps all passed. Earlier run 51214851404 passed on the prior head. |
 | Preview evidence | No exact-head Vercel deployment verified. |
 | Browser/device evidence | Authenticated desktop and Android acceptance not supplied. |
@@ -690,3 +690,9 @@ No assignment count is added for these refinements. Do not count CI success as p
 - Current category breakdown: Student Mode **2**, Core Intelligence **5**, Aahana Flow **2**, Aahana Shield **6**, P1 UI & Universe Design **4**, other Experience & Visual Engineering **1**.
 - SH15-00006 is grounded/audited only; it is not implemented, CI-tested, preview-verified, device-accepted or production-released.
 - Historical 500-task V1–V4 and 1,500-task programme records remain preserved.
+
+
+## Append-only SH15-00004 host-normalization refinement
+- Latest branch/PR #815 head: `9b9d1ac65f9daf67d561d545694a1140aed3fae6`.
+- Local/reserved-host detection now normalizes a terminal DNS root dot before checking local-only/reserved suffixes; tests include `localhost.` and `printer.local.`.
+- CI/preview status remains blocked by the already-recorded Vercel deployment-rate-limit status on the preceding head; no latest-head workflow or preview is yet verified. The prior successful CI evidence remains only for `5df095c02f5be569e5c93701ef1632398ea54d03`.
