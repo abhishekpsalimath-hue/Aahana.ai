@@ -47,6 +47,9 @@ export function analyzePhishingUrl(input) {
 
   const host = parsed.hostname.toLowerCase();
   const signals = [];
+  if (parsed.protocol === "http:") {
+    signals.push(signal("unencrypted-http", "Unencrypted HTTP connection", "The connection is not protected by HTTPS, so traffic can be observed or modified in transit."));
+  }
   if (parsed.username || parsed.password) {
     signals.push(signal("embedded-credentials", "Credentials embedded in URL", "The authority section contains a username or password. This can disguise the actual destination."));
   }
@@ -56,8 +59,9 @@ export function analyzePhishingUrl(input) {
   if (host.split(".").some((label) => label.startsWith("xn--"))) {
     signals.push(signal("punycode-host", "Internationalized hostname", "The hostname contains a punycode label. Check for look-alike characters before trusting it."));
   }
-  if (parsed.port && parsed.port !== "80" && parsed.port !== "443") {
-    signals.push(signal("non-standard-port", "Non-standard web port", "The URL uses a port other than the conventional HTTP or HTTPS port."));
+  const expectedPort = parsed.protocol === "https:" ? "443" : "80";
+  if (parsed.port && parsed.port !== expectedPort) {
+    signals.push(signal("non-standard-port", "Non-standard web port", "The URL uses a port other than the conventional port for its scheme."));
   }
   if (host.split(".").filter(Boolean).length > 4) {
     signals.push(signal("deep-subdomain", "Unusually deep hostname", "The hostname has more than four labels; inspect which domain actually controls the destination."));
