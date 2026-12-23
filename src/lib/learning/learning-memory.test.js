@@ -54,6 +54,24 @@ test("rejects stored journeys with invalid counters or incomplete exploration", 
   }
 });
 
+test("rejects non-canonical, impossible, and missing completion timestamps", () => {
+  for (const completedAt of [
+    "yesterday",
+    "2026-02-30T12:00:00.000Z",
+    "2026-12-17",
+    "2026-12-17T04:00:00+00:00",
+    "",
+    null,
+  ]) {
+    const payload = { ...validJourney, completedAt };
+    assert.equal(
+      parseLearningJourney(LEARNING_MEMORY_PREFIX + JSON.stringify(payload)),
+      null,
+      String(completedAt),
+    );
+  }
+});
+
 test("rejects malformed stored journey envelopes", () => {
   assert.equal(parseLearningJourney(null), null);
   assert.equal(parseLearningJourney("{}"), null);
