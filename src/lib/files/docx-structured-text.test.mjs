@@ -61,3 +61,10 @@ test("preserves invalid numeric entities that point to UTF-16 surrogate code poi
     "Before &#xD800; middle &#55296; after",
   );
 });
+
+test("retains null numeric character references instead of emitting a NUL code point", () => {
+  assert.equal(
+    htmlToStructuredDocumentText("<p>Before &#0; middle &#x0; after</p>"),
+    "Before &#0; middle &#x0; after",
+  );
+});
