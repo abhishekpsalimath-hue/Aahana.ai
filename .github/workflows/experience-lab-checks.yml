@@ -17,7 +17,6 @@ on:
       - fix/build-workspace-size-preflight
       - fix/build-preview-oidc-runtime-detection
       - integration/creative-continuity-mainline
-      - fix/universe-low-power-star-budget-20261223
       - integration/universe-starfield-motion-reduced-motion-20261211
       - fix/core-knowledge-intelligence-mainline
     paths:
@@ -36,8 +35,6 @@ on:
       - "src/app/astronaut-companion.jsx"
       - "src/lib/ui/**"
       - "src/components/universe-scene.jsx"
-      - "src/components/aahana-universe-environment.jsx"
-      - "src/lib/universe/**"
       - "src/components/aahana-universe-environment.jsx"
       - "src/app/globals.css"
       - "src/lib/build/**"
@@ -63,6 +60,7 @@ on:
       - feat/creative-director-multimodel-foundation
       - release/assistance-creative-mainline
       - integration/creative-continuity-mainline
+      - fix/universe-low-power-star-budget-20261223
     paths:
       - "src/app/experience-lab/**"
       - "src/app/api/build/**"
@@ -71,6 +69,8 @@ on:
       - "src/app/api/videos/**"
       - "src/app/assistant-workspace.jsx"
       - "src/components/universe-scene.jsx"
+      - "src/components/aahana-universe-environment.jsx"
+      - "src/lib/universe/**"
       - "src/lib/build/**"
       - "src/lib/creative/**"
       - "src/lib/security/**"
