@@ -1084,3 +1084,22 @@ Verification-only checkpoint; no new assignment ID or implementation credit is c
 - Exact-head CI checks re-confirmed for PR #818 head `3dfaf76a3765b508cec54bbcb2765ceae7c99225` (workflow [51243960980](https://github.com/abhishekpsalimath-hue/Aahana.ai/actions/runs/51243960980)) and PR #820 head `a8e1c9c9ef87417a193a84f3062c614dbf84360f` (workflow [51244182877](https://github.com/abhishekpsalimath-hue/Aahana.ai/actions/runs/51244182877)): both completed SUCCESS.
 - Assignment identity count remains **24 / 15,000**; implemented **22 / 24**; exact-head CI/build passed **21 / 24**; exact-head READY previews **5 / 24**; authenticated desktop/Android acceptance **0 / 24**; production released **0 / 24**. Historical 500-task and 1,500-task evidence remains preserved.
 - No production settings, migrations, grants, RLS, Auth, schema, data, credentials, provider configuration, billing or worker flags were changed.
+
+
+## CI15-00007 — truthful storyboard execution mode reporting
+
+| Field | Evidence / acceptance |
+|---|---|
+| Stable ID | `CI15-00007` |
+| Programme/category | Core Intelligence / video generation, storyboard execution transparency |
+| Priority | P1 capability integrity |
+| Owner | Aahana video-generation workstream |
+| Source / requirement | Founder requirement for cinematic multi-shot video generation; current provider registry declares whether a provider natively supports multi-shot execution. PR #822 (`7862522c92f180cfd96590f241dabe71e636128e`) adds a provider-neutral response descriptor so the UI/API does not imply separate rendered clips when the provider only receives one prompt. Ledger and issue #797 reconciliation found no prior matching descriptor assignment. |
+| Measurable acceptance criteria | (1) For storyboards with at least two shots, return requested shot count and execution mode derived only from the selected provider's declared capability. (2) Report `single-generation-prompt-guided` unless native multi-shot support is explicitly true. (3) State that distinct clips and exact edit boundaries are not guaranteed in prompt-guided mode. (4) Return no descriptor for absent or single-shot storyboards. (5) Add tests for prompt-guided and native-capable provider declarations. (6) Validate the response contract in the UI/client and real provider artifacts before claiming native multi-shot quality or separate clips. |
+| Dependencies / conflict key | Video provider capability registry; video generation API response contract; storyboard result presentation. |
+| Status | Implemented in PR #822; exact-head CI pending at append time; preview, independent review, authenticated desktop/Android acceptance and production release pending. |
+| Branch / PR / commit | PR #822, head `7862522c92f180cfd96590f241dabe71e636128e`. |
+| Test/build evidence | Exact-head workflows 51245561419 and 51245561464 were IN_PROGRESS at the latest check; no success claimed. |
+| Preview / device evidence | No exact-head READY preview or authenticated device acceptance recorded. |
+| Production status | Not released. No paid inference, provider configuration, credentials, billing, feature flags or production settings changed. |
+| Blocker / next action | Complete exact-head CI; review client rendering of the descriptor; obtain exact-SHA preview and real artifact/device evidence. Native multi-shot rendering/assembly remains a separate capability and is not implemented by this assignment. |
