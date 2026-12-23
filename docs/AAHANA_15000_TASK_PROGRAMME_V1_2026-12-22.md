@@ -949,3 +949,12 @@ No CI result, queued deployment, or previous-head preview is credited as latest-
 - Stage counts remain **20 / 22 implemented**, **18 / 22 exact-head CI/build passed**, **4 / 22 exact-head READY previews**, **0 / 22 authenticated desktop/Android accepted**, **0 / 22 production released**.
 - PRs remain draft. Independent review, authenticated desktop/Android acceptance, runtime verification and production release gates remain open. Historical 500-task and 1,500-task evidence remains preserved.
 - No production Auth, RLS, grant, schema, data, migration, credentials, provider, billing or worker-setting changes were made.
+
+
+## Append-only Shield CI/preview refresh — 23 Dec 2026
+- SH15-00004 / PR #815 exact head `57552e6b7db0307c77d4b4873ce3d7d5faca286f`: Vercel deployment `dpl_AGPnNuYCHanMynWcW8CUtSe75aWi` is now **READY** and its Git metadata exactly matches this SHA. This is preview deployment evidence only. The preview hostname could not be fetched by the external page inspection tool, so interactive/browser acceptance is not claimed.
+- SH15-00004 exact-head Flow and Shield workflow [51238144670](https://github.com/abhishekpsalimath-hue/Aahana.ai/actions/runs/51238144670) passed all steps, including PostgreSQL 16 security regression, locked dependency install, full test suite and production build.
+- SH15-00008 / PR #818 exact head `6c403c22e99651fe4fc5af802c619c5f7e23b5b9`: Flow and Shield workflow [51238351304](https://github.com/abhishekpsalimath-hue/Aahana.ai/actions/runs/51238351304) completed SUCCESS across all steps, including PostgreSQL 16 security regression, locked dependency install, full test suite and production build. Exact-SHA Vercel deployment lookup returned no deployment.
+- PR #815 changed paths are isolated to the new local URL triage component, stylesheet, workspace mount, analyzer and tests. PR #818 changes only the existing reviewer-security regression test. Both remain draft/open; neither was merged.
+- Updated stage accounting: **22 / 15,000** grounded unique assignments; **14,978** ungrounded/uninstantiated; **20 / 22** implemented artifacts; **19 / 22** exact-head CI/build passed; **5 / 22** exact-head READY previews; **0 / 22** authenticated desktop/Android accepted; **0 / 22** production released.
+- Production deployment remains on the previously recorded main SHA; no current draft PR head is live. No production mutation or deployment-quota bypass occurred.
