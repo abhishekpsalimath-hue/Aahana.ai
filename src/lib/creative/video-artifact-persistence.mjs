@@ -5,13 +5,15 @@ export const MAX_VIDEO_ARTIFACT_BYTES = 100 * 1024 * 1024;
 
 async function cleanupCancelledArtifact(supabase, userId, objectPath, fileId) {
   let cleanupFailed = false;
-  if (fileId) {
-    try {
-      const { error } = await supabase.from("user_files").delete().eq("id", fileId).eq("user_id", userId);
-      cleanupFailed ||= Boolean(error);
-    } catch {
-      cleanupFailed = true;
-    }
+  try {
+    const deletion = supabase.from("user_files").delete();
+    const scopedDeletion = fileId
+      ? deletion.eq("id", fileId).eq("user_id", userId)
+      : deletion.eq("object_path", objectPath).eq("user_id", userId);
+    const { error } = await scopedDeletion;
+    cleanupFailed ||= Boolean(error);
+  } catch {
+    cleanupFailed = true;
   }
   try {
     const { error } = await supabase.storage.from(VIDEO_ARTIFACT_BUCKET).remove([objectPath]);
@@ -135,11 +137,25 @@ export async function persistGeneratedVideoArtifact({
 
   const objectPath = `${userId}/personal/${crypto.randomUUID()}.mp4`;
   if (signal?.aborted) return { ok: false, status: 499, code: "cancelled" };
-  const { error: uploadError } = await supabase.storage.from(VIDEO_ARTIFACT_BUCKET).upload(
-    objectPath,
-    downloaded.bytes,
-    { contentType: "video/mp4", upsert: false },
-  );
+  let uploadError;
+  try {
+    ({ error: uploadError } = await supabase.storage.from(VIDEO_ARTIFACT_BUCKET).upload(
+      objectPath,
+      downloaded.bytes,
+      { contentType: "video/mp4", upsert: false },
+    ));
+  } catch {
+    // A rejected upload promise can have an ambiguous remote outcome. Attempt
+    // owner-scoped compensation before returning a bounded failure.
+    const cleanupFailed = await cleanupCancelledArtifact(supabase, userId, objectPath);
+    return {
+      ok: false,
+      status: signal?.aborted ? 499 : 503,
+      code: signal?.aborted
+        ? (cleanupFailed ? "cancelled-artifact-cleanup-failed" : "cancelled")
+        : (cleanupFailed ? "video-artifact-cleanup-failed" : "private-storage-upload-failed"),
+    };
+  }
   if (uploadError) {
     return { ok: false, status: 503, code: "private-storage-upload-failed" };
   }
