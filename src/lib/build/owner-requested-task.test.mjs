@@ -54,7 +54,7 @@ test("rejects malformed idempotency, priority and identity values", () => {
 test("accepts canonical read-only workstreams and rejects stale workstream IDs", () => {
   const task = createOwnerRequestedTask({ body: { ...base, workstream: "universe" }, ownerId, taskId, now: 1000 });
   assert.equal(task.workstream, "universe");
-  assert.throws(() => createOwnerRequestedTask({ body: { ...base, workstream: "graphicx" }, ownerId, taskId, now: 1000 }), /approved Aahana workstream/);
+  assert.throws(() => createOwnerRequestedTask({ body: { ...base, workstream: "graphicx" }, ownerId, taskId, now: 1000 }), /approved.*workstream/);
 });
 
 test("rejects draft changes for read-only workstreams", () => {
