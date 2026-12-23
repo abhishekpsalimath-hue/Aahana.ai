@@ -1293,3 +1293,32 @@ A re-read of every stable assignment ID in this ledger confirms **26 grounded un
 - **SH15-00009 / PR #820** current exact head `a8e1c9c9ef87417a193a84f3062c614dbf84360f`: Flow/Shield quality gate [51244182877](https://github.com/abhishekpsalimath-hue/Aahana.ai/actions/runs/51244182877) SUCCESS. Read-only SQL audit remains the only live database interaction; no grants/RLS/schema/data changes. Preview/review and migration-lineage resolution pending.
 - All four PRs remain draft/open/unmerged. Exact-head Vercel deployment lookups for PR #821 and #822 returned zero; no preview is claimed. No authenticated desktop/Android acceptance or production release is evidenced for these assignments.
 - These are verification updates to existing CI15-00006, CI15-00007, SH15-00008 and SH15-00009; no new assignment IDs and no assignment-count increment.
+
+
+
+## Exact-head verification reconciliation — 23 Dec 2026, 18:00 IST
+
+This section supersedes the pending-status notes above where the exact commit matches. It records verification only; it does not mark any assignment production-complete.
+
+### EV15-00752 — three-line composer regression
+- PR #817 exact head `f2ba698489f1870f7f930b9b5bc502171b6eb6df`; interactive experience workflow [51266123534](https://github.com/abhishekpsalimath-hue/Aahana.ai/actions/runs/51266123534) completed SUCCESS.
+- Job logs confirm **820 tests passed / 0 failed**, Next.js production build compiled, and 32/32 static pages generated.
+- The desktop and mobile composer textarea rules are set to 84px in the tested CSS. This is source/test evidence, not authenticated visual acceptance on desktop or Android.
+- PR remains draft/open. Preview and production release are not evidenced; Vercel deployment quota remains a blocker.
+
+### P1 Universe — adaptive star-budget integration
+- PR #811 exact head `d01637c75fdef663e71976d78f07e95cf906c554`; interactive experience workflow [51262395578](https://github.com/abhishekpsalimath-hue/Aahana.ai/actions/runs/51262395578) completed SUCCESS.
+- Job logs confirm **825 tests passed / 0 failed**, Next.js production build compiled, and 32/32 static pages generated.
+- The renderer consumes device-profile star budgets (desktop 1,000,000; standard compact 180,000; low-power compact 80,000). These are configured logical draw budgets, not measured frame-rate, memory, thermal or GPU performance results.
+- PR remains draft/open. No fresh exact-head preview, authenticated desktop/Android acceptance or production release is evidenced.
+
+### Shield exact-head gate reconciliation
+- PR #820 exact head `a8e1c9c9ef87417a193a84f3062c614dbf84360f`; Flow and Shield quality gate [51244182877](https://github.com/abhishekpsalimath-hue/Aahana.ai/actions/runs/51244182877) SUCCESS. This verifies the read-only ACL audit code and regression suite; it does not remediate the live anon ACL exposure.
+- PR #818 exact head `3dfaf76a3765b508cec54bbcb2765ceae7c99225`; Flow and Shield quality gate [51243960980](https://github.com/abhishekpsalimath-hue/Aahana.ai/actions/runs/51243960980) SUCCESS. This is a test-only reviewer-RPC privilege regression guard.
+- PR #816 exact head `cea7d0fe476f7971338d74ddc57b9085fd56af13`; Flow and Shield quality gate [51215483377](https://github.com/abhishekpsalimath-hue/Aahana.ai/actions/runs/51215483377) SUCCESS. The API allowlist does not close the direct authenticated Supabase REST write path; database-level enforcement remains blocked by migration-lineage uncertainty.
+- All remain draft/open/unmerged. No production grants, schema, RLS, Auth, data or migration changes were made.
+
+### Release evidence boundary
+- Exact-head CI success is not preview, device acceptance or production release.
+- The 15K programme assignment identity count remains **26 grounded unique assignments**, with **14,974 uninstantiated**. No assignment count increment is made by these verification updates.
+- Production DB work remains blocked until original migration provenance is reconciled. No deployment-quota bypass or unapproved external side effect was attempted.
