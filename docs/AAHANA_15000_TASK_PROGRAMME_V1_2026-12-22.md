@@ -580,3 +580,19 @@ This update supersedes the prior PR #812 exact-head preview status. It does not 
 - Exact-head Flow and Shield quality gate [51215187222](https://github.com/abhishekpsalimath-hue/Aahana.ai/actions/runs/51215187222) completed SUCCESS. PostgreSQL 16 security regression, locked dependency installation, complete test suite and production build steps passed.
 - The latest implementation also flags unencrypted HTTP and validates scheme-specific conventional ports, with corresponding regression coverage.
 - Exact-SHA Vercel preview lookup returned zero deployments. No preview, authenticated desktop/Android acceptance or production release is claimed.
+
+
+## SH15-00005 exact-head verification supersession — 23 Dec 2026
+
+This append supersedes the pending CI/build status in the original SH15-00005 record. Assignment identity, acceptance criteria and aggregate count are unchanged.
+
+- Exact head `cea7d0fe476f7971338d74ddc57b9085fd56af13` passed Flow and Shield quality gate workflow `51215483377`.
+- PostgreSQL 16 regression: PASS.
+- Complete test suite: **808 passed, 0 failed**.
+- Next.js production build: compiled successfully; static pages **32/32** generated.
+- Vercel combined status remains failure due to `api-deployments-free-per-day`; no exact-head preview exists and no quota bypass/manual deployment was attempted.
+- Independent review, authenticated desktop/Android acceptance and production runtime verification remain outstanding.
+- Read-only migration comparison: 42 live applied migrations versus 22 tracked SQL files; 26 live versions have no exact-version file and 6 tracked SQL files do not match a live version. No database constraint migration or production grant/RLS/schema change was applied.
+- Direct authenticated Supabase REST writes can bypass the API-only allowlist. Database-level enforcement remains blocked pending migration-history reconciliation and explicit approval.
+
+Aggregate remains **19 grounded / 15,000**; **14,981** remain ungrounded/uninstantiated. This assignment is implemented and CI-tested only, not preview/device/production verified.
