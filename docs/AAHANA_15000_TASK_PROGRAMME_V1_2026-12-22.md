@@ -13,11 +13,11 @@
 | Student Mode | 30% | 4,500 | 2 |
 | Core Intelligence | 35% | 5,250 | 5 |
 | Aahana Flow | 10% | 1,500 | 2 |
-| Aahana Shield | 15% | 2,250 | 5 |
+| Aahana Shield | 15% | 2,250 | 6 |
 | Experience & Visual Engineering — total | 10% | 1,500 | 5 |
 | P1: UI & Universe Design (dedicated) | 5% of total | 750 | 4 |
 | Other Experience & Visual Engineering | 5% of total | 750 | 1 |
-| **Total** | **100%** | **15,000** | **19** |
+| **Total** | **100%** | **15,000** | **20** |
 
 Targets are exact allocation requirements, not assignment records. Do not use placeholders, ranges, reserved IDs, estimates or capacity rows to inflate the instantiated count.
 
@@ -92,10 +92,10 @@ Statuses are separate evidence stages: proposed, assigned, implemented, CI-teste
 | Acceptance criteria | (1) Add two restrained shader-driven photon rings around the existing event horizon. (2) Animate fine luminous structure without introducing a new provider dependency. (3) Use a bounded profile with reduced segment counts/intensity for compact devices. (4) Unit tests cover desktop/compact profiles, radius bounds, finite values and immutability. (5) Exact-head full tests and production build pass. (6) Fresh preview SHA matches tested head. (7) Authenticated desktop and Android/mobile visual QA confirms ring visibility, scene readability, reduced-motion behaviour and acceptable frame performance. (8) Student Mode remains unchanged. |
 | Dependencies | EV15-00001 / PR #801 spatial Universe integration |
 | Conflict key | `src/components/aahana-universe-environment.jsx + src/lib/universe/black-hole-lensing-profile.mjs` |
-| Status | Implemented; exact-head CI queued via stacked PR #807; preview/device acceptance pending |
+| Status | Implemented; exact-head CI pending; preview/device acceptance pending |
 | Branch / PR / commit | `feat/universe-photon-ring-lensing-20261222` / [PR #802](https://github.com/abhishekpsalimath-hue/Aahana.ai/pull/802) / exact head `7b465155e079f4a43d98ddc7ea60c81f57bbd43e` |
-| CI/build evidence | Awaiting workflows for this exact head; do not reuse PR #801 workflow results. |
-| Preview evidence | Not available; preview must match the exact PR #802 head. |
+| CI/build evidence | No exact-head Actions run returned for PR #802 head `7b465155e079f4a43d98ddc7ea60c81f57bbd43e`. PR #807 is an unrelated Student Mode CI-path branch and is not evidence for this Universe task. Do not reuse PR #801 workflow results. |
+| Preview evidence | No exact-head deployment; PR #802 commit status reports Vercel deployment rate limit (status 2026-12-22T17:52:23Z). The latest project rate-limit handoff says no deployment attempt before 2026-12-24 06:44 IST. |
 | Browser/device evidence | Pending authenticated desktop and Android/mobile visual/performance acceptance. |
 | Production status | Not released; stacked on PR #801 and remains draft. |
 | Blocker | Exact-head CI/build, fresh preview, independent review and authenticated device acceptance. |
@@ -115,12 +115,12 @@ Statuses are separate evidence stages: proposed, assigned, implemented, CI-teste
 | Acceptance criteria | (1) Only schema-valid quiz payloads render in InteractiveQuiz. (2) Malformed/truncated candidates use existing feedback/retry surface, including prefixed and fenced JSON. (3) Parser tests cover valid, fenced, prefixed, truncated, malformed and schema-invalid cases. (4) Existing Student Mode layout, navigation, prompts, routes, learning structure and data boundaries remain unchanged. (5) Exact-head CI/build, preview and authenticated learner acceptance pass. |
 | Dependencies | Existing quiz schema and Student Mode feedback/retry UI |
 | Conflict key | `src/app/learn/learning-studio.jsx + src/lib/learning/quiz-payload.mjs` |
-| Status | Implemented; exact-head CI pending |
+| Status | Implemented; PR #735 exact-head CI pending; stacked CI run on PR #807 is not same-SHA acceptance |
 | Branch / PR / commit | [PR #735](https://github.com/abhishekpsalimath-hue/Aahana.ai/pull/735) / `ba9d1fdc35a15eb106f1e055a3137f3721f2907e` |
-| CI/build evidence | No exact-head Actions run returned for this SHA at checkpoint time. |
-| Preview / device evidence | Not supplied; READY preview and authenticated learner acceptance pending. |
+| CI/build evidence | No Actions run returned for PR #735 exact head `ba9d1fdc35a15eb106f1e055a3137f3721f2907e`. Stacked PR #807 run 51137256156 passed 817 tests and production build on different head `35ea82508be84ccc4c095bbd809e565f16f7d8d6`; this is recorded as supporting but not same-SHA exact-head evidence. |
+| Preview / device evidence | Exact-head Vercel deployment for PR #735 SHA `ba9d1fdc35a15eb106f1e055a3137f3721f2907e` is READY. Authenticated learner acceptance remains pending. |
 | Production status | Not released. |
-| Blocker / next action | Wait for exact-head CI/build, then obtain preview and validate valid/invalid quiz rendering without altering the protected Student Mode experience. |
+| Blocker / next action | Obtain an exact-head PR #735 CI/build result (not only the stacked #807 run), then complete authenticated learner acceptance without altering the protected Student Mode experience. |
 
 ### Student Mode — exact-head CI path coverage for learning and quiz payloads
 
@@ -499,7 +499,7 @@ For PR #812, the earlier BUILDING/QUEUED preview state in Sections 11–12 is su
 | Conflict key | `src/lib/shield/phishing-url-triage.mjs + src/lib/shield/phishing-url-triage.test.mjs + src/app/shield/phishing-url-review.jsx + src/app/shield/phishing-url-review.module.css + src/app/shield/shield-workspace.jsx` |
 | Status | Implemented in draft PR; latest exact-head PostgreSQL 16 security regression, full test suite and production build passed; preview/device/production acceptance not verified |
 | Branch / PR / commit | `shield/local-phishing-triage-v1` / [PR #815](https://github.com/abhishekpsalimath-hue/Aahana.ai/pull/815) / latest exact head `9b9d1ac65f9daf67d561d545694a1140aed3fae6` |
-| CI/build evidence | Latest exact-head Flow and Shield quality gate run [51215187222](https://github.com/abhishekpsalimath-hue/Aahana.ai/actions/runs/51215187222) completed SUCCESS on `5df095c02f5be569e5c93701ef1632398ea54d03`; PostgreSQL 16 security regression, locked dependency installation, complete test suite and production build steps all passed. Earlier run 51214851404 passed on the prior head. |
+| CI/build evidence | Latest exact-head Flow and Shield quality gate run [51216388726](https://github.com/abhishekpsalimath-hue/Aahana.ai/actions/runs/51216388726) completed SUCCESS on `9b9d1ac65f9daf67d561d545694a1140aed3fae6`; PostgreSQL 16 security regression, locked dependency installation, complete test suite and production build steps all passed. |
 | Preview evidence | No exact-head Vercel deployment verified. |
 | Browser/device evidence | Authenticated desktop and Android acceptance not supplied. |
 | Production status | Not released; no production changes. |
@@ -558,9 +558,9 @@ This update supersedes the prior PR #812 exact-head preview status. It does not 
 | Acceptance criteria | (1) A shared validator derives allowed IDs from the canonical `SECURITY_CONTROLS` catalogue. (2) The authenticated evidence POST rejects unknown, malformed, case-shifted and non-string IDs before database operations. (3) Tests cover every registered ID and invalid values. (4) Do not claim full database enforcement: direct Supabase REST writes can bypass the API-only guard while current table grants/RLS remain unchanged. (5) A DB-level CHECK/RPC-only boundary requires exact migration-history reconciliation, independent review and explicit approval before any production migration or grant change. (6) Exact-head CI/build, fresh preview, independent review and authenticated desktop/Android acceptance remain required. |
 | Dependencies | Existing Shield control catalogue and authenticated evidence API; database-level enforcement depends on migration lineage reconciliation and approval. |
 | Conflict key | `src/app/api/shield/evidence/route.js + src/lib/shield/evidence-control-boundary.mjs + src/lib/shield/evidence-control-boundary.test.mjs` |
-| Status | Implemented in draft PR; exact-head CI pending; preview blocked by daily Vercel quota; direct database bypass remains an explicit unresolved limitation. |
+| Status | Implemented in draft PR; exact-head PostgreSQL 16 security regression, full test suite and production build passed; preview blocked by Vercel rate limit; direct database bypass remains an explicit unresolved limitation. |
 | Branch / PR / commit | `fix/shield-evidence-control-allowlist-v1` / [PR #816](https://github.com/abhishekpsalimath-hue/Aahana.ai/pull/816) / exact head `cea7d0fe476f7971338d74ddc57b9085fd56af13` |
-| CI/build evidence | Exact-head Flow and Shield quality gate not yet returned at ledger update time. Do not reuse results from another head. |
+| CI/build evidence | Exact-head Flow and Shield quality gate [51215483377](https://github.com/abhishekpsalimath-hue/Aahana.ai/actions/runs/51215483377) completed SUCCESS on `cea7d0fe476f7971338d74ddc57b9085fd56af13`; PostgreSQL 16 security regression, locked dependency installation, complete test suite and production build all passed. |
 | Preview evidence | Vercel combined status reports failure due `api-deployments-free-per-day`; no exact-head preview is credited and no quota bypass was attempted. |
 | Browser/device evidence | Authenticated desktop and Android acceptance not performed. |
 | Production status | Not released; no production schema, data, Auth, RLS or grants changed. |
@@ -715,3 +715,21 @@ No assignment count is added for these refinements. Do not count CI success as p
 - This validates the latest local/reserved-host and terminal-root-dot regression changes at the exact SHA.
 - Vercel commit status remains failed with “Deployment rate limited — retry in 24 hours” (latest status 2026-12-23T01:14:39Z). Exact-SHA preview lookup returned zero. No retry/bypass was attempted.
 - PR remains draft/unmerged; independent review and authenticated desktop/Android acceptance remain outstanding.
+
+
+## Canonical assignment and release-stage reconciliation — 23 Dec 2026 (supersedes prior totals)
+
+The following is the current count. Earlier append-only checkpoint totals are preserved as historical snapshots and must not be used as the present aggregate.
+
+- Grounded unique assignments: **20 / 15,000**.
+- Current category breakdown: Student Mode **2**, Core Intelligence **5**, Aahana Flow **2**, Aahana Shield **6**, P1 UI & Universe Design **4**, other Experience & Visual Engineering **1**.
+- Remaining ungrounded/uninstantiated: **14,980**.
+- Implemented artifacts: **19 / 20**. SH15-00006 is grounded/audited only and not implemented.
+- Exact-head CI/test evidence: **17 / 20**. EV15-00002, SM15-00001 and SH15-00006 remain without a passing same-head CI result. SM15-00002's stacked PR #807 CI is recorded but does not substitute for PR #735's own exact-head CI. CI15-00002's evidence is targeted CI only, not a full suite/build.
+- Exact-head READY previews: **4 / 20** — EV15-00751 (PR #796), SM15-00001 (PR #735), FL15-00001 (PR #752), and EV15-00003 (PR #811). PR #814 is a refinement of EV15-00003, not a separate assignment.
+- Authenticated desktop/Android acceptance: **0 / 20**.
+- Production-released: **0 / 20**.
+- Latest Shield PR #815 exact head `9b9d1ac65f9daf67d561d545694a1140aed3fae6` passed full Flow/Shield CI/build in run 51216388726.
+- Latest Shield PR #816 exact head `cea7d0fe476f7971338d74ddc57b9085fd56af13` passed full Flow/Shield CI/build in run 51215483377. Its direct database bypass limitation remains explicit; no production grants/RLS/schema changes.
+- Vercel status remains rate-limited; no exact-head preview for PRs #815/#816 and no quota bypass. Latest observed project status says retry after 2026-12-24 06:44 IST.
+- Student Mode remains protected; no Student Mode layout, route, prompt or data-boundary changes were made by this continuation. Flow remains review-only; Bii workers remain disabled. No production changes were made.
