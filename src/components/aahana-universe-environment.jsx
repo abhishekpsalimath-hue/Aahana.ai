@@ -10,6 +10,7 @@ import { createAllSkyStarfieldData } from "@/lib/universe/all-sky-starfield-data
 import { createNebulaVolumeData } from "@/lib/universe/nebula-volume-data.mjs";
 import { createGalaxyStellarDepthData } from "@/lib/universe/galaxy-stellar-depth-data.mjs";
 import { createUniverseStarCatalogBuffers } from "@/lib/universe/million-star-catalog-builder.mjs";
+import { createDebouncedStarBudgetTransition } from "@/lib/universe/star-budget-transition.mjs";
 import { normalizeUniverseOrbitState } from "@/lib/universe/orbit-state.mjs";
 import { classifyUniverseTouchGesture, classifyUniverseTouchRelease } from "@/lib/universe/touch-orbit-gesture.mjs";
 import { getKeplerianMeanMotion, getKeplerianOrbitPath, getKeplerianPosition } from "@/lib/universe/orbital-mechanics.mjs";
@@ -1269,48 +1270,33 @@ if(uSurfaceStyle<.5){
       }
     };
     document.addEventListener("visibilitychange", onVisibilityChange);
-    let starBudgetDebounceTimer = null;
-    let starBudgetBuildCancel = null;
-    let starBudgetBuildToken = 0;
-    let requestedStarTarget = 0;
-    const queueStarBudgetTransition = (target) => {
-      if (target === requestedStarTarget
-        && (target === millionStarTarget || starBudgetDebounceTimer !== null || starBudgetBuildCancel !== null)) return;
-      if (starBudgetDebounceTimer !== null) clearTimeout(starBudgetDebounceTimer);
-      starBudgetDebounceTimer = null;
-      starBudgetBuildCancel?.();
-      starBudgetBuildCancel = null;
-      const token = ++starBudgetBuildToken;
-      requestedStarTarget = target;
-      if (target === millionStarTarget) return;
-      starBudgetDebounceTimer = setTimeout(() => {
-        starBudgetDebounceTimer = null;
-        if (disposed || token !== starBudgetBuildToken) return;
-        starBudgetBuildCancel = createUniverseStarCatalogBuffers({
-          target,
-          totalCount: 1_000_000,
-          chunkSize: 10_000,
-          radius: 92,
-          seed: 20261222,
-          onComplete: (buffers) => {
-            if (disposed || token !== starBudgetBuildToken) return;
-            const nextGeometry = createMillionStarGeometry(buffers);
-            const previousGeometry = millionStarPoints.geometry;
-            millionStarGeometry = nextGeometry;
-            millionStarPoints.geometry = nextGeometry;
-            millionStarTarget = target;
-            previousGeometry.dispose();
-            starBudgetBuildCancel = null;
-            requestDraw();
-          },
-        });
-      }, 120);
-    };
+    const starBudgetTransition = createDebouncedStarBudgetTransition({
+      initialTarget: 0,
+      delayMs: 120,
+      build: (target, onComplete) => createUniverseStarCatalogBuffers({
+        target,
+        totalCount: 1_000_000,
+        chunkSize: 10_000,
+        radius: 92,
+        seed: 20261222,
+        onComplete,
+      }),
+      onReady: (buffers, target) => {
+        if (disposed) return;
+        const nextGeometry = createMillionStarGeometry(buffers);
+        const previousGeometry = millionStarPoints.geometry;
+        millionStarGeometry = nextGeometry;
+        millionStarPoints.geometry = nextGeometry;
+        millionStarTarget = target;
+        previousGeometry.dispose();
+        requestDraw();
+      },
+    });
     const resize = () => {
       const width = Math.max(1, host.clientWidth);
       const height = Math.max(1, host.clientHeight);
       activeRenderProfile = readRenderProfile();
-      queueStarBudgetTransition(activeRenderProfile.starCount);
+      starBudgetTransition.request(activeRenderProfile.starCount);
       renderer.setPixelRatio(activeRenderProfile.pixelRatio);
       const pixelRatio = renderer.getPixelRatio();
       // Star point sizes are expressed in physical pixels by the custom shader.
@@ -1488,9 +1474,7 @@ if(uSurfaceStyle<.5){
 
     return () => {
       disposed = true;
-      starBudgetBuildToken += 1;
-      if (starBudgetDebounceTimer !== null) clearTimeout(starBudgetDebounceTimer);
-      starBudgetBuildCancel?.();
+      starBudgetTransition.dispose();
       cancelAnimationFrame(frame);
       document.removeEventListener("visibilitychange", onVisibilityChange);
       renderer.domElement.removeEventListener("webglcontextlost", onContextLost, false);
