@@ -61,8 +61,10 @@ export async function runAahanaWorkerCycle({
 
   const task = claimed.task;
   if (task.ownerId !== ownerId || task.workstream !== "autonomous-agent" ||
-      task.state !== "claimed" || task.lease?.workerId !== workerId) {
-    throw new Error("Claimed task failed owner, workstream or lease verification.");
+      task.state !== "claimed" || task.lease?.workerId !== workerId ||
+      typeof task.lease?.claimToken !== "string" || !task.lease.claimToken ||
+      !Number.isSafeInteger(task.lease.expiresAt) || task.lease.expiresAt <= now) {
+    throw new Error("Claimed task failed owner, workstream or active lease verification.");
   }
 
   const handlerId = task.actionScope === "read-only" ? HANDLER_BY_TITLE.get(task.title) : null;
