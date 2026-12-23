@@ -136,7 +136,10 @@ test("public diagnostics whitelist readiness fields and never expose private con
   assert.equal(publicStatus.providerEntitlement, "not_verified");
   assert.equal(publicStatus.realOutputVerified, false);
   assert.equal(publicStatus.artifactPersistenceEnabled, true);
-  assert.deepEqual(publicStatus.blockers, []);
+  assert.deepEqual(publicStatus.blockers, [
+    "video_provider_entitlement_not_verified",
+    "video_real_output_not_verified",
+  ]);
   assert.deepEqual(Object.keys(publicStatus).sort(), [
     "artifactPersistenceEnabled", "blockers", "code", "configured",
     "credentialsConfigured", "featureFlagEnabled", "message", "model",
