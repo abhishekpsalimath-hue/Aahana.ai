@@ -37,12 +37,15 @@ export function createUniverseStarCatalogChunk({
   totalCount = MAX_STARS,
   radius = 180,
   seed = 20261222,
+  indexStride = 1,
 } = {}) {
   const safeTotal = finiteInteger(totalCount, MAX_STARS, 0, MAX_STARS);
   const safeStart = finiteInteger(start, 0, 0, safeTotal);
+  const safeStride = finiteInteger(indexStride, 1, 1, MAX_STARS);
+  const availableSamples = safeStart >= safeTotal ? 0 : Math.ceil((safeTotal - safeStart) / safeStride);
   const safeCount = Math.min(
     finiteInteger(count, 50_000, 0, MAX_CHUNK_SIZE),
-    safeTotal - safeStart,
+    availableSamples,
   );
   const safeRadius = Number.isFinite(radius) && radius > 0 ? Math.min(radius, 100_000) : 180;
   const safeSeed = Number.isFinite(seed) ? seed >>> 0 : 20261222;
@@ -53,7 +56,7 @@ export function createUniverseStarCatalogChunk({
   const opacities = new Float32Array(safeCount);
 
   for (let localIndex = 0; localIndex < safeCount; localIndex += 1) {
-    const globalIndex = safeStart + localIndex;
+    const globalIndex = safeStart + localIndex * safeStride;
     let directionX = 0;
     let directionY = 0;
     let directionZ = 0;
@@ -115,7 +118,7 @@ export function createUniverseStarCatalogChunk({
     opacities[localIndex] = 0.16001 + brightness * 0.77998;
   }
 
-  return { start: safeStart, count: safeCount, totalCount: safeTotal, positions, colors, sizes, opacities };
+  return { start: safeStart, indexStride: safeStride, count: safeCount, totalCount: safeTotal, positions, colors, sizes, opacities };
 }
 
 export const UNIVERSE_STAR_CATALOG_LIMIT = MAX_STARS;
