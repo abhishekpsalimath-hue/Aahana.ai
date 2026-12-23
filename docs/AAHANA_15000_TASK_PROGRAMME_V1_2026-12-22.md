@@ -1203,3 +1203,14 @@ This is implementation evidence for the existing SH15-00006 assignment, not a ne
 - Diff is limited to `src/app/globals.css`: three-line/76px textarea, internal scroll, compact rounded shell, responsive attachment wrapping, larger send orb and reduced-motion transition suppression. No component logic, navigation or Student Mode change.
 - Exact-SHA Vercel deployment query returned zero deployments. Authenticated desktop/Android visual and interaction acceptance remains outstanding, including long prompts, attachment wrapping, visible keyboard focus, Enter/Shift+Enter and IME composition. Do not treat CI as visual acceptance.
 - Existing assignment only; no new stable ID or assignment-count change. Draft/open; no merge or production deployment.
+
+
+### EV15-00003 current exact-head reconciliation — PR #811 / #814 — 23 Dec 2026
+
+- EV15-00003 remains one P1 assignment; PR #814 is a refinement of the same renderer/catalog scope, not another assignment.
+- Consolidated PR #811 current exact head: `dd709f0371fefd48c0dd9d7d25626a249e1f5e15`; exact-head interactive experience lab workflow [51245176204](https://github.com/abhishekpsalimath-hue/Aahana.ai/actions/runs/51245176204) SUCCESS.
+- Low-power follow-up PR #814 current exact head: `99aef7b4abfd381b17fb426641b10fbbf5c5122d`; exact-head interactive experience lab workflow [51240066396](https://github.com/abhishekpsalimath-hue/Aahana.ai/actions/runs/51240066396) SUCCESS.
+- Exact-SHA Vercel deployment lookups for both current heads returned zero deployments. Do not reuse the prior head's READY preview for PR #811 or the prior PR #814 preview for these new heads. No current-head preview is claimed.
+- Real-device desktop/Android frame-time, memory, thermal and visual acceptance remains unmeasured; independent review remains outstanding. Both PRs remain draft/open/unmerged. No production Universe release.
+- The exact one-million logical star catalog and device budgets remain code/test claims only until the current heads receive matching previews and authenticated device measurements. The 180,000 compact and 80,000 constrained budgets are not benchmark-derived acceptance results.
+- Student Mode remains unchanged. This update supersedes earlier stale PR #811/#814 SHA and CI-pending notes without changing the assignment count.
