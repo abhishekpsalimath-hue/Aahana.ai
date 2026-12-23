@@ -664,3 +664,29 @@ No assignment count is added for these refinements. Do not count CI success as p
 - The previous head `5df095c02f5be569e5c93701ef1632398ea54d03` remains the last exact head with a verified passing Flow and Shield quality gate (run 51215187222).
 - Latest commit status contains a Vercel failure: “Deployment rate limited — retry in 24 hours” (status timestamp 2026-12-23T01:13:39Z). No GitHub Actions run or exact-head preview was returned for the latest SHA. Do not count the new code as CI-tested yet. Do not retry deployment or bypass the quota; recheck after the stated window (no earlier than 2026-12-24 06:43 IST).
 - The branch remains draft/unmerged. Independent review, authenticated desktop/Android acceptance and production release remain outstanding.
+
+
+## Append-only Shield assignment — SH15-00006: assistant-reply RPC trust and quota boundary
+
+| Field | Evidence |
+|---|---|
+| Stable ID | `SH15-00006` |
+| Programme/category | Aahana Shield / chat-history integrity and server-side quota enforcement |
+| Owner | Aahana engineering |
+| Priority | P1 integrity / abuse resistance |
+| Source / requirement | Read-only inspection of live `public.save_ai_reply(uuid,text)` shows `SECURITY DEFINER`, empty `search_path`, an `auth.uid()` requirement and owner-scoped conversation check, but EXECUTE is granted to `authenticated`. The function inserts a row with role `assistant` and accepts up to 64,000 characters. The live `messages_insert_user_only` RLS policy permits only role `user`; the SECURITY DEFINER function bypasses that policy. The normal `/api/chat` route calls `reserve_my_ai_request` before writes, but direct authenticated RPC invocation does not pass through that route or reserve quota. This enables a signed-in user to forge assistant-role history in their own conversation and bypass the application daily-request quota for these inserts. The owner check means this inspection does not establish cross-tenant access. |
+| Acceptance criteria | (1) Replace the directly authenticated assistant-write RPC with a trusted server-only persistence boundary; authenticated clients must not be able to invoke an assistant-role write directly. (2) Preserve server-derived user identity and conversation ownership checks; do not accept a caller-supplied owner identity without a trusted server boundary. (3) Enforce the fixed daily quota at a database boundary that cannot be bypassed by direct RPC calls, atomically with the assistant write or via an equivalent proven design. (4) Add PostgreSQL 16 regression tests proving authenticated direct invocation is denied, legitimate server persistence works, cross-owner conversation writes fail, and quota limits cannot be bypassed or raced. (5) Verify all callsites and server client credential handling; never expose service-role credentials to browser code. (6) Reconcile the 42-live/22-tracked migration lineage before any database migration or grant change, and obtain explicit approval before production Auth/RLS/grant/schema changes. (7) Exact-head CI/build, fresh preview, independent review, authenticated desktop/Android acceptance and post-deploy runtime verification remain required. |
+| Dependencies | Chat route and reply-persistence callsites; Supabase trusted server client architecture; authoritative migration history and explicit approval for database privilege changes. |
+| Conflict key | `public.save_ai_reply(uuid,text) + src/app/api/chat/route.js + Supabase message INSERT/RPC privilege boundary + reserve_my_ai_request` |
+| Status | Grounded and assigned from read-only source/database evidence; not implemented. No live permission, schema, data, Auth or RLS change made. |
+| Evidence | Live function definition and EXECUTE roles queried read-only; `messages` grants and policies queried read-only; main-branch chat route and reply-persistence helper inspected. |
+| Blocker | Migration lineage drift (42 live applied migrations vs 22 tracked SQL files; 26 live versions lack exact-version tracked files and 6 tracked filenames do not match live versions). A safe server-only design and explicit approval are required before changing live grants or schema. |
+| Next action | Design and test the server-only persistence/quota boundary in an isolated branch, without applying a migration or changing production grants; reconcile migration history first. |
+
+### Canonical allocation reconciliation after SH15-00006
+
+- Grounded successor assignments: **20 / 15,000**.
+- Remaining ungrounded/uninstantiated: **14,980**.
+- Current category breakdown: Student Mode **2**, Core Intelligence **5**, Aahana Flow **2**, Aahana Shield **6**, P1 UI & Universe Design **4**, other Experience & Visual Engineering **1**.
+- SH15-00006 is grounded/audited only; it is not implemented, CI-tested, preview-verified, device-accepted or production-released.
+- Historical 500-task V1–V4 and 1,500-task programme records remain preserved.
