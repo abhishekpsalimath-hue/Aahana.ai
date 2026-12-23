@@ -121,6 +121,9 @@ export async function persistGeneratedVideoArtifact({
   }
 
   const downloaded = await readBoundedVideoResponse(response, maxBytes);
+  // A stream reader can fail because the caller aborted while bytes were in
+  // flight. Prefer the cancellation contract over reporting a provider error.
+  if (signal?.aborted) return { ok: false, status: 499, code: "cancelled" };
   if (!downloaded.ok) {
     return {
       ok: false,
@@ -128,7 +131,6 @@ export async function persistGeneratedVideoArtifact({
       code: downloaded.reason === "too-large" ? "video-too-large" : "invalid-provider-video",
     };
   }
-  if (signal?.aborted) return { ok: false, status: 499, code: "cancelled" };
 
 
   const objectPath = `${userId}/personal/${crypto.randomUUID()}.mp4`;
