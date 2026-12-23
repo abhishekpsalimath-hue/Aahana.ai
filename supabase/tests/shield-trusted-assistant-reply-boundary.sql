@@ -102,6 +102,14 @@ begin
     raise exception 'trusted reply RPC accepted a mismatched owner and conversation';
   end if;
 
+end;
+$trusted_server$;
+reset role;
+
+do $verify_persisted$
+declare
+  v_count integer;
+begin
   select count(*) into v_count
   from public.messages
   where user_id = '00000000-0000-4000-8000-000000000001'
@@ -112,7 +120,6 @@ begin
     raise exception 'trusted server reply was not persisted exactly once';
   end if;
 end;
-$trusted_server$;
-reset role;
+$verify_persisted$;
 
 select 'Shield trusted assistant reply boundary: PASS' as result;
