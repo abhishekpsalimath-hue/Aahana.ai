@@ -967,3 +967,35 @@ No CI result, queued deployment, or previous-head preview is credited as latest-
 - Exact-SHA preview lookup not performed successfully for this latest head; no preview is claimed. Vercel rate-limit status remains an active constraint.
 - Current stage accounting: **22 / 15,000** grounded unique; **20 / 22** implemented; **18 / 22** exact-head CI/build passed (latest PR #818 head pending); **5 / 22** exact-head READY previews; **0 / 22** authenticated desktop/Android accepted; **0 / 22** production released.
 - This is an in-scope refinement of SH15-00008, not a new assignment. PR remains draft/open/unmerged.
+
+
+## SH15-00009 — Read-only Shield table ACL audit
+
+| Field | Evidence / acceptance |
+|---|---|
+| Stable ID | `SH15-00009` |
+| Programme/category | Aahana Shield / least-privilege, RLS and privileged-access evidence |
+| Priority | P1 security visibility |
+| Source / requirement | Fresh read-only Supabase catalog audit found broad effective `anon` table privileges on `shield_assessments` and `shield_evidence_reviews`, including TRUNCATE, REFERENCES and TRIGGER; anon SELECT grants on `shield_reviewer_authorizations` and `shield_verification_events`. RLS is enabled on all four tables and returned policies are authenticated-scoped. These grants are a least-privilege concern, not proof of an exploitable PostgREST path or anonymous row access. |
+| Acceptance criteria | (1) Provide a reusable SQL query reporting effective privileges for anon/authenticated/service_role across all four Shield tables. (2) Include schema USAGE, RLS enabled state and policy-role/command inventory. (3) Keep the query strictly read-only. (4) Add regression tests for table/role/privilege coverage and read-only statement shape. (5) Execute the exact SQL query read-only against the connected project and retain result evidence. (6) No production grant, RLS, schema, data or migration changes; migration remediation waits for issue #470 lineage reconciliation and explicit approval. |
+| Conflict key | `supabase/audits/shield_acl_readonly_audit.sql + src/lib/shield/shield-acl-readonly-audit.test.mjs` |
+| Branch / PR / commit | `shield/readonly-acl-audit-v1` / [PR #820](https://github.com/abhishekpsalimath-hue/Aahana.ai/pull/820) / exact head `a8e1c9c9ef87417a193a84f3062c614dbf84360f` |
+| Status | Audit SQL and regression test implemented in draft PR; exact-head Flow and Shield CI in progress. Exact SQL was executed read-only against Supabase and returned all 12 table/role rows. |
+| CI/build evidence | [Workflow 51244182877](https://github.com/abhishekpsalimath-hue/Aahana.ai/actions/runs/51244182877) IN_PROGRESS at ledger update. |
+| Preview evidence | No exact-SHA preview deployment returned. Preview not verified. |
+| Browser/device evidence | Not applicable to this internal audit artifact; no desktop/Android product acceptance claimed. |
+| Production status | No production release or mutation. |
+| Blocker | Exact-head CI/build, independent review, migration lineage recovery and explicit approval for any eventual production ACL remediation. |
+| Next action | Complete exact-head CI; review the live ACL findings; do not change production grants until the authoritative migration history is reconciled and the founder explicitly approves the exact remediation. |
+
+### Aggregate accounting after SH15-00009
+
+- Grounded unique successor assignments: **23 / 15,000**.
+- Remaining ungrounded/uninstantiated: **14,977**.
+- Category breakdown: Student Mode **2**, Core Intelligence **5**, Flow **2**, Shield **9**, P1 UI & Universe Design **4**, other Experience **1**.
+- Implemented artifacts: **21 / 23**.
+- Exact-head CI/build passed: **19 / 23** (SH15-00008 latest exact head passed; SH15-00009 exact-head run is in progress).
+- Exact-head READY previews: **5 / 23**.
+- Authenticated desktop/Android acceptance: **0 / 23**.
+- Production released: **0 / 23**.
+- Historical 500-task and 1,500-task evidence remains preserved and is not re-counted as successor assignments.
