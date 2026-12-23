@@ -125,6 +125,27 @@ export default function AgentWorkspace() {
     }
   }
 
+  async function cancelTask(record) {
+    setBusy(true);
+    setError("");
+    setNotice("");
+    try {
+      const response = await fetch("/api/agent/tasks/" + encodeURIComponent(record.task.taskId) + "/cancel", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", Accept: "application/json" },
+        body: JSON.stringify({ expectedRevision: record.revision }),
+      });
+      const data = await response.json().catch(() => ({}));
+      if (!response.ok) throw new Error(data.error || "Aahana could not cancel this task.");
+      setNotice("Task cancellation recorded.");
+      await loadTasks();
+    } catch (cancelError) {
+      setError(cancelError.message || "Task cancellation failed.");
+    } finally {
+      setBusy(false);
+    }
+  }
+
   const pendingReviews = records.filter((record) => record.task?.state === "awaiting-owner-review");
 
   return (
@@ -186,6 +207,7 @@ export default function AgentWorkspace() {
             <div className={styles.taskList}>
               {records.map((record) => {
                 const task = record.task;
+                const terminal = ["completed", "cancelled"].includes(task.state);
                 return (
                   <article className={styles.task} key={task.taskId}>
                     <div className={styles.taskTop}>
@@ -205,11 +227,13 @@ export default function AgentWorkspace() {
                             value={evidenceRefs[task.taskId] || ""}
                             onChange={(event) => setEvidenceRefs((current) => ({ ...current, [task.taskId]: event.target.value }))}
                             placeholder="ci://run/123 or pr://owner/repo/456"
+                            disabled={busy}
                           />
                         </label>
                         <div><button type="button" disabled={busy} onClick={() => decide(record, "approve")}>Approve</button><button className={styles.reject} type="button" disabled={busy} onClick={() => decide(record, "reject")}>Reject</button></div>
                       </div>
                     )}
+                    {!terminal && <div className={styles.review}><button className={styles.reject} type="button" disabled={busy} onClick={() => cancelTask(record)}>Cancel task</button></div>}
                   </article>
                 );
               })}
