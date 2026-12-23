@@ -1195,3 +1195,11 @@ This is implementation evidence for the existing SH15-00006 assignment, not a ne
 - The `SUPABASE_SERVICE_ROLE_KEY` presence in Vercel environment remains unverified. The server helper deliberately fails closed if absent; do not claim successful assistant persistence in preview until an authorized runtime check proves the key is configured without exposing it.
 - SQL migration remains proposal-only. Production migration lineage discrepancy and explicit-approval requirement remain unresolved; no production grants, schema, RLS, Auth, data, credentials, Vercel environment or deployment target were changed.
 - Stage accounting for SH15-00006: implemented **yes**; exact-head CI/PostgreSQL/build **passed**; exact-head preview **READY**; independent review **pending**; authenticated desktop/Android **pending**; production **not released**.
+
+
+### EV15-00752 composer verification checkpoint — 23 Dec 2026, 11:3x IST
+
+- PR #817 exact head `74dc0551415b82043d66a97f16310bfc6243ffb7`; exact-head interactive experience lab workflow [51216154381](https://github.com/abhishekpsalimath-hue/Aahana.ai/actions/runs/51216154381) completed SUCCESS.
+- Diff is limited to `src/app/globals.css`: three-line/76px textarea, internal scroll, compact rounded shell, responsive attachment wrapping, larger send orb and reduced-motion transition suppression. No component logic, navigation or Student Mode change.
+- Exact-SHA Vercel deployment query returned zero deployments. Authenticated desktop/Android visual and interaction acceptance remains outstanding, including long prompts, attachment wrapping, visible keyboard focus, Enter/Shift+Enter and IME composition. Do not treat CI as visual acceptance.
+- Existing assignment only; no new stable ID or assignment-count change. Draft/open; no merge or production deployment.
