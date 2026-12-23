@@ -61,6 +61,7 @@ on:
       - feat/creative-director-multimodel-foundation
       - release/assistance-creative-mainline
       - integration/creative-continuity-mainline
+      - feat/universe-million-star-integrated-fix-20261223
       - fix/universe-low-power-star-budget-20261223
     paths:
       - "src/app/experience-lab/**"
