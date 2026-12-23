@@ -1409,3 +1409,14 @@ Read-only live PostgreSQL ACL/RLS review; refinement of existing Flow/Shield ass
 - The live ACL also shows broad anon privileges on `flow_workflows`, `shield_assessments`, and `shield_evidence_reviews`; their RLS policies are scoped to authenticated, not anon. No anonymous row access was demonstrated. RLS is enabled but not FORCE on the inspected tables. Treat this as ACL hardening debt, not a proven public data disclosure.
 - Authenticated `aahana_ops_tasks` has INSERT and SELECT grants but no direct UPDATE grant in the live ACL result, despite an owner-scoped UPDATE policy. This means the legacy completion RPC remains the relevant authenticated write path for that table; do not claim the RLS UPDATE policy alone permits direct PostgREST status mutation.
 - No database grants, RLS policies, schema, data or migrations were changed. Flow approval-state integrity and broad anon ACL cleanup remain release blockers; production remediation awaits authoritative migration-lineage recovery and explicit approval.
+
+
+## Universe worker-fallback PR #832 exact-head verification — 23 Dec 2026
+
+Existing Universe worker-resilience assignment refinement; no new programme assignment created.
+
+- PR #832 head: `0dac4e25f6d837b960a5523aa73af80637a45ef8`; base is PR #814 branch at `83d01a3b07170c284744bcb2cc9b88c06c4bc2aa`. It remains draft and stacked on #814.
+- Exact-head GitHub Actions run `51385648782` completed SUCCESS. Job `focused-tests` (`158766618110`) checked out the exact SHA and ran `node --test src/lib/universe/million-star-catalog-with-fallback.test.mjs`: 4 tests passed, 0 failed (worker-construction failure, worker runtime failure, cancellation/late completion, malformed worker buffers).
+- Vercel's PR comment reports a READY preview at `https://aahana-ai-git-fix-unive-55ac28-abhishekpsalimath-8291s-projects.vercel.app` for deployment `H12zHUkWE7K56GEHeb5MEPxtpy4N`; its comment also reports deployment quota exhaustion for a subsequent attempt. The READY preview comment is not sufficient proof that deployment SHA exactly matches the current PR head; exact-head preview remains unverified.
+- The fallback is deliberately capped at 12,000 stars and chunked/cancellable. It is resilience fallback only, not the one-million-star target or real-device performance acceptance. PR remains stacked on #814, no independent review/device acceptance/production release.
+- No production changes. Existing programme assignment counts remain unchanged; CI evidence does not mean the task or release is complete.
