@@ -765,3 +765,14 @@ This is a read-only evidence refresh. It adds no assignment ID and does not chan
 - No production database, schema, RLS, grants, Auth, data, credentials, provider, billing, worker or deployment settings were changed.
 
 Next safe Shield action remains a reviewed remediation design for the least-privilege grants and SH15-00006 server-only assistant-reply/quota boundary, but database remediation is blocked by issue #470 and requires explicit approval. Do not infer or synthesize missing migration SQL.
+
+
+## Shield read-only privilege revalidation — 23 Dec 2026, 08:13 IST
+
+- Project `hkzgkdtfzrexpiwvodwk` (`aahana-ai`) was confirmed ACTIVE_HEALTHY. Supabase Security Issues check completed.
+- Critical grant finding: catalog privilege checks report `anon` has SELECT, INSERT, UPDATE, DELETE **and TRUNCATE** on `public.shield_assessments` and `public.shield_evidence_reviews`; `authenticated` also has TRUNCATE on both. RLS policies on these tables are scoped to `authenticated`, but PostgreSQL TRUNCATE is not row-filtered by RLS. Treat the TRUNCATE grants as a critical integrity exposure requiring immediate owner-led, reviewed remediation. No exploit was attempted and no grant was changed.
+- `anon` also has table-level SELECT on `shield_reviewer_authorizations` and `shield_verification_events`; RLS remains enabled and policies are authenticated-only. The grants should be narrowed to least privilege; do not infer row disclosure from grants alone.
+- Read-only policy inspection: owner-scoped Shield assessment/evidence policies, reviewer authorization and independent-verification checks were observed. 22 SECURITY DEFINER functions exist in the current public schema query; 10 are executable by `authenticated` per privilege check, none by `anon`. All inspected definitions use empty search_path. This supersedes the earlier blanket “10 functions” inventory; the count is a project-specific advisory finding, not the total SECURITY DEFINER count.
+- Supabase Security Issues also reports leaked-password protection disabled. Edge Functions list is empty: no live endpoint/malware integration.
+- PR #814/#815/#816 exact-head workflows remain successful: 51215058824, 51216388726, 51215483377. Exact-SHA Vercel deployment lookup returned no preview for these heads. Main is `cb4971eb9516aa29c975b5469650effaac7ac68b` and its push Flow/Shield quality gate 51215306291 passed. Production remains on older `89f7c4419ad531bb91e70c65b220a408fc8552d8`; no promotion.
+- Assignment count unchanged at 20/15,000. This is verification evidence only, not a new assignment or implementation credit. No database/schema/RLS/grant/Auth/data/provider/billing/worker/deployment setting was modified.
