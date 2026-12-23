@@ -515,3 +515,21 @@ For PR #812, the earlier BUILDING/QUEUED preview state in Sections 11–12 is su
 - PR #815 remains draft/open. Independent review and authenticated desktop/Android acceptance remain outstanding.
 - No production release or live scanning integration is claimed. SH15-00004 is implemented and CI-tested, not preview/device/production verified.
 - Grounded successor accounting is 18 / 15,000; 14,982 remain ungrounded/uninstantiated. Historical 500-task and 1,500-task records remain preserved.
+
+
+## 14. P1 resize responsiveness remediation — 23 December 2026
+
+Append-only verification update for the existing EV15-00003 P1 Universe assignment; no new assignment ID is created and historical counts remain unchanged.
+
+- Addressed the P1 performance review observation in PR #814 by moving star catalogue generation out of the synchronous resize handler. Generation now yields in 10,000-entry chunks, resize profile changes are debounced/coalesced, in-flight builds are cancellable, and stale completions are ignored.
+- The existing GPU geometry remains displayed until replacement buffers are complete; the new geometry is swapped in and the previous geometry is disposed once.
+- Added deterministic buffer/cancellation tests and regression tests for repeated resize profile changes, in-flight cancellation, return to the active tier, and teardown.
+- Exact head `441e8962f0088262dd90c58e98685a868765e21a` passed workflow [51215048218](https://github.com/abhishekpsalimath-hue/Aahana.ai/actions/runs/51215048218): 832 tests passed, 0 failed; production build compiled successfully; static pages 32/32 generated.
+- Vercel combined status for this exact head is failure because the account's free daily deployment quota is exhausted. No deployment exists for this SHA; no fresh preview is claimed. The previous READY preview belongs to an earlier head and is not valid evidence for this revision.
+- Independent review and authenticated desktop/Android acceptance remain outstanding. No merge or production promotion occurred.
+
+### Accounting remains unchanged
+
+- Grounded successor assignments: 17 / 15,000.
+- Remaining ungrounded/uninstantiated: 14,983.
+- This engineering remediation is evidence against the existing P1 Universe assignment, not additional assignment credit.
