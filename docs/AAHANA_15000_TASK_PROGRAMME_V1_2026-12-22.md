@@ -494,12 +494,12 @@ For PR #812, the earlier BUILDING/QUEUED preview state in Sections 11–12 is su
 | Owner | Aahana engineering |
 | Priority | P1 security usability |
 | Source / requirement | Repository tree and open/closed PR searches found no phishing URL triage implementation or matching PR. The existing Shield workspace explicitly states that it does not scan systems or verify live security settings. Users have no bounded in-product way to inspect visible URL warning signs without opening the destination. |
-| Acceptance criteria | (1) Accept only bounded HTTP/HTTPS URLs. (2) Reject malformed, oversized, whitespace/control-character and ambiguous-backslash input. (3) Flag embedded credentials, IP-literal hosts, punycode labels, non-standard ports, unusually deep hostnames, encoded path delimiters and unusually long URLs. (4) Never label a URL safe; an empty heuristic result must say only “no obvious indicators found.” (5) The module must not open URLs, resolve DNS, follow redirects, fetch content, query reputation services or scan files. (6) UI exposes only the parsed hostname and advisory signals; does not persist the submitted URL. (7) Deterministic regression tests cover positive and negative cases. (8) Exact-head CI/build, fresh preview, independent review and authenticated desktop/Android acceptance remain required. |
+| Acceptance criteria | (1) Accept only bounded HTTP/HTTPS URLs. (2) Reject malformed, oversized, whitespace/control-character and ambiguous-backslash input. (3) Flag embedded credentials, IP-literal hosts, punycode labels, unencrypted HTTP, non-standard ports, unusually deep hostnames, encoded path delimiters and unusually long URLs. (4) Never label a URL safe; an empty heuristic result must say only “no obvious indicators found.” (5) The module must not open URLs, resolve DNS, follow redirects, fetch content, query reputation services or scan files. (6) UI exposes only the parsed hostname and advisory signals; does not persist the submitted URL. (7) Deterministic regression tests cover positive and negative cases. (8) Exact-head CI/build, fresh preview, independent review and authenticated desktop/Android acceptance remain required. |
 | Dependencies | Existing authenticated Shield workspace; no provider, external service or database dependency |
 | Conflict key | `src/lib/shield/phishing-url-triage.mjs + src/lib/shield/phishing-url-triage.test.mjs + src/app/shield/phishing-url-review.jsx + src/app/shield/phishing-url-review.module.css + src/app/shield/shield-workspace.jsx` |
 | Status | Implemented in draft PR; exact-head CI/build passed; preview/device/production acceptance not verified |
-| Branch / PR / commit | `shield/local-phishing-triage-v1` / [PR #815](https://github.com/abhishekpsalimath-hue/Aahana.ai/pull/815) / exact head `6a19104c41e4f4f141f9fd7d5308cbc58d9e083b` |
-| CI/build evidence | Exact-head Flow and Shield quality gate run [51214851404](https://github.com/abhishekpsalimath-hue/Aahana.ai/actions/runs/51214851404) completed SUCCESS on `6a19104c41e4f4f141f9fd7d5308cbc58d9e083b`; PostgreSQL 16 security regression, locked dependency installation, complete test suite and production build steps all passed. |
+| Branch / PR / commit | `shield/local-phishing-triage-v1` / [PR #815](https://github.com/abhishekpsalimath-hue/Aahana.ai/pull/815) / latest exact head `5df095c02f5be569e5c93701ef1632398ea54d03` |
+| CI/build evidence | Latest exact-head Flow and Shield quality gate run [51215187222](https://github.com/abhishekpsalimath-hue/Aahana.ai/actions/runs/51215187222) completed SUCCESS on `5df095c02f5be569e5c93701ef1632398ea54d03`; PostgreSQL 16 security regression, locked dependency installation, complete test suite and production build steps all passed. Earlier run 51214851404 passed on the prior head. |
 | Preview evidence | No exact-head Vercel deployment verified. |
 | Browser/device evidence | Authenticated desktop and Android acceptance not supplied. |
 | Production status | Not released; no production changes. |
@@ -573,3 +573,10 @@ This update supersedes the prior PR #812 exact-head preview status. It does not 
 - Remaining ungrounded/uninstantiated: **14,981**.
 - This assignment is not counted as CI-tested, preview-verified, device-accepted or production-released until each corresponding exact evidence exists.
 - Historical 500-task V1–V4 and 1,500-task programme records remain unchanged.
+
+
+## Append-only SH15-00004 exact-head supersession
+- PR #815 advanced to latest exact head `5df095c02f5be569e5c93701ef1632398ea54d03`.
+- Exact-head Flow and Shield quality gate [51215187222](https://github.com/abhishekpsalimath-hue/Aahana.ai/actions/runs/51215187222) completed SUCCESS. PostgreSQL 16 security regression, locked dependency installation, complete test suite and production build steps passed.
+- The latest implementation also flags unencrypted HTTP and validates scheme-specific conventional ports, with corresponding regression coverage.
+- Exact-SHA Vercel preview lookup returned zero deployments. No preview, authenticated desktop/Android acceptance or production release is claimed.
