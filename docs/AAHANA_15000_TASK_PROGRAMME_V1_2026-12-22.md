@@ -1277,3 +1277,9 @@ A re-read of every stable assignment ID in this ledger confirms **26 grounded un
 
 - Second follow-up exact head `1172c9cde3cc72257543feeb09f166c83648c20e` failed in [run 51263810779](https://github.com/abhishekpsalimath-hue/Aahana.ai/actions/runs/51263810779): the mobile assertion still selected an earlier base textarea rule because the regex crossed earlier media blocks.
 - Third follow-up `a699d905afe75ad984615ba158d7248a345ca9b8` isolates the last 640px media block before matching its standalone composer selector. No exact-head workflow check has appeared yet. Treat CI/build as pending, not passed. No preview/device/production acceptance.
+
+
+### EV15-00752 — fourth composer test-selector correction
+
+- Third follow-up head `8670ffb35d7a49092d74fd1b9173573c16c3e1c4` failed because the mobile CSS regex itself was over-escaped and could not match the composer rule (819 passed, 1 failed; run [51265945674](https://github.com/abhishekpsalimath-hue/Aahana.ai/actions/runs/51265945674)).
+- Fourth follow-up `f2ba698489f1870f7f930b9b5bc502171b6eb6df` corrects the regex escaping and checks the final mobile media block. Exact-head workflow [51266123534](https://github.com/abhishekpsalimath-hue/Aahana.ai/actions/runs/51266123534) is queued/in progress at this checkpoint. Do not claim CI pass until completed. Preview, authenticated desktop/Android visual acceptance and production release remain pending; Vercel daily quota remains active.
