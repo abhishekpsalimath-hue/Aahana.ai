@@ -1343,3 +1343,15 @@ This section supersedes the pending-status notes above where the exact commit ma
 ### Release and assignment accounting
 - These are exact-head CI/preview evidence updates to existing scopes only. Stable assignment identity count remains **26 / 15,000**, with **14,974** not yet instantiated. No assignment was added or marked production-complete.
 - READY preview status is not browser/device acceptance and does not authorize production promotion. Both PRs remain drafts; no merge, production deployment, database change, credential change or provider spend occurred.
+
+
+## Shield live ACL/default-privilege recheck — 23 Dec 2026, 19:51 IST
+
+Append-only read-only finding for existing SH15-00009; no new assignment ID.
+
+- Re-ran `has_table_privilege` for `anon` and `authenticated` across all seven standard table privileges on the four Shield tables. RLS is enabled on all four.
+- `shield_assessments` and `shield_evidence_reviews`: both `anon` and `authenticated` currently have effective SELECT, INSERT, UPDATE, DELETE, TRUNCATE, REFERENCES and TRIGGER privileges. The raw ACL also contains PostgreSQL `MAINTAIN` entries for anon/authenticated/service_role; this privilege was not included in the earlier seven-privilege audit and should be included in future inventory.
+- `shield_reviewer_authorizations` and `shield_verification_events`: anon/authenticated retain SELECT; write/DDL-related privileges tested above are false. Raw ACL still includes MAINTAIN entries, so do not describe the tables as having no non-SELECT ACL entries.
+- Inspected `aclexplode` and `pg_default_acl`: the public-schema default table ACL for both `postgres` and `supabase_admin` includes broad privileges for anon, authenticated, postgres and service_role, including MAINTAIN. The two reviewer/verification tables explicitly revoke write privileges in migration `20261205203203_shield_independent_reviewer_authorization.sql`; the original assessment/evidence tables do not contain corresponding explicit revokes in their creation migration `20261205195430_flow_shield_persistent_audit_v1.sql`. This is consistent with broad default privileges explaining the observed grants; it is not proof of anonymous row access or a demonstrated PostgREST exploit.
+- No policy, schema, data, grants, default privileges or migration history were changed. Do not alter global default privileges or table ACLs without owner approval and authoritative migration-lineage reconciliation. A narrowly scoped remediation proposal should first define required authenticated CRUD privileges, revoke anon access, and decide whether future-table default grants are in scope.
+- The 42-live/22-tracked migration lineage discrepancy remains unresolved; no production migration can be safely applied. SH15-00009 remains an audit finding, not a production remediation.
