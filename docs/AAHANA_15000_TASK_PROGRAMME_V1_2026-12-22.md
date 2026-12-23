@@ -497,7 +497,7 @@ For PR #812, the earlier BUILDING/QUEUED preview state in Sections 11–12 is su
 | Acceptance criteria | (1) Accept only bounded HTTP/HTTPS URLs. (2) Reject malformed, oversized, whitespace/control-character and ambiguous-backslash input. (3) Flag embedded credentials, IP-literal hosts, punycode labels, unencrypted HTTP, non-standard ports, unusually deep hostnames, encoded path delimiters and unusually long URLs. (4) Never label a URL safe; an empty heuristic result must say only “no obvious indicators found.” (5) The module must not open URLs, resolve DNS, follow redirects, fetch content, query reputation services or scan files. (6) UI exposes only the parsed hostname and advisory signals; does not persist the submitted URL. (7) Deterministic regression tests cover positive and negative cases. (8) Exact-head CI/build, fresh preview, independent review and authenticated desktop/Android acceptance remain required. |
 | Dependencies | Existing authenticated Shield workspace; no provider, external service or database dependency |
 | Conflict key | `src/lib/shield/phishing-url-triage.mjs + src/lib/shield/phishing-url-triage.test.mjs + src/app/shield/phishing-url-review.jsx + src/app/shield/phishing-url-review.module.css + src/app/shield/shield-workspace.jsx` |
-| Status | Implemented in draft PR; prior head passed exact-head CI/build; latest enhancement awaits CI because Vercel reports deployment rate limit; preview/device/production acceptance not verified |
+| Status | Implemented in draft PR; latest exact-head PostgreSQL 16 security regression, full test suite and production build passed; preview/device/production acceptance not verified |
 | Branch / PR / commit | `shield/local-phishing-triage-v1` / [PR #815](https://github.com/abhishekpsalimath-hue/Aahana.ai/pull/815) / latest exact head `9b9d1ac65f9daf67d561d545694a1140aed3fae6` |
 | CI/build evidence | Latest exact-head Flow and Shield quality gate run [51215187222](https://github.com/abhishekpsalimath-hue/Aahana.ai/actions/runs/51215187222) completed SUCCESS on `5df095c02f5be569e5c93701ef1632398ea54d03`; PostgreSQL 16 security regression, locked dependency installation, complete test suite and production build steps all passed. Earlier run 51214851404 passed on the prior head. |
 | Preview evidence | No exact-head Vercel deployment verified. |
@@ -707,3 +707,11 @@ No assignment count is added for these refinements. Do not count CI success as p
   - `record_shield_independent_verification`: requires a live, unexpired, non-archived assessment and active reviewer grant, locks assessment/grant/review rows, rejects self-verification, writes the verified state and immutable verification event.
 - This source/privilege review did not identify an obvious unauthenticated execution path in these three Shield RPCs. The Supabase linter warning remains because authenticated users can execute SECURITY DEFINER functions; it is not itself proof of exploitability. Two-account cross-tenant runtime acceptance is still missing.
 - No production grant, RLS, function, Auth, schema or data changes were made.
+
+
+## Append-only SH15-00004 latest exact-head CI verification
+- Latest PR #815 head `9b9d1ac65f9daf67d561d545694a1140aed3fae6` passed Flow and Shield quality gate workflow [51216388726](https://github.com/abhishekpsalimath-hue/Aahana.ai/actions/runs/51216388726).
+- Verified job steps: PostgreSQL 16 security regression SUCCESS; locked dependency installation SUCCESS; complete test suite and production build SUCCESS.
+- This validates the latest local/reserved-host and terminal-root-dot regression changes at the exact SHA.
+- Vercel commit status remains failed with “Deployment rate limited — retry in 24 hours” (latest status 2026-12-23T01:14:39Z). Exact-SHA preview lookup returned zero. No retry/bypass was attempted.
+- PR remains draft/unmerged; independent review and authenticated desktop/Android acceptance remain outstanding.
