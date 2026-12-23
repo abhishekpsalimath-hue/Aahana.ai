@@ -1322,3 +1322,24 @@ This section supersedes the pending-status notes above where the exact commit ma
 - Exact-head CI success is not preview, device acceptance or production release.
 - The 15K programme assignment identity count remains **26 grounded unique assignments**, with **14,974 uninstantiated**. No assignment count increment is made by these verification updates.
 - Production DB work remains blocked until original migration provenance is reconciled. No deployment-quota bypass or unapproved external side effect was attempted.
+
+
+## Exact-head continuation evidence — Core timeout and Flow request-only UI — 23 Dec 2026, 19:51 IST
+
+### Core Intelligence — PR #829 (existing CORE-03 slice; no new assignment)
+- Exact head: `2523d473d2d44c1c2242205fb09ecb4fb56b6f33`; PR remains draft/open, mergeable, not merged.
+- Exact-head workflows: interactive experience run [51334850728](https://github.com/abhishekpsalimath-hue/Aahana.ai/actions/runs/51334850728) and Gemini Integration run [51334850658](https://github.com/abhishekpsalimath-hue/Aahana.ai/actions/runs/51334850658) both SUCCESS.
+- Interactive job log: **810 tests passed / 0 failed**, Next.js build completed and generated **32/32** static pages.
+- Exact-SHA Vercel Preview `dpl_BQGwy8WpYmDj3Qep3rRokdRyPCo2` is READY for the same SHA; URL: https://aahana-5umsxhqe2-abhishekpsalimath-8291s-projects.vercel.app.
+- Scope is bounded upstream timeout/connection classification only. Tool-timeout, malformed tool payload, refusal, partial-output and recovery acceptance remain open. No authenticated desktop/Android acceptance, independent review or production release is evidenced.
+
+### Aahana Flow — PR #830 (refinement of FL15-00001; no new assignment)
+- Exact head: `3149937be5b554615c2ec4ab594ecab8b6766f11`; PR remains draft/open, mergeable, not merged.
+- Exact-head Flow/Shield quality gate [51347147620](https://github.com/abhishekpsalimath-hue/Aahana.ai/actions/runs/51347147620) SUCCESS. PostgreSQL 16 regression: **PASS**; complete Node suite: **807 passed / 0 failed**; Next.js production build compiled and generated **32/32** static pages.
+- Exact-SHA Vercel Preview `dpl_CoY4utc8DxHknbXcVTSxA6aLzTFo` is READY for the same SHA; URL: https://aahana-8wuysoaf4-abhishekpsalimath-8291s-projects.vercel.app.
+- Scope removes unsupported client-side Approve/Reject controls while retaining review-request submission. This implements the already-grounded FL15-00001 acceptance criterion that the client cannot approve/reject/revoke; it is not counted as a separate assignment.
+- Flow remains dry-run/review-request-only. No authenticated request-boundary/device acceptance, independent review or production release is evidenced; no external execution was enabled.
+
+### Release and assignment accounting
+- These are exact-head CI/preview evidence updates to existing scopes only. Stable assignment identity count remains **26 / 15,000**, with **14,974** not yet instantiated. No assignment was added or marked production-complete.
+- READY preview status is not browser/device acceptance and does not authorize production promotion. Both PRs remain drafts; no merge, production deployment, database change, credential change or provider spend occurred.
