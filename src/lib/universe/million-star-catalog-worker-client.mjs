@@ -40,7 +40,9 @@ export function createUniverseStarCatalogWorker({
         cleanup();
         if (buffers?.target !== target || !(buffers.positions instanceof Float32Array) ||
             !(buffers.colors instanceof Float32Array) || !(buffers.sizes instanceof Float32Array) ||
-            !(buffers.opacities instanceof Float32Array)) {
+            !(buffers.opacities instanceof Float32Array) ||
+            buffers.positions.length !== target * 3 || buffers.colors.length !== target * 3 ||
+            buffers.sizes.length !== target || buffers.opacities.length !== target) {
           onError(new Error("The Universe star catalogue worker returned invalid buffers."));
           return;
         }
