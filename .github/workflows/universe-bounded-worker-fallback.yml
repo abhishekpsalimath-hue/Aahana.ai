@@ -2,8 +2,6 @@ name: Universe bounded worker fallback checks
 
 on:
   pull_request:
-    branches:
-      - main
     paths:
       - "src/components/aahana-universe-environment.jsx"
       - "src/lib/universe/**"
