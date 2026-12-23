@@ -16,7 +16,7 @@ function claimedTask({ actionScope = "read-only", title = "List approved autonom
       taskId: "task-001", ownerId, workstream: "autonomous-agent",
       idempotencyKey: "test:task-001", title, actionScope, state: "claimed",
       priority: 50, attempt: 1, maxAttempts: 3, createdAt: 10, updatedAt: 100,
-      lease: { workerId, claimToken: "lease-token", expiresAt: 60_100 },
+      lease: { workerId, claimToken: "lease-token-123456", expiresAt: 60_100 },
       checkpoints: [], ownerApproval: null,
     },
   };
@@ -63,6 +63,11 @@ test("worker claims and executes exactly one registered read-only handler", asyn
   assert.equal(result.executed, true);
   assert.equal(result.handlerId, "agent.workstream.inventory");
   assert.deepEqual(repository.transitions.map((item) => item.event), ["checkpoint", "complete"]);
+  const completion = repository.transitions.find((item) => item.event === "complete");
+  assert.equal(completion.result.handlerId, "agent.workstream.inventory");
+  assert.equal(completion.result.sideEffectsPerformed, false);
+  assert.equal(completion.result.result.status, "inventory-ready");
+  assert.match(repository.transitions.find((item) => item.event === "checkpoint").checkpoint.evidenceRef, /^report:\/\//);
 });
 
 test("draft changes are released without execution or approval", async () => {
@@ -100,4 +105,28 @@ test("worker failure after checkpoint uses the checkpoint revision when releasin
   const failure = repository.transitions.find((item) => item.event === "fail");
   assert.equal(failure.expectedRevision, 2);
   assert.equal(failure.now, 103);
+});
+
+test("worker rejects claimed records with expired or malformed lease evidence", async () => {
+  const expired = claimedTask();
+  expired.task.lease.expiresAt = 100;
+  await assert.rejects(
+    () => runAahanaWorkerCycle({ repository: fakeRepository(expired), ownerId, workerId, now: 100 }),
+    /live-lease verification/,
+  );
+  const missingToken = claimedTask();
+  missingToken.task.lease.claimToken = "";
+  await assert.rejects(
+    () => runAahanaWorkerCycle({ repository: fakeRepository(missingToken), ownerId, workerId, now: 100 }),
+    /live-lease verification/,
+  );
+});
+
+test("worker rejects claimed records whose revision is invalid", async () => {
+  const record = claimedTask();
+  record.revision = 0;
+  await assert.rejects(
+    () => runAahanaWorkerCycle({ repository: fakeRepository(record), ownerId, workerId, now: 100 }),
+    /live-lease verification/,
+  );
 });

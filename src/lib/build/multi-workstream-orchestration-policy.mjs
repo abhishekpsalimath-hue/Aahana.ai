@@ -27,6 +27,28 @@ function boundedEvidenceRef(value, field) {
 }
 const freeze = (value) => Object.freeze(value);
 
+function boundedTaskResult(value) {
+  if (!value || typeof value !== "object" || Array.isArray(value)) {
+    throw new TypeError("Task result must be a JSON object.");
+  }
+  let serialized;
+  try { serialized = JSON.stringify(value); } catch {
+    throw new TypeError("Task result must be serializable JSON.");
+  }
+  if (typeof serialized !== "string" || Buffer.byteLength(serialized, "utf8") > 64 * 1024) {
+    throw new RangeError("Task result exceeded the 64 KB persistence limit.");
+  }
+  const normalized = JSON.parse(serialized);
+  const deepFreeze = (item) => {
+    if (item && typeof item === "object" && !Object.isFrozen(item)) {
+      Object.values(item).forEach(deepFreeze);
+      Object.freeze(item);
+    }
+    return item;
+  };
+  return deepFreeze(normalized);
+}
+
 /** Pure proposal policy only: no persistence, atomic claims, execution or authorization. */
 export function selectParallelWorkstreamCandidates({
   tasks, activeWorkstreams = [], completedIdempotencyKeys = [], openIdempotencyKeys = [],
@@ -226,10 +248,11 @@ export function validateOrchestrationTaskRecord(record) {
   if (record.state === "completed" && actionScope === "draft-change" && (!ownerApproval || !ownerApproval.approved)) {
     throw new Error("Completed draft-change tasks require recorded owner approval.");
   }
+  const result = record.result === null || record.result === undefined ? null : boundedTaskResult(record.result);
   return freeze({
     taskId, ownerId, workstream, idempotencyKey, title, actionScope, state: record.state,
     priority: record.priority, attempt: record.attempt, maxAttempts: record.maxAttempts,
-    createdAt, updatedAt, lease, checkpoints: freeze(checkpoints), ownerApproval,
+    createdAt, updatedAt, lease, checkpoints: freeze(checkpoints), ownerApproval, result,
   });
 }
 

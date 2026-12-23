@@ -53,5 +53,6 @@ export function createOwnerRequestedTask({ body, ownerId, taskId, now = Date.now
     lease: null,
     checkpoints: [],
     ownerApproval: null,
+    result: null,
   });
 }
