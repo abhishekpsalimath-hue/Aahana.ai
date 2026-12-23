@@ -596,3 +596,19 @@ This append supersedes the pending CI/build status in the original SH15-00005 re
 - Direct authenticated Supabase REST writes can bypass the API-only allowlist. Database-level enforcement remains blocked pending migration-history reconciliation and explicit approval.
 
 Aggregate remains **19 grounded / 15,000**; **14,981** remain ungrounded/uninstantiated. This assignment is implemented and CI-tested only, not preview/device/production verified.
+
+
+## SH15-00004 exact-head verification supersession — 23 Dec 2026
+
+This append supersedes the earlier SH15-00004 head `6a19104c41e4f4f141f9fd7d5308cbc58d9e083b`; it is a refinement of the same assignment, not a new task.
+
+- Current exact head: `5df095c02f5be569e5c93701ef1632398ea54d03`.
+- Exact-head Flow and Shield quality gate `51215187222`: SUCCESS.
+- PostgreSQL 16 regression: PASS.
+- Complete test suite: **812 passed, 0 failed**.
+- Next.js production build compiled successfully; **32/32** static pages generated.
+- Follow-up fix adds an explicit warning for unencrypted HTTP and checks non-default ports relative to the URL scheme.
+- Vercel deployment lookup for this exact SHA returned **zero deployments**; combined status remains blocked by the daily deployment quota. No quota bypass or manual deployment was attempted.
+- Independent review and authenticated desktop/Android acceptance remain outstanding. No production release or live scanning/threat-intelligence capability is claimed.
+
+Aggregate remains **19 grounded / 15,000**; **14,981** remain ungrounded/uninstantiated. SH15-00004 remains implemented and CI-tested only, not preview/device/production verified.
