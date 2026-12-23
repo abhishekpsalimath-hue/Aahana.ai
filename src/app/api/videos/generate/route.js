@@ -188,7 +188,7 @@ export async function POST(request) {
         status: providerStatus,
         code: failure.code,
         providerState: result?.state || "unknown",
-        providerError: result?.errors?.[0]?.message || "No video returned",
+        providerErrorPresent: Array.isArray(result?.errors) && result.errors.length > 0,
       });
       return NextResponse.json({
         error: failure.message,
