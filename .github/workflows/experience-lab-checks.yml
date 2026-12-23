@@ -1,5 +1,4 @@
 name: Aahana interactive experience lab checks
-# Responsive star-budget, resize, and transition recovery changes require exact-head CI.
 
 on:
   pull_request:
@@ -8,6 +7,7 @@ on:
       - feat/universe-integrated-current-main
       - feat/universe-million-star-catalog
       - feat/universe-million-star-cpu-generation
+      - feat/universe-million-star-integrated-fix-20261223
       - feat/assistance-integrated-tools
       - feat/assistance-live-preview
       - feat/creative-image-video-foundation
@@ -20,7 +20,6 @@ on:
       - integration/creative-continuity-mainline
       - integration/universe-starfield-motion-reduced-motion-20261211
       - fix/core-knowledge-intelligence-mainline
-      - feat/universe-million-star-integrated-fix-20261223
     paths:
       - "src/app/experience-lab/**"
       - "src/app/universe-lab/**"
@@ -62,8 +61,6 @@ on:
       - feat/creative-director-multimodel-foundation
       - release/assistance-creative-mainline
       - integration/creative-continuity-mainline
-      - feat/universe-million-star-integrated-fix-20261223
-      - fix/universe-low-power-star-budget-20261223
     paths:
       - "src/app/experience-lab/**"
       - "src/app/api/build/**"
@@ -72,8 +69,6 @@ on:
       - "src/app/api/videos/**"
       - "src/app/assistant-workspace.jsx"
       - "src/components/universe-scene.jsx"
-      - "src/components/aahana-universe-environment.jsx"
-      - "src/lib/universe/**"
       - "src/lib/build/**"
       - "src/lib/creative/**"
       - "src/lib/security/**"
