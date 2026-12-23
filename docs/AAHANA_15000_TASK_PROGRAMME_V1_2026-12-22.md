@@ -403,3 +403,28 @@ Statuses are separate evidence stages: proposed, assigned, implemented, CI-teste
 - Remaining assignments: 14,983 not yet grounded/instantiated; do not represent this as a complete task ledger.
 - Implemented / CI-tested / preview-verified / browser-device-verified / production-released: track per record only; no aggregate completion is inferred from this inception checkpoint.
 - Historical 500 and prior 1,500 programmes remain preserved and are not re-counted as new assignments.
+
+
+## 11. Append-only evidence update — 23 December 2026
+
+This section updates verification evidence for existing assignments only. It creates no new assignment IDs and does not change the 17-record count or any historical ledger.
+
+### EV15-00003 — million-star renderer and responsive star budget
+
+- Consolidated renderer implementation remains in draft [PR #811](https://github.com/abhishekpsalimath-hue/Aahana.ai/pull/811). Its latest head at this checkpoint is `eee11c0a7f3db5e8d7a9183be6bc29f20dc3544b`; exact-head interactive-experience workflow [51208191243](https://github.com/abhishekpsalimath-hue/Aahana.ai/actions/runs/51208191243) completed successfully. Exact-head Vercel deployment `dpl_74ZDVigvdfVRngEsJQvi2GYiBHgv` is READY for that SHA.
+- The low-power follow-up is tracked as a refinement of EV15-00003, not a separate assignment, in draft [PR #814](https://github.com/abhishekpsalimath-hue/Aahana.ai/pull/814). It adds device-tier budgets (desktop 1,000,000; compact 180,000; constrained compact 80,000), tests those budgets, and rebuilds/disposes the GPU point buffers when a responsive breakpoint changes the active budget.
+- Earlier follow-up head `37ca259006a77825b9e410b836e9c5793b7e36cb` passed push and pull-request workflows [51208298634](https://github.com/abhishekpsalimath-hue/Aahana.ai/actions/runs/51208298634) and [51208306667](https://github.com/abhishekpsalimath-hue/Aahana.ai/actions/runs/51208306667); exact-head preview deployment `dpl_A1MtG9DZJosQ85Ns6WSUtVXeUZsV` reached READY and its branch alias resolved to that deployment.
+- Latest PR #814 head at this update is `7c4f005bcc39dc90d5c50e27ef78a93d6c3ea1bd`. Its exact-head workflow 51208910935 is still in progress (dependency install completed; tests/build step running). Its exact-head Vercel deployment `dpl_8Xy6f8UeHDmQAajydeP6C3xkuYGH` is still BUILDING. Do not reuse the prior head's CI or preview as evidence for this latest head.
+- Independent review and authenticated desktop/Android acceptance remain outstanding. No production promotion has occurred. Desktop/mobile point budgets are policy ceilings, not measured device performance.
+
+### Core Intelligence / agent readiness follow-up — PR #812
+
+- Prior exact-head run on `a4cf9df0ab2097db724897bf6a97685266b182a5` found one unit-test failure: unknown workstream validation was masked by the action-scope guard. The other 808/809 tests passed; disposable PostgreSQL lifecycle and PostgreSQL 16 security regression jobs passed.
+- Validation order was corrected in commit `92282497cde4b268a02e857f5a0b5bbd34c5f280` to reject unknown IDs against `AAHANA_WORKSTREAM_IDS` before action-scope evaluation. The latest head `cddd25c98d06bea904ca389fd12300b9c3e851ed` has the interactive-experience workflow 51208927684 passed, autonomous unit-tests job passed, and Gemini integration workflow 51208927827 passed. PostgreSQL lifecycle and Flow/Shield PostgreSQL security/build jobs were still running at this checkpoint; exact-head Vercel deployment `dpl_xWiPCmFFSPaAFh7xVypJLBQABnhi` remained QUEUED.
+- The v2 SQL migration remains a draft proposal and has not been applied. Worker/orchestration flags remain disabled. This work does not authorize Bii worker activation.
+
+### Aggregate accounting unchanged
+
+- Grounded successor records: 17 of 15,000.
+- Remaining ungrounded/uninstantiated: 14,983.
+- No additional assignment, implementation, preview, device-acceptance or production-live credit is inferred from this update.
