@@ -1,0 +1,158 @@
+# Aahana AI — 1,500-task engineering programme (successor V1)
+
+- Authority: founder directive [issue #740](https://github.com/abhishekpsalimath-hue/Aahana.ai/issues/740).
+- Supersedes for future assignment: [500-task directive #564](https://github.com/abhishekpsalimath-hue/Aahana.ai/issues/564).
+- Historical records: 500-task ledgers V1–V4, stable IDs, branches, PRs and evidence are preserved unchanged.
+- Successor status: **allocation authorized; full 1,500-record assignment audit not yet complete**.
+- Branch base: `main` at branch creation. Confirm the actual base commit from GitHub branch/commit metadata before merging.
+
+## 1. Exact programme allocation
+
+| Programme | Share | Required records | Assignment state |
+|---|---:|---:|---|
+| Student Mode | 30% | 450 | Audit and assignment pending |
+| Core Intelligence | 35% | 525 | Audit and assignment pending |
+| Aahana Flow | 10% | 150 | Audit and assignment pending |
+| Aahana Shield | 15% | 225 | Audit and assignment pending |
+| Experience & Visual Engineering | 10% | 150 | Audit and assignment pending |
+| **Total** | **100%** | **1,500** | **Not yet reconciled** |
+
+The allocation arithmetic is validated: 450 + 525 + 150 + 225 + 150 = 1,500.
+
+## 2. Stable ID namespaces
+
+- Student Mode: `SM-0001` through `SM-0450`
+- Core Intelligence: `CI-0001` through `CI-0525`
+- Aahana Flow: `FL-0001` through `FL-0150`
+- Aahana Shield: `SH-0001` through `SH-0225`
+- Experience & Visual Engineering: `EV-0001` through `EV-0150`
+
+These are reserved namespace ranges, **not evidence that those task records have already been assigned**. Do not create placeholder/filler rows. Each ID may be instantiated only after its task has been grounded in a source path, observed defect, user-visible gap, test gap, issue/PR evidence or verified product requirement. Never reuse a historical 500-programme ID.
+
+## 3. Required task record schema
+
+Each instantiated record must include:
+
+1. Stable ID and programme.
+2. Category/capability and concise actionable title.
+3. Owner and priority.
+4. Grounding evidence: exact source path(s), issue/PR, observed defect, test gap or verified product requirement.
+5. Measurable acceptance criteria.
+6. Dependencies and path conflict key.
+7. Status: proposed, assigned, implemented, CI-tested, preview-verified, browser/device-verified or production-released.
+8. Branch, PR and exact commit SHA.
+9. Exact-head test/build evidence, including workflow/run IDs and outcomes.
+10. Preview deployment ID, commit SHA and READY state.
+11. Authenticated browser/device evidence where applicable.
+12. Production deployment/alias/runtime evidence where applicable.
+13. Blocker and next action.
+
+A task can occupy only one current status. Historical evidence must be retained when status advances.
+
+## 4. Programme scope
+
+### Student Mode — 450
+Audit all existing learning categories and subjects, grade/curriculum coverage, six established learning modes, content quality and accuracy, pedagogy, assessment, feedback, mastery/progress, accessibility, reliability and performance. Existing layouts, navigation, learning structure, prompts, routes, data boundaries and established behaviour are protected invariants. Do not redesign or remove them without separate explicit founder approval.
+
+### Core Intelligence — 525
+Ground tasks across prompt/instruction following, context and knowledge retrieval, reasoning/streaming, code generation and safe execution boundaries, image generation/editing, video generation/editing, PDF, Excel/spreadsheets, documents/files, multilingual/voice, artifact lifecycle, exports, integrations and other existing assistant/productivity capabilities. A route or UI alone is not proof of working capability.
+
+### Aahana Flow — 150
+Ground tasks in actual workflow code and gaps: intent capture, workflow authoring, clarity, previews, validation, progress, approvals, recovery, audit, usability and execution reliability. Remains dry-run/review-request-only until its separate release gates pass. No unapproved external side effects.
+
+### Aahana Shield — 225
+Ground tasks in actual trust boundaries and threat surfaces: authentication/session, authorization, tenant/data isolation, prompt injection and untrusted content, file/media safety, secrets, privacy, abuse, rate/cost controls, audit evidence, safe errors, recovery and regression coverage. Shield remains evidence/review-oriented. No unapproved production Auth/RLS/grant/schema/security-policy/credential changes.
+
+### Experience & Visual Engineering — 150
+Ground tasks in accessible UI/UX, responsive behavior, performance, Universe rendering/navigation, graphics, motion design, VFX, 3D, interaction states, loading/error/success feedback, reduced motion and mobile quality. Preserve Student Mode's protected structure.
+
+## 5. Migration from the historical 500
+
+The existing 500 tasks must be audited and mapped to the new five programmes by actual scope. Mapping is traceability only; it does not automatically create additional assignments, duplicate a task, change its status or establish acceptance. Keep original IDs, historical ledger snapshots, PR ownership, branches, commits and evidence. A new task is warranted only for a distinct measurable outcome that is not already covered.
+
+## 6. Audit and execution sequence
+
+1. Freeze and verify V1–V4 and all 500 historical IDs/statuses.
+2. Inventory current main and all relevant source paths.
+3. Inventory all open/closed issues and PRs, active/reserve ledgers, CI/test suites, preview and production evidence.
+4. Map the historical 500 records into the new programme without duplicate credit.
+5. Identify distinct, grounded gaps and instantiate records until each exact programme allocation is met.
+6. Validate exactly 1,500 unique IDs, required fields, allocation totals and status reconciliation with automated tests.
+7. Execute isolated safe priorities; never edit overlapping paths concurrently.
+8. Promote only after exact-head CI/build, fresh exact-head READY preview, security/data-integrity checks, required authenticated browser/device acceptance, and post-deploy production READY/alias/runtime verification.
+
+## 7. Safety and release gates
+
+No paid provider calls/spend, production migrations/schema/RLS/Auth/grant/data changes, credential/provider/billing changes, external side effects or autonomous worker activation without specific explicit authorization and independently verified controls. Keep self-build workers disabled until trusted identity, durable queue/atomic lease/recovery, sandbox isolation, owner approval, audit and real trigger are independently proven. Do not claim completion from assignment, code presence, merge, green build or anonymous preview alone.
+
+## 8. Initial audit evidence
+
+- Issue #564 is the prior master directive and remains open/history.
+- Issue #740 is the new controlling allocation directive.
+- PR #725 is the V4 historical ledger successor and remains separate; do not overwrite its branch or records.
+- The repository contains existing work across Student Mode, assistant intent, video, files/PDF/Excel, Universe, Bii and other areas. These existing issues/PRs must be inventoried and mapped before creating duplicate task records.
+- This document is the successor programme charter and allocation schema, not the completed 1,500-task ledger.
+
+## 9. Engineering evidence checkpoint — 2026-12-21
+
+This is a point-in-time snapshot from exact GitHub PR heads. It records observed evidence only; statuses must be refreshed before any release decision.
+
+| PR | Workstream / evidence | Exact head | CI evidence | Vercel evidence | Release state / next action |
+|---|---|---|---|---|---|
+| #693 | Bii companion foundation. **Historical checkpoint only:** the sculptural direction recorded here was explicitly rejected by the founder; see superseding section 11. Bii remains the bee character (🐝). | `be0f60f87d3606901af216acc12b01f3fbb477d1` | Historical checkpoint only; see section 11 for the later bee-protection commit and its exact-head evidence. | Historical checkpoint only; see section 11 for later preview evidence. | Do not implement the sculptural direction. Preserve and refine the existing bee; connect real voice/research/create/execute events; authenticated visual QA and independent review remain required. |
+| #709 | Foreground planet motion. | `6c4c292a9abc31621c11f38466b40895c1b49a0f` | Interactive experience lab #2555 passed. | Failure due to Vercel build-rate-limit. | Do not promote. Wait for quota reset, obtain fresh exact-head READY preview and authenticated visual QA. |
+| #710 | Planet surface shader refinement. | `fedeeda5c3bedf1a7cf8c73f3991048ca9541f98` | Interactive experience lab #2593 passed. | Success; deployment `4r6p1LFJKmvb68yXJSTfaYhZRMas`, READY at lookup. | Open, not merged. Authenticated visual QA and independent review remain required. |
+| #724 | SSE parser now propagates consumer failures; tests cover normal push and final unterminated frame. | `2f33a9d50b97244756f29ffbbf20e5e2db358cdd` | Interactive experience lab #2592 passed. | Success; deployment `8CCabScRffyrRWXK7TaLwrDoneDS`, READY at lookup. | Draft. Review API semantics and regression coverage; authenticated chat streaming acceptance remains required. |
+| #735 | Student Mode STU-032 invalid quiz payload recovery; extracted payload classifier and regression tests. | `652eb1ec0fe78fa7014c5e133690a696e508d5da` | No workflow run returned for this exact head at lookup. | Vercel status pending at lookup; a prior head had failed build. | Draft. Wait for exact-head build result, inspect any failure logs, run full tests, preserve all Student Mode invariants, then authenticated learner acceptance. |
+| #741 | This programme charter and exact allocation arithmetic. | `fe070d7842f262a255261ca667fc12bd4acd19b3` | No workflow run returned for this exact head at lookup. | Success; deployment `BfbN17TbZuSmuLN3yhVcPSJSUTDV`, READY at lookup. | Draft. Full 1,500 record audit/instantiation and historical 500 mapping remain incomplete. |
+
+### Evidence boundaries
+- All six PRs were open and unmerged at this checkpoint; no production release is claimed.
+- All six heads shared base SHA `89f7c4419ad531bb91e70c65b220a408fc8552d8` at lookup.
+- The Vercel build-rate-limit on #709 is transient; no paid upgrade or deployment retry was initiated.
+- PR #735 head had advanced to `652eb1e` while this checkpoint was assembled. Its Vercel result was pending and no exact-head workflow run was returned; do not reuse the earlier failed deployment as the current head's result.
+- A READY preview proves deployment availability, not authenticated end-to-end product acceptance.
+- No merge, production alias promotion, paid provider call, production data/security change or worker activation was performed.
+- Assigned-task counts and implemented-task counts remain distinct. The 1,500 allocation is authorized, but the 1,500 unique grounded task records are not yet instantiated or audited.
+
+## 10. Historical 500-ledger structural audit — 2026-12-21
+
+The V4 canonical ledger on the separate historical PR #725 branch was read directly at commit `bc84d7d4768f702612b44ab4972c14aa3927fa7e`, file `docs/AAHANA_500_TASK_MASTER_LEDGER_V4_2026-12-20.md` (blob `5d4f0ecdb379680bc1f630d757380e7212a7583e`).
+
+- Parsed canonical task rows: **500**.
+- Unique historical stable IDs: **500** (no duplicate IDs in the parsed rows).
+- Historical allocation: Student Mode 60; ten other workstreams × 44 = 440; total 500.
+- Historical workstream row counts: Student Mode 60; Core Assistant 44; Files and documents 44; Creative Intelligence 44; Multilingual and voice 44; Aahana self-build 44; Assistance Experience 44; Universe 44; Sign-in and Account 44; Aahana Flow 44; Aahana Shield 44.
+- The V4 ledger reports status totals of 448 proposed, 9 implemented in draft PRs, 1 implemented on main, 32 CI-tested, 0 preview-verified, 0 browser/device-verified, and 10 production-released. These are the ledger's recorded classifications, not a fresh independent revalidation of every underlying deployment.
+- Historical stable IDs are preserved as legacy IDs and are not reused as new V1 namespaces.
+
+**Migration limitation:** this is a structural count/uniqueness audit only. It does not yet map every one of the 500 task descriptions to one of the five successor programmes, independently verify each task's evidence/status, or establish the 1,500 unique grounded assignments. Do not count this structural audit as completion of the migration.
+
+
+## 11. Founder correction and superseding Bii status — 2026-12-21
+
+This section supersedes the Bii character-direction statement and next action in the earlier point-in-time checkpoint in section 9. That checkpoint recorded a sculptural direction based on an earlier, incorrect interpretation. The founder explicitly corrected the requirement: **Bii is the bee character (🐝)**. The sculptural replacement direction is rejected and must not be implemented.
+
+Current source-of-truth evidence:
+- PR #743, which contained the sculptural redesign proposal, was closed unmerged. Closing it did not delete its branch; it is not part of main.
+- PR #693 remains the original open, draft Bii foundation branch. Its bee implementation is the baseline to refine.
+- On PR #693 branch, commit `91320cf28b6f57acbf3d4cc1a4c86253e19589fc` corrected `docs/bii/character-direction-exploration.md`; commit `3d9d1ca2dfe50530be81b399bd9ddab9b3f46b94` updated `src/components/bii/README.md` to protect the bee identity.
+- The correction preserves the bee body, wings, antennae, expressive face and established proportions. Only incremental 3D quality, material, expression, articulation, performance and animation refinement is permitted unless the founder explicitly approves a material identity change.
+- Exact-head checks for `3d9d1ca`: 3/3 pull-request GitHub Actions workflows passed; Vercel deployment `dpl_EB8BQCDJGGNiNUryHSKJ2VazBNWf` is READY; build logs record successful Next.js compilation, TypeScript completion and 826 tests passed / 0 failed.
+- This is preview/build evidence only. Authenticated desktop/mobile QA, independent review, founder visual acceptance of the refined bee, and real voice/research/create/execute lifecycle validation remain outstanding. PR #693 remains draft; no production promotion is authorized by this checkpoint.
+
+Programme tracking rule: this correction is evidence for the existing Bii workstream and must be mapped to an existing grounded task during the 1,500-task audit. Do not create duplicate task records solely to count this documentation correction.
+
+
+## 12. Agent worker-cycle evidence refresh — 2026-12-22
+
+This append-only checkpoint records the current-main worker-cycle proposal. It does not instantiate a new task record or award completion credit; it must be mapped against the eventual canonical 1,500 records to avoid duplication.
+
+- PR #749: [Owner-fenced Agent worker cycle](https://github.com/abhishekpsalimath-hue/Aahana.ai/pull/749), branch `feat/agent-owner-fenced-worker-cycle-20261222`.
+- Exact head: `66f03093b3fa5aebf27c68c63d9041af670b6663`.
+- Scope: pure adapter-driven single-task worker-cycle contract; explicit owner scope; owner-matched prior approval; registry-derived writable workstreams with Student Mode excluded; bounded lease/runtime; version-fenced completion; structured blocked/failed or HTTPS PR-proposal outcomes.
+- Race hardening: cancellation while the atomic claim is pending is checked again after claim resolution; an aborted cycle does not start the executor and releases the claim. If cancellation/failure occurs after execution starts, the lease is retained rather than released while a stale executor may still be unwinding.
+- Exact-head GitHub Actions: run `50877740407` (Aahana Autonomous Self-Development Checks) passed, including unit-tests and PostgreSQL lifecycle; run `50877740673` (Aahana interactive experience lab checks) passed, including verify.
+- Vercel: no deployment returned for this exact SHA; no preview-ready evidence.
+- Status: draft PR, CI-tested. Not merged, not production-released, not an activated worker. No scheduler, durable queue adapter, sandbox, real trigger, production setting/data/security change, paid provider call or external side effect is included.
+- Remaining gates: independent review; exact-head READY preview when available; separately reviewed durable queue, sandbox isolation, trusted server-side identity/authorization, audit and trigger design. Worker activation remains disabled until all gates are independently proven and explicitly authorized.
