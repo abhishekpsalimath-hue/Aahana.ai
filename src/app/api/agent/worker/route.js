@@ -10,10 +10,17 @@ import {
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
+function privateJson(body, status) {
+  return NextResponse.json(body, {
+    status,
+    headers: { "Cache-Control": "private, no-store" },
+  });
+}
+
 function unavailable() {
-  return NextResponse.json(
+  return privateJson(
     { error: "Aahana's private worker is not enabled or configured in this environment." },
-    { status: 503, headers: { "Cache-Control": "private, no-store" } },
+    503,
   );
 }
 
@@ -35,16 +42,15 @@ export async function POST(request) {
   const enabled =
     process.env.AAHANA_AUTONOMOUS_ORCHESTRATION_ENABLED === "true" &&
     process.env.AAHANA_WORKER_ENABLED === "true";
+  if (!enabled) return unavailable();
+
   const secret = process.env.AAHANA_WORKER_SECRET;
   if (!authorizeAahanaWorkerRequest({
     authorizationHeader: request.headers.get("authorization"),
     configuredSecret: secret,
-    enabled: enabled ? "true" : "false",
+    enabled: "true",
   })) {
-    return NextResponse.json(
-      { error: "Worker authentication failed or the worker is disabled." },
-      { status: 401, headers: { "Cache-Control": "private, no-store" } },
-    );
+    return privateJson({ error: "Worker authentication failed." }, 401);
   }
 
   const ownerId = process.env.AAHANA_WORKER_OWNER_ID;
@@ -63,9 +69,6 @@ export async function POST(request) {
     });
   } catch (error) {
     console.error("Aahana private worker cycle failed:", error?.message || "unknown error");
-    return NextResponse.json(
-      { error: "Aahana could not safely complete this worker cycle." },
-      { status: 503, headers: { "Cache-Control": "private, no-store" } },
-    );
+    return privateJson({ error: "Aahana could not safely complete this worker cycle." }, 503);
   }
 }
