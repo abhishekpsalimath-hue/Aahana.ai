@@ -1,4 +1,5 @@
 name: Aahana interactive experience lab checks
+# Readiness registry and task-policy changes on this branch require exact-head CI.
 
 on:
   pull_request:
