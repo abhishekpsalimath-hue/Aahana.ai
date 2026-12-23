@@ -1,5 +1,5 @@
 import { validateOrchestrationTaskRecord } from "./multi-workstream-orchestration-policy.mjs";
-import { isAahanaWorkstreamActionAllowed } from "./workstream-registry.mjs";
+import { AAHANA_WORKSTREAM_IDS, isAahanaWorkstreamActionAllowed } from "./workstream-registry.mjs";
 
 export function createOwnerRequestedTask({ body, ownerId, taskId, now = Date.now() } = {}) {
   if (!body || typeof body !== "object" || Array.isArray(body)) {
@@ -20,6 +20,9 @@ export function createOwnerRequestedTask({ body, ownerId, taskId, now = Date.now
     throw new TypeError("Task title must contain 1 to 160 characters.");
   }
   if (typeof body.workstream !== "string") {
+    throw new TypeError("Select an approved Aahana workstream.");
+  }
+  if (!AAHANA_WORKSTREAM_IDS.includes(body.workstream)) {
     throw new TypeError("Select an approved Aahana workstream.");
   }
   if (body.actionScope !== "read-only" && body.actionScope !== "draft-change") {
