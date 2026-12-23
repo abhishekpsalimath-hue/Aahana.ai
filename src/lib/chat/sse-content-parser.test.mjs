@@ -73,7 +73,7 @@ test("propagates delta consumer failures instead of treating them as malformed p
   const failure = new Error("downstream stream consumer failed");
   const parser = createSseContentParser(() => { throw failure; });
   assert.throws(
-    () => parser.push('data: {"choices":[{"delta":{"content":"hello"}}]}\\n\\n'),
+    () => parser.push('data: {"choices":[{"delta":{"content":"hello"}}]}\n\n'),
     (error) => error === failure,
   );
 });
