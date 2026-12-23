@@ -5,6 +5,7 @@ import { buildImageEditPrompt } from "@/lib/creative/creative-director.mjs";
 import { ACCURACY_IMAGE_MODEL, detectImageMimeTypeFromBase64 } from "@/lib/creative/image-provider.mjs";
 import { readBoundedImageEditRequest } from "@/lib/creative/bounded-image-edit-request.mjs";
 import { readBoundedImageProviderJson } from "@/lib/creative/bounded-image-generation-json.mjs";
+import { classifyCloudflareImageFailure } from "@/lib/creative/image-provider-errors.mjs";
 
 export const runtime = "nodejs";
 export const maxDuration = 60;
@@ -73,15 +74,15 @@ export async function POST(request) {
     const imageMimeType = detectImageMimeTypeFromBase64(imageBase64);
     if (!response.ok || !imageMimeType) {
       const providerStatus = response.status;
-      const status = providerStatus === 429 ? 429 : providerStatus >= 500 ? 503 : 502;
+      const failure = classifyCloudflareImageFailure(providerStatus, result?.errors, "editing");
       console.error("Aahana reference image edit failed:", {
         status: providerStatus,
-        providerError: result?.errors?.[0]?.message || "No valid edited image returned",
+        code: failure.code || "unknown",
       });
-      const message = providerStatus === 429
-        ? "The image-editing service has reached its current usage limit. Please try again later."
-        : "Aahana could not apply that change to the image. Please try a clearer instruction.";
-      return NextResponse.json({ error: message }, { status });
+      return NextResponse.json({
+        error: failure.message,
+        code: failure.code,
+      }, { status: failure.status });
     }
 
     return NextResponse.json(
