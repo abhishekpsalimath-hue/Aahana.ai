@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { buildImagePrompt, buildImageEditPrompt, buildVideoPrompt, getCreativeProviderStatus } from "./creative-director.mjs";
+import { VIDEO_DIRECTOR_PRESETS, buildImagePrompt, buildImageEditPrompt, buildVideoPrompt, getCreativeProviderStatus } from "./creative-director.mjs";
 
 test("masterpiece image direction adds composition, lighting, and detail guidance", () => {
   const prompt = buildImagePrompt("A glass perfume bottle on black marble", "masterpiece");
