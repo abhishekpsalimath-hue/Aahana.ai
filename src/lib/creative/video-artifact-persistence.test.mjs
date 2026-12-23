@@ -107,6 +107,37 @@ test("rejects declared and streamed artifacts above the configured size bound", 
   assert.equal(calls.uploads.length, 0);
 });
 
+test("reports cancellation instead of a provider read error when abort occurs during streaming", async () => {
+  const controller = new AbortController();
+  const response = {
+    ok: true,
+    url: trustedUrl,
+    headers: { get(name) { return name === "content-type" ? "video/mp4" : null; } },
+    body: {
+      getReader() {
+        return {
+          async read() {
+            controller.abort();
+            throw new Error("stream cancelled");
+          },
+          async cancel() {},
+        };
+      },
+    },
+  };
+  const { supabase, calls } = makeSupabase();
+  const result = await persistGeneratedVideoArtifact({
+    supabase,
+    userId: "owner-123",
+    providerUrl: trustedUrl,
+    signal: controller.signal,
+    fetchImpl: async () => response,
+  });
+  assert.deepEqual(result, { ok: false, status: 499, code: "cancelled" });
+  assert.equal(calls.uploads.length, 0);
+  assert.equal(calls.inserts.length, 0);
+});
+
 test("persists MP4 to the authenticated owner's private library and returns a signed URL", async () => {
   const { supabase, calls } = makeSupabase();
   const result = await persistGeneratedVideoArtifact({
