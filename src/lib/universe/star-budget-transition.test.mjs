@@ -1,0 +1,114 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { createDebouncedStarBudgetTransition } from "./star-budget-transition.mjs";
+
+function fakeTimers() {
+  const pending = [];
+  return {
+    pending,
+    schedule(callback) {
+      const handle = { callback, cancelled: false };
+      pending.push(handle);
+      return handle;
+    },
+    cancel(handle) { handle.cancelled = true; },
+    runAll() {
+      while (pending.length) {
+        const handle = pending.shift();
+        if (!handle.cancelled) handle.callback();
+      }
+    },
+  };
+}
+
+test("coalesces repeated resize profiles and builds only the latest requested tier", () => {
+  const timers = fakeTimers();
+  const builds = [];
+  const ready = [];
+  const transition = createDebouncedStarBudgetTransition({
+    initialTarget: 1_000_000,
+    schedule: timers.schedule,
+    cancelSchedule: timers.cancel,
+    build(target, onComplete) {
+      builds.push({ target, onComplete, cancelled: false });
+      return () => { builds.at(-1).cancelled = true; };
+    },
+    onReady: (value, target) => ready.push({ value, target }),
+  });
+
+  transition.request(180_000);
+  transition.request(80_000);
+  transition.request(1_000_000);
+  transition.request(180_000);
+  timers.runAll();
+
+  assert.deepEqual(builds.map(({ target }) => target), [180_000]);
+  builds[0].onComplete("compact-buffer");
+  assert.deepEqual(ready, [{ value: "compact-buffer", target: 180_000 }]);
+});
+
+test("cancels an in-flight tier when a newer resize profile arrives", () => {
+  const timers = fakeTimers();
+  const builds = [];
+  const ready = [];
+  const transition = createDebouncedStarBudgetTransition({
+    initialTarget: 1_000_000,
+    schedule: timers.schedule,
+    cancelSchedule: timers.cancel,
+    build(target, onComplete) {
+      const build = { target, onComplete, cancelled: false };
+      builds.push(build);
+      return () => { build.cancelled = true; };
+    },
+    onReady: (value, target) => ready.push({ value, target }),
+  });
+
+  transition.request(180_000);
+  timers.runAll();
+  transition.request(80_000);
+  builds[0].onComplete("stale-compact-buffer");
+  timers.runAll();
+  builds[1].onComplete("low-power-buffer");
+
+  assert.equal(builds[0].cancelled, true);
+  assert.deepEqual(ready, [{ value: "low-power-buffer", target: 80_000 }]);
+});
+
+test("returning to the active tier cancels pending work without a rebuild", () => {
+  const timers = fakeTimers();
+  const builds = [];
+  const transition = createDebouncedStarBudgetTransition({
+    initialTarget: 1_000_000,
+    schedule: timers.schedule,
+    cancelSchedule: timers.cancel,
+    build(target) {
+      builds.push(target);
+      return () => {};
+    },
+    onReady: () => {},
+  });
+
+  transition.request(180_000);
+  transition.request(1_000_000);
+  timers.runAll();
+  assert.deepEqual(builds, []);
+});
+
+test("dispose cancels pending transitions and ignores late completions", () => {
+  const timers = fakeTimers();
+  let completed = 0;
+  const transition = createDebouncedStarBudgetTransition({
+    initialTarget: 1_000_000,
+    schedule: timers.schedule,
+    cancelSchedule: timers.cancel,
+    build(target, onComplete) {
+      return () => {};
+    },
+    onReady: () => { completed += 1; },
+  });
+
+  transition.request(180_000);
+  transition.dispose();
+  timers.runAll();
+  assert.equal(completed, 0);
+});
