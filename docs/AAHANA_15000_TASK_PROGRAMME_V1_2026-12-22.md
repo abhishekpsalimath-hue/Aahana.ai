@@ -1271,3 +1271,9 @@ A re-read of every stable assignment ID in this ledger confirms **26 grounded un
 
 - First follow-up head `e5013c2f62bf4effe65a034bf3c391701f6680b3` exposed that the test's desktop selector was matching a compound selector. The anchored desktop selector fix still left the mobile assertion unanchored; exact-head run [51263575065](https://github.com/abhishekpsalimath-hue/Aahana.ai/actions/runs/51263575065) failed on that mobile assertion (819 passed, 1 failed).
 - Second follow-up head `1172c9cde3cc72257543feeb09f166c83648c20e` anchors the mobile selector too. Exact-head run [51263810779](https://github.com/abhishekpsalimath-hue/Aahana.ai/actions/runs/51263810779) was still in progress at this checkpoint. Do not claim pass until it completes. Exact-head preview, desktop/Android visual acceptance and production release remain pending; Vercel deployment quota remains active.
+
+
+### EV15-00752 — third composer test-selector correction
+
+- Second follow-up exact head `1172c9cde3cc72257543feeb09f166c83648c20e` failed in [run 51263810779](https://github.com/abhishekpsalimath-hue/Aahana.ai/actions/runs/51263810779): the mobile assertion still selected an earlier base textarea rule because the regex crossed earlier media blocks.
+- Third follow-up `a699d905afe75ad984615ba158d7248a345ca9b8` isolates the last 640px media block before matching its standalone composer selector. No exact-head workflow check has appeared yet. Treat CI/build as pending, not passed. No preview/device/production acceptance.
