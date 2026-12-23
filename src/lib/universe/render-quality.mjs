@@ -17,5 +17,7 @@ export function getUniverseRenderProfile({
       pixelRatioCap,
     )),
     frameIntervalMs: compact ? (lowPower ? 40 : 34) : 24,
+    // Keep the full logical catalog; constrain draw count for compact devices.
+    starCount: compact ? (lowPower ? 80_000 : 180_000) : 1_000_000,
   });
 }
