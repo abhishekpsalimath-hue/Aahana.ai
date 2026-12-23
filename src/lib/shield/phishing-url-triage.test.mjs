@@ -1,0 +1,51 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { analyzePhishingUrl } from "./phishing-url-triage.mjs";
+
+test("ordinary HTTPS URL is reported as no obvious indicators, never as safe", () => {
+  const result = analyzePhishingUrl("https://example.com/account");
+  assert.equal(result.ok, true);
+  assert.equal(result.assessment, "no_obvious_indicators");
+  assert.equal("safe" in result, false);
+  assert.equal(result.networkActivity, false);
+  assert.equal(result.pageFetched, false);
+  assert.equal(result.reputationChecked, false);
+  assert.equal(result.hostname, "example.com");
+});
+
+test("flags embedded credentials and IP-literal destinations", () => {
+  assert.ok(analyzePhishingUrl("https://user:pass@example.com/login").signals.some((item) => item.code === "embedded-credentials"));
+  assert.ok(analyzePhishingUrl("http://192.0.2.10/login").signals.some((item) => item.code === "ip-literal-host"));
+  assert.ok(analyzePhishingUrl("https://[2001:db8::1]/").signals.some((item) => item.code === "ip-literal-host"));
+});
+
+test("flags punycode, unusual ports, deep hostnames, and encoded delimiters", () => {
+  assert.ok(analyzePhishingUrl("https://xn--pple-43d.example/").signals.some((item) => item.code === "punycode-host"));
+  assert.ok(analyzePhishingUrl("https://example.com:8443/").signals.some((item) => item.code === "non-standard-port"));
+  assert.ok(analyzePhishingUrl("https://a.b.c.d.e.example.com/").signals.some((item) => item.code === "deep-subdomain"));
+  assert.ok(analyzePhishingUrl("https://example.com/%2f%0a").signals.some((item) => item.code === "encoded-delimiter"));
+});
+
+test("rejects malformed, unsupported, ambiguous, and oversized inputs", () => {
+  for (const value of [
+    "",
+    "javascript:alert(1)",
+    "file:///etc/passwd",
+    "https://example.com\\@evil.test",
+    " https://example.com/",
+    "https://exa mple.com/",
+    "https://example.com/\u0000",
+    "x".repeat(2049),
+  ]) {
+    assert.equal(analyzePhishingUrl(value).ok, false, String(value).slice(0, 60));
+  }
+});
+
+test("does not follow or fetch destinations and returns only the hostname", () => {
+  const result = analyzePhishingUrl("https://example.com/path?token=private#fragment");
+  assert.equal(result.hostname, "example.com");
+  assert.equal("url" in result, false);
+  assert.equal(result.networkActivity, false);
+  assert.equal(result.pageFetched, false);
+  assert.equal(result.reputationChecked, false);
+});
