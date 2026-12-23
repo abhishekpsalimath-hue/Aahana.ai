@@ -1231,3 +1231,13 @@ This is implementation evidence for the existing SH15-00006 assignment, not a ne
 - Review of its CSS found the fixed 76px textarea used `box-sizing:border-box`, leaving insufficient inner height for three complete lines at the declared 1.55 line-height. This was corrected in a follow-up to 84px on desktop and mobile, with a source-level regression test added.
 - Current follow-up head is `c42d1bfed38b891faed9a74741f2c392840686ac`. No workflow run has yet been returned for this new exact head; the earlier 819-test result applies only to the previous head and is not reused. The current CSS/test follow-up remains CI-pending.
 - Exact-head preview for the follow-up is blocked by the Vercel free daily deployment limit. No authenticated desktop/Android visual acceptance or production release is claimed. Keep the composer scoped; Student Mode and other modes/layouts remain untouched.
+
+
+## Flow connector-scope hardening exact-head verification — 23 Dec 2026
+
+- Existing Flow/Shield connector-scope hardening in PR #808; no new assignment ID.
+- Exact PR head `c1534168b46553e6ce1bf769a75a7b718bc1f8cb`; Flow and Shield quality gate [51138003907](https://github.com/abhishekpsalimath-hue/Aahana.ai/actions/runs/51138003907) SUCCESS.
+- Exact job [157925860433](https://github.com/abhishekpsalimath-hue/Aahana.ai/actions/runs/51138003907) confirms PostgreSQL 16.16 security regression PASS, **816 tests passed / 0 failed**, Next.js production build compiled, and 32/32 static pages generated.
+- PR change snapshots connector scopes without invoking proxy getters; this reduces unsafe object introspection but does not authorize connector execution. Flow remains dry-run/review-request-only.
+- Exact-head Vercel preview is not available due free daily deployment quota. PR remains draft/open; no independent review, authenticated desktop/Android acceptance or production release is evidenced.
+- No production database, connector credentials, scopes, grants, RLS, schema or external side effects were changed.
