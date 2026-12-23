@@ -9,7 +9,7 @@ import { createStarfieldLayerData } from "@/lib/universe/starfield-data.mjs";
 import { createAllSkyStarfieldData } from "@/lib/universe/all-sky-starfield-data.mjs";
 import { createNebulaVolumeData } from "@/lib/universe/nebula-volume-data.mjs";
 import { createGalaxyStellarDepthData } from "@/lib/universe/galaxy-stellar-depth-data.mjs";
-import { createUniverseStarCatalogChunk } from "@/lib/universe/million-star-catalog.mjs";
+import { createUniverseStarCatalogBuffers } from "@/lib/universe/million-star-catalog-builder.mjs";
 import { normalizeUniverseOrbitState } from "@/lib/universe/orbit-state.mjs";
 import { classifyUniverseTouchGesture, classifyUniverseTouchRelease } from "@/lib/universe/touch-orbit-gesture.mjs";
 import { getKeplerianMeanMotion, getKeplerianOrbitPath, getKeplerianPosition } from "@/lib/universe/orbital-mechanics.mjs";
@@ -868,37 +868,24 @@ if(uSurfaceStyle<.5){
     allSkyStars.frustumCulled = false;
     universe.add(allSkyStars);
 
-    // Million-star deep-sky catalog. Generate in bounded CPU chunks, then upload
-    // once as a single GPU point cloud. Lower-capability devices receive a
-    // deterministic sampled subset so the logical catalog remains one million.
+    // Million-star catalog geometry is replaced only after a cancellable,
+    // debounced background-in-the-event-loop build has completed. The current
+    // GPU buffer stays visible throughout the transition.
     let millionStarTarget = 0;
-    const createMillionStarGeometry = (target) => {
-      const positions = new Float32Array(target * 3);
-      const colors = new Float32Array(target * 3);
-      const sizes = new Float32Array(target);
-      const opacities = new Float32Array(target);
-      for (let start = 0; start < target; start += 100_000) {
-        const chunk = createUniverseStarCatalogChunk({
-          start,
-          count: Math.min(100_000, target - start),
-          totalCount: 1_000_000,
-          radius: 92,
-          seed: 20261222,
-        });
-        positions.set(chunk.positions, start * 3);
-        colors.set(chunk.colors, start * 3);
-        sizes.set(chunk.sizes, start);
-        opacities.set(chunk.opacities, start);
-      }
+    const createMillionStarGeometry = ({ positions, colors, sizes, opacities }) => {
       const geometry = new THREE.BufferGeometry();
       geometry.setAttribute("position", new THREE.BufferAttribute(positions, 3));
       geometry.setAttribute("color", new THREE.BufferAttribute(colors, 3));
       geometry.setAttribute("aSize", new THREE.BufferAttribute(sizes, 1));
       geometry.setAttribute("aOpacity", new THREE.BufferAttribute(opacities, 1));
-      millionStarTarget = target;
       return geometry;
     };
-    let millionStarGeometry = createMillionStarGeometry(activeRenderProfile.starCount);
+    let millionStarGeometry = createMillionStarGeometry({
+      positions: new Float32Array(0),
+      colors: new Float32Array(0),
+      sizes: new Float32Array(0),
+      opacities: new Float32Array(0),
+    });
     const millionStarMaterial = new THREE.ShaderMaterial({
       transparent: true,
       depthWrite: false,
@@ -1282,16 +1269,48 @@ if(uSurfaceStyle<.5){
       }
     };
     document.addEventListener("visibilitychange", onVisibilityChange);
+    let starBudgetDebounceTimer = null;
+    let starBudgetBuildCancel = null;
+    let starBudgetBuildToken = 0;
+    let requestedStarTarget = 0;
+    const queueStarBudgetTransition = (target) => {
+      if (target === requestedStarTarget
+        && (target === millionStarTarget || starBudgetDebounceTimer !== null || starBudgetBuildCancel !== null)) return;
+      if (starBudgetDebounceTimer !== null) clearTimeout(starBudgetDebounceTimer);
+      starBudgetDebounceTimer = null;
+      starBudgetBuildCancel?.();
+      starBudgetBuildCancel = null;
+      const token = ++starBudgetBuildToken;
+      requestedStarTarget = target;
+      if (target === millionStarTarget) return;
+      starBudgetDebounceTimer = setTimeout(() => {
+        starBudgetDebounceTimer = null;
+        if (disposed || token !== starBudgetBuildToken) return;
+        starBudgetBuildCancel = createUniverseStarCatalogBuffers({
+          target,
+          totalCount: 1_000_000,
+          chunkSize: 10_000,
+          radius: 92,
+          seed: 20261222,
+          onComplete: (buffers) => {
+            if (disposed || token !== starBudgetBuildToken) return;
+            const nextGeometry = createMillionStarGeometry(buffers);
+            const previousGeometry = millionStarPoints.geometry;
+            millionStarGeometry = nextGeometry;
+            millionStarPoints.geometry = nextGeometry;
+            millionStarTarget = target;
+            previousGeometry.dispose();
+            starBudgetBuildCancel = null;
+            requestDraw();
+          },
+        });
+      }, 120);
+    };
     const resize = () => {
       const width = Math.max(1, host.clientWidth);
       const height = Math.max(1, host.clientHeight);
       activeRenderProfile = readRenderProfile();
-      if (activeRenderProfile.starCount !== millionStarTarget) {
-        const previousGeometry = millionStarPoints.geometry;
-        millionStarGeometry = createMillionStarGeometry(activeRenderProfile.starCount);
-        millionStarPoints.geometry = millionStarGeometry;
-        previousGeometry.dispose();
-      }
+      queueStarBudgetTransition(activeRenderProfile.starCount);
       renderer.setPixelRatio(activeRenderProfile.pixelRatio);
       const pixelRatio = renderer.getPixelRatio();
       // Star point sizes are expressed in physical pixels by the custom shader.
@@ -1469,6 +1488,9 @@ if(uSurfaceStyle<.5){
 
     return () => {
       disposed = true;
+      starBudgetBuildToken += 1;
+      if (starBudgetDebounceTimer !== null) clearTimeout(starBudgetDebounceTimer);
+      starBudgetBuildCancel?.();
       cancelAnimationFrame(frame);
       document.removeEventListener("visibilitychange", onVisibilityChange);
       renderer.domElement.removeEventListener("webglcontextlost", onContextLost, false);
