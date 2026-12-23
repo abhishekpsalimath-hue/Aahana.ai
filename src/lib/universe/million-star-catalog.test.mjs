@@ -120,3 +120,39 @@ test("preserves full-sky coverage while concentrating more stars near the galact
   assert.ok(northernCap > 0 && southernCap > 0, "catalog should retain both polar caps");
   assert.equal(octants.size, 8, "catalog should cover all eight sky octants");
 });
+
+
+test("stratified mobile samples span the virtual catalog and retain all-sky coverage", () => {
+  const totalCount = 1_000_000;
+  const indexStride = 13;
+  const chunk = createUniverseStarCatalogChunk({
+    start: 0,
+    count: 80_000,
+    totalCount,
+    indexStride,
+    radius: 92,
+    seed: 20261222,
+  });
+  assert.equal(chunk.count, 76_924);
+  assert.equal(chunk.indexStride, indexStride);
+  let planeStars = 0;
+  let north = 0;
+  let south = 0;
+  const octants = new Set();
+  for (let index = 0; index < chunk.count; index += 1) {
+    const offset = index * 3;
+    const x = chunk.positions[offset];
+    const y = chunk.positions[offset + 1];
+    const z = chunk.positions[offset + 2];
+    const latitude = Math.asin(y / Math.hypot(x, y, z));
+    if (Math.abs(latitude) < 0.2) planeStars += 1;
+    if (latitude > 1) north += 1;
+    if (latitude < -1) south += 1;
+    octants.add((x >= 0 ? "x+" : "x-") + (y >= 0 ? "y+" : "y-") + (z >= 0 ? "z+" : "z-"));
+  }
+  assert.ok(chunk.start + (chunk.count - 1) * indexStride < totalCount);
+  assert.ok(chunk.start + (chunk.count - 1) * indexStride > 990_000, "sample must reach the far end of the catalog");
+  assert.ok(planeStars / chunk.count > 0.22);
+  assert.ok(north > 0 && south > 0);
+  assert.equal(octants.size, 8);
+});
