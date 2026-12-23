@@ -5,7 +5,7 @@ import { readFile } from "node:fs/promises";
 const css = await readFile(new URL("../../app/globals.css", import.meta.url), "utf8");
 
 test("assistant composer reserves a real three-line textarea on desktop and mobile", () => {
-  const desktopRules = [...css.matchAll(/\.composer textarea\s*\{([^}]+)\}/g)];
+  const desktopRules = [...css.matchAll(/(?:^|\n)\.composer textarea\s*\{([^}]+)\}/g)];
   const desktop = desktopRules.find((rule) =>
     /height:\s*84px/.test(rule[1]) && /line-height:\s*1\.55/.test(rule[1])
   );
