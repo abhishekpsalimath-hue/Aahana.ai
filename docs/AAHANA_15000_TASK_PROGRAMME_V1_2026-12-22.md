@@ -1058,3 +1058,14 @@ This is verification-only evidence for the existing Core Intelligence readiness-
 - Authenticated desktop/Android acceptance: **0 / 24**.
 - Production released: **0 / 24**.
 - Historical 500-task and 1,500-task evidence remains preserved and is not re-counted as successor assignments.
+
+
+## CI15-00006 exact-head CI completion — 23 Dec 2026
+
+- PR #821 current exact head `dca560e2c6b7e6f89ad17f7c0f2b6accc74ff2fe`.
+- Exact-head interactive experience workflow [51244559027](https://github.com/abhishekpsalimath-hue/Aahana.ai/actions/runs/51244559027) SUCCESS.
+- Exact-head creative generation workflow [51244559028](https://github.com/abhishekpsalimath-hue/Aahana.ai/actions/runs/51244559028) SUCCESS.
+- This supersedes the IN_PROGRESS state recorded at initial assignment append. The prior head `8df45355c1028679a3877b1be62a46656fbfb500` failed because its test omitted the `VIDEO_DIRECTOR_PRESETS` import; the current head includes the import and both exact-head suites now pass.
+- No preview is available: the Vercel deployment attempt at 2026-12-23 04:10:23Z was rejected by `api-deployments-free-per-day`. No retry or quota bypass was attempted.
+- Real provider-output validation, independent review, preview, authenticated device acceptance and production release remain outstanding. No paid inference or provider/billing configuration was changed.
+- Assignment identity remains **24 / 15,000**; implemented remains **22 / 24**; exact-head CI/build advances to **21 / 24**; exact-head READY previews remain **5 / 24**; authenticated desktop/Android acceptance **0 / 24**; production released **0 / 24**.
