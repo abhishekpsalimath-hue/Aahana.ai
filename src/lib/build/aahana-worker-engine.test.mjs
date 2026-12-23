@@ -98,15 +98,14 @@ test("worker reads a fresh clock for checkpoint and completion transitions", asy
 
 test("worker refuses to checkpoint after its lease expires during handler execution", async () => {
   const repository = fakeRepository();
-  const times = [100, 60_100, 60_101];
+  const times = [100, 60_100];
   await assert.rejects(
     () => runAahanaWorkerCycle({
       repository, ownerId, workerId, clock: () => times.shift(),
     }),
     /lease expired before checkpoint/,
   );
-  assert.deepEqual(repository.transitions.map((item) => item.event), ["fail"]);
-  assert.equal(repository.transitions[0].now, 60_101);
+  assert.deepEqual(repository.transitions, []);
 });
 
 test("draft changes are released without execution or approval", async () => {
