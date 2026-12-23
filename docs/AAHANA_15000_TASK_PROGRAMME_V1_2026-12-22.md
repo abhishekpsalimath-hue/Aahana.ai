@@ -1376,3 +1376,15 @@ Append-only review evidence for existing P1 Universe assignment EV15-00003 / PR 
 - Additional failure-mode gap: when Worker construction/execution fails, the current renderer marks a dataset error but leaves the million-star geometry empty for that session. The all-sky layers remain visible, but there is no bounded lower-tier catalog fallback or explicit user-visible degraded-mode contract. Add and test a deterministic fallback (or formally define catalog absence as an accepted degraded state) before treating worker-offload as resilient.
 - No branch was mutated, no PR retargeted/merged, no deployment attempted, and no production or Student Mode change made. The existing PR #814 push workflow remains successful (839 tests, build, 32/32 pages), but it does not clear the integration, fallback, real-device performance, preview or release gates.
 - Programme assignment identity count remains 26 / 15,000; 14,974 assignments remain uninstantiated. This is review evidence only, not a new assignment or implementation completion.
+
+
+## Shield exposed SECURITY DEFINER inventory recheck — 23 Dec 2026, 20:02 IST
+
+Read-only live catalog/privilege recheck against Supabase project `hkzgkdtfzrexpiwvodwk`; no new Stable ID and no database mutation.
+
+- Queried every `public` SECURITY DEFINER routine currently executable by either `anon` or `authenticated`, including identity arguments, owner, function settings and effective EXECUTE privilege.
+- Returned 10 routines. `anon_execute=false` for all 10. `authenticated_execute=true` and `service_role_execute=true` for all 10. All are owned by `postgres` and pin an empty `search_path`.
+- The 10 authenticated-executable routines are: `aahana_block_failed_task`, `aahana_claim_approved_task`, `aahana_complete_approved_task`, `aahana_transition_ops_task`, `authorize_shield_reviewer`, `flow_record_approval`, `record_shield_independent_verification`, `reserve_my_ai_request`, `revoke_shield_reviewer`, and `save_ai_reply`.
+- This confirms there is no anon EXECUTE grant among the currently visible public SECURITY DEFINER routines; it does not prove absence of exposure through other schemas, views, ordinary functions or future grants. The owner-scoped and workflow-specific semantics still require per-routine review.
+- Previously identified material issues remain: `save_ai_reply` permits authenticated caller-supplied assistant-role persistence and must move behind a trusted server boundary; `aahana_complete_approved_task` permits authenticated owner-scoped completion without worker-lease provenance. The other legacy task RPCs must retain their intended owner/approval semantics while the v2 lifecycle is reconciled; do not revoke them indiscriminately.
+- No EXECUTE grants, function definitions, schema, RLS, data, credentials or migration history were changed. Production remediation remains blocked on authoritative migration-lineage recovery and explicit owner approval.
