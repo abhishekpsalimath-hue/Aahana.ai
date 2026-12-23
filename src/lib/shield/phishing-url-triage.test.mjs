@@ -57,3 +57,24 @@ test("does not follow or fetch destinations and returns only the hostname", () =
   assert.equal(result.pageFetched, false);
   assert.equal(result.reputationChecked, false);
 });
+
+
+test("flags local-only and reserved hostnames without treating them as public destinations", () => {
+  for (const host of [
+    "localhost",
+    "admin.localhost",
+    "printer.local",
+    "vault.internal",
+    "staging.test",
+    "example.invalid",
+  ]) {
+    const result = analyzePhishingUrl(`https://${host}/`);
+    assert.equal(result.ok, true);
+    assert.ok(result.signals.some((item) => item.code === "non-public-hostname"), host);
+    assert.equal(result.assessment, "review_required");
+  }
+  assert.equal(
+    analyzePhishingUrl("https://example.com/").signals.some((item) => item.code === "non-public-hostname"),
+    false,
+  );
+});
