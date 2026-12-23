@@ -62,7 +62,9 @@ test("does not follow or fetch destinations and returns only the hostname", () =
 test("flags local-only and reserved hostnames without treating them as public destinations", () => {
   for (const host of [
     "localhost",
+    "localhost.",
     "admin.localhost",
+    "printer.local.",
     "printer.local",
     "vault.internal",
     "staging.test",
