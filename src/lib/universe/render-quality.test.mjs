@@ -29,4 +29,5 @@ test("keeps a separate desktop ceiling", () => {
 test("handles missing and invalid device hints", () => {
   const profile = getUniverseRenderProfile({ compact: true, devicePixelRatio: Number.NaN, deviceMemory: null, hardwareConcurrency: -1 });
   assert.equal(profile.pixelRatio, 0.9);
+  assert.equal(profile.starCount, 180_000);
 });
