@@ -8,6 +8,12 @@ on:
       - "supabase/migrations/**"
       - "supabase/tests/**"
       - "docs/architecture/aahana-autonomous-self-development-activation-runbook.md"
+      - "docs/architecture/AAHANA_FIVE_AGENT_OPERATING_MODEL_V1.md"
+      - "docs/architecture/AAHANA_RUNTIME_IDENTITY_EVIDENCE_AUDIT_2026-12-23.md"
+      - "docs/architecture/COMPANY_VIRTUAL_WORKFORCE_V1.md"
+      - "config/agents/**"
+      - "config/workforce/**"
+      - "tests/architecture/**"
       - "package.json"
       - ".github/workflows/aahana-autonomous-self-development.yml"
 
