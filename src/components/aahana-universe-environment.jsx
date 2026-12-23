@@ -871,29 +871,34 @@ if(uSurfaceStyle<.5){
     // Million-star deep-sky catalog. Generate in bounded CPU chunks, then upload
     // once as a single GPU point cloud. Lower-capability devices receive a
     // deterministic sampled subset so the logical catalog remains one million.
-    const millionStarTarget = activeRenderProfile.starCount;
-    const millionStarPositions = new Float32Array(millionStarTarget * 3);
-    const millionStarColors = new Float32Array(millionStarTarget * 3);
-    const millionStarSizes = new Float32Array(millionStarTarget);
-    const millionStarOpacities = new Float32Array(millionStarTarget);
-    for (let start = 0; start < millionStarTarget; start += 100_000) {
-      const chunk = createUniverseStarCatalogChunk({
-        start,
-        count: Math.min(100_000, millionStarTarget - start),
-        totalCount: 1_000_000,
-        radius: 92,
-        seed: 20261222,
-      });
-      millionStarPositions.set(chunk.positions, start * 3);
-      millionStarColors.set(chunk.colors, start * 3);
-      millionStarSizes.set(chunk.sizes, start);
-      millionStarOpacities.set(chunk.opacities, start);
-    }
-    const millionStarGeometry = new THREE.BufferGeometry();
-    millionStarGeometry.setAttribute("position", new THREE.BufferAttribute(millionStarPositions, 3));
-    millionStarGeometry.setAttribute("color", new THREE.BufferAttribute(millionStarColors, 3));
-    millionStarGeometry.setAttribute("aSize", new THREE.BufferAttribute(millionStarSizes, 1));
-    millionStarGeometry.setAttribute("aOpacity", new THREE.BufferAttribute(millionStarOpacities, 1));
+    let millionStarTarget = 0;
+    const createMillionStarGeometry = (target) => {
+      const positions = new Float32Array(target * 3);
+      const colors = new Float32Array(target * 3);
+      const sizes = new Float32Array(target);
+      const opacities = new Float32Array(target);
+      for (let start = 0; start < target; start += 100_000) {
+        const chunk = createUniverseStarCatalogChunk({
+          start,
+          count: Math.min(100_000, target - start),
+          totalCount: 1_000_000,
+          radius: 92,
+          seed: 20261222,
+        });
+        positions.set(chunk.positions, start * 3);
+        colors.set(chunk.colors, start * 3);
+        sizes.set(chunk.sizes, start);
+        opacities.set(chunk.opacities, start);
+      }
+      const geometry = new THREE.BufferGeometry();
+      geometry.setAttribute("position", new THREE.BufferAttribute(positions, 3));
+      geometry.setAttribute("color", new THREE.BufferAttribute(colors, 3));
+      geometry.setAttribute("aSize", new THREE.BufferAttribute(sizes, 1));
+      geometry.setAttribute("aOpacity", new THREE.BufferAttribute(opacities, 1));
+      millionStarTarget = target;
+      return geometry;
+    };
+    let millionStarGeometry = createMillionStarGeometry(activeRenderProfile.starCount);
     const millionStarMaterial = new THREE.ShaderMaterial({
       transparent: true,
       depthWrite: false,
@@ -1281,6 +1286,12 @@ if(uSurfaceStyle<.5){
       const width = Math.max(1, host.clientWidth);
       const height = Math.max(1, host.clientHeight);
       activeRenderProfile = readRenderProfile();
+      if (activeRenderProfile.starCount !== millionStarTarget) {
+        const previousGeometry = millionStarPoints.geometry;
+        millionStarGeometry = createMillionStarGeometry(activeRenderProfile.starCount);
+        millionStarPoints.geometry = millionStarGeometry;
+        previousGeometry.dispose();
+      }
       renderer.setPixelRatio(activeRenderProfile.pixelRatio);
       const pixelRatio = renderer.getPixelRatio();
       // Star point sizes are expressed in physical pixels by the custom shader.
