@@ -84,3 +84,55 @@ test("rejects duplicate active capacity and invalid cadence configuration", () =
   assert.throws(() => selectAutonomousWork({ signals: [signal()], activeTaskCount: 2 }), /at most one/);
   assert.throws(() => selectAutonomousWork({ signals: [signal()], minIntervalMs: 1000 }), /cadence/);
 });
+
+test("selected autonomous work remains a proposal and never starts persistence or execution", () => {
+  const result = selectAutonomousWork({ signals: [signal()], now: 50_000 });
+  assert.equal(result.reason, "selected");
+  assert.equal(result.selected.status, "proposed");
+  assert.equal(result.selected.executionStarted, false);
+  assert.equal(result.selected.persistencePerformed, false);
+});
+
+test("ignores implausibly future-dated signals without blocking valid backlog work", () => {
+  const result = selectAutonomousWork({
+    signals: [
+      signal({ id: "future", idempotencyKey: "future", priority: 100, createdAt: 500_001 }),
+      signal({ id: "valid", idempotencyKey: "valid", priority: 70, createdAt: 40_000 }),
+    ],
+    now: 50_000,
+  });
+  assert.equal(result.selected.id, "valid");
+});
+
+test("returns no eligible work when every signal is beyond the allowed clock skew", () => {
+  const result = selectAutonomousWork({
+    signals: [signal({ createdAt: 350_001 })],
+    now: 50_000,
+  });
+  assert.deepEqual(result, { selected: null, reason: "no-eligible-work" });
+});
+
+test("fails closed when the persisted scheduler checkpoint is implausibly ahead of its clock", () => {
+  assert.throws(() => selectAutonomousWork({
+    signals: [signal()], now: 100_000, lastCycleAt: 400_001,
+  }), /beyond the allowed clock skew/);
+});
+
+test("accepts a signal exactly at the five-minute future clock-skew boundary", () => {
+  const result = selectAutonomousWork({
+    signals: [signal({ id: "boundary", idempotencyKey: "boundary", createdAt: 350_000 })],
+    now: 50_000,
+  });
+  assert.equal(result.reason, "selected");
+  assert.equal(result.selected.id, "boundary");
+});
+
+test("does not classify a checkpoint exactly at the future clock-skew boundary as invalid", () => {
+  const result = selectAutonomousWork({
+    signals: [signal()],
+    now: 100_000,
+    lastCycleAt: 400_000,
+    minIntervalMs: 60_000,
+  });
+  assert.equal(result.reason, "cadence-not-due");
+});

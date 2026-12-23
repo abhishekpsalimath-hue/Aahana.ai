@@ -10,6 +10,7 @@ const WORKSTREAMS = new Set(
 const SOURCES = new Set(["health-check", "test-failure", "backlog", "evaluation"]);
 const DEFAULT_MIN_INTERVAL_MS = 30 * 60 * 1000;
 const MAX_SIGNALS = 100;
+const MAX_FUTURE_CLOCK_SKEW_MS = 5 * 60 * 1000;
 const MAX_TASKS_PER_CYCLE = 1;
 
 function boundedText(value, name, max) {
@@ -68,6 +69,9 @@ export function selectAutonomousWork({
       !Number.isInteger(minIntervalMs) || minIntervalMs < 60_000 || minIntervalMs > 24 * 60 * 60 * 1000) {
     throw new RangeError("Invalid scheduler clock or cadence.");
   }
+  if (lastCycleAt !== null && lastCycleAt > now + MAX_FUTURE_CLOCK_SKEW_MS) {
+    throw new RangeError("Last scheduler cycle time is beyond the allowed clock skew.");
+  }
   const knownKeys = new Set([...openIdempotencyKeys, ...completedIdempotencyKeys].map((key) =>
     boundedText(key, "idempotency key", 180)));
   if (activeTaskCount > 0) return Object.freeze({ selected: null, reason: "active-task" });
@@ -76,12 +80,21 @@ export function selectAutonomousWork({
   }
 
   const candidates = signals.map(validateSignal)
+    // Ignore signals whose timestamps are implausibly ahead of this cycle's clock.
+    // A single malformed future timestamp must not displace valid backlog work.
+    .filter((signal) => signal.createdAt <= now + MAX_FUTURE_CLOCK_SKEW_MS)
     .filter((signal) => !knownKeys.has(signal.idempotencyKey))
     .sort((a, b) => b.priority - a.priority || a.createdAt - b.createdAt || a.id.localeCompare(b.id));
   if (!candidates.length) return Object.freeze({ selected: null, reason: "no-eligible-work" });
 
   return Object.freeze({
-    selected: Object.freeze({ ...candidates[0], scheduledAt: now }),
+    selected: Object.freeze({
+      ...candidates[0],
+      scheduledAt: now,
+      status: "proposed",
+      executionStarted: false,
+      persistencePerformed: false,
+    }),
     reason: "selected",
     maxTasksPerCycle: MAX_TASKS_PER_CYCLE,
   });
