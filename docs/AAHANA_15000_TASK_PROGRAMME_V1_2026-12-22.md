@@ -428,3 +428,26 @@ This section updates verification evidence for existing assignments only. It cre
 - Grounded successor records: 17 of 15,000.
 - Remaining ungrounded/uninstantiated: 14,983.
 - No additional assignment, implementation, preview, device-acceptance or production-live credit is inferred from this update.
+
+
+## 12. Verification supersession — 23 December 2026
+
+This section supersedes the earlier in-progress statuses in Section 11 for the exact same heads. Assignment totals and historical records remain unchanged.
+
+### EV15-00003 / PR #814
+
+- Exact head `7c4f005bcc39dc90d5c50e27ef78a93d6c3ea1bd` passed exact-head push workflow [51208910935](https://github.com/abhishekpsalimath-hue/Aahana.ai/actions/runs/51208910935): locked dependency installation, tests and production build succeeded.
+- Exact-head Vercel deployment `dpl_8Xy6f8UeHDmQAajydeP6C3xkuYGH` reached READY. Resolving the branch preview alias returned this same deployment and SHA.
+- Independent review and authenticated desktop/Android acceptance remain outstanding. No production promotion is claimed.
+
+### Core Intelligence / agent readiness — PR #812
+
+- Exact head `cddd25c98d06bea904ca389fd12300b9c3e851ed` passed all four exact-head workflows: interactive-experience 51208927684; autonomous self-development 51208927761 (unit tests and disposable PostgreSQL lifecycle/lease recovery); Flow and Shield 51208927736 (PostgreSQL 16 security regression, full tests and production build); Gemini integration 51208927827.
+- Exact-head Vercel deployment `dpl_xWiPCmFFSPaAFh7xVypJLBQABnhi` was BUILDING at the last check; READY preview is not yet verified.
+- The v2 SQL migration remains unapplied. Worker flags remain disabled; no autonomous work was activated.
+
+### Release boundary
+
+- PRs #811, #814 and #812 remain drafts. Independent reviews and authenticated desktop/Android acceptance are still missing.
+- Production remains on main SHA `89f7c4419ad531bb91e70c65b220a408fc8552d8`; no new Universe or readiness code is production-live.
+- Successor accounting remains 17 grounded assignments and 14,983 ungrounded/uninstantiated. Do not infer additional assignment completion from CI runs.
