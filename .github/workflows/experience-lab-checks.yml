@@ -57,6 +57,7 @@ on:
       - feat/creative-director-multimodel-foundation
       - release/assistance-creative-mainline
       - integration/creative-continuity-mainline
+      - fix/readiness-workstream-registry-dedup
     paths:
       - "src/app/experience-lab/**"
       - "src/app/api/build/**"
@@ -66,6 +67,8 @@ on:
       - "src/app/assistant-workspace.jsx"
       - "src/components/universe-scene.jsx"
       - "src/lib/build/**"
+      - "supabase/migrations/**"
+      - ".env.example"
       - "src/lib/creative/**"
       - "src/lib/security/**"
       - "next.config.js"
