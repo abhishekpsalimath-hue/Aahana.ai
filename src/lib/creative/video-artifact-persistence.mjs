@@ -3,6 +3,27 @@ import { parseTrustedVideoArtifactUrl } from "./video-generation.mjs";
 export const VIDEO_ARTIFACT_BUCKET = "aahana-private";
 export const MAX_VIDEO_ARTIFACT_BYTES = 100 * 1024 * 1024;
 
+async function cleanupCancelledArtifact(supabase, userId, objectPath, fileId) {
+  let cleanupFailed = false;
+  try {
+    const deletion = supabase.from("user_files").delete();
+    const scopedDeletion = fileId
+      ? deletion.eq("id", fileId).eq("user_id", userId)
+      : deletion.eq("object_path", objectPath).eq("user_id", userId);
+    const { error } = await scopedDeletion;
+    cleanupFailed ||= Boolean(error);
+  } catch {
+    cleanupFailed = true;
+  }
+  try {
+    const { error } = await supabase.storage.from(VIDEO_ARTIFACT_BUCKET).remove([objectPath]);
+    cleanupFailed ||= Boolean(error);
+  } catch {
+    cleanupFailed = true;
+  }
+  return cleanupFailed;
+}
+
 async function readBoundedVideoResponse(response, maxBytes) {
   const declaredLength = response.headers.get("content-length");
   if (declaredLength !== null) {
@@ -102,6 +123,9 @@ export async function persistGeneratedVideoArtifact({
   }
 
   const downloaded = await readBoundedVideoResponse(response, maxBytes);
+  // A stream reader can fail because the caller aborted while bytes were in
+  // flight. Prefer the cancellation contract over reporting a provider error.
+  if (signal?.aborted) return { ok: false, status: 499, code: "cancelled" };
   if (!downloaded.ok) {
     return {
       ok: false,
@@ -109,35 +133,88 @@ export async function persistGeneratedVideoArtifact({
       code: downloaded.reason === "too-large" ? "video-too-large" : "invalid-provider-video",
     };
   }
-  if (signal?.aborted) return { ok: false, status: 499, code: "cancelled" };
+
 
   const objectPath = `${userId}/personal/${crypto.randomUUID()}.mp4`;
-  const { error: uploadError } = await supabase.storage.from(VIDEO_ARTIFACT_BUCKET).upload(
-    objectPath,
-    downloaded.bytes,
-    { contentType: "video/mp4", upsert: false },
-  );
+  if (signal?.aborted) return { ok: false, status: 499, code: "cancelled" };
+  let uploadError;
+  try {
+    ({ error: uploadError } = await supabase.storage.from(VIDEO_ARTIFACT_BUCKET).upload(
+      objectPath,
+      downloaded.bytes,
+      { contentType: "video/mp4", upsert: false },
+    ));
+  } catch {
+    // A rejected upload promise can have an ambiguous remote outcome. Attempt
+    // owner-scoped compensation before returning a bounded failure.
+    const cleanupFailed = await cleanupCancelledArtifact(supabase, userId, objectPath);
+    return {
+      ok: false,
+      status: signal?.aborted ? 499 : 503,
+      code: signal?.aborted
+        ? (cleanupFailed ? "cancelled-artifact-cleanup-failed" : "cancelled")
+        : (cleanupFailed ? "video-artifact-cleanup-failed" : "private-storage-upload-failed"),
+    };
+  }
   if (uploadError) {
     return { ok: false, status: 503, code: "private-storage-upload-failed" };
   }
+  if (signal?.aborted) {
+    const cleanupFailed = await cleanupCancelledArtifact(supabase, userId, objectPath);
+    return { ok: false, status: 499, code: cleanupFailed ? "cancelled-artifact-cleanup-failed" : "cancelled" };
+  }
 
-  const { data: file, error: insertError } = await supabase.from("user_files").insert({
-    user_id: userId,
-    project_id: null,
-    bucket_id: VIDEO_ARTIFACT_BUCKET,
-    object_path: objectPath,
-    original_filename: "aahana-generated-video.mp4",
-    mime_type: "video/mp4",
-    size_bytes: downloaded.bytes.byteLength,
-  }).select("id, project_id, original_filename, mime_type, size_bytes, created_at").single();
+  let file;
+  let insertError;
+  try {
+    ({ data: file, error: insertError } = await supabase.from("user_files").insert({
+      user_id: userId,
+      project_id: null,
+      bucket_id: VIDEO_ARTIFACT_BUCKET,
+      object_path: objectPath,
+      original_filename: "aahana-generated-video.mp4",
+      mime_type: "video/mp4",
+      size_bytes: downloaded.bytes.byteLength,
+    }).select("id, project_id, original_filename, mime_type, size_bytes, created_at").single());
+  } catch {
+    const cleanupFailed = await cleanupCancelledArtifact(supabase, userId, objectPath);
+    return {
+      ok: false,
+      status: signal?.aborted ? 499 : 503,
+      code: signal?.aborted
+        ? (cleanupFailed ? "cancelled-artifact-cleanup-failed" : "cancelled")
+        : (cleanupFailed ? "video-artifact-cleanup-failed" : "video-library-record-failed"),
+    };
+  }
 
   if (insertError || !file) {
     await supabase.storage.from(VIDEO_ARTIFACT_BUCKET).remove([objectPath]);
     return { ok: false, status: 503, code: "video-library-record-failed" };
   }
+  if (signal?.aborted) {
+    const cleanupFailed = await cleanupCancelledArtifact(supabase, userId, objectPath, file.id);
+    return { ok: false, status: 499, code: cleanupFailed ? "cancelled-artifact-cleanup-failed" : "cancelled" };
+  }
 
-  const { data: signed, error: signedError } = await supabase.storage
-    .from(VIDEO_ARTIFACT_BUCKET).createSignedUrl(objectPath, 3600);
+  let signed;
+  let signedError;
+  try {
+    ({ data: signed, error: signedError } = await supabase.storage
+      .from(VIDEO_ARTIFACT_BUCKET).createSignedUrl(objectPath, 3600));
+  } catch {
+    const cleanupFailed = await cleanupCancelledArtifact(supabase, userId, objectPath, file.id);
+    return {
+      ok: false,
+      status: signal?.aborted ? 499 : 503,
+      code: signal?.aborted
+        ? (cleanupFailed ? "cancelled-artifact-cleanup-failed" : "cancelled")
+        : (cleanupFailed ? "video-artifact-cleanup-failed" : "video-playback-url-failed"),
+    };
+  }
+  if (signal?.aborted) {
+    const cleanupFailed = await cleanupCancelledArtifact(supabase, userId, objectPath, file.id);
+    return { ok: false, status: 499, code: cleanupFailed ? "cancelled-artifact-cleanup-failed" : "cancelled" };
+  }
   if (signedError || !signed?.signedUrl) {
     await supabase.from("user_files").delete().eq("id", file.id).eq("user_id", userId);
     await supabase.storage.from(VIDEO_ARTIFACT_BUCKET).remove([objectPath]);
