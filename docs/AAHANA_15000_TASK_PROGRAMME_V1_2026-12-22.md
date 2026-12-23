@@ -533,3 +533,14 @@ Append-only verification update for the existing EV15-00003 P1 Universe assignme
 - Grounded successor assignments: 17 / 15,000.
 - Remaining ungrounded/uninstantiated: 14,983.
 - This engineering remediation is evidence against the existing P1 Universe assignment, not additional assignment credit.
+
+
+## 15. Core Intelligence latest-head verification supersession — 23 December 2026
+
+This update supersedes the prior PR #812 exact-head preview status. It does not create assignment records or change historical counts.
+
+- PR #812 advanced to exact head `12b0a413ff7d9f094ec31aab4802b0245cf71af3`.
+- Exact-head GitHub Actions all passed: interactive experience 51214701919; Gemini integration 51214701524; autonomous self-development 51214701610; Flow/Shield quality gate 51214701449.
+- Vercel combined status for this SHA is failure because the free daily deployment quota is exhausted. No deployment exists for this SHA. Earlier READY deployment `dpl_xWiPCmFFSPaAFh7xVypJLBQABnhi` belongs to `cddd25c98d06bea904ca389fd12300b9c3e851ed`, not this latest head, and cannot be counted as preview verification.
+- PR #812 remains draft with no independent review or authenticated desktop/Android acceptance. Migration remains unapplied; worker flags remain disabled.
+- Programme assignment count remains 17/15,000; this is verification evidence for existing Core Intelligence/Flow/Shield scope only.
