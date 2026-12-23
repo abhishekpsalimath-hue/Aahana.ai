@@ -5,7 +5,7 @@ import { persistGeneratedVideoArtifact } from "./video-artifact-persistence.mjs"
 const trustedUrl = "https://vidgen.x.ai/private/generated-video.mp4?token=temporary";
 const bytes = new Uint8Array([0, 0, 0, 24, 102, 116, 121, 112]);
 
-function makeSupabase({ insertError = null, signedError = null, uploadError = null } = {}) {
+function makeSupabase({ insertError = null, signedError = null, uploadError = null, onUpload = null } = {}) {
   const calls = { uploads: [], removals: [], inserts: [], deletes: [] };
   const supabase = {
     storage: {
@@ -13,6 +13,7 @@ function makeSupabase({ insertError = null, signedError = null, uploadError = nu
         return {
           async upload(path, body, options) {
             calls.uploads.push({ bucket, path, body: [...body], options });
+            onUpload?.();
             return { error: uploadError };
           },
           async remove(paths) {
@@ -120,6 +121,26 @@ test("persists MP4 to the authenticated owner's private library and returns a si
   assert.equal(calls.inserts[0].row.user_id, "owner-123");
   assert.equal(calls.inserts[0].row.size_bytes, bytes.byteLength);
   assert.equal(calls.signed.expiresIn, 3600);
+});
+
+
+test("cleans up an uploaded artifact when the request is cancelled during storage upload", async () => {
+  const controller = new AbortController();
+  const { supabase, calls } = makeSupabase({ onUpload: () => controller.abort() });
+  const result = await persistGeneratedVideoArtifact({
+    supabase,
+    userId: "owner-123",
+    providerUrl: trustedUrl,
+    signal: controller.signal,
+    fetchImpl: async () => videoResponse(),
+  });
+  assert.equal(result.ok, false);
+  assert.equal(result.status, 499);
+  assert.equal(result.code, "cancelled");
+  assert.equal(calls.uploads.length, 1);
+  assert.equal(calls.removals.length, 1);
+  assert.equal(calls.inserts.length, 0);
+  assert.equal(calls.signed, undefined);
 });
 
 test("removes an uploaded object if its library record cannot be created", async () => {
