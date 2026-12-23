@@ -187,7 +187,9 @@ export function createOrchestrationTaskRepository(adapter) {
           throw new TypeError("Verified owner decision evidence is required.");
         }
         const approverId = requireId(ownerDecision.approverId, "Approver id");
+        const evidenceRef = boundedEvidenceRef(ownerDecision.evidenceRef, "owner decision evidenceRef");
         decision = await adapter.verifyOwnerDecision({ ownerId, approverId }) === true;
+        if (decision) ownerDecision = { ...ownerDecision, approverId, evidenceRef };
       }
       const allowed = canTransitionOrchestrationTask({
         state: current.task.state,
@@ -266,6 +268,7 @@ export function createOrchestrationTaskRepository(adapter) {
         toState: validatedNext.state,
         occurredAt: now,
         revision: nextRecord.revision,
+        ...(decisionRequired ? { evidenceRef: ownerDecision.evidenceRef } : {}),
       });
       const result = await adapter.compareAndSwap({
         ownerId, taskId, expectedRevision, nextRecord, auditEvent,
