@@ -2,6 +2,41 @@ const MAX_OUTCOMES = 100;
 const MAX_CONCEPTS = 50;
 const MAX_CONCEPT_ID = 80;
 const MAX_MISCONCEPTION_ID = 80;
+const OUTCOME_KEYS = new Set(["conceptId", "misconceptionId", "correct", "hintUsed", "attempt"]);
+
+function isPlainDataRecord(value) {
+  try {
+    if (!value || typeof value !== "object" || Array.isArray(value)) return false;
+    const prototype = Object.getPrototypeOf(value);
+    if (prototype !== Object.prototype && prototype !== null) return false;
+    return Reflect.ownKeys(value).every((key) => {
+      if (typeof key !== "string" || !OUTCOME_KEYS.has(key)) return false;
+      const descriptor = Object.getOwnPropertyDescriptor(value, key);
+      return Boolean(descriptor && Object.hasOwn(descriptor, "value"));
+    });
+  } catch {
+    return false;
+  }
+}
+
+function isPlainDataArray(value) {
+  try {
+    if (!Array.isArray(value) || Object.getPrototypeOf(value) !== Array.prototype) return false;
+    const keys = Reflect.ownKeys(value);
+    for (const key of keys) {
+      if (key === "length") continue;
+      if (typeof key !== "string" || !/^(0|[1-9]\d*)$/.test(key) || Number(key) >= value.length) return false;
+      const descriptor = Object.getOwnPropertyDescriptor(value, key);
+      if (!descriptor || !Object.hasOwn(descriptor, "value")) return false;
+    }
+    for (let index = 0; index < value.length; index += 1) {
+      if (!Object.hasOwn(value, index)) return false;
+    }
+    return true;
+  } catch {
+    return false;
+  }
+}
 
 function boundedId(value, maxLength) {
   if (typeof value !== "string") return "";
@@ -16,24 +51,30 @@ function boundedId(value, maxLength) {
  * names, contact details, or sensitive personal information into this model.
  */
 export function validateLearningOutcomes(input) {
-  if (!Array.isArray(input) || input.length < 1 || input.length > MAX_OUTCOMES) return null;
+  if (!isPlainDataArray(input) || input.length < 1 || input.length > MAX_OUTCOMES) return null;
   const outcomes = [];
-  for (const item of input) {
-    if (!item || typeof item !== "object" || Array.isArray(item)) return null;
+  for (let index = 0; index < input.length; index += 1) {
+    const item = input[index];
+    if (!isPlainDataRecord(item) || !Object.hasOwn(item, "conceptId") ||
+        !Object.hasOwn(item, "correct")) return null;
     const conceptId = boundedId(item.conceptId, MAX_CONCEPT_ID);
-    const misconceptionId = item.misconceptionId == null || item.misconceptionId === ""
+    const hasMisconception = Object.hasOwn(item, "misconceptionId");
+    const rawMisconception = hasMisconception ? item.misconceptionId : null;
+    const misconceptionId = rawMisconception == null || rawMisconception === ""
       ? null
-      : boundedId(item.misconceptionId, MAX_MISCONCEPTION_ID);
-    if (!conceptId || (item.misconceptionId != null && item.misconceptionId !== "" && !misconceptionId) ||
+      : boundedId(rawMisconception, MAX_MISCONCEPTION_ID);
+    const hasHint = Object.hasOwn(item, "hintUsed");
+    const hasAttempt = Object.hasOwn(item, "attempt");
+    if (!conceptId || (rawMisconception != null && rawMisconception !== "" && !misconceptionId) ||
         typeof item.correct !== "boolean" ||
-        (item.hintUsed !== undefined && typeof item.hintUsed !== "boolean") ||
-        (item.attempt !== undefined && (!Number.isInteger(item.attempt) || item.attempt < 1 || item.attempt > 10))) return null;
+        (hasHint && typeof item.hintUsed !== "boolean") ||
+        (hasAttempt && (!Number.isInteger(item.attempt) || item.attempt < 1 || item.attempt > 10))) return null;
     outcomes.push(Object.freeze({
       conceptId,
       correct: item.correct,
       misconceptionId,
-      hintUsed: item.hintUsed === true,
-      attempt: item.attempt ?? 1,
+      hintUsed: hasHint && item.hintUsed === true,
+      attempt: hasAttempt ? item.attempt : 1,
     }));
   }
   return Object.freeze(outcomes);
