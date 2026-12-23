@@ -1214,3 +1214,20 @@ This is implementation evidence for the existing SH15-00006 assignment, not a ne
 - Real-device desktop/Android frame-time, memory, thermal and visual acceptance remains unmeasured; independent review remains outstanding. Both PRs remain draft/open/unmerged. No production Universe release.
 - The exact one-million logical star catalog and device budgets remain code/test claims only until the current heads receive matching previews and authenticated device measurements. The 180,000 compact and 80,000 constrained budgets are not benchmark-derived acceptance results.
 - Student Mode remains unchanged. This update supersedes earlier stale PR #811/#814 SHA and CI-pending notes without changing the assignment count.
+
+
+## Student Mode and composer follow-up verification — 23 Dec 2026
+
+### Student Mode CI recovery — PR #807
+
+- Existing Student Mode recovery/validation scope; no new assignment ID. PR #807 head `35ea82508be84ccc4c095bbd809e565f16f7d8d6` changes workflow path/branch filters only. It does not modify Student Mode layouts, navigation, learning prompts, routes, data or runtime behaviour.
+- Exact-head workflow [51137256156](https://github.com/abhishekpsalimath-hue/Aahana.ai/actions/runs/51137256156) completed SUCCESS (push event on the exact same SHA).
+- Job log evidence: **817 tests passed, 0 failed**; Student Mode quiz parser/recovery tests STU-032 passed, including complete schema-valid payload, malformed/truncated rejection, recovery after unmatched braces, later complete quiz selection and string-marker handling. Production build compiled; static pages **32/32** generated.
+- Vercel preview is not available for this SHA due the free daily deployment limit. PR remains draft/stacked; no merge or production release. Protected Student Mode runtime remains unchanged.
+
+### Three-line composer — PR #817
+
+- User-requested three-line assistant composer and hidden mode hint remain the scope of PR #817. Original exact head `74dc0551415b82043d66a97f16310bfc6243ffb7` passed workflow [51216154381](https://github.com/abhishekpsalimath-hue/Aahana.ai/actions/runs/51216154381): **819 tests passed, 0 failed**, production build compiled, 32/32 static pages generated.
+- Review of its CSS found the fixed 76px textarea used `box-sizing:border-box`, leaving insufficient inner height for three complete lines at the declared 1.55 line-height. This was corrected in a follow-up to 84px on desktop and mobile, with a source-level regression test added.
+- Current follow-up head is `c42d1bfed38b891faed9a74741f2c392840686ac`. No workflow run has yet been returned for this new exact head; the earlier 819-test result applies only to the previous head and is not reused. The current CSS/test follow-up remains CI-pending.
+- Exact-head preview for the follow-up is blocked by the Vercel free daily deployment limit. No authenticated desktop/Android visual acceptance or production release is claimed. Keep the composer scoped; Student Mode and other modes/layouts remain untouched.
