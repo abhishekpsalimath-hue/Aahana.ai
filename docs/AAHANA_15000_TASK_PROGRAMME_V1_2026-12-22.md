@@ -841,3 +841,28 @@ Verification-only append. No new assignment identities are added; canonical aggr
 - PR remains draft/unmerged. Worker flags remain disabled; no production promotion, migration, Auth/RLS/grant or database change is claimed.
 
 No CI result, queued deployment, or previous-head preview is credited as latest-head acceptance. Authenticated desktop/Android acceptance and production release remain outstanding.
+
+
+## Append-only Shield assignment — SH15-00007: legacy agent-task completion provenance
+
+| Field | Evidence |
+|---|---|
+| Stable ID | `SH15-00007` |
+| Programme/category | Aahana Shield / agent task lifecycle integrity and audit provenance |
+| Priority | P1 integrity; legacy RPC exposure review |
+| Source / requirement | Read-only live catalog inspection shows `public.aahana_complete_approved_task(uuid,jsonb)` is SECURITY DEFINER and EXECUTE is granted to `authenticated`. It derives `auth.uid()`, requires the task to belong to that user and be `in_progress`, checks that the result is a JSON object no larger than 32 KiB, then directly marks the task `completed` and stores the caller-supplied result. Related authenticated-callable legacy RPCs include `aahana_claim_approved_task`, `aahana_block_failed_task` and `aahana_transition_ops_task`; each derives auth.uid() and scopes mutations to the caller's own task. The v2 agent queue RPCs observed in the same catalog are restricted to `postgres` and `service_role`. |
+| Risk statement | A signed-in owner who can invoke the legacy completion RPC can submit an arbitrary completion result and mark their own in-progress task complete without proof that a registered worker executed it. This is a task-state/provenance integrity weakness, not cross-tenant access and not evidence of unauthorized execution against another user's task. The live schema alone does not prove the legacy RPC is reachable from the current UI; current application callsites and worker lifecycle must be exhaustively reconciled before selecting a fix. |
+| Acceptance criteria | (1) Inventory all current and historical application callsites for the legacy task RPCs and establish whether any remain in client bundles or API routes. (2) Make task completion and result persistence worker-only, with a server-held lease token or equivalent unforgeable worker proof; user approval must remain a distinct state transition and never imply completion. (3) Reject direct authenticated completion/result writes at the database privilege and policy boundary. (4) Add PostgreSQL 16 tests for authenticated direct-call denial, worker-only completion, invalid/expired lease rejection, owner isolation, duplicate/replay rejection and append-only audit provenance. (5) Preserve user-visible cancellation/approval semantics and do not activate autonomous write execution. (6) Reconcile migration lineage before any production DDL or grants change; explicit approval, exact-head CI, preview, independent review, authenticated desktop/Android QA and production runtime verification remain required. |
+| Dependencies | Legacy task RPC callsite inventory; v2 worker lease contract; authoritative migration history; explicit approval for production privilege/schema changes. |
+| Conflict key | `public.aahana_complete_approved_task(uuid,jsonb) + public.aahana_ops_tasks lifecycle + legacy/v2 worker lease boundary` |
+| Status | Grounded from read-only live function definition and EXECUTE ACL; not implemented. No production change made. |
+| Blocker | Migration lineage mismatch and incomplete proof of all current callsites. |
+| Next action | Trace current app and worker callsites, verify whether legacy RPCs are reachable, and prepare isolated PostgreSQL regression tests; no live grant/schema change. |
+
+### Canonical allocation reconciliation after SH15-00007
+
+- Grounded successor assignments: **21 / 15,000**.
+- Remaining ungrounded/uninstantiated: **14,979**.
+- Current category breakdown: Student Mode **2**, Core Intelligence **5**, Aahana Flow **2**, Aahana Shield **7**, P1 UI & Universe Design **4**, other Experience & Visual Engineering **1**.
+- SH15-00007 is audit/grounding only; it is not implemented, CI-tested, preview-verified, device-accepted or production-released.
+- This does not authorize autonomous write execution; Flow remains dry-run/review-only and Bii worker remains disabled.
