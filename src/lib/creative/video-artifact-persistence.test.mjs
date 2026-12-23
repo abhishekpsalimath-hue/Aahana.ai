@@ -5,7 +5,7 @@ import { persistGeneratedVideoArtifact } from "./video-artifact-persistence.mjs"
 const trustedUrl = "https://vidgen.x.ai/private/generated-video.mp4?token=temporary";
 const bytes = new Uint8Array([0, 0, 0, 24, 102, 116, 121, 112]);
 
-function makeSupabase({ insertError = null, signedError = null, uploadError = null, onUpload = null, removeThrows = false, onInsert = null, onSigned = null } = {}) {
+function makeSupabase({ insertError = null, signedError = null, uploadError = null, uploadThrows = false, insertThrows = false, signedThrows = false, onUpload = null, removeThrows = false, onInsert = null, onSigned = null } = {}) {
   const calls = { uploads: [], removals: [], inserts: [], deletes: [] };
   const supabase = {
     storage: {
@@ -14,6 +14,7 @@ function makeSupabase({ insertError = null, signedError = null, uploadError = nu
           async upload(path, body, options) {
             calls.uploads.push({ bucket, path, body: [...body], options });
             onUpload?.();
+            if (uploadThrows) throw new Error("storage response lost after upload");
             return { error: uploadError };
           },
           async remove(paths) {
@@ -24,6 +25,7 @@ function makeSupabase({ insertError = null, signedError = null, uploadError = nu
           async createSignedUrl(path, expiresIn) {
             calls.signed = { bucket, path, expiresIn };
             onSigned?.();
+            if (signedThrows) throw new Error("signing response lost");
             return { data: signedError ? null : { signedUrl: "https://private.example/signed-video" }, error: signedError };
           },
         };
@@ -38,6 +40,7 @@ function makeSupabase({ insertError = null, signedError = null, uploadError = nu
               return {
                 async single() {
                   onInsert?.();
+                  if (insertThrows) throw new Error("metadata response lost after insert");
                   return { data: insertError ? null : {
                     id: "file-123",
                     project_id: null,
@@ -246,6 +249,45 @@ test("removes both metadata and object if signed playback URL creation fails", a
   assert.equal(result.code, "video-playback-url-failed");
   assert.equal(calls.deletes.length, 1);
   assert.equal(calls.removals.length, 1);
+});
+
+
+
+test("compensates an upload whose promise rejects after the object may have been stored", async () => {
+  const { supabase, calls } = makeSupabase({ uploadThrows: true });
+  const result = await persistGeneratedVideoArtifact({
+    supabase, userId: "owner-123", providerUrl: trustedUrl,
+    fetchImpl: async () => videoResponse(),
+  });
+  assert.deepEqual(result, { ok: false, status: 503, code: "private-storage-upload-failed" });
+  assert.equal(calls.removals.length, 1);
+  assert.equal(calls.inserts.length, 0);
+  assert.equal(calls.signed, undefined);
+});
+
+test("compensates an ambiguous metadata insert by owner and object path", async () => {
+  const { supabase, calls } = makeSupabase({ insertThrows: true });
+  const result = await persistGeneratedVideoArtifact({
+    supabase, userId: "owner-123", providerUrl: trustedUrl,
+    fetchImpl: async () => videoResponse(),
+  });
+  assert.deepEqual(result, { ok: false, status: 503, code: "video-library-record-failed" });
+  assert.equal(calls.deletes.length, 1);
+  assert.deepEqual(calls.deletes[0], { table: "user_files", column: "object_path", value: calls.uploads[0].path });
+  assert.equal(calls.removals.length, 1);
+  assert.equal(calls.signed, undefined);
+});
+
+test("compensates metadata and storage when signed URL creation rejects", async () => {
+  const { supabase, calls } = makeSupabase({ signedThrows: true });
+  const result = await persistGeneratedVideoArtifact({
+    supabase, userId: "owner-123", providerUrl: trustedUrl,
+    fetchImpl: async () => videoResponse(),
+  });
+  assert.deepEqual(result, { ok: false, status: 503, code: "video-playback-url-failed" });
+  assert.equal(calls.deletes.length, 1);
+  assert.equal(calls.removals.length, 1);
+  assert.equal(result.videoUrl, undefined);
 });
 
 test("does not accept unsafe owner identifiers", async () => {
