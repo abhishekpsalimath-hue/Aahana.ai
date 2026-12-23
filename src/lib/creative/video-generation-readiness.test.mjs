@@ -30,7 +30,7 @@ test("enables readiness only when feature gate, implemented provider and private
   });
   assert.equal(status.enabled, true);
   assert.equal(status.code, "video_ready");
-  assert.match(status.message, /entitlement and a real playable output have not been verified/);
+  assert.match(status.message, /durable job persistence, and a real playable output have not been verified/);
 });
 
 test("fails closed for unknown or unimplemented configured providers", () => {
@@ -88,6 +88,8 @@ test("reports configuration dimensions separately without exposing provider cred
   assert.equal(status.referenceImagePathReady, true);
   assert.equal(status.artifactDeliveryPathReady, true);
   assert.equal(status.artifactPersistenceEnabled, false);
+  assert.equal(status.durableJobPersistenceVerified, false);
+  assert.deepEqual(status.deliveryBlockers, ["video_job_persistence_not_verified"]);
   assert.equal(status.providerEntitlement, "not_verified");
   assert.equal(status.realOutputVerified, false);
   assert.deepEqual(status.blockers, []);
@@ -113,4 +115,31 @@ test("reports persistence readiness separately from provider readiness", () => {
   assert.equal(status.enabled, true);
   assert.equal(status.artifactPersistenceEnabled, true);
   assert.equal(status.realOutputVerified, false);
+});
+
+
+test("does not treat the persistence environment flag as proof of a durable job adapter", () => {
+  const status = getVideoGenerationReadiness({
+    AAHANA_VIDEO_GENERATION_ENABLED: "true",
+    AAHANA_VIDEO_PERSISTENCE_ENABLED: "true",
+    CLOUDFLARE_ACCOUNT_ID: "account",
+    CLOUDFLARE_API_TOKEN: "token",
+  });
+  assert.equal(status.artifactPersistenceEnabled, true);
+  assert.equal(status.durableJobPersistenceVerified, false);
+  assert.deepEqual(status.deliveryBlockers, ["video_job_persistence_not_verified"]);
+});
+
+
+test("never reports end-to-end delivery readiness from configuration alone", () => {
+  for (const env of [
+    {},
+    { AAHANA_VIDEO_GENERATION_ENABLED: "true", CLOUDFLARE_ACCOUNT_ID: "account", CLOUDFLARE_API_TOKEN: "token" },
+    { AAHANA_VIDEO_GENERATION_ENABLED: "true", AAHANA_VIDEO_PERSISTENCE_ENABLED: "true", CLOUDFLARE_ACCOUNT_ID: "account", CLOUDFLARE_API_TOKEN: "token" },
+  ]) {
+    const status = getVideoGenerationReadiness(env);
+    assert.equal(status.deliveryReady, false);
+    assert.equal(status.durableJobPersistenceVerified, false);
+    assert.equal(status.realOutputVerified, false);
+  }
 });

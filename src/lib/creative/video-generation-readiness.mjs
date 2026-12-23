@@ -19,7 +19,7 @@ export function getVideoGenerationReadiness(env = {}) {
   if (!credentialsConfigured) blockers.push("video_provider_not_configured");
 
   let code = "video_ready";
-  let message = "Video generation is configured. Provider entitlement and a real playable output have not been verified.";
+  let message = "Video provider configuration is present. Provider entitlement, durable job persistence, and a real playable output have not been verified.";
   if (!featureFlagEnabled) {
     code = "video_feature_disabled";
     message = "Video generation has not been enabled for this environment yet. No generation was started.";
@@ -44,7 +44,12 @@ export function getVideoGenerationReadiness(env = {}) {
     providerConfigured,
     providerId: providerConfigured ? providerResolution.provider.id : null,
     model: providerConfigured ? providerResolution.provider.model : null,
+    // This flag is configuration only; it does not prove a durable adapter is installed.
     artifactPersistenceEnabled: env.AAHANA_VIDEO_PERSISTENCE_ENABLED === "true",
+    durableJobPersistenceVerified: false,
+    // Configuration can be enabled while the end-to-end delivery path remains unverified.
+    deliveryReady: false,
+    deliveryBlockers: Object.freeze(["video_job_persistence_not_verified"]),
     providerEntitlement: "not_verified",
     realOutputVerified: false,
     blockers: Object.freeze(blockers),
