@@ -14,10 +14,10 @@
 | Core Intelligence | 35% | 5,250 | 5 |
 | Aahana Flow | 10% | 1,500 | 2 |
 | Aahana Shield | 15% | 2,250 | 6 |
-| Experience & Visual Engineering — total | 10% | 1,500 | 5 |
+| Experience & Visual Engineering — total | 10% | 1,500 | 6 |
 | P1: UI & Universe Design (dedicated) | 5% of total | 750 | 4 |
-| Other Experience & Visual Engineering | 5% of total | 750 | 1 |
-| **Total** | **100%** | **15,000** | **20** |
+| Other Experience & Visual Engineering | 5% of total | 750 | 2 |
+| **Total** | **100%** | **15,000** | **21** |
 
 Targets are exact allocation requirements, not assignment records. Do not use placeholders, ranges, reserved IDs, estimates or capacity rows to inflate the instantiated count.
 
@@ -805,7 +805,7 @@ The prior checkpoint correctly records excessive `TRUNCATE` ACLs on the two Shie
 
 ## Canonical allocation reconciliation — 23 Dec 2026 (superseding)
 
-After adding EV15-00752, the authoritative grounded breakdown is: Student Mode **2**, Core Intelligence **5**, Aahana Flow **2**, Aahana Shield **5**, P1 UI & Universe Design **4**, other Experience & Visual Engineering **2**; total **20 grounded / 15,000**. Remaining ungrounded/uninstantiated: **14,980**. This is assignment accounting only, not a claim that all 20 are implemented, preview-verified, device-accepted or production-released. Earlier interim totals are retained as history and superseded by this reconciliation.
+After adding EV15-00752 and reconciling the separately grounded SH15-00006 record, the authoritative grounded breakdown is: Student Mode **2**, Core Intelligence **5**, Aahana Flow **2**, Aahana Shield **6**, P1 UI & Universe Design **4**, other Experience & Visual Engineering **2**; total **21 grounded / 15,000**. Remaining ungrounded/uninstantiated: **14,979**. This is assignment accounting only, not a claim that all 20 are implemented, preview-verified, device-accepted or production-released. Earlier interim totals are retained as history and superseded by this reconciliation.
 
 
 ### SH15-00006 follow-up evidence — quota RPC and call-path boundary (23 Dec 2026)
