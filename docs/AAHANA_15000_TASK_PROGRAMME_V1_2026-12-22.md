@@ -733,3 +733,18 @@ The following is the current count. Earlier append-only checkpoint totals are pr
 - Latest Shield PR #816 exact head `cea7d0fe476f7971338d74ddc57b9085fd56af13` passed full Flow/Shield CI/build in run 51215483377. Its direct database bypass limitation remains explicit; no production grants/RLS/schema changes.
 - Vercel status remains rate-limited; no exact-head preview for PRs #815/#816 and no quota bypass. Latest observed project status says retry after 2026-12-24 06:44 IST.
 - Student Mode remains protected; no Student Mode layout, route, prompt or data-boundary changes were made by this continuation. Flow remains review-only; Bii workers remain disabled. No production changes were made.
+
+
+## Append-only Shield production privilege recheck — 23 Dec 2026 07:13 IST
+
+- Scope: read-only production evidence for existing Shield assignments; no new assignment ID and no count change.
+- Project: Supabase `aahana-ai` (`hkzgkdtfzrexpiwvodwk`).
+- `shield_assessments` and `shield_evidence_reviews` both have RLS enabled, but effective table privileges currently report `anon` SELECT/INSERT/UPDATE/DELETE = true and `authenticated` SELECT/INSERT/UPDATE/DELETE = true. This is a least-privilege defect candidate; it is not by itself proof of anonymous row exposure because RLS policy predicates still apply. Keep production remediation blocked pending migration-lineage recovery, policy/role analysis and explicit approval.
+- `shield_reviewer_authorizations` and `shield_verification_events` report SELECT for anon/authenticated, with no anon/authenticated INSERT/UPDATE/DELETE.
+- Security Advisor reports 10 authenticated-executable SECURITY DEFINER functions and leaked-password protection disabled. These are review findings, not proof of exploitability; inspect each function's owner, search_path, auth.uid() enforcement and intended caller scope before any remediation.
+- Supabase reports zero deployed Edge Functions; endpoint/malware scanning and live URL reputation integration are not operational.
+- Current exact-head CI: PR #815 `9b9d1ac65f9daf67d561d545694a1140aed3fae6`, run 51216388726 SUCCESS; PR #816 `cea7d0fe476f7971338d74ddc57b9085fd56af13`, run 51215483377 SUCCESS. Exact-SHA Vercel preview lookup returned zero for both. No authenticated desktop/Android acceptance.
+- Production deployment `dpl_8FGic6xG449ArihnXJZrcvuqTjXN` is READY on `89f7c4419ad531bb91e70c65b220a408fc8552d8`, aliases include `aahana-ai.vercel.app`; GitHub main currently points to `cb4971eb9516aa29c975b5469650effaac7ac68b`. Production is behind main.
+- No production grants, RLS, schema, Auth, data, credentials, provider, billing or worker settings changed.
+- Programme assignment totals remain 20 grounded / 15,000: Student 2, Core 5, Flow 2, Shield 6, P1 Universe 4, other Experience 1. Stage counts remain the last verified ledger values: 19 implemented / 20; 17 exact-head CI/test / 20; 4 exact-head READY previews / 20; 0 authenticated desktop/Android accepted; 0 production-released.
+- Next action: recover exact migration lineage; inspect effective policies and grants with independent review; prepare (but do not apply) a least-privilege remediation proposal. Keep Flow review-only and Bii workers disabled.
