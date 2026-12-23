@@ -1026,3 +1026,35 @@ This is verification-only evidence for the existing Core Intelligence readiness-
 - No exact-SHA preview is claimed for PR #820. It remains draft/open/unmerged; independent review remains outstanding.
 - Aggregate assignment identity count remains **23 / 15,000**; no duplicate or verification-only assignment was added. Exact-head CI/build count advances from 19/23 to **20/23**. Exact-head READY preview, authenticated desktop/Android acceptance and production-release totals are not changed by this CI result.
 
+
+
+## CI15-00006 — Reality-integrated VFX direction for video creation
+
+| Field | Evidence / acceptance |
+|---|---|
+| Stable ID | `CI15-00006` |
+| Programme/category | Core Intelligence / video creation, creative direction and reference-aware generation |
+| Priority | P1 capability quality |
+| Source / requirement | Founder requirement for simple-prompt video creation with cinematic, physically believable integration of generated subjects into supplied real-world visual references. Existing video director lacked an explicit reality-integrated VFX direction. All-state issue/PR search for `reality-vfx`, physically integrated video direction and VFX direction found no prior matching assignment. |
+| Acceptance criteria | (1) Add an explicit supported `reality-vfx` director preset. (2) Encode scale, perspective, horizon, camera parallax, contact/shadows, lighting/bounce, reflections/occlusion, motion blur and temporal identity/geometry continuity. (3) Explicitly prohibit unrequested props/effects and fail closed for unknown presets. (4) Add regression tests for the direction and unknown-preset behavior. (5) Clearly distinguish prompt-direction support from a renderer, compositor, physics simulator or provider guarantee. (6) Validate with real generated reference-based artifacts when provider entitlement/credits are available; do not claim quality improvements without artifact evidence. |
+| Conflict key | `src/lib/creative/creative-director.mjs + src/lib/creative/creative-director.test.mjs` |
+| Branch / PR / commit | `feat/advanced-reality-vfx-director-20261223` / [PR #821](https://github.com/abhishekpsalimath-hue/Aahana.ai/pull/821) / current exact head `dca560e2c6b7e6f89ad17f7c0f2b6accc74ff2fe` |
+| Status | Prompt-direction implementation and regression tests present in draft PR. Earlier exact head `8df45355c1028679a3877b1be62a46656fbfb500` failed two workflow suites because the test imported no `VIDEO_DIRECTOR_PRESETS`; the branch has since advanced and the current test file includes that import. |
+| CI/build evidence | Current exact-head interactive checks `51244559027` SUCCESS; creative generation checks `51244559028` IN_PROGRESS at ledger append. Earlier failing runs are not counted as validation of current head. |
+| Preview evidence | Vercel deployment rejected by `api-deployments-free-per-day`; no exact-SHA preview. |
+| Browser/device evidence | Not yet tested; requires reachable preview and authenticated browser/device checks. |
+| Production status | No production release, provider configuration, paid inference or billing change. |
+| Blocker | Current exact-head creative workflow completion, fresh preview, independent review and real provider artifact validation. Cloudflare Workers AI credits/entitlement are unavailable for live artifact proof. |
+| Next action | Finish exact-head creative CI, resolve any remaining failures, then request preview only after the Vercel quota window permits; validate with a supplied reference and generated artifact before making output-quality claims. |
+
+### Aggregate accounting after CI15-00006
+
+- Grounded unique successor assignments: **24 / 15,000**.
+- Remaining ungrounded/uninstantiated: **14,976**.
+- Category breakdown: Student Mode **2**, Core Intelligence **6**, Flow **2**, Shield **9**, P1 UI & Universe Design **4**, other Experience **1**.
+- Implemented artifacts: **22 / 24**.
+- Exact-head CI/build passed: **20 / 24** (CI15-00006 current exact-head creative workflow remains in progress; the prior head failed and is not counted).
+- Exact-head READY previews: **5 / 24**.
+- Authenticated desktop/Android acceptance: **0 / 24**.
+- Production released: **0 / 24**.
+- Historical 500-task and 1,500-task evidence remains preserved and is not re-counted as successor assignments.
