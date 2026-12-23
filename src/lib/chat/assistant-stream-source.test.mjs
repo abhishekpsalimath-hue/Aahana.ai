@@ -154,3 +154,72 @@ test("request abort while an upstream read is pending errors downstream and rele
   const reacquired = upstream.getReader();
   reacquired.releaseLock();
 });
+
+
+test("upstream read failure after partial output errors downstream and never finalizes", async () => {
+  let pullCount = 0;
+  const upstream = new ReadableStream({
+    pull(controller) {
+      pullCount += 1;
+      if (pullCount === 1) controller.enqueue(new Uint8Array([7]));
+      else controller.error(new Error("synthetic upstream read failure"));
+    },
+  });
+  const upstreamReader = upstream.getReader();
+  let finishCount = 0;
+  let errorCount = 0;
+  const source = createAssistantStreamSource({
+    reader: upstreamReader,
+    onChunk(value, controller) {
+      controller.enqueue(value);
+    },
+    onFinish() {
+      finishCount += 1;
+    },
+    onError() {
+      errorCount += 1;
+    },
+  });
+  const downstream = new ReadableStream(source);
+  const client = downstream.getReader();
+
+  assert.deepEqual(await client.read(), { value: new Uint8Array([7]), done: false });
+  await assert.rejects(client.read(), /synthetic upstream read failure/i);
+  await source.settled;
+
+  assert.equal(finishCount, 0);
+  assert.equal(errorCount, 1);
+  assert.equal(pullCount, 2);
+  const reacquired = upstream.getReader();
+  reacquired.releaseLock();
+});
+
+test("a request already aborted before stream start never reads or finalizes", async () => {
+  const upstream = new ReadableStream({
+    pull(controller) {
+      controller.enqueue(new Uint8Array([9]));
+    },
+  });
+  const upstreamReader = upstream.getReader();
+  const abortController = new AbortController();
+  abortController.abort(new Error("request was already aborted"));
+  let finishCount = 0;
+  const source = createAssistantStreamSource({
+    reader: upstreamReader,
+    signal: abortController.signal,
+    onChunk() {
+      assert.fail("an already-aborted request must not emit chunks");
+    },
+    onFinish() {
+      finishCount += 1;
+    },
+  });
+  const downstream = new ReadableStream(source);
+  const client = downstream.getReader();
+
+  await assert.rejects(client.read(), /request was already aborted/i);
+  await source.settled;
+  assert.equal(finishCount, 0);
+  const reacquired = upstream.getReader();
+  reacquired.releaseLock();
+});
