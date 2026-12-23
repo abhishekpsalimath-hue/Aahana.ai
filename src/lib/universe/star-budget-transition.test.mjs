@@ -113,3 +113,52 @@ test("dispose cancels pending transitions and ignores late completions", () => {
   timers.runAll();
   assert.equal(completed, 0);
 });
+
+
+test("reports a synchronous build failure and permits a later tier request", () => {
+  const timers = fakeTimers();
+  const failures = [];
+  const builds = [];
+  const transition = createDebouncedStarBudgetTransition({
+    initialTarget: 1_000_000,
+    schedule: timers.schedule,
+    cancelSchedule: timers.cancel,
+    build(target, onComplete) {
+      builds.push(target);
+      if (target === 180_000) throw new Error("worker unavailable");
+      return () => {};
+    },
+    onReady: () => {},
+    onError: (error, target) => failures.push({ message: error.message, target }),
+  });
+
+  transition.request(180_000);
+  timers.runAll();
+  assert.deepEqual(failures, [{ message: "worker unavailable", target: 180_000 }]);
+
+  transition.request(80_000);
+  timers.runAll();
+  assert.deepEqual(builds, [180_000, 80_000]);
+});
+
+test("does not retain a stale disposer when a build completes synchronously", () => {
+  const timers = fakeTimers();
+  let cancelCount = 0;
+  const ready = [];
+  const transition = createDebouncedStarBudgetTransition({
+    initialTarget: 1_000_000,
+    schedule: timers.schedule,
+    cancelSchedule: timers.cancel,
+    build(target, onComplete) {
+      onComplete("ready");
+      return () => { cancelCount += 1; };
+    },
+    onReady: (value, target) => ready.push({ value, target }),
+  });
+
+  transition.request(180_000);
+  timers.runAll();
+  transition.dispose();
+  assert.deepEqual(ready, [{ value: "ready", target: 180_000 }]);
+  assert.equal(cancelCount, 1);
+});
