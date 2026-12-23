@@ -66,5 +66,14 @@ test("Shield SECURITY DEFINER reviewer RPCs pin search_path and restrict EXECUTE
     assert.match(migration, definition, `${name} must pin an empty search_path`);
     assert.match(migration, revoke, `${name} must revoke PUBLIC and anon EXECUTE`);
     assert.match(migration, grant, `${name} must grant only the intended authenticated/service roles`);
+    const grantStatements = [...migration.matchAll(new RegExp(
+      `grant\\s+execute\\s+on\\s+function public\\.${escapedName}\\(${signature.replaceAll(" ", "\\s*")}\\)\\s+to\\s+([^;]+);`,
+      "gi",
+    ))].map((match) => match[1].split(",").map((role) => role.trim().toLowerCase()));
+    assert.deepEqual(
+      grantStatements,
+      [["authenticated", "service_role"]],
+      `${name} must have exactly one EXECUTE grant and no unexpected principals`,
+    );
   }
 });
