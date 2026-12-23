@@ -1,5 +1,5 @@
 export const IMAGE_QUALITY_PRESETS = Object.freeze(["standard", "masterpiece"]);
-export const VIDEO_DIRECTOR_PRESETS = Object.freeze(["cinematic", "commercial", "documentary", "anime", "none"]);
+export const VIDEO_DIRECTOR_PRESETS = Object.freeze(["cinematic", "commercial", "documentary", "anime", "reality-vfx", "none"]);
 
 const IMAGE_MASTERPIECE_DIRECTION = [
   "Creative direction: create a premium, portfolio-worthy hero image that follows the user's brief exactly; never substitute a generic beautiful image for the requested result.",
@@ -14,6 +14,14 @@ const VIDEO_DIRECTIONS = Object.freeze({
   commercial: "Commercial direction: create a premium, instantly readable product or brand moment with deliberate framing, elegant camera movement, clean lighting, accurate product details, and a polished final hero frame. Do not invent brand marks or text.",
   documentary: "Documentary direction: favor naturalistic light, observational camera movement, credible motion, grounded environments, and an authentic unstaged feeling. Avoid exaggerated effects.",
   anime: "Animation direction: maintain consistent character design, clean silhouettes, expressive but controlled motion, coherent staging, and stable visual style across every frame.",
+  "reality-vfx": [
+    "Reality-integrated VFX direction: make every synthetic subject feel physically present in the photographed environment, with correct scale, perspective, horizon alignment, camera parallax and lens behaviour.",
+    "Grounding and contact: maintain convincing foot, body and object contact with surfaces; use coherent contact shadows, ambient occlusion, reflections, refractions and surface response that match the environment. No floating, sliding, clipping or intersections unless explicitly requested.",
+    "Lighting integration: match the scene's key-light direction, softness, intensity, color temperature and exposure. Preserve plausible bounce light, shadow falloff, atmospheric perspective, depth haze and motion blur consistent with camera movement.",
+    "Occlusion and geometry: respect foreground/background ordering, partial occlusion, scale changes with depth and stable spatial relationships. Keep anatomy, object geometry, textures and proportions coherent through motion.",
+    "Camera and temporal stability: preserve camera path, focal perspective, frame-to-frame identity, environmental layout and motion vectors. Avoid flicker, jitter, morphing, texture swimming, duplicated parts, sudden scale changes and unmotivated cuts.",
+    "Creative restraint: prioritize a seamless, believable composite over spectacle. Do not add props, creatures, environmental damage, text or effects that the user did not request. If the reference environment is ambiguous, preserve it rather than inventing incompatible scene details.",
+  ].join(" "),
 });
 
 const ARDHANARISHVARA_DIRECTION = [
