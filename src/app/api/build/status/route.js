@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { createClient } from "@/lib/supabase/server";
 import { getCreativeProviderStatus } from "@/lib/creative/creative-director.mjs";
-import { getVideoGenerationReadiness } from "@/lib/creative/video-generation-readiness.mjs";
+import { getVideoGenerationReadiness, toPublicVideoGenerationStatus } from "@/lib/creative/video-generation-readiness.mjs";
 export const runtime = "nodejs";
 export async function GET(request) {
   const supabase = await createClient();
@@ -17,7 +17,7 @@ export async function GET(request) {
     enabled: process.env.AAHANA_BUILD_ENGINE_ENABLED === "true",
     previewEnabled: process.env.AAHANA_PREVIEW_ENGINE_ENABLED === "true" && sandboxIdentityAvailable,
     videoEnabled: videoStatus.enabled,
-    videoStatus,
+    videoStatus: toPublicVideoGenerationStatus(videoStatus),
     imageEditingEnabled: process.env.AAHANA_IMAGE_EDITING_ENABLED === "true" &&
       Boolean(process.env.CLOUDFLARE_ACCOUNT_ID && process.env.CLOUDFLARE_API_TOKEN),
     imageUpscaleEnabled: process.env.AAHANA_IMAGE_UPSCALE_ENABLED === "true" &&
