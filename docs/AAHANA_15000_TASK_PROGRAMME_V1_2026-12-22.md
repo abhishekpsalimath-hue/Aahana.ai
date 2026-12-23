@@ -13,11 +13,11 @@
 | Student Mode | 30% | 4,500 | 2 |
 | Core Intelligence | 35% | 5,250 | 5 |
 | Aahana Flow | 10% | 1,500 | 2 |
-| Aahana Shield | 15% | 2,250 | 3 |
+| Aahana Shield | 15% | 2,250 | 4 |
 | Experience & Visual Engineering — total | 10% | 1,500 | 5 |
 | P1: UI & Universe Design (dedicated) | 5% of total | 750 | 4 |
 | Other Experience & Visual Engineering | 5% of total | 750 | 1 |
-| **Total** | **100%** | **15,000** | **17** |
+| **Total** | **100%** | **15,000** | **18** |
 
 Targets are exact allocation requirements, not assignment records. Do not use placeholders, ranges, reserved IDs, estimates or capacity rows to inflate the instantiated count.
 
@@ -399,7 +399,7 @@ Statuses are separate evidence stages: proposed, assigned, implemented, CI-teste
 ## 10. Current accounting
 
 - Target assignments: 15,000.
-- Grounded records instantiated in this successor file: 17 (4 P1 UI & Universe Design; 1 other Experience & Visual Engineering; 2 Student Mode; 5 Core Intelligence; 2 Flow; 3 Shield).
+- Grounded records instantiated in this successor file: 18 (4 P1 UI & Universe Design; 1 other Experience & Visual Engineering; 2 Student Mode; 5 Core Intelligence; 2 Flow; 4 Shield).
 - Remaining assignments: 14,983 not yet grounded/instantiated; do not represent this as a complete task ledger.
 - Implemented / CI-tested / preview-verified / browser-device-verified / production-released: track per record only; no aggregate completion is inferred from this inception checkpoint.
 - Historical 500 and prior 1,500 programmes remain preserved and are not re-counted as new assignments.
@@ -479,7 +479,30 @@ For PR #812, the earlier BUILDING/QUEUED preview state in Sections 11–12 is su
 - This is a release blocker for the Shield security review: independently verify intended EXECUTE grants, trusted actor/tenant binding, search_path safety, owner checks and cross-tenant negative tests. Any Auth/grant/RLS remediation requires explicit approval and the missing authoritative migration lineage must be resolved before database changes.
 
 ### Programme and release accounting
-- Grounded successor assignments remain 17 / 15,000; no new assignment was added by this verification pass.
+- Grounded successor assignments: 18 / 15,000 after adding SH15-00004, a distinct offline phishing URL triage requirement. This is assignment accounting, not a completion claim.
 - The 15K ledger branch has not yet received a new exact-head CI run for this append.
 - PR #805 remains unmerged/draft. No fresh exact-head READY preview, independent review, authenticated desktop/Android acceptance or production release is evidenced here.
 - Production promotion remains prohibited until every required gate in issue #797 is independently satisfied.
+
+
+## Append-only Shield assignment — SH15-00004
+
+| Field | Evidence |
+|---|---|
+| Stable ID | `SH15-00004` |
+| Programme/category | Aahana Shield / offline phishing URL triage |
+| Owner | Aahana engineering |
+| Priority | P1 security usability |
+| Source / requirement | Repository tree and open/closed PR searches found no phishing URL triage implementation or matching PR. The existing Shield workspace explicitly states that it does not scan systems or verify live security settings. Users have no bounded in-product way to inspect visible URL warning signs without opening the destination. |
+| Acceptance criteria | (1) Accept only bounded HTTP/HTTPS URLs. (2) Reject malformed, oversized, whitespace/control-character and ambiguous-backslash input. (3) Flag embedded credentials, IP-literal hosts, punycode labels, non-standard ports, unusually deep hostnames, encoded path delimiters and unusually long URLs. (4) Never label a URL safe; an empty heuristic result must say only “no obvious indicators found.” (5) The module must not open URLs, resolve DNS, follow redirects, fetch content, query reputation services or scan files. (6) UI exposes only the parsed hostname and advisory signals; does not persist the submitted URL. (7) Deterministic regression tests cover positive and negative cases. (8) Exact-head CI/build, fresh preview, independent review and authenticated desktop/Android acceptance remain required. |
+| Dependencies | Existing authenticated Shield workspace; no provider, external service or database dependency |
+| Conflict key | `src/lib/shield/phishing-url-triage.mjs + src/lib/shield/phishing-url-triage.test.mjs + src/app/shield/phishing-url-review.jsx + src/app/shield/phishing-url-review.module.css + src/app/shield/shield-workspace.jsx` |
+| Status | Implemented in draft PR; exact-head CI pending; preview/device/production acceptance not verified |
+| Branch / PR / commit | `shield/local-phishing-triage-v1` / [PR #815](https://github.com/abhishekpsalimath-hue/Aahana.ai/pull/815) / exact head `6a19104c41e4f4f141f9fd7d5308cbc58d9e083b` |
+| CI/build evidence | No exact-head workflow run returned at the first post-PR lookup. Do not count tests as passed until GitHub Actions reports success on this exact SHA. |
+| Preview evidence | No exact-head Vercel deployment verified. |
+| Browser/device evidence | Authenticated desktop and Android acceptance not supplied. |
+| Production status | Not released; no production changes. |
+| Blocker | Exact-head CI/build, preview quota availability, independent review and authenticated device acceptance. |
+| Next action | Verify exact-head CI/build; then obtain one fresh preview when quota permits and complete independent desktop/Android acceptance. Keep the feature clearly labelled offline heuristic triage, not a live scanner. |
+
