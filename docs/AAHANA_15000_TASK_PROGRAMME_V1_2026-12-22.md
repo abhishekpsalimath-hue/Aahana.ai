@@ -1241,3 +1241,14 @@ This is implementation evidence for the existing SH15-00006 assignment, not a ne
 - PR change snapshots connector scopes without invoking proxy getters; this reduces unsafe object introspection but does not authorize connector execution. Flow remains dry-run/review-request-only.
 - Exact-head Vercel preview is not available due free daily deployment quota. PR remains draft/open; no independent review, authenticated desktop/Android acceptance or production release is evidenced.
 - No production database, connector credentials, scopes, grants, RLS, schema or external side effects were changed.
+
+
+## Universe adaptive star-budget integration re-applied on current PR head — 23 Dec 2026
+
+- Existing P1 Universe assignment only; no new ID or change to the grounded assignment count.
+- A current-head re-audit found that the earlier adaptive-profile change was absent from PR #811's then-current branch head. It was reapplied directly to the active PR branch and verified in the repository files; do not reuse the earlier commit's verification.
+- Current PR #811 exact head: `d01637c75fdef663e71976d78f07e95cf906c554`.
+- `getUniverseRenderProfile` now returns an explicit draw-count budget consumed by the actual renderer: desktop 1,000,000; standard compact 180,000; low-power compact 80,000. Pixel-ratio/frame-interval ceilings remain conservative device-hint policies, not measured performance claims.
+- Added regression tests for desktop, standard compact, low-power compact and invalid/missing device hints.
+- Exact-head workflow lookup currently returns no run for `d01637c75fdef663e71976d78f07e95cf906c554`; CI/build are **pending**, not passed. No exact-head preview exists due the Vercel free daily deployment limit. The older PR #811 CI/preview evidence does not apply to this head.
+- No real-device frame-time/memory/GC measurement, independent review, authenticated desktop/Android acceptance or production release is claimed. Keep the one-million logical catalog and ensure the renderer's compact-device subset remains deterministic and mobile-safe.
