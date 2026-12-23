@@ -461,3 +461,25 @@ For PR #812, the earlier BUILDING/QUEUED preview state in Sections 11–12 is su
 - Branch alias `aahana-ai-git-fix-readi-af0894-abhishekpsalimath-8291s-projects.vercel.app` resolves to this same deployment and SHA; Vercel combined status is success.
 - Independent review and authenticated desktop/Android acceptance remain outstanding. PR #812 remains draft; its v2 migration is not applied and worker flags remain disabled.
 - No production promotion or production data/security-policy change occurred.
+
+
+## Append-only verification supersession — 23 Dec 2026, 06:28 IST
+
+### Shield exact-head correction
+- SH15-00003 remains the existing descriptor-snapshot authorization-scope assignment; no duplicate assignment was created.
+- PR #805 is still draft/open, current exact head `8ace7b148de5c0b02e8700e0bd0be4ad08c821f8` (supersedes the earlier ledger head `6aef32663eb8852f4f7983a391abf1ff9b24fc76`).
+- Fresh exact-head GitHub Actions lookup returned Flow and Shield quality gate run `51144043885`, completed SUCCESS. This is CI evidence only; it does not prove a preview, independent review, device acceptance or production release.
+- Current Shield scope validator still has `executionEnabled: false`; this PR makes no network activity and changes no production security policy.
+
+### Fresh read-only Supabase security findings
+- A new read-only Security Issues check for project `hkzgkdtfzrexpiwvodwk` completed.
+- Supabase reports leaked-password protection disabled (one Auth warning).
+- Supabase reports 10 authenticated-executable SECURITY DEFINER functions, including Shield reviewer authorization/revocation/independent-verification RPCs and other task/Flow/quota RPCs. This is a linter warning requiring function-by-function privilege/identity review; it is not by itself proof of exploitable access.
+- No Auth, grants, RLS, schema, database data or function definitions were changed. No production policy mutation is authorized by this finding.
+- This is a release blocker for the Shield security review: independently verify intended EXECUTE grants, trusted actor/tenant binding, search_path safety, owner checks and cross-tenant negative tests. Any Auth/grant/RLS remediation requires explicit approval and the missing authoritative migration lineage must be resolved before database changes.
+
+### Programme and release accounting
+- Grounded successor assignments remain 17 / 15,000; no new assignment was added by this verification pass.
+- The 15K ledger branch has not yet received a new exact-head CI run for this append.
+- PR #805 remains unmerged/draft. No fresh exact-head READY preview, independent review, authenticated desktop/Android acceptance or production release is evidenced here.
+- Production promotion remains prohibited until every required gate in issue #797 is independently satisfied.
