@@ -633,3 +633,26 @@ Aggregate remains **19 grounded / 15,000**; **14,981** remain ungrounded/uninsta
 ## Canonical allocation reconciliation — 23 Dec 2026
 
 This append reconciles the opening allocation table with the latest grounded record SH15-00005 and supersedes stale interim totals elsewhere in the historical append trail. The authoritative current breakdown is: Student Mode **2**, Core Intelligence **5**, Aahana Flow **2**, Aahana Shield **5**, P1 UI & Universe Design **4**, other Experience & Visual Engineering **1**; total **19 grounded / 15,000**. Remaining ungrounded/uninstantiated: **14,981**. This is assignment accounting only; it does not imply that all 19 records are implemented, preview-verified, device-accepted or production-released. Historical checkpoints are retained as history and must not be read as current totals.
+
+
+
+## Exact-head verification supersession — PR #812 and PR #814 — 23 Dec 2026
+
+This append records verification state only. It does not create new assignment identities or change the canonical aggregate of **19 grounded / 15,000**; **14,981** remain ungrounded/uninstantiated.
+
+### Core Intelligence / readiness registry — PR #812
+
+- Current exact head: `7755942db157bd99a5451cdb525dbf9c0e9b0374`.
+- Exact-head GitHub Actions: Autonomous Self-Development `51215401403`, Gemini Integration `51215401464`, Flow and Shield quality gate `51215401385`, and interactive experience lab `51215401452` — all SUCCESS.
+- Vercel's READY deployment comment references earlier SHA `cddd25c98d06bea904ca389fd12300b9c3e851ed`; it is not exact-head preview evidence for `7755942d`. Latest-head Vercel status is blocked by `api-deployments-free-per-day`.
+- PR remains draft/unmerged. Independent review and authenticated desktop/Android acceptance remain outstanding. Worker flags remain disabled; migration is unapplied. No production promotion or database/Auth/RLS/grant change is claimed.
+
+### P1 Universe responsive star-budget remediation — PR #814
+
+- Current exact head: `441e8962f0088262dd90c58e98685a868765e21a`.
+- Exact-head interactive experience lab workflow `51215058824`: SUCCESS.
+- The implementation debounces/coalesces profile changes, cancels stale chunk generation, retains existing geometry until replacement buffers are ready, and disposes replaced geometry. Unit tests cover deterministic chunk output, cancellation, stale completions, rapid profile changes and teardown.
+- The four full-size typed arrays are still allocated synchronously before the first scheduled chunk (approximately 32 MB at the 1,000,000-star tier). Reviewer requests representative desktop and Android memory/GC-pause and frame-time measurements; those measurements have not been captured.
+- No exact-head READY preview is recorded. Latest Vercel status is blocked by `api-deployments-free-per-day`. PR remains draft/unmerged; independent approval and authenticated desktop/Android acceptance remain outstanding. No production promotion is claimed.
+
+No assignment count is added for these refinements. Do not count CI success as preview, device acceptance or production release.
