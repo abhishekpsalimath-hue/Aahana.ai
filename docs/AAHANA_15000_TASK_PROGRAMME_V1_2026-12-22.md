@@ -544,3 +544,32 @@ This update supersedes the prior PR #812 exact-head preview status. It does not 
 - Vercel combined status for this SHA is failure because the free daily deployment quota is exhausted. No deployment exists for this SHA. Earlier READY deployment `dpl_xWiPCmFFSPaAFh7xVypJLBQABnhi` belongs to `cddd25c98d06bea904ca389fd12300b9c3e851ed`, not this latest head, and cannot be counted as preview verification.
 - PR #812 remains draft with no independent review or authenticated desktop/Android acceptance. Migration remains unapplied; worker flags remain disabled.
 - Programme assignment count remains 17/15,000; this is verification evidence for existing Core Intelligence/Flow/Shield scope only.
+
+
+## Append-only Shield assignment — SH15-00005
+
+| Field | Evidence |
+|---|---|
+| Stable ID | `SH15-00005` |
+| Programme/category | Aahana Shield / registered evidence-control API boundary |
+| Owner | Aahana engineering |
+| Priority | P1 data integrity |
+| Source / requirement | `src/app/api/shield/evidence/route.js` accepted any syntactically valid 1–100 character control ID. The registered `SECURITY_CONTROLS` catalogue contains eight IDs. Read-only live schema inspection found only a length constraint on `shield_evidence_reviews.control_id`, not a catalogue allowlist; authenticated owners also have direct owner-scoped table writes. This permits arbitrary control identifiers to pollute the evidence model even though it does not establish cross-tenant access. |
+| Acceptance criteria | (1) A shared validator derives allowed IDs from the canonical `SECURITY_CONTROLS` catalogue. (2) The authenticated evidence POST rejects unknown, malformed, case-shifted and non-string IDs before database operations. (3) Tests cover every registered ID and invalid values. (4) Do not claim full database enforcement: direct Supabase REST writes can bypass the API-only guard while current table grants/RLS remain unchanged. (5) A DB-level CHECK/RPC-only boundary requires exact migration-history reconciliation, independent review and explicit approval before any production migration or grant change. (6) Exact-head CI/build, fresh preview, independent review and authenticated desktop/Android acceptance remain required. |
+| Dependencies | Existing Shield control catalogue and authenticated evidence API; database-level enforcement depends on migration lineage reconciliation and approval. |
+| Conflict key | `src/app/api/shield/evidence/route.js + src/lib/shield/evidence-control-boundary.mjs + src/lib/shield/evidence-control-boundary.test.mjs` |
+| Status | Implemented in draft PR; exact-head CI pending; preview blocked by daily Vercel quota; direct database bypass remains an explicit unresolved limitation. |
+| Branch / PR / commit | `fix/shield-evidence-control-allowlist-v1` / [PR #816](https://github.com/abhishekpsalimath-hue/Aahana.ai/pull/816) / exact head `cea7d0fe476f7971338d74ddc57b9085fd56af13` |
+| CI/build evidence | Exact-head Flow and Shield quality gate not yet returned at ledger update time. Do not reuse results from another head. |
+| Preview evidence | Vercel combined status reports failure due `api-deployments-free-per-day`; no exact-head preview is credited and no quota bypass was attempted. |
+| Browser/device evidence | Authenticated desktop and Android acceptance not performed. |
+| Production status | Not released; no production schema, data, Auth, RLS or grants changed. |
+| Blocker | Exact-head CI/build, preview quota, independent review/device acceptance, and database-level bypass pending migration reconciliation and approval. |
+| Next action | Verify exact-head CI; keep the API allowlist as partial defence, then reconcile migration history before proposing any DB-level enforcement. |
+
+### Aggregate accounting after SH15-00005
+
+- Grounded successor assignments: **19 / 15,000**.
+- Remaining ungrounded/uninstantiated: **14,981**.
+- This assignment is not counted as CI-tested, preview-verified, device-accepted or production-released until each corresponding exact evidence exists.
+- Historical 500-task V1–V4 and 1,500-task programme records remain unchanged.
