@@ -1069,3 +1069,18 @@ This is verification-only evidence for the existing Core Intelligence readiness-
 - No preview is available: the Vercel deployment attempt at 2026-12-23 04:10:23Z was rejected by `api-deployments-free-per-day`. No retry or quota bypass was attempted.
 - Real provider-output validation, independent review, preview, authenticated device acceptance and production release remain outstanding. No paid inference or provider/billing configuration was changed.
 - Assignment identity remains **24 / 15,000**; implemented remains **22 / 24**; exact-head CI/build advances to **21 / 24**; exact-head READY previews remain **5 / 24**; authenticated desktop/Android acceptance **0 / 24**; production released **0 / 24**.
+
+
+## Universe worker follow-up and exact-head preview reconciliation — 23 Dec 2026
+
+Verification-only checkpoint; no new assignment ID or implementation credit is created here.
+
+- PR #814 current exact head remains `99aef7b4abfd381b17fb426641b10fbbf5c5122d`; exact-head interactive experience workflow [51240066396](https://github.com/abhishekpsalimath-hue/Aahana.ai/actions/runs/51240066396) completed SUCCESS.
+- Diff review confirms the original synchronous main-thread generation/allocation path was replaced by `million-star-catalog-worker-client.mjs` and a module Worker. The Worker allocates its typed arrays and builds in bounded 10,000-star chunks off the UI thread, transfers completed buffers, and supports cancellation. Resize changes are debounced/coalesced; stale generations are ignored; old geometry stays visible until replacement is ready and is then disposed.
+- This materially addresses the earlier synchronous main-thread allocation concern. It does **not** prove real-device memory, allocation/GC pause, or frame-time performance. Representative desktop and Android measurement remains mandatory before acceptance.
+- A Vercel bot comment on PR #814 advertised a READY preview, but direct deployment inspection proves it belongs to older SHA `7c4f005bcc39dc90d5c50e27ef78a93d6c3ea1bd`, not current PR head `99aef7b4abfd381b17fb426641b10fbbf5c5122d`. It must not be counted as an exact-head preview.
+- A new exact-SHA preview attempt for the current PR #814 head at 2026-12-23 09:47 IST was rejected with `api-deployments-free-per-day` / HTTP 402, retryAfter 86400. No CLI fallback was available in the connected environment. Do not retry, bypass, manually deploy, upgrade or change billing. A fresh exact-head deployment remains blocked until Vercel permits it or the account owner resolves the plan limit.
+- Current PR #814 remains draft/open. Independent review, exact-head READY preview, authenticated desktop/Android acceptance and production release remain outstanding.
+- Exact-head CI checks re-confirmed for PR #818 head `3dfaf76a3765b508cec54bbcb2765ceae7c99225` (workflow [51243960980](https://github.com/abhishekpsalimath-hue/Aahana.ai/actions/runs/51243960980)) and PR #820 head `a8e1c9c9ef87417a193a84f3062c614dbf84360f` (workflow [51244182877](https://github.com/abhishekpsalimath-hue/Aahana.ai/actions/runs/51244182877)): both completed SUCCESS.
+- Assignment identity count remains **24 / 15,000**; implemented **22 / 24**; exact-head CI/build passed **21 / 24**; exact-head READY previews **5 / 24**; authenticated desktop/Android acceptance **0 / 24**; production released **0 / 24**. Historical 500-task and 1,500-task evidence remains preserved.
+- No production settings, migrations, grants, RLS, Auth, schema, data, credentials, provider configuration, billing or worker flags were changed.
