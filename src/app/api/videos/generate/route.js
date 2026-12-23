@@ -3,6 +3,7 @@ import { createClient } from "@/lib/supabase/server";
 import { parseVideoGenerationInput, validateVideoReferenceImage, hasCompletedVideoProviderResult, parseTrustedVideoArtifactUrl } from "@/lib/creative/video-generation.mjs";
 import { resolveVideoProvider, validateVideoProviderRequest } from "@/lib/creative/video-provider-registry.mjs";
 import { getVideoGenerationReadiness } from "@/lib/creative/video-generation-readiness.mjs";
+import { safeVideoProviderLogState, safeVideoErrorName, isVideoAbortError } from "@/lib/creative/video-log-metadata.mjs";
 import { readBoundedRequestBody, readBoundedResponseJson } from "@/lib/http/bounded-request-body.mjs";
 import { reserveDailyAiRequest } from "@/lib/chat/ai-request-quota.mjs";
 import { persistGeneratedVideoArtifact } from "@/lib/creative/video-artifact-persistence.mjs";
@@ -128,7 +129,7 @@ export async function POST(request) {
       );
       if (request.signal.aborted) return NextResponse.json({ error: "Video generation cancelled." }, { status: 499 });
       if (uploadError) {
-        console.error("Aahana video input upload failed:", uploadError.message);
+        console.error("Aahana video input upload failed.");
         return NextResponse.json({ error: "Could not securely prepare the reference image." }, { status: 400 });
       }
       const { data: signed, error: signedError } = await supabase.storage
@@ -162,10 +163,11 @@ export async function POST(request) {
     if (!response.ok || !hasCompletedVideoProviderResult(result) || typeof videoUrl !== "string") {
       const providerStatus = response.status;
       const status = providerStatus === 429 ? 429 : providerStatus >= 500 ? 503 : 502;
+      // Provider diagnostics may contain prompt or account data; log only bounded metadata.
       console.error("Aahana video provider request failed:", {
         status: providerStatus,
-        providerState: result?.state || "unknown",
-        providerError: result?.errors?.[0]?.message || "No video returned",
+        providerState: safeVideoProviderLogState(result?.state),
+        hasProviderErrors: Array.isArray(result?.errors) && result.errors.length > 0,
       });
       return NextResponse.json({
         error: providerStatus === 429
@@ -213,15 +215,15 @@ export async function POST(request) {
       mode: imageFile ? "image-to-video" : "text-to-video",
     }, { headers: { "Cache-Control": "private, no-store" } });
   } catch (error) {
-    if (request.signal.aborted || error?.name === "AbortError") {
+    if (request.signal.aborted || isVideoAbortError(error)) {
       return NextResponse.json({ error: "Video generation cancelled." }, { status: 499 });
     }
-    console.error("Aahana video generation request failed:", error?.name || "unknown error");
+    console.error("Aahana video generation request failed:", safeVideoErrorName(error));
     return NextResponse.json({ error: "Video generation timed out or the provider is unavailable. Please try again." }, { status: 503 });
   } finally {
     if (temporaryObjectPath) {
       const { error } = await supabase.storage.from("aahana-private").remove([temporaryObjectPath]);
-      if (error) console.error("Aahana temporary video image cleanup failed:", error.message);
+      if (error) console.error("Aahana temporary video image cleanup failed.");
     }
   }
 }
