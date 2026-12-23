@@ -898,7 +898,14 @@ No CI result, queued deployment, or previous-head preview is credited as latest-
 ## Append-only latest Shield verification snapshot — 23 Dec 2026
 - SH15-00004 / PR #815 latest head `57552e6b7db0307c77d4b4873ce3d7d5faca286f`: exact-head Flow and Shield workflow [51238144670](https://github.com/abhishekpsalimath-hue/Aahana.ai/actions/runs/51238144670) completed SUCCESS. PostgreSQL 16 security regression, `npm ci`, full `npm test` suite and `next build` all passed.
 - Added regression cases for legacy integer, hexadecimal, octal and shortened IPv4 host spellings. WHATWG URL normalization maps these to `127.0.0.1`, which the existing IP-literal detector flags. This remains part of SH15-00004, not a new assignment.
-- Exact-SHA Vercel deployment `dpl_AGPnNuYCHanMynWcW8CUtSe75aWi` is now BUILDING (not READY); it records the exact same SHA. Do not count as preview verified until Vercel reports READY.
+- Exact-SHA Vercel deployment `dpl_AGPnNuYCHanMynWcW8CUtSe75aWi` is now READY and records the exact same SHA; branch alias `aahana-ai-git-shield-lo-369b96-abhishekpsalimath-8291s-projects.vercel.app` is attached. This is preview readiness only, not authenticated device acceptance or production release.
 - SH15-00008 / draft PR #818 exact head `6c403c22e99651fe4fc5af802c619c5f7e23b5b9`: Flow and Shield workflow [51238351304](https://github.com/abhishekpsalimath-hue/Aahana.ai/actions/runs/51238351304) is IN_PROGRESS; no passing CI is yet claimed. No exact-SHA preview deployment was returned.
-- Current programme accounting: **22 / 15,000** grounded unique assignments; **14,978** ungrounded/uninstantiated. Implemented artifacts **20 / 22**; exact-head CI/build passed **17 / 22**; exact-head READY previews **3 / 22**; authenticated desktop/Android acceptance **0 / 22**; production releases **0 / 22**. Counts are evidence-stage snapshots, not release claims.
+- Current programme accounting: **22 / 15,000** grounded unique assignments; **14,978** ungrounded/uninstantiated. Implemented artifacts **20 / 22**; exact-head CI/build passed **17 / 22**; exact-head READY previews **4 / 22**; authenticated desktop/Android acceptance **0 / 22**; production releases **0 / 22**. Counts are evidence-stage snapshots, not release claims.
 - The prior 17/18 assignment stage accounting is superseded by the new SH15-00005 through SH15-00008 entries. Historical 500-task and 1,500-task evidence remains preserved.
+
+
+## Append-only SH15-00004 preview READY update
+- Vercel exact-head deployment `dpl_AGPnNuYCHanMynWcW8CUtSe75aWi` is now **READY** for SHA `57552e6b7db0307c77d4b4873ce3d7d5faca286f`.
+- Branch alias: `aahana-ai-git-shield-lo-369b96-abhishekpsalimath-8291s-projects.vercel.app`.
+- This raises exact-head READY preview evidence to **4 / 22** grounded assignments. Authenticated desktop/Android acceptance remains **0 / 22**; production release remains **0 / 22**.
+- PR #818 exact-head workflow 51238351304 remains IN_PROGRESS; no passing result is claimed.
