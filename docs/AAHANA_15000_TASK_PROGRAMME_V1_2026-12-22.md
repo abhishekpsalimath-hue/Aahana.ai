@@ -818,3 +818,26 @@ A second read-only inspection refined the same assignment; no new assignment ID 
 - GitHub code search did not return indexed callsite results, so the verified callsites above are from direct inspection of the full current `src/app/api/chat/route.js` source, not a complete repository-wide callsite proof. A repository-wide source and generated-client scan remains an acceptance task.
 - Remediation design direction: a trusted server-only persistence boundary must own assistant-role insertion and quota reservation; do not expose a service-role credential to browser bundles. Reconcile authoritative migration history first, preserve the current quota's fixed-limit and India-day semantics, and test atomicity/race behaviour in PostgreSQL 16 before proposing any production grant/schema change.
 - No production permission, schema, Auth, RLS, data or deployment change occurred. SH15-00006 remains audit/grounding only.
+
+
+
+## Shield URL triage and Core Intelligence latest-head checkpoint — 23 Dec 2026
+
+Verification-only append. No new assignment identities are added; canonical aggregate remains **19 grounded / 15,000**, with **14,981** ungrounded/uninstantiated.
+
+### SH15-00004 — offline phishing URL triage, PR #815
+
+- Latest exact head: `9b9d1ac65f9daf67d561d545694a1140aed3fae6`.
+- Exact-head Flow and Shield quality gate [51216388726](https://github.com/abhishekpsalimath-hue/Aahana.ai/actions/runs/51216388726): **SUCCESS**. Job steps confirm PostgreSQL 16 security regression, locked dependency installation, complete test suite and production build all succeeded.
+- Regression coverage includes local/reserved hostname detection and terminal DNS root-dot normalization, in addition to prior offline parsing/heuristic tests.
+- Vercel latest status remains rate-limited; no exact-head preview. PR remains draft/unmerged. Independent review and authenticated desktop/Android acceptance remain outstanding. No URL network access, DNS resolution or reputation lookup is performed by this feature.
+
+### Core Intelligence readiness registry — PR #812
+
+- PR advanced again; current exact head: `1ed212d7dc08cf634238c8f0c9fb6d059fb23bba`.
+- Prior exact head `7755942db157bd99a5451cdb525dbf9c0e9b0374` had all four workflows SUCCESS; those results do not automatically validate this newer commit.
+- Current exact-head GitHub Actions query returned no workflow runs yet.
+- Vercel deployment `dpl_852RcvvTdn7V5yMM614d2p9mMAUj` is associated with this exact SHA and is currently **QUEUED**, not READY. Preview URL is not considered verified until deployment reaches READY and exact source metadata is rechecked.
+- PR remains draft/unmerged. Worker flags remain disabled; no production promotion, migration, Auth/RLS/grant or database change is claimed.
+
+No CI result, queued deployment, or previous-head preview is credited as latest-head acceptance. Authenticated desktop/Android acceptance and production release remain outstanding.
