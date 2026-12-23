@@ -1,0 +1,77 @@
+{
+  "schemaVersion": "1.0.0",
+  "registryId": "aahana-agent-seats",
+  "requiredSeatCount": 5,
+  "biiSpecialistSeatCount": 2,
+  "status": "design-only",
+  "runtimeEnabled": false,
+  "seats": [
+    {
+      "seatId": "AA-A1",
+      "legacyIdentity": "unresolved",
+      "role": "existing-agent-1",
+      "preserveLegacyCharter": true,
+      "preserveLegacySchedule": true,
+      "scope": "must be reconciled from runtime evidence before registration"
+    },
+    {
+      "seatId": "AA-A2",
+      "legacyIdentity": "unresolved",
+      "role": "existing-agent-2",
+      "preserveLegacyCharter": true,
+      "preserveLegacySchedule": true,
+      "scope": "must be reconciled from runtime evidence before registration"
+    },
+    {
+      "seatId": "AA-A3",
+      "legacyIdentity": "unresolved",
+      "role": "existing-agent-3",
+      "preserveLegacyCharter": true,
+      "preserveLegacySchedule": true,
+      "scope": "must be reconciled from runtime evidence before registration"
+    },
+    {
+      "seatId": "AA-A4",
+      "legacyIdentity": null,
+      "role": "bii-experience-specialist",
+      "tags": [
+        "bii-specialist"
+      ],
+      "allowedPaths": [
+        "Bii character/product integration paths only"
+      ],
+      "deniedCapabilities": [
+        "voice-provider-secret-access",
+        "production-actions",
+        "permission-escalation",
+        "student-mode-write"
+      ]
+    },
+    {
+      "seatId": "AA-A5",
+      "legacyIdentity": null,
+      "role": "bii-intelligence-specialist",
+      "tags": [
+        "bii-specialist"
+      ],
+      "allowedPaths": [
+        "Bii voice/conversation/action-contract paths only"
+      ],
+      "deniedCapabilities": [
+        "provider-secret-administration",
+        "unapproved-production-execution",
+        "permission-escalation",
+        "student-mode-write"
+      ]
+    }
+  ],
+  "invariants": [
+    "exactly-five-seat-ids",
+    "exactly-two-bii-specialist-tags",
+    "one-bii-product-character",
+    "legacy-seats-must-map-one-to-one-before-registration",
+    "no-agent-self-approval-or-self-permission-change",
+    "production-execution-disabled-until-trusted-authorization-and-gates-pass"
+  ],
+  "note": "This is a design contract, not a runtime registry. Do not import it as execution authority."
+}
