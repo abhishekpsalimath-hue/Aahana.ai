@@ -1162,3 +1162,13 @@ This is implementation evidence for the existing SH15-00006 assignment, not a ne
 - The earlier four-workflow SUCCESS result applies to parent head `192e63153e48a352c9664caa614ce1b0ff644438), not this new commit. No workflow runs were returned yet for the new exact head; it is CI-pending until same-SHA PostgreSQL regression, full tests and build pass.
 - Vercel deployment timeline still records the free daily deployment limit for PR #823 at 2026-12-23T04:18:49Z. No exact-head preview is recorded. Do not retry until the full 24-hour cooldown has elapsed and quota is checked.
 - No production database or application settings were changed. Migration remains proposal-only; issue #470 remains open.
+
+
+### SH15-00006 exact-head CI and preview supersession — 23 Dec 2026, 11:31 IST
+
+- PR #823 remains draft/open and unmerged at exact head `6e7f974b5473277e0c27d627d920ce852103786d`.
+- All four exact-head workflows completed SUCCESS on this SHA: Flow and Shield quality gate [51261342036](https://github.com/abhishekpsalimath-hue/Aahana.ai/actions/runs/51261342036), Gemini Integration Checks [51261342058](https://github.com/abhishekpsalimath-hue/Aahana.ai/actions/runs/51261342058), Aahana interactive experience lab checks [51261342132](https://github.com/abhishekpsalimath-hue/Aahana.ai/actions/runs/51261342132), and Aahana Autonomous Self-Development Checks [51261342056](https://github.com/abhishekpsalimath-hue/Aahana.ai/actions/runs/51261342056). The Flow/Shield workflow includes PostgreSQL 16 boundary regression, complete test suite and production build.
+- Vercel deployment `dpl_Abf5AeMz9JmhRTsdSmwJzEHUj3xP` is independently verified READY with exact matching Git SHA and alias `https://aahana-ai-git-fix-shiel-bc117d-abhishekpsalimath-8291s-projects.vercel.app`.
+- This supersedes the earlier preview-unverified note for this exact SHA. It is preview verification only; no authenticated desktop/Android acceptance, independent review, production migration or production release is evidenced. PR has zero review submissions and zero inline review threads at this checkpoint.
+- Migration remains proposal-only; issue #470 migration-lineage reconciliation and explicit approval remain blockers. No production database, Auth, RLS, grants, schema, data, credentials, provider or billing settings were changed.
+- Existing assignment SH15-00006 only; do not increment the assignment count.
