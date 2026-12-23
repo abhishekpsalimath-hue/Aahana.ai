@@ -1257,3 +1257,17 @@ This is implementation evidence for the existing SH15-00006 assignment, not a ne
 ## Canonical assignment-count reconciliation — 23 Dec 2026
 
 A re-read of every stable assignment ID in this ledger confirms **26 grounded unique assignments** (not 21, 22, 23 or 24 as stated in older checkpoint notes). Category counts: Student Mode **2**, Core Intelligence **7**, Aahana Flow **2**, Aahana Shield **9**, P1 UI & Universe Design **4**, other Experience & Visual Engineering **2**. Experience total is **6**. Remaining uninstantiated: **14,974**. These are assignment-identity counts only; they do not imply implementation, CI, preview, device acceptance or production release. Older checkpoint counts and category breakdowns above are historical snapshots and are superseded by this reconciliation. No assignment IDs were added or removed by this correction.
+
+
+## Shield ACL audit execution and composer regression follow-up — 23 Dec 2026
+
+### SH15-00009 — live read-only ACL evidence
+
+- PR #820 exact head remains `a8e1c9c9ef87417a193a84f3062c614dbf84360f`; exact-head Flow/Shield quality gate [51244182877](https://github.com/abhishekpsalimath-hue/Aahana.ai/actions/runs/51244182877) completed SUCCESS (PostgreSQL 16 security regression, tests and production build).
+- Executed a SELECT-only effective-privilege/RLS audit against the connected Supabase project. All four Shield tables have RLS enabled. Effective `anon` privileges: `shield_assessments` and `shield_evidence_reviews` report SELECT, INSERT, UPDATE, DELETE, TRUNCATE, REFERENCES and TRIGGER; `shield_reviewer_authorizations` and `shield_verification_events` report SELECT only. `anon` has public-schema USAGE.
+- The live policy inventory returned policies for `authenticated` only; no anon policy rows. This is a confirmed least-privilege grant exposure, not proof of anonymous row access through PostgREST. No production grant, RLS, schema, data or migration change was made.
+
+### EV15-00752 — composer regression selector follow-up
+
+- First follow-up head `e5013c2f62bf4effe65a034bf3c391701f6680b3` exposed that the test's desktop selector was matching a compound selector. The anchored desktop selector fix still left the mobile assertion unanchored; exact-head run [51263575065](https://github.com/abhishekpsalimath-hue/Aahana.ai/actions/runs/51263575065) failed on that mobile assertion (819 passed, 1 failed).
+- Second follow-up head `1172c9cde3cc72257543feeb09f166c83648c20e` anchors the mobile selector too. Exact-head run [51263810779](https://github.com/abhishekpsalimath-hue/Aahana.ai/actions/runs/51263810779) was still in progress at this checkpoint. Do not claim pass until it completes. Exact-head preview, desktop/Android visual acceptance and production release remain pending; Vercel deployment quota remains active.
