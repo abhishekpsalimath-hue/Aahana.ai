@@ -15,7 +15,7 @@ test("assistant composer reserves a real three-line textarea on desktop and mobi
   assert.match(desktop[1], /max-height:\s*84px/);
   assert.match(desktop[1], /padding:\s*4px 2px 8px/);
 
-  const mobile = css.match(/@media\s*\(max-width:\s*640px\)\s*\{[\s\S]*?\.composer textarea\s*\{([^}]+)\}/);
+  const mobile = css.match(/@media\s*\(max-width:\s*640px\)\s*\{[\s\S]*?(?:^|\n)\.composer textarea\s*\{([^}]+)\}/);
   assert.ok(mobile, "mobile composer textarea rule exists");
   assert.match(mobile[1], /height:\s*84px/);
   assert.match(mobile[1], /min-height:\s*84px/);
