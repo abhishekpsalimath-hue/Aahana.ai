@@ -64,3 +64,18 @@ test("cancels fallback generation and ignores late completion", () => {
   assert.equal(completed, false);
   assert.equal(worker.terminated, true);
 });
+
+test("falls back when the worker returns a malformed catalog", () => {
+  const timers = fakeTimers(), worker = fakeWorker(), completed = [], reasons = [];
+  createUniverseStarCatalogWithFallback({
+    target: 80_000, workerFactory: () => worker,
+    onComplete: (buffers) => completed.push(buffers),
+    onFallback: (error) => reasons.push(error.message),
+    schedule: timers.schedule, cancelSchedule: timers.cancel,
+  });
+  worker.onmessage?.({ data: { type: "complete", buffers: { target: 80_000, positions: new Float32Array(3) } } });
+  timers.runAll();
+  assert.deepEqual(reasons, ["The Universe star catalogue worker returned invalid buffers."]);
+  assert.equal(completed[0].target, 12_000);
+  assert.equal(worker.terminated, true);
+});
