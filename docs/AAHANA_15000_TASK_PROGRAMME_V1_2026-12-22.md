@@ -541,3 +541,15 @@ Append-only verification update for the existing EV15-00003 P1 Universe assignme
 - The low-power renderer refinement remains part of EV15-00003, not a separate assignment. PR #814 exact head `7c4f005bcc39dc90d5c50e27ef78a93d6c3ea1bd` passed interactive-experience workflow [51208924988](https://github.com/abhishekpsalimath-hue/Aahana.ai/actions/runs/51208924988). Exact-head preview `dpl_8Xy6f8UeHDmQAajydeP6C3xkuYGH` is READY and its branch alias `aahana-ai-git-fix-unive-14a2f8-abhishekpsalimath-8291s-projects.vercel.app` is attached.
 - These are CI/build and preview checks only. Authenticated desktop/Android acceptance, performance measurements on physical devices, independent review and production release remain outstanding.
 - No duplicate Universe assignment was created; #814 is a refinement of EV15-00003. The one-million-star target and mobile-tier budgets remain part of the same acceptance scope.
+
+
+## 15. Canonical accounting reconciliation — 23 December 2026
+
+This append-only correction supersedes stale interim totals in Sections 11 and 14. It does not modify historical programme records or create assignment IDs.
+
+- Canonical grounded successor assignments: **18 / 15,000**, matching the allocation table in Section 1 and the latest superseding accounting in Section 13.
+- Canonical ungrounded/uninstantiated remainder: **14,982 / 15,000**.
+- The interim figures of 17 grounded / 14,983 remaining in Sections 11 and 14 are stale snapshots and must not be used as current totals.
+- Allocation targets remain Student Mode 4,500; Core Intelligence 5,250; Flow 1,500; Shield 2,250; Experience & Visual Engineering 1,500 (P1 UI & Universe 750; other Experience 750).
+- No assignment is counted complete merely because it is instantiated, implemented, CI-tested or previewed. Status remains per-record and evidence-gated under issue #797.
+- This correction does not resolve the remaining 14,982 assignments. They must be discovered from repository evidence and instantiated with distinct outcomes, measurable acceptance criteria and conflict keys; no placeholders or fabricated records are permitted.
