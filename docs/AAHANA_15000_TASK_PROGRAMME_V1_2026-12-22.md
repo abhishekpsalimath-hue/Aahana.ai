@@ -879,8 +879,8 @@ No CI result, queued deployment, or previous-head preview is credited as latest-
 | Acceptance criteria | (1) Regression test covers all three exact function signatures. (2) Each definition must pin an empty `search_path`. (3) Migration must revoke PUBLIC and anon EXECUTE. (4) Migration must grant EXECUTE only to intended authenticated/service_role principals. (5) Exact-head full test/build, preview, independent review and authenticated desktop/Android checks remain separate gates. (6) This test does not substitute for live catalog ACL verification. |
 | Conflict key | `supabase/migrations/20261205203203_shield_independent_reviewer_authorization.sql + src/lib/shield/independent-reviewer-security.test.mjs` |
 | Branch / PR / commit | `shield/reviewer-rpc-privilege-regression-v1` / [PR #818](https://github.com/abhishekpsalimath-hue/Aahana.ai/pull/818) / exact head `6c403c22e99651fe4fc5af802c619c5f7e23b5b9` |
-| Status | Test-only implementation in draft PR; exact-head CI pending. No production migration, grant, RLS, Auth, schema or data change. |
-| CI/build evidence | Pending exact-head Flow and Shield workflow. |
+| Status | Test-only implementation in draft PR; exact-head PostgreSQL 16 regression, full test suite and production build passed. Preview/device/production acceptance pending. No production migration, grant, RLS, Auth, schema or data change. |
+| CI/build evidence | Exact-head Flow and Shield workflow [51238351304](https://github.com/abhishekpsalimath-hue/Aahana.ai/actions/runs/51238351304) completed SUCCESS on `6c403c22e99651fe4fc5af802c619c5f7e23b5b9`; PostgreSQL 16 security regression, locked dependency install, full test suite and production build passed. |
 | Preview evidence | Not yet verified; Vercel preview rate-limit status remains a release blocker. |
 | Browser/device evidence | Authenticated desktop and Android acceptance not performed. |
 | Production status | Not released; no production change made. |
@@ -900,7 +900,7 @@ No CI result, queued deployment, or previous-head preview is credited as latest-
 - Added regression cases for legacy integer, hexadecimal, octal and shortened IPv4 host spellings. WHATWG URL normalization maps these to `127.0.0.1`, which the existing IP-literal detector flags. This remains part of SH15-00004, not a new assignment.
 - Exact-SHA Vercel deployment `dpl_AGPnNuYCHanMynWcW8CUtSe75aWi` is now READY and records the exact same SHA; branch alias `aahana-ai-git-shield-lo-369b96-abhishekpsalimath-8291s-projects.vercel.app` is attached. This is preview readiness only, not authenticated device acceptance or production release.
 - SH15-00008 / draft PR #818 exact head `6c403c22e99651fe4fc5af802c619c5f7e23b5b9`: Flow and Shield workflow [51238351304](https://github.com/abhishekpsalimath-hue/Aahana.ai/actions/runs/51238351304) is IN_PROGRESS; no passing CI is yet claimed. No exact-SHA preview deployment was returned.
-- Current programme accounting: **22 / 15,000** grounded unique assignments; **14,978** ungrounded/uninstantiated. Implemented artifacts **20 / 22**; exact-head CI/build passed **17 / 22**; exact-head READY previews **4 / 22**; authenticated desktop/Android acceptance **0 / 22**; production releases **0 / 22**. Counts are evidence-stage snapshots, not release claims.
+- Current programme accounting: **22 / 15,000** grounded unique assignments; **14,978** ungrounded/uninstantiated. Implemented artifacts **20 / 22**; exact-head CI/build passed **18 / 22**; exact-head READY previews **4 / 22**; authenticated desktop/Android acceptance **0 / 22**; production releases **0 / 22**. Counts are evidence-stage snapshots, not release claims.
 - The prior 17/18 assignment stage accounting is superseded by the new SH15-00005 through SH15-00008 entries. Historical 500-task and 1,500-task evidence remains preserved.
 
 
@@ -909,3 +909,10 @@ No CI result, queued deployment, or previous-head preview is credited as latest-
 - Branch alias: `aahana-ai-git-shield-lo-369b96-abhishekpsalimath-8291s-projects.vercel.app`.
 - This raises exact-head READY preview evidence to **4 / 22** grounded assignments. Authenticated desktop/Android acceptance remains **0 / 22**; production release remains **0 / 22**.
 - PR #818 exact-head workflow 51238351304 remains IN_PROGRESS; no passing result is claimed.
+
+
+## Append-only SH15-00008 exact-head CI update
+- PR #818 exact head `6c403c22e99651fe4fc5af802c619c5f7e23b5b9` passed Flow and Shield workflow [51238351304](https://github.com/abhishekpsalimath-hue/Aahana.ai/actions/runs/51238351304).
+- PostgreSQL 16 security regression, locked dependency installation, full Node test suite and Next production build all completed SUCCESS.
+- Exact-SHA Vercel preview lookup returned zero deployments; no deployment or quota bypass. Independent review and authenticated desktop/Android acceptance remain pending.
+- Updated stage accounting: **22 / 15,000** grounded; **20 / 22** implemented; **18 / 22** exact-head CI/build passed; **4 / 22** exact-head READY previews; **0 / 22** authenticated desktop/Android accepted; **0 / 22** production released.
