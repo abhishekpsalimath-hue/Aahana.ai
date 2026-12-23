@@ -958,3 +958,12 @@ No CI result, queued deployment, or previous-head preview is credited as latest-
 - PR #815 changed paths are isolated to the new local URL triage component, stylesheet, workspace mount, analyzer and tests. PR #818 changes only the existing reviewer-security regression test. Both remain draft/open; neither was merged.
 - Updated stage accounting: **22 / 15,000** grounded unique assignments; **14,978** ungrounded/uninstantiated; **20 / 22** implemented artifacts; **19 / 22** exact-head CI/build passed; **5 / 22** exact-head READY previews; **0 / 22** authenticated desktop/Android accepted; **0 / 22** production released.
 - Production deployment remains on the previously recorded main SHA; no current draft PR head is live. No production mutation or deployment-quota bypass occurred.
+
+
+## Append-only SH15-00008 strict-grant assertion refinement — 23 Dec 2026
+- PR #818 latest exact head advanced to `3dfaf76a3765b508cec54bbcb2765ceae7c99225`.
+- Strengthened the regression contract: for each of the three reviewer RPCs, test now extracts all matching EXECUTE grants and requires exactly one principal list: `authenticated, service_role`. This catches unexpected additional grants, not just absence of an explicit PUBLIC/anon grant.
+- Exact-head Flow and Shield workflow [51243960980](https://github.com/abhishekpsalimath-hue/Aahana.ai/actions/runs/51243960980) is QUEUED. Do not count the new head as CI-tested until it completes successfully. Previous SHA `6c403c22e99651fe4fc5af802c619c5f7e23b5b9` passed run 51238351304, but that result does not validate the newer assertion.
+- Exact-SHA preview lookup not performed successfully for this latest head; no preview is claimed. Vercel rate-limit status remains an active constraint.
+- Current stage accounting: **22 / 15,000** grounded unique; **20 / 22** implemented; **18 / 22** exact-head CI/build passed (latest PR #818 head pending); **5 / 22** exact-head READY previews; **0 / 22** authenticated desktop/Android accepted; **0 / 22** production released.
+- This is an in-scope refinement of SH15-00008, not a new assignment. PR remains draft/open/unmerged.
