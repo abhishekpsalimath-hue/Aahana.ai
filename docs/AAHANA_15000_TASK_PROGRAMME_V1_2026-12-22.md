@@ -1017,3 +1017,12 @@ This is verification-only evidence for the existing Core Intelligence readiness-
 
 - No new assignment IDs added; the grounded unique assignment aggregate remains **23 / 15,000** as recorded in the latest assignment section. Do not treat verification polling as implementation or additional assignment credit.
 - Authenticated desktop/Android acceptance and production release remain unverified for this PR.
+
+
+## SH15-00009 exact-head CI completion — 23 Dec 2026
+
+- PR #820 / SH15-00009 exact head `a8e1c9c9ef87417a193a84f3062c614dbf84360f`: Flow and Shield quality gate workflow [51244182877](https://github.com/abhishekpsalimath-hue/Aahana.ai/actions/runs/51244182877) completed SUCCESS. This supersedes the earlier IN_PROGRESS state in the SH15-00009 assignment section.
+- The audit SQL was already executed read-only against Supabase and returned the 12 table/role rows documented above. No production grants, RLS, schema, Auth, data or migration changes were made.
+- No exact-SHA preview is claimed for PR #820. It remains draft/open/unmerged; independent review remains outstanding.
+- Aggregate assignment identity count remains **23 / 15,000**; no duplicate or verification-only assignment was added. Exact-head CI/build count advances from 19/23 to **20/23**. Exact-head READY preview, authenticated desktop/Android acceptance and production-release totals are not changed by this CI result.
+
