@@ -83,10 +83,6 @@ test("reports configuration dimensions separately without exposing provider cred
   assert.equal(status.providerConfigured, true);
   assert.equal(status.providerId, "cloudflare-grok-imagine-video");
   assert.equal(status.model, "xai/grok-imagine-video");
-  assert.equal(status.codeReady, true);
-  assert.equal(status.endpointContractReady, true);
-  assert.equal(status.referenceImagePathReady, true);
-  assert.equal(status.artifactDeliveryPathReady, true);
   assert.equal(status.artifactPersistenceEnabled, false);
   assert.equal(status.providerEntitlement, "not_verified");
   assert.equal(status.realOutputVerified, false);
@@ -135,6 +131,10 @@ test("public diagnostics whitelist readiness fields and never expose private con
   assert.equal(publicStatus.configured, true);
   assert.equal(publicStatus.providerEntitlement, "not_verified");
   assert.equal(publicStatus.realOutputVerified, false);
+  assert.equal("codeReady" in publicStatus, false);
+  assert.equal("endpointContractReady" in publicStatus, false);
+  assert.equal("referenceImagePathReady" in publicStatus, false);
+  assert.equal("artifactDeliveryPathReady" in publicStatus, false);
   assert.equal(publicStatus.artifactPersistenceEnabled, true);
   assert.deepEqual(publicStatus.blockers, [
     "video_provider_entitlement_not_verified",
