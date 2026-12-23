@@ -2151,9 +2151,10 @@ html, body {
 }
 .composer textarea {
   display: block;
-  height: 76px;
-  min-height: 76px;
-  max-height: 76px;
+  /* 84px border-box height leaves 72px content: three 23.25px lines plus breathing room. */
+  height: 84px;
+  min-height: 84px;
+  max-height: 84px;
   resize: none;
   overflow-y: auto;
   line-height: 1.55;
@@ -2181,9 +2182,9 @@ html, body {
     border-radius: 23px;
   }
   .composer textarea {
-    height: 76px;
-    min-height: 76px;
-    max-height: 76px;
+    height: 84px;
+    min-height: 84px;
+    max-height: 84px;
     font-size: 15px;
   }
   .image-attach-row { gap: 7px; margin-bottom: 7px; }
