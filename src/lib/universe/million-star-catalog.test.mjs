@@ -166,3 +166,19 @@ test("samples the medium compact tier across the complete virtual catalog", () =
   assert.equal(generated, sampleCount);
   assert.ok(lastCatalogIndex > 990_000 && lastCatalogIndex < totalCount);
 });
+
+
+test("proportional samples remain deterministic across output chunk boundaries", () => {
+  const options = { totalCount: 1_000_000, sampleCount: 180_000, seed: 20261222 };
+  const whole = createUniverseStarCatalogChunk({ ...options, start: 0, count: 100 });
+  const first = createUniverseStarCatalogChunk({ ...options, start: 0, count: 40 });
+  const second = createUniverseStarCatalogChunk({ ...options, start: 40, count: 60 });
+  assert.deepEqual(whole.positions.slice(0, 120), first.positions);
+  assert.deepEqual(whole.positions.slice(120), second.positions);
+  assert.deepEqual(whole.colors.slice(0, 120), first.colors);
+  assert.deepEqual(whole.colors.slice(120), second.colors);
+  assert.deepEqual(whole.sizes.slice(0, 40), first.sizes);
+  assert.deepEqual(whole.sizes.slice(40), second.sizes);
+  assert.deepEqual(whole.opacities.slice(0, 40), first.opacities);
+  assert.deepEqual(whole.opacities.slice(40), second.opacities);
+});
