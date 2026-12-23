@@ -1,4 +1,5 @@
 name: Aahana interactive experience lab checks
+# Responsive star-budget and resize changes on this branch require exact-head CI.
 
 on:
   pull_request:
