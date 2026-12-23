@@ -7,6 +7,7 @@ test("caps high-DPI mobile rendering", () => {
   assert.equal(profile.pixelRatio, 0.9);
   assert.equal(profile.frameIntervalMs, 34);
   assert.equal(profile.lowPower, false);
+  assert.equal(profile.starCount, 180_000);
 });
 
 test("reduces pixel budget and frame cadence on constrained phones", () => {
@@ -14,6 +15,7 @@ test("reduces pixel budget and frame cadence on constrained phones", () => {
   assert.equal(profile.pixelRatio, 0.75);
   assert.equal(profile.frameIntervalMs, 40);
   assert.equal(profile.lowPower, true);
+  assert.equal(profile.starCount, 80_000);
 });
 
 test("keeps a separate desktop ceiling", () => {
@@ -21,9 +23,11 @@ test("keeps a separate desktop ceiling", () => {
   assert.equal(profile.pixelRatio, 1.25);
   assert.equal(profile.frameIntervalMs, 24);
   assert.equal(profile.lowPower, false);
+  assert.equal(profile.starCount, 1_000_000);
 });
 
 test("handles missing and invalid device hints", () => {
   const profile = getUniverseRenderProfile({ compact: true, devicePixelRatio: Number.NaN, deviceMemory: null, hardwareConcurrency: -1 });
   assert.equal(profile.pixelRatio, 0.9);
+  assert.equal(profile.starCount, 180_000);
 });
