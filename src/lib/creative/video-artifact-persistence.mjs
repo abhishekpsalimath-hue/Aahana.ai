@@ -121,6 +121,17 @@ export async function persistGeneratedVideoArtifact({
     return { ok: false, status: 503, code: "private-storage-upload-failed" };
   }
 
+  // The request may be cancelled while storage is accepting the upload.
+  // Do not create a library record or signed playback URL for an abandoned job.
+  if (signal?.aborted) {
+    const { error: cleanupError } = await supabase.storage.from(VIDEO_ARTIFACT_BUCKET).remove([objectPath]);
+    return {
+      ok: false,
+      status: 499,
+      code: cleanupError ? "cancelled-artifact-cleanup-failed" : "cancelled",
+    };
+  }
+
   const { data: file, error: insertError } = await supabase.from("user_files").insert({
     user_id: userId,
     project_id: null,
