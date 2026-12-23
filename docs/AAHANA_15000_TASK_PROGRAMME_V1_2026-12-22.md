@@ -781,3 +781,28 @@ Next safe Shield action remains a reviewed remediation design for the least-priv
 ## Qualification of Shield TRUNCATE-grant finding — 23 Dec 2026
 
 The prior checkpoint correctly records excessive `TRUNCATE` ACLs on the two Shield tables, but its “critical exposure” wording must be qualified. PostgreSQL confirms TRUNCATE is outside RLS; however, the normal PostgREST table API does not map any HTTP method to TRUNCATE, and no currently authenticated-executable SECURITY DEFINER function found in the read-only function privilege inventory exposes a truncate operation. The `anon` and `authenticated` roles are request impersonation roles, not direct login credentials. Therefore this is a serious least-privilege / defense-in-depth misconfiguration with no demonstrated remotely reachable truncate path in this audit; do not claim an exploitable anonymous table-wipe vulnerability without further evidence. The grants still warrant owner-approved removal after migration lineage recovery, but no emergency production mutation is justified by this finding alone. Sources: PostgreSQL Row Security Policies docs (TRUNCATE is outside RLS) and PostgREST API docs (table HTTP methods do not include TRUNCATE; RPCs expose callable functions). No exploit or production change occurred.
+
+
+## Append-only assignment — EV15-00752 (23 Dec 2026)
+
+| Field | Evidence |
+|---|---|
+| Stable ID | `EV15-00752` |
+| Programme/category | Other Experience & Visual Engineering / Assistant composer interaction and responsive writing surface |
+| Owner | Aahana engineering |
+| Priority | P1 experience polish |
+| Source / requirement | Founder requested a familiar, compact chat-style typing surface. PR #817 changes only `src/app/globals.css` to scope a rounded composer shell, three-line textarea, compact send orb, responsive attachment wrapping and reduced-motion transition handling. Exact PR head: `74dc0551415b82043d66a97f16310bfc6243ffb7`. This is distinct from EV15-00751's Universe route reachability. |
+| Acceptance criteria | (1) Composer remains readable and correctly sized on desktop and narrow Android widths. (2) Long prompts scroll without hiding the caret or send/stop controls. (3) Attachment previews and remove/actions wrap without horizontal overflow. (4) Keyboard focus remains visible; Enter sends and Shift+Enter inserts a newline, including IME composition. (5) Keep keyboard-shortcut guidance available despite hiding mode-only copy. (6) Reduced-motion setting suppresses nonessential send-orb transitions. (7) Exact-head CI/build passes. (8) Fresh preview SHA matches the tested head. (9) Authenticated desktop and Android acceptance verifies input, attachment, disabled/loading and error states. (10) Student Mode remains unchanged. |
+| Dependencies | Existing Assistant workspace composer and prompt submission lifecycle |
+| Conflict key | `src/app/globals.css + src/app/assistant-workspace.jsx` |
+| Status | CI-tested; preview/device acceptance pending |
+| Branch / PR / commit | [PR #817](https://github.com/abhishekpsalimath-hue/Aahana.ai/pull/817) / exact head `74dc0551415b82043d66a97f16310bfc6243ffb7` |
+| CI/build evidence | Exact-head workflow `51216154381` completed successfully. |
+| Preview evidence | No exact-head READY preview evidence supplied. |
+| Browser/device evidence | Pending authenticated desktop and Android checks. A non-approving review requests verification of long-prompt scrolling, attachment wrapping, focus/keyboard behavior and preservation of shortcut guidance. |
+| Production status | Not released; PR remains draft and production is unchanged. |
+| Blocker / next action | Obtain fresh exact-head preview and authenticated desktop/Android acceptance; retain keyboard-shortcut guidance in a visible or accessible form. |
+
+## Canonical allocation reconciliation — 23 Dec 2026 (superseding)
+
+After adding EV15-00752, the authoritative grounded breakdown is: Student Mode **2**, Core Intelligence **5**, Aahana Flow **2**, Aahana Shield **5**, P1 UI & Universe Design **4**, other Experience & Visual Engineering **2**; total **20 grounded / 15,000**. Remaining ungrounded/uninstantiated: **14,980**. This is assignment accounting only, not a claim that all 20 are implemented, preview-verified, device-accepted or production-released. Earlier interim totals are retained as history and superseded by this reconciliation.
