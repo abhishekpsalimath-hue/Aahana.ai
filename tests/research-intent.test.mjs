@@ -81,3 +81,31 @@ test("research topic classification recognises news across supported languages",
     "Teach me Kannada grammar",
   ]) assert.equal(getResearchTopic(prompt), "general", prompt);
 });
+
+
+test("live research recognises explicit relative time windows", () => {
+  for (const prompt of [
+    "Summarise AI policy changes in the last 24 hours.",
+    "Find the most cited papers from the past 7 days.",
+    "What changed over the previous 30 days in battery research?",
+    "Compare market developments during the last quarter.",
+    "What are the major security updates this year?",
+  ]) assert.equal(shouldSearchWeb(prompt), true, prompt);
+});
+
+test("standalone relative time windows select live research", () => {
+  for (const prompt of [
+    "Summarise AI policy changes from the last 7 days.",
+    "Find papers published in the past 14 days.",
+    "What changed over the previous 3 weeks?",
+    "Review security incidents from the last 6 months.",
+  ]) assert.equal(shouldSearchWeb(prompt), true, prompt);
+});
+
+test("relative time-window detection does not force searches for stable concepts", () => {
+  for (const prompt of [
+    "Explain why a day has 24 hours.",
+    "Teach me the concept of a quarter in geometry.",
+    "How do we measure geological time?",
+  ]) assert.equal(shouldSearchWeb(prompt), false, prompt);
+});
