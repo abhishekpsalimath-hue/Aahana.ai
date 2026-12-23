@@ -17,5 +17,8 @@ export function getUniverseRenderProfile({
       pixelRatioCap,
     )),
     frameIntervalMs: compact ? (lowPower ? 40 : 34) : 24,
+    // The million-star logical catalog remains intact; constrained phones draw
+    // a smaller deterministic subset to reduce GPU buffers and fill-rate cost.
+    starCount: compact ? (lowPower ? 80_000 : 180_000) : 1_000_000,
   });
 }
