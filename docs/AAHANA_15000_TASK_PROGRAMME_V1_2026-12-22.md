@@ -1420,3 +1420,24 @@ Existing Universe worker-resilience assignment refinement; no new programme assi
 - Vercel's PR comment reports a READY preview at `https://aahana-ai-git-fix-unive-55ac28-abhishekpsalimath-8291s-projects.vercel.app` for deployment `H12zHUkWE7K56GEHeb5MEPxtpy4N`; its comment also reports deployment quota exhaustion for a subsequent attempt. The READY preview comment is not sufficient proof that deployment SHA exactly matches the current PR head; exact-head preview remains unverified.
 - The fallback is deliberately capped at 12,000 stars and chunked/cancellable. It is resilience fallback only, not the one-million-star target or real-device performance acceptance. PR remains stacked on #814, no independent review/device acceptance/production release.
 - No production changes. Existing programme assignment counts remain unchanged; CI evidence does not mean the task or release is complete.
+
+
+### Student Mode — Aahana Lingua initial dedicated learning mode
+
+| Field | Evidence |
+|---|---|
+| Stable ID | `SM15-00003` |
+| Programme/category | Student Mode / multilingual language learning and learner mode discovery |
+| Owner | Aahana Student Mode workstream |
+| Priority | P1 product capability |
+| Grounding evidence | Founder-approved requirement recorded in [issue #837](https://github.com/abhishekpsalimath-hue/Aahana.ai/issues/837), created 2026-12-23. It specifies a distinct Aahana Lingua entry, dedicated responsive learning route, 15 selectable launch languages, and eight starter learning areas. This requirement is absent from the existing canonical ledger and is distinct from SM15-00001 quiz payload recovery and SM15-00002 CI path coverage. |
+| Measurable acceptance criteria | (1) Add a separate Lingua entry without removing or renaming Solve, Create, Write, Build or Improve. (2) Dedicated route loads a responsive workspace using existing cosmic design tokens. (3) All 15 issue-approved languages are selectable. (4) Speaking, Lessons, Vocabulary, Grammar, Listening, Writing, Roleplay and Progress are clearly presented. (5) Incomplete speech, pronunciation, curriculum, tutor likeness, payment and certificate capabilities are explicitly labelled unavailable until implemented. (6) Any persistence uses existing authenticated/RLS-protected patterns; no new schema, grants, credentials or provider dependencies. (7) Existing Student Mode layouts, navigation, learning structure, prompts, routes and data boundaries remain unchanged. (8) Exact-head tests/build, fresh preview, independent review and authenticated desktop/Android acceptance are recorded before release. |
+| Dependencies | Existing workspace mode registry, authenticated session patterns and Student Mode route conventions |
+| Path conflict key | New Lingua route plus existing mode registry/navigation integration; coordinate against the current workspace navigation owner before editing shared navigation. |
+| Status | proposed — source-grounded; implementation not yet evidenced |
+| Branch / PR / commit | None yet; issue #837 is the controlling implementation source. |
+| Exact-head CI/build | Not run; no implementation commit exists. |
+| Preview / device evidence | None; authenticated desktop and Android acceptance not performed. |
+| Production status | Not released. |
+| Blocker | Shared navigation ownership must be coordinated; tutor likeness asset and any speech provider are not authorized by this task for new spend or credential changes. |
+| Next action | Implement the isolated route and entry using existing navigation extension points, add tests for all 15 language choices and preservation of existing modes, then request exact-head CI and independent review. |
