@@ -43,3 +43,12 @@ test("keeps Student Mode read-only and reports unfinished workstreams", () => {
   assert.equal(status.ownerReviewUiIntegrated, true);
   assert.ok(status.blockers.includes("scheduled-worker-trigger-not-configured"));
 });
+
+
+test("reports owner decision verification as a hard blocker until a trusted verifier is wired", () => {
+  const status = buildAahanaReadinessStatus({});
+  assert.equal(status.ownerReviewUiIntegrated, true);
+  assert.equal(status.ownerDecisionVerifierConfigured, false);
+  assert.ok(status.blockers.includes("owner-decision-verifier-not-configured"));
+  assert.equal(status.executionEnabled, false);
+});
