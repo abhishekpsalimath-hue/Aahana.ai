@@ -999,3 +999,21 @@ No CI result, queued deployment, or previous-head preview is credited as latest-
 - Authenticated desktop/Android acceptance: **0 / 23**.
 - Production released: **0 / 23**.
 - Historical 500-task and 1,500-task evidence remains preserved and is not re-counted as successor assignments.
+
+
+## Append-only exact-head preview verification — PR #812 — 23 Dec 2026
+
+This is verification-only evidence for the existing Core Intelligence readiness-registry assignment. It creates no new assignment identity and does not change the grounded-assignment aggregate.
+
+- PR #812 current exact head: `085a8db45041dff702ec6a9550d5b6028fa2d5e4`.
+- All four exact-head GitHub Actions workflows completed SUCCESS: Autonomous Self-Development `51243803158`; Gemini Integration `51243803017`; Flow and Shield quality gate `51243803164`; interactive experience lab `51243803058`.
+- Exact-SHA Vercel deployment `dpl_J83CYs2NZMmap4wTFQRC4MFtbGtG` reached READY. Deployment metadata confirms branch `fix/readiness-workstream-registry-dedup` and source SHA exactly `085a8db45041dff702ec6a9550d5b6028fa2d5e4`. The deployment alias `aahana-ai-git-fix-readi-af0894-abhishekpsalimath-8291s-projects.vercel.app` is attached to that deployment.
+- This supersedes the prior deployment `dpl_852RcvvTdn7V5yMM614d2p9mMAUj`, which failed for the older SHA `1ed212d7dc08cf634238c8f0c9fb6d059fb23bba` with a build-step reference error. The older failure must not be attributed to the current head.
+- Vercel project-level runtime error aggregation for the last 24 hours returned no runtime errors. This is not deployment-specific browser acceptance or proof of runtime health. External page inspection of the preview hostname was inaccessible in this environment.
+- PR #812 remains draft/open/unmerged. No independent review, authenticated desktop acceptance or Android acceptance is recorded. The v2 SQL migration remains unapplied and worker flags remain disabled.
+- No production deployment, migration, Auth/RLS/grant/schema/data, credential/provider/billing or worker-setting change occurred. Production promotion is not authorized by this verification checkpoint.
+
+### Assignment accounting
+
+- No new assignment IDs added; the grounded unique assignment aggregate remains **23 / 15,000** as recorded in the latest assignment section. Do not treat verification polling as implementation or additional assignment credit.
+- Authenticated desktop/Android acceptance and production release remain unverified for this PR.
