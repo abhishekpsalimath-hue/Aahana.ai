@@ -1388,3 +1388,13 @@ Read-only live catalog/privilege recheck against Supabase project `hkzgkdtfzrexp
 - This confirms there is no anon EXECUTE grant among the currently visible public SECURITY DEFINER routines; it does not prove absence of exposure through other schemas, views, ordinary functions or future grants. The owner-scoped and workflow-specific semantics still require per-routine review.
 - Previously identified material issues remain: `save_ai_reply` permits authenticated caller-supplied assistant-role persistence and must move behind a trusted server boundary; `aahana_complete_approved_task` permits authenticated owner-scoped completion without worker-lease provenance. The other legacy task RPCs must retain their intended owner/approval semantics while the v2 lifecycle is reconciled; do not revoke them indiscriminately.
 - No EXECUTE grants, function definitions, schema, RLS, data, credentials or migration history were changed. Production remediation remains blocked on authoritative migration-lineage recovery and explicit owner approval.
+
+
+## Shield evidence table constraint gap — 23 Dec 2026, 22:05 IST
+
+Read-only live constraint inventory for the four Shield tables; this is a refinement of SH15-00005, not a new assignment.
+
+- `shield_evidence_reviews.control_id` has only a non-empty / maximum-100-character CHECK plus UNIQUE(assessment_id, control_id). There is no database-level allowlist constraint tying values to the canonical Shield control catalogue.
+- The authenticated API route allowlist guard added in PR #816 is therefore not a complete integrity boundary: authenticated users with the existing owner-scoped table write grants may bypass that route through Supabase REST. The DB must enforce canonical control membership or restrict writes to a trusted RPC before this is considered closed.
+- Existing checks also constrain evidence classification to self_attested / independently_verified / verification_pending, verification metadata for independently_verified, review status, evidence-reference length and remediation-owner length. These checks do not substitute for catalogue membership or provenance enforcement.
+- No DDL, grants, RLS, table data or migration history changed. A database-level fix remains blocked on authoritative migration lineage (42 live versions versus 22 tracked SQL files; unresolved provenance) and explicit owner approval. Do not synthesize/replay migration history.
