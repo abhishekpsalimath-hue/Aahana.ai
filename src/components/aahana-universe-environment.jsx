@@ -1298,6 +1298,9 @@ if(uSurfaceStyle<.5){
         previousGeometry.dispose();
         requestDraw();
       },
+      onError: () => {
+        host.dataset.universeStarCatalog = "transition-error";
+      },
     });
     const resize = () => {
       const width = Math.max(1, host.clientWidth);
