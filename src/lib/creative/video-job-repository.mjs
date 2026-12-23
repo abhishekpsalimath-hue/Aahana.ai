@@ -158,10 +158,13 @@ export function createVideoJobRepository(adapter) {
           record: latest === null ? null : normalizeRecord(latest, ownerId, jobId),
         });
       }
-      const persisted = normalizeRecord(result.record ?? nextRecord, ownerId, jobId);
+      if (!result.record) {
+        throw new TypeError("The video-job adapter acknowledged a write without returning its persisted record.");
+      }
+      const persisted = normalizeRecord(result.record, ownerId, jobId);
       if (persisted.revision !== nextRecord.revision ||
-          persisted.job.idempotencyKey !== current.job.idempotencyKey) {
-        throw new Error("The video-job adapter did not persist the expected revision and identity.");
+          !sameSnapshot(persisted.job, nextRecord.job)) {
+        throw new Error("The video-job adapter did not persist the exact expected revision and job snapshot.");
       }
       return Object.freeze({ status: "updated", record: persisted });
     },
