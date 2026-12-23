@@ -13,7 +13,11 @@ test("approval and persisted dry-run actions require the exact saved workflow sn
 });
 
 test("saving a new workflow revision invalidates the previous dry-run retry key", () => {
-  assert.match(source, /setSavedWorkflowFingerprint\(JSON\.stringify\(\{id:data\.workflow\.workflow_key,name:data\.workflow\.name,steps:data\.workflow\.definition\.steps\|\|\[\]\}\)\);pendingRunKey\.current=null/);
+  const saveWorkflow = source.slice(source.indexOf("async function saveWorkflow()"), source.indexOf("async function submitApproval"));
+  const fingerprintUpdate = saveWorkflow.indexOf("setSavedWorkflowFingerprint(JSON.stringify({id:data.workflow.workflow_key,name:data.workflow.name,steps:data.workflow.definition.steps||[]}))");
+  const retryKeyReset = saveWorkflow.indexOf("pendingRunKey.current=null");
+  assert.ok(fingerprintUpdate >= 0, "saving must record the exact persisted workflow fingerprint");
+  assert.ok(retryKeyReset > fingerprintUpdate, "saving a new revision must invalidate the previous dry-run retry key after persistence");
 });
 
 test("Flow restores and displays persisted approvals and dry-run history", () => {
