@@ -156,3 +156,27 @@ test("stratified mobile samples span the virtual catalog and retain all-sky cove
   assert.ok(north > 0 && south > 0);
   assert.equal(octants.size, 8);
 });
+
+
+test("supports the medium mobile tier without leaving holes in its output buffer", () => {
+  const totalCount = 1_000_000;
+  const targetCount = 180_000;
+  const stride = Math.floor(totalCount / targetCount);
+  let generated = 0;
+  let lastCatalogIndex = -1;
+  for (let outputStart = 0; outputStart < targetCount; outputStart += 100_000) {
+    const chunk = createUniverseStarCatalogChunk({
+      start: outputStart * stride,
+      count: Math.min(100_000, targetCount - outputStart),
+      totalCount,
+      indexStride: stride,
+      seed: 20261222,
+    });
+    generated += chunk.count;
+    lastCatalogIndex = chunk.start + (chunk.count - 1) * chunk.indexStride;
+  }
+  assert.equal(stride, 5);
+  assert.equal(generated, targetCount);
+  assert.ok(lastCatalogIndex < totalCount);
+  assert.ok(lastCatalogIndex > 990_000);
+});
