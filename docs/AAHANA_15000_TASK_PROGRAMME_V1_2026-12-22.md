@@ -1172,3 +1172,13 @@ This is implementation evidence for the existing SH15-00006 assignment, not a ne
 - This supersedes the earlier preview-unverified note for this exact SHA. It is preview verification only; no authenticated desktop/Android acceptance, independent review, production migration or production release is evidenced. PR has zero review submissions and zero inline review threads at this checkpoint.
 - Migration remains proposal-only; issue #470 migration-lineage reconciliation and explicit approval remain blockers. No production database, Auth, RLS, grants, schema, data, credentials, provider or billing settings were changed.
 - Existing assignment SH15-00006 only; do not increment the assignment count.
+
+
+### SH15-00006 PR #823 exact-head regression completion — 23 Dec 2026, 11:3x IST
+
+- Current exact PR head is `6e7f974b5473277e0c27d627d920ce852103786d`; this is the test-only refinement commit, not the earlier implementation parent.
+- Re-polled all four workflows on this exact SHA. Flow/Shield quality gate [51261342036](https://github.com/abhishekpsalimath-hue/Aahana.ai/actions/runs/51261342036) SUCCESS, Autonomous Self-Development [51261342056](https://github.com/abhishekpsalimath-hue/Aahana.ai/actions/runs/51261342056) SUCCESS, Gemini Integration [51261342058](https://github.com/abhishekpsalimath-hue/Aahana.ai/actions/runs/51261342058) SUCCESS, interactive experience [51261342132](https://github.com/abhishekpsalimath-hue/Aahana.ai/actions/runs/51261342132) SUCCESS. Flow/Shield includes PostgreSQL 16 security regression, complete tests and production build.
+- The new SQL regression cases (whitespace-only content, >64,000-character content, and legacy RPC rejection even for service_role) are now covered by exact-head CI. This supersedes the prior CI-pending note for `6e7f974...`.
+- This remains proposal/test evidence only. The SQL migration is unapplied; 42-live/22-tracked migration lineage issue #470 remains open; service-role environment presence remains unverified; independent security review, exact-head preview, authenticated desktop/Android acceptance and production release remain outstanding.
+- PR #823 deployment cooldown from its latest Vercel 402 at 2026-12-23T04:18:49Z ends 2026-12-24T04:18:49Z (09:48:49 IST). Do not attempt before then; check quota again before any retry.
+- Assignment count and identity do not change: 26 grounded unique assignments. No new assignment ID is claimed. No production settings or data changed.
