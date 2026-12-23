@@ -1280,7 +1280,7 @@ if(uSurfaceStyle<.5){
         seed: 20261222,
         onComplete,
       }),
-      onReady: (buffers, target) => {
+      onReady: (buffers) => {
         if (disposed) return;
         const nextGeometry = createMillionStarGeometry(buffers);
         const previousGeometry = millionStarPoints.geometry;
