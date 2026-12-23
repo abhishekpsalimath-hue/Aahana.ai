@@ -3,6 +3,28 @@ import { parseTrustedVideoArtifactUrl } from "./video-generation.mjs";
 export const VIDEO_ARTIFACT_BUCKET = "aahana-private";
 export const MAX_VIDEO_ARTIFACT_BYTES = 100 * 1024 * 1024;
 
+function hasIsoBmffFileTypeBox(bytes) {
+  if (!(bytes instanceof Uint8Array) || bytes.byteLength < 16 ||
+      bytes[4] !== 0x66 || bytes[5] !== 0x74 ||
+      bytes[6] !== 0x79 || bytes[7] !== 0x70) {
+    return false;
+  }
+
+  const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
+  const size = view.getUint32(0);
+  if (size === 1) {
+    if (bytes.byteLength < 24) return false;
+    const extendedSize = view.getBigUint64(8);
+    return extendedSize >= 24n &&
+      (extendedSize - 24n) % 4n === 0n &&
+      extendedSize <= BigInt(bytes.byteLength);
+  }
+
+  // A regular ftyp box contains the 8-byte box header, major brand,
+  // and minor version. Zero-sized boxes are not accepted for this guard.
+  return size >= 16 && (size - 16) % 4 === 0 && size <= bytes.byteLength;
+}
+
 async function readBoundedVideoResponse(response, maxBytes) {
   const declaredLength = response.headers.get("content-length");
   if (declaredLength !== null) {
@@ -108,6 +130,9 @@ export async function persistGeneratedVideoArtifact({
       status: downloaded.reason === "too-large" ? 413 : 502,
       code: downloaded.reason === "too-large" ? "video-too-large" : "invalid-provider-video",
     };
+  }
+  if (!hasIsoBmffFileTypeBox(downloaded.bytes)) {
+    return { ok: false, status: 502, code: "provider-container-signature-rejected" };
   }
   if (signal?.aborted) return { ok: false, status: 499, code: "cancelled" };
 
