@@ -67,3 +67,30 @@ test("rejects invalid SSE event limits", () => {
   assert.throws(() => createSseContentParser(() => {}, { maxEventChars: 0 }), /positive safe integer/);
   assert.throws(() => createSseContentParser(() => {}, { maxEventChars: Number.MAX_SAFE_INTEGER + 1 }), /positive safe integer/);
 });
+
+test("propagates consumer failures instead of misclassifying them as malformed provider JSON", () => {
+  const failure = new Error("downstream stream controller closed");
+  const parser = createSseContentParser(() => { throw failure; });
+  assert.throws(
+    () => parser.push('data: {"choices":[{"delta":{"content":"hello"}}]}\n\n'),
+    (error) => error === failure,
+  );
+});
+
+test("propagates consumer failures from the final unterminated frame during finish", () => {
+  const failure = new Error("downstream stream controller closed during finish");
+  const parser = createSseContentParser(() => { throw failure; });
+  parser.push('data: {"choices":[{"delta":{"content":"final"}}]}');
+  assert.throws(() => parser.finish(), (error) => error === failure);
+  assert.throws(() => parser.push("data: later"), /already closed/);
+});
+
+test("parses lone-CR line endings and CRLF split across chunks", () => {
+  const output = [];
+  const parser = createSseContentParser((delta) => output.push(delta));
+  parser.push('data: {"choices":[{"delta":{"content":"A"}}]}\r');
+  parser.push('\r\ndata: {"choices":[{"delta":{"content":"B"}}]}\r\r');
+  parser.push('data: {"choices":[{"delta":{"content":"C"}}]}\r\r');
+  parser.finish();
+  assert.deepEqual(output, ["A", "B", "C"]);
+});

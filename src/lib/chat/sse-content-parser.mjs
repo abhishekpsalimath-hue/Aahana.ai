@@ -21,13 +21,16 @@ export function createSseContentParser(onDelta, { maxEventChars = 256_000 } = {}
     dataLines = [];
     eventChars = 0;
     if (!data || data === "[DONE]") return;
+
+    let payload;
     try {
-      const payload = JSON.parse(data);
-      const delta = payload?.choices?.[0]?.delta?.content;
-      if (typeof delta === "string" && delta) onDelta(delta);
+      payload = JSON.parse(data);
     } catch {
       // Ignore provider keepalives, comments, and non-JSON metadata frames.
+      return;
     }
+    const delta = payload?.choices?.[0]?.delta?.content;
+    if (typeof delta === "string" && delta) onDelta(delta);
   };
 
   const handleLine = (line) => {
@@ -61,8 +64,18 @@ export function createSseContentParser(onDelta, { maxEventChars = 256_000 } = {}
         if (chunk.charCodeAt(0) === 0xfeff) chunk = chunk.slice(1);
       }
       buffer += chunk;
-      const lines = buffer.split("\n");
-      buffer = lines.pop() ?? "";
+      let lineStart = 0;
+      for (let index = 0; index < buffer.length; index += 1) {
+        const character = buffer[index];
+        if (character.charCodeAt(0) !== 10 && character.charCodeAt(0) !== 13) continue;
+        // A CR at the end of a chunk may be the first half of CRLF.
+        if (character.charCodeAt(0) === 13 && index === buffer.length - 1) break;
+        const line = buffer.slice(lineStart, index);
+        if (character.charCodeAt(0) === 13 && buffer.charCodeAt(index + 1) === 10) index += 1;
+        lineStart = index + 1;
+        handleLine(line);
+      }
+      buffer = buffer.slice(lineStart);
       if (buffer.length > maxEventChars + 6) {
         closed = true;
         buffer = "";
@@ -70,7 +83,6 @@ export function createSseContentParser(onDelta, { maxEventChars = 256_000 } = {}
         eventChars = 0;
         throw new RangeError("The SSE event exceeds the configured size limit.");
       }
-      for (const line of lines) handleLine(line.replace(/\r$/, ""));
     },
     finish() {
       if (closed) return;
