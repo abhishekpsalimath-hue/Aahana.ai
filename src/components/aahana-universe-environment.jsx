@@ -878,10 +878,10 @@ if(uSurfaceStyle<.5){
     const millionStarOpacities = new Float32Array(millionStarTarget);
     for (let start = 0; start < millionStarTarget; start += 100_000) {
       const chunk = createUniverseStarCatalogChunk({
-        start: start * Math.ceil(1_000_000 / millionStarTarget),
+        start: start * Math.floor(1_000_000 / millionStarTarget),
         count: Math.min(100_000, millionStarTarget - start),
         totalCount: 1_000_000,
-        indexStride: Math.ceil(1_000_000 / millionStarTarget),
+        indexStride: Math.floor(1_000_000 / millionStarTarget),
         radius: 92,
         seed: 20261222,
       });
