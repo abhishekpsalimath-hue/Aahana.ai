@@ -9,7 +9,7 @@ import { createStarfieldLayerData } from "@/lib/universe/starfield-data.mjs";
 import { createAllSkyStarfieldData } from "@/lib/universe/all-sky-starfield-data.mjs";
 import { createNebulaVolumeData } from "@/lib/universe/nebula-volume-data.mjs";
 import { createGalaxyStellarDepthData } from "@/lib/universe/galaxy-stellar-depth-data.mjs";
-import { createUniverseStarCatalogBuffers } from "@/lib/universe/million-star-catalog-builder.mjs";
+import { createUniverseStarCatalogWorker } from "@/lib/universe/million-star-catalog-worker-client.mjs";
 import { createDebouncedStarBudgetTransition } from "@/lib/universe/star-budget-transition.mjs";
 import { normalizeUniverseOrbitState } from "@/lib/universe/orbit-state.mjs";
 import { classifyUniverseTouchGesture, classifyUniverseTouchRelease } from "@/lib/universe/touch-orbit-gesture.mjs";
@@ -1272,13 +1272,23 @@ if(uSurfaceStyle<.5){
     const starBudgetTransition = createDebouncedStarBudgetTransition({
       initialTarget: 0,
       delayMs: 120,
-      build: (target, onComplete) => createUniverseStarCatalogBuffers({
+      build: (target, onComplete) => createUniverseStarCatalogWorker({
         target,
         totalCount: 1_000_000,
         chunkSize: 10_000,
         radius: 92,
         seed: 20261222,
-        onComplete,
+        workerFactory: () => new Worker(
+          new URL("../lib/universe/million-star-catalog.worker.js", import.meta.url),
+          { type: "module" },
+        ),
+        onComplete: (buffers) => {
+          delete host.dataset.universeStarCatalog;
+          onComplete(buffers);
+        },
+        onError: () => {
+          host.dataset.universeStarCatalog = "worker-unavailable";
+        },
       }),
       onReady: (buffers) => {
         if (disposed) return;
