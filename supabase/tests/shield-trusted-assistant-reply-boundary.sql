@@ -102,6 +102,41 @@ begin
     raise exception 'trusted reply RPC accepted a mismatched owner and conversation';
   end if;
 
+  -- The trusted server role must still reject malformed or oversized content.
+  begin
+    perform public.save_ai_reply_from_server(
+      '30000000-0000-4000-8000-000000000001',
+      '00000000-0000-4000-8000-000000000001',
+      '   '
+    );
+    raise exception 'trusted reply RPC accepted whitespace-only content';
+  exception when invalid_parameter_value then
+    null;
+  end;
+
+  begin
+    perform public.save_ai_reply_from_server(
+      '30000000-0000-4000-8000-000000000001',
+      '00000000-0000-4000-8000-000000000001',
+      repeat('x', 64001)
+    );
+    raise exception 'trusted reply RPC accepted content above the 64,000-character limit';
+  exception when invalid_parameter_value then
+    null;
+  end;
+
+  -- The legacy RPC is intentionally unavailable even to service_role so
+  -- server callers cannot silently retain the old persistence boundary.
+  begin
+    perform public.save_ai_reply(
+      '30000000-0000-4000-8000-000000000001',
+      'legacy server write'
+    );
+    raise exception 'service_role executed the legacy assistant reply RPC';
+  exception when insufficient_privilege then
+    null;
+  end;
+
 end;
 $trusted_server$;
 reset role;
