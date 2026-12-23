@@ -2138,3 +2138,57 @@ html, body {
     animation:none!important;
   }
 }
+
+/* Assistant composer: compact, familiar three-line writing surface.
+   Keep this scoped to the composer so workspace navigation and other modes stay intact. */
+.composer {
+  width: 100%;
+  max-width: 100%;
+  padding: 12px 14px;
+  border-radius: 22px;
+  background: linear-gradient(145deg, #171321 0%, #100e17 72%, #151020 100%);
+  box-shadow: 0 12px 42px #0005, inset 0 1px 0 #ffffff0b;
+}
+.composer textarea {
+  display: block;
+  height: 76px;
+  min-height: 76px;
+  max-height: 76px;
+  resize: none;
+  overflow-y: auto;
+  line-height: 1.55;
+  padding: 4px 2px 8px;
+}
+.composer-mode { display: none; }
+.composer-footer { justify-content: flex-end; gap: 10px; }
+.composer .send.send-orb {
+  width: 42px;
+  height: 42px;
+  min-width: 42px;
+  border-radius: 50%;
+  box-shadow: 0 0 0 1px #c7a8ff38, 0 4px 18px #9b70df35;
+  transition: transform .18s ease, box-shadow .18s ease, filter .18s ease;
+}
+.composer .send.send-orb:hover:not(:disabled) {
+  transform: translateY(-2px) scale(1.04);
+  box-shadow: 0 0 0 1px #d7c2ff88, 0 0 26px #a77bff66;
+  filter: brightness(1.12);
+}
+.image-attach-row { flex-wrap: wrap; }
+@media(max-width:640px) {
+  .composer {
+    padding: 10px 12px;
+    border-radius: 23px;
+  }
+  .composer textarea {
+    height: 76px;
+    min-height: 76px;
+    max-height: 76px;
+    font-size: 15px;
+  }
+  .image-attach-row { gap: 7px; margin-bottom: 7px; }
+  .composer .send.send-orb { width: 40px; height: 40px; min-width: 40px; }
+}
+@media(prefers-reduced-motion:reduce) {
+  .composer .send.send-orb { transition: none; }
+}
