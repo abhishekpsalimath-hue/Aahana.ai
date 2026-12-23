@@ -1152,3 +1152,13 @@ This is implementation evidence for the existing SH15-00006 assignment, not a ne
 - **Critical dependencies:** proposed SQL migration remains unapplied. Production service-role environment variable presence is unverified. Production migration lineage issue [#470](https://github.com/abhishekpsalimath-hue/Aahana.ai/issues/470) remains open; Supabase reported 42 live versus 22 tracked migration versions in prior audit. No production migration, schema, grants, RLS, Auth, data, credential, Vercel environment or deployment change occurred.
 - **Next safe actions:** independent code/security review of the service-role call boundary and quota ordering; verify both callsites and all repository references; obtain exact-head preview only within the Vercel quota window; perform authenticated desktop/Android acceptance. Do not apply the SQL proposal until migration lineage is reconciled and explicit approval is obtained.
 - **Safeguards:** Flow remains dry-run/review-only; Bii workers remain disabled; Student Mode layout/navigation/learning structure remains protected.
+
+
+### SH15-00006 regression-test refinement — 23 Dec 2026
+
+- Existing assignment only; no new stable ID and no change to the 26-assignment grounded count.
+- Added PostgreSQL 16 regression cases on PR #823 for whitespace-only reply content, content exceeding the 64,000-character ceiling, and rejection of the legacy RPC even for `service_role`.
+- Test-only commit: `6e7f974b5473277e0c27d627d920ce852103786d`; file: `supabase/tests/shield-trusted-assistant-reply-boundary.sql`.
+- The earlier four-workflow SUCCESS result applies to parent head `192e63153e48a352c9664caa614ce1b0ff644438), not this new commit. No workflow runs were returned yet for the new exact head; it is CI-pending until same-SHA PostgreSQL regression, full tests and build pass.
+- Vercel deployment timeline still records the free daily deployment limit for PR #823 at 2026-12-23T04:18:49Z. No exact-head preview is recorded. Do not retry until the full 24-hour cooldown has elapsed and quota is checked.
+- No production database or application settings were changed. Migration remains proposal-only; issue #470 remains open.
