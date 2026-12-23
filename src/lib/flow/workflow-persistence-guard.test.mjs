@@ -48,3 +48,9 @@ test("Flow and Shield mutation endpoints bound JSON bodies before parsing", asyn
     assert.doesNotMatch(route, /request\.json\(\)/, routePath);
   }
 });
+
+test("Flow workspace exposes review-request submission but no client-side approval or rejection controls", () => {
+  assert.match(source, /onClick=\{\(\)=>submitApproval\("submitted"\)\}/);
+  assert.doesNotMatch(source, /submitApproval\("approved"\)/);
+  assert.doesNotMatch(source, /submitApproval\("rejected"\)/);
+});
