@@ -612,3 +612,19 @@ This append supersedes the earlier SH15-00004 head `6a19104c41e4f4f141f9fd7d5308
 - Independent review and authenticated desktop/Android acceptance remain outstanding. No production release or live scanning/threat-intelligence capability is claimed.
 
 Aggregate remains **19 grounded / 15,000**; **14,981** remain ungrounded/uninstantiated. SH15-00004 remains implemented and CI-tested only, not preview/device/production verified.
+
+
+## SH15-00003 exact-head verification supersession — 23 Dec 2026
+
+This append supersedes the earlier SH15-00003 head and preview state; it is a refinement of the same authorization-scope validation assignment, not a new task.
+
+- Current exact head: `2f47f9814664ecfc7d7b9f0605ed0d35c7a40ab7` on PR #805.
+- Exact-head Flow and Shield quality gate `51214669267`: SUCCESS.
+- PostgreSQL 16 regression: PASS.
+- Complete test suite: **813 passed, 0 failed**.
+- Next.js production build compiled successfully.
+- Fresh exact-head Vercel Preview `dpl_J3YLfYzzvock93GjvDzDXA2KELKj` reached **READY**; deployment metadata confirms the exact SHA and branch. Preview URL: https://aahana-3pyxqvwij-abhishekpsalimath-8291s-projects.vercel.app
+- Runtime-log query for the recent preview window returned no records; this is not evidence that runtime is error-free.
+- PR #805 remains draft/unmerged. Independent review, authenticated desktop/Android acceptance and production runtime verification remain outstanding. No production promotion or database/Auth/RLS/grant change occurred.
+
+Aggregate remains **19 grounded / 15,000**; **14,981** remain ungrounded/uninstantiated. SH15-00003 is implemented, CI-tested and preview-verified only; it is not device-accepted or production-released.
