@@ -30,8 +30,9 @@ test("coalesces repeated resize profiles and builds only the latest requested ti
     schedule: timers.schedule,
     cancelSchedule: timers.cancel,
     build(target, onComplete) {
-      builds.push({ target, onComplete, cancelled: false });
-      return () => { builds.at(-1).cancelled = true; };
+      const build = { target, onComplete, cancelled: false };
+      builds.push(build);
+      return () => { build.cancelled = true; };
     },
     onReady: (value, target) => ready.push({ value, target }),
   });
@@ -101,7 +102,7 @@ test("dispose cancels pending transitions and ignores late completions", () => {
     initialTarget: 1_000_000,
     schedule: timers.schedule,
     cancelSchedule: timers.cancel,
-    build(target, onComplete) {
+    build() {
       return () => {};
     },
     onReady: () => { completed += 1; },
