@@ -1533,3 +1533,8 @@ This append-only update supersedes the earlier 28-record aggregate in Section 1 
 - Not yet grounded/instantiated: **14,970 / 15,000**.
 - `CI15-00008` and `CI15-00009` are counted as grounded and CI-tested only. Neither is counted as exact-preview-verified, browser/device-verified or production-released.
 - No queue placeholders, reserved IDs, historical programme IDs, duplicate outcomes or inferred completion stages are included.
+
+
+## Append-only EV15-00753 preview-status clarification — 24 Dec 2026
+
+Issue #827's 13:05 checkpoint reports a READY preview URL for PR #841 and identifies exact commit `b7e13f859aed8c5e9b8de4b1a0772a5269ed44e1`. The PR's own Vercel bot comment still shows an earlier deployment as CANCELED and the checkpoint does not provide the READY deployment ID. Therefore this record retains CI-tested status and does not advance to preview-verified until the exact READY deployment ID/SHA pair is independently recorded. No task count changes.
