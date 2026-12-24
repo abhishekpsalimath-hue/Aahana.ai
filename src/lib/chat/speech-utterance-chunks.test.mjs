@@ -8,7 +8,7 @@ test("splits long replies at sentence boundaries when practical", () => {
 });
 
 test("keeps every chunk bounded and preserves all words", () => {
-  const input = Array.from({ length: 90 }, (_, index) => \`word\${index}\`).join(" ");
+  const input = Array.from({ length: 90 }, (_, index) => `word${index}`).join(" ");
   const chunks = splitSpeechText(input, 80);
   assert.ok(chunks.length > 1);
   assert.ok(chunks.every((chunk) => chunk.length <= 80 && chunk.length > 0));
