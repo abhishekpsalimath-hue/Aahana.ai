@@ -1,6 +1,6 @@
 export const LINGUA_LANGUAGES = Object.freeze([
   "en-US", "kn-IN", "hi-IN", "ta-IN", "te-IN", "ml-IN",
-  "es-ES", "fr-FR", "de-DE", "it-IT", "pt-BR", "ja-JP",
+  "mr-IN", "bn-IN", "es-ES", "fr-FR", "de-DE", "ja-JP",
   "ko-KR", "zh-CN", "ar-SA",
 ]);
 
