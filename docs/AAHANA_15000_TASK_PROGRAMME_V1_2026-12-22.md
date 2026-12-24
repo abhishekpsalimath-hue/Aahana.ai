@@ -1525,3 +1525,13 @@ For SM15-00003 / PR #843, exact head `08a9f8bc15c717f0a10e5d59ae0eba0168601adb`:
 - The previous exact-head CI and READY preview apply to `08a9f8bc15c717f0a10e5d59ae0eba0168601adb`, not the new head. No Actions run has yet been returned for the new SHA.
 - Vercel reported the daily deployment limit on the PR after the previous READY preview. No quota bypass or deployment retry was attempted.
 - Independent review and authenticated desktop/Android acceptance remain outstanding. PR remains draft; production not released.
+
+
+## SM15-00003 follow-up validation — 24 Dec 2026
+
+- Latest Lingua branch head: `69f932d8af94b6985c397da5c48351ff44c5e078`.
+- All three exact-head pull_request workflows completed successfully: creative generation checks run `51593041911`; interactive experience lab checks run `51593042066`; private image upscale checks run `51593041878`.
+- No matching exact-head Vercel deployment is available; the previous READY preview is tied to older SHA `08a9f8bc15c717f0a10e5d59ae0eba0168601adb`. A Vercel bot comment reported the daily deployment limit (>100 deployments, `api-deployments-free-per-day`).
+- PR #843 was found closed but unmerged and has been reopened as a draft. No independent review submissions are recorded.
+- Authenticated desktop and Android acceptance remain outstanding. No production release.
+- This is evidence for existing assignment SM15-00003; no new Stable ID or task-count increase.
