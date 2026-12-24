@@ -1484,3 +1484,52 @@ This append-only update supersedes the earlier 27-record aggregate in Section 1 
 - Not yet grounded/instantiated: **14,972 / 15,000**.
 - `EV15-00753` is grounded by issue #827 and PR #841. It is counted as grounded and CI-tested only; it is not counted as preview-verified, device-verified or production-released.
 - No reserved IDs, queue placeholders, old programme IDs, duplicate outcomes or inferred completion stages are included.
+
+
+## Core Intelligence — provider image payload integrity and native video rendering
+
+| Field | Evidence |
+|---|---|
+| Stable ID | `CI15-00008` |
+| Programme/category | Core Intelligence / image generation provider-output integrity |
+| Owner | Aahana Core Intelligence |
+| Priority | P1 reliability and output validation |
+| Grounding evidence | Draft PR [#845](https://github.com/abhishekpsalimath-hue/Aahana.ai/pull/845) identified that a JPEG payload containing SOI/EOI and a frame header but no valid Start Of Scan segment could be accepted as `image/jpeg`. It changes `src/lib/creative/image-provider.mjs` and tests to require a frame plus a structurally valid scan segment and non-empty scan data. Distinct from CI15-00001, which classifies provider errors rather than validating returned image container structure. |
+| Measurable acceptance criteria | (1) Accept a JPEG only when it has SOI/EOI, valid frame and Start Of Scan segments, and non-empty scan data before EOI. (2) Reject JPEGs without a scan, with truncated/invalid scan length, empty scan data, or truncated frame/header. (3) Preserve PNG and WebP container checks. (4) Add regression fixtures for missing-scan and truncated cases. (5) Test offline; no paid provider calls. (6) Exact-head CI/build, exact-SHA preview, independent review and authenticated image-generation error-path acceptance are separately verified before release. |
+| Dependencies | Existing provider response byte validation and MIME detection |
+| Path conflict key | `src/lib/creative/image-provider.mjs + src/lib/creative/image-provider.test.mjs` |
+| Status | CI-tested — exact-head workflows passed; exact-SHA preview/device/review acceptance pending |
+| Branch / PR / commit | `fix/core-jpeg-image-container-scan-validation-20261224` / [PR #845](https://github.com/abhishekpsalimath-hue/Aahana.ai/pull/845) / exact head `1e41ee98109dafd7857a5d6ab757b36f0868b1c6`. |
+| Exact-head CI/build | Exact SHA `1e41ee98109dafd7857a5d6ab757b36f0868b1c6`: creative generation workflow [51590477166](https://github.com/abhishekpsalimath-hue/Aahana.ai/actions/runs/51590477166), image provider output validation workflow [51590477200](https://github.com/abhishekpsalimath-hue/Aahana.ai/actions/runs/51590477200), and interactive experience lab workflow [51590477215](https://github.com/abhishekpsalimath-hue/Aahana.ai/actions/runs/51590477215) all completed SUCCESS. |
+| Preview evidence | Vercel bot reports deployment `4CcSQb853Hc12CMaBnaxmJDdEE9C` READY at [preview](https://aahana-ai-git-fix-core-83e804-abhishekpsalimath-8291s-projects.vercel.app), but the bot comment does not include a deployment SHA. Do not treat it as exact-head preview verification until SHA mapping is confirmed. |
+| Browser/device evidence | Authenticated desktop and Android image-generation acceptance not supplied. |
+| Production status | Not released; no provider calls, billing, credentials or production configuration changes. |
+| Blocker / next action | Confirm preview SHA, request independent review and run authenticated image-generation error-path acceptance without paid provider inference. |
+
+| Field | Evidence |
+|---|---|
+| Stable ID | `CI15-00009` |
+| Programme/category | Core Intelligence / provider-free native video rendering primitive |
+| Owner | Aahana Core Intelligence / Creative Intelligence |
+| Priority | P1 capability foundation |
+| Grounding evidence | Draft PR [#839](https://github.com/abhishekpsalimath-hue/Aahana.ai/pull/839) adds `renderNativeCanvasVideo` in `src/lib/creative/native-video-renderer.mjs` and deterministic tests. It implements browser-side Canvas 2D capture to WebM using `captureStream` and `MediaRecorder`, with bounded duration, frame rate, dimensions, progress, cancellation and track cleanup. Distinct from CI15-00003 storyboard continuity, CI15-00005 video readiness, CI15-00006 prompt direction and CI15-00007 execution-mode transparency. |
+| Measurable acceptance criteria | (1) Render caller-supplied Canvas 2D frames to a non-empty WebM Blob using a browser-supported codec. (2) Enforce duration up to 30 seconds, 12–30 fps, dimensions up to 3840×2160 and the pixel cap before capture begins. (3) Invoke deterministic frame callbacks and progress updates. (4) Reject unsupported browsers, invalid dimensions, duration, frame rate and missing callbacks. (5) Cancellation stops recording and releases every captured track. (6) Tests cover valid output, limits, unsupported browser, pre-cancel and active cancellation. (7) Capability reporting explicitly says this primitive does not provide prompt-to-photoreal generation, audio, MP4, asset resolution, durable jobs, storage or Video Studio UI. (8) Exact-head CI/build, browser playback, authenticated desktop/Android acceptance and independent review are required before user-facing release. |
+| Dependencies | Browser Canvas 2D, `captureStream`, `MediaRecorder`, caller-owned composition and authorized local assets |
+| Path conflict key | `src/lib/creative/native-video-renderer.mjs + src/lib/creative/native-video-renderer.test.mjs` |
+| Status | CI-tested — exact-head workflows passed; browser playback/integration/review acceptance pending |
+| Branch / PR / commit | `feat/native-canvas-video-renderer-20261224` / [PR #839](https://github.com/abhishekpsalimath-hue/Aahana.ai/pull/839) / exact head `7c76ff1dd792d712e8dc0e3d0db32e9e1f94073e`. |
+| Exact-head CI/build | Exact SHA `7c76ff1dd792d712e8dc0e3d0db32e9e1f94073e`: interactive experience lab workflow [51590253945](https://github.com/abhishekpsalimath-hue/Aahana.ai/actions/runs/51590253945) and creative generation workflow [51590253889](https://github.com/abhishekpsalimath-hue/Aahana.ai/actions/runs/51590253889) both completed SUCCESS, including full tests and production build. |
+| Preview evidence | Vercel bot reports deployment `E8HpXsYmvb8ipRzRUc4nguci6e8S` READY at [preview](https://aahana-ai-git-feat-nati-df6b3e-abhishekpsalimath-8291s-projects.vercel.app). The comment does not include deployment SHA; exact-head preview mapping remains unverified. |
+| Browser/device evidence | Real desktop and Android browser playback has not been performed. |
+| Production status | Not released; no provider calls, paid inference, credential/configuration changes or production flags. |
+| Blocker / next action | Integrate a tested composition/export UI with owner-scoped asset handling, then validate WebM playback on desktop and Android. Audio, MP4 and prompt-to-photoreal generation remain separate future capabilities. |
+
+## Canonical allocation count update — CI15-00008 and CI15-00009 — 24 December 2026
+
+This append-only update supersedes the earlier 28-record aggregate in Section 1 and prior checkpoint comments. Historical checkpoint text remains unchanged.
+
+- Recounted explicit Stable ID assignment rows: **30 unique grounded assignments / 15,000**.
+- Student Mode: **3 / 4,500**; Core Intelligence: **9 / 5,250**; Flow: **2 / 1,500**; Shield: **9 / 2,250**; P1 UI & Universe: **4 / 750**; other Experience & Visual Engineering: **3 / 750**.
+- Not yet grounded/instantiated: **14,970 / 15,000**.
+- `CI15-00008` and `CI15-00009` are counted as grounded and CI-tested only. Neither is counted as exact-preview-verified, browser/device-verified or production-released.
+- No queue placeholders, reserved IDs, historical programme IDs, duplicate outcomes or inferred completion stages are included.
