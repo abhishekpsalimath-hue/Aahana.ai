@@ -15,6 +15,7 @@ import { shouldSearchWeb, getResearchTopic } from "@/lib/chat/research-intent.mj
 import { learningCategories } from "@/lib/learning/learning-catalog.js";
 import { validateLearningProfile } from "@/lib/learning/learning-profile.js";
 import { getAiProviderConfig, getAiProviderAuthHeaders } from "@/lib/chat/ai-provider-config.mjs";
+import { getAssistantUpstreamFailure } from "@/lib/chat/assistant-upstream-failure.mjs";
 
 export const runtime = "nodejs";
 export const maxDuration = 60;
@@ -480,9 +481,14 @@ export async function POST(request) {
       }),
       signal: AbortSignal.any([request.signal, AbortSignal.timeout(45000)]),
     });
-  } catch {
+  } catch (error) {
     if (request.signal.aborted) return new Response(null, { status: 499 });
-    return NextResponse.json({ error: "Aahana could not connect to the AI service. Please try again." }, { status: 502 });
+    const failure = getAssistantUpstreamFailure(error);
+    console.error("Aahana AI upstream request failed:", { code: failure.code });
+    return NextResponse.json({
+      error: failure.error,
+      code: failure.code,
+    }, { status: failure.status });
   }
 
   if (request.signal.aborted) return new Response(null, { status: 499 });
