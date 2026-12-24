@@ -1,0 +1,49 @@
+.lingua-shell{position:relative;isolation:isolate;min-height:100vh;overflow:hidden;background:radial-gradient(ellipse at 52% 0%,#211735 0%,#100e19 38%,#08080d 78%);color:#f5f0ff;padding:0 clamp(18px,5vw,76px) 38px}
+.lingua-stars{position:absolute;z-index:-1;inset:0;pointer-events:none;opacity:.42;background-image:radial-gradient(1px 1px at 8% 12%,#fff 60%,transparent),radial-gradient(1px 1px at 22% 31%,#cdb7ff 60%,transparent),radial-gradient(1px 1px at 78% 18%,#fff 60%,transparent),radial-gradient(1px 1px at 91% 46%,#cdb7ff 60%,transparent),radial-gradient(1px 1px at 61% 69%,#fff 60%,transparent),radial-gradient(1px 1px at 13% 77%,#cdb7ff 60%,transparent);background-size:390px 290px}
+.lingua-topbar{min-height:76px;display:flex;align-items:center;justify-content:space-between;gap:20px;border-bottom:1px solid #ffffff16}
+.lingua-brand{display:flex;align-items:center;gap:11px;color:#fff;text-decoration:none;font:700 16px Manrope,sans-serif;letter-spacing:-.3px}
+.lingua-brand em{font-style:normal;color:#c9adff}
+.lingua-brand-mark{display:grid;place-items:center;width:32px;height:32px;border:1px solid #c7a6ff80;border-radius:11px;color:#ddc9ff;background:#b58aff16;font-weight:800}
+.lingua-top-links{display:flex;align-items:center;gap:clamp(12px,2.5vw,30px);font-size:12px}
+.lingua-top-links a{color:#c5bbd8;text-decoration:none}
+.lingua-top-links a:hover{color:#fff}
+.lingua-account{max-width:220px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#8f879e}
+.lingua-hero{width:min(860px,100%);margin:clamp(54px,8vw,104px) auto 76px;text-align:center}
+.lingua-eyebrow,.lingua-kicker{font-size:10px;letter-spacing:2px;color:#b8a9d1}
+.lingua-eyebrow{display:flex;justify-content:center;align-items:center;gap:9px}
+.lingua-eyebrow span{width:6px;height:6px;border-radius:50%;background:#c9a7ff;box-shadow:0 0 14px #bd8cff}
+.lingua-hero h1{margin:23px 0 16px;font:600 clamp(42px,7vw,76px)/1.02 Manrope,sans-serif;letter-spacing:-3.8px}
+.lingua-hero h1 span{color:#c5a6ff}
+.lingua-intro{max-width:570px;margin:0 auto;color:#aaa2b9;font-size:14px;line-height:1.8}
+.lingua-tutor-note{display:flex;align-items:center;gap:14px;max-width:540px;margin:32px auto 0;padding:15px 18px;text-align:left;border:1px solid #b99bff30;border-radius:15px;background:#ffffff08}
+.lingua-tutor-mark{display:grid;place-items:center;flex:0 0 36px;height:36px;border-radius:12px;background:#c09aff18;color:#d9c5ff;font-size:20px}
+.lingua-tutor-note strong{font-size:12px;color:#e9defb}
+.lingua-tutor-note p{margin:4px 0 0;color:#91889f;font-size:11px;line-height:1.55}
+.lingua-section{width:min(1080px,100%);margin:0 auto 70px}
+.lingua-section-heading{display:flex;justify-content:space-between;align-items:end;gap:18px;margin-bottom:22px}
+.lingua-section-heading h2{margin:8px 0 0;font:600 clamp(22px,3vw,30px)/1.2 Manrope,sans-serif;letter-spacing:-.8px}
+.lingua-count{padding:7px 11px;border:1px solid #ffffff20;border-radius:999px;color:#b9aecb;font-size:11px;white-space:nowrap}
+.lingua-language-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px}
+.lingua-language{position:relative;display:flex;min-height:100px;flex-direction:column;align-items:flex-start;justify-content:center;gap:6px;padding:15px;border:1px solid #ffffff18;border-radius:14px;background:linear-gradient(145deg,#ffffff0c,#ffffff04);color:#f5f0ff;text-align:left;transition:border-color .18s,background .18s,transform .18s}
+.lingua-language:hover{border-color:#b997ff88;transform:translateY(-2px)}
+.lingua-language.is-selected{border-color:#c5a4ff;background:linear-gradient(145deg,#9b72dc30,#ffffff08);box-shadow:0 0 0 1px #c5a4ff20 inset,0 10px 30px #8c5bd51a}
+.lingua-language-native{font-size:19px;font-weight:650}
+.lingua-language-name{font-size:11px;color:#aaa1ba}
+.lingua-language-check{position:absolute;right:12px;top:11px;color:#d5c0ff;font-size:13px}
+.lingua-selection{margin:15px 0 0;color:#91889f;font-size:12px}
+.lingua-selection strong{color:#d7c3ff}
+.lingua-area-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:11px}
+.lingua-area{display:flex;min-height:166px;flex-direction:column;align-items:flex-start;gap:10px;padding:17px;border:1px solid #ffffff18;border-radius:15px;background:#ffffff08;color:#f4efff;text-align:left}
+.lingua-area:hover,.lingua-area.is-active{border-color:#b997ff80;background:#b38aff12}
+.lingua-area-number{color:#9e8db9;font-size:10px;letter-spacing:1px}
+.lingua-area strong{font:600 16px Manrope,sans-serif}
+.lingua-area>span:not(.lingua-area-number){color:#a59cb2;font-size:11px;line-height:1.55}
+.lingua-area small{margin-top:auto;color:#c1a5ff;font-size:10px}
+.lingua-status-panel{display:flex;justify-content:space-between;align-items:center;gap:24px;margin-top:15px;padding:20px 22px;border:1px solid #ffffff18;border-radius:16px;background:#ffffff07}
+.lingua-status-panel h3{margin:6px 0;font:600 18px Manrope,sans-serif}
+.lingua-status-panel p:not(.lingua-kicker){margin:0;color:#a69db5;font-size:12px}
+.lingua-coming-soon{max-width:250px;color:#c7b1ef;font-size:11px;text-align:right}
+.lingua-footer{display:flex;justify-content:space-between;gap:20px;width:min(1080px,100%);margin:0 auto;padding-top:20px;border-top:1px solid #ffffff16;color:#8f879d;font-size:10px;line-height:1.6}
+@media(max-width:800px){.lingua-language-grid{grid-template-columns:repeat(3,minmax(0,1fr))}.lingua-area-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.lingua-hero{margin:54px auto 58px}.lingua-section{margin-bottom:54px}}
+@media(max-width:520px){.lingua-shell{padding-inline:16px}.lingua-topbar{min-height:66px}.lingua-top-links{gap:12px}.lingua-top-links a{font-size:11px}.lingua-account{display:none}.lingua-hero h1{letter-spacing:-2.4px}.lingua-language-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.lingua-language{min-height:90px;padding:12px}.lingua-area-grid{grid-template-columns:1fr 1fr;gap:8px}.lingua-area{min-height:155px;padding:13px}.lingua-section-heading{align-items:flex-start}.lingua-count{font-size:10px}.lingua-status-panel,.lingua-footer{flex-direction:column;align-items:flex-start}.lingua-coming-soon{text-align:left}.lingua-footer{gap:7px}}
+@media(prefers-reduced-motion:reduce){.lingua-language{transition:none}.lingua-language:hover{transform:none}}
