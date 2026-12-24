@@ -1486,3 +1486,10 @@ This is a supplemental verification update to the existing approval-request boun
 ### Canonical assignment reconciliation after CI15-00008
 
 Recounting the actual `| Stable ID |` records in this file now yields **28 unique grounded assignments / 15,000 target**. Current breakdown: Student Mode **3**, Core Intelligence **8**, Aahana Flow **2**, Aahana Shield **9**, P1 UI & Universe Design **4**, other Experience & Visual Engineering **2**. Remaining ungrounded/uninstantiated: **14,972**. This is assignment accounting only; it is not a claim that all 28 are implemented, exact-head tested, preview-verified, device-accepted or production-live. Historical checkpoints remain preserved as history.
+
+
+## Append-only CI15-00008 exact-head CI verification — 24 Dec 2026
+
+- Exact head remains `16d87621497b7c26d9299198d47963ac35115609` in PR #847.
+- Interactive experience lab workflow [51591372904](https://github.com/abhishekpsalimath-hue/Aahana.ai/actions/runs/51591372904) completed SUCCESS. Its locked-dependency install and “Run tests and production build” steps both completed SUCCESS.
+- Matching Vercel preview `dpl_58h517Ho4p2jL4kYELp9k2vMUhAR` is still QUEUED; do not claim READY or production-live. Independent review and authenticated acceptance remain pending.
