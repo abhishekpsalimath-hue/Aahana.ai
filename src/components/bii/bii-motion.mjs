@@ -36,11 +36,15 @@ export function getBiiMotionFrame(state, elapsedSeconds, { reducedMotion = false
     rotationZ: 0,
     wingSpeed: 0,
     wingAmplitude: 0,
+    antennaSway: 0,
     eyeY: safeState === "thinking" || safeState === "researching" || safeState === "executing" ? 0.31 : 0.28,
     eyeScaleY: safeState === "rest" ? 0.025 : 0.09,
   };
 
   if (reducedMotion || safeState === "rest") return Object.freeze(frame);
+
+  // Antennae respond with a restrained, slow sway rather than a mechanical wag.
+  frame.antennaSway = sin(time * 1.15) * 0.028;
 
   switch (safeState) {
     case "wake":
