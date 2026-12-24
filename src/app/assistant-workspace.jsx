@@ -5,6 +5,7 @@ import { inferSpeechLanguage } from "@/lib/chat/speech-language.mjs";
 import { selectSpeechVoice } from "@/lib/chat/speech-voice-selection.mjs";
 import { createSpeechSessionGate } from "@/lib/chat/speech-session-gate.mjs";
 import { splitSpeechText } from "@/lib/chat/speech-utterance-chunks.mjs";
+import { shouldSearchWeb } from "@/lib/chat/research-intent.mjs";
 import AahanaUniverseEnvironment from "@/components/aahana-universe-environment";
 import AstronautCompanion from "./astronaut-companion";
 import BiiCompanion from "@/components/bii/bii-companion";
@@ -276,6 +277,7 @@ export default function Home({ userEmail = "", aiEnabled = false }) {
   const [copiedMessage, setCopiedMessage] = useState(null);
   const [conversationId, setConversationId] = useState(null);
   const [busy, setBusy] = useState(false);
+  const [researching, setResearching] = useState(false);
   const [buildBusy, setBuildBusy] = useState(false);
   const [buildEnabled, setBuildEnabled] = useState(false);
   const [previewEnabled, setPreviewEnabled] = useState(false);
@@ -1280,6 +1282,8 @@ export default function Home({ userEmail = "", aiEnabled = false }) {
 
     setPrompt("");
     setError("");
+    const researchRequested = shouldSearchWeb(text, imageFile);
+    setResearching(researchRequested);
     setBusy(true);
     const controller = new AbortController();
     activeChatControllerRef.current = controller;
@@ -1383,6 +1387,7 @@ export default function Home({ userEmail = "", aiEnabled = false }) {
       if (answerUpdateTimer !== null) window.clearTimeout(answerUpdateTimer);
       if (activeChatControllerRef.current === controller) activeChatControllerRef.current = null;
       setBusy(false);
+      setResearching(false);
     }
   }
 
@@ -1452,7 +1457,7 @@ export default function Home({ userEmail = "", aiEnabled = false }) {
         </section>
       )}
       <AstronautCompanion variant="assistant" onPrompt={(value) => { setPrompt(value); document.getElementById("prompt")?.focus(); }} />
-      <BiiCompanion compact state={getBiiAssistantActivityState({ listening, speaking: speakingMessage !== null, busy, creating: imageGenerating || videoGenerating || imageUpscaling, buildBusy })} onActivate={() => document.getElementById("prompt")?.focus()} />
+      <BiiCompanion compact state={getBiiAssistantActivityState({ listening, speaking: speakingMessage !== null, researching, busy, creating: imageGenerating || videoGenerating || imageUpscaling, buildBusy })} onActivate={() => document.getElementById("prompt")?.focus()} />
       <button className="feedback-launcher" type="button" onClick={() => { setFeedbackOpen(true); setFeedbackNotice(""); }}>Share feedback</button>
       {feedbackOpen && (
         <div className="feedback-overlay" role="presentation" onMouseDown={(event) => { if (event.target === event.currentTarget) setFeedbackOpen(false); }}>

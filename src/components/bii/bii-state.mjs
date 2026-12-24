@@ -110,6 +110,7 @@ export function getBiiStateLabel(state) {
 export function getBiiAssistantActivityState({
   listening = false,
   speaking = false,
+  researching = false,
   buildBusy = false,
   creating = false,
   busy = false,
@@ -118,6 +119,7 @@ export function getBiiAssistantActivityState({
   if (speaking === true) return "speaking";
   if (buildBusy === true) return "executing";
   if (creating === true) return "creating";
+  if (researching === true) return "researching";
   if (busy === true) return "thinking";
   return "idle";
 }
