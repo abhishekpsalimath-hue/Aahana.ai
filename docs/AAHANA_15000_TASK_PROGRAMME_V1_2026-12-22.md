@@ -1441,3 +1441,16 @@ Existing Universe worker-resilience assignment refinement; no new programme assi
 | Production status | Not released. |
 | Blocker | Shared navigation ownership must be coordinated; tutor likeness asset and any speech provider are not authorized by this task for new spend or credential changes. |
 | Next action | Implement the isolated route and entry using existing navigation extension points, add tests for all 15 language choices and preservation of existing modes, then request exact-head CI and independent review. |
+
+
+## Append-only canonical count reconciliation — 24 December 2026
+
+This correction supersedes earlier interim aggregate snapshots in this ledger and issue #797 comments. It preserves every prior record and checkpoint as history; it does not add, remove, or renumber an assignment.
+
+- Recounted only explicit assignment rows matching `| Stable ID | `...` |` in the canonical successor ledger: **27 unique grounded assignments / 15,000**.
+- Allocation breakdown: Student Mode **3 / 4,500**; Core Intelligence **7 / 5,250**; Flow **2 / 1,500**; Shield **9 / 2,250**; P1 UI & Universe **4 / 750**; other Experience & Visual Engineering **2 / 750**.
+- Remaining not yet grounded/instantiated: **14,973 / 15,000**.
+- The count includes `SM15-00003` for the separately approved Aahana Lingua entry-point requirement in issue #837. It does not count historical 500-task or 1,500-task programme records again.
+- A previous paragraph in the ledger reporting 26 records is retained as a historical checkpoint and is superseded by this section. Do not use that earlier snapshot as the current total.
+- Grounded/instantiated is not implemented, exact-head tested, preview-verified, authenticated desktop/Android accepted, or production-live. Each stage remains independently evidence-gated per issue #797.
+- No production changes, deployments, database/Auth/RLS/grant changes, credential/provider/billing changes, paid inference, external side effects, or Bii worker activation were performed.
