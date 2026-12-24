@@ -1555,3 +1555,19 @@ For SM15-00003 / PR #843, exact head `08a9f8bc15c717f0a10e5d59ae0eba0168601adb`:
 ## CI15-00009 verification checkpoint — 24 December 2026
 
 All three fresh exact-head PR #854 workflows passed on `5fe945d1dabc6c506b5637a4926e12a64c29b2bb`: interactive experience lab `51593339875` SUCCESS; creative generation `51593339876` SUCCESS; private image upscale `51593339937` SUCCESS. This records implementation and CI evidence only; review, preview, device acceptance and production release remain separate gates.
+
+
+## CI15-00010 — Cross-venture Bii tenant and capability isolation contract
+
+| Field | Evidence |
+|---|---|
+| Stable ID | `CI15-00010` |
+| Programme/category | Core Intelligence / shared agent platform and multi-venture boundaries |
+| Owner | Aahana Core Intelligence with SAARTH platform architecture coordination |
+| Priority | P1 security architecture prerequisite |
+| Source / requirement | Founder issue [#859](https://github.com/abhishekpsalimath-hue/Aahana.ai/issues/859) requires one Bii identity across Aahana AI, BUTTI, BANDI, SavorA and SAARTH, with venture adapters, explicit tenant/workspace context and cross-venture access denied by default. Existing Aahana queue architecture in `docs/architecture/aahana-production-agent-queue-integration.md` is owner-scoped but does not define a cross-venture tenant contract; current worker APIs and queue RPCs are Aahana-specific. This task is a design-and-test-contract prerequisite, not permission to wire external venture systems or activate workers. |
+| Measurable acceptance criteria | (1) Define a typed venture/workspace context with immutable venture ID, workspace/tenant ID, owner identity, actor/agent identity and request correlation ID; derive trusted identity server-side, never from untrusted request body fields. (2) Define shared Bii identity/core versus venture adapter/capability-pack boundaries without creating separate user-facing Bii identities. (3) Specify default-deny data and tool access; every tool invocation must be authorized against venture, tenant, actor, capability and action scope. (4) Define cross-venture access as a separate explicit owner-approved operation with bounded fields, purpose, expiry and audit record; ordinary task context cannot switch tenant. (5) Add table-driven negative tests for missing context, forged venture/tenant IDs, owner mismatch, capability escalation, cross-tenant reads/writes, replayed approval and stale authorization; all deny by default. (6) Add positive tests for same-tenant allowed read-only capability and explicitly approved narrow cross-venture access using synthetic fixtures only. (7) Document migration/adapter compatibility with the existing owner-scoped queue; no production schema/RLS/Auth/grant changes in this task. (8) Exact-head tests and production build pass; independent security review and per-venture preview/device acceptance remain separate gates. |
+| Dependencies | Issue #859 venture inventory; existing owner-scoped task queue and server-derived session identity |
+| Conflict key | `docs/architecture/** + src/lib/build/** + src/app/api/agent/**` |
+| Branch / PR / commit | `ledger/ci15-00009-bii-live-state-rebased-20261224` / [PR #858](https://github.com/abhishekpsalimath-hue/Aahana.ai/pull/858) / append-only ledger update follows |
+| Status | Newly grounded assignment in the same draft ledger PR. No cross-venture adapter, data access, credentials or worker activation is implemented by this ledger record. |
