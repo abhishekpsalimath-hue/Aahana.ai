@@ -30,3 +30,22 @@ test("trusted RPC requires service_role, validates owner scope and pins search_p
   assert.match(migration, /grant execute on function public\.save_ai_reply_from_server\(uuid, uuid, text\) to service_role/i);
   assert.match(migration, /revoke all on function public\.save_ai_reply\(uuid, text\) from public, anon, authenticated, service_role/i);
 });
+
+test("the fixed daily quota reservation precedes every chat mutation and trusted reply write", () => {
+  const quotaIndex = route.indexOf('supabase.rpc("reserve_my_ai_request"');
+  const conversationMutationIndex = Math.min(
+    ...[".from(\"conversations\")\n      .update(", ".from(\"conversations\")\n      .insert("]
+      .map((needle) => route.indexOf(needle))
+      .filter((index) => index >= 0),
+  );
+  const userMessageIndex = route.indexOf('.from("messages").insert({');
+  const trustedReplyIndexes = [...route.matchAll(/createServiceRoleClient\(\)\.rpc\(["']save_ai_reply_from_server["']/g)]
+    .map((match) => match.index);
+
+  assert.ok(quotaIndex >= 0, "the authenticated route must reserve quota");
+  assert.ok(conversationMutationIndex > quotaIndex, "conversation writes must follow quota reservation");
+  assert.ok(userMessageIndex > quotaIndex, "user-message writes must follow quota reservation");
+  assert.equal(trustedReplyIndexes.length, 2, "both assistant persistence paths must use the trusted RPC");
+  assert.ok(trustedReplyIndexes.every((index) => index > quotaIndex),
+    "both trusted assistant-reply writes must follow quota reservation");
+});
