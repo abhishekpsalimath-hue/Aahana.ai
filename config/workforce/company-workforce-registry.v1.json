@@ -1,0 +1,144 @@
+{
+  "schemaVersion": "1.0.0",
+  "registryId": "company-virtual-workforce",
+  "separation": "independent-of-aahana-agent-seats",
+  "status": "design-only",
+  "runtimeEnabled": false,
+  "executiveRoles": [
+    {
+      "roleId": "EXEC-CEO",
+      "title": "CEO / Strategy",
+      "manager": "Founder or board sponsor",
+      "defaultState": "unstaffed"
+    },
+    {
+      "roleId": "EXEC-COO",
+      "title": "COO / Operations",
+      "manager": "CEO",
+      "defaultState": "unstaffed"
+    },
+    {
+      "roleId": "EXEC-CTO",
+      "title": "CTO / Technology",
+      "manager": "CEO",
+      "defaultState": "unstaffed"
+    },
+    {
+      "roleId": "EXEC-CPO",
+      "title": "CPO / Product",
+      "manager": "CEO",
+      "defaultState": "unstaffed"
+    },
+    {
+      "roleId": "EXEC-CFO",
+      "title": "CFO / Finance",
+      "manager": "CEO",
+      "defaultState": "unstaffed"
+    },
+    {
+      "roleId": "EXEC-CMO",
+      "title": "CMO / Marketing",
+      "manager": "CEO",
+      "defaultState": "unstaffed"
+    },
+    {
+      "roleId": "EXEC-CHRO",
+      "title": "CHRO / People",
+      "manager": "CEO",
+      "defaultState": "unstaffed"
+    },
+    {
+      "roleId": "EXEC-CISO",
+      "title": "CISO / Security",
+      "manager": "CEO",
+      "defaultState": "unstaffed"
+    },
+    {
+      "roleId": "EXEC-LEGAL",
+      "title": "Legal / Compliance",
+      "manager": "CEO",
+      "defaultState": "unstaffed"
+    }
+  ],
+  "departments": [
+    "engineering",
+    "product-design",
+    "research-intelligence",
+    "data-analytics",
+    "qa-reliability",
+    "security",
+    "infrastructure-devops",
+    "customer-support-success",
+    "marketing-content",
+    "sales-partnerships",
+    "finance-procurement",
+    "people-operations",
+    "documentation-knowledge"
+  ],
+  "roleContractRequiredFields": [
+    "roleId",
+    "version",
+    "department",
+    "mission",
+    "exclusions",
+    "reportsTo",
+    "accountableOwner",
+    "capabilityAllowlist",
+    "dataScope",
+    "sourceOwnership",
+    "conflictKeys",
+    "actionTier",
+    "budgetCeiling",
+    "computeCeiling",
+    "concurrencyLimit",
+    "kpis",
+    "escalationRoute",
+    "scheduleTriggers",
+    "approvalRequirements",
+    "auditIdentity",
+    "lifecycleState"
+  ],
+  "defaultJuniorPolicy": {
+    "appliesTo": [
+      "analyst",
+      "coordinator",
+      "qa-associate",
+      "support-associate",
+      "intern"
+    ],
+    "actionTier": "read-only-or-draft-only",
+    "denied": [
+      "merge",
+      "deploy",
+      "publish",
+      "spend",
+      "secret-access",
+      "permission-change",
+      "external-communication"
+    ],
+    "maySelfElevate": false
+  },
+  "delegationPolicy": {
+    "privilegeRule": "child-effective-permissions = intersection(child-allowlist, delegator-effective-permissions)",
+    "wideningAllowed": false,
+    "selfAppointmentAllowed": false,
+    "selfCharterMutationAllowed": false,
+    "budgetIncreaseByRuntimeRoleAllowed": false
+  },
+  "lifecycle": [
+    "proposed",
+    "approved",
+    "provisioned",
+    "active",
+    "suspended",
+    "revoked",
+    "archived"
+  ],
+  "controlPlane": {
+    "independentRegistry": true,
+    "independentQueueNamespace": true,
+    "independentAuditTrail": true,
+    "independentKillSwitch": true,
+    "runtimeEnabled": false
+  }
+}
