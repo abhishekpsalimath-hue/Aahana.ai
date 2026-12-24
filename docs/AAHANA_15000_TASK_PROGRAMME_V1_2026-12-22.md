@@ -541,3 +541,38 @@ Append-only verification update for the existing EV15-00003 P1 Universe assignme
 - The low-power renderer refinement remains part of EV15-00003, not a separate assignment. PR #814 exact head `7c4f005bcc39dc90d5c50e27ef78a93d6c3ea1bd` passed interactive-experience workflow [51208924988](https://github.com/abhishekpsalimath-hue/Aahana.ai/actions/runs/51208924988). Exact-head preview `dpl_8Xy6f8UeHDmQAajydeP6C3xkuYGH` is READY and its branch alias `aahana-ai-git-fix-unive-14a2f8-abhishekpsalimath-8291s-projects.vercel.app` is attached.
 - These are CI/build and preview checks only. Authenticated desktop/Android acceptance, performance measurements on physical devices, independent review and production release remain outstanding.
 - No duplicate Universe assignment was created; #814 is a refinement of EV15-00003. The one-million-star target and mobile-tier budgets remain part of the same acceptance scope.
+
+## 15. Controller correction and Vercel-independent execution — 23 December 2026
+
+This section is a correction/supersession note. Earlier append-only checkpoints are retained as historical snapshots and are not silently rewritten.
+
+### Canonical count reconciliation
+- The authoritative assignment table in Sections 1 and 10, the SH15-00004 verification update, and the final P1 acceptance update establish **18 distinct grounded successor assignments** at this checkpoint.
+- The intermediate Section 14 snapshot reports 17 / 14,983. That was an earlier checkpoint and is superseded by the later SH15-00004 verification and subsequent final acceptance update.
+- Canonical current accounting at this correction: **18 instantiated / 15,000 target; 14,982 not yet grounded or instantiated**.
+- This correction creates no assignment and grants no implementation, CI, preview, device-acceptance or production-release credit.
+
+### Execution must not be deployment-gated
+- Assignment discovery, source/test/issue/PR audit, ledger validation, implementation, Git branches/commits, GitHub Actions tests/builds, independent review preparation and local/static evidence collection continue when Vercel deployment quota is exhausted.
+- Vercel preview/production verification is a separate release gate. Mark only preview-dependent acceptance as blocked; never mark the entire engineering stream paused.
+- Do not create repeated deployment attempts, bypass quotas, change billing, or use paid spend to work around the quota.
+- Workstreams may proceed in parallel only with disjoint source-path conflict keys and explicit dependency ordering. Student Mode runtime/layout/data boundaries remain protected. Flow execution and Bii autonomous workers remain disabled. No production schema/Auth/RLS/grant/data changes, provider/credential/billing changes, paid provider calls or external side effects are authorized.
+
+### Instantiation quality gate
+A successor record may be added only after repository/source/test/issue/PR evidence identifies a distinct user-visible outcome or independently measurable engineering gap. Each record must contain every field required by issue #797. Before commit, validate:
+1. Stable ID is within its exact programme range and unused across the canonical successor ledger.
+2. The outcome and acceptance criteria are not duplicates of an existing successor or historical assignment.
+3. Source path, test gap, issue/PR or verified requirement is cited.
+4. Conflict key is disjoint from concurrently active work.
+5. Status is evidence-backed and separately records CI/build, preview, device and production stages.
+6. Allocation totals do not exceed or drift from the exact programme targets.
+
+A namespace range, generated placeholder, checklist item without evidence, polling event, issue/PR count, or test run is not an instantiated assignment. Do not claim the 15,000-record ledger complete until exactly 15,000 unique records pass the validation above.
+
+### Next controller actions
+1. Reconcile historical 500-task and 1,500-task evidence against the 18 successor records without double-credit.
+2. Inventory all current source paths, tests, open and closed issues/PRs, workflows and prior ledgers; record evidence and conflict keys.
+3. Instantiate distinct, grounded records in bounded batches per workstream; validate every batch before commit.
+4. Run exact-head GitHub Actions tests/builds continuously, independent of Vercel.
+5. Queue preview/device acceptance separately for the exact tested SHA once deployment quota is available.
+6. Report actual instantiated, implemented, exact-head tested, preview-verified, device-accepted and production-live counts separately.
