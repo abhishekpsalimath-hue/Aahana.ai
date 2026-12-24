@@ -1451,7 +1451,7 @@ export default function Home({ userEmail = "", aiEnabled = false }) {
         </section>
       )}
       <AstronautCompanion variant="assistant" onPrompt={(value) => { setPrompt(value); document.getElementById("prompt")?.focus(); }} />
-      <BiiCompanion compact onActivate={() => document.getElementById("prompt")?.focus()} />
+      <BiiCompanion compact state={listening ? "listening" : busy ? "thinking" : imageGenerating || videoGenerating || imageUpscaling ? "creating" : buildBusy ? "executing" : "idle"} onActivate={() => document.getElementById("prompt")?.focus()} />
       <button className="feedback-launcher" type="button" onClick={() => { setFeedbackOpen(true); setFeedbackNotice(""); }}>Share feedback</button>
       {feedbackOpen && (
         <div className="feedback-overlay" role="presentation" onMouseDown={(event) => { if (event.target === event.currentTarget) setFeedbackOpen(false); }}>
