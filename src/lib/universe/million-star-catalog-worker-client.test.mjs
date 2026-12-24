@@ -111,3 +111,20 @@ test("rejects correctly typed but truncated worker buffers", () => {
   assert.equal(message, "The Universe star catalogue worker returned invalid buffers.");
   assert.equal(worker.terminated, true);
 });
+
+
+test("falls back when the worker sends an unsupported or empty protocol message", () => {
+  for (const payload of [{ type: "progress", completed: 1 }, undefined]) {
+    const worker = fakeWorker();
+    let message = "";
+    createUniverseStarCatalogWorker({
+      target: 1,
+      workerFactory: () => worker,
+      onComplete: () => {},
+      onError: (error) => { message = error.message; },
+    });
+    worker.emit(payload);
+    assert.equal(message, "The Universe star catalogue worker returned an unsupported response.");
+    assert.equal(worker.terminated, true);
+  }
+});
