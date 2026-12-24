@@ -4,9 +4,9 @@ Status: initial browser-side rendering primitive; not yet connected to a product
 
 ## What it does
 
-`renderNativeCanvasVideo` records a caller-supplied Canvas 2D animation with the browser's `captureStream` and `MediaRecorder` APIs. It provides a deterministic frame callback, bounded duration (30 seconds), bounded frame rate (12–30 fps), progress reporting, cancellation, and cleanup of capture tracks.
+`renderNativeCanvasVideo` records a caller-supplied Canvas 2D animation with the browser's `captureStream` and `MediaRecorder` APIs. It provides a deterministic frame callback, bounded duration (30 seconds), bounded frame rate (12–30 fps), bounded canvas dimensions (up to 3840×2160), progress reporting, cancellation, and cleanup of capture tracks.
 
-It emits WebM using a browser-supported codec (VP9/VP8 where available). It does not claim MP4 output. The caller must provide the composition and only load assets it is authorized to access.
+It emits WebM using a browser-supported codec (VP9/VP8 where available). Canvas resource limits are checked before capture to avoid accidentally attempting oversized browser renders. It does not claim MP4 output. The caller must provide the composition and only load assets it is authorized to access.
 
 ## What it does not do
 
