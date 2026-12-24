@@ -1571,3 +1571,19 @@ All three fresh exact-head PR #854 workflows passed on `5fe945d1dabc6c506b5637a4
 | Conflict key | `docs/architecture/** + src/lib/build/** + src/app/api/agent/**` |
 | Branch / PR / commit | `ledger/ci15-00009-bii-live-state-rebased-20261224` / [PR #858](https://github.com/abhishekpsalimath-hue/Aahana.ai/pull/858) / append-only ledger update follows |
 | Status | Implemented as an isolated pure policy and 12 regression tests in draft [PR #862](https://github.com/abhishekpsalimath-hue/Aahana.ai/pull/862), exact head `87515962c0dbe7bcdec4b52fddafa9743a1cfa5e`; local exact-source Node test run: 13 passed / 0 failed. The policy is not wired into production routes or external ventures. GitHub exact-head CI, independent security review and integration/device acceptance remain pending. No credentials, cross-venture data access or worker activation. |
+
+
+## CI15-00011 — Shared Bii five-venture adapter catalog
+
+| Field | Evidence |
+|---|---|
+| Stable ID | `CI15-00011` |
+| Programme/category | Core Intelligence / cross-venture Bii platform |
+| Owner | Core Intelligence — shared agent platform |
+| Priority | P1 |
+| Source / requirement | Founder requirement [issue #859](https://github.com/abhishekpsalimath-hue/Aahana.ai/issues/859) defines one bee identity across Aahana AI, BUTTI, BANDI, SavorA and SAARTH Technologies, with one shared core and venture-specific adapters/capability packs. |
+| Measurable acceptance criteria | (1) Represent exactly the five named venture surfaces with stable unique IDs. (2) Keep one shared Bii identity and bee character; do not fork identities. (3) Declare product-surface capability metadata per venture without treating metadata as authorization. (4) All adapters and execution flags default disabled. (5) Reject unknown venture IDs and unlisted capabilities. (6) Freeze adapter records, capability lists and the catalog against consumer mutation. (7) Add table-driven tests covering all five surfaces, identity consistency, disabled state, unknown IDs/capabilities and immutability. (8) Exact-head CI, independent security review and each venture's preview/device acceptance remain separate release gates. |
+| Dependencies | CI15-00009 Bii lifecycle state; CI15-00010 venture/workspace isolation policy; issue #859 venture scope |
+| Conflict key | `src/lib/build/venture-adapter-catalog.*` |
+| Branch / PR / commit | `feat/bii-venture-adapter-catalog-20261224` / [PR #864](https://github.com/abhishekpsalimath-hue/Aahana.ai/pull/864) / `1201205ddd91ca8fdd076fcdd13d642c41f4fba7` |
+| Status | Catalog and seven regression tests implemented in a draft PR. Exact-head GitHub CI, independent security review and venture integration/acceptance remain pending. All adapters remain disabled; no external venture systems or production data are connected. |
