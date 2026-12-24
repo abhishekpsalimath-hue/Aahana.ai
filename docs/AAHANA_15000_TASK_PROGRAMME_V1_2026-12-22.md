@@ -1462,3 +1462,27 @@ This is a supplemental verification update to the existing approval-request boun
 - Exact-head commit `7d5f0c4241d03c20bff37ad85d8d7853dd7c0307`: Flow and Shield quality gate run [51590778724](https://github.com/abhishekpsalimath-hue/Aahana.ai/actions/runs/51590778724) completed SUCCESS. The PostgreSQL 16 regression, locked dependency installation, complete test suite and production build all passed.
 - Matching Vercel preview deployment `dpl_GSgjF58M4LaW8Vz4qS7QWQ9nEFeQ` remains QUEUED for this exact SHA; no current-head READY preview is claimed.
 - PR #840 remains draft/open with no independent review. Authenticated desktop/Android acceptance and production release remain outstanding. Flow remains review-request-only/dry-run; no connector execution was enabled.
+
+
+## Append-only Core Intelligence assignment — CI15-00008: stored file-analysis eligibility contract
+
+| Field | Evidence |
+|---|---|
+| Stable ID | `CI15-00008` |
+| Programme/category | Core Intelligence / PDF, Office and stored-file analysis reliability |
+| Owner | Aahana Core Intelligence / Files workstream |
+| Priority | P1 reliability and input-boundary correctness |
+| Source / requirement | Founder-approved extraction coverage issue [#408](https://github.com/abhishekpsalimath-hue/Aahana.ai/issues/408) and current `src/app/api/files/[id]/analyze/route.js`. The repository had focused tests for extraction helper modules but no dedicated test for the route's MIME/size eligibility contract. The route also validated persisted metadata size separately from the downloaded blob size, with duplicated inline policy constants. |
+| Measurable acceptance criteria | (1) Centralize supported MIME types and byte limits in a pure policy module. (2) Apply the same policy to persisted metadata and actual downloaded blob size. (3) Preserve the existing supported formats and user-facing error messages. (4) Add tests for PDF, DOCX, XLSX, TXT, Markdown, CSV, PNG, JPEG and WebP, exact 10 MB and 2 MB boundaries, invalid/non-integer sizes, oversized files/images and unsupported types. (5) Full exact-head `npm test && next build`, fresh exact-SHA preview and independent review pass. (6) No storage, database, Auth/RLS, secrets, provider, billing or Student Mode changes. |
+| Dependencies | Existing bounded extraction, file-signature validation, PDF/DOCX/XLSX parsers and issue #408 |
+| Conflict key | `src/app/api/files/[id]/analyze/route.js + src/lib/files/file-analysis-policy.*` |
+| Status | Implemented in draft PR; exact-head workflow and Vercel preview queued; review pending |
+| Branch / PR / commit | `feat/files-analysis-policy-contract-20261224` / [PR #847](https://github.com/abhishekpsalimath-hue/Aahana.ai/pull/847) / exact head `16d87621497b7c26d9299198d47963ac35115609`. |
+| Exact-head CI/build | Interactive experience lab workflow [51591372904](https://github.com/abhishekpsalimath-hue/Aahana.ai/actions/runs/51591372904) queued at append time. No passing exact-head CI is claimed yet. |
+| Preview / device evidence | Exact-SHA Vercel preview `dpl_58h517Ho4p2jL4kYELp9k2vMUhAR` queued for the exact head. No READY preview or authenticated device acceptance yet. |
+| Production status | Not released. |
+| Blocker / next action | Complete exact-head full test/build, wait for matching READY preview, obtain independent review; keep extraction and external providers unchanged. |
+
+### Canonical assignment reconciliation after CI15-00008
+
+Recounting the actual `| Stable ID |` records in this file now yields **28 unique grounded assignments / 15,000 target**. Current breakdown: Student Mode **3**, Core Intelligence **8**, Aahana Flow **2**, Aahana Shield **9**, P1 UI & Universe Design **4**, other Experience & Visual Engineering **2**. Remaining ungrounded/uninstantiated: **14,972**. This is assignment accounting only; it is not a claim that all 28 are implemented, exact-head tested, preview-verified, device-accepted or production-live. Historical checkpoints remain preserved as history.
