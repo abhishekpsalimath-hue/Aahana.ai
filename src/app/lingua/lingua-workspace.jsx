@@ -55,7 +55,7 @@ export default function LinguaWorkspace({ userEmail = "" }) {
               onClick={() => setSelectedLanguage(language.code)}
               aria-pressed={selectedLanguage === language.code}
             >
-              <span className="lingua-language-native" lang={language.code}>{language.nativeName}</span>
+              <span className="lingua-language-native" lang={language.code} dir={language.direction ?? "ltr"}>{language.nativeName}</span>
               <span className="lingua-language-name">{language.name}</span>
               <span className="lingua-language-check" aria-hidden="true">{selectedLanguage === language.code ? "✓" : "+"}</span>
             </button>
