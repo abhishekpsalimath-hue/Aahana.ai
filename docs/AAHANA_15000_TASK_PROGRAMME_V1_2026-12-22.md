@@ -1630,3 +1630,19 @@ All three fresh exact-head PR #854 workflows passed on `5fe945d1dabc6c506b5637a4
 - This is CI/build evidence only. Vercel combined status previously reported the account build-rate limit; no preview is claimed. Independent review and authenticated desktop/Android acceptance remain outstanding. No production release is claimed.
 - CI15-00013 remains a proposed assignment in draft PR #858. Canonical ledger remains 28 until PR #858 is independently reconciled, validated and merged.
 
+
+
+## CI15-00014 — Bii live-research activity binding
+
+| Field | Evidence |
+|---|---|
+| Stable ID | `CI15-00014` |
+| Programme/category | Core Intelligence / Bii research and assistant lifecycle |
+| Owner | Aahana Core Intelligence / Bii |
+| Priority | P1 experience correctness |
+| Source / requirement | The assistant's server-side `/api/chat` route uses the shared `shouldSearchWeb(prompt, image)` research-intent gate and performs live Tavily retrieval for eligible text requests. Bii previously displayed only generic thinking while these live-research requests were in flight, despite already having a `researching` state. |
+| Measurable acceptance criteria | (1) Derive the Bii research indicator from the same shared `shouldSearchWeb` predicate used by the server, not a separate heuristic. (2) Activate it only for the active AI chat request and clear it in all success, error and abort paths. (3) Keep image-attached requests out of research state, matching the server guard. (4) Preserve higher-priority listening, speaking, build and creative states. (5) Add deterministic tests for research state, transitions and precedence. (6) Do not claim that sources were retrieved merely because the research-intent request is active; server-side research remains fail-closed if retrieval fails. (7) Exact-head tests/build, independent review, preview and authenticated desktop/Android acceptance remain release gates. |
+| Dependencies | Bii lifecycle PR #854; voice-output activity PR #868; shared `src/lib/chat/research-intent.mjs` and `src/app/api/chat/route.js` |
+| Conflict key | `src/app/assistant-workspace.jsx + src/components/bii/bii-state.mjs + src/components/bii/bii-state-voice-activity.test.mjs` |
+| Branch / PR / commit | `feat/bii-live-research-activity-20261224` / [PR #869](https://github.com/abhishekpsalimath-hue/Aahana.ai/pull/869) / latest commit `d62eee20237d258293e685e416d75a7e49f6faed` |
+| Status | Implemented in draft PR #869 with focused regression tests. Exact-head interactive-experience workflow is queued as run [51616617553](https://github.com/abhishekpsalimath-hue/Aahana.ai/actions/runs/51616617553); result pending at ledger update. Vercel deployment is pending; no preview or production release is claimed. Independent review and authenticated desktop/Android acceptance remain outstanding. |
