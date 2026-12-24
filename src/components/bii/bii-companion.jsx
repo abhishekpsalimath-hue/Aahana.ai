@@ -35,7 +35,7 @@ function BiiArtwork() {
       <path d="M123 99 Q132 126 123 151 M151 100 Q160 125 151 151" fill="none" stroke="#705b70" strokeWidth="8" strokeLinecap="round"/>
       <path d="M180 125 L194 129 L180 135 Z" fill="#e8bd78"/>
       <ellipse cx="91" cy="119" rx="31" ry="32" fill={`url(#${id}-body)`} stroke="#fff5e8" strokeWidth="1.5"/>
-      <ellipse cx="75" cy="112" rx="4.5" ry="7" fill="#49364f"/><ellipse cx="98" cy="112" rx="4.5" ry="7" fill="#49364f"/>
+      <ellipse className={styles.eye} cx="75" cy="112" rx="4.5" ry="7" fill="#49364f"/><ellipse className={styles.eye} cx="98" cy="112" rx="4.5" ry="7" fill="#49364f"/>
       <circle cx="74" cy="109" r="1.8" fill="#fff"/><circle cx="97" cy="109" r="1.8" fill="#fff"/>
       <ellipse cx="69" cy="126" rx="5" ry="2.8" fill="#e8aebc" opacity=".42"/><ellipse cx="103" cy="126" rx="5" ry="2.8" fill="#e8aebc" opacity=".42"/>
       <path d="M81 130 Q88 138 96 130" fill="none" stroke="#59445d" strokeWidth="2.1" strokeLinecap="round"/>
