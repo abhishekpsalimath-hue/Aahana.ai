@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import * as THREE from "three";
 import styles from "./bii-companion.module.css";
-import { canAnimateBiiRenderer } from "./bii-renderer-lifecycle.mjs";
+import { canAnimateBiiRenderer, shouldRenderBiiFrame } from "./bii-renderer-lifecycle.mjs";
 import { getBiiMotionFrame } from "./bii-motion.mjs";
 
 /** Bii is a soft, friendly bee character. Preserve a clear bee silhouette. */
@@ -164,6 +164,8 @@ export default function BiiThreeDArtwork({ state = "idle", fallback, reducedMoti
     host.appendChild(renderer.domElement);
 
     let frame = 0;
+    let animationStartAt = null;
+    let lastFrameAt = null;
     let raf = 0;
     let visible = true;
     let disposed = false;
@@ -178,7 +180,7 @@ export default function BiiThreeDArtwork({ state = "idle", fallback, reducedMoti
     const draw = (advance = false) => {
       if (disposed || contextLost) return;
       const currentState = stateRef.current;
-      if (advance && !reducedMotionRef.current) frame += 0.016;
+      if (advance && !reducedMotionRef.current && animationStartAt !== null) frame = Math.max(0, (lastFrameAt - animationStartAt) / 1000);
       const pose = getBiiMotionFrame(currentState, frame, { reducedMotion: reducedMotionRef.current });
       stage.position.y = pose.y;
       stage.rotation.set(pose.rotationX, pose.rotationY, pose.rotationZ);
@@ -193,20 +195,27 @@ export default function BiiThreeDArtwork({ state = "idle", fallback, reducedMoti
       aura.material.opacity = currentState === "success" ? 0.075 : currentState === "recovery" ? 0.03 : 0.045;
       renderer.render(scene, camera);
     };
-    const animate = () => {
+    const animate = (timestamp) => {
       raf = 0;
       if (!canAnimateBiiRenderer({ disposed, contextLost, reducedMotion: reducedMotionRef.current, documentHidden: document.hidden, visible })) return;
-      draw(true);
+      if (animationStartAt === null) animationStartAt = timestamp;
+      if (shouldRenderBiiFrame(timestamp, lastFrameAt)) {
+        lastFrameAt = timestamp;
+        draw(true);
+      }
       raf = window.requestAnimationFrame(animate);
     };
     const startLoop = () => {
       if (!raf && canAnimateBiiRenderer({ disposed, contextLost, reducedMotion: reducedMotionRef.current, documentHidden: document.hidden, visible })) raf = window.requestAnimationFrame(animate);
     };
+    // A lost context intentionally falls back to the static SVG for this mount.
+    // A fresh mount creates a new renderer; restoration never revives a disposed context.
     const handleContextLost = (event) => {
       event.preventDefault();
       if (contextLost || disposed) return;
       contextLost = true;
       stopLoop();
+      lastFrameAt = null;
       drawRef.current = null;
       setWebglFailed(true);
       renderer.domElement.remove();
