@@ -17,14 +17,14 @@ export const LINGUA_LANGUAGES = Object.freeze([
 ]);
 
 export const LINGUA_SECTIONS = Object.freeze([
-  { id: "speaking", title: "Speaking", description: "Build confidence with guided conversation practice.", availability: "Coming soon" }),
-  { id: "lessons", title: "Lessons", description: "Follow structured, level-aware learning paths.", availability: "Coming soon" }),
-  { id: "vocabulary", title: "Vocabulary", description: "Grow a useful vocabulary with contextual examples.", availability: "Coming soon" }),
-  { id: "grammar", title: "Grammar", description: "Understand patterns and use them in real sentences.", availability: "Coming soon" }),
-  { id: "listening", title: "Listening", description: "Practise understanding spoken language at your pace.", availability: "Coming soon" }),
-  { id: "writing", title: "Writing", description: "Develop clear writing through guided exercises.", availability: "Coming soon" }),
-  { id: "roleplay", title: "Roleplay", description: "Explore everyday situations through guided scenarios.", availability: "Coming soon" }),
-  { id: "progress", title: "Progress", description: "A personal learning record and progress insights.", availability: "Not connected" }),
+  Object.freeze({ id: "speaking", title: "Speaking", description: "Build confidence with guided conversation practice.", availability: "Coming soon" }),
+  Object.freeze({ id: "lessons", title: "Lessons", description: "Follow structured, level-aware learning paths.", availability: "Coming soon" }),
+  Object.freeze({ id: "vocabulary", title: "Vocabulary", description: "Grow a useful vocabulary with contextual examples.", availability: "Coming soon" }),
+  Object.freeze({ id: "grammar", title: "Grammar", description: "Understand patterns and use them in real sentences.", availability: "Coming soon" }),
+  Object.freeze({ id: "listening", title: "Listening", description: "Practise understanding spoken language at your pace.", availability: "Coming soon" }),
+  Object.freeze({ id: "writing", title: "Writing", description: "Develop clear writing through guided exercises.", availability: "Coming soon" }),
+  Object.freeze({ id: "roleplay", title: "Roleplay", description: "Explore everyday situations through guided scenarios.", availability: "Coming soon" }),
+  Object.freeze({ id: "progress", title: "Progress", description: "A personal learning record and progress insights.", availability: "Not connected" }),
 ]);
 
 export function getLinguaLanguage(code) {
