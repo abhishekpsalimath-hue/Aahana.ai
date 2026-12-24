@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { createClient } from "@/lib/supabase/server";
+import { createServiceRoleClient } from "@/lib/supabase/service-role-client.server.js";
 import { createSseContentParser } from "@/lib/chat/sse-content-parser.mjs";
 import { finishAssistantStream } from "@/lib/chat/stream-completion.mjs";
 import { readBoundedJson } from "@/lib/chat/bounded-json.mjs";
@@ -552,8 +553,9 @@ export async function POST(request) {
     }
     // A stopped request must never persist a buffered research answer.
     if (request.signal.aborted) return new Response(null, { status: 499 });
-    const { error: saveError } = await supabase.rpc("save_ai_reply", {
+    const { error: saveError } = await createServiceRoleClient().rpc("save_ai_reply_from_server", {
       p_conversation_id: conversationId,
+      p_user_id: user.id,
       p_content: prepareAssistantReplyForPersistence(verifiedResearchReply),
     });
     if (saveError) {
@@ -609,8 +611,9 @@ export async function POST(request) {
         await finishAssistantStream({
           reply: fullReply,
           persist: async () => {
-            const { error: saveError } = await supabase.rpc("save_ai_reply", {
+            const { error: saveError } = await createServiceRoleClient().rpc("save_ai_reply_from_server", {
               p_conversation_id: conversationId,
+              p_user_id: user.id,
               p_content: prepareAssistantReplyForPersistence(fullReply),
             });
             if (saveError) throw saveError;
