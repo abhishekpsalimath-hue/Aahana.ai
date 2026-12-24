@@ -39,35 +39,36 @@ export default function BiiThreeDArtwork({ state = "idle", fallback, reducedMoti
     scene.add(stage);
 
     scene.add(new THREE.HemisphereLight(0xfff8ff, 0x4b315e, 1.8));
-    const key = new THREE.DirectionalLight(0xfff0dc, 3.1);
+    const key = new THREE.DirectionalLight(0xfff0dc, 2.25);
     key.position.set(-3.5, 4.5, 5);
     scene.add(key);
-    const fill = new THREE.PointLight(0xc4a0ff, 18, 15);
+    const fill = new THREE.PointLight(0xc4a0ff, 10, 15);
     fill.position.set(2.8, 0.7, -2.2);
     scene.add(fill);
-    const edge = new THREE.PointLight(0xffdfb2, 8, 12);
+    const edge = new THREE.PointLight(0xffdfb2, 5, 12);
     edge.position.set(-2.5, -2, 2.5);
     scene.add(edge);
 
     const pearl = new THREE.MeshPhysicalMaterial({
-      color: 0xf4eaff, roughness: 0.2, metalness: 0.1,
-      clearcoat: 1, clearcoatRoughness: 0.13, iridescence: 0.55,
+      color: 0xfff3e8, roughness: 0.34, metalness: 0.04,
+      clearcoat: 0.72, clearcoatRoughness: 0.22, iridescence: 0.2,
       iridescenceIOR: 1.32, iridescenceThicknessRange: [180, 420],
     });
     const amethyst = new THREE.MeshPhysicalMaterial({
-      color: 0x9870c5, roughness: 0.23, metalness: 0.28,
-      clearcoat: 1, clearcoatRoughness: 0.16,
+      color: 0xc4a8dc, roughness: 0.34, metalness: 0.08,
+      clearcoat: 0.72, clearcoatRoughness: 0.22,
     });
     const gold = new THREE.MeshPhysicalMaterial({
-      color: 0xe8c99a, metalness: 0.68, roughness: 0.24, clearcoat: 0.8,
+      color: 0xe3b86f, metalness: 0.28, roughness: 0.34, clearcoat: 0.55,
     });
-    const deepPlum = new THREE.MeshStandardMaterial({ color: 0x49304f, roughness: 0.3, metalness: 0.18 });
+    const deepPlum = new THREE.MeshStandardMaterial({ color: 0x59445d, roughness: 0.42, metalness: 0.04 });
     const wingMaterial = new THREE.MeshPhysicalMaterial({
       color: 0xe8dcff, roughness: 0.16, metalness: 0.08, transmission: 0.42,
       transparent: true, opacity: 0.68, thickness: 0.12, clearcoat: 1,
       side: THREE.DoubleSide, depthWrite: false,
     });
-    const eyeMaterial = new THREE.MeshStandardMaterial({ color: 0x251a31, roughness: 0.16 });
+    const eyeMaterial = new THREE.MeshStandardMaterial({ color: 0x302538, roughness: 0.24 });
+    const cheekMaterial = new THREE.MeshBasicMaterial({ color: 0xe8aebc, transparent: true, opacity: 0.34, depthWrite: false });
     const highlightMaterial = new THREE.MeshBasicMaterial({ color: 0xffffff });
 
     const bee = new THREE.Group();
@@ -82,12 +83,12 @@ export default function BiiThreeDArtwork({ state = "idle", fallback, reducedMoti
     };
 
     // Head, thorax and the unmistakable tapered bee abdomen.
-    sphere(bee, amethyst, [-0.48, -0.02, 0.18], [0.43, 0.42, 0.4], 48);
-    sphere(bee, pearl, [0.12, -0.035, 0], [0.48, 0.43, 0.39], 48);
+    sphere(bee, pearl, [-0.48, -0.02, 0.18], [0.43, 0.42, 0.4], 48);
+    sphere(bee, amethyst, [0.12, -0.035, 0], [0.48, 0.43, 0.39], 48);
     sphere(bee, gold, [0.86, -0.015, -0.015], [0.73, 0.4, 0.37], 48);
 
     // Two curved plum bands wrap the abdomen, making the bee identity legible.
-    const stripeMaterial = new THREE.MeshStandardMaterial({ color: 0x49304f, roughness: 0.3, metalness: 0.14 });
+    const stripeMaterial = new THREE.MeshStandardMaterial({ color: 0x6b526b, roughness: 0.4, metalness: 0.05 });
     const stripeA = new THREE.Mesh(new THREE.TorusGeometry(0.365, 0.052, 12, 64), stripeMaterial);
     stripeA.rotation.y = Math.PI / 2;
     stripeA.scale.set(1, 1, 0.93);
@@ -110,6 +111,8 @@ export default function BiiThreeDArtwork({ state = "idle", fallback, reducedMoti
     sphere(bee, eyeMaterial, [-0.34, 0.095, 0.535], [0.066, 0.095, 0.035], 24);
     sphere(bee, highlightMaterial, [-0.63, 0.13, 0.566], [0.021, 0.027, 0.012], 16);
     sphere(bee, highlightMaterial, [-0.36, 0.13, 0.566], [0.021, 0.027, 0.012], 16);
+    sphere(bee, cheekMaterial, [-0.69, -0.105, 0.49], [0.075, 0.035, 0.018], 20);
+    sphere(bee, cheekMaterial, [-0.22, -0.105, 0.49], [0.075, 0.035, 0.018], 20);
     const smileCurve = new THREE.QuadraticBezierCurve3(
       new THREE.Vector3(-0.58, -0.14, 0.555),
       new THREE.Vector3(-0.475, -0.235, 0.57),
