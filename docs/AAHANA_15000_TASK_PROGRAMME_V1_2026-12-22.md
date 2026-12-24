@@ -1515,3 +1515,13 @@ For SM15-00003 / PR #843, exact head `08a9f8bc15c717f0a10e5d59ae0eba0168601adb`:
 - PR #843 remains draft/open; no independent review submission is recorded.
 - Authenticated desktop and Android acceptance remain unperformed. Production remains unreleased.
 - The prior 27-row count and preview-queued status are superseded by this recount and exact-head deployment lookup.
+
+
+## Append-only SM15-00003 catalog immutability hardening — 24 Dec 2026
+
+- Existing assignment only; no new Stable ID and no change to the 28-row programme recount.
+- PR #843 branch `feat/student-aahana-lingua-initial-20261224` received two commits: `237d188c996752f2bc866f4d7ef16f8b4affefd8` freezes each language catalogue record; `569ce783b6229787146a177185902dce2a328217` freezes each learning-area record and adds a regression test for both arrays and their entries.
+- Latest branch head is `69f932d8af94b6985c397da5c48351ff44c5e078`.
+- The previous exact-head CI and READY preview apply to `08a9f8bc15c717f0a10e5d59ae0eba0168601adb`, not the new head. No Actions run has yet been returned for the new SHA.
+- Vercel reported the daily deployment limit on the PR after the previous READY preview. No quota bypass or deployment retry was attempted.
+- Independent review and authenticated desktop/Android acceptance remain outstanding. PR remains draft; production not released.
