@@ -13,7 +13,7 @@ export const LINGUA_LANGUAGES = Object.freeze([
   { code: "ja", name: "Japanese", nativeName: "日本語" , direction: "ltr" },
   { code: "ko", name: "Korean", nativeName: "한국어" , direction: "ltr" },
   { code: "zh", name: "Mandarin Chinese", nativeName: "中文" , direction: "ltr" },
-  { code: "ar", name: "Arabic", nativeName: "العربية", direction: "rtl" , direction: "rtl" },
+  { code: "ar", name: "Arabic", nativeName: "العربية", direction: "rtl" },
 ]);
 
 export const LINGUA_SECTIONS = Object.freeze([
