@@ -4,6 +4,9 @@ on:
   pull_request:
     branches:
       - main
+      - feat/universe-integrated-current-main
+      - feat/universe-million-star-catalog
+      - feat/universe-million-star-cpu-generation
       - feat/assistance-integrated-tools
       - feat/assistance-live-preview
       - feat/creative-image-video-foundation
