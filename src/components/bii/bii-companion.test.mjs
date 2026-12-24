@@ -5,6 +5,7 @@ import { readFileSync } from "node:fs";
 const component = readFileSync(new URL("./bii-companion.jsx", import.meta.url), "utf8");
 const artwork = readFileSync(new URL("./bii-three-d-artwork.jsx", import.meta.url), "utf8");
 const styles = readFileSync(new URL("./bii-companion.module.css", import.meta.url), "utf8");
+const lifecycle = readFileSync(new URL("./bii-renderer-lifecycle.mjs", import.meta.url), "utf8");
 
 test("Bii remains a recognisable bee with a focused companion surface", () => {
   assert.match(component, /aria-label="Bii AI companion"/);
@@ -39,7 +40,8 @@ test("Bii compact artwork remains visible and supports reduced motion", () => {
 
 test("3D renderer limits redraw cadence and keeps SVG fallback on context loss", () => {
   assert.match(artwork, /shouldRenderBiiFrame\(timestamp, lastFrameAt\)/);
-  assert.match(artwork, /BII_RENDER_FRAME_INTERVAL_MS/);
+  assert.match(lifecycle, /BII_RENDER_FPS = 30/);
+  assert.match(lifecycle, /BII_RENDER_FRAME_INTERVAL_MS = 1000 \/ BII_RENDER_FPS/);
   assert.match(artwork, /lost context intentionally falls back to the static SVG/);
   assert.match(artwork, /disposeScene\(\);\s*setWebglFailed\(true\)/);
 });
