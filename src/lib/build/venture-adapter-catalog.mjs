@@ -4,7 +4,7 @@ export const BII_SHARED_IDENTITY = Object.freeze({
   character: "bee",
 });
 
-const ADAPTERS = [
+const ADAPTERS = Object.freeze([
   {
     ventureId: "aahana",
     displayName: "Aahana AI",
@@ -24,7 +24,7 @@ const ADAPTERS = [
     capabilities: ["ride-lifecycle-support", "dispatch-operations-assistance", "issue-resolution"],
   },
   {
-    ventureId: "s avora".replace(" ", ""),
+    ventureId: "savora",
     displayName: "SavorA",
     surface: "food-discovery-and-operations",
     capabilities: ["food-discovery", "ordering-assistance", "merchant-operations", "delivery-operations"],
@@ -40,7 +40,7 @@ const ADAPTERS = [
   capabilities: Object.freeze([...adapter.capabilities]),
   enabled: false,
   executionEnabled: false,
-}));
+})));
 
 const BY_ID = new Map(ADAPTERS.map((adapter) => [adapter.ventureId, adapter]));
 
