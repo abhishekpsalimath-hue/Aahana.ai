@@ -116,7 +116,7 @@ function makeJpegFixture() {
   return Buffer.from([
     0xff, 0xd8,
     0xff, 0xc0, 0x00, 0x0b, 0x08, 0x00, 0x01, 0x00, 0x01, 0x01, 0x01, 0x11, 0x00,
-    0xff, 0xda, 0x00, 0x02, 0x00, 0xff, 0xd9,
+    0xff, 0xda, 0x00, 0x02, 0x00, 0x00, 0xff, 0xd9,
   ]);
 }
 
@@ -143,8 +143,13 @@ test("rejects truncated image signatures and containers without their required e
   const webpHeaderOnly = Buffer.from("RIFF0000WEBPVP8 ", "ascii");
   const truncatedPng = makePngFixture().subarray(0, -12);
   const truncatedJpeg = makeJpegFixture().subarray(0, -2);
+  const jpegWithoutScan = Buffer.from([
+    0xff, 0xd8,
+    0xff, 0xc0, 0x00, 0x0b, 0x08, 0x00, 0x01, 0x00, 0x01, 0x01, 0x01, 0x11, 0x00,
+    0xff, 0xd9,
+  ]);
   const truncatedWebp = makeWebpFixture().subarray(0, -1);
-  for (const bytes of [pngHeaderOnly, jpegHeaderOnly, webpHeaderOnly, truncatedPng, truncatedJpeg, truncatedWebp]) {
+  for (const bytes of [pngHeaderOnly, jpegHeaderOnly, jpegWithoutScan, webpHeaderOnly, truncatedPng, truncatedJpeg, truncatedWebp]) {
     assert.equal(detectImageMimeTypeFromBase64(bytes.toString("base64")), null);
   }
 });
