@@ -1,6 +1,9 @@
 const MAX_DURATION_SECONDS = 30;
 const MAX_FPS = 30;
 const MIN_FPS = 12;
+const MAX_WIDTH = 3840;
+const MAX_HEIGHT = 2160;
+const MAX_PIXELS = MAX_WIDTH * MAX_HEIGHT;
 const MIME_TYPES = Object.freeze(["video/webm;codecs=vp9","video/webm;codecs=vp8","video/webm"]);
 
 function chooseMimeType(Recorder) {
@@ -31,6 +34,9 @@ export async function renderNativeCanvasVideo({
   if (!canvas || typeof canvas.captureStream !== "function" ||
       !canvas.getContext || !canvas.getContext("2d")) {
     throw new TypeError("A canvas with a 2D context and captureStream support is required.");
+  }
+  if (!Number.isInteger(canvas.width) || !Number.isInteger(canvas.height) || canvas.width < 16 || canvas.height < 16 || canvas.width > MAX_WIDTH || canvas.height > MAX_HEIGHT || canvas.width * canvas.height > MAX_PIXELS) {
+    throw new RangeError("Canvas dimensions must be at least 16×16 and no larger than 3840×2160.");
   }
   if (!Number.isFinite(durationSeconds) || durationSeconds <= 0 || durationSeconds > MAX_DURATION_SECONDS) {
     throw new RangeError("Native video duration must be greater than 0 and no more than 30 seconds.");
@@ -115,6 +121,9 @@ export async function renderNativeCanvasVideo({
 
 export const NATIVE_VIDEO_RENDER_LIMITS = Object.freeze({
   maxDurationSeconds: MAX_DURATION_SECONDS,
+  maxWidth: MAX_WIDTH,
+  maxHeight: MAX_HEIGHT,
+  maxPixels: MAX_PIXELS,
   minFps: MIN_FPS,
   maxFps: MAX_FPS,
   container: "webm",
