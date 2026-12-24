@@ -11,10 +11,10 @@ function BiiArtwork() {
     <svg className={styles.artwork} viewBox="0 0 220 220" role="img" aria-label="Bii, Aahana's bee companion">
       <defs>
         <radialGradient id={`${id}-body`} cx="34%" cy="25%" r="78%">
-          <stop offset="0" stopColor="#fffdfb"/><stop offset=".48" stopColor="#eadcf9"/><stop offset="1" stopColor="#9870c5"/>
+          <stop offset="0" stopColor="#fffdfb"/><stop offset=".48" stopColor="#eadcf9"/><stop offset="1" stopColor="#c4a8dc"/>
         </radialGradient>
         <linearGradient id={`${id}-gold`} x1="0" y1="0" x2="1" y2="1">
-          <stop offset="0" stopColor="#fff0cf"/><stop offset=".5" stopColor="#e7c38e"/><stop offset="1" stopColor="#a97e4e"/>
+          <stop offset="0" stopColor="#f7dfad"/><stop offset=".5" stopColor="#e3b86f"/><stop offset="1" stopColor="#b98c55"/>
         </linearGradient>
         <linearGradient id={`${id}-wing`} x1="0" y1="0" x2="1" y2="1">
           <stop offset="0" stopColor="#fff" stopOpacity=".92"/><stop offset="1" stopColor="#c7a6ed" stopOpacity=".3"/>
@@ -34,14 +34,15 @@ function BiiArtwork() {
       </g>
       <g fill={`url(#${id}-gold)`}><circle cx="64" cy="36" r="4.5"/><circle cx="145" cy="38" r="4.5"/></g>
       <ellipse cx="139" cy="126" rx="48" ry="29" fill={`url(#${id}-gold)`} transform="rotate(-8 139 126)"/>
-      <path d="M123 99 Q132 126 123 151" fill="none" stroke="#49304f" strokeWidth="9" strokeLinecap="round"/>
-      <path d="M151 100 Q160 125 151 151" fill="none" stroke="#49304f" strokeWidth="8" strokeLinecap="round"/>
+      <path d="M123 99 Q132 126 123 151" fill="none" stroke="#6b526b" strokeWidth="9" strokeLinecap="round"/>
+      <path d="M151 100 Q160 125 151 151" fill="none" stroke="#6b526b" strokeWidth="8" strokeLinecap="round"/>
       <path d="M179 125 L194 129 L180 135 Z" fill="#e8c99a"/>
       <ellipse cx="92" cy="119" rx="30" ry="31" fill={`url(#${id}-body)`} stroke="#fff5e8" strokeWidth="1.5"/>
-      <ellipse cx="75" cy="112" rx="4.5" ry="7" fill="#49304f"/>
+      <ellipse cx="75" cy="112" rx="4.5" ry="7" fill="#59445d"/>
       <ellipse cx="97" cy="112" rx="4.5" ry="7" fill="#49304f"/>
       <circle cx="74" cy="109" r="1.8" fill="#fff"/><circle cx="96" cy="109" r="1.8" fill="#fff"/>
-      <path d="M80 130 Q87 138 95 130" fill="none" stroke="#49304f" strokeWidth="2.2" strokeLinecap="round"/>
+      <ellipse cx="69" cy="126" rx="5" ry="2.8" fill="#e8aebc" opacity=".42"/><ellipse cx="101" cy="126" rx="5" ry="2.8" fill="#e8aebc" opacity=".42"/>
+      <path d="M80 130 Q87 138 95 130" fill="none" stroke="#59445d" strokeWidth="2.2" strokeLinecap="round"/>
       <g fill="none" stroke="#49304f" strokeWidth="2.4" strokeLinecap="round">
         <path d="M91 144 Q87 160 77 166"/><path d="M108 145 Q108 160 102 168"/>
         <path d="M128 149 Q133 163 128 171"/><path d="M91 144 Q91 158 92 165"/>
