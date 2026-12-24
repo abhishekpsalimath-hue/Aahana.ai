@@ -57,11 +57,23 @@ export function detectImageMimeTypeFromBase64(value) {
       bytes[bytes.length - 2] === 0xff && bytes[bytes.length - 1] === 0xd9) {
     let offset = 2;
     let sawFrame = false;
+    let sawScan = false;
     while (offset + 4 <= bytes.length - 2) {
       if (bytes[offset] !== 0xff) return null;
       while (offset < bytes.length && bytes[offset] === 0xff) offset += 1;
       const marker = bytes[offset++];
-      if (marker === 0xd9 || marker === 0xda) break;
+      if (marker === 0xd9) break;
+      if (marker === 0xda) {
+        // A JPEG needs a Start Of Scan segment and actual entropy-coded data;
+        // SOF + EOI alone is only a truncated frame header, not an image.
+        if (!sawFrame || offset + 2 > bytes.length - 2) return null;
+        const scanLength = bytes.readUInt16BE(offset);
+        if (scanLength < 2 || offset + scanLength > bytes.length - 2) return null;
+        offset += scanLength;
+        if (offset >= bytes.length - 2) return null;
+        sawScan = true;
+        break;
+      }
       if (marker === 0x01 || (marker >= 0xd0 && marker <= 0xd7)) continue;
       if (offset + 2 > bytes.length - 2) return null;
       const segmentLength = bytes.readUInt16BE(offset);
@@ -75,7 +87,7 @@ export function detectImageMimeTypeFromBase64(value) {
       }
       offset += segmentLength;
     }
-    return sawFrame ? "image/jpeg" : null;
+    return sawFrame && sawScan ? "image/jpeg" : null;
   }
 
   if (bytes.length >= 20 && bytes.toString("ascii", 0, 4) === "RIFF" &&
