@@ -4,6 +4,7 @@ import { useEffect, useRef } from "react";
 import * as THREE from "three";
 import { createUniverseStarCatalogWithFallback } from "@/lib/universe/million-star-catalog-with-fallback.mjs";
 import { getUniverseStarRenderCount } from "@/lib/universe/universe-star-lod.mjs";
+import { createUniverseStarCatalogDelivery } from "@/lib/universe/star-catalog-context-delivery.mjs";
 
 export default function UniverseScene() {
   const canvasRef = useRef(null);
@@ -190,6 +191,21 @@ export default function UniverseScene() {
     // The canonical catalogue contains one million deterministic full-sphere
     // stars. Render density is selected independently for device capability;
     // the worker keeps generation and its large typed-array allocation off the UI thread.
+    const starCatalogDelivery = createUniverseStarCatalogDelivery();
+    const installStarCatalog = (catalog) => {
+      if (!active || !contextAvailable) return;
+      starGeometry.setAttribute("position", new THREE.BufferAttribute(catalog.positions, 3));
+      starGeometry.setAttribute("color", new THREE.BufferAttribute(catalog.colors, 3));
+      starGeometry.setAttribute("starSize", new THREE.BufferAttribute(catalog.sizes, 1));
+      stars.scale.setScalar(48);
+      starGeometry.setDrawRange(0, getUniverseStarRenderCount({
+        target: catalog.target,
+        lowPower,
+        compact,
+      }));
+      starGeometry.computeBoundingSphere();
+      if (reduced) renderer.render(scene, camera);
+    };
     let cancelStarCatalog = null;
     try {
       cancelStarCatalog = createUniverseStarCatalogWithFallback({
@@ -199,18 +215,9 @@ export default function UniverseScene() {
           { type: "module" }
         ),
         onComplete: (catalog) => {
-          if (!active || !contextAvailable) return;
-          starGeometry.setAttribute("position", new THREE.BufferAttribute(catalog.positions, 3));
-          starGeometry.setAttribute("color", new THREE.BufferAttribute(catalog.colors, 3));
-          starGeometry.setAttribute("starSize", new THREE.BufferAttribute(catalog.sizes, 1));
-          stars.scale.setScalar(48);
-          starGeometry.setDrawRange(0, getUniverseStarRenderCount({
-            target: catalog.target,
-            lowPower,
-            compact,
-          }));
-          starGeometry.computeBoundingSphere();
-          if (reduced) renderer.render(scene, camera);
+          if (!active) return;
+          const readyCatalog = starCatalogDelivery.receive(catalog, contextAvailable);
+          if (readyCatalog) installStarCatalog(readyCatalog);
         },
         onFallback: () => {
           if (canvas.isConnected) canvas.dataset.starCatalogFallback = "true";
@@ -1497,6 +1504,8 @@ export default function UniverseScene() {
     };
     const onContextRestored = () => {
       contextAvailable = true;
+      const pendingCatalog = starCatalogDelivery.restore();
+      if (pendingCatalog) installStarCatalog(pendingCatalog);
       setWebGLFallback(false);
       resize();
       start();
@@ -1767,6 +1776,7 @@ export default function UniverseScene() {
     return () => {
       active = false; stop();
       cancelStarCatalog?.();
+      starCatalogDelivery.dispose();
       setWebGLFallback(false);
       window.removeEventListener("pointerdown", onUniversePointerDown);
       document.removeEventListener("visibilitychange", onVisibility);
