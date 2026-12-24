@@ -54,6 +54,13 @@ test("same owner, venture and workspace can use an allowed read capability", () 
   }), { allowed: true, reason: "same-tenant" });
 });
 
+test("same-tenant draft writes require explicit verified owner approval", () => {
+  assert.deepEqual(authorizeVentureCapability({
+    context: context(), target: target(), capability: "assistant.create-draft",
+    actionScope: "draft-change", now: 1_000,
+  }), { allowed: false, reason: "owner-approval-required" });
+});
+
 test("cross-venture access is denied by default", () => {
   assert.deepEqual(authorizeVentureCapability({
     context: context(), target: target({ ventureId: "butti", workspaceId: "workspace-b" }),
