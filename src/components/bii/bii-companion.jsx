@@ -22,10 +22,15 @@ function BiiArtwork() {
         <radialGradient id={`${id}-aura`}><stop offset="0" stopColor="#c9a7fa" stopOpacity=".28"/><stop offset="1" stopColor="#a47ad7" stopOpacity="0"/></radialGradient>
       </defs>
       <circle cx="110" cy="112" r="96" fill={`url(#${id}-aura)`}/>
+      <g fill={`url(#${id}-wing)`} stroke="#e8dcff" strokeWidth="1.2" opacity=".68">
+        <ellipse cx="78" cy="69" rx="15" ry="27" transform="rotate(-48 78 69)"/>
+        <ellipse cx="142" cy="68" rx="15" ry="26" transform="rotate(46 142 68)"/>
+        <path d="M67 51 Q80 67 88 84 M151 51 Q139 68 133 83" fill="none" stroke="#d8c3f2" strokeWidth=".9"/>
+      </g>
       <g fill={`url(#${id}-wing)`} stroke="#e8dcff" strokeWidth="1.4" opacity=".9">
         <ellipse cx="91" cy="51" rx="22" ry="41" transform="rotate(-31 91 51)"/>
         <ellipse cx="128" cy="50" rx="21" ry="39" transform="rotate(30 128 50)"/>
-        <path d="M91 15 Q103 45 102 76 M128 14 Q116 44 116 76" fill="none" stroke="#d8c3f2" strokeWidth="1"/>
+        <path d="M91 15 Q103 45 102 76 M128 14 Q116 44 116 76 M92 34 Q82 46 79 58 M127 33 Q138 46 140 57" fill="none" stroke="#d8c3f2" strokeWidth="1"/>
       </g>
       <g fill="none" stroke="#e8bd78" strokeWidth="2.8" strokeLinecap="round">
         <path d="M89 80 Q74 37 63 36"/><path d="M110 79 Q128 34 145 38"/>
