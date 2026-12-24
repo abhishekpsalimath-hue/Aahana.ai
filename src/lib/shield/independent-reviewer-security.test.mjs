@@ -40,3 +40,40 @@ test("Shield owners retain verified evidence visibility without duplicate SELECT
   assert.match(consolidatedPolicies, /Owners delete self-attested Shield evidence/);
   assert.doesNotMatch(consolidatedPolicies, /create policy "Authorized reviewers read Shield evidence"/);
 });
+
+
+test("Shield SECURITY DEFINER reviewer RPCs pin search_path and restrict EXECUTE grants", () => {
+  const functions = [
+    ["authorize_shield_reviewer", "uuid, uuid, text"],
+    ["revoke_shield_reviewer", "uuid, uuid"],
+    ["record_shield_independent_verification", "uuid, text"],
+  ];
+
+  for (const [name, signature] of functions) {
+    const escapedName = name.replaceAll("_", "\\_");
+    const definition = new RegExp(
+      `create or replace function public\\.${escapedName}\\([\\s\\S]*?security definer set search_path to ''`,
+      "i",
+    );
+    const revoke = new RegExp(
+      `revoke all on function public\\.${escapedName}\\(${signature.replaceAll(" ", "\\s*")}\\) from public, anon`,
+      "i",
+    );
+    const grant = new RegExp(
+      `grant execute on function public\\.${escapedName}\\(${signature.replaceAll(" ", "\\s*")}\\) to authenticated, service_role`,
+      "i",
+    );
+    assert.match(migration, definition, `${name} must pin an empty search_path`);
+    assert.match(migration, revoke, `${name} must revoke PUBLIC and anon EXECUTE`);
+    assert.match(migration, grant, `${name} must grant only the intended authenticated/service roles`);
+    const grantStatements = [...migration.matchAll(new RegExp(
+      `grant\\s+execute\\s+on\\s+function public\\.${escapedName}\\(${signature.replaceAll(" ", "\\s*")}\\)\\s+to\\s+([^;]+);`,
+      "gi",
+    ))].map((match) => match[1].split(",").map((role) => role.trim().toLowerCase()));
+    assert.deepEqual(
+      grantStatements,
+      [["authenticated", "service_role"]],
+      `${name} must have exactly one EXECUTE grant and no unexpected principals`,
+    );
+  }
+});
