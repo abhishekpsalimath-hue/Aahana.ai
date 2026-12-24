@@ -91,3 +91,21 @@ test("cancels an active recording and releases the captured stream", async () =>
   assert.equal(drawn, 1);
   assert.equal(stopped.length, 1);
 });
+
+
+test("rejects oversized canvases before allocating a capture stream", async () => {
+  let captured = false;
+  const { canvas } = fixture();
+  const oversized = { ...canvas, width: 3841, captureStream: () => { captured = true; return canvas.captureStream(24); } };
+  await assert.rejects(renderNativeCanvasVideo({
+    canvas: oversized, durationSeconds: 1, fps: 24,
+    drawFrame: () => {}, MediaRecorderClass: FakeRecorder,
+  }), /3840×2160/);
+  assert.equal(captured, false);
+});
+
+test("publishes explicit canvas resource limits", () => {
+  assert.equal(NATIVE_VIDEO_RENDER_LIMITS.maxWidth, 3840);
+  assert.equal(NATIVE_VIDEO_RENDER_LIMITS.maxHeight, 2160);
+  assert.equal(NATIVE_VIDEO_RENDER_LIMITS.maxPixels, 3840 * 2160);
+});
