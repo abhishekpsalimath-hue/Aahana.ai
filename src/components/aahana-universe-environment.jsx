@@ -9,7 +9,8 @@ import { createStarfieldLayerData } from "@/lib/universe/starfield-data.mjs";
 import { createAllSkyStarfieldData } from "@/lib/universe/all-sky-starfield-data.mjs";
 import { createNebulaVolumeData } from "@/lib/universe/nebula-volume-data.mjs";
 import { createGalaxyStellarDepthData } from "@/lib/universe/galaxy-stellar-depth-data.mjs";
-import { createUniverseStarCatalogChunk } from "@/lib/universe/million-star-catalog.mjs";
+import { createUniverseStarCatalogWithFallback } from "@/lib/universe/million-star-catalog-with-fallback.mjs";
+import { createDebouncedStarBudgetTransition } from "@/lib/universe/star-budget-transition.mjs";
 import { normalizeUniverseOrbitState } from "@/lib/universe/orbit-state.mjs";
 import { classifyUniverseTouchGesture, classifyUniverseTouchRelease } from "@/lib/universe/touch-orbit-gesture.mjs";
 import { getKeplerianMeanMotion, getKeplerianOrbitPath, getKeplerianPosition } from "@/lib/universe/orbital-mechanics.mjs";
@@ -868,32 +869,22 @@ if(uSurfaceStyle<.5){
     allSkyStars.frustumCulled = false;
     universe.add(allSkyStars);
 
-    // Million-star deep-sky catalog. Generate in bounded CPU chunks, then upload
-    // once as a single GPU point cloud. Lower-capability devices receive a
-    // deterministic sampled subset so the logical catalog remains one million.
-    const millionStarTarget = activeRenderProfile.starCount ?? (compact ? 180_000 : 1_000_000);
-    const millionStarPositions = new Float32Array(millionStarTarget * 3);
-    const millionStarColors = new Float32Array(millionStarTarget * 3);
-    const millionStarSizes = new Float32Array(millionStarTarget);
-    const millionStarOpacities = new Float32Array(millionStarTarget);
-    for (let start = 0; start < millionStarTarget; start += 100_000) {
-      const chunk = createUniverseStarCatalogChunk({
-        start,
-        count: Math.min(100_000, millionStarTarget - start),
-        totalCount: 1_000_000,
-        radius: 92,
-        seed: 20261222,
-      });
-      millionStarPositions.set(chunk.positions, start * 3);
-      millionStarColors.set(chunk.colors, start * 3);
-      millionStarSizes.set(chunk.sizes, start);
-      millionStarOpacities.set(chunk.opacities, start);
-    }
-    const millionStarGeometry = new THREE.BufferGeometry();
-    millionStarGeometry.setAttribute("position", new THREE.BufferAttribute(millionStarPositions, 3));
-    millionStarGeometry.setAttribute("color", new THREE.BufferAttribute(millionStarColors, 3));
-    millionStarGeometry.setAttribute("aSize", new THREE.BufferAttribute(millionStarSizes, 1));
-    millionStarGeometry.setAttribute("aOpacity", new THREE.BufferAttribute(millionStarOpacities, 1));
+    // Million-star catalog geometry is swapped only after a cancellable worker build
+    // completes. Keep the current GPU geometry visible during responsive transitions.
+    const createMillionStarGeometry = ({ positions, colors, sizes, opacities }) => {
+      const geometry = new THREE.BufferGeometry();
+      geometry.setAttribute("position", new THREE.BufferAttribute(positions, 3));
+      geometry.setAttribute("color", new THREE.BufferAttribute(colors, 3));
+      geometry.setAttribute("aSize", new THREE.BufferAttribute(sizes, 1));
+      geometry.setAttribute("aOpacity", new THREE.BufferAttribute(opacities, 1));
+      return geometry;
+    };
+    const millionStarGeometry = createMillionStarGeometry({
+      positions: new Float32Array(0),
+      colors: new Float32Array(0),
+      sizes: new Float32Array(0),
+      opacities: new Float32Array(0),
+    });
     const millionStarMaterial = new THREE.ShaderMaterial({
       transparent: true,
       depthWrite: false,
@@ -1277,10 +1268,39 @@ if(uSurfaceStyle<.5){
       }
     };
     document.addEventListener("visibilitychange", onVisibilityChange);
+    const starBudgetTransition = createDebouncedStarBudgetTransition({
+      initialTarget: 0,
+      delayMs: 120,
+      build: (target, onComplete) => createUniverseStarCatalogWithFallback({
+        target,
+        workerFactory: () => new Worker(
+          new URL("../lib/universe/million-star-catalog.worker.js", import.meta.url),
+          { type: "module" },
+        ),
+        onComplete,
+        onFallback: () => {
+          host.dataset.universeStarCatalog = "bounded-worker-fallback";
+        },
+        onError: () => {
+          host.dataset.universeStarCatalog = "fallback-unavailable";
+        },
+      }),
+      onReady: (buffers) => {
+        if (disposed) return;
+        const nextGeometry = createMillionStarGeometry(buffers);
+        const previousGeometry = millionStarPoints.geometry;
+        millionStarPoints.geometry = nextGeometry;
+        previousGeometry.dispose();
+        delete host.dataset.universeStarCatalog;
+        requestDraw();
+      },
+      onError: () => { host.dataset.universeStarCatalog = "transition-error"; },
+    });
     const resize = () => {
       const width = Math.max(1, host.clientWidth);
       const height = Math.max(1, host.clientHeight);
       activeRenderProfile = readRenderProfile();
+      starBudgetTransition.request(activeRenderProfile.starCount);
       renderer.setPixelRatio(activeRenderProfile.pixelRatio);
       const pixelRatio = renderer.getPixelRatio();
       // Star point sizes are expressed in physical pixels by the custom shader.
@@ -1458,6 +1478,7 @@ if(uSurfaceStyle<.5){
 
     return () => {
       disposed = true;
+      starBudgetTransition.dispose();
       cancelAnimationFrame(frame);
       document.removeEventListener("visibilitychange", onVisibilityChange);
       renderer.domElement.removeEventListener("webglcontextlost", onContextLost, false);
