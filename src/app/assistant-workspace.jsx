@@ -7,6 +7,7 @@ import { createSpeechSessionGate } from "@/lib/chat/speech-session-gate.mjs";
 import { splitSpeechText } from "@/lib/chat/speech-utterance-chunks.mjs";
 import AahanaUniverseEnvironment from "@/components/aahana-universe-environment";
 import AstronautCompanion from "./astronaut-companion";
+import BiiCompanion from "./bii-companion";
 
 import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
@@ -1450,6 +1451,7 @@ export default function Home({ userEmail = "", aiEnabled = false }) {
         </section>
       )}
       <AstronautCompanion variant="assistant" onPrompt={(value) => { setPrompt(value); document.getElementById("prompt")?.focus(); }} />
+      <BiiCompanion busy={busy || imageGenerating || videoGenerating || buildBusy} listening={listening} speaking={speakingMessage !== null} onPrompt={(value) => { setPrompt(value); document.getElementById("prompt")?.focus(); }} />
       <button className="feedback-launcher" type="button" onClick={() => { setFeedbackOpen(true); setFeedbackNotice(""); }}>Share feedback</button>
       {feedbackOpen && (
         <div className="feedback-overlay" role="presentation" onMouseDown={(event) => { if (event.target === event.currentTarget) setFeedbackOpen(false); }}>
