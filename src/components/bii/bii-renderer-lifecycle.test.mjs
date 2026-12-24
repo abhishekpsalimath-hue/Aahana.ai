@@ -1,6 +1,11 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { canAnimateBiiRenderer } from "./bii-renderer-lifecycle.mjs";
+import {
+  BII_RENDER_FPS,
+  BII_RENDER_FRAME_INTERVAL_MS,
+  canAnimateBiiRenderer,
+  shouldRenderBiiFrame,
+} from "./bii-renderer-lifecycle.mjs";
 
 test("renderer animation runs only while mounted, visible, and motion is allowed", () => {
   assert.equal(canAnimateBiiRenderer(), true);
@@ -20,4 +25,20 @@ test("every renderer stop condition fails closed", () => {
   for (const condition of ["disposed", "contextLost", "reducedMotion", "documentHidden"]) {
     assert.equal(canAnimateBiiRenderer({ [condition]: true }), false, condition);
   }
+});
+
+test("persistent companion rendering is capped at 30fps", () => {
+  assert.equal(BII_RENDER_FPS, 30);
+  assert.equal(BII_RENDER_FRAME_INTERVAL_MS, 1000 / 30);
+  assert.equal(shouldRenderBiiFrame(0, null), true);
+  assert.equal(shouldRenderBiiFrame(16, 0), false);
+  assert.equal(shouldRenderBiiFrame(34, 0), true);
+  assert.equal(shouldRenderBiiFrame(66, 34), false);
+  assert.equal(shouldRenderBiiFrame(68, 34), true);
+});
+
+test("frame limiter safely rejects invalid timestamps and intervals", () => {
+  assert.equal(shouldRenderBiiFrame(Number.NaN, 0), false);
+  assert.equal(shouldRenderBiiFrame(40, 0, 0), false);
+  assert.equal(shouldRenderBiiFrame(40, 0, -1), false);
 });
