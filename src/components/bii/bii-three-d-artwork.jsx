@@ -6,11 +6,7 @@ import styles from "./bii-companion.module.css";
 import { canAnimateBiiRenderer } from "./bii-renderer-lifecycle.mjs";
 import { getBiiMotionFrame } from "./bii-motion.mjs";
 
-/**
- * Bii is Aahana's bee character. Keep the bee silhouette unmistakable:
- * head, striped abdomen, two translucent wings, antennae, face and six legs.
- * Activity motion is driven by real host lifecycle state, never by a fake task.
- */
+/** Bii is a soft, friendly bee character. Preserve a clear bee silhouette. */
 export default function BiiThreeDArtwork({ state = "idle", fallback, reducedMotion = false }) {
   const hostRef = useRef(null);
   const stateRef = useRef(state);
@@ -35,138 +31,126 @@ export default function BiiThreeDArtwork({ state = "idle", fallback, reducedMoti
     const camera = new THREE.PerspectiveCamera(30, 1, 0.1, 40);
     camera.position.set(0, 0, 8);
     const stage = new THREE.Group();
-    stage.position.x = -0.42;
+    stage.position.x = -0.36;
     scene.add(stage);
 
-    scene.add(new THREE.HemisphereLight(0xfff8ff, 0x4b315e, 1.8));
-    const key = new THREE.DirectionalLight(0xfff0dc, 2.25);
+    scene.add(new THREE.HemisphereLight(0xfff8ff, 0x4b315e, 1.65));
+    const key = new THREE.DirectionalLight(0xfff0dc, 2.0);
     key.position.set(-3.5, 4.5, 5);
     scene.add(key);
-    const fill = new THREE.PointLight(0xc4a0ff, 10, 15);
+    const fill = new THREE.PointLight(0xc4a0ff, 8, 15);
     fill.position.set(2.8, 0.7, -2.2);
     scene.add(fill);
-    const edge = new THREE.PointLight(0xffdfb2, 5, 12);
+    const edge = new THREE.PointLight(0xffdfb2, 3.5, 12);
     edge.position.set(-2.5, -2, 2.5);
     scene.add(edge);
 
     const pearl = new THREE.MeshPhysicalMaterial({
-      color: 0xfff3e8, roughness: 0.34, metalness: 0.04,
-      clearcoat: 0.72, clearcoatRoughness: 0.22, iridescence: 0.2,
-      iridescenceIOR: 1.32, iridescenceThicknessRange: [180, 420],
+      color: 0xfff5ec, roughness: 0.4, metalness: 0.015,
+      clearcoat: 0.42, clearcoatRoughness: 0.3, iridescence: 0.12,
+      iridescenceIOR: 1.28, iridescenceThicknessRange: [180, 360],
     });
     const amethyst = new THREE.MeshPhysicalMaterial({
-      color: 0xc4a8dc, roughness: 0.34, metalness: 0.08,
-      clearcoat: 0.72, clearcoatRoughness: 0.22,
+      color: 0xcbb4e3, roughness: 0.4, metalness: 0.025,
+      clearcoat: 0.42, clearcoatRoughness: 0.3,
     });
-    const gold = new THREE.MeshPhysicalMaterial({
-      color: 0xe3b86f, metalness: 0.28, roughness: 0.34, clearcoat: 0.55,
+    const honey = new THREE.MeshPhysicalMaterial({
+      color: 0xe8bd78, metalness: 0.12, roughness: 0.4, clearcoat: 0.35,
     });
-    const deepPlum = new THREE.MeshStandardMaterial({ color: 0x59445d, roughness: 0.42, metalness: 0.04 });
+    const deepPlum = new THREE.MeshStandardMaterial({ color: 0x59445d, roughness: 0.48, metalness: 0.01 });
     const wingMaterial = new THREE.MeshPhysicalMaterial({
-      color: 0xe8dcff, roughness: 0.16, metalness: 0.08, transmission: 0.42,
-      transparent: true, opacity: 0.68, thickness: 0.12, clearcoat: 1,
+      color: 0xf0e8ff, roughness: 0.24, metalness: 0,
+      transparent: true, opacity: 0.52, thickness: 0.06,
       side: THREE.DoubleSide, depthWrite: false,
     });
-    const eyeMaterial = new THREE.MeshStandardMaterial({ color: 0x302538, roughness: 0.24 });
-    const cheekMaterial = new THREE.MeshBasicMaterial({ color: 0xe8aebc, transparent: true, opacity: 0.34, depthWrite: false });
+    const veinMaterial = new THREE.MeshBasicMaterial({ color: 0xdcc9f3, transparent: true, opacity: 0.55, depthWrite: false });
+    const eyeMaterial = new THREE.MeshStandardMaterial({ color: 0x302538, roughness: 0.32 });
+    const cheekMaterial = new THREE.MeshBasicMaterial({ color: 0xe8aebc, transparent: true, opacity: 0.3, depthWrite: false });
     const highlightMaterial = new THREE.MeshBasicMaterial({ color: 0xffffff });
 
     const bee = new THREE.Group();
     stage.add(bee);
-
-    const sphere = (parent, material, position, scale, segments = 36) => {
-      const mesh = new THREE.Mesh(new THREE.SphereGeometry(1, segments, Math.max(20, Math.floor(segments * 0.75))), material);
+    const sphere = (parent, material, position, scale, segments = 40) => {
+      const mesh = new THREE.Mesh(new THREE.SphereGeometry(1, segments, Math.max(24, Math.floor(segments * 0.75))), material);
       mesh.position.set(...position);
       mesh.scale.set(...scale);
       parent.add(mesh);
       return mesh;
     };
+    const tube = (parent, points, material, radius = 0.014) => {
+      const curve = new THREE.CatmullRomCurve3(points.map(([x, y, z]) => new THREE.Vector3(x, y, z)));
+      const mesh = new THREE.Mesh(new THREE.TubeGeometry(curve, 24, radius, 8, false), material);
+      parent.add(mesh);
+      return mesh;
+    };
 
-    // Head, thorax and the unmistakable tapered bee abdomen.
-    sphere(bee, pearl, [-0.48, -0.02, 0.18], [0.43, 0.42, 0.4], 48);
-    sphere(bee, amethyst, [0.12, -0.035, 0], [0.48, 0.43, 0.39], 48);
-    sphere(bee, gold, [0.86, -0.015, -0.015], [0.73, 0.4, 0.37], 48);
+    // Soft, slightly oversized pearl head, compact lavender thorax, tapered honey abdomen.
+    sphere(bee, pearl, [-0.53, 0.015, 0.2], [0.49, 0.47, 0.43], 48);
+    sphere(bee, amethyst, [0.12, -0.015, 0.015], [0.42, 0.39, 0.36], 48);
+    sphere(bee, honey, [0.84, -0.005, -0.015], [0.7, 0.37, 0.34], 48);
 
-    // Two curved plum bands wrap the abdomen, making the bee identity legible.
-    const stripeMaterial = new THREE.MeshStandardMaterial({ color: 0x6b526b, roughness: 0.4, metalness: 0.05 });
-    const stripeA = new THREE.Mesh(new THREE.TorusGeometry(0.365, 0.052, 12, 64), stripeMaterial);
+    const stripeMaterial = new THREE.MeshStandardMaterial({ color: 0x705b70, roughness: 0.48, metalness: 0.01 });
+    const stripeA = new THREE.Mesh(new THREE.TorusGeometry(0.34, 0.045, 12, 64), stripeMaterial);
     stripeA.rotation.y = Math.PI / 2;
-    stripeA.scale.set(1, 1, 0.93);
-    stripeA.position.set(0.64, -0.015, -0.005);
+    stripeA.position.set(0.64, -0.005, -0.005);
     bee.add(stripeA);
-    const stripeB = new THREE.Mesh(new THREE.TorusGeometry(0.31, 0.047, 12, 64), stripeMaterial);
+    const stripeB = new THREE.Mesh(new THREE.TorusGeometry(0.285, 0.042, 12, 64), stripeMaterial);
     stripeB.rotation.y = Math.PI / 2;
-    stripeB.scale.set(1, 1, 0.92);
-    stripeB.position.set(1.02, -0.012, -0.005);
+    stripeB.position.set(1.0, -0.005, -0.005);
     bee.add(stripeB);
-
-    // Small tapered stinger at the end of the abdomen.
-    const stinger = new THREE.Mesh(new THREE.ConeGeometry(0.13, 0.34, 24), gold);
+    const stinger = new THREE.Mesh(new THREE.ConeGeometry(0.105, 0.27, 24), honey);
     stinger.rotation.z = -Math.PI / 2;
-    stinger.position.set(1.55, -0.015, 0);
+    stinger.position.set(1.48, -0.005, 0);
     bee.add(stinger);
 
-    // Expressive face oriented toward the viewer.
-    sphere(bee, eyeMaterial, [-0.61, 0.095, 0.535], [0.066, 0.095, 0.035], 24);
-    sphere(bee, eyeMaterial, [-0.34, 0.095, 0.535], [0.066, 0.095, 0.035], 24);
-    sphere(bee, highlightMaterial, [-0.63, 0.13, 0.566], [0.021, 0.027, 0.012], 16);
-    sphere(bee, highlightMaterial, [-0.36, 0.13, 0.566], [0.021, 0.027, 0.012], 16);
-    sphere(bee, cheekMaterial, [-0.69, -0.105, 0.49], [0.075, 0.035, 0.018], 20);
-    sphere(bee, cheekMaterial, [-0.22, -0.105, 0.49], [0.075, 0.035, 0.018], 20);
-    const smileCurve = new THREE.QuadraticBezierCurve3(
-      new THREE.Vector3(-0.58, -0.14, 0.555),
-      new THREE.Vector3(-0.475, -0.235, 0.57),
-      new THREE.Vector3(-0.36, -0.14, 0.555)
-    );
-    bee.add(new THREE.Mesh(new THREE.TubeGeometry(smileCurve, 18, 0.014, 8, false), deepPlum));
+    // Friendly face: rounded eyes, tiny catchlights, warm cheeks and a small smile.
+    sphere(bee, eyeMaterial, [-0.68, 0.105, 0.59], [0.064, 0.088, 0.034], 24);
+    sphere(bee, eyeMaterial, [-0.39, 0.105, 0.59], [0.064, 0.088, 0.034], 24);
+    sphere(bee, highlightMaterial, [-0.70, 0.14, 0.621], [0.021, 0.026, 0.012], 16);
+    sphere(bee, highlightMaterial, [-0.41, 0.14, 0.621], [0.021, 0.026, 0.012], 16);
+    sphere(bee, cheekMaterial, [-0.76, -0.105, 0.535], [0.075, 0.038, 0.018], 20);
+    sphere(bee, cheekMaterial, [-0.30, -0.105, 0.535], [0.075, 0.038, 0.018], 20);
+    tube(bee, [[-0.62, -0.145, 0.59], [-0.535, -0.205, 0.61], [-0.45, -0.145, 0.59]], deepPlum, 0.012);
 
-    // Antennae: two fine curved stems with soft rounded tips.
+    // Curved antennae with rounded tips.
     for (const side of [-1, 1]) {
-      const curve = new THREE.QuadraticBezierCurve3(
-        new THREE.Vector3(-0.58 + side * 0.12, 0.34, 0.2),
-        new THREE.Vector3(-0.7 + side * 0.23, 0.72, 0.18),
-        new THREE.Vector3(-0.78 + side * 0.3, 0.76, 0.18)
-      );
-      bee.add(new THREE.Mesh(new THREE.TubeGeometry(curve, 18, 0.018, 8, false), gold));
-      sphere(bee, gold, [-0.78 + side * 0.3, 0.76, 0.18], [0.045, 0.045, 0.045], 16);
+      const x = -0.54 + side * 0.14;
+      tube(bee, [[x, 0.39, 0.2], [x + side * 0.05, 0.62, 0.19], [x + side * 0.16, 0.76, 0.18]], honey, 0.016);
+      sphere(bee, honey, [x + side * 0.16, 0.76, 0.18], [0.04, 0.04, 0.04], 16);
     }
 
-    // Four translucent wings in two articulated pairs.
-    const wingGeometry = new THREE.SphereGeometry(1, 32, 20);
+    // Two paired, translucent wings with delicate vein lines.
+    const wingGeometry = new THREE.SphereGeometry(1, 36, 24);
     const wings = [];
     for (const side of [-1, 1]) {
       const pivot = new THREE.Group();
-      pivot.position.set(0.08, 0.29, side * 0.17);
+      pivot.position.set(0.04, 0.29, side * 0.16);
       bee.add(pivot);
       const wing = new THREE.Mesh(wingGeometry, wingMaterial);
-      wing.position.set(0.16, 0.38, side * 0.045);
-      wing.scale.set(0.23, 0.53, 0.055);
-      wing.rotation.z = side * -0.28;
+      wing.position.set(0.13, 0.39, side * 0.045);
+      wing.scale.set(0.205, 0.49, 0.035);
+      wing.rotation.z = side * -0.25;
       pivot.add(wing);
       const rearWing = new THREE.Mesh(wingGeometry, wingMaterial);
-      rearWing.position.set(0.43, 0.26, side * 0.025);
-      rearWing.scale.set(0.17, 0.37, 0.045);
-      rearWing.rotation.z = side * 0.22;
+      rearWing.position.set(0.39, 0.25, side * 0.025);
+      rearWing.scale.set(0.15, 0.34, 0.03);
+      rearWing.rotation.z = side * 0.2;
       pivot.add(rearWing);
+      tube(pivot, [[0.13, 0.08, side * 0.085], [0.15, 0.38, side * 0.085], [0.12, 0.73, side * 0.085]], veinMaterial, 0.006);
+      tube(pivot, [[0.15, 0.38, side * 0.085], [0.27, 0.52, side * 0.085], [0.31, 0.64, side * 0.085]], veinMaterial, 0.005);
       wings.push({ pivot, side });
     }
 
-    // Six delicate legs, three pairs, tucked below the thorax and abdomen.
-    for (const x of [-0.02, 0.3, 0.62]) {
+    // Six fine legs, visible beneath the thorax and abdomen.
+    for (const x of [-0.02, 0.28, 0.58]) {
       for (const side of [-1, 1]) {
-        const curve = new THREE.QuadraticBezierCurve3(
-          new THREE.Vector3(x, -0.28, side * 0.13),
-          new THREE.Vector3(x + 0.08, -0.5, side * 0.22),
-          new THREE.Vector3(x + 0.2, -0.58, side * 0.25)
-        );
-        bee.add(new THREE.Mesh(new THREE.TubeGeometry(curve, 12, 0.018, 7, false), deepPlum));
+        tube(bee, [[x, -0.28, side * 0.13], [x + 0.07, -0.46, side * 0.2], [x + 0.19, -0.57, side * 0.24]], deepPlum, 0.014);
       }
     }
 
-    // Restrained pearl aura, not a replacement for the bee silhouette.
     const aura = new THREE.Mesh(
-      new THREE.SphereGeometry(1.62, 32, 24),
-      new THREE.MeshBasicMaterial({ color: 0xc9a7fa, transparent: true, opacity: 0.055, depthWrite: false })
+      new THREE.SphereGeometry(1.58, 32, 24),
+      new THREE.MeshBasicMaterial({ color: 0xc9a7fa, transparent: true, opacity: 0.045, depthWrite: false })
     );
     aura.scale.set(1.25, 0.9, 0.55);
     stage.add(aura);
@@ -187,16 +171,10 @@ export default function BiiThreeDArtwork({ state = "idle", fallback, reducedMoti
     const disposeScene = () => {
       scene.traverse((object) => {
         if (object.geometry) object.geometry.dispose();
-        if (object.material) {
-          const materials = Array.isArray(object.material) ? object.material : [object.material];
-          materials.forEach((material) => material.dispose());
-        }
+        if (object.material) (Array.isArray(object.material) ? object.material : [object.material]).forEach((material) => material.dispose());
       });
     };
-    const stopLoop = () => {
-      if (raf) window.cancelAnimationFrame(raf);
-      raf = 0;
-    };
+    const stopLoop = () => { if (raf) window.cancelAnimationFrame(raf); raf = 0; };
     const draw = (advance = false) => {
       if (disposed || contextLost) return;
       const currentState = stateRef.current;
@@ -208,11 +186,11 @@ export default function BiiThreeDArtwork({ state = "idle", fallback, reducedMoti
       bee.position.x = pose.x;
       const flap = Math.sin(frame * Math.max(1, pose.wingSpeed)) * pose.wingAmplitude;
       wings.forEach(({ pivot, side }) => {
-        pivot.rotation.z = side * (-0.24 + flap);
-        pivot.rotation.x = side * flap * 0.18;
+        pivot.rotation.z = side * (-0.2 + flap);
+        pivot.rotation.x = side * flap * 0.16;
       });
-      bee.rotation.y += Math.sin(frame * 0.4) * 0.012;
-      aura.material.opacity = currentState === "success" ? 0.085 : currentState === "recovery" ? 0.035 : 0.055;
+      bee.rotation.y += Math.sin(frame * 0.4) * 0.01;
+      aura.material.opacity = currentState === "success" ? 0.075 : currentState === "recovery" ? 0.03 : 0.045;
       renderer.render(scene, camera);
     };
     const animate = () => {
@@ -222,9 +200,7 @@ export default function BiiThreeDArtwork({ state = "idle", fallback, reducedMoti
       raf = window.requestAnimationFrame(animate);
     };
     const startLoop = () => {
-      if (!raf && canAnimateBiiRenderer({ disposed, contextLost, reducedMotion: reducedMotionRef.current, documentHidden: document.hidden, visible })) {
-        raf = window.requestAnimationFrame(animate);
-      }
+      if (!raf && canAnimateBiiRenderer({ disposed, contextLost, reducedMotion: reducedMotionRef.current, documentHidden: document.hidden, visible })) raf = window.requestAnimationFrame(animate);
     };
     const handleContextLost = (event) => {
       event.preventDefault();
@@ -237,7 +213,6 @@ export default function BiiThreeDArtwork({ state = "idle", fallback, reducedMoti
       renderer.dispose();
     };
     renderer.domElement.addEventListener("webglcontextlost", handleContextLost, false);
-
     const resize = () => {
       if (contextLost || disposed) return;
       const width = Math.max(1, host.clientWidth);
@@ -256,16 +231,9 @@ export default function BiiThreeDArtwork({ state = "idle", fallback, reducedMoti
       if (visible) { draw(false); startLoop(); } else stopLoop();
     });
     intersectionObserver?.observe(host);
-    const handleVisibilityChange = () => {
-      if (document.hidden) stopLoop();
-      else { draw(false); startLoop(); }
-    };
+    const handleVisibilityChange = () => { if (document.hidden) stopLoop(); else { draw(false); startLoop(); } };
     document.addEventListener("visibilitychange", handleVisibilityChange);
-    const refresh = () => {
-      draw(false);
-      if (reducedMotionRef.current) stopLoop();
-      else startLoop();
-    };
+    const refresh = () => { draw(false); if (reducedMotionRef.current) stopLoop(); else startLoop(); };
     drawRef.current = refresh;
     refresh();
 
@@ -285,7 +253,6 @@ export default function BiiThreeDArtwork({ state = "idle", fallback, reducedMoti
   }, []);
 
   useEffect(() => { drawRef.current?.(); }, [state, reducedMotion]);
-
   if (webglFailed) return fallback || null;
   return <div ref={hostRef} className={styles.threeArtwork} role="img" aria-label="Bii, Aahana's three-dimensional bee companion" />;
 }
