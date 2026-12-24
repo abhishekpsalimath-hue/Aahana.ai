@@ -112,11 +112,16 @@ export default function BiiThreeDArtwork({ state = "idle", fallback, reducedMoti
     sphere(bee, cheekMaterial, [-0.30, -0.105, 0.535], [0.075, 0.038, 0.018], 20);
     tube(bee, [[-0.62, -0.145, 0.59], [-0.535, -0.205, 0.61], [-0.45, -0.145, 0.59]], deepPlum, 0.012);
 
-    // Curved antennae with rounded tips.
+    // Curved antennae sit on small pivots so their idle movement feels organic.
+    const antennae = [];
     for (const side of [-1, 1]) {
       const x = -0.54 + side * 0.14;
-      tube(bee, [[x, 0.39, 0.2], [x + side * 0.05, 0.62, 0.19], [x + side * 0.16, 0.76, 0.18]], honey, 0.016);
-      sphere(bee, honey, [x + side * 0.16, 0.76, 0.18], [0.04, 0.04, 0.04], 16);
+      const pivot = new THREE.Group();
+      pivot.position.set(x, 0.39, 0.2);
+      bee.add(pivot);
+      tube(pivot, [[0, 0, 0], [side * 0.05, 0.23, -0.01], [side * 0.16, 0.37, -0.02]], honey, 0.016);
+      sphere(pivot, honey, [side * 0.16, 0.37, -0.02], [0.04, 0.04, 0.04], 16);
+      antennae.push({ pivot, side });
     }
 
     // Two paired, translucent wings with delicate vein lines.
@@ -194,6 +199,9 @@ export default function BiiThreeDArtwork({ state = "idle", fallback, reducedMoti
       wings.forEach(({ pivot, side }) => {
         pivot.rotation.z = side * (-0.2 + flap);
         pivot.rotation.x = side * flap * 0.16;
+      });
+      antennae.forEach(({ pivot, side }) => {
+        pivot.rotation.z = side * pose.antennaSway;
       });
       bee.rotation.y += Math.sin(frame * 0.4) * 0.01;
       aura.material.opacity = currentState === "success" ? 0.075 : currentState === "recovery" ? 0.03 : 0.045;
