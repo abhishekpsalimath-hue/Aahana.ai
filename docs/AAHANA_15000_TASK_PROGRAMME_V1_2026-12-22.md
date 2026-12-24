@@ -1441,3 +1441,14 @@ Existing Universe worker-resilience assignment refinement; no new programme assi
 | Production status | Not released. |
 | Blocker | Exact-head CI/build, fresh matching preview, independent review and authenticated desktop/Android acceptance outstanding. Founder tutor likeness and speech provider are not authorized here for new spend or credential changes. |
 | Next action | Verify exact-head Actions and production build; then obtain fresh matching preview, independent review and authenticated desktop/Android acceptance. Keep incomplete speech/curriculum/progress features explicitly unavailable. |
+
+
+## Append-only SM15-00003 exact-head preview verification — 24 Dec 2026
+
+This is a verification update to the existing Lingua assignment; no new Stable ID is created.
+
+- PR #843: `feat/student-aahana-lingua-initial-20261224`, exact head `0ab9387e9854b639d8c98ca3b75d22ee0d8d0e15`.
+- Exact-head GitHub Actions: interactive experience lab, creative generation and private image upscale workflows all completed SUCCESS. The interactive workflow includes `npm ci` and `npm run build`.
+- Exact-SHA Vercel deployment `dpl_ERNwBiJcyw2fvNDEyU7NnHucQBna` is **READY**; Git metadata matches the exact head above. Preview URL: https://aahana-ai-git-feat-stud-258ae0-abhishekpsalimath-8291s-projects.vercel.app.
+- PR remains draft/open and has no submitted independent review. Authenticated desktop and Android acceptance have not been performed. Production is not released.
+- This supersedes the earlier “preview is building” status in the SM15-00003 record only. It does not change the 27 unique grounded assignment count or imply full Lingua curriculum, speech, founder tutor likeness, progress sync, payment or certificates are live.
