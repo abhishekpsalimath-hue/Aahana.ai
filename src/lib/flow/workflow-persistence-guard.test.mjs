@@ -12,8 +12,10 @@ test("approval and persisted dry-run actions require the exact saved workflow sn
   assert.match(source, /disabled=\{busy\|\|!savedWorkflowIsCurrent\} onClick=\{\(\)=>persistDryRun/);
 });
 
-test("saving a new workflow revision invalidates the previous dry-run retry key", () => {
-  assert.match(source, /setSavedWorkflowFingerprint\(JSON\.stringify\(\{id:data\.workflow\.workflow_key,name:data\.workflow\.name,steps:data\.workflow\.definition\.steps\|\|\[\]\}\)\);pendingRunKey\.current=null/);
+test("saving a new workflow revision refreshes saved choices and invalidates the previous dry-run retry key", () => {
+  assert.match(source, /setSavedWorkflowFingerprint\(JSON\.stringify\(\{id:data\.workflow\.workflow_key,name:data\.workflow\.name,steps:data\.workflow\.definition\.steps\|\|\[\]\}\)\)/);
+  assert.match(source, /setSavedWorkflows\(current=>\[data\.workflow,/);
+  assert.match(source, /setSavedWorkflows\(current=>\[data\.workflow,.*?pendingRunKey\.current=null/);
 });
 
 test("Flow restores and displays persisted approvals and dry-run history", () => {
@@ -47,4 +49,32 @@ test("Flow and Shield mutation endpoints bound JSON bodies before parsing", asyn
     assert.match(route, /if \(!parsedBody\.ok\)/, routePath);
     assert.doesNotMatch(route, /request\.json\(\)/, routePath);
   }
+});
+
+test("Flow workspace exposes review-request submission but no client-side approval or rejection controls", () => {
+  assert.match(source, /onClick=\{\(\)=>submitApproval\("submitted"\)\}/);
+  assert.doesNotMatch(source, /submitApproval\("approved"\)/);
+  assert.doesNotMatch(source, /submitApproval\("rejected"\)/);
+});
+
+test("Flow restores any saved account workflow and validates its saved definition before selection", async () => {
+  assert.match(source, /const workflows=Array\.isArray\(data\.workflows\)\?data\.workflows:\[\]/);
+  assert.match(source, /workflows\.find\(x=>x\.workflow_key==="enquiries"\)\|\|workflows\[0\]/);
+  assert.match(source, /function restoreSavedWorkflow\(id\)/);
+  assert.match(source, /const validation=validateWorkflow\(candidate\)/);
+  assert.match(source, /savedWorkflows\.map\(item=>/);
+  assert.match(source, /setSavedWorkflowRevision\(saved\.revision\)/);
+  assert.match(source, /setSavedWorkflows\(current=>\[data\.workflow,/);
+  const route = await readFile(new URL("../../app/api/flow/workflows/route.js", import.meta.url), "utf8");
+  assert.match(route, /\.eq\("user_id", user\.id\)/);
+  assert.match(route, /\.limit\(100\)/);
+});
+
+
+test("Flow exposes a visible keyboard focus indicator on every primary interactive surface", async () => {
+  const css = await readFile(new URL("../../app/flow/flow.module.css", import.meta.url), "utf8");
+  for (const selector of [".prompt button:focus-visible", ".card:focus-visible", ".cardOn:focus-visible", ".builderActions button:focus-visible", ".addStep button:focus-visible", ".canvas footer button:focus-visible", ".draft button:focus-visible"]) {
+    assert.ok(css.includes(selector), `Missing keyboard focus rule: ${selector}`);
+  }
+  assert.match(css, /outline:2px solid #bca0ec;outline-offset:3px/);
 });
