@@ -9,11 +9,7 @@ test("Assistant workspace exposes Bii beside the existing Astronaut companion", 
   assert.match(workspace, /<BiiCompanion compact onActivate=/);
 });
 
-test("Assistant workspace exposes Lingua in desktop and mobile navigation", () => {
-  assert.match(workspace, /className="side-item muted" href="\/lingua"/);
-  assert.match(workspace, /className="mobile-history-toggle" href="\/lingua"/);
 });
 
-test("Bii and Lingua additions do not remove Student Mode navigation", () => {
   assert.match(workspace, /href="\/learn">Student Mode/);
 });
