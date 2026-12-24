@@ -124,26 +124,36 @@ export default function BiiThreeDArtwork({ state = "idle", fallback, reducedMoti
       antennae.push({ pivot, side });
     }
 
-    // Two paired, translucent wings with delicate vein lines.
+    // Front and rear wings articulate independently; the rear pair trails softly.
     const wingGeometry = new THREE.SphereGeometry(1, 36, 24);
     const wings = [];
     for (const side of [-1, 1]) {
-      const pivot = new THREE.Group();
-      pivot.position.set(0.04, 0.29, side * 0.16);
-      bee.add(pivot);
-      const wing = new THREE.Mesh(wingGeometry, wingMaterial);
-      wing.position.set(0.13, 0.39, side * 0.045);
-      wing.scale.set(0.205, 0.49, 0.035);
-      wing.rotation.z = side * -0.25;
-      pivot.add(wing);
+      const root = new THREE.Group();
+      root.position.set(0.04, 0.29, side * 0.16);
+      bee.add(root);
+
+      const forePivot = new THREE.Group();
+      forePivot.position.set(0.04, 0.08, 0);
+      root.add(forePivot);
+      const foreWing = new THREE.Mesh(wingGeometry, wingMaterial);
+      foreWing.position.set(0.09, 0.31, side * 0.045);
+      foreWing.scale.set(0.205, 0.49, 0.035);
+      foreWing.rotation.z = side * -0.25;
+      forePivot.add(foreWing);
+      tube(forePivot, [[0.09, 0, side * 0.085], [0.11, 0.30, side * 0.085], [0.08, 0.65, side * 0.085]], veinMaterial, 0.006);
+      tube(forePivot, [[0.11, 0.30, side * 0.085], [0.23, 0.44, side * 0.085], [0.27, 0.56, side * 0.085]], veinMaterial, 0.005);
+
+      const rearPivot = new THREE.Group();
+      rearPivot.position.set(0.28, 0.04, side * 0.025);
+      root.add(rearPivot);
       const rearWing = new THREE.Mesh(wingGeometry, wingMaterial);
-      rearWing.position.set(0.39, 0.25, side * 0.025);
+      rearWing.position.set(0.07, 0.16, 0);
       rearWing.scale.set(0.15, 0.34, 0.03);
       rearWing.rotation.z = side * 0.2;
-      pivot.add(rearWing);
-      tube(pivot, [[0.13, 0.08, side * 0.085], [0.15, 0.38, side * 0.085], [0.12, 0.73, side * 0.085]], veinMaterial, 0.006);
-      tube(pivot, [[0.15, 0.38, side * 0.085], [0.27, 0.52, side * 0.085], [0.31, 0.64, side * 0.085]], veinMaterial, 0.005);
-      wings.push({ pivot, side });
+      rearPivot.add(rearWing);
+      tube(rearPivot, [[0.07, 0, 0], [0.08, 0.17, 0], [0.06, 0.39, 0]], veinMaterial, 0.005);
+
+      wings.push({ forePivot, rearPivot, side });
     }
 
     // Six fine legs, visible beneath the thorax and abdomen.
@@ -196,9 +206,12 @@ export default function BiiThreeDArtwork({ state = "idle", fallback, reducedMoti
       const blink = blinkPhase > 4.55 && blinkPhase < 4.78 ? Math.max(0.08, Math.abs(blinkPhase - 4.665) / 0.115) : 1;
       leftEye.scale.y = 0.088 * blink;
       rightEye.scale.y = 0.088 * blink;
-      wings.forEach(({ pivot, side }) => {
-        pivot.rotation.z = side * (-0.2 + flap);
-        pivot.rotation.x = side * flap * 0.16;
+      wings.forEach(({ forePivot, rearPivot, side }) => {
+        const rearFlap = Math.sin(frame * Math.max(1, pose.wingSpeed) - 0.42) * pose.wingAmplitude * 0.72;
+        forePivot.rotation.z = side * (-0.2 + flap);
+        forePivot.rotation.x = side * flap * 0.16;
+        rearPivot.rotation.z = side * (0.12 + rearFlap);
+        rearPivot.rotation.x = -side * rearFlap * 0.11;
       });
       antennae.forEach(({ pivot, side }) => {
         pivot.rotation.z = side * pose.antennaSway;
