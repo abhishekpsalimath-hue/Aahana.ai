@@ -174,7 +174,18 @@ export default function UniverseScene() {
     const starGeometry = new THREE.BufferGeometry();
     starGeometry.setAttribute("position", new THREE.Float32BufferAttribute(starPositions, 3));
     starGeometry.setAttribute("color", new THREE.Float32BufferAttribute(starColors, 3));
-    const stars = new THREE.Points(starGeometry, new THREE.PointsMaterial({ size: lowPower ? 0.045 : 0.052, vertexColors: true, transparent: true, opacity: 0.78, sizeAttenuation: true, depthWrite: false, blending: THREE.AdditiveBlending }));
+    starGeometry.setAttribute("starSize", new THREE.Float32BufferAttribute(new Float32Array(starCount).fill(1), 1));
+    const starMaterial = new THREE.PointsMaterial({ size: lowPower ? 0.045 : 0.052, vertexColors: true, transparent: true, opacity: 0.78, sizeAttenuation: true, depthWrite: false, blending: THREE.AdditiveBlending });
+    // PointsMaterial normally applies one uniform size to every point. Consume
+    // the catalogue's deterministic per-star size attribute in its vertex shader.
+    starMaterial.onBeforeCompile = (shader) => {
+      shader.vertexShader = shader.vertexShader.replace(
+        "#include <common>",
+        "#include <common>\nattribute float starSize;"
+      );
+      shader.vertexShader = shader.vertexShader.replace(/gl_PointSize = size;/g, "gl_PointSize = size * starSize;");
+    };
+    const stars = new THREE.Points(starGeometry, starMaterial);
     scene.add(stars);
     // The canonical catalogue contains one million deterministic full-sphere
     // stars. Render density is selected independently for device capability;
@@ -191,6 +202,7 @@ export default function UniverseScene() {
           if (!active || !contextAvailable) return;
           starGeometry.setAttribute("position", new THREE.BufferAttribute(catalog.positions, 3));
           starGeometry.setAttribute("color", new THREE.BufferAttribute(catalog.colors, 3));
+          starGeometry.setAttribute("starSize", new THREE.BufferAttribute(catalog.sizes, 1));
           stars.scale.setScalar(48);
           starGeometry.setDrawRange(0, getUniverseStarRenderCount({
             target: catalog.target,
