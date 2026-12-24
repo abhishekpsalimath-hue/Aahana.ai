@@ -1587,3 +1587,19 @@ All three fresh exact-head PR #854 workflows passed on `5fe945d1dabc6c506b5637a4
 | Conflict key | `src/lib/build/venture-adapter-catalog.*` |
 | Branch / PR / commit | `feat/bii-venture-adapter-catalog-20261224` / [PR #864](https://github.com/abhishekpsalimath-hue/Aahana.ai/pull/864) / `1201205ddd91ca8fdd076fcdd13d642c41f4fba7` |
 | Status | Catalog and seven regression tests implemented in a draft PR. Exact-head GitHub CI, independent security review and venture integration/acceptance remain pending. All adapters remain disabled; no external venture systems or production data are connected. |
+
+
+## CI15-00012 — Bii five-agent specialist role contracts
+
+| Field | Evidence |
+|---|---|
+| Stable ID | `CI15-00012` |
+| Programme/category | Core Intelligence / agent role architecture and Bii workstream |
+| Owner | Aahana Core Intelligence / Bii |
+| Priority | P1 |
+| Source / requirement | Founder issue [#827](https://github.com/abhishekpsalimath-hue/Aahana.ai/issues/827) requires exactly five total Aahana agents, with two complementary Bii specialists as agents four and five, while preserving one Bii product identity. |
+| Measurable acceptance criteria | (1) Define exactly two distinct Bii specialist roles for slots four and five. (2) Separate Bii character/3D/interaction/animation/accessibility ownership from voice/listening/conversation/tool/task coordination ownership. (3) Tie both roles to one Bii product identity. (4) Default to read-only; require owner approval for writes; do not grant autonomous execution or production-release authority. (5) Add tests for exact role count/slots, disjoint responsibilities, immutable contracts and fail-closed unknown role lookup. (6) Reconcile the existing three Aahana agents against their actual live registry before declaring exactly five registered agents. (7) Exact-head CI, independent review, preview and authenticated desktop/Android acceptance remain release gates. |
+| Dependencies | Issue #827; existing Bii component/lifecycle work in PR #854; live inventory of the existing three Aahana agents |
+| Conflict key | `src/lib/build/bii-specialist-role-contract.mjs + src/lib/build/bii-specialist-role-contract.test.mjs` |
+| Branch / PR / commit | `feat/bii-five-agent-specialist-contract-20261224` / [PR #867](https://github.com/abhishekpsalimath-hue/Aahana.ai/pull/867) / exact head `8d6ab46430bc8e36d3fc7dc6cf6db38d4e1e50b1` |
+| Status | Role contracts and regression tests implemented in draft PR #867. Four exact-head GitHub workflows are in progress. This defines the two roles but does not provision agents or prove the five-agent registry complete. Existing three-agent reconciliation, independent review, preview/device acceptance and production release remain outstanding. Autonomous execution remains disabled. |
