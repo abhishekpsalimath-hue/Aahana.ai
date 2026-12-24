@@ -27,6 +27,8 @@ test("Lingua presents all eight agreed starter learning areas", () => {
 test("language lookup rejects unknown and malformed codes", () => {
   assert.equal(getLinguaLanguage("kn")?.name, "Kannada");
   assert.equal(isLinguaLanguageCode("ar"), true);
+  assert.equal(LINGUA_LANGUAGES.find(({ code }) => code === "ar")?.direction, "rtl");
+  assert.ok(LINGUA_LANGUAGES.filter(({ code }) => code !== "ar").every(({ direction }) => direction !== "rtl"));
   assert.equal(getLinguaLanguage("xx"), null);
   assert.equal(isLinguaLanguageCode(""), false);
   assert.equal(isLinguaLanguageCode(null), false);
