@@ -104,8 +104,8 @@ export default function BiiThreeDArtwork({ state = "idle", fallback, reducedMoti
     bee.add(stinger);
 
     // Friendly face: rounded eyes, tiny catchlights, warm cheeks and a small smile.
-    sphere(bee, eyeMaterial, [-0.68, 0.105, 0.59], [0.064, 0.088, 0.034], 24);
-    sphere(bee, eyeMaterial, [-0.39, 0.105, 0.59], [0.064, 0.088, 0.034], 24);
+    const leftEye = sphere(bee, eyeMaterial, [-0.68, 0.105, 0.59], [0.064, 0.088, 0.034], 24);
+    const rightEye = sphere(bee, eyeMaterial, [-0.39, 0.105, 0.59], [0.064, 0.088, 0.034], 24);
     sphere(bee, highlightMaterial, [-0.70, 0.14, 0.621], [0.021, 0.026, 0.012], 16);
     sphere(bee, highlightMaterial, [-0.41, 0.14, 0.621], [0.021, 0.026, 0.012], 16);
     sphere(bee, cheekMaterial, [-0.76, -0.105, 0.535], [0.075, 0.038, 0.018], 20);
@@ -187,6 +187,10 @@ export default function BiiThreeDArtwork({ state = "idle", fallback, reducedMoti
       bee.rotation.set(pose.rotationX * 0.35, pose.rotationY, pose.rotationZ);
       bee.position.x = pose.x;
       const flap = Math.sin(frame * Math.max(1, pose.wingSpeed)) * pose.wingAmplitude;
+      const blinkPhase = frame % 4.8;
+      const blink = blinkPhase > 4.55 && blinkPhase < 4.78 ? Math.max(0.08, Math.abs(blinkPhase - 4.665) / 0.115) : 1;
+      leftEye.scale.y = 0.088 * blink;
+      rightEye.scale.y = 0.088 * blink;
       wings.forEach(({ pivot, side }) => {
         pivot.rotation.z = side * (-0.2 + flap);
         pivot.rotation.x = side * flap * 0.16;
