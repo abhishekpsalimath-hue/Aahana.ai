@@ -75,10 +75,10 @@ test("Flow restores any saved account workflow and validates its saved definitio
 
 test("Flow exposes a visible keyboard focus indicator on every primary interactive surface", async () => {
   const css = await readFile(new URL("../../app/flow/flow.module.css", import.meta.url), "utf8");
-  for (const selector of [".prompt button:focus-visible", ".card:focus-visible", ".cardOn:focus-visible", ".builderActions button:focus-visible", ".addStep button:focus-visible", ".canvas footer button:focus-visible", ".draft button:focus-visible"]) {
+  for (const selector of [".prompt button:focus-visible", ".prompt input:focus-visible", ".card:focus-visible", ".cardOn:focus-visible", ".builderActions button:focus-visible", ".builderActions select:focus-visible", ".addStep button:focus-visible", ".addStep input:focus-visible", ".addStep select:focus-visible", ".canvas footer button:focus-visible", ".draft button:focus-visible"]) {
     assert.ok(css.includes(selector), `Missing keyboard focus rule: ${selector}`);
   }
-  assert.match(css, /outline:2px solid #bca0ec;outline-offset:3px/);
+  assert.match(css, /outline:2px solid #bca0ec;outline-offset:3px/);\n  assert.match(css, /:focus-visible[^}]*outline:2px solid #bca0ec;outline-offset:2px/);
 });
 
 
