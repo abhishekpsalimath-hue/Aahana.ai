@@ -50,6 +50,10 @@ export function createUniverseStarCatalogWorker({
       } else if (message.type === "error") {
         cleanup();
         onError(new Error("The Universe star catalogue could not be prepared."));
+      } else {
+        // Unknown or empty protocol messages must not leave the renderer waiting forever.
+        cleanup();
+        onError(new Error("The Universe star catalogue worker returned an unsupported response."));
       }
     };
     worker.onerror = () => {
