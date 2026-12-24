@@ -1452,3 +1452,35 @@ This is a verification update to the existing Lingua assignment; no new Stable I
 - Exact-SHA Vercel deployment `dpl_ERNwBiJcyw2fvNDEyU7NnHucQBna` is **READY**; Git metadata matches the exact head above. Preview URL: https://aahana-ai-git-feat-stud-258ae0-abhishekpsalimath-8291s-projects.vercel.app.
 - PR remains draft/open and has no submitted independent review. Authenticated desktop and Android acceptance have not been performed. Production is not released.
 - This supersedes the earlier “preview is building” status in the SM15-00003 record only. It does not change the 27 unique grounded assignment count or imply full Lingua curriculum, speech, founder tutor likeness, progress sync, payment or certificates are live.
+
+
+## Other Experience & Visual Engineering — Bii 3D companion workspace integration
+
+| Field | Evidence |
+|---|---|
+| Stable ID | `EV15-00753` |
+| Programme/category | Other Experience & Visual Engineering / Bii visual presence and Assistant workspace integration |
+| Owner | Aahana Experience engineering |
+| Priority | P1 |
+| Grounding evidence | Founder-approved issue [#827](https://github.com/abhishekpsalimath-hue/Aahana.ai/issues/827) requires Bii to remain one recognisable bee companion and separates the Bii experience specialist from the Bii intelligence specialist. Draft PR [#841](https://github.com/abhishekpsalimath-hue/Aahana.ai/pull/841) adds the 3D bee companion to the main Assistant workspace, with companion state, rendering lifecycle, responsive styling and motion tests. This is distinct from EV15-00751 Universe route reachability and EV15-00752 composer ergonomics. |
+| Measurable acceptance criteria | (1) Mount Bii as one bee companion in the Assistant workspace; preserve head, striped abdomen, wings, antennae, expressive face and six legs. (2) Do not replace Bii with an orb, sculpture, humanoid or second assistant. (3) Preserve the Astronaut as a separate character. (4) Bii visual state follows actual UI/task events and does not claim autonomous execution. (5) Three.js/WebGL fallback, visibility lifecycle, reduced-motion and context-loss behavior remain bounded and tested. (6) Desktop and Android layouts do not obscure the composer or conversation controls. (7) No Student Mode changes, worker activation, provider credential changes or production side effects. (8) Exact-head full test/build, fresh matching preview, independent review and authenticated desktop/Android acceptance pass before release. |
+| Dependencies | Bii companion state/rendering contracts; Assistant workspace integration |
+| Path conflict key | `src/app/assistant-workspace.jsx + src/components/bii/**`; coordinate with PR #843 because it also changes the Assistant workspace navigation file. |
+| Status | CI-tested — exact-head checks passed; preview/device/review acceptance pending |
+| Branch / PR / commit | `feat/bii-visual-presence-mainline` / [PR #841](https://github.com/abhishekpsalimath-hue/Aahana.ai/pull/841) / exact head `b7e13f859aed8c5e9b8de4b1a0772a5269ed44e1`. |
+| Exact-head CI/build | On exact head `b7e13f859aed8c5e9b8de4b1a0772a5269ed44e1`: interactive experience lab workflow [51588539690](https://github.com/abhishekpsalimath-hue/Aahana.ai/actions/runs/51588539690), creative generation workflow [51588539667](https://github.com/abhishekpsalimath-hue/Aahana.ai/actions/runs/51588539667), and private image upscale workflow [51588539665](https://github.com/abhishekpsalimath-hue/Aahana.ai/actions/runs/51588539665) all completed SUCCESS. |
+| Preview evidence | PR Vercel deployment comment reports deployment `4foiNWjHF7UvABYt3fvLCHhtXmcQ` CANCELED. Exact-head READY preview is not evidenced. |
+| Browser/device evidence | Authenticated desktop and Android acceptance not supplied. |
+| Production status | Not released; PR remains draft and unmerged. |
+| Blocker / next action | Coordinate the shared `assistant-workspace.jsx` change with PR #843; rebase and rerun exact-head checks after integration. Obtain fresh preview, independent review and authenticated desktop/Android acceptance. Keep autonomous Bii worker disabled. |
+
+
+## Canonical allocation count update — EV15-00753 — 24 December 2026
+
+This append-only update supersedes the earlier 27-record aggregate in Section 1 and prior checkpoint comments. Historical checkpoint text remains unchanged.
+
+- Recounted explicit Stable ID assignment rows: **28 unique grounded assignments / 15,000**.
+- Student Mode: **3 / 4,500**; Core Intelligence: **7 / 5,250**; Flow: **2 / 1,500**; Shield: **9 / 2,250**; P1 UI & Universe: **4 / 750**; other Experience & Visual Engineering: **3 / 750**.
+- Not yet grounded/instantiated: **14,972 / 15,000**.
+- `EV15-00753` is grounded by issue #827 and PR #841. It is counted as grounded and CI-tested only; it is not counted as preview-verified, device-verified or production-released.
+- No reserved IDs, queue placeholders, old programme IDs, duplicate outcomes or inferred completion stages are included.
