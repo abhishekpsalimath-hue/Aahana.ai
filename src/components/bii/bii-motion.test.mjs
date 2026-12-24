@@ -59,6 +59,16 @@ test("reduced-motion and resting poses are static and keep the intended resting 
   assert.equal(getBiiMotionFrame("rest", 2).eyeScaleY, 0.025);
 });
 
+test("antennae sway gently during motion and remain still for reduced motion and rest", async () => {
+  const { getBiiMotionFrame } = await import("./bii-motion.mjs");
+  const idle = getBiiMotionFrame("idle", 1.2);
+  const later = getBiiMotionFrame("idle", 2.1);
+  assert.notEqual(idle.antennaSway, later.antennaSway);
+  assert.ok(Math.abs(idle.antennaSway) <= 0.028);
+  assert.equal(getBiiMotionFrame("idle", 1.2, { reducedMotion: true }).antennaSway, 0);
+  assert.equal(getBiiMotionFrame("rest", 1.2).antennaSway, 0);
+});
+
 test("3D motion frames stay finite and bounded for invalid timestamps and all states", async () => {
   const { getBiiMotionFrame } = await import("./bii-motion.mjs");
   for (const state of BII_STATES) {
