@@ -1452,3 +1452,13 @@ This is a verification update to the existing Lingua assignment; no new Stable I
 - Exact-SHA Vercel deployment `dpl_ERNwBiJcyw2fvNDEyU7NnHucQBna` is **READY**; Git metadata matches the exact head above. Preview URL: https://aahana-ai-git-feat-stud-258ae0-abhishekpsalimath-8291s-projects.vercel.app.
 - PR remains draft/open and has no submitted independent review. Authenticated desktop and Android acceptance have not been performed. Production is not released.
 - This supersedes the earlier “preview is building” status in the SM15-00003 record only. It does not change the 27 unique grounded assignment count or imply full Lingua curriculum, speech, founder tutor likeness, progress sync, payment or certificates are live.
+
+
+## Append-only FL15-00001 client review-only UI verification — 24 Dec 2026
+
+This is a supplemental verification update to the existing approval-request boundary assignment; no new Stable ID is created.
+
+- [PR #840](https://github.com/abhishekpsalimath-hue/Aahana.ai/pull/840) refines the Flow workspace so the client review-request handler takes no caller-controlled decision, fixes the decision to `submitted`, removes client approve/reject controls, restores saved workflows only after validation, and adds keyboard-visible focus styles.
+- Exact-head commit `7d5f0c4241d03c20bff37ad85d8d7853dd7c0307`: Flow and Shield quality gate run [51590778724](https://github.com/abhishekpsalimath-hue/Aahana.ai/actions/runs/51590778724) completed SUCCESS. The PostgreSQL 16 regression, locked dependency installation, complete test suite and production build all passed.
+- Matching Vercel preview deployment `dpl_GSgjF58M4LaW8Vz4qS7QWQ9nEFeQ` remains QUEUED for this exact SHA; no current-head READY preview is claimed.
+- PR #840 remains draft/open with no independent review. Authenticated desktop/Android acceptance and production release remain outstanding. Flow remains review-request-only/dry-run; no connector execution was enabled.
