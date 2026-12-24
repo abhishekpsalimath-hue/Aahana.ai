@@ -30,7 +30,7 @@ test("3D front and rear wings use independent pivots with a restrained phase lag
   assert.match(artwork, /const forePivot = new THREE\.Group\(\)/);
   assert.match(artwork, /const rearPivot = new THREE\.Group\(\)/);
   assert.match(artwork, /frame \* Math\.max\(1, pose\.wingSpeed\) - 0\.42/);
-  assert.match(artwork, /rearFlap\) \* 0\.11/);
+  assert.match(artwork, /rearPivot\.rotation\.x = -side \* rearFlap \* 0\.11/);
 });
 
 test("SVG fallback mirrors the four-wing silhouette and blink cadence of the 3D bee", () => {
