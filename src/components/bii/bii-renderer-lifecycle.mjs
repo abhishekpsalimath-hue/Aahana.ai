@@ -1,3 +1,6 @@
+export const BII_RENDER_FPS = 30;
+export const BII_RENDER_FRAME_INTERVAL_MS = 1000 / BII_RENDER_FPS;
+
 export function canAnimateBiiRenderer({
   disposed = false,
   contextLost = false,
@@ -6,4 +9,12 @@ export function canAnimateBiiRenderer({
   visible = true,
 } = {}) {
   return !disposed && !contextLost && !reducedMotion && !documentHidden && visible;
+}
+
+/** Keep the persistent companion light on mobile by capping actual renders at 30fps. */
+export function shouldRenderBiiFrame(now, lastFrameAt, intervalMs = BII_RENDER_FRAME_INTERVAL_MS) {
+  if (!Number.isFinite(now) || !Number.isFinite(intervalMs) || intervalMs <= 0) return false;
+  if (lastFrameAt === null || lastFrameAt === undefined) return true;
+  if (!Number.isFinite(lastFrameAt)) return true;
+  return now - lastFrameAt >= intervalMs;
 }
