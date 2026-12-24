@@ -217,6 +217,7 @@ export default function BiiThreeDArtwork({ state = "idle", fallback, reducedMoti
       stopLoop();
       lastFrameAt = null;
       drawRef.current = null;
+      disposeScene();
       setWebglFailed(true);
       renderer.domElement.remove();
       renderer.dispose();
