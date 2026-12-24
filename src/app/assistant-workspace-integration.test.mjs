@@ -10,6 +10,6 @@ test("Assistant workspace exposes Bii beside the existing Astronaut companion", 
 });
 
 test("Bii integration preserves Student Mode navigation", () => {
-  assert.match(workspace, /href="\\/learn">Student Mode/);
-  assert.doesNotMatch(workspace, /href="\\/lingua"/);
+  assert.ok(workspace.includes('href="/learn">Student Mode'));
+  assert.ok(!workspace.includes('href="/lingua"'));
 });
