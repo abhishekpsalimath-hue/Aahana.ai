@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { createClient } from "@/lib/supabase/server";
 import { readBoundedJsonRequest } from "@/lib/http/bounded-json-request.mjs";
 import { validateWorkflow } from "@/lib/flow/workflow-model.mjs";
+import { filterValidSavedWorkflows } from "@/lib/flow/saved-workflow-read.mjs";
 
 export async function GET() {
   const supabase = await createClient();
@@ -11,7 +12,8 @@ export async function GET() {
     .select("id, workflow_key, name, definition, status, revision, created_at, updated_at")
     .eq("user_id", user.id).order("updated_at", { ascending: false }).limit(100);
   if (error) return NextResponse.json({ error: "Could not load saved workflows." }, { status: 500 });
-  return NextResponse.json({ workflows: data || [] });
+  const safeRows = filterValidSavedWorkflows(data || []);
+  return NextResponse.json(safeRows);
 }
 
 export async function POST(request) {
