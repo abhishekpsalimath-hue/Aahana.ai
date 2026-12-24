@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import styles from "./universe-lab.module.css";
 import ProjectWorkspace from "./project-workspace";
+import { buildUniverseAssistantHref } from "@/lib/universe/assistant-handoff.mjs";
 
 const worlds = [
   { id: "galaxies", name: "Galaxies", note: "Vast island universes, each holding billions of stars.", fact: "The Milky Way is a barred spiral galaxy, one among an enormous cosmic population.", guide: "Trace the spiral arms outward and notice how gravity gathers stars into vast structures.", experiment: "If you could watch a galaxy for a million years, what evidence would tell you its stars are orbiting a shared centre?", color: "#c7a7ff" },
@@ -132,11 +133,9 @@ export default function UniverseLab() {
   const [creationFormat, setCreationFormat] = useState("visual");
   const [creationDirection, setCreationDirection] = useState("");
   const [creationStatus, setCreationStatus] = useState("");
-  const [creationPreview, setCreationPreview] = useState("");
   const [comparisonId, setComparisonId] = useState("stars");
   const [comparisonQuestion, setComparisonQuestion] = useState("How are these two cosmic ideas connected, and where do they differ?");
   const [comparisonStatus, setComparisonStatus] = useState("");
-  const [comparisonPreview, setComparisonPreview] = useState("");
   const [projectTitle, setProjectTitle] = useState("A journey through the hidden architecture of the universe");
   const [projectSubjects, setProjectSubjects] = useState(["galaxies", "stars", "dark-matter"]);
   const [projectFormat, setProjectFormat] = useState("learning");
@@ -159,16 +158,17 @@ export default function UniverseLab() {
   const rayControlY = 22 + gravityBend * 1.4;
   const active = worlds.find((world) => world.id === selected) || worlds[0];
   const choose = (id) => { setSelected(id); setJourneyStarted(true); setExperimentOpen(false); setCompanionQuestion(""); setCompanionStatus(""); };
-  const copyCompanionPrompt = async () => {
+  const openAssistantWithPrompt = (value, setStatus) => {
+    const href = buildUniverseAssistantHref(value);
+    if (!href) { setStatus("This request is empty or too long. Shorten it and try again."); return; }
+    // Navigation only: the user reviews the prepared prompt and explicitly presses Send in Assistant.
+    window.location.assign(href);
+  };
+  const copyCompanionPrompt = () => {
     const question = companionQuestion.trim();
     if (!question) return;
     const prompt = `Aahana, guide me deeper into ${active.name}. Context: ${active.fact} Your field note: ${active.guide} My question: ${question} Please explain clearly, build from first principles, and suggest one small way to explore this idea further.`;
-    try {
-      await navigator.clipboard.writeText(prompt);
-      setCompanionStatus("Question copied. Paste it into Aahana's assistant to continue.");
-    } catch {
-      setCompanionStatus("Clipboard access is unavailable here. Select and copy the question manually.");
-    }
+    openAssistantWithPrompt(prompt, setCompanionStatus);
   };
   const copyCreationBrief = async () => {
     const formats = {
@@ -185,14 +185,7 @@ export default function UniverseLab() {
       Creative brief: ${formats[creationFormat]}
       Additional direction: ${direction || "Choose a compelling direction suitable for a curious general audience."}
       Keep established science distinct from speculation. Make the result engaging, specific and useful.`;
-    try {
-      await navigator.clipboard.writeText(prompt);
-      setCreationPreview("");
-      setCreationStatus("Brief copied. Paste it into Aahana to continue with this creation.");
-    } catch {
-      setCreationPreview(prompt);
-      setCreationStatus("Clipboard unavailable. Your prepared brief is shown below for manual copying.");
-    }
+    openAssistantWithPrompt(prompt, setCreationStatus);
   };
   const comparisonWorld = worlds.find((world) => world.id === comparisonId && world.id !== selected)
     || worlds[(worlds.findIndex((world) => world.id === selected) + 1) % worlds.length];
@@ -214,14 +207,7 @@ export default function UniverseLab() {
       My comparison question: ${question}
 
       Build a clear synthesis: identify the underlying physical principles, meaningful similarities, important differences, and how the two ideas influence or relate to one another. Give one grounded analogy, flag where the analogy breaks down, distinguish established evidence from open questions, and finish with one experiment or observation that could deepen understanding. Do not invent a causal connection where none is established.`;
-    try {
-      await navigator.clipboard.writeText(prompt);
-      setComparisonPreview("");
-      setComparisonStatus("Comparison brief copied. Paste it into Aahana to explore the connection.");
-    } catch {
-      setComparisonPreview(prompt);
-      setComparisonStatus("Clipboard unavailable. Your comparison brief is shown below for manual copying.");
-    }
+    openAssistantWithPrompt(prompt, setComparisonStatus);
   };
   const toggleProjectSubject = (id) => {
     if (projectSubjects.includes(id)) {
@@ -403,7 +389,6 @@ Connect the selected subjects through defensible scientific relationships. Do no
           <textarea value={creationDirection} maxLength={320} rows={2} onChange={(event) => { setCreationDirection(event.target.value); setCreationStatus(""); }} placeholder={`e.g. Show how ${active.name.toLowerCase()} shape the structure of the universe...`} />
         </label>
         <div className={styles.creationActions}><span role="status" aria-live="polite">{creationStatus}</span><button type="button" onClick={copyCreationBrief}>Prepare creation brief ↗</button></div>
-        {creationPreview && <label className={styles.creationField}>Your prepared brief<textarea readOnly value={creationPreview} rows={7} onFocus={(event) => event.target.select()} /></label>}
         <p className={styles.gravityCaution}>This prepares a context-rich brief only. It does not start image, video or research generation, call a provider, or alter an existing conversation.</p>
       </section>
 
@@ -415,7 +400,7 @@ Connect the selected subjects through defensible scientific relationships. Do no
         <div className={styles.comparisonPair}>
           <div className={styles.comparisonWorld}><span>WORLD A · CURRENT</span><strong>{active.name}</strong></div>
           <label className={styles.comparisonWorld}>WORLD B · COMPARE WITH
-            <select value={comparisonWorld.id} onChange={(event) => { setComparisonId(event.target.value); setComparisonStatus(""); setComparisonPreview(""); }}>
+            <select value={comparisonWorld.id} onChange={(event) => { setComparisonId(event.target.value); setComparisonStatus("");  }}>
               {worlds.filter((world) => world.id !== selected).map((world) => <option key={world.id} value={world.id}>{world.name}</option>)}
             </select>
           </label>
@@ -425,10 +410,9 @@ Connect the selected subjects through defensible scientific relationships. Do no
           <p><strong>{comparisonWorld.name}</strong>{comparisonWorld.fact}</p>
         </div>
         <label className={styles.creationField}>What would you like to understand?
-          <textarea value={comparisonQuestion} maxLength={280} rows={2} onChange={(event) => { setComparisonQuestion(event.target.value); setComparisonStatus(""); setComparisonPreview(""); }} />
+          <textarea value={comparisonQuestion} maxLength={280} rows={2} onChange={(event) => { setComparisonQuestion(event.target.value); setComparisonStatus("");  }} />
         </label>
         <div className={styles.creationActions}><span role="status" aria-live="polite">{comparisonStatus}</span><button type="button" onClick={copyComparisonBrief} disabled={!comparisonQuestion.trim()}>Prepare comparison ↗</button></div>
-        {comparisonPreview && <label className={styles.creationField}>Your prepared comparison brief<textarea readOnly value={comparisonPreview} rows={9} onFocus={(event) => event.target.select()} /></label>}
         <p className={styles.gravityCaution}>A guided synthesis prompt only. It does not claim a connection exists, perform research, send a message or change a conversation.</p>
       </section>
 

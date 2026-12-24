@@ -15,6 +15,7 @@ import { getSourceFileMimeType, isSupportedSourceFile } from "@/lib/build/source
 import { isImageGenerationRequest, isImageEditRequest, isVideoGenerationRequest } from "@/lib/creative/creative-intent.mjs";
 import { getGeneratedImageFileMetadata } from "@/lib/creative/image-generation.mjs";
 import { getUniverseObjectInfo } from "@/lib/universe/object-info.mjs";
+import { readUniverseAssistantPrompt } from "@/lib/universe/assistant-handoff.mjs";
 import { readFileAsDataUrl } from "@/lib/creative/file-data-url.mjs";
 
 const modes = [
@@ -234,6 +235,16 @@ export default function Home({ userEmail = "", aiEnabled = false }) {
     window.addEventListener("aahana-universe-selection", onUniverseSelection);
     return () => window.removeEventListener("aahana-universe-selection", onUniverseSelection);
   }, []);
+  useEffect(() => {
+    const handoffPrompt = readUniverseAssistantPrompt(window.location.search);
+    if (!handoffPrompt) return;
+    setPrompt(handoffPrompt);
+    // Consume the one-time handoff without auto-sending or retaining it in the address bar.
+    const cleanUrl = window.location.pathname + window.location.hash;
+    window.history.replaceState(window.history.state, "", cleanUrl);
+    window.requestAnimationFrame(() => document.getElementById("prompt")?.focus());
+  }, []);
+
   useEffect(() => {
     const updateScrollIntent = () => {
       const root = document.documentElement;
@@ -1508,6 +1519,7 @@ export default function Home({ userEmail = "", aiEnabled = false }) {
         <a className="side-item muted" href="/flow">↗ <span>Flow</span></a>
         <a className="side-item muted" href="/shield">◇ <span>Shield</span></a>
         <a className="side-item muted" href="/agent">◎ <span>Agent</span></a>
+        <a className="side-item muted" href="/universe-lab" aria-label="Explore the Universe">✧ <span>Universe</span></a>
         <button className={historyOpen ? "side-item active history-toggle" : "side-item muted history-toggle"} type="button" onClick={toggleHistory}>◷ <span>History</span></button>
         {historyOpen && (
           <div className="history-list">
@@ -1620,7 +1632,7 @@ export default function Home({ userEmail = "", aiEnabled = false }) {
       <section className="main-panel">
         <header className="topbar">
           <div className="breadcrumb">Workspace <span>/</span> {selectedProjectId ? (projects.find((item) => item.id === selectedProjectId)?.name || "Project") : "Assistant"}</div>
-          <div className="top-actions"><a className="mobile-history-toggle" href="/learn">Student Mode</a><button className="mobile-history-toggle" type="button" onClick={toggleProjects}>Projects</button><button className="mobile-history-toggle" type="button" onClick={toggleHistory}>History</button><button className="mobile-history-toggle" type="button" onClick={toggleFiles}>Files</button><button className="mobile-history-toggle" type="button" onClick={toggleMemoryPanel}>Memory</button><a className="mobile-history-toggle" href="/flow">Flow</a><a className="mobile-history-toggle" href="/shield">Shield</a><a className="mobile-history-toggle" href="/agent">Agent</a><span>Private workspace</span></div>
+          <div className="top-actions"><a className="mobile-history-toggle" href="/learn">Student Mode</a><button className="mobile-history-toggle" type="button" onClick={toggleProjects}>Projects</button><button className="mobile-history-toggle" type="button" onClick={toggleHistory}>History</button><button className="mobile-history-toggle" type="button" onClick={toggleFiles}>Files</button><button className="mobile-history-toggle" type="button" onClick={toggleMemoryPanel}>Memory</button><a className="mobile-history-toggle" href="/flow">Flow</a><a className="mobile-history-toggle" href="/shield">Shield</a><a className="mobile-history-toggle" href="/agent">Agent</a><a className="mobile-history-toggle" href="/universe-lab" aria-label="Explore the Universe">Universe</a><span>Private workspace</span></div>
         </header>
         {projectsOpen && (
           <div className="mobile-project-panel">
