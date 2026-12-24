@@ -1535,3 +1535,114 @@ For SM15-00003 / PR #843, exact head `08a9f8bc15c717f0a10e5d59ae0eba0168601adb`:
 - PR #843 was found closed but unmerged and has been reopened as a draft. No independent review submissions are recorded.
 - Authenticated desktop and Android acceptance remain outstanding. No production release.
 - This is evidence for existing assignment SM15-00003; no new Stable ID or task-count increase.
+
+
+## CI15-00009 — Bii truthful assistant activity-state integration
+
+| Field | Evidence |
+|---|---|
+| Stable ID | `CI15-00009` |
+| Programme/category | Core Intelligence / agent interaction and truthful lifecycle feedback |
+| Owner | Aahana Core Intelligence / Bii workstream |
+| Priority | P1 interaction integrity |
+| Source / requirement | Founder issue [#827](https://github.com/abhishekpsalimath-hue/Aahana.ai/issues/827). The Bii companion's visual mount previously omitted its host lifecycle state, leaving it idle during actual listening, chat response, media generation and build execution. This is separate from the 3D bee visual work and from provisioning specialist workers. |
+| Measurable acceptance criteria | (1) Bind visible state only to existing host signals: listening → listening; chat busy → thinking; image/video generation or image upscaling → creating; build busy → executing; otherwise idle. (2) No fabricated researching, success or autonomous-worker state. (3) Regression test asserts the exact mapping. (4) Preserve Bii as a bee, Astronaut companion and Student Mode navigation. (5) Preserve reduced-motion and renderer lifecycle safeguards. (6) Exact-head interactive experience, creative generation and private image-upscale workflows and production build pass. (7) Fresh preview, independent review and authenticated desktop/Android acceptance remain separate gates. (8) No autonomous worker activation, external actions, credentials, database/Auth/RLS/grant/schema changes or production side effects. |
+| Dependencies | Existing Assistant lifecycle signals and Bii state contract |
+| Conflict key | `src/app/assistant-workspace.jsx + src/app/assistant-workspace-integration.test.mjs + src/components/bii/**` |
+| Branch / PR / commit | `feat/bii-live-state-boundary-validated-20261224` / [PR #854](https://github.com/abhishekpsalimath-hue/Aahana.ai/pull/854) / exact head `5fe945d1dabc6c506b5637a4926e12a64c29b2bb` |
+| Status | Implemented in draft PR #854. All three fresh exact-head workflows passed: interactive experience lab (run `51593339875`, full Node test suite and production build), creative generation (`51593339876`), private image upscale (`51593339937`). Independent review, fresh exact-SHA preview, authenticated desktop/Android acceptance and production release remain outstanding. No autonomous worker activation. |
+
+## CI15-00009 verification checkpoint — 24 December 2026
+
+All three fresh exact-head PR #854 workflows passed on `5fe945d1dabc6c506b5637a4926e12a64c29b2bb`: interactive experience lab `51593339875` SUCCESS; creative generation `51593339876` SUCCESS; private image upscale `51593339937` SUCCESS. This records implementation and CI evidence only; review, preview, device acceptance and production release remain separate gates.
+
+
+## CI15-00010 — Cross-venture Bii tenant and capability isolation contract
+
+| Field | Evidence |
+|---|---|
+| Stable ID | `CI15-00010` |
+| Programme/category | Core Intelligence / shared agent platform and multi-venture boundaries |
+| Owner | Aahana Core Intelligence with SAARTH platform architecture coordination |
+| Priority | P1 security architecture prerequisite |
+| Source / requirement | Founder issue [#859](https://github.com/abhishekpsalimath-hue/Aahana.ai/issues/859) requires one Bii identity across Aahana AI, BUTTI, BANDI, SavorA and SAARTH, with venture adapters, explicit tenant/workspace context and cross-venture access denied by default. Existing Aahana queue architecture in `docs/architecture/aahana-production-agent-queue-integration.md` is owner-scoped but does not define a cross-venture tenant contract; current worker APIs and queue RPCs are Aahana-specific. This task is a design-and-test-contract prerequisite, not permission to wire external venture systems or activate workers. |
+| Measurable acceptance criteria | (1) Define a typed venture/workspace context with immutable venture ID, workspace/tenant ID, owner identity, actor/agent identity and request correlation ID; derive trusted identity server-side, never from untrusted request body fields. (2) Define shared Bii identity/core versus venture adapter/capability-pack boundaries without creating separate user-facing Bii identities. (3) Specify default-deny data and tool access; every tool invocation must be authorized against venture, tenant, actor, capability and action scope. (4) Define cross-venture access as a separate explicit owner-approved operation with bounded fields, purpose, expiry and audit record; ordinary task context cannot switch tenant. (5) Add table-driven negative tests for missing context, forged venture/tenant IDs, owner mismatch, capability escalation, cross-tenant reads/writes, replayed approval and stale authorization; all deny by default. (6) Add positive tests for same-tenant allowed read-only capability and explicitly approved narrow cross-venture access using synthetic fixtures only. (7) Document migration/adapter compatibility with the existing owner-scoped queue; no production schema/RLS/Auth/grant changes in this task. (8) Exact-head tests and production build pass; independent security review and per-venture preview/device acceptance remain separate gates. |
+| Dependencies | Issue #859 venture inventory; existing owner-scoped task queue and server-derived session identity |
+| Conflict key | `docs/architecture/** + src/lib/build/** + src/app/api/agent/**` |
+| Branch / PR / commit | `ledger/ci15-00009-bii-live-state-rebased-20261224` / [PR #858](https://github.com/abhishekpsalimath-hue/Aahana.ai/pull/858) / append-only ledger update follows |
+| Status | Implemented as an isolated pure policy and 12 regression tests in draft [PR #862](https://github.com/abhishekpsalimath-hue/Aahana.ai/pull/862), exact head `87515962c0dbe7bcdec4b52fddafa9743a1cfa5e`; local exact-source Node test run: 13 passed / 0 failed. The policy is not wired into production routes or external ventures. GitHub exact-head CI, independent security review and integration/device acceptance remain pending. No credentials, cross-venture data access or worker activation. |
+
+
+## CI15-00011 — Shared Bii five-venture adapter catalog
+
+| Field | Evidence |
+|---|---|
+| Stable ID | `CI15-00011` |
+| Programme/category | Core Intelligence / cross-venture Bii platform |
+| Owner | Core Intelligence — shared agent platform |
+| Priority | P1 |
+| Source / requirement | Founder requirement [issue #859](https://github.com/abhishekpsalimath-hue/Aahana.ai/issues/859) defines one bee identity across Aahana AI, BUTTI, BANDI, SavorA and SAARTH Technologies, with one shared core and venture-specific adapters/capability packs. |
+| Measurable acceptance criteria | (1) Represent exactly the five named venture surfaces with stable unique IDs. (2) Keep one shared Bii identity and bee character; do not fork identities. (3) Declare product-surface capability metadata per venture without treating metadata as authorization. (4) All adapters and execution flags default disabled. (5) Reject unknown venture IDs and unlisted capabilities. (6) Freeze adapter records, capability lists and the catalog against consumer mutation. (7) Add table-driven tests covering all five surfaces, identity consistency, disabled state, unknown IDs/capabilities and immutability. (8) Exact-head CI, independent security review and each venture's preview/device acceptance remain separate release gates. |
+| Dependencies | CI15-00009 Bii lifecycle state; CI15-00010 venture/workspace isolation policy; issue #859 venture scope |
+| Conflict key | `src/lib/build/venture-adapter-catalog.*` |
+| Branch / PR / commit | `feat/bii-venture-adapter-catalog-20261224` / [PR #864](https://github.com/abhishekpsalimath-hue/Aahana.ai/pull/864) / `1201205ddd91ca8fdd076fcdd13d642c41f4fba7` |
+| Status | Catalog and seven regression tests implemented in a draft PR. Exact-head GitHub CI, independent security review and venture integration/acceptance remain pending. All adapters remain disabled; no external venture systems or production data are connected. |
+
+
+## CI15-00012 — Bii five-agent specialist role contracts
+
+| Field | Evidence |
+|---|---|
+| Stable ID | `CI15-00012` |
+| Programme/category | Core Intelligence / agent role architecture and Bii workstream |
+| Owner | Aahana Core Intelligence / Bii |
+| Priority | P1 |
+| Source / requirement | Founder issue [#827](https://github.com/abhishekpsalimath-hue/Aahana.ai/issues/827) requires exactly five total Aahana agents, with two complementary Bii specialists as agents four and five, while preserving one Bii product identity. |
+| Measurable acceptance criteria | (1) Define exactly two distinct Bii specialist roles for slots four and five. (2) Separate Bii character/3D/interaction/animation/accessibility ownership from voice/listening/conversation/tool/task coordination ownership. (3) Tie both roles to one Bii product identity. (4) Default to read-only; require owner approval for writes; do not grant autonomous execution or production-release authority. (5) Add tests for exact role count/slots, disjoint responsibilities, immutable contracts and fail-closed unknown role lookup. (6) Reconcile the existing three Aahana agents against their actual live registry before declaring exactly five registered agents. (7) Exact-head CI, independent review, preview and authenticated desktop/Android acceptance remain release gates. |
+| Dependencies | Issue #827; existing Bii component/lifecycle work in PR #854; live inventory of the existing three Aahana agents |
+| Conflict key | `src/lib/build/bii-specialist-role-contract.mjs + src/lib/build/bii-specialist-role-contract.test.mjs` |
+| Branch / PR / commit | `feat/bii-five-agent-specialist-contract-20261224` / [PR #867](https://github.com/abhishekpsalimath-hue/Aahana.ai/pull/867) / exact head `8d6ab46430bc8e36d3fc7dc6cf6db38d4e1e50b1` |
+| Status | Role contracts and regression tests implemented in draft PR #867. Four exact-head GitHub workflows are in progress. This defines the two roles but does not provision agents or prove the five-agent registry complete. Existing three-agent reconciliation, independent review, preview/device acceptance and production release remain outstanding. Autonomous execution remains disabled. |
+
+
+## CI15-00013 — Bii voice-output activity binding
+
+| Field | Evidence |
+|---|---|
+| Stable ID | `CI15-00013` |
+| Programme/category | Core Intelligence / Bii voice and assistant lifecycle |
+| Owner | Aahana Core Intelligence / Bii |
+| Priority | P1 experience correctness |
+| Source / requirement | The existing assistant already uses browser speech synthesis for spoken answers, but Bii's visible activity mapping did not include a speaking state. This left a real voice-output event visually indistinguishable from idle or other assistant work. |
+| Measurable acceptance criteria | (1) Add a dedicated `speaking` Bii state and user-facing label. (2) Permit only valid transitions into and out of speaking. (3) Derive the visible state from the real `speakingMessage` lifecycle value, not a timer or synthetic animation. (4) Preserve priority for microphone listening, then spoken response, build execution, creative generation, general assistant thinking and idle. (5) Add deterministic tests for state labels, valid transitions, priority and idle fallback. (6) Do not introduce audio capture, provider calls, persistence or execution side effects. (7) Exact-head CI, independent review, preview and authenticated desktop/Android acceptance remain required. |
+| Dependencies | Bii lifecycle integration PR #854; existing browser speech synthesis lifecycle in `src/app/assistant-workspace.jsx` |
+| Conflict key | `src/components/bii/bii-state.mjs + src/components/bii/bii-state-voice-activity.test.mjs + src/app/assistant-workspace.jsx` |
+| Branch / PR / commit | `feat/bii-voice-activity-state-20261224` / [PR #868](https://github.com/abhishekpsalimath-hue/Aahana.ai/pull/868) / exact head `69ea6579af48edf346015260fbe019abd620a522` |
+| Status | Implementation and focused regression tests are in a stacked draft PR. No exact-head workflow run was returned at the time of ledger update; Vercel combined status reports failure due to the account build-rate limit. Independent review, preview, authenticated device acceptance and production release remain outstanding. |
+
+
+
+## CI15-00013 verification supersession — 24 Dec 2026
+
+- The initial exact-head PR run [51608619683](https://github.com/abhishekpsalimath-hue/Aahana.ai/actions/runs/51608619683) exposed three expected integration regressions after introducing the new `speaking` state: the old assistant-workspace assertion still expected the inline state ternary, and the motion registry did not yet contain a speaking profile.
+- Corrected both regressions: added a low-intensity speech-pulse profile and 3D pose, updated the integration assertion to verify the pure activity mapper, and retained reduced-motion behavior.
+- Current exact-head commit `8462d9ce83e9acbd6ad9af5aad532a766a9f2296` passed the full interactive-experience workflow [51608906254](https://github.com/abhishekpsalimath-hue/Aahana.ai/actions/runs/51608906254): `npm test` reports 827 passed / 0 failed; Next.js production build compiled successfully and generated 32/32 static pages.
+- This is CI/build evidence only. Vercel combined status previously reported the account build-rate limit; no preview is claimed. Independent review and authenticated desktop/Android acceptance remain outstanding. No production release is claimed.
+- CI15-00013 remains a proposed assignment in draft PR #858. Canonical ledger remains 28 until PR #858 is independently reconciled, validated and merged.
+
+
+
+## CI15-00014 — Bii live-research activity binding
+
+| Field | Evidence |
+|---|---|
+| Stable ID | `CI15-00014` |
+| Programme/category | Core Intelligence / Bii research and assistant lifecycle |
+| Owner | Aahana Core Intelligence / Bii |
+| Priority | P1 experience correctness |
+| Source / requirement | The assistant's server-side `/api/chat` route uses the shared `shouldSearchWeb(prompt, image)` research-intent gate and performs live Tavily retrieval for eligible text requests. Bii previously displayed only generic thinking while these live-research requests were in flight, despite already having a `researching` state. |
+| Measurable acceptance criteria | (1) Derive the Bii research indicator from the same shared `shouldSearchWeb` predicate used by the server, not a separate heuristic. (2) Activate it only for the active AI chat request and clear it in all success, error and abort paths. (3) Keep image-attached requests out of research state, matching the server guard. (4) Preserve higher-priority listening, speaking, build and creative states. (5) Add deterministic tests for research state, transitions and precedence. (6) Do not claim that sources were retrieved merely because the research-intent request is active; server-side research remains fail-closed if retrieval fails. (7) Exact-head tests/build, independent review, preview and authenticated desktop/Android acceptance remain release gates. |
+| Dependencies | Bii lifecycle PR #854; voice-output activity PR #868; shared `src/lib/chat/research-intent.mjs` and `src/app/api/chat/route.js` |
+| Conflict key | `src/app/assistant-workspace.jsx + src/components/bii/bii-state.mjs + src/components/bii/bii-state-voice-activity.test.mjs` |
+| Branch / PR / commit | `feat/bii-live-research-activity-20261224` / [PR #869](https://github.com/abhishekpsalimath-hue/Aahana.ai/pull/869) / latest commit `d62eee20237d258293e685e416d75a7e49f6faed` |
+| Status | Implemented in draft PR #869 with focused regression tests. Exact-head interactive-experience workflow run [51616617553](https://github.com/abhishekpsalimath-hue/Aahana.ai/actions/runs/51616617553) completed with failure in the combined test/build step after dependencies installed; detailed annotations/log cause not exposed by the current connector response, so root cause remains unverified. Vercel deployment also failed; no preview or production release is claimed. Independent review and authenticated desktop/Android acceptance remain outstanding. |
