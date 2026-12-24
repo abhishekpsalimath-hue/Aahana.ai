@@ -11,13 +11,13 @@
 | Programme | Share | Target assignments | Grounded records instantiated in this file |
 |---|---:|---:|---:|
 | Student Mode | 30% | 4,500 | 3 |
-| Core Intelligence | 35% | 5,250 | 7 |
+| Core Intelligence | 35% | 5,250 | 8 |
 | Aahana Flow | 10% | 1,500 | 2 |
 | Aahana Shield | 15% | 2,250 | 9 |
 | Experience & Visual Engineering — total | 10% | 1,500 | 6 |
 | P1: UI & Universe Design (dedicated) | 5% of total | 750 | 4 |
 | Other Experience & Visual Engineering | 5% of total | 750 | 2 |
-| **Total** | **100%** | **15,000** | **27** |
+| **Total** | **100%** | **15,000** | **28** |
 
 Targets are exact allocation requirements, not assignment records. Do not use placeholders, ranges, reserved IDs, estimates or capacity rows to inflate the instantiated count.
 
@@ -1434,10 +1434,10 @@ Existing Universe worker-resilience assignment refinement; no new programme assi
 | Measurable acceptance criteria | (1) Add a separate Lingua entry without removing or renaming Solve, Create, Write, Build or Improve. (2) Dedicated route loads a responsive workspace using existing cosmic design tokens. (3) All 15 issue-approved languages are selectable. (4) Speaking, Lessons, Vocabulary, Grammar, Listening, Writing, Roleplay and Progress are clearly presented. (5) Incomplete speech, pronunciation, curriculum, tutor likeness, payment and certificate capabilities are explicitly labelled unavailable until implemented. (6) Any persistence uses existing authenticated/RLS-protected patterns; no new schema, grants, credentials or provider dependencies. (7) Existing Student Mode layouts, navigation, learning structure, prompts, routes and data boundaries remain unchanged. (8) Exact-head tests/build, fresh preview, independent review and authenticated desktop/Android acceptance are recorded before release. |
 | Dependencies | Existing workspace mode registry, authenticated session patterns and Student Mode route conventions |
 | Path conflict key | `src/app/lingua/** + src/lib/learning/lingua-catalog.* + src/app/assistant-workspace.jsx` (shared workspace navigation; coordinate before overlapping edits). |
-| Status | CI-tested — current exact-head workflows passed; current matching Vercel preview remains queued; independent review and authenticated device acceptance pending |
+| Status | Exact-head CI/build passed; exact-head Vercel preview READY; independent review and authenticated desktop/Android acceptance pending |
 | Branch / PR / commit | `feat/student-aahana-lingua-initial-20261224` / [PR #843](https://github.com/abhishekpsalimath-hue/Aahana.ai/pull/843) / current exact head `08a9f8bc15c717f0a10e5d59ae0eba0168601adb`. Prior head `0ab9387e9854b639d8c98ca3b75d22ee0d8d0e15` added the initial RTL direction test; subsequent head also validates direction metadata for all languages and removes duplicate metadata. |
 | Exact-head CI/build | Current head `08a9f8bc15c717f0a10e5d59ae0eba0168601adb`: interactive experience lab [51590782005](https://github.com/abhishekpsalimath-hue/Aahana.ai/actions/runs/51590782005), private image upscale [51590781960](https://github.com/abhishekpsalimath-hue/Aahana.ai/actions/runs/51590781960), and creative generation [51590782036](https://github.com/abhishekpsalimath-hue/Aahana.ai/actions/runs/51590782036) all SUCCESS on the exact SHA. Interactive workflow includes `npm ci` and `npm run build`. Previous-head Vercel build `dpl_ERNwBiJcyw2fvNDEyU7NnHucQBna` reported 813 passed / 0 failed and completed the optimized build; that is historical evidence only. |
-| Preview / device evidence | Current-head Vercel deployment `dpl_C45a1fPN1ezeuB4Gh6eqbtc99qDH` remains QUEUED for SHA `08a9f8bc15c717f0a10e5d59ae0eba0168601adb`; no READY current-head preview yet. Prior SHA `0ab9387e9854b639d8c98ca3b75d22ee0d8d0e15` had READY deployment `dpl_ERNwBiJcyw2fvNDEyU7NnHucQBna`. Authenticated desktop and Android acceptance not performed. |
+| Preview / device evidence | Exact-head Vercel deployment `dpl_C45a1fPN1ezeuB4Gh6eqbtc99qDH` is **READY** for SHA `08a9f8bc15c717f0a10e5d59ae0eba0168601adb`. Preview: https://aahana-w7qfkx80q-abhishekpsalimath-8291s-projects.vercel.app. Authenticated desktop and Android acceptance not performed. |
 | Production status | Not released. |
 | Blocker | Independent review and authenticated desktop/Android acceptance outstanding. Founder tutor likeness and speech provider are not authorized here for new spend or credential changes. |
 | Next action | Obtain independent review and authenticated desktop/Android acceptance on the READY preview. Keep incomplete speech/curriculum/progress features explicitly unavailable; production promotion remains a separate release decision. |
@@ -1451,7 +1451,7 @@ This is a verification update to the existing Lingua assignment; no new Stable I
 - Exact-head GitHub Actions: interactive experience lab, creative generation and private image upscale workflows all completed SUCCESS. The interactive workflow includes `npm ci` and `npm run build`.
 - Exact-SHA Vercel deployment `dpl_ERNwBiJcyw2fvNDEyU7NnHucQBna` is **READY**; Git metadata matches the exact head above. Preview URL: https://aahana-ai-git-feat-stud-258ae0-abhishekpsalimath-8291s-projects.vercel.app.
 - PR remains draft/open and has no submitted independent review. Authenticated desktop and Android acceptance have not been performed. Production is not released.
-- This supersedes the earlier “preview is building” status in the SM15-00003 record only. It does not change the 27 unique grounded assignment count or imply full Lingua curriculum, speech, founder tutor likeness, progress sync, payment or certificates are live.
+- This supersedes earlier preview-pending status for SM15-00003 only. It does not imply full Lingua curriculum, speech, founder tutor likeness, progress sync, payment or certificates are live.
 
 
 ## Append-only FL15-00001 client review-only UI verification — 24 Dec 2026
@@ -1493,3 +1493,25 @@ Recounting the actual `| Stable ID |` records in this file now yields **28 uniqu
 - Exact head remains `16d87621497b7c26d9299198d47963ac35115609` in PR #847.
 - Interactive experience lab workflow [51591372904](https://github.com/abhishekpsalimath-hue/Aahana.ai/actions/runs/51591372904) completed SUCCESS. Its locked-dependency install and “Run tests and production build” steps both completed SUCCESS.
 - Matching Vercel preview `dpl_58h517Ho4p2jL4kYELp9k2vMUhAR` is still QUEUED; do not claim READY or production-live. Independent review and authenticated acceptance remain pending.
+
+
+## Append-only programme recount and SM15-00003 current-head verification — 24 Dec 2026
+
+Fetched the live canonical ledger again and counted only rows explicitly marked `Stable ID`. The ledger contains **28 rows, 28 unique IDs, zero duplicate IDs**. No reserved ID ranges, placeholders, PR counts, tests or historical 500/1,500 programme records were counted.
+
+| Workstream | Grounded unique rows | Fixed target |
+|---|---:|---:|
+| Student Mode | 3 | 4,500 |
+| Core Intelligence | 8 | 5,250 |
+| Flow | 2 | 1,500 |
+| Shield | 9 | 2,250 |
+| P1 UI & Universe | 4 | 750 |
+| Other Experience | 2 | 750 |
+| **Total** | **28** | **15,000** |
+
+For SM15-00003 / PR #843, exact head `08a9f8bc15c717f0a10e5d59ae0eba0168601adb`:
+- Three exact-head GitHub workflows passed: interactive experience lab [51590782005](https://github.com/abhishekpsalimath-hue/Aahana.ai/actions/runs/51590782005), private image upscale [51590781960](https://github.com/abhishekpsalimath-hue/Aahana.ai/actions/runs/51590781960), creative generation [51590782036](https://github.com/abhishekpsalimath-hue/Aahana.ai/actions/runs/51590782036). Interactive workflow includes `npm ci` and `npm run build`.
+- Exact-head Vercel preview deployment `dpl_C45a1fPN1ezeuB4Gh6eqbtc99qDH` is **READY**, branch `feat/student-aahana-lingua-initial-20261224`, matching SHA above. Preview URL: https://aahana-w7qfkx80q-abhishekpsalimath-8291s-projects.vercel.app.
+- PR #843 remains draft/open; no independent review submission is recorded.
+- Authenticated desktop and Android acceptance remain unperformed. Production remains unreleased.
+- The prior 27-row count and preview-queued status are superseded by this recount and exact-head deployment lookup.
