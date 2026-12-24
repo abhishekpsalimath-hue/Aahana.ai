@@ -1507,6 +1507,7 @@ export default function Home({ userEmail = "", aiEnabled = false }) {
         <div className="side-label">WORKSPACE</div>
         <button className={selectedProjectId ? "side-item assistant-nav" : "side-item active assistant-nav"} type="button" onClick={() => selectProject(null)}>✳ <span>Assistant</span></button>
         <a className="side-item muted" href="/learn">✧ <span>Student Mode</span></a>
+        <a className="side-item muted" href="/lingua">文 <span>Aahana Lingua</span></a>
         <a className="side-item muted" href="/flow">↗ <span>Flow</span></a>
         <a className="side-item muted" href="/shield">◇ <span>Shield</span></a>
         <a className="side-item muted" href="/agent">◎ <span>Agent</span></a>
@@ -1622,7 +1623,7 @@ export default function Home({ userEmail = "", aiEnabled = false }) {
       <section className="main-panel">
         <header className="topbar">
           <div className="breadcrumb">Workspace <span>/</span> {selectedProjectId ? (projects.find((item) => item.id === selectedProjectId)?.name || "Project") : "Assistant"}</div>
-          <div className="top-actions"><a className="mobile-history-toggle" href="/learn">Student Mode</a><button className="mobile-history-toggle" type="button" onClick={toggleProjects}>Projects</button><button className="mobile-history-toggle" type="button" onClick={toggleHistory}>History</button><button className="mobile-history-toggle" type="button" onClick={toggleFiles}>Files</button><button className="mobile-history-toggle" type="button" onClick={toggleMemoryPanel}>Memory</button><a className="mobile-history-toggle" href="/flow">Flow</a><a className="mobile-history-toggle" href="/shield">Shield</a><a className="mobile-history-toggle" href="/agent">Agent</a><span>Private workspace</span></div>
+          <div className="top-actions"><a className="mobile-history-toggle" href="/learn">Student Mode</a><a className="mobile-history-toggle" href="/lingua">Lingua</a><button className="mobile-history-toggle" type="button" onClick={toggleProjects}>Projects</button><button className="mobile-history-toggle" type="button" onClick={toggleHistory}>History</button><button className="mobile-history-toggle" type="button" onClick={toggleFiles}>Files</button><button className="mobile-history-toggle" type="button" onClick={toggleMemoryPanel}>Memory</button><a className="mobile-history-toggle" href="/flow">Flow</a><a className="mobile-history-toggle" href="/shield">Shield</a><a className="mobile-history-toggle" href="/agent">Agent</a><span>Private workspace</span></div>
         </header>
         {projectsOpen && (
           <div className="mobile-project-panel">
