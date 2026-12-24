@@ -61,6 +61,22 @@ test("same-tenant draft writes require explicit verified owner approval", () => 
   }), { allowed: false, reason: "owner-approval-required" });
 });
 
+test("same-tenant draft write requires and accepts a matching verified owner approval", () => {
+  const result = authorizeVentureCapability({
+    context: context(), target: target(), capability: "assistant.create-draft",
+    actionScope: "draft-change",
+    verifiedApproval: {
+      verified: true, approverId: "owner-1", sourceVentureId: "aahana",
+      targetVentureId: "aahana", targetWorkspaceId: "workspace-a",
+      targetOwnerId: "owner-1", capability: "assistant.create-draft",
+      actionScope: "draft-change", purpose: "Create a draft requested by owner",
+      expiresAt: 2_000,
+    },
+    now: 1_000,
+  });
+  assert.deepEqual(result, { allowed: true, reason: "explicitly-approved-same-tenant-write" });
+});
+
 test("cross-venture access is denied by default", () => {
   assert.deepEqual(authorizeVentureCapability({
     context: context(), target: target({ ventureId: "butti", workspaceId: "workspace-b" }),
