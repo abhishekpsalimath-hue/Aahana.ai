@@ -1620,3 +1620,13 @@ All three fresh exact-head PR #854 workflows passed on `5fe945d1dabc6c506b5637a4
 | Branch / PR / commit | `feat/bii-voice-activity-state-20261224` / [PR #868](https://github.com/abhishekpsalimath-hue/Aahana.ai/pull/868) / exact head `69ea6579af48edf346015260fbe019abd620a522` |
 | Status | Implementation and focused regression tests are in a stacked draft PR. No exact-head workflow run was returned at the time of ledger update; Vercel combined status reports failure due to the account build-rate limit. Independent review, preview, authenticated device acceptance and production release remain outstanding. |
 
+
+
+## CI15-00013 verification supersession — 24 Dec 2026
+
+- The initial exact-head PR run [51608619683](https://github.com/abhishekpsalimath-hue/Aahana.ai/actions/runs/51608619683) exposed three expected integration regressions after introducing the new `speaking` state: the old assistant-workspace assertion still expected the inline state ternary, and the motion registry did not yet contain a speaking profile.
+- Corrected both regressions: added a low-intensity speech-pulse profile and 3D pose, updated the integration assertion to verify the pure activity mapper, and retained reduced-motion behavior.
+- Current exact-head commit `8462d9ce83e9acbd6ad9af5aad532a766a9f2296` passed the full interactive-experience workflow [51608906254](https://github.com/abhishekpsalimath-hue/Aahana.ai/actions/runs/51608906254): `npm test` reports 827 passed / 0 failed; Next.js production build compiled successfully and generated 32/32 static pages.
+- This is CI/build evidence only. Vercel combined status previously reported the account build-rate limit; no preview is claimed. Independent review and authenticated desktop/Android acceptance remain outstanding. No production release is claimed.
+- CI15-00013 remains a proposed assignment in draft PR #858. Canonical ledger remains 28 until PR #858 is independently reconciled, validated and merged.
+
