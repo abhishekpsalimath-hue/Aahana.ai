@@ -6,6 +6,8 @@ test("Lingua exposes the initial multilingual practice language set", () => {
   assert.equal(LINGUA_LANGUAGES.length, 15);
   assert.ok(isLinguaLanguage("kn-IN"));
   assert.ok(isLinguaLanguage("ja-JP"));
+  assert.ok(isLinguaLanguage("mr-IN"));
+  assert.ok(isLinguaLanguage("bn-IN"));
   assert.equal(isLinguaLanguage("xx-XX"), false);
 });
 
