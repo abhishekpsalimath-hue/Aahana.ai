@@ -1558,3 +1558,32 @@ For SM15-00003 / PR #843, exact head `08a9f8bc15c717f0a10e5d59ae0eba0168601adb`:
 - The parallel fallback PR #832 touches the same renderer path but is stacked on a stale/conflicted base. It must not be merged or treated as verification for #833. PR #834 is closed/superseded; its missing-fallback repair is present on current main at commit `4d151a6928996c0e45e8de5dfa68620523bc0871`, with the recorded 809-test/full-build pass. A combined fallback+worker integration is not yet proven on one current exact head.
 - The latest mainline LOD helper commit `d765ecb4d2ee2c7002520236b2ea928bf0d412af` adds `src/lib/universe/universe-star-lod.mjs`; repository code search returned no references to `getUniverseStarRenderCount` or `universe-star-lod`. This is an integration/test-gap lead for audit, not a new assignment or completion claim. Reconcile its caller, policy and test scope against EV15-00003 before assigning any additional ID.
 - No Student Mode changes, production release, provider spend, database/security policy changes or Bii worker activation occurred.
+
+
+## Append-only Shield and Universe verification refresh — 25 Dec 2026, 00:27 IST
+
+### SH15-00006 — trusted assistant-reply persistence boundary
+
+- Existing assignment only; no new Stable ID.
+- PR #823 remains open/draft, unmerged, exact head `8034e19ffc4c084b800cd22700bec2f5aea797a9`.
+- Fresh Actions lookup for that exact SHA: Flow and Shield quality gate `51590593698`, interactive experience lab `51590593662`, Gemini integration `51590593701`, and autonomous self-development `51590593645` all completed SUCCESS.
+- Fresh Vercel lookup and deployment detail: `dpl_59p3SzZxC9cysuvPwj9BvofVDzq6`, READY, Git SHA exactly matches the PR head. Preview: https://aahana-jirylhyyn-abhishekpsalimath-8291s-projects.vercel.app. Alias recorded by Vercel: `aahana-ai-git-fix-shiel-bc117d-abhishekpsalimath-8291s-projects.vercel.app`.
+- Independent review submissions: zero; review threads: zero. Authenticated desktop and Android acceptance: not supplied. Production release: not performed.
+- Migration-lineage discrepancy and explicit approval remain blockers. No production migration, schema, grants, RLS, Auth, data, credential, provider, billing or environment changes were made.
+- Next action: independent security review, authenticated desktop/Android request-path acceptance, and non-secret service-role readiness verification. Keep migration proposal-only.
+
+### EV15-00003 — million-star worker renderer and bounded fallback
+
+- Existing P1 Universe assignment only; no new Stable ID. Do not count PRs #832, #833, #848, #851, #853, #857 or #860 as separate assignments.
+- PR #853 is open/draft, unmerged, exact head `bd5d13f7c7991ec7f04959ffbcb44397a1eb7aee`. Changed paths are confined to the Universe renderer, worker client/worker, bounded catalog fallback, and star-budget transition/tests. This is the first observed current combined worker+fallback integration head in this audit.
+- Exact-head interactive experience lab workflow `51626509982` completed SUCCESS. This establishes that workflow result only; it does not prove device performance or full cross-workflow coverage.
+- Fresh Vercel lookup and deployment detail: `dpl_7HyWhu81wd5zCohuVmCfhNBF8zdD`, READY, Git SHA exactly matches PR #853 head. Preview: https://aahana-qcj585lb3-abhishekpsalimath-8291s-projects.vercel.app. Alias recorded by Vercel: `aahana-ai-git-fix-unive-36a295-abhishekpsalimath-8291s-projects.vercel.app`.
+- Independent review submissions: zero; review threads: zero. Authenticated desktop/Android acceptance and real-device frame-time, memory, allocation/GC and thermal measurements: not supplied. Production release: not performed.
+- This advances exact-head CI and preview evidence for the integrated fallback/worker candidate, but does not establish the one-million-star visual target as accepted or production-live.
+- Next action: independent code review; authenticated desktop and Android acceptance; measure million-star catalogue behaviour, LOD correctness, mobile budget transitions, worker failure/recovery and frame/memory budgets. Do not create another overlapping renderer branch.
+
+### Programme recount
+
+- Canonical ledger currently contains 28 unique Stable ID records: Student 3, Core 8, Flow 2, Shield 9, P1 Universe 4, Other Experience 2. This run added evidence to existing records only; count remains 28 / 15,000, with 14,972 not instantiated.
+- No placeholders, PR counts, CI runs, closed duplicates or reserved ranges counted as assignments.
+- Bii autonomous workers remain disabled. No production promotion or prohibited external/paid action occurred.
