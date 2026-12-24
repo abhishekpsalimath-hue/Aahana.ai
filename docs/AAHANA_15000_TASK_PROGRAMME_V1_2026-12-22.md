@@ -1603,3 +1603,20 @@ All three fresh exact-head PR #854 workflows passed on `5fe945d1dabc6c506b5637a4
 | Conflict key | `src/lib/build/bii-specialist-role-contract.mjs + src/lib/build/bii-specialist-role-contract.test.mjs` |
 | Branch / PR / commit | `feat/bii-five-agent-specialist-contract-20261224` / [PR #867](https://github.com/abhishekpsalimath-hue/Aahana.ai/pull/867) / exact head `8d6ab46430bc8e36d3fc7dc6cf6db38d4e1e50b1` |
 | Status | Role contracts and regression tests implemented in draft PR #867. Four exact-head GitHub workflows are in progress. This defines the two roles but does not provision agents or prove the five-agent registry complete. Existing three-agent reconciliation, independent review, preview/device acceptance and production release remain outstanding. Autonomous execution remains disabled. |
+
+
+## CI15-00013 — Bii voice-output activity binding
+
+| Field | Evidence |
+|---|---|
+| Stable ID | `CI15-00013` |
+| Programme/category | Core Intelligence / Bii voice and assistant lifecycle |
+| Owner | Aahana Core Intelligence / Bii |
+| Priority | P1 experience correctness |
+| Source / requirement | The existing assistant already uses browser speech synthesis for spoken answers, but Bii's visible activity mapping did not include a speaking state. This left a real voice-output event visually indistinguishable from idle or other assistant work. |
+| Measurable acceptance criteria | (1) Add a dedicated `speaking` Bii state and user-facing label. (2) Permit only valid transitions into and out of speaking. (3) Derive the visible state from the real `speakingMessage` lifecycle value, not a timer or synthetic animation. (4) Preserve priority for microphone listening, then spoken response, build execution, creative generation, general assistant thinking and idle. (5) Add deterministic tests for state labels, valid transitions, priority and idle fallback. (6) Do not introduce audio capture, provider calls, persistence or execution side effects. (7) Exact-head CI, independent review, preview and authenticated desktop/Android acceptance remain required. |
+| Dependencies | Bii lifecycle integration PR #854; existing browser speech synthesis lifecycle in `src/app/assistant-workspace.jsx` |
+| Conflict key | `src/components/bii/bii-state.mjs + src/components/bii/bii-state-voice-activity.test.mjs + src/app/assistant-workspace.jsx` |
+| Branch / PR / commit | `feat/bii-voice-activity-state-20261224` / [PR #868](https://github.com/abhishekpsalimath-hue/Aahana.ai/pull/868) / exact head `69ea6579af48edf346015260fbe019abd620a522` |
+| Status | Implementation and focused regression tests are in a stacked draft PR. No exact-head workflow run was returned at the time of ledger update; Vercel combined status reports failure due to the account build-rate limit. Independent review, preview, authenticated device acceptance and production release remain outstanding. |
+
