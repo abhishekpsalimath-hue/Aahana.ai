@@ -10,14 +10,14 @@
 
 | Programme | Share | Target assignments | Grounded records instantiated in this file |
 |---|---:|---:|---:|
-| Student Mode | 30% | 4,500 | 2 |
+| Student Mode | 30% | 4,500 | 3 |
 | Core Intelligence | 35% | 5,250 | 7 |
 | Aahana Flow | 10% | 1,500 | 2 |
 | Aahana Shield | 15% | 2,250 | 9 |
 | Experience & Visual Engineering — total | 10% | 1,500 | 6 |
 | P1: UI & Universe Design (dedicated) | 5% of total | 750 | 4 |
 | Other Experience & Visual Engineering | 5% of total | 750 | 2 |
-| **Total** | **100%** | **15,000** | **26** |
+| **Total** | **100%** | **15,000** | **27** |
 
 Targets are exact allocation requirements, not assignment records. Do not use placeholders, ranges, reserved IDs, estimates or capacity rows to inflate the instantiated count.
 
@@ -1433,11 +1433,11 @@ Existing Universe worker-resilience assignment refinement; no new programme assi
 | Grounding evidence | Founder-approved requirement recorded in [issue #837](https://github.com/abhishekpsalimath-hue/Aahana.ai/issues/837), created 2026-12-23. It specifies a distinct Aahana Lingua entry, dedicated responsive learning route, 15 selectable launch languages, and eight starter learning areas. This requirement is absent from the existing canonical ledger and is distinct from SM15-00001 quiz payload recovery and SM15-00002 CI path coverage. |
 | Measurable acceptance criteria | (1) Add a separate Lingua entry without removing or renaming Solve, Create, Write, Build or Improve. (2) Dedicated route loads a responsive workspace using existing cosmic design tokens. (3) All 15 issue-approved languages are selectable. (4) Speaking, Lessons, Vocabulary, Grammar, Listening, Writing, Roleplay and Progress are clearly presented. (5) Incomplete speech, pronunciation, curriculum, tutor likeness, payment and certificate capabilities are explicitly labelled unavailable until implemented. (6) Any persistence uses existing authenticated/RLS-protected patterns; no new schema, grants, credentials or provider dependencies. (7) Existing Student Mode layouts, navigation, learning structure, prompts, routes and data boundaries remain unchanged. (8) Exact-head tests/build, fresh preview, independent review and authenticated desktop/Android acceptance are recorded before release. |
 | Dependencies | Existing workspace mode registry, authenticated session patterns and Student Mode route conventions |
-| Path conflict key | New Lingua route plus existing mode registry/navigation integration; coordinate against the current workspace navigation owner before editing shared navigation. |
-| Status | proposed — source-grounded; implementation not yet evidenced |
-| Branch / PR / commit | None yet; issue #837 is the controlling implementation source. |
-| Exact-head CI/build | Not run; no implementation commit exists. |
-| Preview / device evidence | None; authenticated desktop and Android acceptance not performed. |
+| Path conflict key | `src/app/lingua/** + src/lib/learning/lingua-catalog.* + src/app/assistant-workspace.jsx` (shared workspace navigation; coordinate before overlapping edits). |
+| Status | implemented — draft PR #843; exact-head CI/build, preview, review and authenticated device acceptance pending |
+| Branch / PR / commit | `feat/student-aahana-lingua-initial-20261224` / [PR #843](https://github.com/abhishekpsalimath-hue/Aahana.ai/pull/843) / exact head `0ab9387e9854b639d8c98ca3b75d22ee0d8d0e15`. |
+| Exact-head CI/build | No workflow run returned for exact head `0ab9387e9854b639d8c98ca3b75d22ee0d8d0e15` at 2026-12-24 18:27 IST. Four deterministic language-catalog tests are included but not yet run. Existing experience-lab PR workflow should trigger through the `assistant-workspace.jsx` path; verify exact SHA rather than assuming. |
+| Preview / device evidence | No exact-head READY preview found; authenticated desktop and Android acceptance not performed. |
 | Production status | Not released. |
-| Blocker | Shared navigation ownership must be coordinated; tutor likeness asset and any speech provider are not authorized by this task for new spend or credential changes. |
-| Next action | Implement the isolated route and entry using existing navigation extension points, add tests for all 15 language choices and preservation of existing modes, then request exact-head CI and independent review. |
+| Blocker | Exact-head CI/build, fresh matching preview, independent review and authenticated desktop/Android acceptance outstanding. Founder tutor likeness and speech provider are not authorized here for new spend or credential changes. |
+| Next action | Verify exact-head Actions and production build; then obtain fresh matching preview, independent review and authenticated desktop/Android acceptance. Keep incomplete speech/curriculum/progress features explicitly unavailable. |
