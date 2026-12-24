@@ -5,7 +5,7 @@ import { readFileSync } from "node:fs";
 const workspace = readFileSync(new URL("./assistant-workspace.jsx", import.meta.url), "utf8");
 
 test("Assistant workspace exposes Bii beside the existing Astronaut companion", () => {
-  assert.match(workspace, /<AstronautCompanion[\s\S]*?<\/AstronautCompanion>/);
+  assert.match(workspace, /<AstronautCompanion variant="assistant"/);
   assert.match(workspace, /<BiiCompanion compact onActivate=/);
 });
 
