@@ -6,7 +6,7 @@ const workspace = readFileSync(new URL("./assistant-workspace.jsx", import.meta.
 
 test("Assistant workspace exposes Bii beside the existing Astronaut companion", () => {
   assert.match(workspace, /<AstronautCompanion variant="assistant"/);
-  assert.match(workspace, /<BiiCompanion compact onActivate=/);
+  assert.match(workspace, /<BiiCompanion compact state=\{listening \? "listening" : busy \? "thinking" : imageGenerating \|\| videoGenerating \|\| imageUpscaling \? "creating" : buildBusy \? "executing" : "idle"\} onActivate=/);
 });
 
 test("Bii integration preserves Student Mode navigation", () => {
