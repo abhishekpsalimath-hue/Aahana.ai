@@ -1546,3 +1546,15 @@ For SM15-00003 / PR #843, exact head `08a9f8bc15c717f0a10e5d59ae0eba0168601adb`:
 - Independent review submissions: zero. Authenticated desktop and Android acceptance: not supplied. Production release: not performed.
 - The SQL migration remains proposal-only. The 42-live/22-tracked migration-lineage discrepancy and explicit approval requirement remain blockers; service-role environment presence is not verified. No production schema, migration, grants, RLS, Auth, data, credentials, provider, billing or environment changes occurred.
 - Next action: obtain independent security review and authenticated desktop/Android request-path acceptance; verify service-role readiness without exposing the secret. Do not apply the SQL migration before migration-lineage reconciliation and explicit approval.
+
+
+## Append-only EV15-00003 worker-renderer integration checkpoint — 24 Dec 2026, 23:30 IST
+
+- Existing P1 million-star Universe assignment only; PR #833 is an implementation slice of EV15-00003, not a new assignment. Do not count PR #832, #833, #834 or experimental duplicate branches as separate task records.
+- Canonical current-base worker integration PR #833 remains draft/open at exact head `f8298c783bdd9364ebe4eb59efe448696c702da5`. Changed paths are limited to `src/components/aahana-universe-environment.jsx`, the worker client and worker module, and the star-budget transition helper/tests.
+- Exact-head interactive experience workflow `51386280056` completed SUCCESS on that exact SHA, including locked dependency installation, tests and production build.
+- Fresh Vercel exact-SHA lookup returned no deployment for this SHA. No manual deployment or quota bypass was attempted.
+- Independent review submissions: zero. Authenticated desktop/Android acceptance and actual-device allocation/GC pause, memory, frame-time and thermal measurements remain outstanding.
+- The parallel fallback PR #832 touches the same renderer path but is stacked on a stale/conflicted base. It must not be merged or treated as verification for #833. PR #834 is closed/superseded; its missing-fallback repair is present on current main at commit `4d151a6928996c0e45e8de5dfa68620523bc0871`, with the recorded 809-test/full-build pass. A combined fallback+worker integration is not yet proven on one current exact head.
+- The latest mainline LOD helper commit `d765ecb4d2ee2c7002520236b2ea928bf0d412af` adds `src/lib/universe/universe-star-lod.mjs`; repository code search returned no references to `getUniverseStarRenderCount` or `universe-star-lod`. This is an integration/test-gap lead for audit, not a new assignment or completion claim. Reconcile its caller, policy and test scope against EV15-00003 before assigning any additional ID.
+- No Student Mode changes, production release, provider spend, database/security policy changes or Bii worker activation occurred.
