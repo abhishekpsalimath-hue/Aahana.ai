@@ -79,3 +79,33 @@ test("falls back when the worker returns a malformed catalog", () => {
   assert.equal(completed[0].target, 12_000);
   assert.equal(worker.terminated, true);
 });
+
+test("falls back when the worker response cannot be deserialized", () => {
+  const timers = fakeTimers(), worker = fakeWorker(), completed = [], reasons = [];
+  createUniverseStarCatalogWithFallback({
+    target: 80_000, workerFactory: () => worker,
+    onComplete: (buffers) => completed.push(buffers),
+    onFallback: (error) => reasons.push(error.message),
+    schedule: timers.schedule, cancelSchedule: timers.cancel,
+  });
+  worker.onmessageerror?.();
+  timers.runAll();
+  assert.deepEqual(reasons, ["The Universe star catalogue worker response was invalid."]);
+  assert.equal(completed[0].target, 12_000);
+  assert.equal(worker.terminated, true);
+});
+
+test("falls back when the worker reports a generation error", () => {
+  const timers = fakeTimers(), worker = fakeWorker(), completed = [], reasons = [];
+  createUniverseStarCatalogWithFallback({
+    target: 80_000, workerFactory: () => worker,
+    onComplete: (buffers) => completed.push(buffers),
+    onFallback: (error) => reasons.push(error.message),
+    schedule: timers.schedule, cancelSchedule: timers.cancel,
+  });
+  worker.onmessage?.({ data: { type: "error", message: "raw internal failure" } });
+  timers.runAll();
+  assert.deepEqual(reasons, ["The Universe star catalogue could not be prepared."]);
+  assert.equal(completed[0].target, 12_000);
+  assert.equal(worker.terminated, true);
+});
