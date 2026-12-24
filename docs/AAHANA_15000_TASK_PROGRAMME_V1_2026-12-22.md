@@ -1570,4 +1570,4 @@ All three fresh exact-head PR #854 workflows passed on `5fe945d1dabc6c506b5637a4
 | Dependencies | Issue #859 venture inventory; existing owner-scoped task queue and server-derived session identity |
 | Conflict key | `docs/architecture/** + src/lib/build/** + src/app/api/agent/**` |
 | Branch / PR / commit | `ledger/ci15-00009-bii-live-state-rebased-20261224` / [PR #858](https://github.com/abhishekpsalimath-hue/Aahana.ai/pull/858) / append-only ledger update follows |
-| Status | Newly grounded assignment in the same draft ledger PR. No cross-venture adapter, data access, credentials or worker activation is implemented by this ledger record. |
+| Status | Implemented as an isolated pure policy and 12 regression tests in draft [PR #862](https://github.com/abhishekpsalimath-hue/Aahana.ai/pull/862), exact head `e560d60cbc355e34254bc5ac563ffc193e111f15`; local exact-source Node test run: 12 passed / 0 failed. The policy is not wired into production routes or external ventures. GitHub exact-head CI, independent security review and integration/device acceptance remain pending. No credentials, cross-venture data access or worker activation. |
