@@ -34,3 +34,10 @@ test("language lookup rejects unknown and malformed codes", () => {
   assert.equal(isLinguaLanguageCode(""), false);
   assert.equal(isLinguaLanguageCode(null), false);
 });
+
+test("Lingua catalog arrays and entries are immutable", () => {
+  assert.equal(Object.isFrozen(LINGUA_LANGUAGES), true);
+  assert.equal(Object.isFrozen(LINGUA_SECTIONS), true);
+  assert.ok(LINGUA_LANGUAGES.every((language) => Object.isFrozen(language)));
+  assert.ok(LINGUA_SECTIONS.every((section) => Object.isFrozen(section)));
+});
