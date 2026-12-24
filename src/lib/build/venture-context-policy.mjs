@@ -65,12 +65,16 @@ export function authorizeVentureCapability({
   const sameOwner = context.ownerId === target.ownerId;
   const sameVenture = context.ventureId === target.ventureId;
   const sameWorkspace = context.workspaceId === target.workspaceId;
-  if (sameOwner && sameVenture && sameWorkspace) {
+  const sameTenant = sameOwner && sameVenture && sameWorkspace;
+  if (sameTenant && actionScope === "read-only") {
     return Object.freeze({ allowed: true, reason: "same-tenant" });
   }
 
   if (!verifiedApproval || typeof verifiedApproval !== "object") {
-    return Object.freeze({ allowed: false, reason: "cross-tenant-approval-required" });
+    return Object.freeze({
+      allowed: false,
+      reason: sameTenant ? "owner-approval-required" : "cross-tenant-approval-required",
+    });
   }
   const approvalMatches =
     verifiedApproval.verified === true &&
