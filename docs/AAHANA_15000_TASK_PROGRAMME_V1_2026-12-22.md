@@ -1473,3 +1473,14 @@ This is a verification update to the existing Lingua assignment; no new Stable I
 | Browser/device evidence | Authenticated desktop and Android acceptance not supplied. |
 | Production status | Not released; PR remains draft and unmerged. |
 | Blocker / next action | Coordinate the shared `assistant-workspace.jsx` change with PR #843; rebase and rerun exact-head checks after integration. Obtain fresh preview, independent review and authenticated desktop/Android acceptance. Keep autonomous Bii worker disabled. |
+
+
+## Canonical allocation count update — EV15-00753 — 24 December 2026
+
+This append-only update supersedes the earlier 27-record aggregate in Section 1 and prior checkpoint comments. Historical checkpoint text remains unchanged.
+
+- Recounted explicit Stable ID assignment rows: **28 unique grounded assignments / 15,000**.
+- Student Mode: **3 / 4,500**; Core Intelligence: **7 / 5,250**; Flow: **2 / 1,500**; Shield: **9 / 2,250**; P1 UI & Universe: **4 / 750**; other Experience & Visual Engineering: **3 / 750**.
+- Not yet grounded/instantiated: **14,972 / 15,000**.
+- `EV15-00753` is grounded by issue #827 and PR #841. It is counted as grounded and CI-tested only; it is not counted as preview-verified, device-verified or production-released.
+- No reserved IDs, queue placeholders, old programme IDs, duplicate outcomes or inferred completion stages are included.
