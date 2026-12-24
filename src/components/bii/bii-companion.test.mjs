@@ -26,6 +26,13 @@ test("3D bee uses translucent veined wings and soft character materials", () => 
   assert.match(artwork, /tapered honey abdomen/);
 });
 
+test("3D front and rear wings use independent pivots with a restrained phase lag", () => {
+  assert.match(artwork, /const forePivot = new THREE\.Group\(\)/);
+  assert.match(artwork, /const rearPivot = new THREE\.Group\(\)/);
+  assert.match(artwork, /frame \* Math\.max\(1, pose\.wingSpeed\) - 0\.42/);
+  assert.match(artwork, /rearFlap\) \* 0\.11/);
+});
+
 test("SVG fallback mirrors the four-wing silhouette and blink cadence of the 3D bee", () => {
   assert.match(component, /<ellipse cx="78" cy="69" rx="15" ry="27"/);
   assert.match(component, /<ellipse cx="142" cy="68" rx="15" ry="26"/);
