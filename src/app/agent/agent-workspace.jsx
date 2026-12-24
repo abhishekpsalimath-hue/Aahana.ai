@@ -131,7 +131,7 @@ export default function AgentWorkspace() {
     <main className={styles.page}>
       <div className={styles.container}>
         <header className={styles.header}>
-          <a className={styles.backLink} href="/">← Back to Aahana</a>
+          <div className={styles.headerLinks}><a className={styles.backLink} href="/">← Back to Aahana</a><a className={styles.workforceLink} href="/workforce">Company workforce →</a></div>
           <div className={styles.eyebrow}>AAHANA · AUTONOMOUS WORKSPACE</div>
           <h1>Agent tasks, with you in control.</h1>
           <p>Queue bounded work, inspect its progress and review proposed changes before anything is approved.</p>
