@@ -16,7 +16,9 @@ test("all 13 departments have the complete reporting ladder",()=>{
  for(const [id] of COMPANY_WORKFORCE_DEPARTMENTS) for(const suffix of
   ["head","director","manager","team_lead","specialist","analyst","coordinator","support","intern"])
   assert.ok(getCompanyWorkforceRoleTemplate(`${id}.${suffix}`));
- assert.ok(COMPANY_WORKFORCE_ROLE_TEMPLATES.length>=100);
+ assert.equal(COMPANY_WORKFORCE_ROLE_TEMPLATES.length,127);
+ const roleIds=new Set(COMPANY_WORKFORCE_ROLE_TEMPLATES.map(role=>role.roleId));
+ for(const role of COMPANY_WORKFORCE_ROLE_TEMPLATES) if(role.reportsTo) assert.ok(roleIds.has(role.reportsTo), `Unknown reporting role: ${role.roleId} -> ${role.reportsTo}`);
  assert.equal(getCompanyWorkforceRoleTemplate("cfo").reportsTo,"ceo");
 });
 test("interns default to read/draft-only with zero budget and compute",()=>{
