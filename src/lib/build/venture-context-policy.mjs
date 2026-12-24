@@ -90,7 +90,10 @@ export function authorizeVentureCapability({
     Number.isSafeInteger(verifiedApproval.expiresAt) &&
     verifiedApproval.expiresAt > now;
   if (!approvalMatches) {
-    return Object.freeze({ allowed: false, reason: "cross-tenant-approval-invalid" });
+    return Object.freeze({
+      allowed: false,
+      reason: sameTenant ? "owner-approval-invalid" : "cross-tenant-approval-invalid",
+    });
   }
   return Object.freeze({
     allowed: true,
