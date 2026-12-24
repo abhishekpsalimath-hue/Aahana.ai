@@ -9,7 +9,7 @@ test("Assistant workspace exposes Bii beside the existing Astronaut companion", 
   assert.match(workspace, /<BiiCompanion compact onActivate=/);
 });
 
-});
-
-  assert.match(workspace, /href="\/learn">Student Mode/);
+test("Bii integration preserves Student Mode navigation", () => {
+  assert.match(workspace, /href="\\/learn">Student Mode/);
+  assert.doesNotMatch(workspace, /href="\\/lingua"/);
 });
