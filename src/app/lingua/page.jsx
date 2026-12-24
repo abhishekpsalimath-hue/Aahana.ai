@@ -9,11 +9,11 @@ const LANGUAGES = [
   { code: "ta-IN", label: "Tamil", greeting: "வணக்கம். பேசிப் பழகுவோம்." },
   { code: "te-IN", label: "Telugu", greeting: "నమస్కారం. మాట్లాడటం సాధన చేద్దాం." },
   { code: "ml-IN", label: "Malayalam", greeting: "നമസ്കാരം. സംസാരിച്ച് പരിശീലിക്കാം." },
+  { code: "mr-IN", label: "Marathi", greeting: "नमस्कार. चला, बोलण्याचा सराव करूया." },
+  { code: "bn-IN", label: "Bengali", greeting: "নমস্কার। চলুন কথা বলার অনুশীলন করি।" },
   { code: "es-ES", label: "Spanish", greeting: "Hola. Vamos a practicar cómo hablar." },
   { code: "fr-FR", label: "French", greeting: "Bonjour. Pratiquons la conversation." },
   { code: "de-DE", label: "German", greeting: "Hallo. Lass uns sprechen üben." },
-  { code: "it-IT", label: "Italian", greeting: "Ciao. Facciamo pratica di conversazione." },
-  { code: "pt-BR", label: "Portuguese", greeting: "Olá. Vamos praticar a conversação." },
   { code: "ja-JP", label: "Japanese", greeting: "こんにちは。会話を練習しましょう。" },
   { code: "ko-KR", label: "Korean", greeting: "안녕하세요. 말하기를 연습해 봐요." },
   { code: "zh-CN", label: "Mandarin", greeting: "你好。我们来练习口语吧。" },
@@ -109,6 +109,17 @@ export default function LinguaPage() {
             <label htmlFor="lingua-phrase" style={{ display: "block", color: "#c8b8ee", fontSize: 12, marginBottom: 9 }}>TYPE A PHRASE TO HEAR IT</label>
             <textarea id="lingua-phrase" value={practiceText} onChange={(event) => setPracticeText(event.target.value)} placeholder="Write a word, sentence or phrase…" rows={2} style={{ boxSizing: "border-box", width: "100%", resize: "vertical", borderRadius: 14, padding: 15, color: "#f5f0ff", background: "#0b0912a8", border: "1px solid #ffffff20", font: "inherit", lineHeight: 1.5 }} />
             <button type="button" onClick={() => speakPhrase(practiceText)} style={{ marginTop: 12, border: "1px solid #c4a8ff66", borderRadius: 999, padding: "11px 17px", color: "#e6d9ff", background: "transparent", fontWeight: 650, cursor: "pointer" }}>Hear my phrase</button>
+          </div>
+          <div style={{ marginTop: 34 }}>
+            <div style={{ color: "#bda4ff", fontSize: 11, letterSpacing: ".18em", marginBottom: 14 }}>YOUR LEARNING SPACE</div>
+            <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(145px, 1fr))", gap: 10 }}>
+              {["Speaking", "Lessons", "Vocabulary", "Grammar", "Listening", "Writing", "Roleplay", "Progress"].map((name) => (
+                <div key={name} style={{ border: "1px solid #ffffff1b", background: "#ffffff08", borderRadius: 13, padding: "15px 14px" }}>
+                  <div style={{ color: "#eee6ff", fontWeight: 650 }}>{name}</div>
+                  <div style={{ color: "#9c91ad", fontSize: 11, marginTop: 6 }}>{name === "Speaking" || name === "Listening" ? "Starter tools available" : "Coming in the next build"}</div>
+                </div>
+              ))}
+            </div>
           </div>
         </section>
         <p style={{ color: "#8f879e", fontSize: 12, lineHeight: 1.6, marginTop: 18 }}>Voice capture and pronunciation use your browser and device speech services. Recognition availability and voice quality vary by browser and language. AI conversation, correction and progress tracking are not connected in this first mode.</p>
