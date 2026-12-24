@@ -72,3 +72,22 @@ test("documents honest capability boundaries", () => {
   assert.equal(NATIVE_VIDEO_RENDER_LIMITS.audio, "not included in this initial renderer");
   assert.equal(NATIVE_VIDEO_RENDER_LIMITS.photorealGeneration, false);
 });
+
+
+test("cancels an active recording and releases the captured stream", async () => {
+  const { canvas, stopped } = fixture();
+  const controller = new AbortController();
+  let drawn = 0;
+  await assert.rejects(renderNativeCanvasVideo({
+    canvas, durationSeconds: 1, fps: 12, MediaRecorderClass: FakeRecorder,
+    signal: controller.signal,
+    now: () => 0,
+    wait: async () => {},
+    drawFrame: () => {
+      drawn += 1;
+      controller.abort();
+    },
+  }), { name: "AbortError" });
+  assert.equal(drawn, 1);
+  assert.equal(stopped.length, 1);
+});
