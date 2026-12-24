@@ -92,7 +92,10 @@ export function authorizeVentureCapability({
   if (!approvalMatches) {
     return Object.freeze({ allowed: false, reason: "cross-tenant-approval-invalid" });
   }
-  return Object.freeze({ allowed: true, reason: "explicitly-approved-cross-tenant" });
+  return Object.freeze({
+    allowed: true,
+    reason: sameTenant ? "explicitly-approved-same-tenant-write" : "explicitly-approved-cross-tenant",
+  });
 }
 
 export const AAHANA_VENTURE_CAPABILITY_SCOPES = CAPABILITY_SCOPE;
