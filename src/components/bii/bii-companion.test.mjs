@@ -29,3 +29,10 @@ test("Bii compact artwork remains visible and supports reduced motion", () => {
   assert.match(styles, /\.compact \.character\{width:120px;height:120px\}/);
   assert.match(styles, /\.reducedMotion \*\{animation:none!important/);
 });
+
+test("3D renderer limits redraw cadence and keeps SVG fallback on context loss", () => {
+  assert.match(artwork, /shouldRenderBiiFrame\(timestamp, lastFrameAt\)/);
+  assert.match(artwork, /BII_RENDER_FRAME_INTERVAL_MS/);
+  assert.match(artwork, /lost context intentionally falls back to the static SVG/);
+  assert.match(artwork, /disposeScene\(\);\s*setWebglFailed\(true\)/);
+});
