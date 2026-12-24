@@ -179,7 +179,6 @@ export default function UniverseScene() {
     // The canonical catalogue contains one million deterministic full-sphere
     // stars. Render density is selected independently for device capability;
     // the worker keeps generation and its large typed-array allocation off the UI thread.
-    stars.scale.setScalar(48);
     let cancelStarCatalog = null;
     try {
       cancelStarCatalog = createUniverseStarCatalogWithFallback({
@@ -192,6 +191,7 @@ export default function UniverseScene() {
           if (!active || !contextAvailable) return;
           starGeometry.setAttribute("position", new THREE.BufferAttribute(catalog.positions, 3));
           starGeometry.setAttribute("color", new THREE.BufferAttribute(catalog.colors, 3));
+          stars.scale.setScalar(48);
           starGeometry.setDrawRange(0, getUniverseStarRenderCount({
             target: catalog.target,
             lowPower,
