@@ -20,8 +20,8 @@ const CAPABILITIES = Object.freeze({
   executive:["workforce:read","workforce:delegate","tasks:prioritise","reports:read"],
   department_head:["workforce:read","workforce:delegate","tasks:assign","tasks:prioritise","reports:read"],
   director:["workforce:read","workforce:delegate","tasks:assign","reports:read"],
-  manager:["workforce:read","workforce:delegate","tasks:assign","tasks:draft","reports:read"],
-  team_lead:["workforce:read","workforce:delegate","tasks:assign","tasks:draft"],
+  manager:["workforce:read","workforce:delegate","tasks:assign","tasks:draft","reports:read","knowledge:read"],
+  team_lead:["workforce:read","workforce:delegate","tasks:assign","tasks:draft","knowledge:read"],
   specialist:["tasks:draft","knowledge:read"], analyst:["tasks:draft","knowledge:read","analytics:read"],
   coordinator:["tasks:draft","workflow:coordinate"], support:["tasks:draft","support:triage"],
   intern:["knowledge:read","tasks:draft"],
@@ -92,6 +92,10 @@ export function getCompanyWorkforceRegistrySummary() {
     roleTemplateCount:COMPANY_WORKFORCE_ROLE_TEMPLATES.length,provisionedWorkerCount:0,productionExecutionEnabled:false});
 }
 function subset(requested=[],allowed=[]) { return requested.every(value=>allowed.includes(value)); }
+function scopesWithinAuthority(requested=[],allowed=[]) {
+  return requested.every(scope=>allowed.includes(scope) ||
+    (scope==="project:assigned:read-only" && allowed.includes("project:assigned")));
+}
 /** Checks a proposed delegation only; it never provisions a worker or grants authority. */
 export function evaluateWorkforceDelegation({
   managerRoleId,childRoleId,requestedCapabilities=[],requestedDataScopes=[],requestedBudgetUsd=0,requestedComputeUnits=0,
@@ -101,7 +105,8 @@ export function evaluateWorkforceDelegation({
   if(!manager.delegationEnabled)return {allowed:false,reason:"delegation_not_permitted"};
   if(child.seniority<=manager.seniority)return {allowed:false,reason:"cannot_delegate_upward_or_sideways"};
   if(manager.departmentId&&child.departmentId!==manager.departmentId)return {allowed:false,reason:"cross_department_delegation_requires_owner_approval"};
-  if(!subset(requestedCapabilities,manager.capabilities)||!subset(requestedDataScopes,manager.dataScopes))
+  if(!subset(requestedCapabilities,manager.capabilities)||!subset(requestedCapabilities,child.capabilities)||
+      !scopesWithinAuthority(requestedDataScopes,manager.dataScopes)||!subset(requestedDataScopes,child.dataScopes))
     return {allowed:false,reason:"permission_or_data_scope_escalation"};
   if(!Number.isFinite(requestedBudgetUsd)||requestedBudgetUsd<0||requestedBudgetUsd>manager.defaultBudgetUsd)
     return {allowed:false,reason:"budget_exceeds_authority"};
