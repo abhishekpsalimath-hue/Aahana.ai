@@ -1525,3 +1525,19 @@ For SM15-00003 / PR #843, exact head `08a9f8bc15c717f0a10e5d59ae0eba0168601adb`:
 - The previous exact-head CI and READY preview apply to `08a9f8bc15c717f0a10e5d59ae0eba0168601adb`, not the new head. No Actions run has yet been returned for the new SHA.
 - Vercel reported the daily deployment limit on the PR after the previous READY preview. No quota bypass or deployment retry was attempted.
 - Independent review and authenticated desktop/Android acceptance remain outstanding. PR remains draft; production not released.
+
+
+## CI15-00009 — Bii truthful assistant activity-state integration
+
+| Field | Evidence |
+|---|---|
+| Stable ID | `CI15-00009` |
+| Programme/category | Core Intelligence / agent interaction and truthful lifecycle feedback |
+| Owner | Aahana Core Intelligence / Bii workstream |
+| Priority | P1 interaction integrity |
+| Source / requirement | Founder issue [#827](https://github.com/abhishekpsalimath-hue/Aahana.ai/issues/827) separates Bii's visible companion from autonomous worker activation. The Bii companion supports idle, listening, thinking, creating and executing states, but its initial Assistant mount supplied no state prop and therefore remained idle even while the host was listening, streaming a response, generating media or building. This is distinct from the 3D bee visual mount and from provisioning Bii specialist workers. |
+| Measurable acceptance criteria | (1) Bind Bii's visible state only to existing host lifecycle signals: listening → listening; chat busy → thinking; image/video generation or image upscaling → creating; build busy → executing; otherwise idle. (2) Do not infer researching, success or autonomous worker execution without corresponding real lifecycle events. (3) Add a regression assertion for the exact mapping. (4) Preserve Bii as a bee, the existing Astronaut companion and Student Mode navigation. (5) Respect reduced-motion and renderer cleanup behavior already covered by Bii component tests. (6) Exact-head interactive experience, creative generation and private image-upscale workflows plus production build pass. (7) Fresh preview, independent review and authenticated desktop/Android state-transition acceptance are separate gates. (8) No autonomous worker activation, external actions, credentials, database/Auth/RLS/grant/schema changes or production side effects. |
+| Dependencies | Existing Assistant state signals and Bii companion/motion state contract |
+| Conflict key | `src/app/assistant-workspace.jsx + src/app/assistant-workspace-integration.test.mjs + src/components/bii/**` |
+| Branch / PR / commit | `feat/bii-live-state-boundary-validated-20261224` / [PR #854](https://github.com/abhishekpsalimath-hue/Aahana.ai/pull/854) / exact head `5fe945d1dabc6c506b5637a4926e12a64c29b2bb` |
+| Status | Implemented in draft PR #854. Exact-head interactive, creative and private-image-upscale checks were queued/in progress at ledger append time. No preview or independent review is verified for this head; no production release or autonomous execution is claimed. |
