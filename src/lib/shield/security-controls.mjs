@@ -175,7 +175,7 @@ export function getEvidenceReviewSummary(reviews) {
     if (review.status === "evidence-present") evidencePresent += 1;
     if (review.status === "gap-found") gapsFound += 1;
     if (review.note) notesAdded += 1;
-    if (review.status === "gap-found" && (review.remediationOwner || review.dueDate)) remediationAssigned += 1;
+    if (review.status === "gap-found" && review.remediationOwner && review.dueDate) remediationAssigned += 1;
   }
   return Object.freeze({
     evidencePresent,
