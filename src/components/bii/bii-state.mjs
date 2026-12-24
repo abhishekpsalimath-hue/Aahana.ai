@@ -2,6 +2,7 @@ export const BII_STATES = Object.freeze([
   "idle",
   "wake",
   "listening",
+  "speaking",
   "thinking",
   "researching",
   "creating",
@@ -15,7 +16,8 @@ const transitions = Object.freeze({
   idle: ["wake", "rest"],
   wake: ["listening", "thinking", "idle", "rest"],
   listening: ["thinking", "idle", "rest"],
-  thinking: ["researching", "creating", "executing", "success", "recovery", "idle", "rest"],
+  speaking: ["idle", "listening", "recovery", "rest"],
+  thinking: ["researching", "creating", "executing", "speaking", "success", "recovery", "idle", "rest"],
   researching: ["thinking", "success", "recovery", "rest"],
   creating: ["thinking", "success", "recovery", "rest"],
   executing: ["success", "recovery", "rest"],
@@ -91,6 +93,7 @@ export function getBiiStateLabel(state) {
     idle: "Available",
     wake: "Arriving",
     listening: "Listening",
+    speaking: "Speaking",
     thinking: "Thinking",
     researching: "Researching",
     creating: "Creating",
@@ -100,4 +103,21 @@ export function getBiiStateLabel(state) {
     rest: "Resting",
   };
   return labels[state] ?? "Available";
+}
+
+
+/** Map genuine assistant UI lifecycle signals to Bii's visible activity. */
+export function getBiiAssistantActivityState({
+  listening = false,
+  speaking = false,
+  buildBusy = false,
+  creating = false,
+  busy = false,
+} = {}) {
+  if (listening === true) return "listening";
+  if (speaking === true) return "speaking";
+  if (buildBusy === true) return "executing";
+  if (creating === true) return "creating";
+  if (busy === true) return "thinking";
+  return "idle";
 }

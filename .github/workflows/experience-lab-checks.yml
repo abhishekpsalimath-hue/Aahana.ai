@@ -46,6 +46,7 @@ on:
       - "package.json"
   push:
     branches:
+      - feat/bii-voice-activity-state-20261224
       - feat/interactive-experience-lab
       - feat/aahana-contextual-interaction-cards
       - feat/experience-lab-live-assistant

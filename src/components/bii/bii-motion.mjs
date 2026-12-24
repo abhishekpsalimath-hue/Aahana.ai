@@ -2,6 +2,7 @@ export const BII_MOTION_PROFILES = Object.freeze({
   idle: Object.freeze({ movement: "hover", intensity: "low", expression: "neutral", durationMs: 3600 }),
   wake: Object.freeze({ movement: "arrive", intensity: "medium", expression: "curious", durationMs: 900 }),
   listening: Object.freeze({ movement: "steady-hover", intensity: "low", expression: "attentive", durationMs: 1800 }),
+  speaking: Object.freeze({ movement: "gentle-speech-pulse", intensity: "low", expression: "warm", durationMs: 2000 }),
   thinking: Object.freeze({ movement: "gentle-orbit", intensity: "low", expression: "focused", durationMs: 2400 }),
   researching: Object.freeze({ movement: "exploratory-arc", intensity: "medium", expression: "curious", durationMs: 2100 }),
   creating: Object.freeze({ movement: "creative-spiral", intensity: "medium", expression: "inspired", durationMs: 1900 }),
@@ -54,6 +55,12 @@ export function getBiiMotionFrame(state, elapsedSeconds, { reducedMotion = false
       frame.rotationZ = sin(time * 0.9) * 0.012;
       frame.wingSpeed = 5;
       frame.wingAmplitude = 0.1;
+      break;
+    case "speaking":
+      frame.y = sin(time * 2.4) * 0.018;
+      frame.rotationZ = sin(time * 1.2) * 0.012;
+      frame.wingSpeed = 4.2;
+      frame.wingAmplitude = 0.08;
       break;
     case "thinking":
       frame.y = sin(time * 1.45) * 0.032;
