@@ -25,6 +25,13 @@ test("3D bee uses translucent veined wings and soft character materials", () => 
   assert.match(artwork, /tapered honey abdomen/);
 });
 
+test("SVG fallback mirrors the four-wing silhouette and blink cadence of the 3D bee", () => {
+  assert.match(component, /<ellipse cx="78" cy="69" rx="15" ry="27"/);
+  assert.match(component, /<ellipse cx="142" cy="68" rx="15" ry="26"/);
+  assert.match(styles, /animation:bii-blink 4\.8s ease-in-out infinite/);
+  assert.match(artwork, /const blinkPhase = frame % 4\.8/);
+});
+
 test("Bii compact artwork remains visible and supports reduced motion", () => {
   assert.match(styles, /\.compact \.character\{width:120px;height:120px\}/);
   assert.match(styles, /\.reducedMotion \*\{animation:none!important/);
