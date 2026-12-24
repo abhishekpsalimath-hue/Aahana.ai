@@ -2,6 +2,8 @@
 
 import { useEffect, useRef } from "react";
 import * as THREE from "three";
+import { createUniverseStarCatalogWithFallback } from "@/lib/universe/million-star-catalog-with-fallback.mjs";
+import { getUniverseStarRenderCount } from "@/lib/universe/universe-star-lod.mjs";
 
 export default function UniverseScene() {
   const canvasRef = useRef(null);
@@ -174,6 +176,37 @@ export default function UniverseScene() {
     starGeometry.setAttribute("color", new THREE.Float32BufferAttribute(starColors, 3));
     const stars = new THREE.Points(starGeometry, new THREE.PointsMaterial({ size: lowPower ? 0.045 : 0.052, vertexColors: true, transparent: true, opacity: 0.78, sizeAttenuation: true, depthWrite: false, blending: THREE.AdditiveBlending }));
     scene.add(stars);
+    // The canonical catalogue contains one million deterministic full-sphere
+    // stars. Render density is selected independently for device capability;
+    // the worker keeps generation and its large typed-array allocation off the UI thread.
+    stars.scale.setScalar(48);
+    let cancelStarCatalog = null;
+    try {
+      cancelStarCatalog = createUniverseStarCatalogWithFallback({
+        target: 1_000_000,
+        workerFactory: () => new Worker(
+          new URL("../lib/universe/million-star-catalog.worker.js", import.meta.url),
+          { type: "module" }
+        ),
+        onComplete: (catalog) => {
+          if (!active || !contextAvailable) return;
+          starGeometry.setAttribute("position", new THREE.BufferAttribute(catalog.positions, 3));
+          starGeometry.setAttribute("color", new THREE.BufferAttribute(catalog.colors, 3));
+          starGeometry.setDrawRange(0, getUniverseStarRenderCount({
+            target: catalog.target,
+            lowPower,
+            compact,
+          }));
+          starGeometry.computeBoundingSphere();
+          if (reduced) renderer.render(scene, camera);
+        },
+        onFallback: () => {
+          if (canvas.isConnected) canvas.dataset.starCatalogFallback = "true";
+        },
+      });
+    } catch {
+      canvas.dataset.starCatalogFallback = "true";
+    }
 
     // A real volumetric spiral galaxy: a 3D star distribution with four
     // curved arms, a dense warm core, and cooler outer-arm stars. This replaces
@@ -1721,6 +1754,7 @@ export default function UniverseScene() {
     start();
     return () => {
       active = false; stop();
+      cancelStarCatalog?.();
       setWebGLFallback(false);
       window.removeEventListener("pointerdown", onUniversePointerDown);
       document.removeEventListener("visibilitychange", onVisibility);
