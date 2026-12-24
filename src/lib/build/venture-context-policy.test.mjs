@@ -117,6 +117,13 @@ test("approval cannot be replayed for another venture, workspace or capability",
   }
 });
 
+test("missing context fails closed", () => {
+  assert.deepEqual(authorizeVentureCapability({
+    context: null, target: target(), capability: "assistant.read",
+    actionScope: "read-only", now: 1_000,
+  }), { allowed: false, reason: "missing-context" });
+});
+
 test("expired approval and invalid clock fail closed", () => {
   assert.equal(authorizeVentureCapability({
     context: context(), target: target({ ventureId: "butti", workspaceId: "workspace-b" }),
