@@ -8,7 +8,7 @@ test("approval and persisted dry-run actions require the exact saved workflow sn
   assert.match(source, /workflowFingerprint=JSON\.stringify\(\{id:workflowId,name:workflowName,steps:workflowSteps\}\)/);
   assert.match(source, /savedWorkflowIsCurrent=Boolean\(savedWorkflowId&&savedWorkflowFingerprint===workflowFingerprint\)/);
   assert.match(source, /if\(!savedWorkflowIsCurrent\)\{setPersistenceMessage\("Save the exact current workflow revision/);
-  assert.match(source, /disabled=\{busy\|\|!savedWorkflowIsCurrent\} onClick=\{\(\)=>submitApproval\("submitted"\)\}/);
+  assert.match(source, /disabled=\{busy\|\|!savedWorkflowIsCurrent\} onClick=\{\(\)=>submitApproval\(\)\}/);
   assert.match(source, /disabled=\{busy\|\|!savedWorkflowIsCurrent\} onClick=\{\(\)=>persistDryRun/);
 });
 
@@ -79,4 +79,16 @@ test("Flow exposes a visible keyboard focus indicator on every primary interacti
     assert.ok(css.includes(selector), `Missing keyboard focus rule: ${selector}`);
   }
   assert.match(css, /outline:2px solid #bca0ec;outline-offset:3px/);
+});
+
+
+test("Flow client approval submission has no caller-controlled decision", () => {
+  const start = source.indexOf("async function submitApproval()");
+  const end = source.indexOf("const [workflowMeta", start);
+  assert.ok(start >= 0, "review submission must expose a zero-argument function");
+  const submit = source.slice(start, end);
+  assert.match(submit, /decision:"submitted"/);
+  assert.doesNotMatch(submit, /decision\s*,/);
+  assert.doesNotMatch(submit, /function submitApproval\([^)]/);
+  assert.match(submit, /Review requested for this workflow revision/);
 });
