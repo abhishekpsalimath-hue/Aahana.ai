@@ -1535,3 +1535,14 @@ For SM15-00003 / PR #843, exact head `08a9f8bc15c717f0a10e5d59ae0eba0168601adb`:
 - PR #843 was found closed but unmerged and has been reopened as a draft. No independent review submissions are recorded.
 - Authenticated desktop and Android acceptance remain outstanding. No production release.
 - This is evidence for existing assignment SM15-00003; no new Stable ID or task-count increase.
+
+
+## Append-only SH15-00006 exact-head verification refresh — 24 Dec 2026, 23:30 IST
+
+- Existing assignment SH15-00006 only; no new Stable ID and no assignment-count change.
+- Current PR #823 head is `8034e19ffc4c084b800cd22700bec2f5aea797a9` on `fix/shield-assistant-reply-rpc-trust-20261223`; draft/open, unmerged.
+- Fresh exact-SHA GitHub Actions lookup returned four completed successful workflows on this exact head: Flow and Shield quality gate `51590593698`, interactive experience lab `51590593662`, Gemini integration `51590593701`, and autonomous self-development `51590593645`. This is a new exact-head checkpoint; earlier SH15-00006 CI evidence is not being reused.
+- Fresh Vercel exact-SHA lookup returned preview deployment `dpl_59p3SzZxC9cysuvPwj9BvofVDzq6`, **READY**, with Git SHA exactly matching `8034e19ffc4c084b800cd22700bec2f5aea797a9`. Preview URL: https://aahana-jirylhyyn-abhishekpsalimath-8291s-projects.vercel.app.
+- Independent review submissions: zero. Authenticated desktop and Android acceptance: not supplied. Production release: not performed.
+- The SQL migration remains proposal-only. The 42-live/22-tracked migration-lineage discrepancy and explicit approval requirement remain blockers; service-role environment presence is not verified. No production schema, migration, grants, RLS, Auth, data, credentials, provider, billing or environment changes occurred.
+- Next action: obtain independent security review and authenticated desktop/Android request-path acceptance; verify service-role readiness without exposing the secret. Do not apply the SQL migration before migration-lineage reconciliation and explicit approval.
