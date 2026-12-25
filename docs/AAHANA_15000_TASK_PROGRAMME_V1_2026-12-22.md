@@ -1587,3 +1587,14 @@ For SM15-00003 / PR #843, exact head `08a9f8bc15c717f0a10e5d59ae0eba0168601adb`:
 - Canonical ledger currently contains 28 unique Stable ID records: Student 3, Core 8, Flow 2, Shield 9, P1 Universe 4, Other Experience 2. This run added evidence to existing records only; count remains 28 / 15,000, with 14,972 not instantiated.
 - No placeholders, PR counts, CI runs, closed duplicates or reserved ranges counted as assignments.
 - Bii autonomous workers remain disabled. No production promotion or prohibited external/paid action occurred.
+
+
+## Student Mode PR #843 exact-head recheck — 26 Dec 2026
+
+- Re-fetched PR #843 and its source-file diff. Current PR state is open, draft, unmerged; current head is `69f932d8af94b6985c397da5c48351ff44c5e078`. This supersedes the older SM15-00003 head `08a9f8bc15c717f0a10e5d59ae0eba0168601adb` and its preview reference. The previous READY preview is not evidence for this current head.
+- Exact-head `pull_request` workflow lookup returned six completed successful runs: interactive experience lab (51593042066 and 51593478444), creative generation (51593041911 and 51593478428), and private image upscale (51593041878 and 51593478417). The interactive experience workflow includes locked dependency installation and production build.
+- Fresh combined commit status reports Vercel `failure` with the target `upgradeToPro=build-rate-limit`; no exact-head READY preview is established. No quota bypass or deployment retry was attempted.
+- Fresh PR review submissions and inline review threads are both empty. No authenticated desktop or Android acceptance evidence is recorded. No production release.
+- Scope remains the existing authenticated Lingua route and catalog; no changes to protected Student Mode layout/navigation/prompts/routes/data boundaries, schema, Auth/RLS/grants, provider spend or credentials.
+- No new Stable ID is created by this checkpoint. The canonical assignment count remains 28 unique explicit Stable ID rows: Student 3, Core 8, Flow 2, Shield 9, P1 Universe 4, other Experience 2. Remaining uninstantiated: 14,972. Historical programme records remain intact.
+- Stage accounting for this workstream: SM15-00003 is implemented and exact-head CI/build passed; preview for the current head is not verified; independent review and authenticated desktop/Android acceptance are pending; production-live is false.
