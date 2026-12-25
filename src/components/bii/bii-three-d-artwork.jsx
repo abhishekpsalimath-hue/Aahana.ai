@@ -155,8 +155,11 @@ export default function BiiThreeDArtwork({ state = "idle", fallback, reducedMoti
     sphere(bee, eyeCatchlight, [0.255, 0.405, 0.646], [0.014, 0.018, 0.009], 12);
     sphere(bee, goldHighlight, [-0.43, 0.69, 0.49], [0.09, 0.025, 0.012], 16);
     sphere(bee, goldHighlight, [0.43, 0.69, 0.49], [0.09, 0.025, 0.012], 16);
-    tube(bee, [[-0.37, 0.64, 0.57], [-0.25, 0.70, 0.60], [-0.12, 0.65, 0.58]], browMaterial, 0.027);
-    tube(bee, [[0.12, 0.65, 0.58], [0.25, 0.70, 0.60], [0.37, 0.64, 0.57]], browMaterial, 0.027);
+    const leftBrow = tube(bee, [[-0.37, 0.64, 0.57], [-0.25, 0.70, 0.60], [-0.12, 0.65, 0.58]], browMaterial, 0.027);
+    const rightBrow = tube(bee, [[0.12, 0.65, 0.58], [0.25, 0.70, 0.60], [0.37, 0.64, 0.57]], browMaterial, 0.027);
+    // Small warm lower-eye cushions soften the transition into the fuzzy cheek surface.
+    sphere(bee, faceFur, [-0.245, 0.285, 0.574], [0.125, 0.052, 0.044], 24);
+    sphere(bee, faceFur, [0.245, 0.285, 0.574], [0.125, 0.052, 0.044], 24);
     sphere(bee, cheekMaterial, [-0.43, 0.20, 0.53], [0.11, 0.055, 0.018], 20);
     sphere(bee, cheekMaterial, [0.43, 0.20, 0.53], [0.11, 0.055, 0.018], 20);
     tube(bee, [[-0.095, 0.17, 0.64], [0, 0.105, 0.67], [0.095, 0.17, 0.64]], mouthMaterial, 0.018);
@@ -308,6 +311,10 @@ export default function BiiThreeDArtwork({ state = "idle", fallback, reducedMoti
       const blink = blinkPhase > 4.55 && blinkPhase < 4.78 ? Math.max(0.08, Math.abs(blinkPhase - 4.665) / 0.115) : 1;
       leftEye.scale.y = 0.145 * blink;
       rightEye.scale.y = 0.145 * blink;
+      // Subtle expression rig: brows breathe with the idle pose, without changing Bii's friendly look.
+      const browLift = Math.sin(frame * 0.82) * 0.008;
+      leftBrow.position.y = browLift;
+      rightBrow.position.y = browLift;
       wings.forEach(({ pivot, side, index }) => {
         const phase = frame * Math.max(1, pose.wingSpeed) - index * 0.38 - (side > 0 ? 0.12 : 0);
         pivot.rotation.z = side * (Math.sin(phase) * pose.wingAmplitude * (index ? 0.82 : 1) + pose.wingPitch);
