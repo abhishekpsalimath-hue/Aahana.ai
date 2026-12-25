@@ -413,8 +413,15 @@ export default function BiiThreeDArtwork({ state = "idle", fallback, reducedMoti
       stopLoop();
       lastFrameAt = null;
       drawRef.current = null;
-      disposeResources();
-      setWebglFailed(true);
+      // GPU disposal can itself throw on a partially-lost context. The static
+      // fallback must still mount even when one resource refuses to dispose.
+      try {
+        disposeResources();
+      } catch {
+        // Renderer teardown is best-effort after context loss.
+      } finally {
+        setWebglFailed(true);
+      }
     };
     renderer.domElement.addEventListener("webglcontextlost", handleContextLost, false);
     const resize = () => {
