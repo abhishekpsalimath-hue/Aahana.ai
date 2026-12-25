@@ -74,7 +74,7 @@ test("3D limbs retain paired plush arms and rounded lower-body legs at compact s
   assert.match(artwork, /for \(const side of \[-1, 1\]\)/);
   assert.match(artwork, /const arm = sphere\(bee, furPlum/);
   assert.match(artwork, /const leg = sphere\(bee, furPlum/);
-  assert.match(artwork, /fur\(bee, \[side \* 0\.24, -1\.48, 0\.08\]/);
+  assert.match(artwork, /const legCenter = \[side \* 0\.24, -1\.48, 0\.08\]/);\n  assert.match(artwork, /fur\(bee, legCenter, \[0\.19, 0\.20, 0\.22\]/);
 });
 
 
