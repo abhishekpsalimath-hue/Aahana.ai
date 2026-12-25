@@ -33,9 +33,19 @@ export function createCosmicDustField({
 
   for (let index = 0; index < safeCount; index += 1) {
     const offset = index * 3;
-    positions[offset] = (random() - 0.5) * safeSpread;
-    positions[offset + 1] = (random() - 0.5) * safeSpread * 0.52;
-    positions[offset + 2] = safeDepth + (random() - 0.5) * safeSpread * 0.72;
+    // Uniform volume sampling inside a 3D ellipsoid. The prior rectangular
+    // slab made the dust read as a shallow horizontal sheet when orbiting.
+    // Isotropic direction + cube-root radius avoids centre clustering.
+    const vertical = random() * 2 - 1;
+    const azimuth = random() * Math.PI * 2;
+    const radial = Math.cbrt(random());
+    const horizontal = Math.sqrt(Math.max(0, 1 - vertical * vertical));
+    const x = Math.cos(azimuth) * horizontal * radial;
+    const y = vertical * radial;
+    const z = Math.sin(azimuth) * horizontal * radial;
+    positions[offset] = x * safeSpread * 0.5;
+    positions[offset + 1] = y * safeSpread * 0.26;
+    positions[offset + 2] = safeDepth + z * safeSpread * 0.36;
     sizes[index] = 0.45 + random() * 1.25;
     const tint = DUST_PALETTE[Math.floor(random() * DUST_PALETTE.length)];
     colors[offset] = tint[0];
