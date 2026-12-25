@@ -118,6 +118,17 @@ export default function BiiThreeDArtwork({ state = "idle", fallback, reducedMoti
     fur(bee, abdomenCenter, [0.53, 0.59, 0.44], furGoldLight, 460, 5);
     fur(bee, [0, -0.72, 0], [0.525, 0.25, 0.438], furPlum, 390, 7);
     fur(bee, [0, -1.15, 0], [0.515, 0.19, 0.425], furPlum, 340, 11);
+    // Layered anatomical transitions add overlapping volume to the plush silhouette.
+    const shoulderMaterial = new THREE.MeshPhysicalMaterial({ color: 0xf6b33f, roughness: 0.82, sheen: 0.38, sheenColor: 0xffd98b, sheenRoughness: 0.92 });
+    for (const side of [-1, 1]) {
+      const shoulder = sphere(bee, shoulderMaterial, [side * 0.305, -0.36, 0.285], [0.235, 0.29, 0.205], 36);
+      shoulder.rotation.z = -side * 0.22;
+      fur(bee, [side * 0.305, -0.36, 0.285], [0.233, 0.288, 0.203], furGoldLight, 180, side + 17);
+    }
+    const abdomenKeelMaterial = new THREE.MeshPhysicalMaterial({ color: 0xf7b63f, roughness: 0.78, sheen: 0.44, sheenColor: 0xffdf9c, sheenRoughness: 0.88 });
+    const abdomenKeel = sphere(bee, abdomenKeelMaterial, [0, -0.99, 0.365], [0.31, 0.39, 0.105], 40);
+    abdomenKeel.rotation.x = -0.08;
+    tube(bee, [[-0.27, -0.83, 0.427], [-0.18, -0.91, 0.463], [0, -0.94, 0.474], [0.18, -0.91, 0.463], [0.27, -0.83, 0.427]], warmRimMaterial, 0.012);
     // Sculpted raised abdomen bands sit over the plush base, giving the stripes real volume.
     for (const [y, radius, tubeRadius] of [[-0.69, 0.48, 0.052], [-1.12, 0.46, 0.048]]) {
       const band = new THREE.Mesh(new THREE.TorusGeometry(radius, tubeRadius, 12, 64), warmRimMaterial);
