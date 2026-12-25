@@ -75,12 +75,12 @@ test("malformed provider events fail closed", () => {
   assert.deepEqual(session.finish("tool_calls").calls, []);
 });
 
-test("rejects incomplete tool calls at a clean tool_calls terminal", () => {
+test("rejects malformed argument JSON at a clean tool_calls terminal", () => {
   const session = createToolCallStreamSession();
   session.push(firstFragment);
   const result = session.finish("tool_calls");
   assert.equal(result.state, "failed");
-  assert.equal(result.code, "incomplete_tool_call");
+  assert.equal(result.code, "malformed_tool_arguments");
   assert.deepEqual(result.calls, []);
 });
 
