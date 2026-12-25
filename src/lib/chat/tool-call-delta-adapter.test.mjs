@@ -16,12 +16,12 @@ test("passes fragmented tool-call deltas to the accumulator across provider even
   const accumulator = createToolCallAccumulator();
   const first = pushToolCallPayload(accumulator, {
     choices: [{ index: 0, delta: { tool_calls: [
-      { index: 0, id: "call_", type: "function", function: { name: "get_", arguments: "{\\"city\\":" } },
+      { index: 0, id: "call_", type: "function", function: { name: "get_", arguments: '{"city":' } },
     ] } }],
   });
   const second = pushToolCallPayload(accumulator, {
     choices: [{ index: 0, delta: { tool_calls: [
-      { index: 0, id: "weather", function: { name: "weather", arguments: "\\"Bengaluru\\"}" } },
+      { index: 0, id: "weather", function: { name: "weather", arguments: '"Bengaluru"}' } },
     ] } }],
   });
   assert.equal(first.ok, true);
