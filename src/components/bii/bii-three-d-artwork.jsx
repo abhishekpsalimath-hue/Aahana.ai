@@ -29,8 +29,8 @@ export default function BiiThreeDArtwork({ state = "idle", fallback, reducedMoti
     }
 
     const scene = new THREE.Scene();
-    const camera = new THREE.PerspectiveCamera(30, 1, 0.1, 40);
-    camera.position.set(0, 0, 8);
+    const camera = new THREE.PerspectiveCamera(27, 1, 0.1, 40);
+    camera.position.set(0, 0, 8.25);
     const stage = new THREE.Group();
     stage.position.y = -0.02;
     scene.add(stage);
@@ -48,6 +48,9 @@ export default function BiiThreeDArtwork({ state = "idle", fallback, reducedMoti
     const softFront = new THREE.PointLight(0xffd9a0, 2.4, 9);
     softFront.position.set(0, 0.4, 4.5);
     scene.add(softFront);
+    const rimLight = new THREE.DirectionalLight(0xb994ff, 1.35);
+    rimLight.position.set(3.5, 2.4, -3.5);
+    scene.add(rimLight);
 
     const furGold = new THREE.MeshPhysicalMaterial({ color: 0xf2a92f, roughness: 0.88, sheen: 0.42, sheenColor: 0xffd58a, sheenRoughness: 0.9 });
     const furGoldLight = new THREE.MeshPhysicalMaterial({ color: 0xffc34f, roughness: 0.86, sheen: 0.5, sheenColor: 0xffe0a0, sheenRoughness: 0.88 });
@@ -58,7 +61,9 @@ export default function BiiThreeDArtwork({ state = "idle", fallback, reducedMoti
     const lensMaterial = new THREE.MeshPhysicalMaterial({ color: 0x291b42, roughness: 0.16, metalness: 0.35, clearcoat: 1 });
     const wingMaterial = new THREE.MeshPhysicalMaterial({ color: 0xe4c8ff, roughness: 0.22, metalness: 0.04, transparent: true, opacity: 0.46, thickness: 0.045, side: THREE.DoubleSide, depthWrite: false, clearcoat: 0.8 });
     const veinMaterial = new THREE.MeshBasicMaterial({ color: 0xe7d3ff, transparent: true, opacity: 0.82, depthWrite: false });
-    const eyeMaterial = new THREE.MeshPhysicalMaterial({ color: 0x24182b, roughness: 0.12, clearcoat: 1 });
+    const eyeMaterial = new THREE.MeshPhysicalMaterial({ color: 0x24182b, roughness: 0.1, clearcoat: 1, clearcoatRoughness: 0.08 });
+    const eyeCatchlight = new THREE.MeshBasicMaterial({ color: 0xffffff });
+    const goldHighlight = new THREE.MeshBasicMaterial({ color: 0xffe5ad, transparent: true, opacity: 0.62 });
     const whiteMaterial = new THREE.MeshBasicMaterial({ color: 0xffffff });
     const browMaterial = new THREE.MeshStandardMaterial({ color: 0x48253a, roughness: 0.8 });
     const mouthMaterial = new THREE.MeshStandardMaterial({ color: 0x5a293b, roughness: 0.8 });
@@ -115,6 +120,10 @@ export default function BiiThreeDArtwork({ state = "idle", fallback, reducedMoti
     const rightEye = sphere(bee, eyeMaterial, [0.245, 0.43, 0.594], [0.105, 0.145, 0.055], 32);
     sphere(bee, whiteMaterial, [-0.278, 0.49, 0.64], [0.035, 0.045, 0.016], 16);
     sphere(bee, whiteMaterial, [0.212, 0.49, 0.64], [0.035, 0.045, 0.016], 16);
+    sphere(bee, eyeCatchlight, [-0.205, 0.405, 0.646], [0.014, 0.018, 0.009], 12);
+    sphere(bee, eyeCatchlight, [0.255, 0.405, 0.646], [0.014, 0.018, 0.009], 12);
+    sphere(bee, goldHighlight, [-0.43, 0.69, 0.49], [0.09, 0.025, 0.012], 16);
+    sphere(bee, goldHighlight, [0.43, 0.69, 0.49], [0.09, 0.025, 0.012], 16);
     tube(bee, [[-0.37, 0.64, 0.57], [-0.25, 0.70, 0.60], [-0.12, 0.65, 0.58]], browMaterial, 0.027);
     tube(bee, [[0.12, 0.65, 0.58], [0.25, 0.70, 0.60], [0.37, 0.64, 0.57]], browMaterial, 0.027);
     sphere(bee, cheekMaterial, [-0.43, 0.20, 0.53], [0.11, 0.055, 0.018], 20);
@@ -154,13 +163,15 @@ export default function BiiThreeDArtwork({ state = "idle", fallback, reducedMoti
       const geometry = new THREE.ExtrudeGeometry(shape, { depth: 0.012, bevelEnabled: true, bevelThickness: 0.005, bevelSize: 0.006, bevelSegments: 2, curveSegments: 20 });
       geometry.translate(0, 0, -0.006); return geometry;
     };
-    const foreWingGeometry = createWingGeometry(0.43, 0.66, 0.04), rearWingGeometry = createWingGeometry(0.34, 0.52, -0.02);
+    const foreWingGeometry = createWingGeometry(0.49, 0.72, 0.04), rearWingGeometry = createWingGeometry(0.38, 0.58, -0.02);
     const wings = [];
     for (const side of [-1, 1]) {
       const root = new THREE.Group(); root.position.set(side * 0.36, -0.02, -0.22); bee.add(root);
       for (const [index, geometry] of [foreWingGeometry, rearWingGeometry].entries()) {
         const pivot = new THREE.Group(); pivot.position.set(side * (index ? 0.10 : 0.02), index ? -0.12 : 0.03, index ? -0.015 : 0.025); root.add(pivot);
-        const wing = new THREE.Mesh(geometry, wingMaterial); wing.position.x = side * 0.05; wing.rotation.z = side * (index ? -0.34 : -0.16); pivot.add(wing);
+        const wing = new THREE.Mesh(geometry, wingMaterial); wing.position.x = side * 0.05; wing.rotation.z = side * (index ? -0.34 : -0.16); wing.castShadow = true; pivot.add(wing);
+        const wingRim = new THREE.Mesh(new THREE.EdgesGeometry(geometry, 24), new THREE.LineBasicMaterial({ color: 0xe9d5ff, transparent: true, opacity: 0.26 }));
+        wingRim.position.copy(wing.position); wingRim.rotation.copy(wing.rotation); pivot.add(wingRim);
         tube(pivot, [[side * 0.04, 0.01, 0.045], [side * 0.12, 0.31, 0.045], [side * 0.09, 0.67, 0.045]], veinMaterial, 0.007);
         tube(pivot, [[side * 0.10, 0.20, 0.047], [side * 0.25, 0.34, 0.047], [side * 0.27, 0.53, 0.047]], veinMaterial, 0.005);
         tube(pivot, [[side * 0.10, 0.20, 0.047], [-side * 0.015, 0.39, 0.047], [-side * 0.06, 0.54, 0.047]], veinMaterial, 0.005);
@@ -190,8 +201,10 @@ export default function BiiThreeDArtwork({ state = "idle", fallback, reducedMoti
     aura.scale.set(0.95, 1.12, 0.55);
     stage.add(aura);
 
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.35));
+     renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
     renderer.outputColorSpace = THREE.SRGBColorSpace;
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 1.12;
     renderer.setClearColor(0x000000, 0);
     renderer.domElement.setAttribute("aria-hidden", "true");
     renderer.domElement.style.width = "100%";
@@ -228,7 +241,8 @@ export default function BiiThreeDArtwork({ state = "idle", fallback, reducedMoti
       wings.forEach(({ pivot, side, index }) => {
         const phase = frame * Math.max(1, pose.wingSpeed) - index * 0.38 - (side > 0 ? 0.12 : 0);
         pivot.rotation.z = side * (Math.sin(phase) * pose.wingAmplitude * (index ? 0.82 : 1) + pose.wingPitch);
-        pivot.rotation.y = side * (0.06 + Math.sin(phase) * 0.08);
+        pivot.rotation.y = side * (0.06 + Math.sin(phase) * 0.12);
+        pivot.rotation.x = Math.cos(phase * 0.72) * 0.045;
       });
       antennae.forEach(({ pivot, side }) => {
         pivot.rotation.z = side * pose.antennaSway;
