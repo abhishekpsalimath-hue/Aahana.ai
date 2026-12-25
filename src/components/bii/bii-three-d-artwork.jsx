@@ -262,7 +262,9 @@ export default function BiiThreeDArtwork({ state = "idle", fallback, reducedMoti
         lastFrameAt = timestamp;
         draw(true);
       }
-      raf = window.requestAnimationFrame(animate);
+      if (canAnimateBiiRenderer({ disposed, contextLost, reducedMotion: reducedMotionRef.current, documentHidden: document.hidden, visible })) {
+        raf = window.requestAnimationFrame(animate);
+      }
     };
     const startLoop = () => {
       if (!raf && canAnimateBiiRenderer({ disposed, contextLost, reducedMotion: reducedMotionRef.current, documentHidden: document.hidden, visible })) raf = window.requestAnimationFrame(animate);
