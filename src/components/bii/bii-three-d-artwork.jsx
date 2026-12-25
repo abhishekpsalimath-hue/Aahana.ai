@@ -32,7 +32,7 @@ export default function BiiThreeDArtwork({ state = "idle", fallback, reducedMoti
     const camera = new THREE.PerspectiveCamera(30, 1, 0.1, 40);
     camera.position.set(0, 0, 8);
     const stage = new THREE.Group();
-    stage.position.x = -0.36;
+    stage.position.y = -0.02;
     scene.add(stage);
 
     scene.add(new THREE.HemisphereLight(0xfff8ff, 0x4b315e, 1.65));
@@ -46,147 +46,146 @@ export default function BiiThreeDArtwork({ state = "idle", fallback, reducedMoti
     edge.position.set(-2.5, -2, 2.5);
     scene.add(edge);
 
-    const pearl = new THREE.MeshPhysicalMaterial({
-      color: 0xfff5ec, roughness: 0.4, metalness: 0.015,
-      clearcoat: 0.42, clearcoatRoughness: 0.3, iridescence: 0.12,
-      iridescenceIOR: 1.28, iridescenceThicknessRange: [180, 360],
-    });
-    const amethyst = new THREE.MeshPhysicalMaterial({
-      color: 0xcbb4e3, roughness: 0.4, metalness: 0.025,
-      clearcoat: 0.42, clearcoatRoughness: 0.3,
-    });
-    const honey = new THREE.MeshPhysicalMaterial({
-      color: 0xe8bd78, metalness: 0.12, roughness: 0.4, clearcoat: 0.35,
-    });
-    const deepPlum = new THREE.MeshStandardMaterial({ color: 0x59445d, roughness: 0.48, metalness: 0.01 });
-    const wingMaterial = new THREE.MeshPhysicalMaterial({
-      color: 0xf0e8ff, roughness: 0.24, metalness: 0,
-      transparent: true, opacity: 0.52, thickness: 0.06,
-      side: THREE.DoubleSide, depthWrite: false,
-    });
-    const veinMaterial = new THREE.MeshBasicMaterial({ color: 0xdcc9f3, transparent: true, opacity: 0.55, depthWrite: false });
-    const eyeMaterial = new THREE.MeshStandardMaterial({ color: 0x302538, roughness: 0.32 });
-    const cheekMaterial = new THREE.MeshBasicMaterial({ color: 0xe8aebc, transparent: true, opacity: 0.3, depthWrite: false });
-    const highlightMaterial = new THREE.MeshBasicMaterial({ color: 0xffffff });
+    const furGold = new THREE.MeshStandardMaterial({ color: 0xf2a92f, roughness: 0.94 });
+    const furGoldLight = new THREE.MeshStandardMaterial({ color: 0xffc34f, roughness: 0.92 });
+    const furPlum = new THREE.MeshStandardMaterial({ color: 0x39213e, roughness: 0.96 });
+    const faceMaterial = new THREE.MeshStandardMaterial({ color: 0xffbd48, roughness: 0.9 });
+    const harnessMaterial = new THREE.MeshPhysicalMaterial({ color: 0x382344, roughness: 0.36, metalness: 0.28, clearcoat: 0.7 });
+    const metalMaterial = new THREE.MeshStandardMaterial({ color: 0xb99bd5, metalness: 0.78, roughness: 0.24 });
+    const lensMaterial = new THREE.MeshPhysicalMaterial({ color: 0x291b42, roughness: 0.16, metalness: 0.35, clearcoat: 1 });
+    const wingMaterial = new THREE.MeshPhysicalMaterial({ color: 0xe4c8ff, roughness: 0.22, metalness: 0.04, transparent: true, opacity: 0.46, thickness: 0.045, side: THREE.DoubleSide, depthWrite: false, clearcoat: 0.8 });
+    const veinMaterial = new THREE.MeshBasicMaterial({ color: 0xe7d3ff, transparent: true, opacity: 0.82, depthWrite: false });
+    const eyeMaterial = new THREE.MeshPhysicalMaterial({ color: 0x24182b, roughness: 0.12, clearcoat: 1 });
+    const whiteMaterial = new THREE.MeshBasicMaterial({ color: 0xffffff });
+    const browMaterial = new THREE.MeshStandardMaterial({ color: 0x48253a, roughness: 0.8 });
+    const mouthMaterial = new THREE.MeshStandardMaterial({ color: 0x5a293b, roughness: 0.8 });
+    const cheekMaterial = new THREE.MeshBasicMaterial({ color: 0xf47d87, transparent: true, opacity: 0.38, depthWrite: false });
 
     const bee = new THREE.Group();
     stage.add(bee);
     const sphere = (parent, material, position, scale, segments = 40) => {
       const mesh = new THREE.Mesh(new THREE.SphereGeometry(1, segments, Math.max(24, Math.floor(segments * 0.75))), material);
-      mesh.position.set(...position);
-      mesh.scale.set(...scale);
-      parent.add(mesh);
-      return mesh;
+      mesh.position.set(...position); mesh.scale.set(...scale); parent.add(mesh); return mesh;
     };
     const tube = (parent, points, material, radius = 0.014) => {
       const curve = new THREE.CatmullRomCurve3(points.map(([x, y, z]) => new THREE.Vector3(x, y, z)));
-      const mesh = new THREE.Mesh(new THREE.TubeGeometry(curve, 24, radius, 8, false), material);
-      parent.add(mesh);
-      return mesh;
+      const mesh = new THREE.Mesh(new THREE.TubeGeometry(curve, 24, radius, 8, false), material); parent.add(mesh); return mesh;
+    };
+    const fur = (parent, center, radii, material, count = 620, seed = 0) => {
+      // Deterministic short tapered tufts give the smooth base forms a plush silhouette.
+      const tuftGeometry = new THREE.ConeGeometry(0.012, 0.075, 4, 1);
+      tuftGeometry.translate(0, 0.035, 0);
+      const tufts = new THREE.InstancedMesh(tuftGeometry, material, count);
+      const dummy = new THREE.Object3D();
+      const golden = Math.PI * (3 - Math.sqrt(5));
+      for (let i = 0; i < count; i++) {
+        const y = 1 - (i / Math.max(1, count - 1)) * 2;
+        const ring = Math.sqrt(Math.max(0, 1 - y * y));
+        const theta = golden * (i + seed * 17);
+        const nx = Math.cos(theta) * ring, nz = Math.sin(theta) * ring;
+        const normal = new THREE.Vector3(nx / radii[0], y / radii[1], nz / radii[2]).normalize();
+        dummy.position.set(center[0] + nx * radii[0], center[1] + y * radii[1], center[2] + nz * radii[2]);
+        dummy.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), normal);
+        dummy.rotateY((i % 7) * 0.31);
+        const scale = 0.62 + ((i * 13) % 11) / 22;
+        dummy.scale.set(scale, scale, scale);
+        dummy.updateMatrix(); tufts.setMatrixAt(i, dummy.matrix);
+      }
+      tufts.instanceMatrix.needsUpdate = true; parent.add(tufts); return tufts;
     };
 
-    // Soft, slightly oversized pearl head, compact lavender thorax, tapered honey abdomen.
-    sphere(bee, pearl, [-0.53, 0.015, 0.2], [0.49, 0.47, 0.43], 48);
-    sphere(bee, amethyst, [0.12, -0.015, 0.015], [0.42, 0.39, 0.36], 48);
-    sphere(bee, honey, [0.84, -0.005, -0.015], [0.7, 0.37, 0.34], 48);
+    // Upright plush bee silhouette: large fuzzy head, compact thorax and striped abdomen.
+    const headCenter = [0, 0.48, 0.12], headRadii = [0.67, 0.64, 0.53];
+    sphere(bee, faceMaterial, headCenter, headRadii, 56);
+    fur(bee, headCenter, [0.665, 0.635, 0.525], furGoldLight, 1050, 1);
+    const thoraxCenter = [0, -0.28, 0.02], thoraxRadii = [0.48, 0.49, 0.42];
+    sphere(bee, furGold, thoraxCenter, thoraxRadii, 48);
+    fur(bee, thoraxCenter, [0.48, 0.49, 0.42], furGold, 560, 3);
+    const abdomenCenter = [0, -0.91, -0.005], abdomenRadii = [0.53, 0.59, 0.44];
+    sphere(bee, furGold, abdomenCenter, abdomenRadii, 48);
+    fur(bee, abdomenCenter, [0.53, 0.59, 0.44], furGoldLight, 460, 5);
+    fur(bee, [0, -0.72, 0], [0.525, 0.25, 0.438], furPlum, 390, 7);
+    fur(bee, [0, -1.15, 0], [0.515, 0.19, 0.425], furPlum, 340, 11);
 
-    const stripeMaterial = new THREE.MeshStandardMaterial({ color: 0x705b70, roughness: 0.48, metalness: 0.01 });
-    const stripeA = new THREE.Mesh(new THREE.TorusGeometry(0.34, 0.045, 12, 64), stripeMaterial);
-    stripeA.rotation.y = Math.PI / 2;
-    stripeA.position.set(0.64, -0.005, -0.005);
-    bee.add(stripeA);
-    const stripeB = new THREE.Mesh(new THREE.TorusGeometry(0.285, 0.042, 12, 64), stripeMaterial);
-    stripeB.rotation.y = Math.PI / 2;
-    stripeB.position.set(1.0, -0.005, -0.005);
-    bee.add(stripeB);
-    const stinger = new THREE.Mesh(new THREE.ConeGeometry(0.105, 0.27, 24), honey);
-    stinger.rotation.z = -Math.PI / 2;
-    stinger.position.set(1.48, -0.005, 0);
-    bee.add(stinger);
+    // Big expressive eyes, brows, cheeks and smile, all facing the viewer.
+    const leftEye = sphere(bee, eyeMaterial, [-0.245, 0.43, 0.594], [0.105, 0.145, 0.055], 32);
+    const rightEye = sphere(bee, eyeMaterial, [0.245, 0.43, 0.594], [0.105, 0.145, 0.055], 32);
+    sphere(bee, whiteMaterial, [-0.278, 0.49, 0.64], [0.035, 0.045, 0.016], 16);
+    sphere(bee, whiteMaterial, [0.212, 0.49, 0.64], [0.035, 0.045, 0.016], 16);
+    tube(bee, [[-0.37, 0.64, 0.57], [-0.25, 0.70, 0.60], [-0.12, 0.65, 0.58]], browMaterial, 0.027);
+    tube(bee, [[0.12, 0.65, 0.58], [0.25, 0.70, 0.60], [0.37, 0.64, 0.57]], browMaterial, 0.027);
+    sphere(bee, cheekMaterial, [-0.43, 0.20, 0.53], [0.11, 0.055, 0.018], 20);
+    sphere(bee, cheekMaterial, [0.43, 0.20, 0.53], [0.11, 0.055, 0.018], 20);
+    tube(bee, [[-0.095, 0.17, 0.64], [0, 0.105, 0.67], [0.095, 0.17, 0.64]], mouthMaterial, 0.018);
 
-    // Friendly face: rounded eyes, tiny catchlights, warm cheeks and a small smile.
-    const leftEye = sphere(bee, eyeMaterial, [-0.68, 0.105, 0.59], [0.064, 0.088, 0.034], 24);
-    const rightEye = sphere(bee, eyeMaterial, [-0.39, 0.105, 0.59], [0.064, 0.088, 0.034], 24);
-    sphere(bee, highlightMaterial, [-0.70, 0.14, 0.621], [0.021, 0.026, 0.012], 16);
-    sphere(bee, highlightMaterial, [-0.41, 0.14, 0.621], [0.021, 0.026, 0.012], 16);
-    sphere(bee, cheekMaterial, [-0.76, -0.105, 0.535], [0.075, 0.038, 0.018], 20);
-    sphere(bee, cheekMaterial, [-0.30, -0.105, 0.535], [0.075, 0.038, 0.018], 20);
-    tube(bee, [[-0.62, -0.145, 0.59], [-0.535, -0.205, 0.61], [-0.45, -0.145, 0.59]], deepPlum, 0.012);
-
-    // Curved antennae sit on small pivots so their idle movement feels organic.
+    // Plush antennae with curved stems and soft fuzzy tips.
     const antennae = [];
     for (const side of [-1, 1]) {
-      const x = -0.54 + side * 0.14;
-      const pivot = new THREE.Group();
-      pivot.position.set(x, 0.39, 0.2);
-      bee.add(pivot);
-      tube(pivot, [[0, 0, 0], [side * 0.05, 0.23, -0.01], [side * 0.16, 0.37, -0.02]], honey, 0.016);
-      sphere(pivot, honey, [side * 0.16, 0.37, -0.02], [0.04, 0.04, 0.04], 16);
+      const pivot = new THREE.Group(); pivot.position.set(side * 0.22, 1.0, 0.1); bee.add(pivot);
+      tube(pivot, [[0, 0, 0], [side * 0.10, 0.24, 0.02], [side * 0.26, 0.39, 0.015]], furPlum, 0.045);
+      sphere(pivot, furPlum, [side * 0.26, 0.39, 0.015], [0.18, 0.095, 0.10], 24);
+      fur(pivot, [side * 0.26, 0.39, 0.015], [0.17, 0.09, 0.095], furPlum, 115, side + 3);
       antennae.push({ pivot, side });
     }
 
-    // Delicate sculpted membrane: a tapered, gently asymmetric wing with a softly raised rim.
+    // Signature twin goggles resting on the forehead, with purple lenses and metal rims.
+    const goggles = new THREE.Group(); goggles.position.set(0, 0.92, 0.48); goggles.rotation.x = -0.12; bee.add(goggles);
+    for (const x of [-0.235, 0.235]) {
+      const rim = new THREE.Mesh(new THREE.TorusGeometry(0.205, 0.038, 12, 48), metalMaterial);
+      rim.position.set(x, 0, 0.02); goggles.add(rim);
+      const lens = new THREE.Mesh(new THREE.CircleGeometry(0.174, 40), lensMaterial);
+      lens.position.set(x, 0, 0.025); goggles.add(lens);
+      const glint = new THREE.Mesh(new THREE.TorusGeometry(0.18, 0.008, 6, 48), new THREE.MeshBasicMaterial({ color: 0xd8bdff, transparent: true, opacity: 0.7 }));
+      glint.position.set(x, 0, 0.03); goggles.add(glint);
+    }
+    const bridge = new THREE.Mesh(new THREE.BoxGeometry(0.11, 0.055, 0.065), metalMaterial); bridge.position.z = 0.04; goggles.add(bridge);
+    tube(goggles, [[-0.43, 0.02, -0.01], [-0.55, -0.04, -0.04], [-0.58, -0.15, -0.05]], harnessMaterial, 0.025);
+    tube(goggles, [[0.43, 0.02, -0.01], [0.55, -0.04, -0.04], [0.58, -0.15, -0.05]], harnessMaterial, 0.025);
+
+    // Four translucent lilac wings, two on each side, with luminous branching veins.
     const createWingGeometry = (width, length, tipOffset = 0) => {
-      const shape = new THREE.Shape();
-      shape.moveTo(0, 0);
+      const shape = new THREE.Shape(); shape.moveTo(0, 0);
       shape.bezierCurveTo(width * 0.12, length * 0.2, width * 0.78, length * 0.56, width * 0.46 + tipOffset, length * 0.92);
       shape.bezierCurveTo(width * 0.28, length * 1.08, -width * 0.16, length * 0.92, -width * 0.24, length * 0.62);
       shape.bezierCurveTo(-width * 0.34, length * 0.34, -width * 0.12, length * 0.12, 0, 0);
-      const geometry = new THREE.ExtrudeGeometry(shape, { depth: 0.012, bevelEnabled: true, bevelThickness: 0.005, bevelSize: 0.006, bevelSegments: 2, curveSegments: 18 });
-      geometry.translate(0, 0, -0.006);
-      return geometry;
+      const geometry = new THREE.ExtrudeGeometry(shape, { depth: 0.012, bevelEnabled: true, bevelThickness: 0.005, bevelSize: 0.006, bevelSegments: 2, curveSegments: 20 });
+      geometry.translate(0, 0, -0.006); return geometry;
     };
-    // Front and rear wings articulate independently; the rear pair trails softly.
-    const foreWingGeometry = createWingGeometry(0.42, 0.62, 0.035);
-    const rearWingGeometry = createWingGeometry(0.31, 0.42, -0.015);
+    const foreWingGeometry = createWingGeometry(0.43, 0.66, 0.04), rearWingGeometry = createWingGeometry(0.34, 0.52, -0.02);
     const wings = [];
     for (const side of [-1, 1]) {
-      const root = new THREE.Group();
-      root.position.set(0.04, 0.29, side * 0.16);
-      bee.add(root);
-
-      const forePivot = new THREE.Group();
-      forePivot.position.set(0.04, 0.08, 0);
-      root.add(forePivot);
-      const foreWing = new THREE.Mesh(foreWingGeometry, wingMaterial);
-      foreWing.position.set(0.09, 0.015, side * 0.045);
-      foreWing.rotation.z = side * -0.25;
-      forePivot.add(foreWing);
-      tube(forePivot, [[0.09, 0, side * 0.085], [0.11, 0.30, side * 0.085], [0.08, 0.65, side * 0.085]], veinMaterial, 0.006);
-      tube(forePivot, [[0.09, 0.04, side * 0.085], [0.20, 0.22, side * 0.085], [0.24, 0.43, side * 0.085], [0.19, 0.60, side * 0.085]], veinMaterial, 0.005);
-      tube(forePivot, [[0.20, 0.22, side * 0.085], [0.31, 0.31, side * 0.085], [0.34, 0.43, side * 0.085]], veinMaterial, 0.004);
-      tube(forePivot, [[0.20, 0.22, side * 0.085], [0.09, 0.35, side * 0.085], [0.02, 0.48, side * 0.085]], veinMaterial, 0.004);
-
-      const rearPivot = new THREE.Group();
-      rearPivot.position.set(0.28, 0.04, side * 0.025);
-      root.add(rearPivot);
-      const rearWing = new THREE.Mesh(rearWingGeometry, wingMaterial);
-      rearWing.position.set(0.07, 0.015, 0);
-      rearWing.rotation.z = side * 0.2;
-      rearPivot.add(rearWing);
-      tube(rearPivot, [[0.07, 0.02, 0.015], [0.09, 0.18, 0.015], [0.06, 0.40, 0.015]], veinMaterial, 0.005);
-      tube(rearPivot, [[0.09, 0.18, 0.015], [0.17, 0.27, 0.015], [0.18, 0.34, 0.015]], veinMaterial, 0.004);
-
-      wings.push({ forePivot, rearPivot, side });
-    }
-
-    // Six fine legs fan into distinct front-view silhouettes instead of overlapping in depth.
-    for (const [index, x] of [-0.02, 0.28, 0.58].entries()) {
-      for (const side of [-1, 1]) {
-        const spread = 0.045 + index * 0.018;
-        tube(bee, [
-          [x + side * spread * 0.45, -0.28, side * 0.13],
-          [x + 0.07 + side * spread, -0.46, side * 0.2],
-          [x + 0.19 + side * spread * 1.35, -0.57, side * 0.24],
-        ], deepPlum, 0.014);
+      const root = new THREE.Group(); root.position.set(side * 0.36, -0.02, -0.22); bee.add(root);
+      for (const [index, geometry] of [foreWingGeometry, rearWingGeometry].entries()) {
+        const pivot = new THREE.Group(); pivot.position.set(side * (index ? 0.10 : 0.02), index ? -0.12 : 0.03, index ? -0.015 : 0.025); root.add(pivot);
+        const wing = new THREE.Mesh(geometry, wingMaterial); wing.position.x = side * 0.05; wing.rotation.z = side * (index ? -0.34 : -0.16); pivot.add(wing);
+        tube(pivot, [[side * 0.04, 0.01, 0.045], [side * 0.12, 0.31, 0.045], [side * 0.09, 0.67, 0.045]], veinMaterial, 0.007);
+        tube(pivot, [[side * 0.10, 0.20, 0.047], [side * 0.25, 0.34, 0.047], [side * 0.27, 0.53, 0.047]], veinMaterial, 0.005);
+        tube(pivot, [[side * 0.10, 0.20, 0.047], [-side * 0.015, 0.39, 0.047], [-side * 0.06, 0.54, 0.047]], veinMaterial, 0.005);
+        wings.push({ pivot, side, index });
       }
     }
 
+    // A fitted plum chest harness with a softly glowing Aahana insignia.
+    const chest = new THREE.Mesh(new THREE.BoxGeometry(0.62, 0.29, 0.12, 2, 2, 1), harnessMaterial);
+    chest.position.set(0, -0.19, 0.405); chest.rotation.x = -0.08; bee.add(chest);
+    const chestPlate = new THREE.Mesh(new THREE.BoxGeometry(0.25, 0.22, 0.035), new THREE.MeshPhysicalMaterial({ color: 0x281934, roughness: 0.28, metalness: 0.3, clearcoat: 0.9 }));
+    chestPlate.position.set(0, -0.19, 0.48); bee.add(chestPlate);
+    const logoGlow = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.035, 0.012), new THREE.MeshBasicMaterial({ color: 0xc58cff }));
+    logoGlow.position.set(0, -0.19, 0.505); bee.add(logoGlow);
+    tube(bee, [[-0.29, -0.05, 0.40], [-0.39, -0.27, 0.37], [-0.34, -0.48, 0.32]], harnessMaterial, 0.045);
+    tube(bee, [[0.29, -0.05, 0.40], [0.39, -0.27, 0.37], [0.34, -0.48, 0.32]], harnessMaterial, 0.045);
+    for (const side of [-1, 1]) {
+      const arm = sphere(bee, furPlum, [side * 0.49, -0.43, 0.13], [0.17, 0.24, 0.18], 28);
+      fur(bee, [side * 0.49, -0.43, 0.13], [0.17, 0.24, 0.18], furPlum, 145, side + 8);
+      const leg = sphere(bee, furPlum, [side * 0.24, -1.48, 0.08], [0.19, 0.20, 0.22], 28);
+      fur(bee, [side * 0.24, -1.48, 0.08], [0.19, 0.20, 0.22], furPlum, 130, side + 13);
+    }
+
     const aura = new THREE.Mesh(
-      new THREE.SphereGeometry(1.58, 32, 24),
+      new THREE.SphereGeometry(1.92, 32, 24),
       new THREE.MeshBasicMaterial({ color: 0xc9a7fa, transparent: true, opacity: 0.045, depthWrite: false })
     );
-    aura.scale.set(1.25, 0.9, 0.55);
+    aura.scale.set(0.95, 1.12, 0.55);
     stage.add(aura);
 
     renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.35));
@@ -222,23 +221,17 @@ export default function BiiThreeDArtwork({ state = "idle", fallback, reducedMoti
       const flap = Math.sin(frame * Math.max(1, pose.wingSpeed)) * pose.wingAmplitude;
       const blinkPhase = frame % 4.8;
       const blink = blinkPhase > 4.55 && blinkPhase < 4.78 ? Math.max(0.08, Math.abs(blinkPhase - 4.665) / 0.115) : 1;
-      leftEye.scale.y = 0.088 * blink;
-      rightEye.scale.y = 0.088 * blink;
-      wings.forEach(({ forePivot, rearPivot, side }) => {
-        const rearFlap = Math.sin(frame * Math.max(1, pose.wingSpeed) - 0.42) * pose.wingAmplitude * 0.72;
-        const sidePhase = side === 1 ? 0.11 : -0.07;
-        const sideAmplitude = side === 1 ? 1 : 0.88;
-        forePivot.rotation.z = side * (-0.2 + flap * sideAmplitude + sidePhase);
-        forePivot.rotation.x = side * (flap * 0.13 + pose.wingPitch);
-        forePivot.rotation.y = side * (0.035 + pose.wingPitch * 0.65);
-        rearPivot.rotation.z = side * (0.12 + rearFlap * (side === 1 ? 0.92 : 0.82));
-        rearPivot.rotation.x = -side * (rearFlap * 0.09 + pose.wingPitch * 0.5);
-        rearPivot.rotation.y = -side * pose.wingPitch * 0.35;
+      leftEye.scale.y = 0.145 * blink;
+      rightEye.scale.y = 0.145 * blink;
+      wings.forEach(({ pivot, side, index }) => {
+        const phase = frame * Math.max(1, pose.wingSpeed) - index * 0.38 - (side > 0 ? 0.12 : 0);
+        pivot.rotation.z = side * (Math.sin(phase) * pose.wingAmplitude * (index ? 0.82 : 1) + pose.wingPitch);
+        pivot.rotation.y = side * (0.06 + Math.sin(phase) * 0.08);
       });
       antennae.forEach(({ pivot, side }) => {
         pivot.rotation.z = side * pose.antennaSway;
       });
-      bee.rotation.y += Math.sin(frame * 0.4) * 0.01;
+      bee.rotation.y += Math.sin(frame * 0.4) * 0.012;
       aura.material.opacity = currentState === "success" ? 0.075 : currentState === "recovery" ? 0.03 : 0.045;
       try {
         renderer.render(scene, camera);

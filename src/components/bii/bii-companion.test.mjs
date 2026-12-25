@@ -13,36 +13,39 @@ test("Bii remains a recognisable bee with a focused companion surface", () => {
   assert.doesNotMatch(component, /Agent tasks|href="\/agent"/);
 });
 
-test("Bii design preserves soft facial features and all six legs in fallback artwork", () => {
+test("Bii fallback preserves the plush face, goggles, Aahana harness and wing details", () => {
   assert.match(component, /aria-label="Bii, Aahana's bee companion"/);
-  assert.match(component, /<path d="M88 146/);
-  assert.match(component, /<path d="M137 145/);
+  assert.match(component, /ellipse cx="83" cy="43"/);
+  assert.match(component, /rect x="75" y="139"/);
+  assert.match(component, /className={styles\.wingFront}/);
+  assert.match(component, /className={styles\.wingRear}/);
 });
 
 test("3D bee uses translucent veined wings and soft character materials", () => {
   assert.match(artwork, /const veinMaterial/);
-  assert.match(artwork, /opacity: 0\.52/);
-  assert.match(artwork, /roughness: 0\.4, metalness: 0\.015/);
-  assert.match(artwork, /tapered honey abdomen/);
+  assert.match(artwork, /opacity: 0\.46/);
+  assert.match(artwork, /const furGold =/);
+  assert.match(artwork, /const fur = \(parent, center, radii, material, count = 620, seed = 0\)/);
+  assert.match(artwork, /Upright plush bee silhouette/);
 });
 
 test("3D front and rear wings use independent pivots with a restrained phase lag", () => {
-  assert.match(artwork, /const forePivot = new THREE\.Group\(\)/);
-  assert.match(artwork, /const rearPivot = new THREE\.Group\(\)/);
-  assert.match(artwork, /frame \* Math\.max\(1, pose\.wingSpeed\) - 0\.42/);
-  assert.match(artwork, /rearPivot\.rotation\.x = -side \* \(rearFlap \* 0\.09 \+ pose\.wingPitch \* 0\.5\)/);
+  assert.match(artwork, /const foreWingGeometry = createWingGeometry/);
+  assert.match(artwork, /rearWingGeometry = createWingGeometry/);
+  assert.match(artwork, /for \(const \[index, geometry\] of \[foreWingGeometry, rearWingGeometry\]\.entries\(\)\)/);
+  assert.match(artwork, /pivot\.rotation\.z = side \* \(Math\.sin\(phase\)/);
 });
 
 test("SVG fallback mirrors the four-wing silhouette and blink cadence of the 3D bee", () => {
-  assert.match(component, /<ellipse cx="78" cy="69" rx="15" ry="27"/);
-  assert.match(component, /<ellipse cx="142" cy="68" rx="15" ry="26"/);
+  assert.match(component, /M79 108 C43 92 26 58 48 46/);
+  assert.match(component, /M141 108 C177 92 194 58 172 46/);
   assert.match(styles, /animation:bii-blink 4\.8s ease-in-out infinite/);
   assert.match(artwork, /const blinkPhase = frame % 4\.8/);
 });
 
 test("Bii compact artwork remains visible and supports reduced motion", () => {
-  assert.match(styles, /width:clamp\(112px,35vw,136px\);height:clamp\(112px,35vw,136px\)/);
-  assert.match(styles, /\.compact \.character\{width:clamp\(104px,31vw,120px\);height:clamp\(104px,31vw,120px\)\}/);
+  assert.match(styles, /width:clamp\(148px,40vw,176px\);height:clamp\(148px,40vw,176px\)/);
+  assert.match(styles, /\.compact \.character\{width:clamp\(132px,37vw,156px\);height:clamp\(132px,37vw,156px\)\}/);
   assert.match(styles, /width:min\(150px,42vw\);height:min\(140px,39vw\)/);
   assert.match(styles, /\.reducedMotion \*\{animation:none!important/);
 });
@@ -60,15 +63,25 @@ test("3D renderer limits redraw cadence and keeps SVG fallback on context loss",
 test("3D wings use tapered sculpted membranes with raised rims and branching veins", () => {
   assert.match(artwork, /const createWingGeometry = \(width, length, tipOffset = 0\)/);
   assert.match(artwork, /new THREE\.ExtrudeGeometry\(shape, \{ depth: 0\.012, bevelEnabled: true/);
-  assert.match(artwork, /const foreWingGeometry = createWingGeometry\(0\.42, 0\.62, 0\.035\)/);
-  assert.match(artwork, /const rearWingGeometry = createWingGeometry\(0\.31, 0\.42, -0\.015\)/);
-  assert.match(artwork, /forePivot\.rotation\.y = side \* \(0\.035 \+ pose\.wingPitch \* 0\.65\)/);
-  assert.match(component, /M101 47 Q91 52 86 63/);
-  assert.match(component, /M140 65 Q147 72 147 79/);
+  assert.match(artwork, /const foreWingGeometry = createWingGeometry\(0\.43, 0\.66, 0\.04\)/);
+  assert.match(artwork, /rearWingGeometry = createWingGeometry\(0\.34, 0\.52, -0\.02\)/);
+  assert.match(artwork, /pivot\.rotation\.y = side \* \(0\.06 \+ Math\.sin\(phase\) \* 0\.08\)/);
+  assert.match(component, /M54 61 Q68 87 79 103/);
+  assert.match(component, /M166 61 Q152 87 141 103/);
 });
 
 test("3D legs fan into six distinct frontal silhouettes at compact sizes", () => {
-  assert.match(artwork, /Six fine legs fan into distinct front-view silhouettes/);
-  assert.match(artwork, /const spread = 0\.045 \+ index \* 0\.018/);
-  assert.match(artwork, /x \+ 0\.19 \+ side \* spread \* 1\.35/);
+  assert.match(artwork, /for \(const side of \[-1, 1\]\)/);
+  assert.match(artwork, /const leg = sphere\(bee, furPlum/);
+  assert.match(artwork, /fur\(bee, \[side \* 0\.24, -1\.48, 0\.08\]/);
+});
+
+
+test("canonical Bii model includes plush fur, signature goggles, Aahana harness and four wings", () => {
+  assert.match(artwork, /const furGold =/);
+  assert.match(artwork, /const goggles = new THREE\.Group\(\)/);
+  assert.match(artwork, /const chest = new THREE\.Mesh/);
+  assert.match(artwork, /const logoGlow =/);
+  assert.match(artwork, /Four translucent lilac wings/);
+  assert.match(artwork, /fur\(bee, abdomenCenter/);
 });
