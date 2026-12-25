@@ -56,7 +56,7 @@ export default function BiiThreeDArtwork({ state = "idle", fallback, reducedMoti
     const furGoldLight = new THREE.MeshPhysicalMaterial({ color: 0xffc34f, roughness: 0.86, sheen: 0.5, sheenColor: 0xffe0a0, sheenRoughness: 0.88 });
     const furPlum = new THREE.MeshPhysicalMaterial({ color: 0x39213e, roughness: 0.9, sheen: 0.28, sheenColor: 0x9d75b2, sheenRoughness: 0.95 });
     const faceMaterial = new THREE.MeshPhysicalMaterial({ color: 0xffbd48, roughness: 0.82, clearcoat: 0.12, clearcoatRoughness: 0.8 });
-    const faceFur = new THREE.MeshPhysicalMaterial({ color: 0xffead8, roughness: 0.88, sheen: 0.48, sheenColor: 0xfff6ec, sheenRoughness: 0.92 });
+    const faceFur = new THREE.MeshPhysicalMaterial({ color: 0xffc34f, roughness: 0.86, sheen: 0.5, sheenColor: 0xffe0a0, sheenRoughness: 0.9 });
     const harnessMaterial = new THREE.MeshPhysicalMaterial({ color: 0x382344, roughness: 0.36, metalness: 0.28, clearcoat: 0.7 });
     const metalMaterial = new THREE.MeshStandardMaterial({ color: 0xb99bd5, metalness: 0.78, roughness: 0.24 });
     const lensMaterial = new THREE.MeshPhysicalMaterial({ color: 0x291b42, roughness: 0.16, metalness: 0.35, clearcoat: 1 });
@@ -225,9 +225,20 @@ export default function BiiThreeDArtwork({ state = "idle", fallback, reducedMoti
     // A fitted plum chest harness with a softly glowing Aahana insignia.
     const chest = new THREE.Mesh(new THREE.BoxGeometry(0.62, 0.29, 0.12, 2, 2, 1), harnessMaterial);
     chest.position.set(0, -0.19, 0.405); chest.rotation.x = -0.08; bee.add(chest);
-    const chestPlate = sphere(bee, new THREE.MeshPhysicalMaterial({ color: 0x281934, roughness: 0.3, metalness: 0.22, clearcoat: 1, clearcoatRoughness: 0.18 }), [0, -0.19, 0.48], [0.15, 0.12, 0.035], 32);
-    const logoGlow = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.035, 0.012), new THREE.MeshBasicMaterial({ color: 0xc58cff }));
-    logoGlow.position.set(0, -0.19, 0.505); bee.add(logoGlow);
+    const insigniaMaterial = new THREE.MeshBasicMaterial({ color: 0xc58cff });
+    // A simple luminous A-shaped character insignia, matching the supplied front/back reference.
+    tube(bee, [[-0.072, -0.255, 0.516], [0, -0.115, 0.528], [0.072, -0.255, 0.516]], insigniaMaterial, 0.014);
+    tube(bee, [[-0.041, -0.205, 0.524], [0.041, -0.205, 0.524]], insigniaMaterial, 0.012);
+    // Rear harness pack and matching mark keep the silhouette designed from both sides.
+    const backPack = new THREE.Mesh(new THREE.BoxGeometry(0.43, 0.36, 0.11, 2, 2, 1), harnessMaterial);
+    backPack.position.set(0, -0.22, -0.405);
+    backPack.rotation.x = 0.06;
+    bee.add(backPack);
+    tube(bee, [[-0.075, -0.285, -0.468], [0, -0.145, -0.475], [0.075, -0.285, -0.468]], insigniaMaterial, 0.015);
+    tube(bee, [[-0.043, -0.235, -0.476], [0.043, -0.235, -0.476]], insigniaMaterial, 0.012);
+    const packLight = new THREE.Mesh(new THREE.BoxGeometry(0.17, 0.025, 0.012), insigniaMaterial);
+    packLight.position.set(0, -0.035, -0.474);
+    bee.add(packLight);
     tube(bee, [[-0.29, -0.05, 0.40], [-0.39, -0.27, 0.37], [-0.34, -0.48, 0.32]], harnessMaterial, 0.045);
     tube(bee, [[0.29, -0.05, 0.40], [0.39, -0.27, 0.37], [0.34, -0.48, 0.32]], harnessMaterial, 0.045);
     for (const side of [-1, 1]) {
