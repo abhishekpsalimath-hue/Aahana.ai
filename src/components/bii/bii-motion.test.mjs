@@ -80,3 +80,18 @@ test("3D motion frames stay finite and bounded for invalid timestamps and all st
     assert.ok(frame.wingAmplitude <= 0.5);
   }
 });
+
+
+test("wing articulation adds a bounded secondary roll and stays still at rest", async () => {
+  const { getBiiMotionFrame } = await import("./bii-motion.mjs");
+  for (const state of BII_STATES) {
+    const frame = getBiiMotionFrame(state, 1.7);
+    assert.ok(Math.abs(frame.wingPitch) <= 0.08);
+    if (state === "rest") assert.equal(frame.wingPitch, 0);
+    const reduced = getBiiMotionFrame(state, 1.7, { reducedMotion: true });
+    assert.equal(reduced.wingPitch, 0);
+  }
+  const first = getBiiMotionFrame("idle", 0.4).wingPitch;
+  const second = getBiiMotionFrame("idle", 1.1).wingPitch;
+  assert.notEqual(first, second);
+});
