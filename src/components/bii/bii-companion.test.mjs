@@ -41,7 +41,9 @@ test("SVG fallback mirrors the four-wing silhouette and blink cadence of the 3D 
 });
 
 test("Bii compact artwork remains visible and supports reduced motion", () => {
-  assert.match(styles, /width:clamp\(112px,35vw,136px\);height:clamp\(112px,35vw,136px\)/);\n  assert.match(styles, /\.compact \.character\{width:clamp\(104px,31vw,120px\);height:clamp\(104px,31vw,120px\)\}/);\n  assert.match(styles, /width:min\(150px,42vw\);height:min\(140px,39vw\)/);
+  assert.match(styles, /width:clamp\(112px,35vw,136px\);height:clamp\(112px,35vw,136px\)/);
+  assert.match(styles, /\.compact \.character\{width:clamp\(104px,31vw,120px\);height:clamp\(104px,31vw,120px\)\}/);
+  assert.match(styles, /width:min\(150px,42vw\);height:min\(140px,39vw\)/);
   assert.match(styles, /\.reducedMotion \*\{animation:none!important/);
 });
 
