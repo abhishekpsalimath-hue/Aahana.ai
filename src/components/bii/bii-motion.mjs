@@ -38,6 +38,7 @@ export function getBiiMotionFrame(state, elapsedSeconds, { reducedMotion = false
     wingAmplitude: 0,
     wingPitch: 0,
     antennaSway: 0,
+    breathing: 0,
     eyeY: safeState === "thinking" || safeState === "researching" || safeState === "executing" ? 0.31 : 0.28,
     eyeScaleY: safeState === "rest" ? 0.025 : 0.09,
   };
@@ -46,6 +47,8 @@ export function getBiiMotionFrame(state, elapsedSeconds, { reducedMotion = false
 
   // Antennae respond with a restrained, slow sway rather than a mechanical wag.
   frame.antennaSway = sin(time * 1.15) * 0.028;
+  // Quiet thorax breathing adds life without a visible squash-and-stretch effect.
+  frame.breathing = 0.006 + (sin(time * 1.35) + 1) * 0.003;
 
   switch (safeState) {
     case "wake":
