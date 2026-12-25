@@ -1,4 +1,31 @@
 /**
+ * Dispose every unique geometry and material in a Bii scene once.
+ * Three.js meshes intentionally share materials and wing geometries.
+ */
+export function disposeBiiSceneResources(scene) {
+  const geometries = new Set();
+  const materials = new Set();
+  scene?.traverse((object) => {
+    if (object.geometry) geometries.add(object.geometry);
+    if (object.material) {
+      for (const material of Array.isArray(object.material) ? object.material : [object.material]) {
+        if (material) materials.add(material);
+      }
+    }
+  });
+
+  let firstError = null;
+  for (const resource of [...geometries, ...materials]) {
+    try {
+      resource.dispose();
+    } catch (error) {
+      firstError ??= error;
+    }
+  }
+  if (firstError) throw firstError;
+}
+
+/**
  * Build a one-shot disposer for GPU resources shared by context-loss and unmount paths.
  * A context loss can dispose resources before React later unmounts the component.
  */
