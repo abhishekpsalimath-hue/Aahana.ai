@@ -27,3 +27,11 @@ test("worker uses server-only Supabase credentials and private no-store response
   assert.ok(route.includes("process.env.SUPABASE_SECRET_KEY"));
   assert.ok(route.includes('"Cache-Control": "private, no-store"'));
 });
+
+
+test("disabled worker reports service unavailable separately from invalid credentials", () => {
+  assert.ok(route.includes('if (!enabled) return unavailable();'));
+  assert.ok(route.includes('privateJson({ error: "Worker authentication failed." }, 401)'));
+  assert.ok(!route.includes("Worker authentication failed or the worker is disabled."));
+  assert.ok(route.includes('"Cache-Control": "private, no-store"'));
+});

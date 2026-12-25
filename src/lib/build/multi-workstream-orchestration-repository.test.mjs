@@ -193,12 +193,18 @@ test("records checkpoints, requests owner review, verifies owner and completes d
     event: "approve", now: 140,
     ownerDecision: { approverId: "not-owner", evidenceRef: "approval://event/1" },
   }), /transition denied/);
+  await assert.rejects(repository.transition({
+    ownerId: "owner-1", taskId: "task-1", expectedRevision: review.record.revision,
+    event: "approve", now: 145,
+    ownerDecision: { approverId: "owner-1", evidenceRef: "https://example.com/unverified" },
+  }), /opaque evidence reference/);
   const approved = await repository.transition({
     ownerId: "owner-1", taskId: "task-1", expectedRevision: review.record.revision,
     event: "approve", now: 150,
     ownerDecision: { approverId: "owner-1", evidenceRef: "approval://event/1" },
   });
   assert.equal(approved.record.task.ownerApproval.approved, true);
+  assert.equal(adapter.events.at(-1).evidenceRef, "approval://event/1");
   const completed = await repository.transition({
     ownerId: "owner-1", taskId: "task-1", expectedRevision: approved.record.revision,
     event: "complete", now: 160,

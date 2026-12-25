@@ -4,14 +4,16 @@ import { useCallback, useEffect, useState } from "react";
 import styles from "./agent.module.css";
 
 const WORKSTREAMS = [
-  ["core-assistant", "Core Assistant"],
-  ["creative-intelligence", "Creative Intelligence"],
-  ["autonomous-agent", "Autonomous Agent"],
-  ["flow", "Flow"],
-  ["shield", "Shield"],
-  ["graphicx", "Graphicx"],
-  ["learning-videos", "Learning Videos"],
-  ["games", "Games"],
+  ["core-assistant", "Core Assistant", true],
+  ["files-documents", "Files and Documents", false],
+  ["creative-intelligence", "Creative Intelligence", true],
+  ["multilingual-voice", "Multilingual and Voice", false],
+  ["autonomous-agent", "Aahana Self-Build", true],
+  ["assistance-experience", "Assistance Experience", false],
+  ["universe", "Universe", false],
+  ["sign-in-account", "Sign-in and Account", false],
+  ["flow", "Aahana Flow", true],
+  ["shield", "Aahana Shield", true],
 ];
 
 const STATE_LABELS = {
@@ -41,6 +43,8 @@ export default function AgentWorkspace() {
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
   const [serviceUnavailable, setServiceUnavailable] = useState(false);
+  const selectedWorkstream = WORKSTREAMS.find(([id]) => id === workstream);
+  const draftChangeAllowed = Boolean(selectedWorkstream?.[2]);
 
   const loadTasks = useCallback(async () => {
     setLoading(true);
@@ -53,7 +57,9 @@ export default function AgentWorkspace() {
       const data = await response.json().catch(() => ({}));
       if (!response.ok) {
         setServiceUnavailable(response.status === 503);
-        throw new Error(data.error || "Aahana could not load the task queue.");
+        if (response.status !== 503) throw new Error(data.error || "Aahana could not load the task queue.");
+        setError("");
+        return;
       }
       setServiceUnavailable(false);
       setRecords(Array.isArray(data.records) ? data.records : []);
@@ -86,7 +92,9 @@ export default function AgentWorkspace() {
       const data = await response.json().catch(() => ({}));
       if (!response.ok) {
         setServiceUnavailable(response.status === 503);
-        throw new Error(data.error || "Aahana could not queue this task.");
+        if (response.status !== 503) throw new Error(data.error || "Aahana could not queue this task.");
+        setError("");
+        return;
       }
       setServiceUnavailable(false);
       setNotice(data.inserted === false ? "This request already exists in your queue." : "Task added to your private queue.");
@@ -138,13 +146,13 @@ export default function AgentWorkspace() {
         </header>
 
         <section className={styles.summary} aria-label="Task queue summary">
-          <div><span>Tasks</span><strong>{records.length}</strong></div>
-          <div><span>Awaiting your review</span><strong>{pendingReviews.length}</strong></div>
-          <div><span>Execution policy</span><strong>Approval-gated</strong></div>
+          <div><span>Tasks {serviceUnavailable ? "· unavailable" : "· loaded"}</span><strong>{serviceUnavailable ? "—" : records.length}</strong></div>
+          <div><span>Awaiting your review</span><strong>{serviceUnavailable ? "—" : pendingReviews.length}</strong></div>
+          <div><span>Execution policy</span><strong>Disabled · approval-gated</strong></div>
         </section>
 
-        {serviceUnavailable && <p className={styles.error} role="status">The Agent task service is not enabled in this environment yet. Your tasks are safe; queue actions will become available after the private service configuration is completed.</p>}
-        {error && <p className={styles.error} role="alert">{error}</p>}
+        {serviceUnavailable && <p className={styles.error} role="status">Task queue is offline. Your existing data is unchanged. Private database configuration and verification are required before requests can be saved.</p>}
+        {!serviceUnavailable && error && <p className={styles.error} role="alert">{error}</p>}
         {notice && <p className={styles.notice} role="status">{notice}</p>}
 
         <section className={styles.panel}>
@@ -158,14 +166,14 @@ export default function AgentWorkspace() {
             </label>
             <div className={styles.formRow}>
               <label>Workstream
-                <select value={workstream} onChange={(event) => setWorkstream(event.target.value)} disabled={serviceUnavailable || busy}>
+                <select value={workstream} onChange={(event) => { setWorkstream(event.target.value); setActionScope("read-only"); }} disabled={serviceUnavailable || busy}>
                   {WORKSTREAMS.map(([value, label]) => <option key={value} value={value}>{label}</option>)}
                 </select>
               </label>
               <label>Action scope
                 <select value={actionScope} onChange={(event) => setActionScope(event.target.value)} disabled={serviceUnavailable || busy}>
                   <option value="read-only">Read-only analysis</option>
-                  <option value="draft-change">Draft change · review required</option>
+                  {draftChangeAllowed && <option value="draft-change">Draft change · review required</option>}
                 </select>
               </label>
             </div>

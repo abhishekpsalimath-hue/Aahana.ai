@@ -14,6 +14,19 @@ function requireTime(value, label) {
   if (!Number.isFinite(value) || value < 0) throw new RangeError(label + " must be a non-negative timestamp.");
   return value;
 }
+function requireEvidenceRef(value, label) {
+  if (typeof value !== "string" || !value.trim() || value.length > 300) {
+    throw new TypeError(label + " must be a bounded opaque evidence reference.");
+  }
+  const separator = value.indexOf("://");
+  const scheme = separator > 0 ? value.slice(0, separator) : "";
+  const resource = separator > 0 ? value.slice(separator + 3) : "";
+  if (!["ci", "pr", "commit", "artifact", "test", "report", "approval", "run"].includes(scheme) ||
+      !/^[A-Za-z0-9._~:/-]{1,280}$/.test(resource)) {
+    throw new TypeError(label + " must be an opaque evidence reference, not raw content or a URL with query parameters.");
+  }
+  return value;
+}
 function normalizeVersionedRecord(record, ownerId, taskId) {
   if (!record || typeof record !== "object" || Array.isArray(record) ||
       !Number.isSafeInteger(record.revision) || record.revision < 1) {
@@ -187,7 +200,9 @@ export function createOrchestrationTaskRepository(adapter) {
           throw new TypeError("Verified owner decision evidence is required.");
         }
         const approverId = requireId(ownerDecision.approverId, "Approver id");
+        const evidenceRef = requireEvidenceRef(ownerDecision.evidenceRef, "owner decision evidenceRef");
         decision = await adapter.verifyOwnerDecision({ ownerId, approverId }) === true;
+        if (decision) ownerDecision = { ...ownerDecision, approverId, evidenceRef };
       }
       const allowed = canTransitionOrchestrationTask({
         state: current.task.state,
@@ -266,6 +281,7 @@ export function createOrchestrationTaskRepository(adapter) {
         toState: validatedNext.state,
         occurredAt: now,
         revision: nextRecord.revision,
+        ...(decisionRequired ? { evidenceRef: ownerDecision.evidenceRef } : {}),
       });
       const result = await adapter.compareAndSwap({
         ownerId, taskId, expectedRevision, nextRecord, auditEvent,

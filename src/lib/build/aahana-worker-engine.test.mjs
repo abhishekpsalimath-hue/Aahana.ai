@@ -65,6 +65,49 @@ test("worker claims and executes exactly one registered read-only handler", asyn
   assert.deepEqual(repository.transitions.map((item) => item.event), ["checkpoint", "complete"]);
 });
 
+test("worker rejects a claimed task with a missing or expired fencing lease", async () => {
+  const missingToken = claimedTask();
+  delete missingToken.task.lease.claimToken;
+  const missingTokenRepository = fakeRepository(missingToken);
+  await assert.rejects(
+    () => runAahanaWorkerCycle({ repository: missingTokenRepository, ownerId, workerId, now: 100 }),
+    /active lease verification/,
+  );
+  assert.deepEqual(missingTokenRepository.transitions, []);
+
+  const expiredLease = claimedTask();
+  expiredLease.task.lease.expiresAt = 100;
+  const expiredRepository = fakeRepository(expiredLease);
+  await assert.rejects(
+    () => runAahanaWorkerCycle({ repository: expiredRepository, ownerId, workerId, now: 100 }),
+    /active lease verification/,
+  );
+  assert.deepEqual(expiredRepository.transitions, []);
+});
+
+
+test("worker reads a fresh clock for checkpoint and completion transitions", async () => {
+  const repository = fakeRepository();
+  const times = [100, 200, 300];
+  const result = await runAahanaWorkerCycle({
+    repository, ownerId, workerId, clock: () => times.shift(),
+  });
+  assert.equal(result.status, "completed");
+  assert.deepEqual(repository.transitions.map((item) => item.now), [200, 300]);
+});
+
+test("worker refuses to checkpoint after its lease expires during handler execution", async () => {
+  const repository = fakeRepository();
+  const times = [100, 60_100];
+  await assert.rejects(
+    () => runAahanaWorkerCycle({
+      repository, ownerId, workerId, clock: () => times.shift(),
+    }),
+    /lease expired before checkpoint/,
+  );
+  assert.deepEqual(repository.transitions, []);
+});
+
 test("draft changes are released without execution or approval", async () => {
   const repository = fakeRepository(claimedTask({ actionScope: "draft-change" }));
   const result = await runAahanaWorkerCycle({ repository, ownerId, workerId, now: 100 });

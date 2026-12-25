@@ -49,3 +49,14 @@ test("rejects malformed idempotency, priority and identity values", () => {
     body: base, ownerId: "not-a-uuid", taskId, now: 1000,
   }), /authenticated owner UUID/);
 });
+
+
+test("accepts canonical read-only workstreams and rejects stale workstream IDs", () => {
+  const task = createOwnerRequestedTask({ body: { ...base, workstream: "universe" }, ownerId, taskId, now: 1000 });
+  assert.equal(task.workstream, "universe");
+  assert.throws(() => createOwnerRequestedTask({ body: { ...base, workstream: "graphicx" }, ownerId, taskId, now: 1000 }), /approved.*workstream/);
+});
+
+test("rejects draft changes for read-only workstreams", () => {
+  assert.throws(() => createOwnerRequestedTask({ body: { ...base, workstream: "files-documents", actionScope: "draft-change" }, ownerId, taskId, now: 1000 }), /not approved for this workstream/);
+});
