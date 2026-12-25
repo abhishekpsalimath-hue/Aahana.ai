@@ -4,7 +4,7 @@ import {
   createDryRunPlan,
   parseWorkflowExport,
   validateWorkflow,
-} from "../src/lib/flow/workflow-model.mjs";
+} from "./workflow-model.mjs";
 
 function workflow(overrides = {}) {
   return {
