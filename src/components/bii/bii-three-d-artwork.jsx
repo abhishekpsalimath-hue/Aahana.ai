@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import * as THREE from "three";
 import styles from "./bii-companion.module.css";
 import { canAnimateBiiRenderer, shouldRenderBiiFrame } from "./bii-renderer-lifecycle.mjs";
-import { createBiiRendererCleanup } from "./bii-renderer-cleanup.mjs";
+import { createBiiRendererCleanup, createBiiWebGLResourceDisposer } from "./bii-renderer-cleanup.mjs";
 import { getBiiMotionFrame } from "./bii-motion.mjs";
 
 /** Bii is a soft, friendly bee character. Preserve a clear bee silhouette. */
@@ -210,6 +210,9 @@ export default function BiiThreeDArtwork({ state = "idle", fallback, reducedMoti
         if (object.material) (Array.isArray(object.material) ? object.material : [object.material]).forEach((material) => material.dispose());
       });
     };
+    // Context loss and React unmount share this one-shot disposer. Without it,
+    // the later unmount would dispose the same scene and renderer a second time.
+    const disposeResources = createBiiWebGLResourceDisposer({ renderer, disposeScene });
     const stopLoop = () => { if (raf) window.cancelAnimationFrame(raf); raf = 0; };
     const draw = (advance = false) => {
       if (disposed || contextLost) return;
@@ -265,10 +268,8 @@ export default function BiiThreeDArtwork({ state = "idle", fallback, reducedMoti
       stopLoop();
       lastFrameAt = null;
       drawRef.current = null;
-      disposeScene();
+      disposeResources();
       setWebglFailed(true);
-      renderer.domElement.remove();
-      renderer.dispose();
     };
     renderer.domElement.addEventListener("webglcontextlost", handleContextLost, false);
     const resize = () => {
@@ -307,7 +308,7 @@ export default function BiiThreeDArtwork({ state = "idle", fallback, reducedMoti
       onVisibilityChange: handleVisibilityChange,
       renderer,
       onContextLost: handleContextLost,
-      disposeScene,
+      disposeResources,
     });
   }, []);
 
