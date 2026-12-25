@@ -25,6 +25,17 @@ test("exposes complete calls only after a clean tool_calls terminal", () => {
   assert.equal(session.getState(), "completed");
 });
 
+test("rejects a tool_calls terminal that contains no tool-call deltas", () => {
+  const session = createToolCallStreamSession();
+  session.push({ choices: [{ index: 0, delta: { content: "ordinary text" } }] });
+  assert.deepEqual(session.finish("tool_calls"), {
+    state: "failed",
+    code: "missing_tool_calls",
+    calls: [],
+  });
+  assert.equal(session.getState(), "failed");
+});
+
 test("discards pending fragments on ordinary completion", () => {
   const session = createToolCallStreamSession();
   session.push(firstFragment);
