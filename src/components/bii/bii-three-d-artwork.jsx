@@ -39,17 +39,20 @@ export default function BiiThreeDArtwork({ state = "idle", fallback, reducedMoti
     const key = new THREE.DirectionalLight(0xfff0dc, 2.0);
     key.position.set(-3.5, 4.5, 5);
     scene.add(key);
-    const fill = new THREE.PointLight(0xc4a0ff, 8, 15);
+    const fill = new THREE.PointLight(0xc4a0ff, 10, 15);
     fill.position.set(2.8, 0.7, -2.2);
     scene.add(fill);
     const edge = new THREE.PointLight(0xffdfb2, 3.5, 12);
     edge.position.set(-2.5, -2, 2.5);
     scene.add(edge);
+    const softFront = new THREE.PointLight(0xffd9a0, 2.4, 9);
+    softFront.position.set(0, 0.4, 4.5);
+    scene.add(softFront);
 
-    const furGold = new THREE.MeshStandardMaterial({ color: 0xf2a92f, roughness: 0.94 });
-    const furGoldLight = new THREE.MeshStandardMaterial({ color: 0xffc34f, roughness: 0.92 });
-    const furPlum = new THREE.MeshStandardMaterial({ color: 0x39213e, roughness: 0.96 });
-    const faceMaterial = new THREE.MeshStandardMaterial({ color: 0xffbd48, roughness: 0.9 });
+    const furGold = new THREE.MeshPhysicalMaterial({ color: 0xf2a92f, roughness: 0.88, sheen: 0.42, sheenColor: 0xffd58a, sheenRoughness: 0.9 });
+    const furGoldLight = new THREE.MeshPhysicalMaterial({ color: 0xffc34f, roughness: 0.86, sheen: 0.5, sheenColor: 0xffe0a0, sheenRoughness: 0.88 });
+    const furPlum = new THREE.MeshPhysicalMaterial({ color: 0x39213e, roughness: 0.9, sheen: 0.28, sheenColor: 0x9d75b2, sheenRoughness: 0.95 });
+    const faceMaterial = new THREE.MeshPhysicalMaterial({ color: 0xffbd48, roughness: 0.82, clearcoat: 0.12, clearcoatRoughness: 0.8 });
     const harnessMaterial = new THREE.MeshPhysicalMaterial({ color: 0x382344, roughness: 0.36, metalness: 0.28, clearcoat: 0.7 });
     const metalMaterial = new THREE.MeshStandardMaterial({ color: 0xb99bd5, metalness: 0.78, roughness: 0.24 });
     const lensMaterial = new THREE.MeshPhysicalMaterial({ color: 0x291b42, roughness: 0.16, metalness: 0.35, clearcoat: 1 });
@@ -72,10 +75,9 @@ export default function BiiThreeDArtwork({ state = "idle", fallback, reducedMoti
       const mesh = new THREE.Mesh(new THREE.TubeGeometry(curve, 24, radius, 8, false), material); parent.add(mesh); return mesh;
     };
     const fur = (parent, center, radii, material, count = 620, seed = 0) => {
-      // Deterministic short tapered tufts give the smooth base forms a plush silhouette.
-      const tuftGeometry = new THREE.ConeGeometry(0.012, 0.075, 4, 1);
-      tuftGeometry.translate(0, 0.035, 0);
-      const tufts = new THREE.InstancedMesh(tuftGeometry, material, count);
+      // Dense, low-profile velvet fibres catch light without creating a spiky silhouette.
+      const fibreGeometry = new THREE.SphereGeometry(0.012, 7, 5);
+      const fibres = new THREE.InstancedMesh(fibreGeometry, material, count);
       const dummy = new THREE.Object3D();
       const golden = Math.PI * (3 - Math.sqrt(5));
       for (let i = 0; i < count; i++) {
@@ -84,14 +86,15 @@ export default function BiiThreeDArtwork({ state = "idle", fallback, reducedMoti
         const theta = golden * (i + seed * 17);
         const nx = Math.cos(theta) * ring, nz = Math.sin(theta) * ring;
         const normal = new THREE.Vector3(nx / radii[0], y / radii[1], nz / radii[2]).normalize();
-        dummy.position.set(center[0] + nx * radii[0], center[1] + y * radii[1], center[2] + nz * radii[2]);
-        dummy.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), normal);
-        dummy.rotateY((i % 7) * 0.31);
-        const scale = 0.62 + ((i * 13) % 11) / 22;
-        dummy.scale.set(scale, scale, scale);
-        dummy.updateMatrix(); tufts.setMatrixAt(i, dummy.matrix);
+        dummy.position.set(center[0] + nx * radii[0] * 1.006, center[1] + y * radii[1] * 1.006, center[2] + nz * radii[2] * 1.006);
+        dummy.quaternion.setFromUnitVectors(new THREE.Vector3(0, 0, 1), normal);
+        const scale = 0.72 + ((i * 13) % 11) / 30;
+        dummy.scale.set(scale, scale * (0.82 + (i % 3) * 0.12), 0.62 + (i % 5) * 0.09);
+        dummy.updateMatrix(); fibres.setMatrixAt(i, dummy.matrix);
       }
-      tufts.instanceMatrix.needsUpdate = true; parent.add(tufts); return tufts;
+      fibres.instanceMatrix.needsUpdate = true;
+      parent.add(fibres);
+      return fibres;
     };
 
     // Upright plush bee silhouette: large fuzzy head, compact thorax and striped abdomen.
@@ -133,8 +136,8 @@ export default function BiiThreeDArtwork({ state = "idle", fallback, reducedMoti
     for (const x of [-0.235, 0.235]) {
       const rim = new THREE.Mesh(new THREE.TorusGeometry(0.205, 0.038, 12, 48), metalMaterial);
       rim.position.set(x, 0, 0.02); goggles.add(rim);
-      const lens = new THREE.Mesh(new THREE.CircleGeometry(0.174, 40), lensMaterial);
-      lens.position.set(x, 0, 0.025); goggles.add(lens);
+      const lens = new THREE.Mesh(new THREE.SphereGeometry(0.171, 32, 24), lensMaterial);
+      lens.scale.set(1, 1, 0.34); lens.position.set(x, 0, 0.025); goggles.add(lens);
       const glint = new THREE.Mesh(new THREE.TorusGeometry(0.18, 0.008, 6, 48), new THREE.MeshBasicMaterial({ color: 0xd8bdff, transparent: true, opacity: 0.7 }));
       glint.position.set(x, 0, 0.03); goggles.add(glint);
     }
@@ -168,8 +171,7 @@ export default function BiiThreeDArtwork({ state = "idle", fallback, reducedMoti
     // A fitted plum chest harness with a softly glowing Aahana insignia.
     const chest = new THREE.Mesh(new THREE.BoxGeometry(0.62, 0.29, 0.12, 2, 2, 1), harnessMaterial);
     chest.position.set(0, -0.19, 0.405); chest.rotation.x = -0.08; bee.add(chest);
-    const chestPlate = new THREE.Mesh(new THREE.BoxGeometry(0.25, 0.22, 0.035), new THREE.MeshPhysicalMaterial({ color: 0x281934, roughness: 0.28, metalness: 0.3, clearcoat: 0.9 }));
-    chestPlate.position.set(0, -0.19, 0.48); bee.add(chestPlate);
+    const chestPlate = sphere(bee, new THREE.MeshPhysicalMaterial({ color: 0x281934, roughness: 0.3, metalness: 0.22, clearcoat: 1, clearcoatRoughness: 0.18 }), [0, -0.19, 0.48], [0.15, 0.12, 0.035], 32);
     const logoGlow = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.035, 0.012), new THREE.MeshBasicMaterial({ color: 0xc58cff }));
     logoGlow.position.set(0, -0.19, 0.505); bee.add(logoGlow);
     tube(bee, [[-0.29, -0.05, 0.40], [-0.39, -0.27, 0.37], [-0.34, -0.48, 0.32]], harnessMaterial, 0.045);
