@@ -1,0 +1,39 @@
+name: Core tool-call stream checks
+
+on:
+  pull_request:
+    branches:
+      - feat/core-tool-call-delta-adapter-20261225
+    paths:
+      - "src/lib/chat/tool-call-*.mjs"
+      - "src/lib/chat/tool-call-*.test.mjs"
+      - ".github/workflows/core-tool-call-stream-checks.yml"
+  push:
+    branches:
+      - feat/core-tool-call-delta-adapter-20261225
+      - feat/core-tool-call-stream-session-20261225
+    paths:
+      - "src/lib/chat/tool-call-*.mjs"
+      - "src/lib/chat/tool-call-*.test.mjs"
+      - ".github/workflows/core-tool-call-stream-checks.yml"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: core-tool-call-stream-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install locked dependencies
+        run: npm ci --no-audit --no-fund
+      - name: Run tests and production build
+        run: npm run build
