@@ -81,7 +81,7 @@ test("Bii cleanup is idempotent and never disposes a mount twice", () => {
 
 test("context loss followed by React unmount disposes GPU resources only once", () => {
   const { calls, fn } = recorder();
-  const renderer = { domElement: { remove: fn("canvas.remove") }, dispose: fn("renderer.dispose") };
+  const renderer = { domElement: { removeEventListener: fn("canvas.removeEventListener"), remove: fn("canvas.remove") }, dispose: fn("renderer.dispose") };
   const disposeResources = createBiiWebGLResourceDisposer({ renderer, disposeScene: fn("scene.dispose") });
 
   disposeResources(); // webglcontextlost switches to the static SVG
