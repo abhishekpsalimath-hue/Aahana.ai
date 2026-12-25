@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { parseVideoGenerationInput, validateVideoReferenceImage, hasCompletedVideoProviderResult, parseTrustedVideoArtifactUrl, MAX_VIDEO_REFERENCE_IMAGE_BYTES } from "./video-generation.mjs";
+import { parseVideoGenerationInput, validateVideoReferenceImage, hasCompletedVideoProviderResult, parseTrustedVideoArtifactUrl, MAX_VIDEO_REFERENCE_IMAGE_BYTES, classifyVideoProviderFailure } from "./video-generation.mjs";
 import { buildVideoContinuityPrompt } from "./creative-director.mjs";
 
 test("defaults to a five-second 480p widescreen video", () => {
@@ -197,4 +197,19 @@ test("accepts only HTTPS MP4 artifacts from documented video-provider output hos
   ]) {
     assert.equal(parseTrustedVideoArtifactUrl(value), null, String(value));
   }
+});
+
+
+test("maps provider billing, credential, rate-limit and outage failures to safe diagnostics", () => {
+  assert.deepEqual(classifyVideoProviderFailure(402), {
+    status: 503,
+    code: "video_provider_credits_exhausted",
+    message: "The video provider has insufficient credits. Restore Cloudflare Workers AI credits, then try again.",
+  });
+  assert.equal(classifyVideoProviderFailure(401).code, "video_provider_credentials_rejected");
+  assert.equal(classifyVideoProviderFailure(403).code, "video_provider_credentials_rejected");
+  assert.equal(classifyVideoProviderFailure(429).status, 429);
+  assert.equal(classifyVideoProviderFailure(503).code, "video_provider_unavailable");
+  assert.equal(classifyVideoProviderFailure(400).code, "video_provider_generation_failed");
+  assert.equal(classifyVideoProviderFailure(402).message.includes("secret"), false);
 });

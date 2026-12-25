@@ -262,6 +262,7 @@ export default function Home({ userEmail = "", aiEnabled = false }) {
           setBuildEnabled(status?.enabled === true && status?.sandboxIdentityAvailable === true);
           setPreviewEnabled(status?.previewEnabled === true);
           setVideoEnabled(status?.videoEnabled === true);
+          setVideoReadinessDetails(status?.videoStatus || null);
           setVideoAvailabilityMessage(typeof status?.videoStatus?.message === "string" ? status.videoStatus.message : "Video availability could not be confirmed.");
           setImageEditingEnabled(status?.imageEditingEnabled === true);
           setImageUpscaleEnabled(status?.imageUpscaleEnabled === true);
@@ -312,6 +313,7 @@ export default function Home({ userEmail = "", aiEnabled = false }) {
   const [imageEditingEnabled, setImageEditingEnabled] = useState(false);
   const [videoEnabled, setVideoEnabled] = useState(false);
   const [videoAvailabilityMessage, setVideoAvailabilityMessage] = useState("");
+  const [videoReadinessDetails, setVideoReadinessDetails] = useState(null);
   const [videoGenerating, setVideoGenerating] = useState(false);
   const [videoStoryboardEnabled, setVideoStoryboardEnabled] = useState(false);
   const [videoStoryboardStyle, setVideoStoryboardStyle] = useState("Photorealistic, coherent lighting, consistent color grade and natural motion");
@@ -1793,6 +1795,7 @@ export default function Home({ userEmail = "", aiEnabled = false }) {
                 </select>
               </details>
               {!buildStatusLoading && !videoEnabled && <div className="notice" role="status" aria-live="polite">{videoAvailabilityMessage || "Video generation is currently unavailable."}</div>}
+              {videoEnabled && videoReadinessDetails?.providerEntitlement !== "verified" && <div className="notice" role="status" aria-live="polite">Video settings are configured, but provider entitlement and a playable real output have not yet been verified. A real generation test is still required.</div>}
               {videoEnabled && (
                 <>
                   <button className="copy-message" type="button" onClick={() => generateVideo()} disabled={!prompt.trim() || videoGenerating || busy || imageGenerating}>

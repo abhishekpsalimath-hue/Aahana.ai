@@ -9,6 +9,7 @@ on:
     paths:
       - "src/lib/creative/**"
       - "src/app/api/images/**"
+      - "src/app/api/videos/**"
       - "src/app/assistant-workspace.jsx"
       - ".github/workflows/creative-generation-checks.yml"
       - "package.json"

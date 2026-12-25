@@ -17,6 +17,10 @@ export function getVideoGenerationReadiness(env = {}) {
   if (!featureFlagEnabled) blockers.push("video_feature_disabled");
   if (!providerConfigured) blockers.push("video_provider_unavailable");
   if (!credentialsConfigured) blockers.push("video_provider_not_configured");
+  // These are release-readiness blockers, not configuration blockers. Keep
+  // them visible until a paid provider check and a playable artifact are proven.
+  blockers.push("video_provider_entitlement_not_verified");
+  blockers.push("video_real_output_not_verified");
 
   let code = "video_ready";
   let message = "Video generation is configured. Provider entitlement and a real playable output have not been verified.";
@@ -35,10 +39,6 @@ export function getVideoGenerationReadiness(env = {}) {
     enabled: featureFlagEnabled && providerConfigured && credentialsConfigured,
     code,
     message,
-    codeReady: true,
-    endpointContractReady: true,
-    referenceImagePathReady: true,
-    artifactDeliveryPathReady: true,
     featureFlagEnabled,
     credentialsConfigured,
     providerConfigured,
@@ -48,5 +48,27 @@ export function getVideoGenerationReadiness(env = {}) {
     providerEntitlement: "not_verified",
     realOutputVerified: false,
     blockers: Object.freeze(blockers),
+  });
+}
+
+
+/**
+ * Whitelist the fields safe for an authenticated status response.
+ * Never expose account IDs, API tokens, provider responses, or raw errors.
+ */
+export function toPublicVideoGenerationStatus(status) {
+  return Object.freeze({
+    configured: status.enabled === true,
+    code: status.code,
+    message: status.message,
+    provider: status.providerId,
+    model: status.model,
+    featureFlagEnabled: status.featureFlagEnabled === true,
+    credentialsConfigured: status.credentialsConfigured === true,
+    providerConfigured: status.providerConfigured === true,
+    artifactPersistenceEnabled: status.artifactPersistenceEnabled === true,
+    providerEntitlement: status.providerEntitlement,
+    realOutputVerified: status.realOutputVerified === true,
+    blockers: [...status.blockers],
   });
 }

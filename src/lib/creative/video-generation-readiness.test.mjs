@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { getVideoGenerationReadiness } from "./video-generation-readiness.mjs";
+import { getVideoGenerationReadiness, toPublicVideoGenerationStatus } from "./video-generation-readiness.mjs";
 
 test("keeps paid video inference disabled unless explicitly enabled", () => {
   const status = getVideoGenerationReadiness({
@@ -83,14 +83,13 @@ test("reports configuration dimensions separately without exposing provider cred
   assert.equal(status.providerConfigured, true);
   assert.equal(status.providerId, "cloudflare-grok-imagine-video");
   assert.equal(status.model, "xai/grok-imagine-video");
-  assert.equal(status.codeReady, true);
-  assert.equal(status.endpointContractReady, true);
-  assert.equal(status.referenceImagePathReady, true);
-  assert.equal(status.artifactDeliveryPathReady, true);
   assert.equal(status.artifactPersistenceEnabled, false);
   assert.equal(status.providerEntitlement, "not_verified");
   assert.equal(status.realOutputVerified, false);
-  assert.deepEqual(status.blockers, []);
+  assert.deepEqual(status.blockers, [
+    "video_provider_entitlement_not_verified",
+    "video_real_output_not_verified",
+  ]);
   assert.doesNotMatch(JSON.stringify(status), /private-account|private-token/);
 });
 
@@ -100,7 +99,12 @@ test("reports all independent blockers when feature gate, provider and credentia
   assert.equal(status.featureFlagEnabled, false);
   assert.equal(status.credentialsConfigured, false);
   assert.equal(status.providerConfigured, true);
-  assert.deepEqual(status.blockers, ["video_feature_disabled", "video_provider_not_configured"]);
+  assert.deepEqual(status.blockers, [
+    "video_feature_disabled",
+    "video_provider_not_configured",
+    "video_provider_entitlement_not_verified",
+    "video_real_output_not_verified",
+  ]);
 });
 
 test("reports persistence readiness separately from provider readiness", () => {
@@ -113,4 +117,33 @@ test("reports persistence readiness separately from provider readiness", () => {
   assert.equal(status.enabled, true);
   assert.equal(status.artifactPersistenceEnabled, true);
   assert.equal(status.realOutputVerified, false);
+});
+
+
+test("public diagnostics whitelist readiness fields and never expose private configuration", () => {
+  const status = getVideoGenerationReadiness({
+    AAHANA_VIDEO_GENERATION_ENABLED: "true",
+    AAHANA_VIDEO_PERSISTENCE_ENABLED: "true",
+    CLOUDFLARE_ACCOUNT_ID: "private-account",
+    CLOUDFLARE_API_TOKEN: "private-token",
+  });
+  const publicStatus = toPublicVideoGenerationStatus(status);
+  assert.equal(publicStatus.configured, true);
+  assert.equal(publicStatus.providerEntitlement, "not_verified");
+  assert.equal(publicStatus.realOutputVerified, false);
+  assert.equal("codeReady" in publicStatus, false);
+  assert.equal("endpointContractReady" in publicStatus, false);
+  assert.equal("referenceImagePathReady" in publicStatus, false);
+  assert.equal("artifactDeliveryPathReady" in publicStatus, false);
+  assert.equal(publicStatus.artifactPersistenceEnabled, true);
+  assert.deepEqual(publicStatus.blockers, [
+    "video_provider_entitlement_not_verified",
+    "video_real_output_not_verified",
+  ]);
+  assert.deepEqual(Object.keys(publicStatus).sort(), [
+    "artifactPersistenceEnabled", "blockers", "code", "configured",
+    "credentialsConfigured", "featureFlagEnabled", "message", "model",
+    "provider", "providerConfigured", "providerEntitlement", "realOutputVerified",
+  ].sort());
+  assert.doesNotMatch(JSON.stringify(publicStatus), /private-account|private-token/);
 });

@@ -1,8 +1,8 @@
 import { NextResponse } from "next/server";
 import { createClient } from "@/lib/supabase/server";
-import { parseVideoGenerationInput, validateVideoReferenceImage, hasCompletedVideoProviderResult, parseTrustedVideoArtifactUrl } from "@/lib/creative/video-generation.mjs";
+import { parseVideoGenerationInput, validateVideoReferenceImage, hasCompletedVideoProviderResult, parseTrustedVideoArtifactUrl, classifyVideoProviderFailure } from "@/lib/creative/video-generation.mjs";
 import { resolveVideoProvider, validateVideoProviderRequest } from "@/lib/creative/video-provider-registry.mjs";
-import { getVideoGenerationReadiness } from "@/lib/creative/video-generation-readiness.mjs";
+import { getVideoGenerationReadiness, toPublicVideoGenerationStatus } from "@/lib/creative/video-generation-readiness.mjs";
 import { readBoundedRequestBody, readBoundedResponseJson } from "@/lib/http/bounded-request-body.mjs";
 import { reserveDailyAiRequest } from "@/lib/chat/ai-request-quota.mjs";
 import { persistGeneratedVideoArtifact } from "@/lib/creative/video-artifact-persistence.mjs";
@@ -13,6 +13,28 @@ export const maxDuration = 180;
 const ALLOWED_IMAGE_TYPES = new Set(["image/png", "image/jpeg", "image/webp"]);
 const MAX_IMAGE_BYTES = 2 * 1024 * 1024;
 const MAX_VIDEO_REQUEST_BYTES = MAX_IMAGE_BYTES + 128 * 1024;
+
+
+/**
+ * Authenticated, non-billable diagnostics for the video-generation workspace.
+ * Configuration readiness is deliberately distinct from provider entitlement
+ * and a verified playable output. This endpoint never contacts the provider.
+ */
+export async function GET() {
+  const supabase = await createClient();
+  const { data: { user }, error: authError } = await supabase.auth.getUser();
+  if (authError || !user) {
+    return NextResponse.json(
+      { error: "Please sign in to inspect video-generation status." },
+      { status: 401, headers: { "Cache-Control": "private, no-store" } }
+    );
+  }
+
+  const readiness = getVideoGenerationReadiness(process.env);
+  return NextResponse.json(toPublicVideoGenerationStatus(readiness), {
+    headers: { "Cache-Control": "private, no-store" },
+  });
+}
 
 export async function POST(request) {
   const supabase = await createClient();
@@ -161,17 +183,17 @@ export async function POST(request) {
     const videoUrl = result?.result?.video;
     if (!response.ok || !hasCompletedVideoProviderResult(result) || typeof videoUrl !== "string") {
       const providerStatus = response.status;
-      const status = providerStatus === 429 ? 429 : providerStatus >= 500 ? 503 : 502;
+      const failure = classifyVideoProviderFailure(providerStatus);
       console.error("Aahana video provider request failed:", {
         status: providerStatus,
+        code: failure.code,
         providerState: result?.state || "unknown",
-        providerError: result?.errors?.[0]?.message || "No video returned",
+        providerErrorPresent: Array.isArray(result?.errors) && result.errors.length > 0,
       });
       return NextResponse.json({
-        error: providerStatus === 429
-          ? "The video service has reached its current usage limit. Please try again later."
-          : "Aahana could not generate that video. Please try again.",
-      }, { status });
+        error: failure.message,
+        code: failure.code,
+      }, { status: failure.status });
     }
 
     const parsedUrl = parseTrustedVideoArtifactUrl(videoUrl);
