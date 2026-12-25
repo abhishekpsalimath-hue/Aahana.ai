@@ -70,10 +70,11 @@ test("3D wings use tapered sculpted membranes with raised rims and branching vei
   assert.match(component, /M166 61 Q152 87 141 103/);
 });
 
-test("3D legs fan into six distinct frontal silhouettes at compact sizes", () => {
+test("3D limbs retain paired plush arms and rounded lower-body legs at compact sizes", () => {
   assert.match(artwork, /for \(const side of \[-1, 1\]\)/);
   assert.match(artwork, /const arm = sphere\(bee, furPlum/);
-  assert.match(artwork, /const ankle = sphere\(bee, pawMaterial/);
+  assert.match(artwork, /const leg = sphere\(bee, furPlum/);
+  assert.match(artwork, /fur\(bee, \[side \* 0\.24, -1\.48, 0\.08\]/);
 });
 
 
