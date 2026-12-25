@@ -63,9 +63,9 @@ test("3D renderer limits redraw cadence and keeps SVG fallback on context loss",
 test("3D wings use tapered sculpted membranes with raised rims and branching veins", () => {
   assert.match(artwork, /const createWingGeometry = \(width, length, tipOffset = 0\)/);
   assert.match(artwork, /new THREE\.ExtrudeGeometry\(shape, \{ depth: 0\.012, bevelEnabled: true/);
-  assert.match(artwork, /const foreWingGeometry = createWingGeometry\(0\.43, 0\.66, 0\.04\)/);
-  assert.match(artwork, /rearWingGeometry = createWingGeometry\(0\.34, 0\.52, -0\.02\)/);
-  assert.match(artwork, /pivot\.rotation\.y = side \* \(0\.06 \+ Math\.sin\(phase\) \* 0\.08\)/);
+  assert.match(artwork, /const foreWingGeometry = createWingGeometry\\(0\\.49, 0\\.72, 0\\.04\\)/);
+  assert.match(artwork, /rearWingGeometry = createWingGeometry\\(0\\.38, 0\\.58, -0\\.02\\)/);
+  assert.match(artwork, /pivot\\.rotation\\.y = side \\* \\(0\\.06 \\+ Math\\.sin\\(phase\\) \\* 0\\.12\\)/);
   assert.match(component, /M54 61 Q68 87 79 103/);
   assert.match(component, /M166 61 Q152 87 141 103/);
 });
