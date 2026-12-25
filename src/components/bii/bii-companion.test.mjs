@@ -72,8 +72,8 @@ test("3D wings use tapered sculpted membranes with raised rims and branching vei
 
 test("3D legs fan into six distinct frontal silhouettes at compact sizes", () => {
   assert.match(artwork, /for \(const side of \[-1, 1\]\)/);
-  assert.match(artwork, /const ankle = sphere\(bee, pawMaterial/);
-  assert.match(artwork, /const foot = sphere\(bee, pawMaterial/);
+  assert.match(artwork, /const arm = sphere\(bee, furPlum/);
+  assert.match(artwork, /const leg = sphere\(bee, furPlum/);
 });
 
 
