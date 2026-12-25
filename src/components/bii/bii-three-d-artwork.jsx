@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import * as THREE from "three";
 import styles from "./bii-companion.module.css";
 import { canAnimateBiiRenderer, shouldRenderBiiFrame } from "./bii-renderer-lifecycle.mjs";
+import { createBiiRendererCleanup } from "./bii-renderer-cleanup.mjs";
 import { getBiiMotionFrame } from "./bii-motion.mjs";
 
 /** Bii is a soft, friendly bee character. Preserve a clear bee silhouette. */
@@ -294,19 +295,20 @@ export default function BiiThreeDArtwork({ state = "idle", fallback, reducedMoti
     drawRef.current = refresh;
     refresh();
 
-    return () => {
-      disposed = true;
-      stopLoop();
-      drawRef.current = null;
-      resizeObserver?.disconnect();
-      if (!resizeObserver) window.removeEventListener("resize", resize);
-      intersectionObserver?.disconnect();
-      document.removeEventListener("visibilitychange", handleVisibilityChange);
-      renderer.domElement.removeEventListener("webglcontextlost", handleContextLost, false);
-      disposeScene();
-      renderer.dispose();
-      renderer.domElement.remove();
-    };
+    return createBiiRendererCleanup({
+      markDisposed: () => { disposed = true; },
+      stopLoop,
+      drawRef,
+      resizeObserver,
+      intersectionObserver,
+      windowTarget: window,
+      documentTarget: document,
+      onWindowResize: resize,
+      onVisibilityChange: handleVisibilityChange,
+      renderer,
+      onContextLost: handleContextLost,
+      disposeScene,
+    });
   }, []);
 
   useEffect(() => { drawRef.current?.(); }, [state, reducedMotion]);
