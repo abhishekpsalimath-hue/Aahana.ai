@@ -30,7 +30,7 @@ test("3D front and rear wings use independent pivots with a restrained phase lag
   assert.match(artwork, /const forePivot = new THREE\.Group\(\)/);
   assert.match(artwork, /const rearPivot = new THREE\.Group\(\)/);
   assert.match(artwork, /frame \* Math\.max\(1, pose\.wingSpeed\) - 0\.42/);
-  assert.match(artwork, /rearPivot\.rotation\.x = -side \* rearFlap \* 0\.11/);
+  assert.match(artwork, /rearPivot\.rotation\.x = -side \* \(rearFlap \* 0\.09 \+ pose\.wingPitch \* 0\.5\)/);
 });
 
 test("SVG fallback mirrors the four-wing silhouette and blink cadence of the 3D bee", () => {
@@ -51,4 +51,15 @@ test("3D renderer limits redraw cadence and keeps SVG fallback on context loss",
   assert.match(lifecycle, /BII_RENDER_FRAME_INTERVAL_MS = 1000 \/ BII_RENDER_FPS/);
   assert.match(artwork, /lost context intentionally falls back to the static SVG/);
   assert.match(artwork, /disposeScene\(\);\s*setWebglFailed\(true\)/);
+});
+
+
+test("3D wings use tapered sculpted membranes with raised rims and branching veins", () => {
+  assert.match(artwork, /const createWingGeometry = \(width, length, tipOffset = 0\)/);
+  assert.match(artwork, /new THREE\.ExtrudeGeometry\(shape, \{ depth: 0\.012, bevelEnabled: true/);
+  assert.match(artwork, /const foreWingGeometry = createWingGeometry\(0\.42, 0\.62, 0\.035\)/);
+  assert.match(artwork, /const rearWingGeometry = createWingGeometry\(0\.31, 0\.42, -0\.015\)/);
+  assert.match(artwork, /forePivot\.rotation\.y = side \* \(0\.035 \+ pose\.wingPitch \* 0\.65\)/);
+  assert.match(component, /M101 47 Q91 52 86 63/);
+  assert.match(component, /M140 65 Q147 72 147 79/);
 });
