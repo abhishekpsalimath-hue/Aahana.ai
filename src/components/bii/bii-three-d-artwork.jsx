@@ -208,10 +208,14 @@ export default function BiiThreeDArtwork({ state = "idle", fallback, reducedMoti
       rightEye.scale.y = 0.088 * blink;
       wings.forEach(({ forePivot, rearPivot, side }) => {
         const rearFlap = Math.sin(frame * Math.max(1, pose.wingSpeed) - 0.42) * pose.wingAmplitude * 0.72;
-        forePivot.rotation.z = side * (-0.2 + flap);
-        forePivot.rotation.x = side * flap * 0.16;
-        rearPivot.rotation.z = side * (0.12 + rearFlap);
-        rearPivot.rotation.x = -side * rearFlap * 0.11;
+        const sidePhase = side === 1 ? 0.11 : -0.07;
+        const sideAmplitude = side === 1 ? 1 : 0.88;
+        forePivot.rotation.z = side * (-0.2 + flap * sideAmplitude + sidePhase);
+        forePivot.rotation.x = side * (flap * 0.13 + pose.wingPitch);
+        forePivot.rotation.y = side * (0.035 + pose.wingPitch * 0.65);
+        rearPivot.rotation.z = side * (0.12 + rearFlap * (side === 1 ? 0.92 : 0.82));
+        rearPivot.rotation.x = -side * (rearFlap * 0.09 + pose.wingPitch * 0.5);
+        rearPivot.rotation.y = -side * pose.wingPitch * 0.35;
       });
       antennae.forEach(({ pivot, side }) => {
         pivot.rotation.z = side * pose.antennaSway;
