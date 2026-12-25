@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import * as THREE from "three";
 import styles from "./bii-companion.module.css";
-import { canAnimateBiiRenderer, shouldRenderBiiFrame } from "./bii-renderer-lifecycle.mjs";
+import { canAnimateBiiRenderer, failBiiRenderer, shouldRenderBiiFrame } from "./bii-renderer-lifecycle.mjs";
 import { createBiiRendererCleanup, createBiiWebGLResourceDisposer, disposeBiiSceneResources } from "./bii-renderer-cleanup.mjs";
 import { getBiiMotionFrame } from "./bii-motion.mjs";
 
@@ -204,6 +204,7 @@ export default function BiiThreeDArtwork({ state = "idle", fallback, reducedMoti
     let visible = true;
     let disposed = false;
     let contextLost = false;
+    let renderFailed = false;
     const disposeScene = () => disposeBiiSceneResources(scene);
     // Context loss and React unmount share this one-shot disposer. Without it,
     // the later unmount would dispose the same scene and renderer a second time.
@@ -239,7 +240,19 @@ export default function BiiThreeDArtwork({ state = "idle", fallback, reducedMoti
       });
       bee.rotation.y += Math.sin(frame * 0.4) * 0.01;
       aura.material.opacity = currentState === "success" ? 0.075 : currentState === "recovery" ? 0.03 : 0.045;
-      renderer.render(scene, camera);
+      try {
+        renderer.render(scene, camera);
+      } catch {
+        if (renderFailed || disposed || contextLost) return;
+        renderFailed = true;
+        contextLost = true;
+        failBiiRenderer({
+          markFailed: () => setWebglFailed(true),
+          stopLoop,
+          drawRef,
+          disposeResources,
+        });
+      }
     };
     const animate = (timestamp) => {
       raf = 0;
