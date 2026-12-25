@@ -65,7 +65,7 @@ test("3D wings use tapered sculpted membranes with raised rims and branching vei
 });
 
 test("3D legs fan into six distinct frontal silhouettes at compact sizes", () => {
-  assert.match(updatedArt, /Six fine legs fan into distinct front-view silhouettes/);
-  assert.match(updatedArt, /const spread = 0\.045 \+ index \* 0\.018/);
-  assert.match(updatedArt, /x \+ 0\.19 \+ side \* spread \* 1\.35/);
+  assert.match(artwork, /Six fine legs fan into distinct front-view silhouettes/);
+  assert.match(artwork, /const spread = 0\.045 \+ index \* 0\.018/);
+  assert.match(artwork, /x \+ 0\.19 \+ side \* spread \* 1\.35/);
 });
