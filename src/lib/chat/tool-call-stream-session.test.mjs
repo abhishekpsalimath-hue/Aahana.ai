@@ -99,3 +99,20 @@ test("validates event limits and keeps result arrays immutable", () => {
   assert.equal(Object.isFrozen(result), true);
   assert.equal(Object.isFrozen(result.calls), true);
 });
+
+test("a completed tool-call terminal cannot be finalized a second time", () => {
+  const session = createToolCallStreamSession();
+  session.push(firstFragment);
+  session.push(secondFragment);
+
+  const completed = session.finish("tool_calls");
+  assert.equal(completed.code, "tool_calls_ready");
+  assert.equal(completed.calls.length, 1);
+
+  assert.deepEqual(session.finish("tool_calls"), {
+    state: "completed",
+    code: "stream_already_terminal",
+    calls: [],
+  });
+  assert.equal(session.getState(), "completed");
+});
