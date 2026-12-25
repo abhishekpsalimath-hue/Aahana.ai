@@ -36,6 +36,7 @@ export function getBiiMotionFrame(state, elapsedSeconds, { reducedMotion = false
     rotationZ: 0,
     wingSpeed: 0,
     wingAmplitude: 0,
+    wingPitch: 0,
     antennaSway: 0,
     eyeY: safeState === "thinking" || safeState === "researching" || safeState === "executing" ? 0.31 : 0.28,
     eyeScaleY: safeState === "rest" ? 0.025 : 0.09,
@@ -108,6 +109,9 @@ export function getBiiMotionFrame(state, elapsedSeconds, { reducedMotion = false
       frame.wingSpeed = 3.8;
       frame.wingAmplitude = 0.14;
   }
+
+  // A slower secondary roll makes the wing membranes tilt through the beat instead of hinging like paddles.
+  frame.wingPitch = sin(time * Math.max(1, frame.wingSpeed) * 0.48 + 0.7) * frame.wingAmplitude * 0.16;
 
   return Object.freeze(frame);
 }
