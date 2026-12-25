@@ -1,6 +1,27 @@
 /**
- * Build an idempotent disposer for the resources owned by one Bii WebGL mount.
- * Keeping teardown injectable makes observer/listener/RAF cleanup independently testable.
+ * Build a one-shot disposer for GPU resources shared by context-loss and unmount paths.
+ * A context loss can dispose resources before React later unmounts the component.
+ */
+export function createBiiWebGLResourceDisposer({ renderer = null, disposeScene = () => {} } = {}) {
+  let disposed = false;
+  return () => {
+    if (disposed) return;
+    disposed = true;
+    try {
+      disposeScene();
+    } finally {
+      try {
+        renderer?.dispose();
+      } finally {
+        renderer?.domElement?.remove();
+      }
+    }
+  };
+}
+
+/**
+ * Build an idempotent disposer for the observers, listeners and animation loop
+ * owned by one Bii WebGL mount. GPU resource disposal is shared with context loss.
  */
 export function createBiiRendererCleanup({
   markDisposed = () => {},
@@ -14,6 +35,7 @@ export function createBiiRendererCleanup({
   onVisibilityChange,
   renderer = null,
   onContextLost,
+  disposeResources,
   disposeScene = () => {},
 } = {}) {
   let cleaned = false;
@@ -28,8 +50,11 @@ export function createBiiRendererCleanup({
     intersectionObserver?.disconnect();
     documentTarget?.removeEventListener("visibilitychange", onVisibilityChange);
     renderer?.domElement?.removeEventListener("webglcontextlost", onContextLost, false);
-    disposeScene();
-    renderer?.dispose();
-    renderer?.domElement?.remove();
+    if (disposeResources) disposeResources();
+    else {
+      disposeScene();
+      renderer?.dispose();
+      renderer?.domElement?.remove();
+    }
   };
 }
