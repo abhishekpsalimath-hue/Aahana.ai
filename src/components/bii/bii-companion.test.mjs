@@ -52,7 +52,8 @@ test("3D renderer limits redraw cadence and keeps SVG fallback on context loss",
   assert.match(lifecycle, /BII_RENDER_FPS = 30/);
   assert.match(lifecycle, /BII_RENDER_FRAME_INTERVAL_MS = 1000 \/ BII_RENDER_FPS/);
   assert.match(artwork, /lost context intentionally falls back to the static SVG/);
-  assert.match(artwork, /disposeResources\(\);/);\n  assert.match(artwork, /setWebglFailed\(true\);/);
+  assert.match(artwork, /disposeResources\(\);/);
+  assert.match(artwork, /setWebglFailed\(true\);/);
 });
 
 
