@@ -21,7 +21,7 @@
 
 .eye{transform-box:fill-box;transform-origin:center;animation:bii-blink 4.8s ease-in-out infinite}@keyframes bii-blink{0%,94.8%,99.6%,100%{transform:scaleY(1)}97.2%{transform:scaleY(.08)}}
 
-.wingFront{transform-box:fill-box;transform-origin:50% 94%;animation:bii-wing-front 1.65s ease-in-out infinite}
-.wingRear{transform-box:fill-box;transform-origin:50% 92%;animation:bii-wing-rear 1.65s ease-in-out -0.18s infinite}
-@keyframes bii-wing-front{0%,100%{transform:rotate(-5deg)}50%{transform:rotate(7deg)}}
-@keyframes bii-wing-rear{0%,100%{transform:rotate(4deg)}50%{transform:rotate(-5deg)}}
+.wingFront{transform-box:fill-box;transform-origin:50% 94%;animation:bii-wing-front 1.82s cubic-bezier(.42,0,.58,1) infinite}
+.wingRear{transform-box:fill-box;transform-origin:50% 92%;animation:bii-wing-rear 2.08s cubic-bezier(.45,0,.55,1) -0.24s infinite}
+@keyframes bii-wing-front{0%,100%{transform:rotate(-4deg) scaleY(1)}38%{transform:rotate(3deg) scaleY(.985)}72%{transform:rotate(8deg) scaleY(1.01)}}
+@keyframes bii-wing-rear{0%,100%{transform:rotate(3deg) scaleY(1)}44%{transform:rotate(-1deg) scaleY(.99)}78%{transform:rotate(-6deg) scaleY(1.01)}}
