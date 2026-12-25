@@ -40,10 +40,12 @@ export function listVideoProviders() {
 
 /** Resolve only an implemented adapter. Unknown or unconfigured providers fail closed. */
 export function resolveVideoProvider(providerId) {
-  const id = providerId === undefined || providerId === null || providerId === ""
+  const id = providerId === undefined
     ? VIDEO_PROVIDER_IDS.CLOUDFLARE_GROK_IMAGINE
     : providerId;
-  if (typeof id !== "string") return { ok: false, error: "Video provider id must be a string." };
+  if (typeof id !== "string" || !id || id.trim() !== id) {
+    return { ok: false, error: "Video provider id must be a configured, non-empty string." };
+  }
   const provider = PROVIDER_BY_ID.get(id);
   if (!provider || provider.availability !== "implemented") {
     return { ok: false, error: "The requested video provider is not implemented or enabled." };
@@ -52,8 +54,23 @@ export function resolveVideoProvider(providerId) {
 }
 
 /** Check requested settings against declared provider capabilities before an API call. */
-export function validateVideoProviderRequest(provider, { prompt, duration, aspectRatio, resolution, hasReferenceImage = false } = {}) {
-  if (!provider || provider.availability !== "implemented") return { ok: false, error: "Video provider is unavailable." };
+export function validateVideoProviderRequest(provider, {
+  model,
+  prompt,
+  duration,
+  aspectRatio,
+  resolution,
+  hasReferenceImage = false,
+} = {}) {
+  if (!provider || PROVIDER_BY_ID.get(provider.id) !== provider || provider.availability !== "implemented") {
+    return { ok: false, error: "Video provider is unavailable." };
+  }
+  if (model !== undefined && model !== provider.model) {
+    return { ok: false, error: "The selected video model is not supported by this provider." };
+  }
+  if (typeof hasReferenceImage !== "boolean") {
+    return { ok: false, error: "Video reference-image selection is invalid." };
+  }
   const capabilities = provider.capabilities;
   if (typeof prompt !== "string" || !prompt.trim()) return { ok: false, error: "A video prompt is required." };
   if (!Number.isInteger(duration) || duration < 1 || duration > capabilities.maxDurationSeconds) return { ok: false, error: "The selected provider does not support this video duration." };

@@ -114,3 +114,29 @@ test("reports persistence readiness separately from provider readiness", () => {
   assert.equal(status.artifactPersistenceEnabled, true);
   assert.equal(status.realOutputVerified, false);
 });
+
+
+test("readiness API serializer exposes configuration only and never provider secrets or entitlement claims", async () => {
+  const status = getVideoGenerationReadiness({
+    AAHANA_VIDEO_GENERATION_ENABLED: "true",
+    AAHANA_VIDEO_PERSISTENCE_ENABLED: "true",
+    CLOUDFLARE_ACCOUNT_ID: "private-account-value",
+    CLOUDFLARE_API_TOKEN: "private-token-value",
+  });
+  const { toVideoGenerationReadinessResponse } = await import("./video-generation-readiness.mjs");
+  const response = toVideoGenerationReadinessResponse(status);
+
+  assert.equal(response.enabled, true);
+  assert.equal(response.providerConfigured, true);
+  assert.equal(response.credentialsConfigured, true);
+  assert.equal(response.providerEntitlement, "not_verified");
+  assert.equal(response.realOutputVerified, false);
+  assert.equal(response.artifactPersistenceEnabled, true);
+  assert.deepEqual(response.blockers, []);
+  assert.doesNotMatch(JSON.stringify(response), /private-account-value|private-token-value/);
+  assert.deepEqual(Object.keys(response).sort(), [
+    "artifactPersistenceEnabled", "blockers", "code", "credentialsConfigured",
+    "enabled", "featureFlagEnabled", "message", "model", "providerConfigured",
+    "providerEntitlement", "providerId", "realOutputVerified",
+  ].sort());
+});

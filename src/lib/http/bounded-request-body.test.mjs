@@ -82,3 +82,73 @@ test("rejects malformed or non-object provider JSON", async () => {
   assert.deepEqual(await readBoundedResponseJson(new Response("[]"), 100), { ok: false, reason: "invalid" });
   await assert.rejects(() => readBoundedResponseJson(new Response("{}"), 0), TypeError);
 });
+
+
+test("CI-026: accepts exact request-byte limits and enforces actual bytes when length is absent or understated", async () => {
+  const exact = makeRequest([[1, 2], [3, 4]], { contentLength: "4" });
+  const accepted = await readBoundedRequestBody(exact.request, 4);
+  assert.equal(accepted.ok, true);
+  assert.deepEqual([...accepted.bytes], [1, 2, 3, 4]);
+
+  const understated = makeRequest([[1, 2], [3, 4]], { contentLength: "2" });
+  const rejected = await readBoundedRequestBody(understated.request, 3);
+  assert.deepEqual(rejected, { ok: false, reason: "too-large" });
+
+  const normalizedWhitespace = makeRequest([[1, 2]], { contentLength: " 2 " });
+  assert.deepEqual(await readBoundedRequestBody(normalizedWhitespace.request, 2), {
+    ok: true,
+    bytes: new Uint8Array([1, 2]),
+  });
+
+  for (const contentLength of ["-1", "1.5", "2x", ""]) {
+    const { request } = makeRequest([[1]], { contentLength });
+    assert.deepEqual(await readBoundedRequestBody(request, 10), { ok: false, reason: "invalid" }, contentLength);
+  }
+});
+
+test("CI-026: rejects non-byte request chunks and cancels malformed streams", async () => {
+  let canceled = false;
+  const request = {
+    headers: new Headers(),
+    body: new ReadableStream({
+      pull(controller) {
+        controller.enqueue("not bytes");
+      },
+      cancel() { canceled = true; },
+    }),
+  };
+  assert.deepEqual(await readBoundedRequestBody(request, 32), { ok: false, reason: "invalid" });
+  assert.equal(canceled, true);
+});
+
+test("CI-026: accepts a provider JSON response at the exact byte limit", async () => {
+  const payload = JSON.stringify({ state: "Completed", result: { video: "https://example.test/video.mp4" } });
+  const bytes = new TextEncoder().encode(payload);
+  const response = new Response(new ReadableStream({
+    start(controller) {
+      controller.enqueue(bytes.slice(0, 7));
+      controller.enqueue(bytes.slice(7));
+      controller.close();
+    },
+  }));
+  const result = await readBoundedResponseJson(response, bytes.byteLength);
+  assert.equal(result.ok, true);
+  assert.equal(result.value.state, "Completed");
+});
+
+test("CI-026: rejects invalid UTF-8, JSON primitives and truncated provider response streams", async () => {
+  for (const payload of ["null", "42", "true", "\"text\"", "[]", "{"]) {
+    assert.deepEqual(await readBoundedResponseJson(new Response(payload), 100), { ok: false, reason: "invalid" }, payload);
+  }
+
+  const invalidUtf8 = new Response(new Uint8Array([0xc3, 0x28]));
+  assert.deepEqual(await readBoundedResponseJson(invalidUtf8, 10), { ok: false, reason: "invalid" });
+
+  const interrupted = new Response(new ReadableStream({
+    start(controller) {
+      controller.enqueue(new TextEncoder().encode('{"state":'));
+      controller.error(new Error("provider stream interrupted"));
+    },
+  }));
+  assert.deepEqual(await readBoundedResponseJson(interrupted, 100), { ok: false, reason: "invalid" });
+});

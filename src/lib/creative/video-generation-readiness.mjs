@@ -50,3 +50,29 @@ export function getVideoGenerationReadiness(env = {}) {
     blockers: Object.freeze(blockers),
   });
 }
+
+
+/**
+ * Serialize only public readiness fields. Keep credentials, environment values,
+ * provider response details and internal resolver objects out of the API.
+ */
+export function toVideoGenerationReadinessResponse(status) {
+  const blockers = Array.isArray(status?.blockers)
+    ? status.blockers.filter((value) => typeof value === "string")
+    : [];
+
+  return Object.freeze({
+    enabled: status?.enabled === true,
+    code: typeof status?.code === "string" ? status.code : "video_not_ready",
+    message: typeof status?.message === "string" ? status.message : "Video generation readiness is unavailable.",
+    featureFlagEnabled: status?.featureFlagEnabled === true,
+    credentialsConfigured: status?.credentialsConfigured === true,
+    providerConfigured: status?.providerConfigured === true,
+    providerId: typeof status?.providerId === "string" ? status.providerId : null,
+    model: typeof status?.model === "string" ? status.model : null,
+    artifactPersistenceEnabled: status?.artifactPersistenceEnabled === true,
+    providerEntitlement: "not_verified",
+    realOutputVerified: false,
+    blockers: Object.freeze(blockers),
+  });
+}

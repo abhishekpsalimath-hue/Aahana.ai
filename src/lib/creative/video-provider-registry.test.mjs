@@ -41,3 +41,49 @@ test("validates duration, aspect ratio, resolution and image-to-video support", 
   assert.equal(validateVideoProviderRequest(provider, { ...valid, hasReferenceImage: true }).ok, true);
   assert.equal(validateVideoProviderRequest(null, valid).ok, false);
 });
+
+
+test("fails closed for empty, whitespace, malformed and unknown provider identifiers", () => {
+  for (const providerId of ["", " ", " cloudflare-grok-imagine-video", "cloudflare-grok-imagine-video ", "unknown-provider", null, 0, {}, []]) {
+    assert.equal(resolveVideoProvider(providerId).ok, false, String(providerId));
+  }
+  assert.equal(resolveVideoProvider(undefined).ok, true);
+});
+
+test("rejects unregistered provider objects and unsupported model identifiers", () => {
+  const provider = resolveVideoProvider().provider;
+  const valid = { prompt: "A cinematic city", duration: 5, aspectRatio: "16:9", resolution: "480p" };
+  assert.equal(validateVideoProviderRequest(provider, { ...valid, model: provider.model }).ok, true);
+  assert.equal(validateVideoProviderRequest(provider, { ...valid, model: "unverified/model" }).ok, false);
+  assert.equal(validateVideoProviderRequest({ ...provider }, valid).ok, false);
+  assert.equal(validateVideoProviderRequest({ ...provider, model: "unverified/model" }, valid).ok, false);
+  assert.equal(validateVideoProviderRequest(provider, { ...valid, hasReferenceImage: "false" }).ok, false);
+});
+
+test("validates every declared duration, ratio and resolution and rejects unsupported parameters", () => {
+  const provider = resolveVideoProvider().provider;
+  for (let duration = 1; duration <= provider.capabilities.maxDurationSeconds; duration += 1) {
+    for (const aspectRatio of provider.capabilities.aspectRatios) {
+      for (const resolution of provider.capabilities.resolutions) {
+        assert.deepEqual(validateVideoProviderRequest(provider, {
+          prompt: "A cinematic scene", duration, aspectRatio, resolution,
+        }), { ok: true });
+      }
+    }
+  }
+  for (const duration of [0, 16, 1.5, NaN, Infinity, "5", null]) {
+    assert.equal(validateVideoProviderRequest(provider, {
+      prompt: "A cinematic scene", duration, aspectRatio: "16:9", resolution: "480p",
+    }).ok, false, String(duration));
+  }
+  for (const aspectRatio of ["21:9", "", null, 16]) {
+    assert.equal(validateVideoProviderRequest(provider, {
+      prompt: "A cinematic scene", duration: 5, aspectRatio, resolution: "480p",
+    }).ok, false, String(aspectRatio));
+  }
+  for (const resolution of ["1080p", "", null, 720]) {
+    assert.equal(validateVideoProviderRequest(provider, {
+      prompt: "A cinematic scene", duration: 5, aspectRatio: "16:9", resolution,
+    }).ok, false, String(resolution));
+  }
+});
