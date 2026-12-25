@@ -277,10 +277,28 @@ export default function BiiThreeDArtwork({ state = "idle", fallback, reducedMoti
     tube(bee, [[-0.29, -0.05, 0.40], [-0.39, -0.27, 0.37], [-0.34, -0.48, 0.32]], harnessMaterial, 0.045);
     tube(bee, [[0.29, -0.05, 0.40], [0.39, -0.27, 0.37], [0.34, -0.48, 0.32]], harnessMaterial, 0.045);
     for (const side of [-1, 1]) {
+      // Layered plush arms: a soft golden forearm flows into a rounded plum paw.
       const arm = sphere(bee, furPlum, [side * 0.49, -0.43, 0.13], [0.17, 0.24, 0.18], 28);
       fur(bee, [side * 0.49, -0.43, 0.13], [0.17, 0.24, 0.18], furPlum, 145, side + 8);
-      const leg = sphere(bee, furPlum, [side * 0.24, -1.48, 0.08], [0.19, 0.20, 0.22], 28);
-      fur(bee, [side * 0.24, -1.48, 0.08], [0.19, 0.20, 0.22], furPlum, 130, side + 13);
+      const forearmCenter = [side * 0.555, -0.565, 0.205];
+      sphere(bee, furGoldLight, forearmCenter, [0.115, 0.17, 0.125], 28);
+      fur(bee, forearmCenter, [0.114, 0.168, 0.124], furGoldLight, 105, side + 21);
+      const pawCenter = [side * 0.59, -0.705, 0.235];
+      sphere(bee, pawMaterial, pawCenter, [0.135, 0.115, 0.13], 28);
+      // Two subtle rounded digits keep the hand readable without a sharp/clawed silhouette.
+      for (const digit of [-1, 1]) {
+        const digitCenter = [side * 0.59 + digit * 0.072, -0.755, 0.285];
+        sphere(bee, pawMaterial, digitCenter, [0.052, 0.068, 0.064], 20);
+      }
+      // Feet gain a soft instep and three small toe pads, all in the muted plum palette.
+      const legCenter = [side * 0.24, -1.48, 0.08];
+      const leg = sphere(bee, furPlum, legCenter, [0.19, 0.20, 0.22], 28);
+      fur(bee, legCenter, [0.19, 0.20, 0.22], furPlum, 130, side + 13);
+      const footCenter = [side * 0.25, -1.625, 0.19];
+      sphere(bee, pawMaterial, footCenter, [0.17, 0.105, 0.20], 24);
+      for (const toe of [-1, 0, 1]) {
+        sphere(bee, pawMaterial, [side * 0.25 + toe * 0.085, -1.665, 0.315], [0.064, 0.062, 0.075], 16);
+      }
     }
 
     const aura = new THREE.Mesh(
