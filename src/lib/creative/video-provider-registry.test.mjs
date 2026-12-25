@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { listVideoProviders, resolveVideoProvider, validateVideoProviderRequest, VIDEO_PROVIDER_IDS } from "./video-provider-registry.mjs";
+import { listVideoProviders, resolveVideoProvider, validateVideoProviderRequest, describeVideoStoryboardExecution, VIDEO_PROVIDER_IDS } from "./video-provider-registry.mjs";
 
 test("exposes only the implemented provider and its verified capability limits", () => {
   const providers = listVideoProviders();
@@ -40,4 +40,26 @@ test("validates duration, aspect ratio, resolution and image-to-video support", 
   assert.equal(validateVideoProviderRequest(provider, { ...valid, resolution: "1080p" }).ok, false);
   assert.equal(validateVideoProviderRequest(provider, { ...valid, hasReferenceImage: true }).ok, true);
   assert.equal(validateVideoProviderRequest(null, valid).ok, false);
+});
+
+
+test("reports prompt-guided single-generation mode when native multi-shot is unavailable", () => {
+  const provider = resolveVideoProvider().provider;
+  const storyboard = { shots: [{ id: "a" }, { id: "b" }] };
+  assert.deepEqual(describeVideoStoryboardExecution(provider, storyboard), {
+    shotsRequested: 2,
+    executionMode: "single-generation-prompt-guided",
+    nativeMultiShot: false,
+    note: "Shot boundaries are included in one generation prompt; distinct clips and exact edit boundaries are not guaranteed.",
+  });
+  assert.equal(describeVideoStoryboardExecution(provider, null), null);
+  assert.equal(describeVideoStoryboardExecution(provider, { shots: [{ id: "a" }] }), null);
+});
+
+test("reports native multi-shot only when the provider explicitly declares it", () => {
+  const provider = { capabilities: { multiShotNative: true } };
+  const result = describeVideoStoryboardExecution(provider, { shots: [{}, {}, {}] });
+  assert.equal(result.executionMode, "native-multi-shot");
+  assert.equal(result.nativeMultiShot, true);
+  assert.equal(result.shotsRequested, 3);
 });
