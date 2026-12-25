@@ -65,7 +65,7 @@ test("3D wings use tapered sculpted membranes with raised rims and branching vei
   assert.match(artwork, /new THREE\.ExtrudeGeometry\(shape, \{ depth: 0\.012, bevelEnabled: true/);
   assert.match(artwork, /const foreWingGeometry = createWingGeometry/);
   assert.match(artwork, /rearWingGeometry = createWingGeometry/);
-  assert.match(artwork, /pivot\\.rotation\\.y = side \\* \\(0\\.06 \\+ Math\\.sin\\(phase\\)/);
+  assert.match(artwork, /pivot\.rotation\.y = side \* \(0\.06 \+ Math\.sin\(phase\)/);
   assert.match(component, /M54 61 Q68 87 79 103/);
   assert.match(component, /M166 61 Q152 87 141 103/);
 });
