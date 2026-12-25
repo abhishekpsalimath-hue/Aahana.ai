@@ -169,10 +169,15 @@ export default function BiiThreeDArtwork({ state = "idle", fallback, reducedMoti
       wings.push({ forePivot, rearPivot, side });
     }
 
-    // Six fine legs, visible beneath the thorax and abdomen.
-    for (const x of [-0.02, 0.28, 0.58]) {
+    // Six fine legs fan into distinct front-view silhouettes instead of overlapping in depth.
+    for (const [index, x] of [-0.02, 0.28, 0.58].entries()) {
       for (const side of [-1, 1]) {
-        tube(bee, [[x, -0.28, side * 0.13], [x + 0.07, -0.46, side * 0.2], [x + 0.19, -0.57, side * 0.24]], deepPlum, 0.014);
+        const spread = 0.045 + index * 0.018;
+        tube(bee, [
+          [x + side * spread * 0.45, -0.28, side * 0.13],
+          [x + 0.07 + side * spread, -0.46, side * 0.2],
+          [x + 0.19 + side * spread * 1.35, -0.57, side * 0.24],
+        ], deepPlum, 0.014);
       }
     }
 
