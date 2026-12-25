@@ -68,6 +68,9 @@ export default function BiiThreeDArtwork({ state = "idle", fallback, reducedMoti
     const browMaterial = new THREE.MeshStandardMaterial({ color: 0x48253a, roughness: 0.8 });
     const mouthMaterial = new THREE.MeshStandardMaterial({ color: 0x5a293b, roughness: 0.8 });
     const cheekMaterial = new THREE.MeshBasicMaterial({ color: 0xf47d87, transparent: true, opacity: 0.38, depthWrite: false });
+    const warmRimMaterial = new THREE.MeshPhysicalMaterial({ color: 0xffd06a, roughness: 0.42, metalness: 0.12, clearcoat: 0.7 });
+    const pawMaterial = new THREE.MeshPhysicalMaterial({ color: 0x50304e, roughness: 0.72, sheen: 0.35, sheenColor: 0xb58ac8 });
+    const shadowMaterial = new THREE.MeshBasicMaterial({ color: 0x100a1d, transparent: true, opacity: 0.16, depthWrite: false });
 
     const bee = new THREE.Group();
     stage.add(bee);
@@ -114,6 +117,19 @@ export default function BiiThreeDArtwork({ state = "idle", fallback, reducedMoti
     fur(bee, abdomenCenter, [0.53, 0.59, 0.44], furGoldLight, 460, 5);
     fur(bee, [0, -0.72, 0], [0.525, 0.25, 0.438], furPlum, 390, 7);
     fur(bee, [0, -1.15, 0], [0.515, 0.19, 0.425], furPlum, 340, 11);
+    // Sculpted raised abdomen bands sit over the plush base, giving the stripes real volume.
+    for (const [y, radius, tubeRadius] of [[-0.69, 0.48, 0.052], [-1.12, 0.46, 0.048]]) {
+      const band = new THREE.Mesh(new THREE.TorusGeometry(radius, tubeRadius, 12, 64), warmRimMaterial);
+      band.position.set(0, y, 0.015);
+      band.scale.set(1.02, 0.78, 0.9);
+      band.rotation.x = Math.PI / 2.35;
+      band.material = band.material.clone();
+      band.material.color.set(0x6a3d50);
+      band.material.roughness = 0.88;
+      band.material.metalness = 0.02;
+      bee.add(band);
+    }
+    // Soft sculpted shoulder and hip transitions make the body read as a plush character.
 
     // Big expressive eyes, brows, cheeks and smile, all facing the viewer.
     const leftEye = sphere(bee, eyeMaterial, [-0.245, 0.43, 0.594], [0.105, 0.145, 0.055], 32);
