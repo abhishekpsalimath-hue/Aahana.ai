@@ -1,0 +1,80 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { createBiiRendererCleanup } from "./bii-renderer-cleanup.mjs";
+
+function recorder() {
+  const calls = [];
+  const fn = (name) => (...args) => calls.push([name, ...args]);
+  return { calls, fn };
+}
+
+test("Bii cleanup stops animation, clears draw access, disconnects observers and disposes WebGL", () => {
+  const { calls, fn } = recorder();
+  const drawRef = { current: () => {} };
+  const resizeObserver = { disconnect: fn("resize.disconnect") };
+  const intersectionObserver = { disconnect: fn("intersection.disconnect") };
+  const canvas = {
+    removeEventListener: fn("canvas.removeEventListener"),
+    remove: fn("canvas.remove"),
+  };
+  const renderer = { domElement: canvas, dispose: fn("renderer.dispose") };
+  const cleanup = createBiiRendererCleanup({
+    markDisposed: fn("disposed"),
+    stopLoop: fn("stopLoop"),
+    drawRef,
+    resizeObserver,
+    intersectionObserver,
+    windowTarget: { removeEventListener: fn("window.removeEventListener") },
+    documentTarget: { removeEventListener: fn("document.removeEventListener") },
+    onWindowResize: "resize-handler",
+    onVisibilityChange: "visibility-handler",
+    renderer,
+    onContextLost: "context-handler",
+    disposeScene: fn("scene.dispose"),
+  });
+
+  cleanup();
+
+  assert.equal(drawRef.current, null);
+  assert.deepEqual(calls.map(([name]) => name), [
+    "disposed", "stopLoop", "resize.disconnect", "intersection.disconnect",
+    "document.removeEventListener", "canvas.removeEventListener",
+    "scene.dispose", "renderer.dispose", "canvas.remove",
+  ]);
+  assert.deepEqual(calls.find(([name]) => name === "canvas.removeEventListener").slice(1),
+    ["webglcontextlost", "context-handler", false]);
+});
+
+test("Bii cleanup removes the window resize fallback when ResizeObserver is unavailable", () => {
+  const { calls, fn } = recorder();
+  createBiiRendererCleanup({
+    stopLoop: fn("stopLoop"),
+    drawRef: { current: null },
+    windowTarget: { removeEventListener: fn("window.removeEventListener") },
+    onWindowResize: "resize-handler",
+    documentTarget: { removeEventListener: fn("document.removeEventListener") },
+    renderer: { domElement: { removeEventListener: fn("canvas.removeEventListener"), remove: fn("canvas.remove") }, dispose: fn("renderer.dispose") },
+    disposeScene: fn("scene.dispose"),
+  })();
+  assert.deepEqual(calls.find(([name]) => name === "window.removeEventListener").slice(1),
+    ["resize", "resize-handler"]);
+});
+
+test("Bii cleanup is idempotent and never disposes a mount twice", () => {
+  const { calls, fn } = recorder();
+  const cleanup = createBiiRendererCleanup({
+    stopLoop: fn("stopLoop"),
+    drawRef: { current: () => {} },
+    renderer: { domElement: { removeEventListener: fn("listener"), remove: fn("remove") }, dispose: fn("dispose") },
+    disposeScene: fn("scene"),
+  });
+  cleanup();
+  cleanup();
+  assert.equal(calls.filter(([name]) => name === "stopLoop").length, 1);
+  assert.equal(calls.filter(([name]) => name === "scene").length, 1);
+  assert.equal(calls.filter(([name]) => name === "dispose").length, 1);
+});
+
+test("Bii cleanup tolerates missing optional observers and renderer", () => {
+  assert.doesNotThrow(() => createBiiRendererCleanup({ drawRef: { current: null } })());
+});
