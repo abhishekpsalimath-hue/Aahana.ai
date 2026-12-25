@@ -62,7 +62,7 @@ test("bounds call count, identifiers, names, and accumulated argument text", () 
   assert.throws(() => createToolCallAccumulator({ maxCalls: 33 }), /1 to 32/);
   assert.throws(() => createToolCallAccumulator({ maxArgumentChars: 0 }), /positive safe integer/);
 
-  const limited = createToolCallAccumulator({ maxCalls: 1, maxArgumentChars: 8 });
+  const limited = createToolCallAccumulator({ maxCalls: 1, maxArgumentChars: 7 });
   assert.equal(limited.push([{ index: 0, id: "call_a", type: "function", function: { name: "search", arguments: "{\"long\":" } }]).code, "tool_call_limit_exceeded");
   assert.equal(limited.finish().code, "tool_call_limit_exceeded");
 });
