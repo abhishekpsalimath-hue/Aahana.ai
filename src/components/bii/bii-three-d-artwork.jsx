@@ -192,6 +192,18 @@ export default function BiiThreeDArtwork({ state = "idle", fallback, reducedMoti
       shape.bezierCurveTo(width * 0.28, length * 1.08, -width * 0.16, length * 0.92, -width * 0.24, length * 0.62);
       shape.bezierCurveTo(-width * 0.34, length * 0.34, -width * 0.12, length * 0.12, 0, 0);
       const geometry = new THREE.ExtrudeGeometry(shape, { depth: 0.012, bevelEnabled: true, bevelThickness: 0.005, bevelSize: 0.006, bevelSegments: 2, curveSegments: 20 });
+      // Give the translucent membrane a gentle aerodynamic camber instead of a flat paddle profile.
+      const positions = geometry.attributes.position;
+      for (let vertex = 0; vertex < positions.count; vertex++) {
+        const x = positions.getX(vertex);
+        const y = positions.getY(vertex);
+        const normalizedY = THREE.MathUtils.clamp(y / length, 0, 1);
+        const normalizedWidth = THREE.MathUtils.clamp(Math.abs(x) / (width * 0.62), 0, 1);
+        const camber = Math.sin(Math.PI * normalizedY) * (1 - normalizedWidth) * 0.028;
+        positions.setZ(vertex, positions.getZ(vertex) + camber);
+      }
+      positions.needsUpdate = true;
+      geometry.computeVertexNormals();
       geometry.translate(0, 0, -0.006); return geometry;
     };
     const foreWingGeometry = createWingGeometry(0.49, 0.72, 0.04), rearWingGeometry = createWingGeometry(0.38, 0.58, -0.02);
