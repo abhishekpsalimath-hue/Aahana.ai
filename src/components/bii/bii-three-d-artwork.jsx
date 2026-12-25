@@ -233,6 +233,7 @@ export default function BiiThreeDArtwork({ state = "idle", fallback, reducedMoti
 
     let frame = 0;
     let animationStartAt = null;
+    let animationBaseFrame = 0;
     let lastFrameAt = null;
     let raf = 0;
     let visible = true;
@@ -243,11 +244,18 @@ export default function BiiThreeDArtwork({ state = "idle", fallback, reducedMoti
     // Context loss and React unmount share this one-shot disposer. Without it,
     // the later unmount would dispose the same scene and renderer a second time.
     const disposeResources = createBiiWebGLResourceDisposer({ renderer, disposeScene });
-    const stopLoop = () => { if (raf) window.cancelAnimationFrame(raf); raf = 0; };
+    const stopLoop = () => {
+      if (raf) window.cancelAnimationFrame(raf);
+      raf = 0;
+      // Pause the character clock while hidden/off-screen or under reduced motion.
+      // Resume from the last rendered frame instead of jumping forward by wall time.
+      animationStartAt = null;
+      lastFrameAt = null;
+    };
     const draw = (advance = false) => {
       if (disposed || contextLost) return;
       const currentState = stateRef.current;
-      if (advance && !reducedMotionRef.current && animationStartAt !== null) frame = Math.max(0, (lastFrameAt - animationStartAt) / 1000);
+      if (advance && !reducedMotionRef.current && animationStartAt !== null) frame = animationBaseFrame + Math.max(0, (lastFrameAt - animationStartAt) / 1000);
       const pose = getBiiMotionFrame(currentState, frame, { reducedMotion: reducedMotionRef.current });
       stage.position.y = pose.y;
       stage.rotation.set(pose.rotationX, pose.rotationY, pose.rotationZ);
@@ -286,7 +294,10 @@ export default function BiiThreeDArtwork({ state = "idle", fallback, reducedMoti
     const animate = (timestamp) => {
       raf = 0;
       if (!canAnimateBiiRenderer({ disposed, contextLost, reducedMotion: reducedMotionRef.current, documentHidden: document.hidden, visible })) return;
-      if (animationStartAt === null) animationStartAt = timestamp;
+      if (animationStartAt === null) {
+        animationStartAt = timestamp;
+        animationBaseFrame = frame;
+      }
       if (shouldRenderBiiFrame(timestamp, lastFrameAt)) {
         lastFrameAt = timestamp;
         draw(true);
