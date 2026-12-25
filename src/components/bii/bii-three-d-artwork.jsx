@@ -210,14 +210,20 @@ export default function BiiThreeDArtwork({ state = "idle", fallback, reducedMoti
     const wings = [];
     for (const side of [-1, 1]) {
       const root = new THREE.Group(); root.position.set(side * 0.36, -0.02, -0.22); bee.add(root);
+      // Rounded hinge socket and a short leading edge make each wing feel attached to a living thorax.
+      sphere(root, harnessMaterial, [side * 0.035, 0.015, 0.055], [0.105, 0.09, 0.075], 20);
       for (const [index, geometry] of [foreWingGeometry, rearWingGeometry].entries()) {
         const pivot = new THREE.Group(); pivot.position.set(side * (index ? 0.10 : 0.02), index ? -0.12 : 0.03, index ? -0.015 : 0.025); root.add(pivot);
         const wing = new THREE.Mesh(geometry, wingMaterial); wing.position.x = side * 0.05; wing.rotation.z = side * (index ? -0.34 : -0.16); wing.castShadow = true; pivot.add(wing);
         const wingRim = new THREE.Mesh(new THREE.EdgesGeometry(geometry, 24), new THREE.LineBasicMaterial({ color: 0xe9d5ff, transparent: true, opacity: 0.26 }));
         wingRim.position.copy(wing.position); wingRim.rotation.copy(wing.rotation); pivot.add(wingRim);
-        tube(pivot, [[side * 0.04, 0.01, 0.045], [side * 0.12, 0.31, 0.045], [side * 0.09, 0.67, 0.045]], veinMaterial, 0.007);
-        tube(pivot, [[side * 0.10, 0.20, 0.047], [side * 0.25, 0.34, 0.047], [side * 0.27, 0.53, 0.047]], veinMaterial, 0.005);
-        tube(pivot, [[side * 0.10, 0.20, 0.047], [-side * 0.015, 0.39, 0.047], [-side * 0.06, 0.54, 0.047]], veinMaterial, 0.005);
+        const veinZ = 0.052;
+        tube(pivot, [[side * 0.04, 0.01, veinZ], [side * 0.12, 0.31, veinZ], [side * 0.09, 0.67, veinZ]], veinMaterial, 0.007);
+        tube(pivot, [[side * 0.10, 0.20, veinZ + 0.002], [side * 0.25, 0.34, veinZ + 0.002], [side * 0.27, 0.53, veinZ + 0.002]], veinMaterial, 0.0045);
+        tube(pivot, [[side * 0.10, 0.20, veinZ + 0.002], [-side * 0.015, 0.39, veinZ + 0.002], [-side * 0.06, 0.54, veinZ + 0.002]], veinMaterial, 0.0045);
+        tube(pivot, [[side * 0.12, 0.31, veinZ + 0.003], [side * 0.30, 0.43, veinZ + 0.003], [side * 0.34, 0.62, veinZ + 0.003]], veinMaterial, 0.0035);
+        tube(pivot, [[side * 0.12, 0.31, veinZ + 0.003], [-side * 0.09, 0.49, veinZ + 0.003], [-side * 0.12, 0.68, veinZ + 0.003]], veinMaterial, 0.0035);
+        tube(pivot, [[side * 0.08, 0.12, veinZ + 0.003], [-side * 0.02, 0.28, veinZ + 0.003], [-side * 0.12, 0.38, veinZ + 0.003]], veinMaterial, 0.0035);
         wings.push({ pivot, side, index });
       }
     }
