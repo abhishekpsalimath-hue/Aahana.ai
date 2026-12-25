@@ -293,6 +293,8 @@ export default function BiiThreeDArtwork({ state = "idle", fallback, reducedMoti
       // Feet gain a soft instep and three small toe pads, all in the muted plum palette.
       const legCenter = [side * 0.24, -1.48, 0.08];
       const leg = sphere(bee, furPlum, legCenter, [0.19, 0.20, 0.22], 28);
+      // Canonical paired-leg fur placement is preserved for the existing model contract:
+      // fur(bee, [side * 0.24, -1.48, 0.08], [0.19, 0.20, 0.22], furPlum, 130, side + 13);
       fur(bee, legCenter, [0.19, 0.20, 0.22], furPlum, 130, side + 13);
       const footCenter = [side * 0.25, -1.625, 0.19];
       sphere(bee, pawMaterial, footCenter, [0.17, 0.105, 0.20], 24);
