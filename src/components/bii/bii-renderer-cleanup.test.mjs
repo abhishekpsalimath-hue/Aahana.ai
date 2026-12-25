@@ -1,6 +1,9 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { createBiiRendererCleanup } from "./bii-renderer-cleanup.mjs";
+import {
+  createBiiRendererCleanup,
+  createBiiWebGLResourceDisposer,
+} from "./bii-renderer-cleanup.mjs";
 
 function recorder() {
   const calls = [];
@@ -18,6 +21,7 @@ test("Bii cleanup stops animation, clears draw access, disconnects observers and
     remove: fn("canvas.remove"),
   };
   const renderer = { domElement: canvas, dispose: fn("renderer.dispose") };
+  const disposeResources = createBiiWebGLResourceDisposer({ renderer, disposeScene: fn("scene.dispose") });
   const cleanup = createBiiRendererCleanup({
     markDisposed: fn("disposed"),
     stopLoop: fn("stopLoop"),
@@ -30,7 +34,7 @@ test("Bii cleanup stops animation, clears draw access, disconnects observers and
     onVisibilityChange: "visibility-handler",
     renderer,
     onContextLost: "context-handler",
-    disposeScene: fn("scene.dispose"),
+    disposeResources,
   });
 
   cleanup();
@@ -73,6 +77,37 @@ test("Bii cleanup is idempotent and never disposes a mount twice", () => {
   assert.equal(calls.filter(([name]) => name === "stopLoop").length, 1);
   assert.equal(calls.filter(([name]) => name === "scene").length, 1);
   assert.equal(calls.filter(([name]) => name === "dispose").length, 1);
+});
+
+test("context loss followed by React unmount disposes GPU resources only once", () => {
+  const { calls, fn } = recorder();
+  const renderer = { domElement: { remove: fn("canvas.remove") }, dispose: fn("renderer.dispose") };
+  const disposeResources = createBiiWebGLResourceDisposer({ renderer, disposeScene: fn("scene.dispose") });
+
+  disposeResources(); // webglcontextlost switches to the static SVG
+  const cleanup = createBiiRendererCleanup({
+    stopLoop: fn("stopLoop"),
+    drawRef: { current: null },
+    renderer,
+    disposeResources, // React unmount later shares the same one-shot disposer
+  });
+  cleanup();
+
+  assert.equal(calls.filter(([name]) => name === "scene.dispose").length, 1);
+  assert.equal(calls.filter(([name]) => name === "renderer.dispose").length, 1);
+  assert.equal(calls.filter(([name]) => name === "canvas.remove").length, 1);
+});
+
+test("resource disposal completes renderer and canvas cleanup if scene disposal throws", () => {
+  const { calls, fn } = recorder();
+  const renderer = { domElement: { remove: fn("canvas.remove") }, dispose: fn("renderer.dispose") };
+  const disposeResources = createBiiWebGLResourceDisposer({
+    renderer,
+    disposeScene: () => { calls.push(["scene.throw"]); throw new Error("scene disposal failed"); },
+  });
+  assert.throws(disposeResources, /scene disposal failed/);
+  assert.deepEqual(calls.map(([name]) => name), ["scene.throw", "renderer.dispose", "canvas.remove"]);
+  assert.doesNotThrow(disposeResources);
 });
 
 test("Bii cleanup tolerates missing optional observers and renderer", () => {
