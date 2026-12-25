@@ -255,7 +255,21 @@ export default function BiiThreeDArtwork({ state = "idle", fallback, reducedMoti
     backPack.position.set(0, -0.22, -0.405);
     backPack.rotation.x = 0.06;
     bee.add(backPack);
-    tube(bee, [[-0.075, -0.285, -0.468], [0, -0.145, -0.475], [0.075, -0.285, -0.468]], insigniaMaterial, 0.015);
+    // Raised rear panel, edge piping and fasteners make the pack read as fitted equipment.
+    const rearPanel = new THREE.Mesh(new THREE.BoxGeometry(0.31, 0.245, 0.018, 2, 2, 1), metalMaterial);
+    rearPanel.position.set(0, -0.22, -0.469);
+    rearPanel.rotation.x = 0.06;
+    bee.add(rearPanel);
+    tube(bee, [[-0.18, -0.055, -0.468], [-0.225, -0.22, -0.468], [-0.18, -0.385, -0.468]], warmRimMaterial, 0.009);
+    tube(bee, [[0.18, -0.055, -0.468], [0.225, -0.22, -0.468], [0.18, -0.385, -0.468]], warmRimMaterial, 0.009);
+    for (const x of [-0.145, 0.145]) {
+      for (const y of [-0.32, -0.12]) {
+        const fastener = new THREE.Mesh(new THREE.SphereGeometry(0.018, 12, 10), insigniaMaterial);
+        fastener.position.set(x, y, -0.485);
+        bee.add(fastener);
+      }
+    }
+    tube(bee, [[-0.075, -0.285, -0.49], [0, -0.145, -0.50], [0.075, -0.285, -0.49]], insigniaMaterial, 0.015);
     tube(bee, [[-0.043, -0.235, -0.476], [0.043, -0.235, -0.476]], insigniaMaterial, 0.012);
     const logoGlow = new THREE.Mesh(new THREE.BoxGeometry(0.17, 0.025, 0.012), insigniaMaterial);
     logoGlow.position.set(0, -0.035, -0.474);
