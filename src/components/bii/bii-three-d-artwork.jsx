@@ -56,6 +56,7 @@ export default function BiiThreeDArtwork({ state = "idle", fallback, reducedMoti
     const furGoldLight = new THREE.MeshPhysicalMaterial({ color: 0xffc34f, roughness: 0.86, sheen: 0.5, sheenColor: 0xffe0a0, sheenRoughness: 0.88 });
     const furPlum = new THREE.MeshPhysicalMaterial({ color: 0x39213e, roughness: 0.9, sheen: 0.28, sheenColor: 0x9d75b2, sheenRoughness: 0.95 });
     const faceMaterial = new THREE.MeshPhysicalMaterial({ color: 0xffbd48, roughness: 0.82, clearcoat: 0.12, clearcoatRoughness: 0.8 });
+    const faceFur = new THREE.MeshPhysicalMaterial({ color: 0xffead8, roughness: 0.88, sheen: 0.48, sheenColor: 0xfff6ec, sheenRoughness: 0.92 });
     const harnessMaterial = new THREE.MeshPhysicalMaterial({ color: 0x382344, roughness: 0.36, metalness: 0.28, clearcoat: 0.7 });
     const metalMaterial = new THREE.MeshStandardMaterial({ color: 0xb99bd5, metalness: 0.78, roughness: 0.24 });
     const lensMaterial = new THREE.MeshPhysicalMaterial({ color: 0x291b42, roughness: 0.16, metalness: 0.35, clearcoat: 1 });
@@ -108,7 +109,7 @@ export default function BiiThreeDArtwork({ state = "idle", fallback, reducedMoti
     // Upright plush bee silhouette: large fuzzy head, compact thorax and striped abdomen.
     const headCenter = [0, 0.48, 0.12], headRadii = [0.67, 0.64, 0.53];
     sphere(bee, faceMaterial, headCenter, headRadii, 56);
-    fur(bee, headCenter, [0.665, 0.635, 0.525], furGoldLight, 1050, 1);
+    fur(bee, headCenter, [0.665, 0.635, 0.525], faceFur, 1050, 1);
     const thoraxCenter = [0, -0.28, 0.02], thoraxRadii = [0.48, 0.49, 0.42];
     sphere(bee, furGold, thoraxCenter, thoraxRadii, 48);
     fur(bee, thoraxCenter, [0.48, 0.49, 0.42], furGold, 560, 3);
@@ -131,6 +132,9 @@ export default function BiiThreeDArtwork({ state = "idle", fallback, reducedMoti
     }
     // Soft sculpted shoulder and hip transitions make the body read as a plush character.
 
+    // Soft cream muzzle pads blend the cheeks into the face for a more sculpted plush expression.
+    sphere(bee, faceFur, [-0.17, 0.18, 0.565], [0.205, 0.145, 0.075], 32);
+    sphere(bee, faceFur, [0.17, 0.18, 0.565], [0.205, 0.145, 0.075], 32);
     // Big expressive eyes, brows, cheeks and smile, all facing the viewer.
     const leftEye = sphere(bee, eyeMaterial, [-0.245, 0.43, 0.594], [0.105, 0.145, 0.055], 32);
     const rightEye = sphere(bee, eyeMaterial, [0.245, 0.43, 0.594], [0.105, 0.145, 0.055], 32);
