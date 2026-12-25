@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { buildImagePrompt, buildImageEditPrompt, buildVideoPrompt, getCreativeProviderStatus } from "./creative-director.mjs";
+import { VIDEO_DIRECTOR_PRESETS, buildImagePrompt, buildImageEditPrompt, buildVideoPrompt, getCreativeProviderStatus } from "./creative-director.mjs";
 
 test("masterpiece image direction adds composition, lighting, and detail guidance", () => {
   const prompt = buildImagePrompt("A glass perfume bottle on black marble", "masterpiece");
@@ -185,4 +185,22 @@ test("recognizes additional unambiguous devotional epithets across the five core
   for (const name of ["Maryada Purushottam", "Dasharath Nandan"]) {
     assert.match(buildImagePrompt("A devotional portrait of " + name, "masterpiece"), /traditional divine iconography/i, name);
   }
+});
+
+
+test("reality-vfx direction targets physically integrated composites and temporal stability", () => {
+  const prompt = buildVideoPrompt("A prehistoric animal walks through a modern glass atrium", "reality-vfx");
+  assert.match(prompt, /physically present in the photographed environment/i);
+  assert.match(prompt, /correct scale, perspective, horizon alignment/i);
+  assert.match(prompt, /contact shadows/i);
+  assert.match(prompt, /foreground\/background ordering/i);
+  assert.match(prompt, /frame-to-frame identity/i);
+  assert.match(prompt, /seamless, believable composite/i);
+  assert.match(prompt, /Do not add props, creatures, environmental damage/i);
+});
+
+test("reality-vfx is an explicit supported video direction while unknown directions still fail closed", () => {
+  assert.ok(VIDEO_DIRECTOR_PRESETS.includes("reality-vfx"));
+  assert.match(buildVideoPrompt("A subject enters a real room", "reality-vfx"), /Lighting integration/i);
+  assert.equal(buildVideoPrompt("A scene", "unverified-vfx"), null);
 });
