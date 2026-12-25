@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import * as THREE from "three";
 import styles from "./bii-companion.module.css";
 import { canAnimateBiiRenderer, shouldRenderBiiFrame } from "./bii-renderer-lifecycle.mjs";
-import { createBiiRendererCleanup, createBiiWebGLResourceDisposer } from "./bii-renderer-cleanup.mjs";
+import { createBiiRendererCleanup, createBiiWebGLResourceDisposer, disposeBiiSceneResources } from "./bii-renderer-cleanup.mjs";
 import { getBiiMotionFrame } from "./bii-motion.mjs";
 
 /** Bii is a soft, friendly bee character. Preserve a clear bee silhouette. */
@@ -204,12 +204,7 @@ export default function BiiThreeDArtwork({ state = "idle", fallback, reducedMoti
     let visible = true;
     let disposed = false;
     let contextLost = false;
-    const disposeScene = () => {
-      scene.traverse((object) => {
-        if (object.geometry) object.geometry.dispose();
-        if (object.material) (Array.isArray(object.material) ? object.material : [object.material]).forEach((material) => material.dispose());
-      });
-    };
+    const disposeScene = () => disposeBiiSceneResources(scene);
     // Context loss and React unmount share this one-shot disposer. Without it,
     // the later unmount would dispose the same scene and renderer a second time.
     const disposeResources = createBiiWebGLResourceDisposer({ renderer, disposeScene });
