@@ -78,7 +78,11 @@ test("3D motion frames stay finite and bounded for invalid timestamps and all st
     assert.ok(Math.abs(frame.y) <= 0.1);
     assert.ok(Math.abs(frame.z) <= 0.05);
     assert.ok(frame.wingAmplitude <= 0.5);
+    assert.ok(frame.breathing >= 0);
+    assert.ok(frame.breathing <= 0.012);
   }
+  assert.equal(getBiiMotionFrame("idle", 1, { reducedMotion: true }).breathing, 0);
+  assert.equal(getBiiMotionFrame("rest", 1).breathing, 0);
 });
 
 
