@@ -46,6 +46,10 @@ export function createToolCallStreamSession({ maxEvents = DEFAULT_MAX_EVENTS, ma
       state = "completed";
       return outcome(state, "tool_calls_discarded_without_tool_terminal");
     }
+    if (pending === 0) {
+      state = "failed";
+      return outcome(state, "missing_tool_calls");
+    }
 
     const result = accumulator.finish();
     state = result.ok ? "completed" : "failed";
