@@ -185,6 +185,18 @@ export default function BiiThreeDArtwork({ state = "idle", fallback, reducedMoti
       glint.position.set(x, 0, 0.03); goggles.add(glint);
     }
     const bridge = new THREE.Mesh(new THREE.BoxGeometry(0.11, 0.055, 0.065), metalMaterial); bridge.position.z = 0.04; goggles.add(bridge);
+    // Fine lens reflections and tiny hinge rivets give the twin goggles a crafted finish.
+    for (const x of [-0.235, 0.235]) {
+      const reflection = new THREE.Mesh(new THREE.SphereGeometry(0.055, 16, 12), new THREE.MeshBasicMaterial({ color: 0xd9c1ff, transparent: true, opacity: 0.22, depthWrite: false }));
+      reflection.scale.set(1.25, 0.42, 0.18);
+      reflection.position.set(x - 0.055, 0.075, 0.092);
+      goggles.add(reflection);
+      const rivet = new THREE.Mesh(new THREE.SphereGeometry(0.018, 12, 10), metalMaterial);
+      rivet.position.set(x + (x < 0 ? -0.19 : 0.19), -0.005, 0.055);
+      goggles.add(rivet);
+    }
+    // The soft plum strap wraps around the crown so the goggles read correctly in profile and rear view.
+    tube(goggles, [[-0.43, -0.02, -0.015], [-0.53, -0.10, -0.12], [-0.49, -0.22, -0.30], [-0.25, -0.30, -0.43], [0, -0.32, -0.47], [0.25, -0.30, -0.43], [0.49, -0.22, -0.30], [0.53, -0.10, -0.12], [0.43, -0.02, -0.015]], harnessMaterial, 0.032);
     tube(goggles, [[-0.43, 0.02, -0.01], [-0.55, -0.04, -0.04], [-0.58, -0.15, -0.05]], harnessMaterial, 0.025);
     tube(goggles, [[0.43, 0.02, -0.01], [0.55, -0.04, -0.04], [0.58, -0.15, -0.05]], harnessMaterial, 0.025);
 
