@@ -4,6 +4,7 @@ import {
   BII_RENDER_FPS,
   BII_RENDER_FRAME_INTERVAL_MS,
   canAnimateBiiRenderer,
+  failBiiRenderer,
   shouldRenderBiiFrame,
 } from "./bii-renderer-lifecycle.mjs";
 
@@ -41,4 +42,29 @@ test("frame limiter safely rejects invalid timestamps and intervals", () => {
   assert.equal(shouldRenderBiiFrame(Number.NaN, 0), false);
   assert.equal(shouldRenderBiiFrame(40, 0, 0), false);
   assert.equal(shouldRenderBiiFrame(40, 0, -1), false);
+});
+
+
+test("render failure stops the loop, clears draw access, releases WebGL and activates fallback", () => {
+  const calls = [];
+  const drawRef = { current: () => {} };
+  failBiiRenderer({
+    markFailed: () => calls.push("fallback"),
+    stopLoop: () => calls.push("stop"),
+    drawRef,
+    disposeResources: () => calls.push("dispose"),
+  });
+  assert.equal(drawRef.current, null);
+  assert.deepEqual(calls, ["fallback", "stop", "dispose"]);
+});
+
+test("GPU cleanup errors cannot prevent Bii's static fallback from activating", () => {
+  const calls = [];
+  assert.doesNotThrow(() => failBiiRenderer({
+    markFailed: () => calls.push("fallback"),
+    stopLoop: () => calls.push("stop"),
+    drawRef: { current: () => {} },
+    disposeResources: () => { throw new Error("GPU cleanup failed"); },
+  }));
+  assert.deepEqual(calls, ["fallback", "stop"]);
 });
