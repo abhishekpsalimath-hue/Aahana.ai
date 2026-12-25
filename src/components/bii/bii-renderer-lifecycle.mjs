@@ -18,3 +18,15 @@ export function shouldRenderBiiFrame(now, lastFrameAt, intervalMs = BII_RENDER_F
   if (!Number.isFinite(lastFrameAt)) return true;
   return now - lastFrameAt >= intervalMs;
 }
+
+/** Stop a broken WebGL mount and release its GPU resources before using the SVG fallback. */
+export function failBiiRenderer({ markFailed = () => {}, stopLoop = () => {}, drawRef, disposeResources = () => {} } = {}) {
+  markFailed();
+  stopLoop();
+  if (drawRef) drawRef.current = null;
+  try {
+    disposeResources();
+  } catch {
+    // A failed GPU cleanup must not prevent the static fallback from rendering.
+  }
+}
