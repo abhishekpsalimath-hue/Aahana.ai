@@ -236,9 +236,9 @@ export default function BiiThreeDArtwork({ state = "idle", fallback, reducedMoti
     bee.add(backPack);
     tube(bee, [[-0.075, -0.285, -0.468], [0, -0.145, -0.475], [0.075, -0.285, -0.468]], insigniaMaterial, 0.015);
     tube(bee, [[-0.043, -0.235, -0.476], [0.043, -0.235, -0.476]], insigniaMaterial, 0.012);
-    const packLight = new THREE.Mesh(new THREE.BoxGeometry(0.17, 0.025, 0.012), insigniaMaterial);
-    packLight.position.set(0, -0.035, -0.474);
-    bee.add(packLight);
+    const logoGlow = new THREE.Mesh(new THREE.BoxGeometry(0.17, 0.025, 0.012), insigniaMaterial);
+    logoGlow.position.set(0, -0.035, -0.474);
+    bee.add(logoGlow);
     tube(bee, [[-0.29, -0.05, 0.40], [-0.39, -0.27, 0.37], [-0.34, -0.48, 0.32]], harnessMaterial, 0.045);
     tube(bee, [[0.29, -0.05, 0.40], [0.39, -0.27, 0.37], [0.34, -0.48, 0.32]], harnessMaterial, 0.045);
     for (const side of [-1, 1]) {
