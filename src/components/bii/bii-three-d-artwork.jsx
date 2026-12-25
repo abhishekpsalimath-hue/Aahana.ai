@@ -124,8 +124,20 @@ export default function BiiThreeDArtwork({ state = "idle", fallback, reducedMoti
       antennae.push({ pivot, side });
     }
 
+    // Delicate sculpted membrane: a tapered, gently asymmetric wing with a softly raised rim.
+    const createWingGeometry = (width, length, tipOffset = 0) => {
+      const shape = new THREE.Shape();
+      shape.moveTo(0, 0);
+      shape.bezierCurveTo(width * 0.12, length * 0.2, width * 0.78, length * 0.56, width * 0.46 + tipOffset, length * 0.92);
+      shape.bezierCurveTo(width * 0.28, length * 1.08, -width * 0.16, length * 0.92, -width * 0.24, length * 0.62);
+      shape.bezierCurveTo(-width * 0.34, length * 0.34, -width * 0.12, length * 0.12, 0, 0);
+      const geometry = new THREE.ExtrudeGeometry(shape, { depth: 0.012, bevelEnabled: true, bevelThickness: 0.005, bevelSize: 0.006, bevelSegments: 2, curveSegments: 18 });
+      geometry.translate(0, 0, -0.006);
+      return geometry;
+    };
     // Front and rear wings articulate independently; the rear pair trails softly.
-    const wingGeometry = new THREE.SphereGeometry(1, 36, 24);
+    const foreWingGeometry = createWingGeometry(0.42, 0.62, 0.035);
+    const rearWingGeometry = createWingGeometry(0.31, 0.42, -0.015);
     const wings = [];
     for (const side of [-1, 1]) {
       const root = new THREE.Group();
@@ -135,23 +147,24 @@ export default function BiiThreeDArtwork({ state = "idle", fallback, reducedMoti
       const forePivot = new THREE.Group();
       forePivot.position.set(0.04, 0.08, 0);
       root.add(forePivot);
-      const foreWing = new THREE.Mesh(wingGeometry, wingMaterial);
-      foreWing.position.set(0.09, 0.31, side * 0.045);
-      foreWing.scale.set(0.205, 0.49, 0.035);
+      const foreWing = new THREE.Mesh(foreWingGeometry, wingMaterial);
+      foreWing.position.set(0.09, 0.015, side * 0.045);
       foreWing.rotation.z = side * -0.25;
       forePivot.add(foreWing);
       tube(forePivot, [[0.09, 0, side * 0.085], [0.11, 0.30, side * 0.085], [0.08, 0.65, side * 0.085]], veinMaterial, 0.006);
-      tube(forePivot, [[0.11, 0.30, side * 0.085], [0.23, 0.44, side * 0.085], [0.27, 0.56, side * 0.085]], veinMaterial, 0.005);
+      tube(forePivot, [[0.09, 0.04, side * 0.085], [0.20, 0.22, side * 0.085], [0.24, 0.43, side * 0.085], [0.19, 0.60, side * 0.085]], veinMaterial, 0.005);
+      tube(forePivot, [[0.20, 0.22, side * 0.085], [0.31, 0.31, side * 0.085], [0.34, 0.43, side * 0.085]], veinMaterial, 0.004);
+      tube(forePivot, [[0.20, 0.22, side * 0.085], [0.09, 0.35, side * 0.085], [0.02, 0.48, side * 0.085]], veinMaterial, 0.004);
 
       const rearPivot = new THREE.Group();
       rearPivot.position.set(0.28, 0.04, side * 0.025);
       root.add(rearPivot);
-      const rearWing = new THREE.Mesh(wingGeometry, wingMaterial);
-      rearWing.position.set(0.07, 0.16, 0);
-      rearWing.scale.set(0.15, 0.34, 0.03);
+      const rearWing = new THREE.Mesh(rearWingGeometry, wingMaterial);
+      rearWing.position.set(0.07, 0.015, 0);
       rearWing.rotation.z = side * 0.2;
       rearPivot.add(rearWing);
-      tube(rearPivot, [[0.07, 0, 0], [0.08, 0.17, 0], [0.06, 0.39, 0]], veinMaterial, 0.005);
+      tube(rearPivot, [[0.07, 0.02, 0.015], [0.09, 0.18, 0.015], [0.06, 0.40, 0.015]], veinMaterial, 0.005);
+      tube(rearPivot, [[0.09, 0.18, 0.015], [0.17, 0.27, 0.015], [0.18, 0.34, 0.015]], veinMaterial, 0.004);
 
       wings.push({ forePivot, rearPivot, side });
     }
