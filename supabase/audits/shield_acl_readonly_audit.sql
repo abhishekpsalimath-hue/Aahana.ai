@@ -26,6 +26,10 @@ select
   has_table_privilege(r.rolname, c.oid, 'TRUNCATE') as can_truncate,
   has_table_privilege(r.rolname, c.oid, 'REFERENCES') as can_references,
   has_table_privilege(r.rolname, c.oid, 'TRIGGER') as can_trigger,
+  case when current_setting('server_version_num')::integer >= 170000
+    then has_table_privilege(r.rolname, c.oid, 'MAINTAIN')
+    else false
+  end as can_maintain,
   coalesce((
     select string_agg(
       format('%s [%s]', p.cmd, array_to_string(p.roles, ',')),
