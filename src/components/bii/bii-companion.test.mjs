@@ -155,3 +155,10 @@ test("all plush fur patches reuse one shared fibre geometry", () => {
   assert.ok(furBlock, "one shared fibre geometry must feed every fur InstancedMesh");
   assert.equal((artwork.match(/new THREE\\.SphereGeometry\\(0\\.012, 7, 5\\)/g) || []).length, 1);
 });
+
+test("sculpted sphere meshes reuse unit geometry by segment resolution", () => {
+  assert.match(artwork, /const sphereGeometries = new Map\(\)/);
+  assert.match(artwork, /sphereGeometries\.get\(geometryKey\)/);
+  assert.match(artwork, /sphereGeometries\.set\(geometryKey, geometry\)/);
+  assert.match(artwork, /new THREE\.Mesh\(geometry, material\)/);
+});
