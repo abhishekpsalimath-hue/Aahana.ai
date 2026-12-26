@@ -1,5 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
+import { handleBiiRendererContextLoss } from "./bii-renderer-lifecycle.mjs";
 import { readFileSync } from "node:fs";
 
 const component = readFileSync(new URL("./bii-companion.jsx", import.meta.url), "utf8");
@@ -86,4 +87,27 @@ test("canonical Bii model includes plush fur, signature goggles, Aahana harness 
   assert.match(artwork, /const logoGlow =/);
   assert.match(artwork, /Four translucent lilac wings/);
   assert.match(artwork, /fur\(bee, abdomenCenter/);
+});
+
+
+test("context loss always activates the static fallback when cleanup steps throw", () => {
+  const calls = [];
+  handleBiiRendererContextLoss({
+    stopLoop: () => { calls.push("stop"); throw new Error("animation stop failed"); },
+    clearDraw: () => { calls.push("clear"); throw new Error("draw cleanup failed"); },
+    disposeResources: () => { calls.push("dispose"); throw new Error("GPU dispose failed"); },
+    markFailed: () => calls.push("fallback"),
+  });
+  assert.deepEqual(calls, ["stop", "clear", "dispose", "fallback"]);
+});
+
+test("context loss performs each cleanup step and activates fallback on success", () => {
+  const calls = [];
+  handleBiiRendererContextLoss({
+    stopLoop: () => calls.push("stop"),
+    clearDraw: () => calls.push("clear"),
+    disposeResources: () => calls.push("dispose"),
+    markFailed: () => calls.push("fallback"),
+  });
+  assert.deepEqual(calls, ["stop", "clear", "dispose", "fallback"]);
 });
