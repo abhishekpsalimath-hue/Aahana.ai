@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import * as THREE from "three";
 import styles from "./bii-companion.module.css";
-import { canAnimateBiiRenderer, failBiiRenderer, shouldRenderBiiFrame } from "./bii-renderer-lifecycle.mjs";
+import { canAnimateBiiRenderer, failBiiRenderer, handleBiiRendererContextLoss, shouldRenderBiiFrame } from "./bii-renderer-lifecycle.mjs";
 import { createBiiRendererCleanup, createBiiWebGLResourceDisposer, disposeBiiSceneResources } from "./bii-renderer-cleanup.mjs";
 import { getBiiMotionFrame } from "./bii-motion.mjs";
 
@@ -410,18 +410,12 @@ export default function BiiThreeDArtwork({ state = "idle", fallback, reducedMoti
       event.preventDefault();
       if (contextLost || disposed) return;
       contextLost = true;
-      stopLoop();
-      lastFrameAt = null;
-      drawRef.current = null;
-      // GPU disposal can itself throw on a partially-lost context. The static
-      // fallback must still mount even when one resource refuses to dispose.
-      try {
-        disposeResources();
-      } catch {
-        // Renderer teardown is best-effort after context loss.
-      } finally {
-        setWebglFailed(true);
-      }
+      handleBiiRendererContextLoss({
+        stopLoop,
+        clearDraw: () => { lastFrameAt = null; drawRef.current = null; },
+        disposeResources,
+        markFailed: () => setWebglFailed(true),
+      });
     };
     renderer.domElement.addEventListener("webglcontextlost", handleContextLost, false);
     const resize = () => {
