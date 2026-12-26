@@ -30,3 +30,20 @@ export function failBiiRenderer({ markFailed = () => {}, stopLoop = () => {}, dr
     // A failed GPU cleanup must not prevent the static fallback from rendering.
   }
 }
+
+
+/**
+ * Context loss can make individual WebGL teardown operations throw. Keep each
+ * step isolated so a failed cleanup cannot prevent the SVG fallback mounting.
+ */
+export function handleBiiRendererContextLoss({
+  stopLoop = () => {},
+  clearDraw = () => {},
+  disposeResources = () => {},
+  markFailed = () => {},
+} = {}) {
+  try { stopLoop(); } catch { /* Best-effort animation shutdown. */ }
+  try { clearDraw(); } catch { /* Best-effort draw reference cleanup. */ }
+  try { disposeResources(); } catch { /* Best-effort GPU teardown. */ }
+  finally { markFailed(); }
+}
