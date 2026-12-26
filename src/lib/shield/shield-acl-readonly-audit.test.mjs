@@ -45,8 +45,8 @@ test("Shield ACL audit includes RLS state and policy inventory", () => {
 });
 
 test("Shield ACL audit checks PostgreSQL 17 MAINTAIN without breaking PostgreSQL 16", () => {
-  assert.match(auditSql, /current_setting\\('server_version_num'\\)::integer\\s*>=\\s*170000/i);
-  assert.match(auditSql, /has_table_privilege\\(r\\.rolname, c\\.oid, 'MAINTAIN'\\)/i);
+  assert.ok(auditSql.includes("current_setting('server_version_num')::integer >= 170000"));
+  assert.ok(auditSql.includes("has_table_privilege(r.rolname, c.oid, 'MAINTAIN')"));
 });
 
 test("Shield ACL audit is a read-only SELECT query", () => {
