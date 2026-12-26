@@ -5,6 +5,7 @@ on:
     branches:
       - main
       - feat/assistance-integrated-tools
+      - feat/company-workforce-registry-v1-20261224
       - feat/assistance-live-preview
       - feat/creative-image-video-foundation
       - feat/creative-director-multimodel-foundation
