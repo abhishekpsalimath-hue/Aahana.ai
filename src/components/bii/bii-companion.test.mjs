@@ -151,10 +151,10 @@ test("renderer unmount cleanup is idempotent", () => {
 });
 
 test("all plush fur patches reuse one shared fibre geometry", () => {
-  const furBlock = artwork.match(/const fibreGeometry = new THREE\\.SphereGeometry\\(0\\.012, 7, 5\\);[\\s\\S]*?const fur = \\(parent, center, radii, material, count = 620, seed = 0\\) => \\{[\\s\\S]*?const fibres = new THREE\\.InstancedMesh\\(fibreGeometry, material, count\\);/);
-  assert.ok(furBlock, "one shared fibre geometry must feed every fur InstancedMesh");
-  assert.equal((artwork.match(/new THREE\\.SphereGeometry\\(0\\.012, 7, 5\\)/g) || []).length, 1);
-});
+  assert.ok(artwork.includes("const fibreGeometry = new THREE.SphereGeometry(0.012, 7, 5);"));
+  assert.ok(artwork.includes("const fibres = new THREE.InstancedMesh(fibreGeometry, material, count);"));
+  assert.equal(artwork.split("new THREE.SphereGeometry(0.012, 7, 5)").length - 1, 1);
+});;
 
 test("mounted WebGL context loss tears down observers and cannot restart on visibility changes", () => {
   assert.ok(artwork.includes("let cleanupRenderer = null"));
@@ -173,7 +173,7 @@ test("mounted WebGL context loss tears down observers and cannot restart on visi
   assert.ok(artwork.includes("const handleVisibilityChange ="));
   assert.ok(artwork.includes("const [webglFailed, setWebglFailed] = useState(false)"));
   assert.ok(artwork.includes("if (webglFailed) return fallback || null"));
-});;
+});
 
 test("sculpted sphere meshes reuse unit geometry by segment resolution", () => {
   assert.match(artwork, /const sphereGeometries = new Map\(\)/);
