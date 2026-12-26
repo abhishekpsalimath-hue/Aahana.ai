@@ -157,23 +157,23 @@ test("all plush fur patches reuse one shared fibre geometry", () => {
 });
 
 test("mounted WebGL context loss tears down observers and cannot restart on visibility changes", () => {
-  assert.match(artwork, /let cleanupRenderer = null/);
+  assert.ok(artwork.includes("let cleanupRenderer = null"));
   const lostHandlerStart = artwork.indexOf("const handleContextLost =");
   const resizeStart = artwork.indexOf("const resize =");
   assert.ok(lostHandlerStart >= 0 && resizeStart > lostHandlerStart);
   const lostHandler = artwork.slice(lostHandlerStart, resizeStart);
-  assert.match(lostHandler, /handleBiiRendererContextLoss/);
-  assert.match(lostHandler, /cleanupRenderer\\?\\.\\(\\)/);
-  assert.match(artwork, /cleanupRenderer = createBiiRendererCleanup\\(\\{/);
-  assert.match(artwork, /resizeObserver,/);
-  assert.match(artwork, /intersectionObserver,/);
-  assert.match(artwork, /documentTarget: document/);
-  assert.match(artwork, /onContextLost: handleContextLost/);
-  assert.match(artwork, /if \\(disposed \\|\\| contextLost\\) return/);
-  assert.match(artwork, /const handleVisibilityChange =/);
-  assert.match(artwork, /const \\[webglFailed, setWebglFailed\\] = useState\\(false\\)/);
-  assert.match(artwork, /if \\(webglFailed\\) return fallback \\|\\| null/);
-});
+  assert.ok(lostHandler.includes("handleBiiRendererContextLoss"));
+  assert.ok(lostHandler.includes("cleanupRenderer?.();"));
+  assert.ok(artwork.includes("cleanupRenderer = createBiiRendererCleanup({"));
+  assert.ok(artwork.includes("resizeObserver,"));
+  assert.ok(artwork.includes("intersectionObserver,"));
+  assert.ok(artwork.includes("documentTarget: document"));
+  assert.ok(artwork.includes("onContextLost: handleContextLost"));
+  assert.ok(artwork.includes("if (disposed || contextLost) return;"));
+  assert.ok(artwork.includes("const handleVisibilityChange ="));
+  assert.ok(artwork.includes("const [webglFailed, setWebglFailed] = useState(false)"));
+  assert.ok(artwork.includes("if (webglFailed) return fallback || null"));
+});;
 
 test("sculpted sphere meshes reuse unit geometry by segment resolution", () => {
   assert.match(artwork, /const sphereGeometries = new Map\(\)/);
