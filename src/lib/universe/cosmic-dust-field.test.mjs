@@ -73,3 +73,28 @@ test("keeps all points within the configured count and depth bounds", () => {
     assert.ok(field.positions[i * 3 + 2] <= -46.8);
   }
 });
+
+
+test("approximates uniform volume density and isotropic axis moments", () => {
+  const spread = 72;
+  const field = createCosmicDustField({ count: 3000, seed: 20261226, spread, depth: -30 });
+  const radii = [spread / 2, spread * 0.26, spread * 0.36];
+  const meanSquared = [0, 0, 0];
+  let meanRadiusCubed = 0;
+
+  for (let i = 0; i < field.sizes.length; i += 1) {
+    const x = field.positions[i * 3] / radii[0];
+    const y = field.positions[i * 3 + 1] / radii[1];
+    const z = (field.positions[i * 3 + 2] + 30) / radii[2];
+    const radiusSquared = x * x + y * y + z * z;
+    meanSquared[0] += x * x;
+    meanSquared[1] += y * y;
+    meanSquared[2] += z * z;
+    meanRadiusCubed += Math.pow(Math.sqrt(radiusSquared), 3);
+  }
+
+  for (const moment of meanSquared) {
+    assert.ok(Math.abs(moment / field.sizes.length - 0.2) < 0.015);
+  }
+  assert.ok(Math.abs(meanRadiusCubed / field.sizes.length - 0.5) < 0.015);
+});
