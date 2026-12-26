@@ -1598,3 +1598,39 @@ For SM15-00003 / PR #843, exact head `08a9f8bc15c717f0a10e5d59ae0eba0168601adb`:
 - Scope remains the existing authenticated Lingua route and catalog; no changes to protected Student Mode layout/navigation/prompts/routes/data boundaries, schema, Auth/RLS/grants, provider spend or credentials.
 - No new Stable ID is created by this checkpoint. The canonical assignment count remains 28 unique explicit Stable ID rows: Student 3, Core 8, Flow 2, Shield 9, P1 Universe 4, other Experience 2. Remaining uninstantiated: 14,972. Historical programme records remain intact.
 - Stage accounting for this workstream: SM15-00003 is implemented and exact-head CI/build passed; preview for the current head is not verified; independent review and authenticated desktop/Android acceptance are pending; production-live is false.
+
+
+## Append-only Student Mode evidence refresh — 26 Dec 2026, 16:10 IST
+
+This refresh records current branch/PR evidence only; it creates no Stable ID and does not change any allocation or historical 500/1,500 programme record.
+
+### Canonical accounting
+- Re-fetched this file from `programme/15000-task-successor-v1-20261222`; source blob before this append: `308ed3ab48c4e38528aed4a59f02d6837cc9dd17`.
+- Explicit Stable ID rows: 28; unique IDs: 28. Student Mode remains 3 grounded assignments: SM15-00001, SM15-00002 and SM15-00003. Programme total remains 28 unique assignments; 14,972 remain uninstantiated. No PR, workflow, deployment, polling or placeholder is counted as an assignment.
+
+### SM15-00001 — PR #735 quiz payload recovery
+- Current PR head: `ba9d1fdc35a15eb106f1e055a3137f3721f2907e`; open, draft, unmerged.
+- Exact-head pull_request Actions lookup: zero runs. Do not claim GitHub Actions exact-head CI.
+- Vercel deployment `dpl_9o66YpmU2ANphfuSWhU2ReTQy2tg` is READY and metadata matches the exact head. Recorded build evidence: 817 tests passed and optimized build generated 32/32 pages (from the PR's deployment comment).
+- Independent review submissions: 0; inline review threads: 0. Authenticated learner desktop/Android acceptance not evidenced. Production not released.
+
+### SM15-00002 — PR #807 Student Mode CI path coverage
+- Current PR head: `9637c51599cdf776a3191339cad6b5695688f784`; open, draft, unmerged.
+- Exact-head pull_request workflow `51267587865` completed SUCCESS. This is the current head, distinct from the older `35ea82508be84ccc4c095bbd809e565f16f7d8d6` cited in earlier ledger text.
+- Vercel exact-SHA deployment lookup returned zero deployments. Independent review submissions: 0; inline review threads: 0. Authenticated learner desktop/Android acceptance not evidenced. Production not released.
+
+### SM15-00003 — PR #843 Aahana Lingua initial mode
+- Current PR head: `69f932d8af94b6985c397da5c48351ff44c5e078`; open, draft, unmerged.
+- Exact-head pull_request workflows `51593478428`, `51593478444`, `51593478417` all completed SUCCESS. Interactive experience lab job completed locked dependency installation and the combined tests/production build step successfully. The three older exact-head runs `51593041911`, `51593042066`, `51593041878` also succeeded; workflow count is evidence, not task count.
+- Vercel exact-SHA deployment lookup returned zero deployments. Earlier READY deployment `dpl_C45a1fPN1ezeuB4Gh6eqbtc99qDH` is for prior head `08a9f8bc15c717f0a10e5d59ae0eba0168601adb` and is not current-head preview evidence.
+- Independent review submissions: 0. Authenticated desktop and Android acceptance not evidenced. Production not released.
+- Issue #837's product requirement identifies the founder as the intended tutor; the initial implementation correctly avoids substituting Bii/Astronaut or claiming tutor likeness, speech, curriculum or progress sync is connected.
+
+### Release-gate summary
+- Implemented: 3 Student assignments have implementation recorded in the canonical ledger; this does not mean all are release-accepted.
+- Exact-head CI/build: SM15-00002 and SM15-00003 have current-head successful Actions evidence; SM15-00001 has no exact-head Actions run, with READY Vercel build evidence only.
+- Exact-head READY preview: SM15-00001 yes; SM15-00002 no; SM15-00003 no.
+- Independent review: none recorded across PRs #735, #807 and #843.
+- Authenticated desktop/Android acceptance: none evidenced.
+- Production live: none.
+- No Student Mode runtime source, layout, navigation, prompts, routes, data boundaries, Auth/RLS/schema/grants, credentials or provider settings were changed in this refresh. No quota bypass, paid provider spend, merge or production promotion.
