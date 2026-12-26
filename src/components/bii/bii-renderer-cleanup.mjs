@@ -48,7 +48,8 @@ export function createBiiWebGLResourceDisposer({ renderer = null, disposeScene =
 
 /**
  * Build an idempotent disposer for the observers, listeners and animation loop
- * owned by one Bii WebGL mount. GPU resource disposal is shared with context loss.
+ * owned by one Bii WebGL mount. Each teardown step is isolated: one faulty
+ * browser/GPU cleanup must never block the remaining resource releases.
  */
 export function createBiiRendererCleanup({
   markDisposed = () => {},
@@ -69,19 +70,26 @@ export function createBiiRendererCleanup({
   return () => {
     if (cleaned) return;
     cleaned = true;
-    markDisposed();
-    stopLoop();
-    if (drawRef) drawRef.current = null;
-    resizeObserver?.disconnect();
-    if (!resizeObserver) windowTarget?.removeEventListener("resize", onWindowResize);
-    intersectionObserver?.disconnect();
-    documentTarget?.removeEventListener("visibilitychange", onVisibilityChange);
-    renderer?.domElement?.removeEventListener("webglcontextlost", onContextLost, false);
-    if (disposeResources) disposeResources();
+    const safely = (cleanup) => {
+      try { cleanup?.(); } catch { /* Continue releasing independent resources. */ }
+    };
+
+    safely(markDisposed);
+    safely(stopLoop);
+    safely(() => { if (drawRef) drawRef.current = null; });
+    safely(() => resizeObserver?.disconnect());
+    safely(() => {
+      if (!resizeObserver) windowTarget?.removeEventListener("resize", onWindowResize);
+    });
+    safely(() => intersectionObserver?.disconnect());
+    safely(() => documentTarget?.removeEventListener("visibilitychange", onVisibilityChange));
+    safely(() => renderer?.domElement?.removeEventListener("webglcontextlost", onContextLost, false));
+
+    if (disposeResources) safely(disposeResources);
     else {
-      disposeScene();
-      renderer?.dispose();
-      renderer?.domElement?.remove();
+      safely(disposeScene);
+      safely(() => renderer?.dispose());
+      safely(() => renderer?.domElement?.remove());
     }
   };
 }
