@@ -141,16 +141,13 @@ export default function BiiThreeDArtwork({ state = "idle", fallback, reducedMoti
     const abdomenKeel = sphere(bee, abdomenKeelMaterial, [0, -0.99, 0.365], [0.31, 0.39, 0.105], 40);
     abdomenKeel.rotation.x = -0.08;
     tube(bee, [[-0.27, -0.83, 0.427], [-0.18, -0.91, 0.463], [0, -0.94, 0.474], [0.18, -0.91, 0.463], [0.27, -0.83, 0.427]], warmRimMaterial, 0.012);
-    // Sculpted raised abdomen bands sit over the plush base, giving the stripes real volume.
+    // Sculpted raised abdomen bands share one dedicated plum stripe material.
+    const abdomenStripeMaterial = new THREE.MeshPhysicalMaterial({ color: 0x6a3d50, roughness: 0.88, metalness: 0.02, sheen: 0.22 });
     for (const [y, radius, tubeRadius] of [[-0.69, 0.48, 0.052], [-1.12, 0.46, 0.048]]) {
-      const band = new THREE.Mesh(new THREE.TorusGeometry(radius, tubeRadius, 12, 64), warmRimMaterial);
+      const band = new THREE.Mesh(new THREE.TorusGeometry(radius, tubeRadius, 12, 64), abdomenStripeMaterial);
       band.position.set(0, y, 0.015);
       band.scale.set(1.02, 0.78, 0.9);
       band.rotation.x = Math.PI / 2.35;
-      band.material = band.material.clone();
-      band.material.color.set(0x6a3d50);
-      band.material.roughness = 0.88;
-      band.material.metalness = 0.02;
       bee.add(band);
     }
     // Soft sculpted shoulder and hip transitions make the body read as a plush character.
