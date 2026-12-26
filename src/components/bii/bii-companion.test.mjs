@@ -156,6 +156,25 @@ test("all plush fur patches reuse one shared fibre geometry", () => {
   assert.equal((artwork.match(/new THREE\\.SphereGeometry\\(0\\.012, 7, 5\\)/g) || []).length, 1);
 });
 
+test("mounted WebGL context loss tears down observers and cannot restart on visibility changes", () => {
+  assert.match(artwork, /let cleanupRenderer = null/);
+  const lostHandlerStart = artwork.indexOf("const handleContextLost =");
+  const resizeStart = artwork.indexOf("const resize =");
+  assert.ok(lostHandlerStart >= 0 && resizeStart > lostHandlerStart);
+  const lostHandler = artwork.slice(lostHandlerStart, resizeStart);
+  assert.match(lostHandler, /handleBiiRendererContextLoss/);
+  assert.match(lostHandler, /cleanupRenderer\\?\\.\\(\\)/);
+  assert.match(artwork, /cleanupRenderer = createBiiRendererCleanup\\(\\{/);
+  assert.match(artwork, /resizeObserver,/);
+  assert.match(artwork, /intersectionObserver,/);
+  assert.match(artwork, /documentTarget: document/);
+  assert.match(artwork, /onContextLost: handleContextLost/);
+  assert.match(artwork, /if \\(disposed \\|\\| contextLost\\) return/);
+  assert.match(artwork, /const handleVisibilityChange =/);
+  assert.match(artwork, /const \\[webglFailed, setWebglFailed\\] = useState\\(false\\)/);
+  assert.match(artwork, /if \\(webglFailed\\) return fallback \\|\\| null/);
+});
+
 test("sculpted sphere meshes reuse unit geometry by segment resolution", () => {
   assert.match(artwork, /const sphereGeometries = new Map\(\)/);
   assert.match(artwork, /sphereGeometries\.get\(geometryKey\)/);
