@@ -1,6 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { handleBiiRendererContextLoss } from "./bii-renderer-lifecycle.mjs";
+import { createBiiRendererCleanup } from "./bii-renderer-cleanup.mjs";
 import { readFileSync } from "node:fs";
 
 const component = readFileSync(new URL("./bii-companion.jsx", import.meta.url), "utf8");
@@ -111,4 +112,40 @@ test("context loss performs each cleanup step and activates fallback on success"
     markFailed: () => calls.push("fallback"),
   });
   assert.deepEqual(calls, ["stop", "clear", "dispose", "fallback"]);
+});
+
+
+test("renderer unmount cleanup continues after individual teardown failures", () => {
+  const calls = [];
+  const cleanup = createBiiRendererCleanup({
+    markDisposed: () => calls.push("disposed"),
+    stopLoop: () => { calls.push("stop"); throw new Error("RAF cancellation failed"); },
+    drawRef: { current: () => {} },
+    resizeObserver: { disconnect: () => { calls.push("resize"); throw new Error("resize observer failed"); } },
+    intersectionObserver: { disconnect: () => calls.push("intersection") },
+    documentTarget: { removeEventListener: () => calls.push("visibility-listener") },
+    renderer: {
+      domElement: { removeEventListener: () => calls.push("context-listener"), remove: () => calls.push("canvas") },
+      dispose: () => { calls.push("renderer"); throw new Error("renderer disposal failed"); },
+    },
+    onContextLost: () => {},
+    onVisibilityChange: () => {},
+    disposeResources: () => { calls.push("gpu"); throw new Error("GPU disposal failed"); },
+  });
+
+  assert.doesNotThrow(cleanup);
+  assert.deepEqual(calls, [
+    "disposed", "stop", "resize", "intersection",
+    "visibility-listener", "context-listener", "gpu",
+  ]);
+});
+
+test("renderer unmount cleanup is idempotent", () => {
+  let disposeCount = 0;
+  const cleanup = createBiiRendererCleanup({
+    disposeResources: () => { disposeCount += 1; },
+  });
+  cleanup();
+  cleanup();
+  assert.equal(disposeCount, 1);
 });
