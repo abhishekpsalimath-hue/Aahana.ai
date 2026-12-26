@@ -83,9 +83,11 @@ export default function BiiThreeDArtwork({ state = "idle", fallback, reducedMoti
       const curve = new THREE.CatmullRomCurve3(points.map(([x, y, z]) => new THREE.Vector3(x, y, z)));
       const mesh = new THREE.Mesh(new THREE.TubeGeometry(curve, 24, radius, 8, false), material); parent.add(mesh); return mesh;
     };
+    // Every fur patch shares one tiny fibre geometry. InstancedMesh keeps each patch
+    // to one draw call; sharing avoids rebuilding identical GPU geometry per body part.
+    const fibreGeometry = new THREE.SphereGeometry(0.012, 7, 5);
     const fur = (parent, center, radii, material, count = 620, seed = 0) => {
       // Dense, low-profile velvet fibres catch light without creating a spiky silhouette.
-      const fibreGeometry = new THREE.SphereGeometry(0.012, 7, 5);
       const fibres = new THREE.InstancedMesh(fibreGeometry, material, count);
       const dummy = new THREE.Object3D();
       const golden = Math.PI * (3 - Math.sqrt(5));
