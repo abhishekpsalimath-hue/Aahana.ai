@@ -149,3 +149,9 @@ test("renderer unmount cleanup is idempotent", () => {
   cleanup();
   assert.equal(disposeCount, 1);
 });
+
+test("all plush fur patches reuse one shared fibre geometry", () => {
+  const furBlock = artwork.match(/const fibreGeometry = new THREE\\.SphereGeometry\\(0\\.012, 7, 5\\);[\\s\\S]*?const fur = \\(parent, center, radii, material, count = 620, seed = 0\\) => \\{[\\s\\S]*?const fibres = new THREE\\.InstancedMesh\\(fibreGeometry, material, count\\);/);
+  assert.ok(furBlock, "one shared fibre geometry must feed every fur InstancedMesh");
+  assert.equal((artwork.match(/new THREE\\.SphereGeometry\\(0\\.012, 7, 5\\)/g) || []).length, 1);
+});
