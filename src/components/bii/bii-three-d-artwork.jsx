@@ -345,6 +345,7 @@ export default function BiiThreeDArtwork({ state = "idle", fallback, reducedMoti
     // Context loss and React unmount share this one-shot disposer. Without it,
     // the later unmount would dispose the same scene and renderer a second time.
     const disposeResources = createBiiWebGLResourceDisposer({ renderer, disposeScene });
+    let cleanupRenderer = null;
     const stopLoop = () => {
       if (raf) window.cancelAnimationFrame(raf);
       raf = 0;
@@ -428,6 +429,8 @@ export default function BiiThreeDArtwork({ state = "idle", fallback, reducedMoti
         disposeResources,
         markFailed: () => setWebglFailed(true),
       });
+      // Context loss ends this mount's WebGL lifecycle; release observers and listeners too.
+      cleanupRenderer?.();
     };
     renderer.domElement.addEventListener("webglcontextlost", handleContextLost, false);
     const resize = () => {
@@ -454,7 +457,7 @@ export default function BiiThreeDArtwork({ state = "idle", fallback, reducedMoti
     drawRef.current = refresh;
     refresh();
 
-    return createBiiRendererCleanup({
+    cleanupRenderer = createBiiRendererCleanup({
       markDisposed: () => { disposed = true; },
       stopLoop,
       drawRef,
@@ -468,6 +471,7 @@ export default function BiiThreeDArtwork({ state = "idle", fallback, reducedMoti
       onContextLost: handleContextLost,
       disposeResources,
     });
+    return cleanupRenderer;
   }, []);
 
   useEffect(() => { drawRef.current?.(); }, [state, reducedMotion]);
