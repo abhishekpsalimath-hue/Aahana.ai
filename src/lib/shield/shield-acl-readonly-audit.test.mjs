@@ -29,6 +29,7 @@ test("Shield ACL audit covers every protected table and relevant role", () => {
     "TRUNCATE",
     "REFERENCES",
     "TRIGGER",
+    "MAINTAIN",
   ]) {
     assert.ok(
       auditSql.includes(`has_table_privilege(r.rolname, c.oid, '${privilege}')`),
@@ -41,6 +42,11 @@ test("Shield ACL audit includes RLS state and policy inventory", () => {
   assert.match(auditSql, /c\.relrowsecurity\s+as\s+row_level_security_enabled/i);
   assert.match(auditSql, /from\s+pg_policies\s+p/i);
   assert.match(auditSql, /array_to_string\(p\.roles/i);
+});
+
+test("Shield ACL audit checks PostgreSQL 17 MAINTAIN without breaking PostgreSQL 16", () => {
+  assert.match(auditSql, /current_setting\\('server_version_num'\\)::integer\\s*>=\\s*170000/i);
+  assert.match(auditSql, /has_table_privilege\\(r\\.rolname, c\\.oid, 'MAINTAIN'\\)/i);
 });
 
 test("Shield ACL audit is a read-only SELECT query", () => {
