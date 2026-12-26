@@ -40,7 +40,7 @@ test("suspended and revoked identities cannot authorize work; revocation is term
   const registered = transitionWorkerIdentity(define(), { actorId: "owner-1", actorIsOwner: true, nextState: "registered" }).identity;
   const suspended = transitionWorkerIdentity(registered, { actorId: "owner-1", actorIsOwner: true, nextState: "suspended" });
   assert.equal(suspended.invalidatesOutstandingLeases, true);
-  assert.equal(authorizeWorkerAction(suspended.identity, { workerId: "worker-a" }).reason, "identity_not_active");
+  assert.equal(authorizeWorkerAction(suspended.identity, { workerId: "worker-a", ownerId: "owner-1" }).reason, "identity_not_active");
   const revoked = transitionWorkerIdentity(suspended.identity, { actorId: "owner-1", actorIsOwner: true, nextState: "revoked" });
   assert.equal(revoked.identity.state, "revoked");
   assert.equal(transitionWorkerIdentity(revoked.identity, { actorId: "owner-1", actorIsOwner: true, nextState: "registered" }).reason, "invalid_identity_transition");
