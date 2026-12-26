@@ -1,0 +1,59 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { readFile } from "node:fs/promises";
+
+const auditSql = await readFile(
+  new URL("../../../supabase/audits/shield_acl_readonly_audit.sql", import.meta.url),
+  "utf8",
+);
+
+test("Shield ACL audit covers every protected table and relevant role", () => {
+  for (const table of [
+    "shield_assessments",
+    "shield_evidence_reviews",
+    "shield_reviewer_authorizations",
+    "shield_verification_events",
+  ]) {
+    assert.ok(auditSql.includes(`('${table}')`), `missing ${table}`);
+  }
+
+  for (const role of ["anon", "authenticated", "service_role"]) {
+    assert.ok(auditSql.includes(`('${role}')`), `missing ${role}`);
+  }
+
+  for (const privilege of [
+    "SELECT",
+    "INSERT",
+    "UPDATE",
+    "DELETE",
+    "TRUNCATE",
+    "REFERENCES",
+    "TRIGGER",
+    "MAINTAIN",
+  ]) {
+    assert.ok(
+      auditSql.includes(`has_table_privilege(r.rolname, c.oid, '${privilege}')`),
+      `missing effective ${privilege} privilege check`,
+    );
+  }
+});
+
+test("Shield ACL audit includes RLS state and policy inventory", () => {
+  assert.match(auditSql, /c\.relrowsecurity\s+as\s+row_level_security_enabled/i);
+  assert.match(auditSql, /from\s+pg_policies\s+p/i);
+  assert.match(auditSql, /array_to_string\(p\.roles/i);
+});
+
+test("Shield ACL audit checks PostgreSQL 17 MAINTAIN without breaking PostgreSQL 16", () => {
+  assert.ok(auditSql.includes("current_setting('server_version_num')::integer >= 170000"));
+  assert.ok(auditSql.includes("has_table_privilege(r.rolname, c.oid, 'MAINTAIN')"));
+});
+
+test("Shield ACL audit is a read-only SELECT query", () => {
+  const executableSql = auditSql.replace(/^\s*--.*$/gm, "").trim();
+  assert.match(executableSql, /^with\s+target_tables\b/i);
+  assert.doesNotMatch(
+    executableSql,
+    /^\s*(?:insert|update|delete|truncate|alter|grant|revoke|drop|create|call|do)\b/gim,
+  );
+});
