@@ -1634,3 +1634,15 @@ This refresh records current branch/PR evidence only; it creates no Stable ID an
 - Authenticated desktop/Android acceptance: none evidenced.
 - Production live: none.
 - No Student Mode runtime source, layout, navigation, prompts, routes, data boundaries, Auth/RLS/schema/grants, credentials or provider settings were changed in this refresh. No quota bypass, paid provider spend, merge or production promotion.
+
+
+## Append-only SM15-00003 current-head evidence recheck — 26 Dec 2026
+
+This is an evidence update to existing assignment SM15-00003; it creates no new Stable ID and does not alter historical 500/1,500 programme records.
+
+- PR #843 remains open and draft; current exact head is `69f932d8af94b6985c397da5c48351ff44c5e078`. The previous READY preview at `08a9f8bc15c717f0a10e5d59ae0eba0168601adb` is stale for current-head acceptance.
+- GitHub Actions queried by the current exact head returned six successful runs across the three configured workflows. Current-head run set includes interactive experience lab `51593478444`, creative generation `51593478428`, and private image upscale `51593478417`; each completed SUCCESS. Interactive workflow is the full validation/build gate (including `npm ci` and `npm run build`). Earlier run IDs `51593041911`, `51593042066`, and `51593041878` are additional runs and do not create assignment records.
+- Vercel deployment history filtered to current SHA returned zero deployments. Therefore no READY preview is verified for current head. Prior deployment `dpl_C45a1fPN1ezeuB4Gh6eqbtc99qDH` belongs to the older SHA and is not current-head evidence.
+- PR review submissions: none. Inline review threads: none. Authenticated desktop acceptance: not supplied. Authenticated Android acceptance: not supplied. Production release: not performed.
+- Changed files include shared `src/app/assistant-workspace.jsx`; PR #841 also touches that path for Bii integration. Keep PR #843 draft and coordinate shared-file ownership/rebase with PR #841 before any merge. Do not change Student Mode routes/layout/prompts/data boundaries.
+- Next action: independent review of exact current head, then fresh exact-SHA READY preview after normal Vercel quota recovery, followed by authenticated desktop and Android acceptance. No quota bypass, production promotion, schema/Auth/RLS/grant or credential changes.
