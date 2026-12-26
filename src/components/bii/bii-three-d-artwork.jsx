@@ -397,6 +397,7 @@ export default function BiiThreeDArtwork({ state = "idle", fallback, reducedMoti
           drawRef,
           disposeResources,
         });
+        cleanupRenderer?.();
       }
     };
     const animate = (timestamp) => {
@@ -442,7 +443,6 @@ export default function BiiThreeDArtwork({ state = "idle", fallback, reducedMoti
       camera.updateProjectionMatrix();
       draw(false);
     };
-    resize();
     const resizeObserver = typeof ResizeObserver === "undefined" ? null : new ResizeObserver(resize);
     if (resizeObserver) resizeObserver.observe(host);
     else window.addEventListener("resize", resize);
@@ -454,9 +454,6 @@ export default function BiiThreeDArtwork({ state = "idle", fallback, reducedMoti
     const handleVisibilityChange = () => { if (document.hidden) stopLoop(); else { draw(false); startLoop(); } };
     document.addEventListener("visibilitychange", handleVisibilityChange);
     const refresh = () => { draw(false); if (reducedMotionRef.current) stopLoop(); else startLoop(); };
-    drawRef.current = refresh;
-    refresh();
-
     cleanupRenderer = createBiiRendererCleanup({
       markDisposed: () => { disposed = true; },
       stopLoop,
@@ -471,6 +468,10 @@ export default function BiiThreeDArtwork({ state = "idle", fallback, reducedMoti
       onContextLost: handleContextLost,
       disposeResources,
     });
+    drawRef.current = refresh;
+    resize();
+    if (contextLost || disposed) return cleanupRenderer;
+    refresh();
     return cleanupRenderer;
   }, []);
 
