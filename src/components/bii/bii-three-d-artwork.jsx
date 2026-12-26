@@ -75,8 +75,18 @@ export default function BiiThreeDArtwork({ state = "idle", fallback, reducedMoti
 
     const bee = new THREE.Group();
     stage.add(bee);
+    // Reuse unit-sphere topology across differently scaled character details.
+    // Mesh transforms preserve each sculpted shape while reducing duplicate GPU buffers.
+    const sphereGeometries = new Map();
     const sphere = (parent, material, position, scale, segments = 40) => {
-      const mesh = new THREE.Mesh(new THREE.SphereGeometry(1, segments, Math.max(24, Math.floor(segments * 0.75))), material);
+      const heightSegments = Math.max(24, Math.floor(segments * 0.75));
+      const geometryKey = `${segments}:${heightSegments}`;
+      let geometry = sphereGeometries.get(geometryKey);
+      if (!geometry) {
+        geometry = new THREE.SphereGeometry(1, segments, heightSegments);
+        sphereGeometries.set(geometryKey, geometry);
+      }
+      const mesh = new THREE.Mesh(geometry, material);
       mesh.position.set(...position); mesh.scale.set(...scale); parent.add(mesh); return mesh;
     };
     const tube = (parent, points, material, radius = 0.014) => {
