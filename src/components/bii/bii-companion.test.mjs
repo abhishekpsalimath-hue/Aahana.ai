@@ -169,6 +169,14 @@ test("mounted WebGL context loss tears down observers and cannot restart on visi
   assert.ok(artwork.includes("intersectionObserver,"));
   assert.ok(artwork.includes("documentTarget: document"));
   assert.ok(artwork.includes("onContextLost: handleContextLost"));
+  const cleanupIndex = artwork.indexOf("cleanupRenderer = createBiiRendererCleanup({");
+  const initialResizeIndex = artwork.indexOf("    resize();", cleanupIndex);
+  const refreshIndex = artwork.indexOf("    refresh();", cleanupIndex);
+  assert.ok(cleanupIndex >= 0 && initialResizeIndex > cleanupIndex && refreshIndex > initialResizeIndex);
+  const renderFailureStart = artwork.indexOf("if (renderFailed || disposed || contextLost) return;");
+  const animateStart = artwork.indexOf("const animate =", renderFailureStart);
+  assert.ok(renderFailureStart >= 0 && animateStart > renderFailureStart);
+  assert.ok(artwork.slice(renderFailureStart, animateStart).includes("cleanupRenderer?.();"));
   assert.ok(artwork.includes("if (disposed || contextLost) return;"));
   assert.ok(artwork.includes("const handleVisibilityChange ="));
   assert.ok(artwork.includes("const [webglFailed, setWebglFailed] = useState(false)"));
