@@ -189,3 +189,8 @@ test("sculpted sphere meshes reuse unit geometry by segment resolution", () => {
   assert.match(artwork, /sphereGeometries\.set\(geometryKey, geometry\)/);
   assert.match(artwork, /new THREE\.Mesh\(geometry, material\)/);
 });
+test("abdomen stripe bands reuse one material without per-band cloning", () => {
+  assert.match(artwork, /const abdomenStripeMaterial = new THREE\\.MeshPhysicalMaterial/);
+  assert.match(artwork, /new THREE\\.TorusGeometry\\(radius, tubeRadius, 12, 64\\), abdomenStripeMaterial/);
+  assert.doesNotMatch(artwork, /band\\.material = band\\.material\\.clone\\(\\)/);
+});
