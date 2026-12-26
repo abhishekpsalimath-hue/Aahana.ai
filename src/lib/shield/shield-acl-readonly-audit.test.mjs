@@ -49,6 +49,17 @@ test("Shield ACL audit checks PostgreSQL 17 MAINTAIN without breaking PostgreSQL
   assert.ok(auditSql.includes("has_table_privilege(r.rolname, c.oid, 'MAINTAIN')"));
 });
 
+test("Shield ACL audit reports schema default privileges for future objects", () => {
+  assert.match(auditSql, /from\s+pg_default_acl\s+d/i);
+  assert.match(auditSql, /aclexplode\(d\.defaclacl\)/i);
+  assert.match(auditSql, /default_schema\.nspname\s*=\s*n\.nspname/i);
+  assert.match(auditSql, /owner_role\.rolname/i);
+  assert.match(auditSql, /coalesce\(grantee_role\.rolname,\s*'PUBLIC'\)/i);
+  for (const objectType of ["table", "sequence", "function"]) {
+    assert.ok(auditSql.includes(`'${objectType}'`), `missing ${objectType} default ACL label`);
+  }
+});
+
 test("Shield ACL audit is a read-only SELECT query", () => {
   const executableSql = auditSql.replace(/^\s*--.*$/gm, "").trim();
   assert.match(executableSql, /^with\s+target_tables\b/i);
