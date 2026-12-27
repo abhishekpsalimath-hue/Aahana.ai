@@ -3,7 +3,7 @@ name: Core tool-call stream checks
 on:
   pull_request:
     branches:
-      - main
+      - feat/core-tool-call-assembly-foundation-20261225
     paths:
       - "src/lib/chat/tool-call-*.mjs"
       - "src/lib/chat/tool-call-*.test.mjs"
