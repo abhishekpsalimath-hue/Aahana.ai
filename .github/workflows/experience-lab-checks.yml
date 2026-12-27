@@ -6,6 +6,7 @@ on:
       - main
       - feat/assistance-integrated-tools
       - feat/company-workforce-registry-v1-20261224
+      - feat/saarth-provider-registry-dry-run-20261226
       - feat/assistance-live-preview
       - feat/creative-image-video-foundation
       - feat/creative-director-multimodel-foundation
