@@ -1,0 +1,9 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import {createAuditEvent,verifyAuditChain} from "./audit-event-contract.mjs";
+const base=(overrides={})=>({eventId:"evt-1",type:"task_requested",ownerId:"owner-1",actorId:"owner-1",occurredAt:"2026-12-27T03:00:00.000Z",taskId:"task-1",payload:{programme:"core",priority:"P1"},...overrides});
+test("creates deterministic hash-linked event candidates",()=>{const a=createAuditEvent(base());const b=createAuditEvent(base());assert.equal(a.ok,true);assert.equal(a.event.hash,b.event.hash);assert.equal(a.event.previousHash,"GENESIS");});
+test("rejects unknown types, missing identity and invalid timestamps",()=>{assert.equal(createAuditEvent(base({type:"secret_read"})).reason,"unsupported_event_type");assert.equal(createAuditEvent(base({ownerId:""})).reason,"ownerId_required");assert.equal(createAuditEvent(base({occurredAt:"yesterday"})).reason,"invalid_timestamp");});
+test("rejects credential-bearing payload keys and unsupported values",()=>{assert.equal(createAuditEvent(base({payload:{apiKey:"do-not-store"}})).reason,"unsafe_or_oversized_payload");assert.equal(createAuditEvent(base({payload:{value:()=>1}})).reason,"unsafe_or_oversized_payload");});
+test("verifies append order and detects tampering or duplicate ids",()=>{const a=createAuditEvent(base()).event;const b=createAuditEvent(base({eventId:"evt-2",type:"task_started"}),a.hash).event;assert.equal(verifyAuditChain([a,b]).valid,true);assert.equal(verifyAuditChain([b,a]).reason,"previous_hash_mismatch");assert.equal(verifyAuditChain([a,{...b,payload:{changed:true}}]).reason,"event_hash_mismatch");assert.equal(verifyAuditChain([a,a]).reason,"duplicate_or_missing_event_id");});
+test("empty chain is valid and no persistence is implied",()=>{assert.deepEqual(verifyAuditChain([]),{valid:true,verified:0,headHash:"GENESIS"});});
