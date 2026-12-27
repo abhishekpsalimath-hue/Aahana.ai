@@ -1721,3 +1721,35 @@ This assignment covers the Aahana Bii companion experience only. It does not cla
 - Updated category breakdown: Student Mode 3, Core Intelligence 8, Aahana Flow 2, Aahana Shield 9, P1 UI & Universe Design 4, Other Experience & Visual Engineering 3.
 - Remaining ungrounded/uninstantiated: 14971. Assignment count is not a completion or production-readiness metric.
 - No Student Mode runtime/layout/navigation/prompt/route/data-boundary change, autonomous worker activation, external action, schema/Auth/RLS/grant/credential change, paid provider call, production merge or promotion was performed.
+
+
+## Append-only Student Mode exact-head control-plane refresh — 28 Dec 2026, 02:24 IST
+
+This checkpoint re-fetches the live canonical branch and supersedes stale Student Mode head/evidence references below. It creates no new Stable ID and preserves all historical 500-task and 1,500-task programme artifacts unchanged.
+
+### Canonical assignment recount
+
+- Counted only assignment rows exactly matching `| Stable ID | `<valid stable ID>` |` in the live file.
+- Explicit Stable ID rows: **29**; unique IDs: **29**; duplicate IDs: **0**.
+- Current category totals: Student Mode **3**, Core Intelligence **8**, Aahana Flow **2**, Aahana Shield **9**, P1 UI & Universe Design **4**, other Experience & Visual Engineering **3**; total **29 / 15,000**. Remaining uninstantiated: **14,971**.
+- Historical prose checkpoints, PRs, workflow runs, previews, reserved namespaces and placeholders are excluded from the count.
+
+### Student Mode exact-head evidence refresh
+
+| Assignment | Current PR/head | Implementation | Exact-head CI/build | Exact-head preview | Review / device / production |
+|---|---|---|---|---|---|
+| SM15-00001 — invalid quiz payload recovery | [PR #735](https://github.com/abhishekpsalimath-hue/Aahana.ai/pull/735), `ba9d1fdc35a15eb106f1e055a3137f3721f2907e` | Implemented in draft PR | **No exact-head Actions run** returned | **READY**, `dpl_9o66YpmU2ANphfuSWhU2ReTQy2tg`, commit SHA matches exactly | Reviews 0; inline threads 0; authenticated desktop/Android acceptance not supplied; not production-live |
+| SM15-00002 — Student Mode CI path coverage | [PR #807](https://github.com/abhishekpsalimath-hue/Aahana.ai/pull/807), `9637c51599cdf776a3191339cad6b5695688f784` | CI-path change implemented in draft PR | **PASS** — workflow `51267587865` completed SUCCESS on this exact current head | No deployment found for this exact SHA | Reviews 0; inline threads 0; authenticated desktop/Android acceptance not supplied; not production-live |
+| SM15-00003 — Aahana Lingua initial mode | [PR #843](https://github.com/abhishekpsalimath-hue/Aahana.ai/pull/843), `69f932d8af94b6985c397da5c48351ff44c5e078` | Implemented in draft PR | **PASS** — exact-head workflows `51593478428` (creative generation), `51593478444` (interactive experience lab), `51593478417` (private image upscale), plus successful reruns `51593041911`, `51593042066`, `51593041878` | No deployment found for this exact SHA; older READY preview is stale and excluded | Reviews 0; inline threads 0; authenticated desktop/Android acceptance not supplied; not production-live |
+
+### Student Mode stage totals (three grounded assignments only)
+
+- Grounded unique assignments: **3**.
+- Implemented: **3** (draft PR evidence; not merged).
+- Exact-current-head CI/build: **2** (SM15-00002, SM15-00003). SM15-00001 has no exact-head Actions run.
+- Exact-current-head READY preview: **1** (SM15-00001 only).
+- Authenticated desktop accepted: **0 evidenced**.
+- Authenticated Android accepted: **0 evidenced**.
+- Production-live: **0 evidenced**.
+
+Student Mode's existing layout, navigation, learning structure, prompts, routes and data boundaries remain protected. No production mutation, schema/Auth/RLS/grant change, paid provider spend, credential change, quota bypass or production promotion was performed. All three PRs remain draft/open/unmerged. Next safe gate: obtain SM15-00001 exact-head CI/build, a fresh exact-SHA preview for SM15-00002 and SM15-00003, independent reviews, then authenticated desktop and Android learner acceptance before any release decision.
