@@ -116,3 +116,25 @@ test("a completed tool-call terminal cannot be finalized a second time", () => {
   });
   assert.equal(session.getState(), "completed");
 });
+
+
+test("every terminal path clears pending fragment state", () => {
+  const sessions = [
+    [createToolCallStreamSession(), "cancel"],
+    [createToolCallStreamSession(), "fail"],
+    [createToolCallStreamSession(), "ordinary"],
+    [createToolCallStreamSession({ maxEvents: 1 }), "event-limit"],
+    [createToolCallStreamSession(), "clean"],
+  ];
+
+  for (const [session, terminal] of sessions) {
+    session.push(firstFragment);
+    if (terminal === "cancel") session.cancel();
+    else if (terminal === "fail") session.fail();
+    else if (terminal === "ordinary") session.finish("stop");
+    else if (terminal === "event-limit") session.push(secondFragment);
+    else session.finish("tool_calls");
+    assert.equal(session.getPendingCount(), 0, terminal);
+    assert.notEqual(session.getState(), "open", terminal);
+  }
+});
