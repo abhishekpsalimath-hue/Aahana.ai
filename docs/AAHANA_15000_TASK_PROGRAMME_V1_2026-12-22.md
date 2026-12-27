@@ -1646,3 +1646,45 @@ This is an evidence update to existing assignment SM15-00003; it creates no new 
 - PR review submissions: none. Inline review threads: none. Authenticated desktop acceptance: not supplied. Authenticated Android acceptance: not supplied. Production release: not performed.
 - Changed files include shared `src/app/assistant-workspace.jsx`; PR #841 also touches that path for Bii integration. Keep PR #843 draft and coordinate shared-file ownership/rebase with PR #841 before any merge. Do not change Student Mode routes/layout/prompts/data boundaries.
 - Next action: independent review of exact current head, then fresh exact-SHA READY preview after normal Vercel quota recovery, followed by authenticated desktop and Android acceptance. No quota bypass, production promotion, schema/Auth/RLS/grant or credential changes.
+
+
+## Append-only Student Mode exact-head recheck — 27 Dec 2026
+
+This is an evidence refresh for existing assignments SM15-00001, SM15-00002 and SM15-00003. It creates no Stable IDs and does not change historical 500/1,500 programme records.
+
+### Live ledger recount
+- Source: this file fetched from branch `programme/15000-task-successor-v1-20261222`, blob `021114d0168946189fd0f2a00f038ce282d11de3`.
+- Explicit assignment-table Stable ID rows: 28; unique IDs: 28; duplicate IDs: none.
+- Student Mode Stable IDs: SM15-00001, SM15-00002 and SM15-00003 (3 total). Total programme assignments remain 28; remaining target capacity is 14972. The count excludes workflow runs, PRs, deployment records and historical prose mentions.
+
+### SM15-00001 — PR #735 invalid quiz payload recovery
+- Current exact PR head: `ba9d1fdc35a15eb106f1e055a3137f3721f2907e`; open, draft, unmerged; base `main`.
+- Exact-head Actions lookup for `pull_request`: zero runs. Do not report exact-head GitHub Actions CI.
+- Exact-SHA Vercel deployment: `dpl_9o66YpmU2ANphfuSWhU2ReTQy2tg`, state READY, metadata SHA exactly matches the PR head.
+- Independent review submissions: 0; inline review threads: 0. Authenticated desktop/Android learner acceptance not evidenced. Production not released.
+
+### SM15-00002 — PR #807 Student Mode CI path coverage
+- Current exact PR head: `9637c51599cdf776a3191339cad6b5695688f784`; open, draft, unmerged; base `fix/student-invalid-quiz-recovery-stu032-20261221`.
+- Exact-head pull_request workflow `51267587865` completed SUCCESS. Job `verify` completed both `Install locked dependencies` and `Run tests and production build` successfully. This is the current PR #807 head; it supersedes earlier ledger references to older SHA `35ea82508be84ccc4c095bbd809e565f16f7d8d6` for current-head status.
+- Exact-SHA Vercel deployment lookup: zero deployments. Independent review submissions: 0; inline review threads: 0. Authenticated desktop/Android learner acceptance not evidenced. Production not released.
+
+### SM15-00003 — PR #843 Aahana Lingua initial mode
+- Current exact PR head: `69f932d8af94b6985c397da5c48351ff44c5e078`; open, draft, unmerged; base `main`.
+- Exact-head pull_request workflows `51593478428`, `51593478444`, `51593478417`, `51593041911`, `51593042066`, and `51593041878` completed SUCCESS. The interactive experience lab workflow includes locked dependency installation and tests/production build.
+- Exact-SHA Vercel deployment lookup: zero deployments. The prior READY deployment belongs to an older SHA and is not current-head preview evidence. Independent reviews: 0; inline review threads: 0. Authenticated desktop/Android acceptance not evidenced. Production not released.
+
+### Student Mode evidence-stage summary
+- Grounded unique assignments: 3.
+- Implementation recorded: 3.
+- Current exact-head CI/build passed: 2 (SM15-00002 and SM15-00003); SM15-00001 has zero exact-head Actions runs.
+- Exact-head READY preview: 1 (SM15-00001); none for SM15-00002 or SM15-00003.
+- Independent reviews: 0 across PRs #735, #807 and #843.
+- Authenticated desktop acceptance: 0 evidenced. Authenticated Android acceptance: 0 evidenced.
+- Production live: 0; no Student PR is merged.
+- Protected Student Mode runtime, layout, navigation, learning structure, prompts, routes and data boundaries were not changed by this evidence refresh. No schema/Auth/RLS/grant, credential, paid-provider, quota-bypass, merge or production-promotion action was performed.
+
+### Next actions
+1. Obtain exact-head CI for PR #735; the descendant PR #807 workflow is not a same-SHA substitute.
+2. Obtain a fresh exact-SHA READY preview for PRs #807 and #843 when normal deployment capacity is available; do not bypass quota.
+3. Obtain independent review and authenticated desktop plus Android acceptance for each applicable change.
+4. Keep PRs draft and unmerged until all release gates are satisfied.
