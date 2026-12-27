@@ -63,3 +63,20 @@ test("saved workflow reads fail closed for malformed collections and inherited r
   assert.equal(result.workflows.length, 0);
   assert.equal(result.invalidWorkflowCount, 1);
 });
+
+import { readFile } from "node:fs/promises";
+
+const routePath = new URL("../src/app/api/flow/workflows/route.js", import.meta.url);
+const workflowRoute = await readFile(routePath, "utf8");
+
+test("authenticated workflow GET applies the saved-row filter before returning data", () => {
+  assert.match(workflowRoute, /filterValidSavedWorkflows\(data \|\| \[\]\)/);
+  assert.match(workflowRoute, /return NextResponse\.json\(safeRows\)/);
+  assert.doesNotMatch(workflowRoute, /return NextResponse\.json\(\{\s*workflows:\s*data\s*\|\|\s*\[\]/);
+});
+
+test("workflow GET keeps the established workflows response and exposes only an invalid-row count", () => {
+  assert.match(workflowRoute, /const safeRows = filterValidSavedWorkflows/);
+  assert.match(workflowRoute, /invalidWorkflowCount/);
+  assert.doesNotMatch(workflowRoute, /invalidRows|rejectedRows|invalidDefinitions/);
+});
