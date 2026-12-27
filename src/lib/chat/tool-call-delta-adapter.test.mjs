@@ -68,3 +68,26 @@ test("propagates accumulator validation failures as bounded adapter errors", () 
 test("does not accept an invalid accumulator", () => {
   assert.equal(pushToolCallPayload(null, {}).code, "invalid_tool_accumulator");
 });
+
+test("rejects sparse provider choice arrays without reading inherited entries", () => {
+  const choices = [];
+  choices.length = 1;
+  const result = pushToolCallPayload(createToolCallAccumulator(), { choices });
+  assert.equal(result.ok, false);
+  assert.equal(result.code, "malformed_provider_event");
+});
+
+test("rejects accessor-backed nested delta fields without invoking getters", () => {
+  let invoked = false;
+  const delta = {};
+  Object.defineProperty(delta, "tool_calls", {
+    enumerable: true,
+    get() { invoked = true; return []; },
+  });
+  const result = pushToolCallPayload(createToolCallAccumulator(), {
+    choices: [{ index: 0, delta }],
+  });
+  assert.equal(result.ok, false);
+  assert.equal(result.code, "malformed_provider_event");
+  assert.equal(invoked, false);
+});
