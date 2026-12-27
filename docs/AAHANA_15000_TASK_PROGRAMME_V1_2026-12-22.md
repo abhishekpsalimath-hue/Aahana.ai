@@ -1688,3 +1688,36 @@ This is an evidence refresh for existing assignments SM15-00001, SM15-00002 and 
 2. Obtain a fresh exact-SHA READY preview for PRs #807 and #843 when normal deployment capacity is available; do not bypass quota.
 3. Obtain independent review and authenticated desktop plus Android acceptance for each applicable change.
 4. Keep PRs draft and unmerged until all release gates are satisfied.
+
+
+## Append-only assignment — EV15-00753: Bii bee companion and truthful Assistant lifecycle integration — 27 Dec 2026
+
+| Field | Evidence |
+|---|---|
+| Stable ID | `EV15-00753` |
+| Programme/category | Other Experience & Visual Engineering / Bii character integration, interaction states and renderer lifecycle |
+| Owner | Aahana engineering — Bii workstream |
+| Priority | P1 product identity and experience reliability |
+| Source / requirement | Founder requirement: Bii remains Aahana's recognisable soft, kind, boyish bee companion, mounted in the main Assistant workspace and reflecting only real activity. Existing Bii visual/mount work in PR #841 was closed unmerged; current continuation PR #854 includes the bee artwork/mount and connects the displayed state to actual listening, response, image/video generation and build lifecycle signals. This is distinct from the cross-venture context policy in PR #862 and the company-wide shared Bii architecture tracked by issue #859. |
+| Measurable acceptance criteria | (1) Bii remains a clearly recognisable bee character; no orb/sculpture replacement or duplicate user-facing Bii identities. (2) The 3D renderer has an accessible SVG fallback and deterministic cleanup on unmount/visibility changes. (3) WebGL context loss/error falls back without leaving a broken canvas or leaked renderer. (4) Reduced-motion preference is respected. (5) Idle is shown only when no tracked activity exists; listening, response, image/video generation and build states map only to their real Assistant lifecycle signals; no simulated researching/executing states. (6) Dismissal/activation and prompt-focus behaviour preserve existing Assistant and Astronaut interactions. (7) Unit/integration tests cover state mapping, lifecycle cleanup, fallback and existing navigation. (8) Exact-head full tests/build pass. (9) Fresh exact-SHA READY preview and independent review are obtained. (10) Authenticated desktop and Android acceptance checks bee appearance, state transitions, touch/keyboard interaction, reduced motion, renderer recovery and performance. (11) No autonomous worker, provider, external action, Student Mode, schema/Auth/RLS/grant or credential changes are included. |
+| Dependencies | Existing Assistant workspace and activity lifecycle signals; Bii renderer/state helpers; independent review and preview/device gates |
+| Conflict key | `src/app/assistant-workspace.jsx + src/app/assistant-workspace-integration.test.mjs + src/components/bii/**` |
+| Status | Implemented in draft PR; exact-head CI/build passed; preview, independent review and device acceptance pending |
+| Branch / PR / commit | [PR #854](https://github.com/abhishekpsalimath-hue/Aahana.ai/pull/854) / `feat/bii-live-state-boundary-validated-20261224` / exact head `040f4aec0388887893d28e439e2b9e6c10571762`. Earlier PR #841 (`fd70dd42c38f413e5ab810c384a91edc4552e6f9`) is closed/unmerged and must not be treated as a separate completed task or merged artifact. |
+| Exact-head CI/build | PR #854 current-head workflows: interactive experience lab `51608601278`, private image upscale `51608601195`, and creative generation `51608601089`; all completed SUCCESS. |
+| Preview evidence | Exact-SHA Vercel lookup returned zero deployments for `040f4aec0388887893d28e439e2b9e6c10571762`. No READY preview is verified. |
+| Review evidence | Independent review submissions: 0; inline review threads: 0. |
+| Browser/device evidence | Authenticated desktop acceptance not supplied; authenticated Android acceptance not supplied. |
+| Production status | Not released; PR #854 remains draft/open and unmerged. |
+| Blocker / next action | Obtain independent code/UX review, fresh exact-SHA READY preview after normal deployment capacity is available, and authenticated desktop/Android acceptance. Keep Bii autonomous worker/tool execution disabled until its separate trusted identity, durable queue, permission, audit and approval gates are proven. |
+
+This assignment covers the Aahana Bii companion experience only. It does not claim cross-venture rollout to BUTTI, BANDI, SavorA or SAARTH, and does not count PR #841 as a second assignment.
+
+### Canonical allocation recount after EV15-00753
+
+- Explicit Stable ID assignment rows before this append: 28; unique IDs: 28.
+- New unique assignment: EV15-00753 (Other Experience & Visual Engineering).
+- Updated grounded successor assignments: 29 / 15,000; unique IDs: 29; duplicates: 0.
+- Updated category breakdown: Student Mode 3, Core Intelligence 8, Aahana Flow 2, Aahana Shield 9, P1 UI & Universe Design 4, Other Experience & Visual Engineering 3.
+- Remaining ungrounded/uninstantiated: 14971. Assignment count is not a completion or production-readiness metric.
+- No Student Mode runtime/layout/navigation/prompt/route/data-boundary change, autonomous worker activation, external action, schema/Auth/RLS/grant/credential change, paid provider call, production merge or promotion was performed.
