@@ -13,7 +13,10 @@ export async function GET() {
     .eq("user_id", user.id).order("updated_at", { ascending: false }).limit(100);
   if (error) return NextResponse.json({ error: "Could not load saved workflows." }, { status: 500 });
   const safeRows = filterValidSavedWorkflows(data || []);
-  return NextResponse.json(safeRows);
+  return NextResponse.json({
+    workflows: safeRows.workflows,
+    invalidWorkflowCount: safeRows.invalidWorkflowCount,
+  });
 }
 
 export async function POST(request) {
