@@ -3,7 +3,7 @@ name: Core tool-call stream checks
 on:
   pull_request:
     branches:
-      - feat/core-tool-call-delta-adapter-20261225
+      - main
     paths:
       - "src/lib/chat/tool-call-*.mjs"
       - "src/lib/chat/tool-call-*.test.mjs"
