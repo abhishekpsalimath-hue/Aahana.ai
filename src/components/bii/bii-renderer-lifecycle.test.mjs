@@ -44,8 +44,7 @@ test("frame limiter safely rejects invalid timestamps and intervals", () => {
   assert.equal(shouldRenderBiiFrame(40, 0, -1), false);
 });
 
-
-test("render failure stops the loop, clears draw access, releases WebGL and activates fallback", () => {
+test("render failure tears down the loop and GPU before activating fallback", () => {
   const calls = [];
   const drawRef = { current: () => {} };
   failBiiRenderer({
@@ -55,16 +54,31 @@ test("render failure stops the loop, clears draw access, releases WebGL and acti
     disposeResources: () => calls.push("dispose"),
   });
   assert.equal(drawRef.current, null);
-  assert.deepEqual(calls, ["fallback", "stop", "dispose"]);
+  assert.deepEqual(calls, ["stop", "dispose", "fallback"]);
+});
+
+test("stop-loop failure cannot prevent draw cleanup, GPU disposal or fallback", () => {
+  const calls = [];
+  const drawRef = { current: () => {} };
+  failBiiRenderer({
+    markFailed: () => calls.push("fallback"),
+    stopLoop: () => { calls.push("stop"); throw new Error("RAF stop failed"); },
+    drawRef,
+    disposeResources: () => calls.push("dispose"),
+  });
+  assert.equal(drawRef.current, null);
+  assert.deepEqual(calls, ["stop", "dispose", "fallback"]);
 });
 
 test("GPU cleanup errors cannot prevent Bii's static fallback from activating", () => {
   const calls = [];
+  const drawRef = { current: () => {} };
   assert.doesNotThrow(() => failBiiRenderer({
     markFailed: () => calls.push("fallback"),
     stopLoop: () => calls.push("stop"),
-    drawRef: { current: () => {} },
-    disposeResources: () => { throw new Error("GPU cleanup failed"); },
+    drawRef,
+    disposeResources: () => { calls.push("dispose"); throw new Error("GPU cleanup failed"); },
   }));
-  assert.deepEqual(calls, ["fallback", "stop"]);
+  assert.equal(drawRef.current, null);
+  assert.deepEqual(calls, ["stop", "dispose", "fallback"]);
 });
