@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { createClient } from "@/lib/supabase/server";
 import { readBoundedJsonRequest } from "@/lib/http/bounded-json-request.mjs";
-import { createDryRunPlan } from "@/lib/flow/workflow-model.mjs";
+import { createPersistedWorkflowDryRun } from "@/lib/flow/workflow-run-eligibility.mjs";
 
 export async function GET() {
   const supabase = await createClient();
@@ -28,7 +28,7 @@ export async function POST(request) {
     return NextResponse.json({ error: "Invalid workflow identifier." }, { status: 400 });
   }
   const { data: workflow, error: lookupError } = await supabase.from("flow_workflows")
-    .select("id,revision,definition").eq("id", workflowId).eq("user_id", user.id).maybeSingle();
+    .select("id,workflow_key,name,revision,definition").eq("id", workflowId).eq("user_id", user.id).maybeSingle();
   if (lookupError || !workflow) return NextResponse.json({ error: "Workflow not found." }, { status: 404 });
   if (workflow.revision !== expectedRevision) {
     return NextResponse.json({ error: "The saved workflow revision changed. Reload and save the current revision before running it." }, { status: 409 });
@@ -46,7 +46,11 @@ export async function POST(request) {
   }
   // Never trust a browser-supplied status or result snapshot. Recompute the
   // dry-run from the exact persisted workflow revision on the server.
-  const plan = createDryRunPlan(workflow.definition);
+  const eligibility = createPersistedWorkflowDryRun(workflow);
+  if (!eligibility.ok) {
+    return NextResponse.json({ error: "The saved workflow failed server-side identity validation. Reload and save a valid revision before running it." }, { status: 409 });
+  }
+  const plan = eligibility.plan;
   const status = plan.ok ? "succeeded" : "blocked";
   const now = new Date().toISOString();
   const { data, error } = await supabase.from("flow_execution_runs").insert({
