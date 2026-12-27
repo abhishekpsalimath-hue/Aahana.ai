@@ -71,12 +71,12 @@ const workflowRoute = await readFile(routePath, "utf8");
 
 test("authenticated workflow GET applies the saved-row filter before returning data", () => {
   assert.match(workflowRoute, /filterValidSavedWorkflows\(data \|\| \[\]\)/);
-  assert.match(workflowRoute, /return NextResponse\.json\(safeRows\)/);
-  assert.doesNotMatch(workflowRoute, /return NextResponse\.json\(\{\s*workflows:\s*data\s*\|\|\s*\[\]/);
+  assert.match(workflowRoute, /workflows:\s*safeRows\.workflows/);
+  assert.match(workflowRoute, /invalidWorkflowCount:\s*safeRows\.invalidWorkflowCount/);
 });
 
-test("workflow GET keeps the established workflows response and exposes only an invalid-row count", () => {
-  assert.match(workflowRoute, /const safeRows = filterValidSavedWorkflows/);
-  assert.match(workflowRoute, /invalidWorkflowCount/);
+test("workflow GET preserves the collection contract and reports only the rejected count", () => {
+  assert.match(workflowRoute, /return NextResponse\.json\(\{\s*workflows:\s*safeRows\.workflows,\s*invalidWorkflowCount:\s*safeRows\.invalidWorkflowCount,?\s*\}\)/);
   assert.doesNotMatch(workflowRoute, /invalidRows|rejectedRows|invalidDefinitions/);
+  assert.doesNotMatch(workflowRoute, /return NextResponse\.json\(safeRows\)/);
 });
