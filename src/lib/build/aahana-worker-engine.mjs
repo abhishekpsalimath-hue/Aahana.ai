@@ -42,6 +42,7 @@ export async function runAahanaWorkerCycle({
   workerId,
   now = Date.now(),
   leaseDurationMs = 60_000,
+  persistEvidence,
 } = {}) {
   if (!repository || typeof repository.claimNext !== "function" || typeof repository.transition !== "function") {
     throw new TypeError("A server-side orchestration repository is required.");
@@ -83,21 +84,49 @@ export async function runAahanaWorkerCycle({
 
   let failureRevision = claimed.revision;
   let failureAt = now + 1;
+  let evidenceArtifact = null;
+  let checkpointPersisted = false;
+  let checkpointAttempted = false;
   try {
     const handlerInput = handlerId === "agent.daily-backlog.prepare"
       ? { date: new Date(now).toISOString().slice(0, 10), now }
       : {};
     const output = runAahanaTaskHandler({ handlerId, input: handlerInput });
-    const checkpoint = {
-      checkpointId: (workerId + ":" + task.taskId + ":" + claimed.revision).slice(0, 100),
-      summary: "Verified read-only handler " + handlerId,
-      evidenceRef: "test://aahana/worker/" + handlerId.replaceAll(".", "/"),
-    };
+    if (typeof persistEvidence !== "function") {
+      const released = await repository.transition({
+        ownerId, taskId: task.taskId, expectedRevision: claimed.revision,
+        event: "release", now: now + 1,
+      });
+      if (released.status !== "updated") throw new Error("Worker proposal release revision conflict.");
+      return Object.freeze({
+        status: "proposal-ready", claimed: true, executed: true,
+        persisted: false, completed: false, taskId: task.taskId,
+        handlerId, output, revision: released.record.revision,
+      });
+    }
+
+    const checkpointId = (workerId + ":" + task.taskId + ":" + claimed.revision).slice(0, 100);
+    evidenceArtifact = await persistEvidence({ ownerId, taskId: task.taskId, checkpointId, handlerId, output, now });
+    if (!evidenceArtifact || typeof evidenceArtifact.evidenceRef !== "string" ||
+        !evidenceArtifact.evidenceRef.startsWith("artifact://")) {
+      throw new Error("Worker evidence persistence did not return a trusted artifact reference.");
+    }
+    checkpointAttempted = true;
     const checkpointed = await repository.transition({
       ownerId, taskId: task.taskId, expectedRevision: claimed.revision,
-      event: "checkpoint", checkpoint, now: now + 1,
+      event: "checkpoint", now: now + 1,
+      checkpoint: {
+        checkpointId,
+        summary: "Persisted read-only handler evidence: " + handlerId,
+        evidenceRef: evidenceArtifact.evidenceRef,
+        at: now + 1,
+      },
     });
-    if (checkpointed.status !== "updated") throw new Error("Worker checkpoint revision conflict.");
+    if (checkpointed.status !== "updated") {
+      checkpointAttempted = false;
+      throw new Error("Worker evidence checkpoint revision conflict.");
+    }
+    checkpointPersisted = true;
     failureRevision = checkpointed.record.revision;
     failureAt = now + 3;
     const completed = await repository.transition({
@@ -106,15 +135,16 @@ export async function runAahanaWorkerCycle({
     });
     if (completed.status !== "updated") throw new Error("Worker completion revision conflict.");
     return Object.freeze({
-      status: "completed",
-      claimed: true,
-      executed: true,
-      taskId: task.taskId,
-      handlerId,
-      output,
-      revision: completed.record.revision,
+      status: "completed", claimed: true, executed: true,
+      persisted: true, completed: true, taskId: task.taskId,
+      handlerId, evidenceRef: evidenceArtifact.evidenceRef,
+      output, revision: completed.record.revision,
     });
   } catch (error) {
+    if (evidenceArtifact && !checkpointPersisted && !checkpointAttempted && typeof evidenceArtifact.objectPath === "string" &&
+        typeof evidenceArtifact.remove === "function") {
+      await evidenceArtifact.remove().catch(() => null);
+    }
     await repository.transition({
       ownerId, taskId: task.taskId, expectedRevision: failureRevision,
       event: "fail", now: failureAt,

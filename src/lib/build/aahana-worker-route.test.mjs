@@ -18,6 +18,12 @@ test("worker owner and worker identity come only from server configuration", () 
   assert.ok(!route.includes("searchParams"));
 });
 
+test("worker persists private evidence before allowing a checkpointed completion", () => {
+  assert.ok(route.includes("persistAahanaWorkerEvidenceArtifact"));
+  assert.ok(route.includes("persistEvidence: (input) => persistAahanaWorkerEvidenceArtifact"));
+  assert.ok(route.includes("worker.storage"));
+});
+
 test("worker context cannot approve owner review", () => {
   assert.ok(route.includes("verifyOwnerDecision: async () => false"));
   assert.ok(!route.includes("request.headers.get(\"x-owner"));

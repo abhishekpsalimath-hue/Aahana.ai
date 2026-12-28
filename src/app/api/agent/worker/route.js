@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { createClient as createSupabaseClient } from "@supabase/supabase-js";
 import { createSupabaseAgentTaskAdapter } from "@/lib/build/supabase-agent-task-adapter.mjs";
 import { createOrchestrationTaskRepository } from "@/lib/build/multi-workstream-orchestration-repository.mjs";
+import { persistAahanaWorkerEvidenceArtifact } from "@/lib/build/worker-evidence-persistence.mjs";
 import {
   authorizeAahanaWorkerRequest,
   runAahanaWorkerCycle,
@@ -28,7 +29,7 @@ function workerRepository() {
     client,
     verifyOwnerDecision: async () => false,
   });
-  return createOrchestrationTaskRepository(adapter);
+  return { repository: createOrchestrationTaskRepository(adapter), storage: client.storage };
 }
 
 export async function POST(request) {
@@ -52,11 +53,21 @@ export async function POST(request) {
   if (!ownerId || !/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(ownerId) ||
       !workerId || workerId.length > 100) return unavailable();
 
-  const repository = workerRepository();
-  if (!repository) return unavailable();
+  const worker = workerRepository();
+  if (!worker) return unavailable();
 
   try {
-    const result = await runAahanaWorkerCycle({ repository, ownerId, workerId, now: Date.now() });
+    const now = Date.now();
+    const result = await runAahanaWorkerCycle({
+      repository: worker.repository,
+      ownerId,
+      workerId,
+      now,
+      persistEvidence: (input) => persistAahanaWorkerEvidenceArtifact({
+        storage: worker.storage,
+        ...input,
+      }),
+    });
     return NextResponse.json(result, {
       status: 200,
       headers: { "Cache-Control": "private, no-store" },

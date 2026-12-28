@@ -39,7 +39,7 @@ function fakeRepository(record = claimedTask()) {
         return { status: "updated", record: { revision, task: { ...record.task, state: "checkpointed", lease: null, updatedAt: input.now, checkpoints: [input.checkpoint] } } };
       }
       if (input.event === "complete") {
-        return { status: "updated", record: { revision, task: { ...record.task, state: "completed", lease: null, updatedAt: input.now, checkpoints: [{ checkpointId: "c1", summary: "verified", evidenceRef: "test://aahana/worker", at: input.now - 1 }] } } };
+        return { status: "updated", record: { revision, task: { ...record.task, state: "completed", lease: null, updatedAt: input.now } } };
       }
       if (input.event === "release") return { status: "updated", record: { revision, task: { ...record.task, state: "queued", lease: null, updatedAt: input.now } } };
       if (input.event === "fail") return { status: "updated", record: { revision, task: { ...record.task, state: "failed", lease: null, updatedAt: input.now } } };
@@ -59,10 +59,86 @@ test("worker authentication is disabled by default and compares fixed-length sec
 test("worker claims and executes exactly one registered read-only handler", async () => {
   const repository = fakeRepository();
   const result = await runAahanaWorkerCycle({ repository, ownerId, workerId, now: 100 });
-  assert.equal(result.status, "completed");
+  assert.equal(result.status, "proposal-ready");
   assert.equal(result.executed, true);
+  assert.equal(result.persisted, false);
+  assert.equal(result.completed, false);
   assert.equal(result.handlerId, "agent.workstream.inventory");
+  assert.deepEqual(repository.transitions.map((item) => item.event), ["release"]);
+});
+
+
+test("worker completes only after durable artifact persistence and checkpoint commit", async () => {
+  const repository = fakeRepository();
+  const calls = [];
+  const result = await runAahanaWorkerCycle({
+    repository, ownerId, workerId, now: 100,
+    persistEvidence: async (input) => {
+      calls.push(input);
+      return {
+        evidenceRef: "artifact://aahana-private/owner/task/evidence.json",
+        objectPath: "owner/task/evidence.json",
+        remove: async () => { calls.push("cleanup"); },
+      };
+    },
+  });
+  assert.equal(result.status, "completed");
+  assert.equal(result.persisted, true);
+  assert.equal(result.completed, true);
+  assert.match(result.evidenceRef, /^artifact:\/\//);
   assert.deepEqual(repository.transitions.map((item) => item.event), ["checkpoint", "complete"]);
+  assert.equal(repository.transitions[0].checkpoint.evidenceRef, result.evidenceRef);
+  assert.equal(calls.length, 1);
+});
+
+test("worker cleans up an artifact when checkpoint persistence fails and never completes", async () => {
+  const repository = fakeRepository();
+  const originalTransition = repository.transition.bind(repository);
+  repository.transition = async (input) => {
+    if (input.event === "checkpoint") return { status: "conflict", record: null };
+    return originalTransition(input);
+  };
+  let cleaned = false;
+  await assert.rejects(() => runAahanaWorkerCycle({
+    repository, ownerId, workerId, now: 100,
+    persistEvidence: async () => ({
+      evidenceRef: "artifact://aahana-private/owner/task/evidence.json",
+      objectPath: "owner/task/evidence.json",
+      remove: async () => { cleaned = true; },
+    }),
+  }), /checkpoint revision conflict/);
+  assert.equal(cleaned, true);
+  assert.deepEqual(repository.transitions.map((item) => item.event), ["fail"]);
+});
+
+
+test("worker preserves an artifact when checkpoint outcome is ambiguous", async () => {
+  const repository = fakeRepository();
+  const originalTransition = repository.transition.bind(repository);
+  repository.transition = async (input) => {
+    if (input.event === "checkpoint") throw new Error("network outcome unknown");
+    return originalTransition(input);
+  };
+  let cleaned = false;
+  await assert.rejects(() => runAahanaWorkerCycle({
+    repository, ownerId, workerId, now: 100,
+    persistEvidence: async () => ({
+      evidenceRef: "artifact://aahana-private/owner/task/evidence.json",
+      objectPath: "owner/task/evidence.json",
+      remove: async () => { cleaned = true; },
+    }),
+  }), /network outcome unknown/);
+  assert.equal(cleaned, false);
+  assert.deepEqual(repository.transitions.map((item) => item.event), ["fail"]);
+});
+
+test("worker releases proposal when durable evidence persistence is not configured", async () => {
+  const repository = fakeRepository();
+  const result = await runAahanaWorkerCycle({ repository, ownerId, workerId, now: 100 });
+  assert.equal(result.status, "proposal-ready");
+  assert.equal(result.persisted, false);
+  assert.equal(result.completed, false);
+  assert.deepEqual(repository.transitions.map((item) => item.event), ["release"]);
 });
 
 test("draft changes are released without execution or approval", async () => {
@@ -86,18 +162,18 @@ test("worker enforces lease bounds and requires repository methods", async () =>
   await assert.rejects(() => runAahanaWorkerCycle({ repository: fakeRepository(), ownerId, workerId, leaseDurationMs: 1 }));
 });
 
-test("worker failure after checkpoint uses the checkpoint revision when releasing the lease", async () => {
+test("worker failure while releasing a proposal fails the original claimed revision", async () => {
   const repository = fakeRepository();
   const originalTransition = repository.transition.bind(repository);
   repository.transition = async (input) => {
-    if (input.event === "complete") throw new Error("simulated completion failure");
+    if (input.event === "release") throw new Error("simulated release failure");
     return originalTransition(input);
   };
   await assert.rejects(
     () => runAahanaWorkerCycle({ repository, ownerId, workerId, now: 100 }),
-    /simulated completion failure/,
+    /simulated release failure/,
   );
   const failure = repository.transitions.find((item) => item.event === "fail");
-  assert.equal(failure.expectedRevision, 2);
-  assert.equal(failure.now, 103);
+  assert.equal(failure.expectedRevision, 1);
+  assert.equal(failure.now, 101);
 });
