@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { handleBiiRendererContextLoss } from "./bii-renderer-lifecycle.mjs";
+import { canAnimateBiiRenderer, handleBiiRendererContextLoss } from "./bii-renderer-lifecycle.mjs";
 import { createBiiRendererCleanup } from "./bii-renderer-cleanup.mjs";
 import { readFileSync } from "node:fs";
 
@@ -213,6 +213,8 @@ test("Bii unmount during an active animation frame cancels RAF and clears the dr
   assert.match(artwork, /raf = window\.requestAnimationFrame\(animate\)/);
   assert.match(artwork, /markDisposed: \(\) => \{ disposed = true; \}/);
   assert.match(artwork, /drawRef,\s*resizeObserver,/);
-  assert.match(lifecycle, /if \(disposed \|\| contextLost\) return/);
   assert.match(lifecycle, /export function canAnimateBiiRenderer/);
+  assert.equal(canAnimateBiiRenderer({ disposed: true }), false);
+  assert.equal(canAnimateBiiRenderer({ contextLost: true }), false);
+  assert.equal(canAnimateBiiRenderer({}), true);
 });
