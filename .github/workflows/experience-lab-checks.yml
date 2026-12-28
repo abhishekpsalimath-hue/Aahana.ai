@@ -14,6 +14,7 @@ on:
       - fix/build-workspace-size-preflight
       - fix/build-preview-oidc-runtime-detection
       - integration/creative-continuity-mainline
+      - fix/bii-failure-teardown-order-20261227
       - integration/universe-starfield-motion-reduced-motion-20261211
       - feat/bii-clean-mainline-integration
       - fix/core-knowledge-intelligence-mainline
@@ -67,6 +68,7 @@ on:
       - "src/app/api/videos/**"
       - "src/app/assistant-workspace.jsx"
       - "src/components/universe-scene.jsx"
+      - "src/components/bii/**"
       - "src/lib/build/**"
       - "src/lib/creative/**"
       - "src/lib/security/**"
