@@ -1,7 +1,7 @@
 -- Read-only Shield table ACL, RLS, and default-privilege audit.
 -- Run in the Supabase SQL editor with a read-only operator session.
--- This query inspects effective table privileges, existing RLS policies,
--- and schema-level default privileges for future objects.
+-- Reports effective privileges separately from explicit direct ACL entries,
+-- plus existing RLS policies and schema-level default privileges.
 -- Missing target tables and roles are returned explicitly rather than omitted.
 -- It does not alter roles, grants, policies, tables, or data.
 
@@ -34,6 +34,17 @@ select
     then coalesce(has_table_privilege(r.rolname, c.oid, 'MAINTAIN'), false)
     else false
   end as can_maintain,
+  coalesce((
+    select string_agg(
+      format('%s:%s->%s=%s', grantor_role.rolname,
+        coalesce(grantee_role.rolname, 'PUBLIC'), x.privilege_type, x.is_grantable),
+      '; ' order by grantor_role.rolname, grantee_role.rolname nulls first, x.privilege_type
+    )
+    from aclexplode(c.relacl) x
+    left join pg_roles grantor_role on grantor_role.oid = x.grantor
+    left join pg_roles grantee_role on grantee_role.oid = x.grantee
+    where x.grantee = r.oid or x.grantee = 0
+  ), 'no explicit direct ACL entry') as direct_table_acl,
   coalesce((
     select string_agg(
       format(
