@@ -1,6 +1,6 @@
 const MODULES = Object.freeze({
   bii: Object.freeze({ label: "Bii", route: "/agent", requiresVerifiedBackend: true }),
-  universe: Object.freeze({ label: "Universe 360°", route: "/", requiresVerifiedBackend: true }),
+  universe: Object.freeze({ label: "Universe 360°", route: "/universe-lab", requiresVerifiedBackend: true }),
   image: Object.freeze({ label: "Image Generator", route: "/", requiresVerifiedBackend: true }),
   video: Object.freeze({ label: "Video Generator", route: "/", requiresVerifiedBackend: true }),
   student: Object.freeze({ label: "Student Mode", route: "/learn", requiresVerifiedBackend: true }),
