@@ -16,7 +16,7 @@ on:
       - integration/creative-continuity-mainline
       - fix/bii-failure-teardown-order-20261227
       - integration/universe-starfield-motion-reduced-motion-20261211
-      - feat/bii-clean-mainline-integration
+      - feat/bii-clean-mainline-integration-20261224
       - fix/core-knowledge-intelligence-mainline
     paths:
       - "src/app/experience-lab/**"
@@ -60,6 +60,7 @@ on:
       - feat/creative-director-multimodel-foundation
       - release/assistance-creative-mainline
       - integration/creative-continuity-mainline
+      - fix/bii-failure-teardown-order-20261227
     paths:
       - "src/app/experience-lab/**"
       - "src/app/api/build/**"
