@@ -65,13 +65,14 @@ export async function persistAahanaWorkerEvidenceArtifact({
     evidenceRef: `artifact://${AAHANA_WORKER_EVIDENCE_BUCKET}/${objectPath}`,
     objectPath,
     byteLength: bytes.byteLength,
+    remove: () => removeAahanaWorkerEvidenceArtifact({ storage, objectPath }),
   });
 }
 
 /** Best-effort rollback for an artifact whose checkpoint was not committed. */
 export async function removeAahanaWorkerEvidenceArtifact({ storage, objectPath } = {}) {
   if (!storage || typeof storage.from !== "function" ||
-      typeof objectPath !== "string" || !objectPath.startsWith("/") === false && objectPath.includes("..")) {
+      typeof objectPath !== "string" || objectPath.startsWith("/") || objectPath.includes("..") || objectPath.includes("\\\\")) {
     throw new TypeError("A valid private worker evidence object path is required.");
   }
   const { error } = await storage.from(AAHANA_WORKER_EVIDENCE_BUCKET).remove([objectPath]);
