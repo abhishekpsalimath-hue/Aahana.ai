@@ -39,7 +39,7 @@ function fakeRepository(record = claimedTask()) {
         return { status: "updated", record: { revision, task: { ...record.task, state: "checkpointed", lease: null, updatedAt: input.now, checkpoints: [input.checkpoint] } } };
       }
       if (input.event === "complete") {
-        return { status: "updated", record: { revision, task: { ...record.task, state: "completed", lease: null, updatedAt: input.now, checkpoints: [{ checkpointId: "c1", summary: "verified", evidenceRef: "test://aahana/worker", at: input.now - 1 }] } } };
+        return { status: "updated", record: { revision, task: { ...record.task, state: "completed", lease: null, updatedAt: input.now } } };
       }
       if (input.event === "release") return { status: "updated", record: { revision, task: { ...record.task, state: "queued", lease: null, updatedAt: input.now } } };
       if (input.event === "fail") return { status: "updated", record: { revision, task: { ...record.task, state: "failed", lease: null, updatedAt: input.now } } };
@@ -64,6 +64,59 @@ test("worker claims and executes exactly one registered read-only handler", asyn
   assert.equal(result.persisted, false);
   assert.equal(result.completed, false);
   assert.equal(result.handlerId, "agent.workstream.inventory");
+  assert.deepEqual(repository.transitions.map((item) => item.event), ["release"]);
+});
+
+
+test("worker completes only after durable artifact persistence and checkpoint commit", async () => {
+  const repository = fakeRepository();
+  const calls = [];
+  const result = await runAahanaWorkerCycle({
+    repository, ownerId, workerId, now: 100,
+    persistEvidence: async (input) => {
+      calls.push(input);
+      return {
+        evidenceRef: "artifact://aahana-private/owner/task/evidence.json",
+        objectPath: "owner/task/evidence.json",
+        remove: async () => { calls.push("cleanup"); },
+      };
+    },
+  });
+  assert.equal(result.status, "completed");
+  assert.equal(result.persisted, true);
+  assert.equal(result.completed, true);
+  assert.match(result.evidenceRef, /^artifact:\/\//);
+  assert.deepEqual(repository.transitions.map((item) => item.event), ["checkpoint", "complete"]);
+  assert.equal(repository.transitions[0].checkpoint.evidenceRef, result.evidenceRef);
+  assert.equal(calls.length, 1);
+});
+
+test("worker cleans up an artifact when checkpoint persistence fails and never completes", async () => {
+  const repository = fakeRepository();
+  const originalTransition = repository.transition.bind(repository);
+  repository.transition = async (input) => {
+    if (input.event === "checkpoint") throw new Error("checkpoint denied");
+    return originalTransition(input);
+  };
+  let cleaned = false;
+  await assert.rejects(() => runAahanaWorkerCycle({
+    repository, ownerId, workerId, now: 100,
+    persistEvidence: async () => ({
+      evidenceRef: "artifact://aahana-private/owner/task/evidence.json",
+      objectPath: "owner/task/evidence.json",
+      remove: async () => { cleaned = true; },
+    }),
+  }), /checkpoint denied/);
+  assert.equal(cleaned, true);
+  assert.deepEqual(repository.transitions.map((item) => item.event), ["fail"]);
+});
+
+test("worker releases proposal when durable evidence persistence is not configured", async () => {
+  const repository = fakeRepository();
+  const result = await runAahanaWorkerCycle({ repository, ownerId, workerId, now: 100 });
+  assert.equal(result.status, "proposal-ready");
+  assert.equal(result.persisted, false);
+  assert.equal(result.completed, false);
   assert.deepEqual(repository.transitions.map((item) => item.event), ["release"]);
 });
 
