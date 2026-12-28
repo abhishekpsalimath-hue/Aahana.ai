@@ -1,11 +1,31 @@
 import { timingSafeEqual } from "node:crypto";
-import { runAahanaTaskHandler } from "./task-handler-registry.mjs";
+import { types as nodeTypes } from "node:util";
+import { runAahanaTaskHandler, verifyAahanaTaskHandlerOutput } from "./task-handler-registry.mjs";
 
 const MAX_LEASE_MS = 5 * 60 * 1000;
 const HANDLER_BY_TITLE = new Map([
   ["Prepare daily backlog proposal", "agent.daily-backlog.prepare"],
   ["List approved autonomous workstreams", "agent.workstream.inventory"],
 ]);
+
+function snapshotPlainDataRecord(value) {
+  if (!value || typeof value !== "object" || Array.isArray(value) || nodeTypes.isProxy(value)) return null;
+  try {
+    const prototype = Object.getPrototypeOf(value);
+    if (prototype !== Object.prototype && prototype !== null) return null;
+    const snapshot = Object.create(null);
+    for (const key of Reflect.ownKeys(value)) {
+      if (typeof key !== "string") return null;
+      const descriptor = Object.getOwnPropertyDescriptor(value, key);
+      if (!descriptor || !descriptor.enumerable || !Object.hasOwn(descriptor, "value")) return null;
+      snapshot[key] = descriptor.value;
+    }
+    return snapshot;
+  } catch {
+    // Adapter/database values are untrusted input; reflection traps fail closed.
+    return null;
+  }
+}
 
 function requiredId(value, name) {
   if (typeof value !== "string" || !/^[A-Za-z0-9][A-Za-z0-9._:-]{0,99}$/.test(value)) {
@@ -59,16 +79,25 @@ export async function runAahanaWorkerCycle({
   });
   if (!claimed) return Object.freeze({ status: "idle", claimed: false, executed: false });
 
-  const task = claimed.task;
-  if (task.ownerId !== ownerId || task.workstream !== "autonomous-agent" ||
-      task.state !== "claimed" || task.lease?.workerId !== workerId) {
-    throw new Error("Claimed task failed owner, workstream or lease verification.");
+  const claimSnapshot = snapshotPlainDataRecord(claimed);
+  const task = snapshotPlainDataRecord(claimSnapshot?.task);
+  const lease = snapshotPlainDataRecord(task?.lease);
+  if (!claimSnapshot || !task || !lease ||
+      task.ownerId !== ownerId || task.workstream !== "autonomous-agent" ||
+      task.state !== "claimed" || lease.workerId !== workerId ||
+      typeof task.taskId !== "string" || !/^[A-Za-z0-9][A-Za-z0-9._:-]{0,99}$/.test(task.taskId) ||
+      typeof lease.claimToken !== "string" || lease.claimToken.length < 16 ||
+      lease.claimToken.length > 256 ||
+      !Number.isSafeInteger(lease.expiresAt) || lease.expiresAt <= now ||
+      !Number.isSafeInteger(claimSnapshot.revision) || claimSnapshot.revision < 1) {
+    throw new Error("Claimed task failed owner, workstream, revision or live-lease verification.");
   }
+  const claimRevision = claimSnapshot.revision;
 
   const handlerId = task.actionScope === "read-only" ? HANDLER_BY_TITLE.get(task.title) : null;
   if (!handlerId) {
     const released = await repository.transition({
-      ownerId, taskId: task.taskId, expectedRevision: claimed.revision,
+      ownerId, taskId: task.taskId, expectedRevision: claimRevision,
       event: "release", now: now + 1,
     });
     if (released.status !== "updated") throw new Error("Unsupported task could not be safely released.");
@@ -81,20 +110,23 @@ export async function runAahanaWorkerCycle({
     });
   }
 
-  let failureRevision = claimed.revision;
+  let failureRevision = claimRevision;
   let failureAt = now + 1;
   try {
     const handlerInput = handlerId === "agent.daily-backlog.prepare"
       ? { date: new Date(now).toISOString().slice(0, 10), now }
       : {};
     const output = runAahanaTaskHandler({ handlerId, input: handlerInput });
+    if (!verifyAahanaTaskHandlerOutput({ handlerId, output })) {
+      throw new Error("Task handler output failed its registered verification contract.");
+    }
     const checkpoint = {
-      checkpointId: (workerId + ":" + task.taskId + ":" + claimed.revision).slice(0, 100),
+      checkpointId: (workerId + ":" + task.taskId + ":" + claimRevision).slice(0, 100),
       summary: "Verified read-only handler " + handlerId,
-      evidenceRef: "test://aahana/worker/" + handlerId.replaceAll(".", "/"),
+      evidenceRef: "report://aahana-agent-task/" + task.taskId + "/" + (workerId + ":" + task.taskId + ":" + claimRevision).replaceAll(":", "-"),
     };
     const checkpointed = await repository.transition({
-      ownerId, taskId: task.taskId, expectedRevision: claimed.revision,
+      ownerId, taskId: task.taskId, expectedRevision: claimRevision,
       event: "checkpoint", checkpoint, now: now + 1,
     });
     if (checkpointed.status !== "updated") throw new Error("Worker checkpoint revision conflict.");
@@ -102,7 +134,7 @@ export async function runAahanaWorkerCycle({
     failureAt = now + 3;
     const completed = await repository.transition({
       ownerId, taskId: task.taskId, expectedRevision: checkpointed.record.revision,
-      event: "complete", now: now + 2,
+      event: "complete", now: now + 2, result: output,
     });
     if (completed.status !== "updated") throw new Error("Worker completion revision conflict.");
     return Object.freeze({

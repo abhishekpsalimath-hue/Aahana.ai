@@ -143,8 +143,12 @@ const record = (overrides = {}) => ({
   ...overrides,
 });
 
-test("validates and freezes a minimal task record without arbitrary payloads", () => {
-  const validated = validateOrchestrationTaskRecord(record({ privatePrompt: "must not be copied" }));
+test("validates and freezes a minimal task record while rejecting arbitrary payload fields", () => {
+  assert.throws(
+    () => validateOrchestrationTaskRecord(record({ privatePrompt: "must not be copied" })),
+    /unsupported fields/,
+  );
+  const validated = validateOrchestrationTaskRecord(record());
   assert.equal(validated.taskId, "record-1");
   assert.equal(Object.hasOwn(validated, "privatePrompt"), false);
   assert.equal(Object.isFrozen(validated), true);
@@ -298,4 +302,91 @@ test("Student Mode accepts read-only records but rejects automatic draft changes
   assert.throws(() => validateOrchestrationTaskRecord(record({
     workstream: "student-mode", actionScope: "draft-change",
   })), /not approved for this workstream/);
+});
+
+
+test("snapshots task records and nested evidence without invoking getters", () => {
+  let getterCalls = 0;
+  const hostile = record();
+  Object.defineProperty(hostile, "title", {
+    enumerable: true,
+    get() { getterCalls += 1; return "mutated title"; },
+  });
+  assert.throws(() => validateOrchestrationTaskRecord(hostile), /accessors or hidden fields/);
+  assert.equal(getterCalls, 0);
+
+  const hostileProxy = new Proxy(record(), {
+    get() { getterCalls += 1; throw new Error("untrusted get trap"); },
+  });
+  const safe = validateOrchestrationTaskRecord(hostileProxy);
+  assert.equal(safe.title, "Improve chat reliability");
+  assert.equal(getterCalls, 0);
+
+  const nested = record({
+    state: "checkpointed",
+    updatedAt: 150,
+    checkpoints: [Object.defineProperty({
+      checkpointId: "cp-safe", summary: "Verified", evidenceRef: "ci://run/123", at: 150,
+    }, "summary", {
+      enumerable: true,
+      get() { getterCalls += 1; return "forged"; },
+    })],
+  });
+  assert.throws(() => validateOrchestrationTaskRecord(nested), /accessors or hidden fields/);
+  assert.equal(getterCalls, 0);
+});
+
+test("copies result JSON data safely and rejects accessors, sparse arrays and hostile proxies", () => {
+  let getterCalls = 0;
+  const accessorResult = Object.defineProperty({}, "status", {
+    enumerable: true,
+    get() { getterCalls += 1; return "success"; },
+  });
+  assert.throws(() => validateOrchestrationTaskRecord(record({ result: accessorResult })), /accessors or hidden fields/);
+  assert.equal(getterCalls, 0);
+
+  const sparse = [];
+  sparse.length = 1;
+  assert.throws(() => validateOrchestrationTaskRecord(record({ result: { items: sparse } })), /dense, bounded array/);
+
+  const hostile = new Proxy({ status: "success" }, {
+    ownKeys() { throw new Error("hostile result reflection"); },
+  });
+  assert.throws(() => validateOrchestrationTaskRecord(record({ result: hostile })), /could not be safely inspected/);
+});
+
+
+test("scheduler snapshots options and candidate records without invoking accessors or proxy get traps", () => {
+  let getterCalls = 0;
+  const hostileOptions = {};
+  Object.defineProperty(hostileOptions, "tasks", {
+    enumerable: true,
+    get() { getterCalls += 1; return [task("core-assistant")]; },
+  });
+  assert.throws(() => selectParallelWorkstreamCandidates(hostileOptions), /accessors or hidden fields/);
+  assert.equal(getterCalls, 0);
+
+  const hostileTask = new Proxy(task("core-assistant"), {
+    get() { getterCalls += 1; throw new Error("untrusted task getter"); },
+  });
+  const result = selectParallelWorkstreamCandidates({ tasks: [hostileTask], now: 900 });
+  assert.equal(result.selected[0].taskId, "task-core-assistant");
+  assert.equal(getterCalls, 0);
+});
+
+test("scheduler rejects accessor-backed and sparse nested scheduling arrays", () => {
+  let getterCalls = 0;
+  const hostileTask = task("core-assistant");
+  Object.defineProperty(hostileTask, "dependsOn", {
+    enumerable: true,
+    get() { getterCalls += 1; return []; },
+  });
+  assert.throws(() => selectParallelWorkstreamCandidates({ tasks: [hostileTask] }), /accessors or hidden fields/);
+  assert.equal(getterCalls, 0);
+
+  const sparse = [];
+  sparse.length = 1;
+  assert.throws(() => selectParallelWorkstreamCandidates({
+    tasks: [task("core-assistant", { conflictKeys: sparse })],
+  }), /dense, bounded array/);
 });

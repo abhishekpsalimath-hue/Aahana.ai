@@ -49,3 +49,27 @@ test("rejects malformed idempotency, priority and identity values", () => {
     body: base, ownerId: "not-a-uuid", taskId, now: 1000,
   }), /authenticated owner UUID/);
 });
+
+
+test("rejects accessor, symbol-keyed and inherited owner task request fields without invoking getters", () => {
+  let getterCalls = 0;
+  const accessorBody = Object.defineProperty({ ...base }, "title", {
+    enumerable: true,
+    get() { getterCalls += 1; return "unsafe"; },
+  });
+  assert.throws(() => createOwnerRequestedTask({
+    body: accessorBody, ownerId, taskId, now: 1000,
+  }), /accessors or hidden fields/);
+  assert.equal(getterCalls, 0);
+
+  const symbolBody = { ...base };
+  symbolBody[Symbol("unexpected")] = true;
+  assert.throws(() => createOwnerRequestedTask({
+    body: symbolBody, ownerId, taskId, now: 1000,
+  }), /unsupported fields/);
+
+  const inheritedBody = Object.assign(Object.create({ inherited: true }), base);
+  assert.throws(() => createOwnerRequestedTask({
+    body: inheritedBody, ownerId, taskId, now: 1000,
+  }), /plain data object/);
+});

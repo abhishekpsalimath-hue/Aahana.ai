@@ -166,7 +166,7 @@ export function createOrchestrationTaskRepository(adapter) {
 
     async transition({
       ownerId: ownerInput, taskId: taskInput, expectedRevision, event, now,
-      checkpoint = null, ownerDecision = null,
+      checkpoint = null, ownerDecision = null, result: taskResult = null,
     } = {}) {
       const ownerId = requireId(ownerInput, "Owner id");
       const taskId = requireId(taskInput, "Task id");
@@ -226,6 +226,7 @@ export function createOrchestrationTaskRepository(adapter) {
       } else if (event === "complete") {
         next.state = "completed";
         next.lease = null;
+        if (taskResult !== null) next.result = taskResult;
       } else if (event === "fail") {
         next.state = "failed";
         next.lease = null;
@@ -244,6 +245,8 @@ export function createOrchestrationTaskRepository(adapter) {
         throw new Error("This event must be handled by the atomic claim operation or is not supported.");
       }
 
+      if (taskResult !== null && event !== "complete") throw new Error("Task results may only be persisted with completion.");
+      if (event === "complete" && taskResult === null) throw new Error("A verified task result is required before completion.");
       const validatedNext = validateOrchestrationTaskRecord(next);
       if (validatedNext.ownerId !== current.task.ownerId ||
           validatedNext.taskId !== current.task.taskId ||
@@ -267,21 +270,21 @@ export function createOrchestrationTaskRepository(adapter) {
         occurredAt: now,
         revision: nextRecord.revision,
       });
-      const result = await adapter.compareAndSwap({
+      const compareAndSwapResult = await adapter.compareAndSwap({
         ownerId, taskId, expectedRevision, nextRecord, auditEvent,
       });
-      if (!result || typeof result.updated !== "boolean") {
+      if (!compareAndSwapResult || typeof compareAndSwapResult.updated !== "boolean") {
         throw new TypeError("The orchestration adapter returned an invalid compare-and-swap result.");
       }
-      if (!result.updated) {
+      if (!compareAndSwapResult.updated) {
         const latest = await adapter.getOwned(ownerId, taskId);
         return Object.freeze({
           status: "conflict",
           record: latest === null ? null : normalizeVersionedRecord(latest, ownerId, taskId),
         });
       }
-      if (!result.record) throw new TypeError("The orchestration adapter must return the persisted task snapshot.");
-      const persisted = normalizeVersionedRecord(result.record, ownerId, taskId);
+      if (!compareAndSwapResult.record) throw new TypeError("The orchestration adapter must return the persisted task snapshot.");
+      const persisted = normalizeVersionedRecord(compareAndSwapResult.record, ownerId, taskId);
       if (persisted.revision !== nextRecord.revision || !sameTaskSnapshot(persisted.task, nextRecord.task)) {
         throw new Error("The orchestration adapter did not persist the exact expected revision and task snapshot.");
       }

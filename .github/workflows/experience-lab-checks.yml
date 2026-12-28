@@ -4,6 +4,7 @@ on:
   pull_request:
     branches:
       - main
+      - feat/bii-companion-foundation-20261218
       - feat/assistance-integrated-tools
       - feat/assistance-live-preview
       - feat/creative-image-video-foundation
