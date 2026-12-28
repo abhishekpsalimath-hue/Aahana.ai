@@ -82,3 +82,20 @@ test("GPU cleanup errors cannot prevent Bii's static fallback from activating", 
   assert.equal(drawRef.current, null);
   assert.deepEqual(calls, ["stop", "dispose", "fallback"]);
 });
+
+test("draw-reference cleanup failure cannot prevent GPU disposal or fallback", () => {
+  const calls = [];
+  const drawRef = {};
+  Object.defineProperty(drawRef, "current", {
+    configurable: true,
+    get: () => () => {},
+    set: () => { calls.push("clear-draw"); throw new Error("draw ref cleanup failed"); },
+  });
+  assert.doesNotThrow(() => failBiiRenderer({
+    markFailed: () => calls.push("fallback"),
+    stopLoop: () => calls.push("stop"),
+    drawRef,
+    disposeResources: () => calls.push("dispose"),
+  }));
+  assert.deepEqual(calls, ["stop", "clear-draw", "dispose", "fallback"]);
+});
