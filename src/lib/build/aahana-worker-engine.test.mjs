@@ -95,7 +95,7 @@ test("worker cleans up an artifact when checkpoint persistence fails and never c
   const repository = fakeRepository();
   const originalTransition = repository.transition.bind(repository);
   repository.transition = async (input) => {
-    if (input.event === "checkpoint") throw new Error("checkpoint denied");
+    if (input.event === "checkpoint") return { status: "conflict", record: null };
     return originalTransition(input);
   };
   let cleaned = false;
@@ -106,8 +106,29 @@ test("worker cleans up an artifact when checkpoint persistence fails and never c
       objectPath: "owner/task/evidence.json",
       remove: async () => { cleaned = true; },
     }),
-  }), /checkpoint denied/);
+  }), /checkpoint revision conflict/);
   assert.equal(cleaned, true);
+  assert.deepEqual(repository.transitions.map((item) => item.event), ["fail"]);
+});
+
+
+test("worker preserves an artifact when checkpoint outcome is ambiguous", async () => {
+  const repository = fakeRepository();
+  const originalTransition = repository.transition.bind(repository);
+  repository.transition = async (input) => {
+    if (input.event === "checkpoint") throw new Error("network outcome unknown");
+    return originalTransition(input);
+  };
+  let cleaned = false;
+  await assert.rejects(() => runAahanaWorkerCycle({
+    repository, ownerId, workerId, now: 100,
+    persistEvidence: async () => ({
+      evidenceRef: "artifact://aahana-private/owner/task/evidence.json",
+      objectPath: "owner/task/evidence.json",
+      remove: async () => { cleaned = true; },
+    }),
+  }), /network outcome unknown/);
+  assert.equal(cleaned, false);
   assert.deepEqual(repository.transitions.map((item) => item.event), ["fail"]);
 });
 
