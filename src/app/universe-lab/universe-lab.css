@@ -27,7 +27,6 @@
   flex-direction: column;
   padding: clamp(20px, 4vw, 52px);
   background: linear-gradient(180deg, rgba(7,5,13,.52), rgba(7,5,13,.08) 48%, rgba(7,5,13,.58));
-  pointer-events: none;
 }
 .universe-lab-panel a,
 .universe-lab-panel button {
