@@ -38,6 +38,14 @@ test("Shield ACL audit covers every protected table and relevant role", () => {
   }
 });
 
+test("Shield ACL audit surfaces missing tables and roles instead of silently dropping them", () => {
+  assert.match(auditSql, /c\.oid\s+is\s+not\s+null\s+as\s+table_exists/i);
+  assert.match(auditSql, /r\.oid\s+is\s+not\s+null\s+as\s+role_exists/i);
+  assert.match(auditSql, /left\s+join\s+pg_class\s+c/i);
+  assert.match(auditSql, /left\s+join\s+pg_roles\s+r/i);
+  assert.match(auditSql, /coalesce\(has_table_privilege\(r\.rolname,\s*c\.oid,\s*'SELECT'\),\s*false\)/i);
+});
+
 test("Shield ACL audit includes RLS state and policy inventory", () => {
   assert.match(auditSql, /c\.relrowsecurity\s+as\s+row_level_security_enabled/i);
   assert.match(auditSql, /from\s+pg_policies\s+p/i);
