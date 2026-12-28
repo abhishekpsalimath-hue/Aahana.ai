@@ -5,6 +5,7 @@ import {
   BII_RENDER_FRAME_INTERVAL_MS,
   canAnimateBiiRenderer,
   failBiiRenderer,
+  handleBiiRendererContextLoss,
   shouldRenderBiiFrame,
 } from "./bii-renderer-lifecycle.mjs";
 
@@ -96,6 +97,18 @@ test("draw-reference cleanup failure cannot prevent GPU disposal or fallback", (
     stopLoop: () => calls.push("stop"),
     drawRef,
     disposeResources: () => calls.push("dispose"),
+  }));
+  assert.deepEqual(calls, ["stop", "clear-draw", "dispose", "fallback"]);
+});
+
+
+test("context-loss teardown attempts every cleanup step before activating fallback", () => {
+  const calls = [];
+  assert.doesNotThrow(() => handleBiiRendererContextLoss({
+    stopLoop: () => { calls.push("stop"); throw new Error("RAF stop failed"); },
+    clearDraw: () => { calls.push("clear-draw"); throw new Error("draw clear failed"); },
+    disposeResources: () => { calls.push("dispose"); throw new Error("GPU cleanup failed"); },
+    markFailed: () => calls.push("fallback"),
   }));
   assert.deepEqual(calls, ["stop", "clear-draw", "dispose", "fallback"]);
 });
