@@ -9,7 +9,7 @@ const TERMINAL = new Set(["completed","dead_letter","cancelled"]);
 const ACTIVE = new Set(["leased","running"]);
 const copy = value => structuredClone(value);
 const event = (type,task,at,details={}) => Object.freeze({type,taskId:task.id,at,details:Object.freeze({...details})});
-function result(state,events,extra={}) { return Object.freeze({state:Object.freeze(state),events:Object.freeze(events),...extra}); }
+function result(tasks,events,extra={}) { const frozenTasks=Object.freeze(tasks); const frozenEvents=Object.freeze(events); return Object.freeze({state:Object.freeze({tasks:frozenTasks,events:frozenEvents}),events:frozenEvents,...extra}); }
 function backoffMs(attempt,baseMs,maxMs) { return Math.min(maxMs,baseMs * (2 ** Math.max(0,attempt-1))); }
 
 export function createQueueState(){ return Object.freeze({tasks:Object.freeze([]),events:Object.freeze([])}); }
