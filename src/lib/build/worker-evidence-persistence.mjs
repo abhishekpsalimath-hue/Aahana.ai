@@ -57,7 +57,7 @@ export async function persistAahanaWorkerEvidenceArtifact({
   const { error } = await storage.from(AAHANA_WORKER_EVIDENCE_BUCKET).upload(
     objectPath,
     bytes,
-    { contentType: "application/json", upsert: false, cacheControl: "private, no-store" },
+    { contentType: "application/json", upsert: false },
   );
   if (error) throw new Error("Private worker evidence upload failed.");
 
@@ -72,7 +72,7 @@ export async function persistAahanaWorkerEvidenceArtifact({
 /** Best-effort rollback for an artifact whose checkpoint was not committed. */
 export async function removeAahanaWorkerEvidenceArtifact({ storage, objectPath } = {}) {
   if (!storage || typeof storage.from !== "function" ||
-      typeof objectPath !== "string" || objectPath.startsWith("/") || objectPath.includes("..") || objectPath.includes("\\\\")) {
+      typeof objectPath !== "string" || objectPath.startsWith("/") || objectPath.includes("..") || objectPath.includes("\\")) {
     throw new TypeError("A valid private worker evidence object path is required.");
   }
   const { error } = await storage.from(AAHANA_WORKER_EVIDENCE_BUCKET).remove([objectPath]);
