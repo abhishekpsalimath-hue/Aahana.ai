@@ -88,31 +88,24 @@ export async function runAahanaWorkerCycle({
       ? { date: new Date(now).toISOString().slice(0, 10), now }
       : {};
     const output = runAahanaTaskHandler({ handlerId, input: handlerInput });
-    const checkpoint = {
-      checkpointId: (workerId + ":" + task.taskId + ":" + claimed.revision).slice(0, 100),
-      summary: "Verified read-only handler " + handlerId,
-      evidenceRef: "test://aahana/worker/" + handlerId.replaceAll(".", "/"),
-    };
-    const checkpointed = await repository.transition({
+    // Registered handlers currently produce in-memory, side-effect-free proposals.
+    // They do not persist a verifiable artifact, so never manufacture a checkpoint
+    // or mark the task completed. Release it for later evidence-backed processing.
+    const released = await repository.transition({
       ownerId, taskId: task.taskId, expectedRevision: claimed.revision,
-      event: "checkpoint", checkpoint, now: now + 1,
+      event: "release", now: now + 1,
     });
-    if (checkpointed.status !== "updated") throw new Error("Worker checkpoint revision conflict.");
-    failureRevision = checkpointed.record.revision;
-    failureAt = now + 3;
-    const completed = await repository.transition({
-      ownerId, taskId: task.taskId, expectedRevision: checkpointed.record.revision,
-      event: "complete", now: now + 2,
-    });
-    if (completed.status !== "updated") throw new Error("Worker completion revision conflict.");
+    if (released.status !== "updated") throw new Error("Worker proposal release revision conflict.");
     return Object.freeze({
-      status: "completed",
+      status: "proposal-ready",
       claimed: true,
       executed: true,
+      persisted: false,
+      completed: false,
       taskId: task.taskId,
       handlerId,
       output,
-      revision: completed.record.revision,
+      revision: released.record.revision,
     });
   } catch (error) {
     await repository.transition({
