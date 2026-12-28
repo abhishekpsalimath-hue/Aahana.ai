@@ -38,6 +38,14 @@ test("Shield ACL audit covers every protected table and relevant role", () => {
   }
 });
 
+test("Shield ACL audit distinguishes explicit direct ACL entries from effective privileges", () => {
+  assert.match(auditSql, /aclexplode\(c\.relacl\)/i);
+  assert.match(auditSql, /x\.grantee\s*=\s*r\.oid\s+or\s+x\.grantee\s*=\s*0/i);
+  assert.match(auditSql, /as\s+direct_table_acl/i);
+  assert.match(auditSql, /x\.is_grantable/i);
+  assert.match(auditSql, /no explicit direct ACL entry/i);
+});
+
 test("Shield ACL audit surfaces missing tables and roles instead of silently dropping them", () => {
   assert.match(auditSql, /c\.oid\s+is\s+not\s+null\s+as\s+table_exists/i);
   assert.match(auditSql, /r\.oid\s+is\s+not\s+null\s+as\s+role_exists/i);
