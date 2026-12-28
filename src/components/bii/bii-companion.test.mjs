@@ -194,3 +194,25 @@ test("abdomen stripe bands reuse one material without per-band cloning", () => {
   assert.match(artwork, /new THREE\.TorusGeometry\(radius, tubeRadius, 12, 64\), abdomenStripeMaterial/);
   assert.doesNotMatch(artwork, /band\.material = band\.material\.clone\(\)/);
 });
+
+
+test("Bii component mounts its static SVG fallback when WebGL renderer construction fails", () => {
+  const rendererStart = artwork.indexOf("renderer = new THREE.WebGLRenderer(");
+  const sceneStart = artwork.indexOf("const scene = new THREE.Scene()", rendererStart);
+  assert.ok(rendererStart >= 0 && sceneStart > rendererStart);
+  const constructionGuard = artwork.slice(artwork.lastIndexOf("try {", rendererStart), sceneStart);
+  assert.match(constructionGuard, /new THREE\.WebGLRenderer/);
+  assert.match(constructionGuard, /catch\s*\{\s*setWebglFailed\(true\);\s*return undefined;\s*\}/);
+  assert.match(artwork, /if \(webglFailed\) return fallback \|\| null/);
+});
+
+test("Bii unmount during an active animation frame cancels RAF and clears the draw entry point", () => {
+  assert.match(artwork, /let raf = 0/);
+  assert.match(artwork, /if \(raf\) window\.cancelAnimationFrame\(raf\)/);
+  assert.match(artwork, /raf = 0/);
+  assert.match(artwork, /raf = window\.requestAnimationFrame\(animate\)/);
+  assert.match(artwork, /markDisposed: \(\) => \{ disposed = true; \}/);
+  assert.match(artwork, /drawRef,\s*resizeObserver,/);
+  assert.match(lifecycle, /if \(disposed \|\| contextLost\) return/);
+  assert.match(lifecycle, /export function canAnimateBiiRenderer/);
+});
