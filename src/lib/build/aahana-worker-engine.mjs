@@ -1,6 +1,5 @@
 import { timingSafeEqual } from "node:crypto";
 import { runAahanaTaskHandler } from "./task-handler-registry.mjs";
-import { removeAahanaWorkerEvidenceArtifact } from "./worker-evidence-persistence.mjs";
 
 const MAX_LEASE_MS = 5 * 60 * 1000;
 const HANDLER_BY_TITLE = new Map([
@@ -87,6 +86,7 @@ export async function runAahanaWorkerCycle({
   let failureAt = now + 1;
   let evidenceArtifact = null;
   let checkpointPersisted = false;
+  let checkpointAttempted = false;
   try {
     const handlerInput = handlerId === "agent.daily-backlog.prepare"
       ? { date: new Date(now).toISOString().slice(0, 10), now }
@@ -111,6 +111,7 @@ export async function runAahanaWorkerCycle({
         !evidenceArtifact.evidenceRef.startsWith("artifact://")) {
       throw new Error("Worker evidence persistence did not return a trusted artifact reference.");
     }
+    checkpointAttempted = true;
     const checkpointed = await repository.transition({
       ownerId, taskId: task.taskId, expectedRevision: claimed.revision,
       event: "checkpoint", now: now + 1,
@@ -121,7 +122,10 @@ export async function runAahanaWorkerCycle({
         at: now + 1,
       },
     });
-    if (checkpointed.status !== "updated") throw new Error("Worker evidence checkpoint revision conflict.");
+    if (checkpointed.status !== "updated") {
+      checkpointAttempted = false;
+      throw new Error("Worker evidence checkpoint revision conflict.");
+    }
     checkpointPersisted = true;
     failureRevision = checkpointed.record.revision;
     failureAt = now + 3;
@@ -137,7 +141,7 @@ export async function runAahanaWorkerCycle({
       output, revision: completed.record.revision,
     });
   } catch (error) {
-    if (evidenceArtifact && !checkpointPersisted && typeof evidenceArtifact.objectPath === "string" &&
+    if (evidenceArtifact && !checkpointPersisted && !checkpointAttempted && typeof evidenceArtifact.objectPath === "string" &&
         typeof evidenceArtifact.remove === "function") {
       await evidenceArtifact.remove().catch(() => null);
     }
