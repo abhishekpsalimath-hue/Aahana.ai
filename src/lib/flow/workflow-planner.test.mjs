@@ -54,10 +54,6 @@ test("unrecognized requests remain manual-choice only", () => {
   assert.equal(result.planner, "keyword-assisted-v2");
 });
 
-import test from "node:test";
-import assert from "node:assert/strict";
-import { suggestWorkflowTemplate } from "./workflow-planner.mjs";
-
 test("hyphenated follow-up is normalized to the existing enquiries phrase", () => {
   for (const request of ["Create a follow-up workflow", "Create a follow up workflow", "Create a FOLLOW-UP workflow"]) {
     const result = suggestWorkflowTemplate(request);
