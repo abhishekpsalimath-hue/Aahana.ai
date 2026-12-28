@@ -53,3 +53,21 @@ test("unrecognized requests remain manual-choice only", () => {
   assert.equal(result.confidence, "none");
   assert.equal(result.planner, "keyword-assisted-v2");
 });
+
+import test from "node:test";
+import assert from "node:assert/strict";
+import { suggestWorkflowTemplate } from "./workflow-planner.mjs";
+
+test("hyphenated follow-up is normalized to the existing enquiries phrase", () => {
+  for (const request of ["Create a follow-up workflow", "Create a follow up workflow", "Create a FOLLOW-UP workflow"]) {
+    const result = suggestWorkflowTemplate(request);
+    assert.equal(result.matched, true, request);
+    assert.equal(result.templateId, "enquiries", request);
+  }
+});
+
+test("hyphen normalization does not create substring matches", () => {
+  const result = suggestWorkflowTemplate("Leadership-development plan");
+  assert.equal(result.matched, false);
+  assert.equal(result.templateId, null);
+});
