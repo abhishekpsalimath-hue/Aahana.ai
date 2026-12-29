@@ -190,3 +190,9 @@
 @media (prefers-reduced-motion: reduce) {
   .universe-lab-discovery { backdrop-filter: none; }
 }
+
+.universe-lab-panel a:focus-visible,
+.universe-lab-close:focus-visible {
+  outline: 2px solid #BFA2FF;
+  outline-offset: 4px;
+}
