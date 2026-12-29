@@ -2,9 +2,9 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { resolveAgentBiiPresentation } from "./agent-bii-state.mjs";
 
-test("Bii shows working only when a persisted task is claimed", () => {
+test("Bii shows working only when a persisted task is claimed without claiming approval", () => {
   assert.deepEqual(resolveAgentBiiPresentation([{ task: { state: "claimed" } }]), {
-    state: "executing", label: "Working on an approved task",
+    state: "executing", label: "Working on a task",
   });
 });
 
