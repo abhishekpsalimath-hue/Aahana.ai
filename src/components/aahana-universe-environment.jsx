@@ -816,7 +816,6 @@ if(uSurfaceStyle<.5){
         allSkyGeometry.setAttribute("position", new THREE.BufferAttribute(catalog.positions, 3));
         allSkyGeometry.setAttribute("color", new THREE.BufferAttribute(catalog.colors, 3));
         allSkyGeometry.setAttribute("aSize", new THREE.BufferAttribute(catalog.sizes, 1));
-        allSkyGeometry.computeBoundingSphere();
       },
     });
 

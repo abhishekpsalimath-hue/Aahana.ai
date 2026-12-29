@@ -34,3 +34,11 @@ test("clamps invalid and oversized requests to safe bounds", () => {
   assert.equal(createUniverseStarCatalogData({ count: 1_500_000 }).target, MAX_UNIVERSE_STARS);
   assert.equal(createUniverseStarCatalogData({ count: Number.NaN }).target, MAX_UNIVERSE_STARS);
 });
+
+test("allocates exactly one million stars for the production catalogue target", () => {
+  const catalog = createUniverseStarCatalogData();
+  assert.equal(catalog.target, 1_000_000);
+  assert.equal(catalog.positions.length, 3_000_000);
+  assert.equal(catalog.colors.length, 3_000_000);
+  assert.equal(catalog.sizes.length, 1_000_000);
+});
