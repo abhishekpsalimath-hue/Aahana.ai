@@ -14,8 +14,18 @@ export default function UniverseLabExperience() {
     const onSelection = (event) => {
       setSelectedName(typeof event.detail === "string" ? event.detail : "");
     };
+    const onKeyDown = (event) => {
+      if (event.key === "Escape") {
+        setSelectedName("");
+        window.dispatchEvent(new CustomEvent("aahana-universe-selection", { detail: "" }));
+      }
+    };
     window.addEventListener("aahana-universe-selection", onSelection);
-    return () => window.removeEventListener("aahana-universe-selection", onSelection);
+    window.addEventListener("keydown", onKeyDown);
+    return () => {
+      window.removeEventListener("aahana-universe-selection", onSelection);
+      window.removeEventListener("keydown", onKeyDown);
+    };
   }, []);
 
   function clearSelection() {
