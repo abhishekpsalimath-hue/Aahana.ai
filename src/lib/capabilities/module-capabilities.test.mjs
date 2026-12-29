@@ -57,3 +57,54 @@ test("snapshot is immutable and sanitizes reason length", () => {
   assert.equal(Object.isFrozen(snapshot), true);
   assert.equal(snapshot.bii.reason.length, 240);
 });
+
+test("accessor-backed fact fields are not invoked and cannot make a module ready", () => {
+  for (const key of ["enabled", "configured", "verified", "state", "reason"]) {
+    let invoked = false;
+    const facts = { enabled: true, configured: true, verified: true };
+    Object.defineProperty(facts, key, {
+      enumerable: true,
+      get() { invoked = true; throw new Error("getter must not run"); },
+    });
+    const capability = resolveModuleCapability("image", facts);
+    assert.equal(invoked, false, key);
+    assert.notEqual(capability.state, "ready", key);
+    assert.equal(capability.available, false, key);
+  }
+});
+
+test("inherited readiness facts cannot satisfy the capability gate", () => {
+  const facts = Object.create({ enabled: true, configured: true, verified: true });
+  const capability = resolveModuleCapability("image", facts);
+  assert.notEqual(capability.state, "ready");
+  assert.equal(capability.available, false);
+});
+
+test("accessor-backed module entries are not invoked by snapshot creation", () => {
+  let invoked = false;
+  const factsByModule = {};
+  Object.defineProperty(factsByModule, "image", {
+    enumerable: true,
+    get() { invoked = true; throw new Error("module getter must not run"); },
+  });
+  const snapshot = getModuleCapabilitySnapshot(factsByModule);
+  assert.equal(invoked, false);
+  assert.notEqual(snapshot.image.state, "ready");
+  assert.equal(snapshot.image.available, false);
+});
+
+test("proxy reflection failures fail closed", () => {
+  const facts = new Proxy({}, {
+    getPrototypeOf() { throw new Error("blocked reflection"); },
+  });
+  const capability = resolveModuleCapability("image", facts);
+  assert.notEqual(capability.state, "ready");
+  assert.equal(capability.available, false);
+
+  const moduleMap = new Proxy({}, {
+    getPrototypeOf() { throw new Error("blocked reflection"); },
+  });
+  const snapshot = getModuleCapabilitySnapshot(moduleMap);
+  assert.notEqual(snapshot.image.state, "ready");
+  assert.equal(snapshot.image.available, false);
+});
