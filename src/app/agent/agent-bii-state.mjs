@@ -5,6 +5,7 @@ const ACTIVE_PRIORITY = Object.freeze([
   ["blocked", "recovery", "A task is blocked"],
   ["queued", "idle", "A task is queued"],
   ["checkpointed", "idle", "Checkpoint saved"],
+  ["cancelled", "idle", "Task cancelled"],
   ["completed", "success", "Latest task completed"],
 ]);
 
