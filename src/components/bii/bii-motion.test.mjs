@@ -1,7 +1,34 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { BII_STATES } from "./bii-state.mjs";
-import { BII_MOTION_PROFILES, getBiiMotionProfile } from "./bii-motion.mjs";
+import { BII_EXPRESSION_PRESETS, BII_MOTION_PROFILES, getBiiExpressionPose, getBiiMotionProfile, getBiiMotionFrame } from "./bii-motion.mjs";
+
+test("Bii provides all twelve approved facial expressions with bounded facial controls", () => {
+  const expected = ["happy", "excited", "curious", "thinking", "focused", "surprised", "winking", "laughing", "relaxed", "loving", "proud", "sleepy"];
+  assert.deepEqual(Object.keys(BII_EXPRESSION_PRESETS), expected);
+  for (const expression of expected) {
+    const pose = getBiiExpressionPose(expression);
+    for (const value of Object.values(pose)) assert.equal(Number.isFinite(value), true);
+    assert.ok(pose.leftEyeScale >= 0 && pose.leftEyeScale <= 1.25);
+    assert.ok(pose.rightEyeScale >= 0 && pose.rightEyeScale <= 1.25);
+    assert.ok(pose.mouthScaleX > 0 && pose.mouthScaleX <= 1.3);
+    assert.ok(pose.mouthScaleY > 0 && pose.mouthScaleY <= 1.7);
+    assert.ok(pose.cheekOpacity >= 0 && pose.cheekOpacity <= 1);
+  }
+  assert.ok(getBiiExpressionPose("winking").leftEyeScale < getBiiExpressionPose("winking").rightEyeScale);
+  assert.equal(getBiiExpressionPose("unknown"), BII_EXPRESSION_PRESETS.relaxed);
+});
+
+test("live Bii states select deliberate facial expressions", () => {
+  const expected = {
+    idle: "relaxed", wake: "curious", listening: "loving", thinking: "thinking",
+    researching: "curious", creating: "excited", executing: "focused",
+    success: "proud", recovery: "surprised", rest: "sleepy",
+  };
+  for (const [state, expression] of Object.entries(expected)) {
+    assert.equal(getBiiMotionFrame(state, 0.5).expression, expression);
+  }
+});
 
 test("every Bii interaction state has a deliberate motion and expression profile", () => {
   for (const state of BII_STATES) {
@@ -73,7 +100,7 @@ test("3D motion frames stay finite and bounded for invalid timestamps and all st
   const { getBiiMotionFrame } = await import("./bii-motion.mjs");
   for (const state of BII_STATES) {
     const frame = getBiiMotionFrame(state, Number.NaN);
-    for (const value of Object.values(frame)) assert.equal(Number.isFinite(value), true);
+    for (const value of Object.values(frame)) { if (typeof value === "number") assert.equal(Number.isFinite(value), true); }
     assert.ok(Math.abs(frame.x) <= 0.1);
     assert.ok(Math.abs(frame.y) <= 0.1);
     assert.ok(Math.abs(frame.z) <= 0.05);
