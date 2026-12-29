@@ -48,6 +48,22 @@ async function readBoundedVideoResponse(response, maxBytes) {
   return { ok: true, bytes };
 }
 
+async function removeUploadedArtifact(supabase, objectPath) {
+  try {
+    await supabase.storage.from(VIDEO_ARTIFACT_BUCKET).remove([objectPath]);
+  } catch {
+    // Compensation is best-effort; never expose storage internals to the caller.
+  }
+}
+
+async function removeLibraryRecord(supabase, userId, fileId) {
+  try {
+    await supabase.from("user_files").delete().eq("id", fileId).eq("user_id", userId);
+  } catch {
+    // Compensation is best-effort; never expose database internals to the caller.
+  }
+}
+
 /**
  * Download a completed provider artifact and save it to the user's private
  * library. The caller must pass an authenticated Supabase session client.
@@ -112,35 +128,58 @@ export async function persistGeneratedVideoArtifact({
   if (signal?.aborted) return { ok: false, status: 499, code: "cancelled" };
 
   const objectPath = `${userId}/personal/${crypto.randomUUID()}.mp4`;
-  const { error: uploadError } = await supabase.storage.from(VIDEO_ARTIFACT_BUCKET).upload(
-    objectPath,
-    downloaded.bytes,
-    { contentType: "video/mp4", upsert: false },
-  );
-  if (uploadError) {
+  let uploadResult;
+  try {
+    uploadResult = await supabase.storage.from(VIDEO_ARTIFACT_BUCKET).upload(
+      objectPath,
+      downloaded.bytes,
+      { contentType: "video/mp4", upsert: false },
+    );
+  } catch {
+    // A transport exception can happen after the object was accepted. Remove
+    // the owner-scoped path defensively so a lost response cannot orphan it.
+    await removeUploadedArtifact(supabase, objectPath);
+    return { ok: false, status: 503, code: "private-storage-upload-failed" };
+  }
+  if (uploadResult?.error) {
+    await removeUploadedArtifact(supabase, objectPath);
     return { ok: false, status: 503, code: "private-storage-upload-failed" };
   }
 
-  const { data: file, error: insertError } = await supabase.from("user_files").insert({
-    user_id: userId,
-    project_id: null,
-    bucket_id: VIDEO_ARTIFACT_BUCKET,
-    object_path: objectPath,
-    original_filename: "aahana-generated-video.mp4",
-    mime_type: "video/mp4",
-    size_bytes: downloaded.bytes.byteLength,
-  }).select("id, project_id, original_filename, mime_type, size_bytes, created_at").single();
-
+  let insertResult;
+  try {
+    insertResult = await supabase.from("user_files").insert({
+      user_id: userId,
+      project_id: null,
+      bucket_id: VIDEO_ARTIFACT_BUCKET,
+      object_path: objectPath,
+      original_filename: "aahana-generated-video.mp4",
+      mime_type: "video/mp4",
+      size_bytes: downloaded.bytes.byteLength,
+    }).select("id, project_id, original_filename, mime_type, size_bytes, created_at").single();
+  } catch {
+    await removeUploadedArtifact(supabase, objectPath);
+    return { ok: false, status: 503, code: "video-library-record-failed" };
+  }
+  const { data: file, error: insertError } = insertResult || {};
   if (insertError || !file) {
-    await supabase.storage.from(VIDEO_ARTIFACT_BUCKET).remove([objectPath]);
+    await removeUploadedArtifact(supabase, objectPath);
     return { ok: false, status: 503, code: "video-library-record-failed" };
   }
 
-  const { data: signed, error: signedError } = await supabase.storage
-    .from(VIDEO_ARTIFACT_BUCKET).createSignedUrl(objectPath, 3600);
+  let signedResult;
+  try {
+    signedResult = await supabase.storage
+      .from(VIDEO_ARTIFACT_BUCKET).createSignedUrl(objectPath, 3600);
+  } catch {
+    await removeLibraryRecord(supabase, userId, file.id);
+    await removeUploadedArtifact(supabase, objectPath);
+    return { ok: false, status: 503, code: "video-playback-url-failed" };
+  }
+  const { data: signed, error: signedError } = signedResult || {};
   if (signedError || !signed?.signedUrl) {
-    await supabase.from("user_files").delete().eq("id", file.id).eq("user_id", userId);
-    await supabase.storage.from(VIDEO_ARTIFACT_BUCKET).remove([objectPath]);
+    await removeLibraryRecord(supabase, userId, file.id);
+    await removeUploadedArtifact(supabase, objectPath);
     return { ok: false, status: 503, code: "video-playback-url-failed" };
   }
 
