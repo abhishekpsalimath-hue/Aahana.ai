@@ -11,6 +11,38 @@ export const BII_MOTION_PROFILES = Object.freeze({
   rest: Object.freeze({ movement: "fold-and-rest", intensity: "none", expression: "resting", durationMs: 0 }),
 });
 
+export const BII_EXPRESSION_PRESETS = Object.freeze({
+  happy: Object.freeze({ leftEyeScale: 0.94, rightEyeScale: 0.94, leftEyeOffsetY: 0, rightEyeOffsetY: 0, browLift: 0.015, leftBrowTilt: 0, rightBrowTilt: 0, mouthScaleX: 1.12, mouthScaleY: 1.18, cheekOpacity: 0.62 }),
+  excited: Object.freeze({ leftEyeScale: 1.08, rightEyeScale: 1.08, leftEyeOffsetY: 0.015, rightEyeOffsetY: 0.015, browLift: 0.075, leftBrowTilt: 0.04, rightBrowTilt: -0.04, mouthScaleX: 1.22, mouthScaleY: 1.42, cheekOpacity: 0.68 }),
+  curious: Object.freeze({ leftEyeScale: 1.08, rightEyeScale: 1.08, leftEyeOffsetY: 0.012, rightEyeOffsetY: 0.012, browLift: 0.065, leftBrowTilt: -0.035, rightBrowTilt: 0.035, mouthScaleX: 0.86, mouthScaleY: 0.82, cheekOpacity: 0.4 }),
+  thinking: Object.freeze({ leftEyeScale: 0.82, rightEyeScale: 0.82, leftEyeOffsetY: -0.015, rightEyeOffsetY: -0.015, browLift: -0.025, leftBrowTilt: -0.1, rightBrowTilt: 0.035, mouthScaleX: 0.8, mouthScaleY: 0.72, cheekOpacity: 0.34 }),
+  focused: Object.freeze({ leftEyeScale: 0.78, rightEyeScale: 0.78, leftEyeOffsetY: -0.02, rightEyeOffsetY: -0.02, browLift: -0.045, leftBrowTilt: -0.035, rightBrowTilt: 0.035, mouthScaleX: 0.72, mouthScaleY: 0.62, cheekOpacity: 0.3 }),
+  surprised: Object.freeze({ leftEyeScale: 1.22, rightEyeScale: 1.22, leftEyeOffsetY: 0.025, rightEyeOffsetY: 0.025, browLift: 0.13, leftBrowTilt: 0, rightBrowTilt: 0, mouthScaleX: 0.72, mouthScaleY: 1.55, cheekOpacity: 0.42 }),
+  winking: Object.freeze({ leftEyeScale: 0.08, rightEyeScale: 0.98, leftEyeOffsetY: -0.01, rightEyeOffsetY: 0, browLift: 0.035, leftBrowTilt: 0.06, rightBrowTilt: -0.025, mouthScaleX: 1.1, mouthScaleY: 1.08, cheekOpacity: 0.6 }),
+  laughing: Object.freeze({ leftEyeScale: 0.2, rightEyeScale: 0.2, leftEyeOffsetY: -0.015, rightEyeOffsetY: -0.015, browLift: 0.045, leftBrowTilt: 0.025, rightBrowTilt: -0.025, mouthScaleX: 1.25, mouthScaleY: 1.65, cheekOpacity: 0.72 }),
+  relaxed: Object.freeze({ leftEyeScale: 0.88, rightEyeScale: 0.88, leftEyeOffsetY: -0.005, rightEyeOffsetY: -0.005, browLift: 0, leftBrowTilt: 0, rightBrowTilt: 0, mouthScaleX: 1, mouthScaleY: 0.92, cheekOpacity: 0.38 }),
+  loving: Object.freeze({ leftEyeScale: 0.92, rightEyeScale: 0.92, leftEyeOffsetY: 0, rightEyeOffsetY: 0, browLift: 0.025, leftBrowTilt: 0.025, rightBrowTilt: -0.025, mouthScaleX: 1.14, mouthScaleY: 1.18, cheekOpacity: 0.78 }),
+  proud: Object.freeze({ leftEyeScale: 0.9, rightEyeScale: 0.9, leftEyeOffsetY: 0.005, rightEyeOffsetY: 0.005, browLift: 0.045, leftBrowTilt: -0.02, rightBrowTilt: 0.02, mouthScaleX: 1.08, mouthScaleY: 1.12, cheekOpacity: 0.48 }),
+  sleepy: Object.freeze({ leftEyeScale: 0.18, rightEyeScale: 0.18, leftEyeOffsetY: -0.025, rightEyeOffsetY: -0.025, browLift: -0.035, leftBrowTilt: 0, rightBrowTilt: 0, mouthScaleX: 0.8, mouthScaleY: 0.58, cheekOpacity: 0.28 }),
+});
+
+const BII_STATE_EXPRESSIONS = Object.freeze({
+  idle: "relaxed",
+  wake: "curious",
+  listening: "loving",
+  thinking: "thinking",
+  researching: "curious",
+  creating: "excited",
+  executing: "focused",
+  success: "proud",
+  recovery: "surprised",
+  rest: "sleepy",
+});
+
+export function getBiiExpressionPose(expression) {
+  return BII_EXPRESSION_PRESETS[expression] ?? BII_EXPRESSION_PRESETS.relaxed;
+}
+
 export function getBiiMotionProfile(state, { reducedMotion = false } = {}) {
   const profile = BII_MOTION_PROFILES[state] ?? BII_MOTION_PROFILES.idle;
   if (!reducedMotion) return profile;
@@ -41,6 +73,7 @@ export function getBiiMotionFrame(state, elapsedSeconds, { reducedMotion = false
     breathing: 0,
     eyeY: safeState === "thinking" || safeState === "researching" || safeState === "executing" ? 0.31 : 0.28,
     eyeScaleY: safeState === "rest" ? 0.025 : 0.09,
+    expression: BII_STATE_EXPRESSIONS[safeState] ?? "relaxed",
   };
 
   if (reducedMotion || safeState === "rest") return Object.freeze(frame);
