@@ -29,6 +29,8 @@ export function resolveModuleCapability(moduleId, facts = {}) {
   let state = "queued";
   if (requestedState === "error") state = "error";
   else if (requestedState === "disabled") state = "disabled";
+  else if (requestedState === "preview") state = "preview";
+  else if (requestedState === "queued") state = "queued";
   else if (!enabled) state = "preview";
   else if (!configured) state = "queued";
   else if (module.requiresVerifiedBackend && !verified) state = "queued";
