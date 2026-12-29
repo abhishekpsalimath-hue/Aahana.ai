@@ -5,15 +5,17 @@ import * as THREE from "three";
 import styles from "./bii-companion.module.css";
 import { canAnimateBiiRenderer, failBiiRenderer, handleBiiRendererContextLoss, shouldRenderBiiFrame } from "./bii-renderer-lifecycle.mjs";
 import { createBiiRendererCleanup, createBiiWebGLResourceDisposer, disposeBiiSceneResources } from "./bii-renderer-cleanup.mjs";
-import { getBiiMotionFrame } from "./bii-motion.mjs";
+import { getBiiExpressionPose, getBiiMotionFrame } from "./bii-motion.mjs";
 
 /** Bii is a soft, friendly bee character. Preserve a clear bee silhouette. */
-export default function BiiThreeDArtwork({ state = "idle", fallback, reducedMotion = false }) {
+export default function BiiThreeDArtwork({ state = "idle", expression = null, fallback, reducedMotion = false }) {
   const hostRef = useRef(null);
   const stateRef = useRef(state);
   const reducedMotionRef = useRef(reducedMotion);
+  const expressionRef = useRef(expression);
   stateRef.current = state;
   reducedMotionRef.current = reducedMotion;
+  expressionRef.current = expression;
   const [webglFailed, setWebglFailed] = useState(false);
   const drawRef = useRef(null);
 
@@ -171,7 +173,7 @@ export default function BiiThreeDArtwork({ state = "idle", fallback, reducedMoti
     sphere(bee, faceFur, [0.245, 0.285, 0.574], [0.125, 0.052, 0.044], 24);
     sphere(bee, cheekMaterial, [-0.43, 0.20, 0.53], [0.11, 0.055, 0.018], 20);
     sphere(bee, cheekMaterial, [0.43, 0.20, 0.53], [0.11, 0.055, 0.018], 20);
-    tube(bee, [[-0.095, 0.17, 0.64], [0, 0.105, 0.67], [0.095, 0.17, 0.64]], mouthMaterial, 0.018);
+    const mouth = tube(bee, [[-0.095, 0.17, 0.64], [0, 0.105, 0.67], [0.095, 0.17, 0.64]], mouthMaterial, 0.018);
 
     // Plush antennae with curved stems and soft fuzzy tips.
     const antennae = [];
@@ -363,14 +365,21 @@ export default function BiiThreeDArtwork({ state = "idle", fallback, reducedMoti
       const breath = pose.breathing || 0;
       thoraxMesh.scale.set(0.48 * (1 + breath), 0.49 * (1 + breath * 0.72), 0.42 * (1 + breath));
       const flap = Math.sin(frame * Math.max(1, pose.wingSpeed)) * pose.wingAmplitude;
+      const expressionPose = getBiiExpressionPose(expressionRef.current || pose.expression);
       const blinkPhase = frame % 4.8;
       const blink = blinkPhase > 4.55 && blinkPhase < 4.78 ? Math.max(0.08, Math.abs(blinkPhase - 4.665) / 0.115) : 1;
-      leftEye.scale.y = 0.145 * blink;
-      rightEye.scale.y = 0.145 * blink;
-      // Subtle expression rig: brows breathe with the idle pose, without changing Bii's friendly look.
-      const browLift = Math.sin(frame * 0.82) * 0.008;
+      leftEye.scale.y = 0.145 * expressionPose.leftEyeScale * blink;
+      rightEye.scale.y = 0.145 * expressionPose.rightEyeScale * blink;
+      leftEye.position.y = 0.43 + expressionPose.leftEyeOffsetY;
+      rightEye.position.y = 0.43 + expressionPose.rightEyeOffsetY;
+      // Facial features use restrained, sculpted offsets so every expression stays recognisably Bii.
+      const browLift = expressionPose.browLift + Math.sin(frame * 0.82) * 0.004;
       leftBrow.position.y = browLift;
       rightBrow.position.y = browLift;
+      leftBrow.rotation.z = expressionPose.leftBrowTilt;
+      rightBrow.rotation.z = expressionPose.rightBrowTilt;
+      mouth.scale.set(expressionPose.mouthScaleX, expressionPose.mouthScaleY, 1);
+      cheekMaterial.opacity = expressionPose.cheekOpacity;
       wings.forEach(({ pivot, side, index }) => {
         const phase = frame * Math.max(1, pose.wingSpeed) - index * 0.38 - (side > 0 ? 0.12 : 0);
         pivot.rotation.z = side * (Math.sin(phase) * pose.wingAmplitude * (index ? 0.82 : 1) + pose.wingPitch);
@@ -472,7 +481,7 @@ export default function BiiThreeDArtwork({ state = "idle", fallback, reducedMoti
     return cleanupRenderer;
   }, []);
 
-  useEffect(() => { drawRef.current?.(); }, [state, reducedMotion]);
+  useEffect(() => { drawRef.current?.(); }, [state, expression, reducedMotion]);
   if (webglFailed) return fallback || null;
   return <div ref={hostRef} className={styles.threeArtwork} role="img" aria-label="Bii, Aahana's three-dimensional bee companion" />;
 }
