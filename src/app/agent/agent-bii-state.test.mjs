@@ -17,6 +17,9 @@ test("owner review and failed or blocked tasks show recovery, not execution", ()
 test("queued and checkpointed tasks do not falsely show active execution", () => {
   assert.equal(resolveAgentBiiPresentation([{ task: { state: "queued" } }]).state, "idle");
   assert.equal(resolveAgentBiiPresentation([{ task: { state: "checkpointed" } }]).state, "idle");
+  assert.deepEqual(resolveAgentBiiPresentation([{ task: { state: "cancelled" } }]), {
+    state: "idle", label: "Task cancelled",
+  });
 });
 
 test("busy queue operations show thinking and unavailable service takes precedence", () => {
