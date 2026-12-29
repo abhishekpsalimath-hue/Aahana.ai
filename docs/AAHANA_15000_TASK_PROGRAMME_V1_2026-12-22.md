@@ -14,10 +14,10 @@
 | Core Intelligence | 35% | 5,250 | 8 |
 | Aahana Flow | 10% | 1,500 | 2 |
 | Aahana Shield | 15% | 2,250 | 9 |
-| Experience & Visual Engineering — total | 10% | 1,500 | 6 |
+| Experience & Visual Engineering — total | 10% | 1,500 | 7 |
 | P1: UI & Universe Design (dedicated) | 5% of total | 750 | 4 |
-| Other Experience & Visual Engineering | 5% of total | 750 | 2 |
-| **Total** | **100%** | **15,000** | **28** |
+| Other Experience & Visual Engineering | 5% of total | 750 | 3 |
+| **Total** | **100%** | **15,000** | **29** |
 
 Targets are exact allocation requirements, not assignment records. Do not use placeholders, ranges, reserved IDs, estimates or capacity rows to inflate the instantiated count.
 
