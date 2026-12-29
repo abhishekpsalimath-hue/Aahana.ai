@@ -6,18 +6,18 @@ const client = readFileSync(new URL("./universe-lab-client.jsx", import.meta.url
 const css = readFileSync(new URL("./universe-lab.css", import.meta.url), "utf8");
 
 test("Universe discovery panel closes on Escape and clears the shared selection", () => {
-  assert.match(client, /event\.key === "Escape"/);
-  assert.match(client, /setSelectedName\("\")/);
-  assert.match(client, /new CustomEvent\("aahana-universe-selection", \{ detail: "" \}\)/);
+  assert.ok(client.includes('event.key === "Escape"'));
+  assert.ok(client.includes('setSelectedName("")'));
+  assert.ok(client.includes('new CustomEvent("aahana-universe-selection", { detail: "" })'));
 });
 
 test("Universe selection and keyboard listeners are removed on unmount", () => {
-  assert.match(client, /removeEventListener\("aahana-universe-selection", onSelection\)/);
-  assert.match(client, /removeEventListener\("keydown", onKeyDown\)/);
+  assert.ok(client.includes('removeEventListener("aahana-universe-selection", onSelection)'));
+  assert.ok(client.includes('removeEventListener("keydown", onKeyDown)'));
 });
 
 test("Universe navigation and discovery controls expose visible keyboard focus", () => {
-  assert.match(css, /\.universe-lab-panel a:focus-visible/);
-  assert.match(css, /\.universe-lab-close:focus-visible/);
-  assert.match(css, /outline: 2px solid #BFA2FF/);
+  assert.ok(css.includes(".universe-lab-panel a:focus-visible"));
+  assert.ok(css.includes(".universe-lab-close:focus-visible"));
+  assert.ok(css.includes("outline: 2px solid #BFA2FF"));
 });
