@@ -40,6 +40,18 @@ test("explicit error state is represented without throwing", () => {
   assert.equal(resolveModuleCapability("shield", { state: "error", reason: "backend unavailable" }).state, "error");
 });
 
+test("explicit preview and queued states cannot be promoted by positive readiness facts", () => {
+  const facts = { enabled: true, configured: true, verified: true };
+  assert.equal(resolveModuleCapability("flow", { ...facts, state: "preview" }).state, "preview");
+  assert.equal(resolveModuleCapability("flow", { ...facts, state: "queued" }).state, "queued");
+});
+
+test("a requested ready state cannot bypass missing verification", () => {
+  assert.equal(resolveModuleCapability("bii", {
+    enabled: true, configured: true, verified: false, state: "ready",
+  }).state, "queued");
+});
+
 test("snapshot is immutable and sanitizes reason length", () => {
   const snapshot = getModuleCapabilitySnapshot({ bii: { reason: "x".repeat(300) } });
   assert.equal(Object.isFrozen(snapshot), true);
