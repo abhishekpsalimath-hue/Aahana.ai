@@ -7,6 +7,7 @@ import { shouldRenderUniverseFrame, shouldScheduleStaticUniverseRedraw, shouldSc
 import { createCosmicDustField } from "@/lib/universe/cosmic-dust-field.mjs";
 import { createStarfieldLayerData } from "@/lib/universe/starfield-data.mjs";
 import { createAllSkyStarfieldData } from "@/lib/universe/all-sky-starfield-data.mjs";
+import { createUniverseStarCatalogWithFallback } from "@/lib/universe/million-star-catalog-with-fallback.mjs";
 import { classifyUniverseTouchGesture, classifyUniverseTouchRelease } from "@/lib/universe/touch-orbit-gesture.mjs";
 import { getKeplerianMeanMotion, getKeplerianOrbitPath, getKeplerianPosition } from "@/lib/universe/orbital-mechanics.mjs";
 
@@ -22,6 +23,8 @@ export default function AahanaUniverseEnvironment() {
     // the viewport changes instead of querying them on every animation frame.
     let activeRenderProfile = readRenderProfile();
     let renderer;
+    let universeDisposed = false;
+    let cancelStarCatalog = null;
     try {
       renderer = new THREE.WebGLRenderer({ alpha: true, antialias: !compact, powerPreference: "high-performance" });
     } catch (error) {
@@ -800,6 +803,22 @@ if(uSurfaceStyle<.5){
     allSkyStars.frustumCulled = false;
     universe.add(allSkyStars);
 
+    // Upgrade the initial responsive shell to the full one-million-star catalogue
+    // off the main thread. Constrained browsers retain the bounded 12K fallback.
+    cancelStarCatalog = createUniverseStarCatalogWithFallback({
+      target: 1_000_000,
+      workerFactory: () => new Worker(
+        new URL("./aahana-universe-star-catalog.worker.js", import.meta.url),
+        { type: "module" },
+      ),
+      onComplete: (catalog) => {
+        if (universeDisposed || !host.isConnected) return;
+        allSkyGeometry.setAttribute("position", new THREE.BufferAttribute(catalog.positions, 3));
+        allSkyGeometry.setAttribute("color", new THREE.BufferAttribute(catalog.colors, 3));
+        allSkyGeometry.setAttribute("aSize", new THREE.BufferAttribute(catalog.sizes, 1));
+      },
+    });
+
     // A restrained volumetric dust field fills the gaps between star layers.
     // One point-cloud draw call adds depth without creating hundreds of meshes.
     const dustField = createCosmicDustField({
@@ -1328,6 +1347,8 @@ if(uSurfaceStyle<.5){
 
     return () => {
       disposed = true;
+      universeDisposed = true;
+      cancelStarCatalog?.();
       cancelAnimationFrame(frame);
       document.removeEventListener("visibilitychange", onVisibilityChange);
       renderer.domElement.removeEventListener("webglcontextlost", onContextLost, false);
