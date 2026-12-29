@@ -1753,3 +1753,45 @@ This checkpoint re-fetches the live canonical branch and supersedes stale Studen
 - Production-live: **0 evidenced**.
 
 Student Mode's existing layout, navigation, learning structure, prompts, routes and data boundaries remain protected. No production mutation, schema/Auth/RLS/grant change, paid provider spend, credential change, quota bypass or production promotion was performed. All three PRs remain draft/open/unmerged. Next safe gate: obtain SM15-00001 exact-head CI/build, a fresh exact-SHA preview for SM15-00002 and SM15-00003, independent reviews, then authenticated desktop and Android learner acceptance before any release decision.
+
+
+
+## Append-only Student Mode control-plane recheck — 29 Dec 2026
+
+This checkpoint re-fetches the canonical ledger, controlling issue #797, Student Mode PRs #735/#807/#843, exact-head GitHub Actions runs, review submissions/threads, and Vercel preview deployments. It creates no assignment and preserves all historical 500-task and 1,500-task programme records.
+
+### Canonical ledger recount
+- Source branch: `programme/15000-task-successor-v1-20261222`.
+- Source blob before this append: `2ff9e732974f4911d3610d0b527c03f57ea04d57`.
+- Counted only explicit assignment-table rows whose first cell is `Stable ID` and whose second cell contains a valid successor Stable ID.
+- Explicit Stable ID rows: **29**; unique IDs: **29**; duplicate IDs: **0**.
+- Category totals: Student Mode **3**, Core Intelligence **8**, Aahana Flow **2**, Aahana Shield **9**, P1 UI & Universe Design **4**, other Experience & Visual Engineering **3**.
+- Grounded unique assignments: **29 / 15,000**. Remaining uninstantiated: **14,971**. No PR, workflow, deployment, polling, estimate, placeholder, reserved ID range or historical record is counted.
+
+### Student Mode exact-head evidence
+| Assignment | PR / current head | Exact-head CI/build | Exact-SHA preview | Reviews / device / production |
+|---|---|---|---|---|
+| SM15-00001 — invalid quiz payload recovery | [PR #735](https://github.com/abhishekpsalimath-hue/Aahana.ai/pull/735), `ba9d1fdc35a15eb106f1e055a3137f3721f2907e` | No `pull_request` workflow run returned for this exact head | **READY** — `dpl_9o66YpmU2ANphfuSWhU2ReTQy2tg`; metadata SHA exactly matches | Reviews 0; inline threads 0; authenticated desktop/Android acceptance not evidenced; not production-live |
+| SM15-00002 — Student Mode CI path coverage | [PR #807](https://github.com/abhishekpsalimath-hue/Aahana.ai/pull/807), `9637c51599cdf776a3191339cad6b5695688f784` | **PASS** — workflow `51267587865`; verify job, locked dependency install and tests/production build all SUCCESS | Exact-SHA preview lookup returned 0 deployments | Reviews 0; inline threads 0; authenticated desktop/Android acceptance not evidenced; not production-live |
+| SM15-00003 — Aahana Lingua initial mode | [PR #843](https://github.com/abhishekpsalimath-hue/Aahana.ai/pull/843), `69f932d8af94b6985c397da5c48351ff44c5e078` | **PASS** — current-head workflows `51593478428`, `51593478444`, `51593478417` (plus successful reruns `51593041911`, `51593042066`, `51593041878`); interactive experience lab verify job, locked dependency install and tests/production build all SUCCESS | Exact-SHA preview lookup returned 0 deployments | Reviews 0; inline threads 0; authenticated desktop/Android acceptance not evidenced; not production-live |
+
+All three PRs remain open, draft and unmerged. No authenticated device acceptance or production release is established. Issue #837 remains open and defines the initial Lingua mode scope; it is not an additional Stable ID by itself.
+
+### Stage accounting
+- Grounded unique Student Mode assignments: **3**.
+- Implemented in draft PRs: **3**.
+- Exact-current-head CI/build passed: **2** (SM15-00002 and SM15-00003).
+- Exact-current-head READY preview: **1** (SM15-00001).
+- Independent review submissions: **0**.
+- Inline review threads: **0**.
+- Authenticated desktop accepted: **0 evidenced**.
+- Authenticated Android accepted: **0 evidenced**.
+- Production-live: **0 evidenced**.
+
+### Safe next actions
+1. Obtain a same-head CI/build run for PR #735; do not substitute descendant PR #807 evidence.
+2. Obtain fresh exact-SHA READY previews for #807 and #843 through normal deployment capacity only.
+3. Obtain independent reviews and authenticated learner acceptance on desktop and Android.
+4. Keep all Student Mode layout, navigation, learning structure, prompts, routes and data boundaries protected. Do not merge or promote until issue #797 release gates are met.
+
+No Student Mode runtime source was changed in this checkpoint. No schema/Auth/RLS/grant/data mutation, credential/provider/billing change, paid provider spend, deployment quota bypass, merge, or production promotion was performed.
