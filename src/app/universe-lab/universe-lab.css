@@ -1,0 +1,198 @@
+.universe-lab-shell {
+  min-height: 100vh;
+  min-height: 100dvh;
+  display: block;
+  overflow: hidden;
+  background: #07050D;
+  color: #F5F0FF;
+}
+.universe-lab-background {
+  position: fixed;
+  inset: 0;
+  opacity: 1;
+  mask-image: none;
+}
+.universe-lab-background .aahana-universe-environment {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.universe-lab-panel {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  min-height: 100vh;
+  min-height: 100dvh;
+  flex-direction: column;
+  padding: clamp(20px, 4vw, 52px);
+  background: linear-gradient(180deg, rgba(7,5,13,.52), rgba(7,5,13,.08) 48%, rgba(7,5,13,.58));
+}
+.universe-lab-panel a,
+.universe-lab-panel button {
+  pointer-events: auto;
+}
+.universe-lab-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  pointer-events: auto;
+}
+.universe-lab-brand {
+  color: #F7F2FF;
+  font-size: 17px;
+  font-weight: 750;
+  letter-spacing: -.04em;
+  text-decoration: none;
+}
+.universe-lab-brand span {
+  color: #BFA2FF;
+  font-size: 11px;
+  letter-spacing: .14em;
+  margin-left: 5px;
+}
+.universe-lab-header nav {
+  display: flex;
+  gap: 18px;
+  flex-wrap: wrap;
+}
+.universe-lab-header nav a,
+.universe-lab-footer a {
+  color: #E3D8FF;
+  font-size: 12px;
+  text-decoration: none;
+}
+.universe-lab-header nav a:hover,
+.universe-lab-footer a:hover {
+  color: #BFA2FF;
+}
+.universe-lab-intro {
+  width: min(620px, 100%);
+  margin: clamp(52px, 12vh, 132px) auto 0;
+  text-align: center;
+  text-shadow: 0 2px 24px rgba(7,5,13,.9);
+  pointer-events: none;
+}
+.universe-lab-eyebrow,
+.universe-lab-card-kicker {
+  color: #BFA2FF;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: .2em;
+}
+.universe-lab-intro h1 {
+  margin: 14px 0 10px;
+  color: #F7F2FF;
+  font-size: clamp(38px, 7vw, 76px);
+  line-height: .98;
+  letter-spacing: -.065em;
+}
+.universe-lab-intro h1 em {
+  color: #BFA2FF;
+  font-style: normal;
+}
+.universe-lab-intro p {
+  max-width: 510px;
+  margin: 0 auto;
+  color: rgba(235,226,255,.76);
+  font-size: clamp(13px, 1.6vw, 15px);
+  line-height: 1.7;
+}
+.universe-lab-hud {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 10px 22px;
+  margin: auto auto 22px;
+  padding: 11px 16px;
+  border: 1px solid rgba(191,162,255,.18);
+  border-radius: 999px;
+  background: rgba(10,7,20,.55);
+  color: rgba(235,226,255,.78);
+  font-size: 10px;
+  letter-spacing: .04em;
+  backdrop-filter: blur(14px);
+  pointer-events: none;
+}
+.universe-lab-live {
+  color: #DCCBFF;
+  font-weight: 750;
+  letter-spacing: .12em;
+}
+.universe-lab-live i {
+  display: inline-block;
+  width: 6px;
+  height: 6px;
+  margin: 0 7px 1px 0;
+  border-radius: 50%;
+  background: #BFA2FF;
+  box-shadow: 0 0 10px #8F5CFF;
+}
+.universe-lab-discovery {
+  position: absolute;
+  right: clamp(18px, 4vw, 52px);
+  bottom: clamp(78px, 12vh, 124px);
+  width: min(330px, calc(100% - 36px));
+  padding: 22px;
+  border: 1px solid rgba(191,162,255,.25);
+  border-radius: 18px;
+  background: rgba(12,8,24,.88);
+  box-shadow: 0 18px 70px rgba(0,0,0,.34), inset 0 1px rgba(255,255,255,.05);
+  backdrop-filter: blur(18px);
+  pointer-events: auto;
+}
+.universe-lab-close {
+  position: absolute;
+  top: 10px;
+  right: 12px;
+  width: 30px;
+  height: 30px;
+  border: 0;
+  border-radius: 50%;
+  background: rgba(191,162,255,.1);
+  color: #EDE4FF;
+  font-size: 20px;
+  cursor: pointer;
+}
+.universe-lab-discovery h2 {
+  margin: 12px 28px 5px 0;
+  color: #F7F2FF;
+  font-size: 24px;
+  letter-spacing: -.04em;
+}
+.universe-lab-category {
+  color: #BFA2FF;
+  font-size: 11px;
+}
+.universe-lab-discovery p {
+  margin: 12px 0 0;
+  color: rgba(235,226,255,.78);
+  font-size: 13px;
+  line-height: 1.65;
+}
+.universe-lab-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  color: rgba(235,226,255,.5);
+  font-size: 11px;
+  pointer-events: auto;
+}
+@media (max-width: 600px) {
+  .universe-lab-header nav { gap: 12px; }
+  .universe-lab-header nav a { font-size: 11px; }
+  .universe-lab-intro { margin-top: 13vh; }
+  .universe-lab-hud { gap: 8px 12px; border-radius: 14px; }
+  .universe-lab-discovery { right: 18px; bottom: 74px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .universe-lab-discovery { backdrop-filter: none; }
+}
+
+.universe-lab-panel a:focus-visible,
+.universe-lab-close:focus-visible {
+  outline: 2px solid #BFA2FF;
+  outline-offset: 4px;
+}
