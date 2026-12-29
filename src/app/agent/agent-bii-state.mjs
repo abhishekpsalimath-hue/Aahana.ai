@@ -1,5 +1,5 @@
 const ACTIVE_PRIORITY = Object.freeze([
-  ["claimed", "executing", "Working on an approved task"],
+  ["claimed", "executing", "Working on a task"],
   ["awaiting-owner-review", "recovery", "Needs your review"],
   ["failed", "recovery", "A task failed"],
   ["blocked", "recovery", "A task is blocked"],
@@ -19,7 +19,7 @@ export function resolveAgentBiiPresentation(records, { busy = false, serviceUnav
   const states = new Set(
     (Array.isArray(records) ? records : [])
       .map((record) => record?.task?.state)
-      .filter((state) => typeof state === "string"),
+      .filter((value) => typeof value === "string"),
   );
 
   for (const [taskState, biiState, label] of ACTIVE_PRIORITY) {
