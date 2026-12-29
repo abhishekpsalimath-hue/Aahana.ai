@@ -60,6 +60,7 @@ on:
       - feat/creative-director-multimodel-foundation
       - release/assistance-creative-mainline
       - integration/creative-continuity-mainline
+      - feat/universe-photon-ring-lensing-20261222
     paths:
       - "src/app/experience-lab/**"
       - "src/app/api/build/**"
