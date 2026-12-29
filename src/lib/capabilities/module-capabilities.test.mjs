@@ -28,8 +28,15 @@ test("enabled but unconfigured or unverified modules remain queued", () => {
   assert.equal(resolveModuleCapability("video", { enabled: true, configured: true, verified: false }).state, "queued");
 });
 
-test("explicit disabled and error states are represented without throwing", () => {
-  assert.equal(resolveModuleCapability("flow", { state: "disabled" }).state, "disabled");
+test("explicit disabled state overrides otherwise-ready configuration", () => {
+  const capability = resolveModuleCapability("flow", {
+    enabled: true, configured: true, verified: true, state: "disabled",
+  });
+  assert.equal(capability.state, "disabled");
+  assert.equal(capability.available, false);
+});
+
+test("explicit error state is represented without throwing", () => {
   assert.equal(resolveModuleCapability("shield", { state: "error", reason: "backend unavailable" }).state, "error");
 });
 
