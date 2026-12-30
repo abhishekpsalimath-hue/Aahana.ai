@@ -11,13 +11,13 @@
 | Programme | Share | Target assignments | Grounded records instantiated in this file |
 |---|---:|---:|---:|
 | Student Mode | 30% | 4,500 | 3 |
-| Core Intelligence | 35% | 5,250 | 8 |
+| Core Intelligence | 35% | 5,250 | 10 |
 | Aahana Flow | 10% | 1,500 | 2 |
 | Aahana Shield | 15% | 2,250 | 9 |
 | Experience & Visual Engineering — total | 10% | 1,500 | 7 |
 | P1: UI & Universe Design (dedicated) | 5% of total | 750 | 4 |
 | Other Experience & Visual Engineering | 5% of total | 750 | 3 |
-| **Total** | **100%** | **15,000** | **29** |
+| **Total** | **100%** | **15,000** | **31** |
 
 Targets are exact allocation requirements, not assignment records. Do not use placeholders, ranges, reserved IDs, estimates or capacity rows to inflate the instantiated count.
 
@@ -1862,3 +1862,28 @@ The same evidence refresh is recorded as a comment on controlling issue [#797](h
 2. Obtain fresh exact-SHA READY previews for #807 and #843 through normal capacity only.
 3. Obtain independent reviews and authenticated desktop/Android acceptance.
 4. Keep Student Mode protected and do not merge/promote until controlling issue #797 release gates are met.
+
+
+## Append-only assignment — CI15-00010: browser speech cancellation and interruption contract — 30 Dec 2026
+
+| Field | Evidence |
+|---|---|
+| Stable ID | `CI15-00010` |
+| Programme/category | Core Intelligence / multilingual voice playback and browser speech lifecycle |
+| Owner | Aahana engineering — Core Intelligence |
+| Priority | P1 user-facing voice reliability |
+| Source / requirement | Open issue #418 (LANG-02) explicitly requires browser support, voice enumeration, cancellation, interruption and readable fallback states. The current browser adapter had no AbortSignal cancellation contract; adjacent tests did not cover abort-before-start or abort-during-playback. |
+| Measurable acceptance criteria | (1) A pre-aborted signal returns `cancelled` without calling browser `speak`. (2) Aborting active playback calls browser `cancel` exactly once and settles once with a cancellation result. (3) Late end/error events cannot overwrite a settled cancellation. (4) Browser interruption is surfaced as an unsuccessful `interrupted` result. (5) Voice enumeration / utterance construction failures return a structured unavailable result. (6) Observer callback exceptions do not escape browser event handlers. (7) Focused tests and full exact-head CI/build pass. (8) No paid provider, credentials, database, external action or production change. |
+| Dependencies | Existing browser speech voice-selection utility; issue #418; browser/device acceptance after CI |
+| Conflict key | `src/lib/chat/browser-speech-playback.mjs + src/lib/chat/browser-speech-playback.test.mjs` |
+| Status | Implemented; exact-head CI/build passed on 30 Dec 2026; exact-head preview and browser/device acceptance pending |
+| Branch / PR / commit | `core/browser-speech-cancellation-20261230` / [PR #899](https://github.com/abhishekpsalimath-hue/Aahana.ai/pull/899) / latest exact head `07d962d615daf94373b45ddb5853f7692f829b38` |
+| Exact-head CI/build | GitHub Actions run `52783847280` completed SUCCESS on exact head `07d962d615daf94373b45ddb5853f7692f829b38`; locked dependency installation, tests and production build passed. |
+| Preview | Not verified; no exact-head READY deployment evidence |
+| Browser/device evidence | Not supplied; authenticated desktop and Android speech/cancel/interruption acceptance pending |
+| Production status | Not released |
+| Blocker | Exact-head CI/build, independent review, browser/device acceptance |
+| Next action | Verify exact-head Actions; fix any failing regression; then obtain independent review and authenticated browser/device acceptance. |
+
+### Current append-only ledger recount — 30 Dec 2026
+The prior inception table and 29-record checkpoint above are preserved as historical snapshots. After adding CI15-00010, explicit assignment records are **31 unique IDs, zero duplicates**: Student Mode 3, Core Intelligence 10, Aahana Flow 2, Aahana Shield 9, P1 UI & Universe 4, other Experience & Visual Engineering 3. Remaining uninstantiated: **14,969**. Namespace bounds, prose mentions, PR count, workflow runs and placeholders are excluded.
