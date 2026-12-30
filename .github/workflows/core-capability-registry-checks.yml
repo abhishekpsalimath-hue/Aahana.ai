@@ -1,0 +1,40 @@
+name: Core capability registry checks
+
+on:
+  pull_request:
+    paths:
+      - "src/lib/capabilities/module-capabilities.mjs"
+      - "src/lib/capabilities/module-capabilities.test.mjs"
+      - ".github/workflows/core-capability-registry-checks.yml"
+  push:
+    branches:
+      - feat/aahana-capability-registry-shells-20261228
+    paths:
+      - "src/lib/capabilities/module-capabilities.mjs"
+      - "src/lib/capabilities/module-capabilities.test.mjs"
+      - ".github/workflows/core-capability-registry-checks.yml"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: core-capability-registry-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  verify:
+    name: Capability registry tests and production build
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - name: Install locked dependencies
+        run: npm ci --no-audit --no-fund
+      - name: Run complete tests and production build
+        run: npm run build
