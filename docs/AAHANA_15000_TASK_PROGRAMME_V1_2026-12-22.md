@@ -1795,3 +1795,34 @@ All three PRs remain open, draft and unmerged. No authenticated device acceptanc
 4. Keep all Student Mode layout, navigation, learning structure, prompts, routes and data boundaries protected. Do not merge or promote until issue #797 release gates are met.
 
 No Student Mode runtime source was changed in this checkpoint. No schema/Auth/RLS/grant/data mutation, credential/provider/billing change, paid provider spend, deployment quota bypass, merge, or production promotion was performed.
+
+
+## Append-only assignment — CI15-00009: fail-closed cross-module capability readiness contract — 30 Dec 2026
+
+| Field | Evidence |
+|---|---|
+| Stable ID | `CI15-00009` |
+| Programme/category | Core Intelligence / shared module capability readiness, state integrity and client-safe status contract |
+| Owner | Aahana engineering — Core Intelligence platform |
+| Priority | P1 platform correctness and release-safety |
+| Source / requirement | Independent review of capability registry PR #890 identified that direct property reads could invoke getters and inherited properties could influence readiness; module-map accessors could also execute. The registry is intended to provide a shared UI-safe contract for Bii, Universe, Image, Video, Student, Flow, Shield and Agents without exposing credentials or environment variables. This is distinct from individual module implementation and does not claim those eight modules are integrated. |
+| Measurable acceptance criteria | (1) Only own data properties from plain records are accepted as readiness facts. (2) Accessor-backed fields and module entries are never invoked. (3) Inherited readiness facts, non-plain records and proxy/reflection failures resolve non-ready. (4) Explicit Disabled, Unavailable, Preview and Queued states are preserved; Preview/Queued cannot be promoted by positive readiness facts. (5) A requested Ready state cannot bypass enabled/configured/verified requirements. (6) Unknown module identifiers are rejected. (7) Returned capability records and snapshots are immutable; reason strings are bounded. (8) No environment variables, provider credentials, production settings, provider spend or external actions are read or changed. (9) Exact-head Actions runs locked dependency installation and the complete test/production-build command successfully. (10) Fresh Vercel preview metadata SHA matches the exact tested head. (11) Independent review and consumer integration tests are required before any module page relies on this registry. |
+| Dependencies | Existing server-side module gates; capability registry contract; exact-head CI and preview; independent review before consumer adoption |
+| Conflict key | `src/lib/capabilities/module-capabilities.mjs + src/lib/capabilities/module-capabilities.test.mjs + .github/workflows/core-capability-registry-checks.yml` |
+| Status | Implemented in draft PR; exact-head Actions tests/build passed; exact-SHA preview READY; consumer integration, independent review and device acceptance remain pending |
+| Branch / PR / commit | [PR #890](https://github.com/abhishekpsalimath-hue/Aahana.ai/pull/890) / `feat/aahana-capability-registry-shells-20261228` / exact head `abda7b28a749b7e21e3772c31eb8d965bef81b8a` |
+| Exact-head CI/build | GitHub Actions workflow `52656969544`, “Core capability registry checks”, completed SUCCESS. Job “Capability registry tests and production build” completed locked dependency installation and `npm run build` successfully on the exact head. |
+| Preview evidence | Vercel deployment `dpl_7XHHiWYtsNgZyGFva7dSPrteCo1V` is READY; Git metadata SHA matches `abda7b28a749b7e21e3772c31eb8d965bef81b8a`. Preview: https://aahana-bmh017qwy-abhishekpsalimath-8291s-projects.vercel.app. This is not production. |
+| Review evidence | Independent review submissions after the corrective implementation: not yet evidenced. Earlier review finding was addressed in code and regression tests; do not treat implementation as independent review acceptance. |
+| Browser/device evidence | Authenticated desktop acceptance not supplied; authenticated Android acceptance not supplied. Consumer module pages are not yet wired to this shared registry. |
+| Production status | Not released; PR #890 remains draft/open and unmerged. Existing module server-side checks remain authoritative. |
+| Blocker / next action | Obtain independent review of the exact current head, then integrate the registry into module surfaces one at a time with module-specific server-derived facts and consumer tests. Preserve fail-closed defaults and do not infer provider readiness from UI state. Keep PR draft until integration/release gates are satisfied. |
+
+### Canonical allocation recount after CI15-00009
+
+- Previous explicit Stable ID rows: 29; unique IDs: 29; duplicates: 0.
+- New unique assignment: CI15-00009 (Core Intelligence).
+- Updated grounded successor assignments: 30 / 15,000; unique IDs: 30; duplicates: 0.
+- Updated category breakdown: Student Mode 3, Core Intelligence 9, Aahana Flow 2, Aahana Shield 9, P1 UI & Universe Design 4, Other Experience & Visual Engineering 3.
+- Remaining ungrounded/uninstantiated: 14,970. Assignment count is not an implementation or production-readiness metric.
+- No module integration, Student Mode runtime/layout/navigation change, worker activation, production mutation, schema/Auth/RLS/grant/credential change, provider spend, merge or production promotion occurred.
