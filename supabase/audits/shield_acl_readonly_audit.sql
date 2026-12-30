@@ -1,7 +1,8 @@
 -- Read-only Shield table ACL, RLS, and default-privilege audit.
 -- Run in the Supabase SQL editor with a read-only operator session.
--- Reports effective privileges separately from explicit direct ACL entries,
--- plus existing RLS policies and schema-level default privileges.
+-- Reports table ACL privileges separately from explicit direct ACL entries,
+-- plus RLS policies and schema-level defaults. Table ACL privileges alone do not
+-- establish effective row access; RLS policy evaluation is reported separately.
 -- Missing target tables and roles are returned explicitly rather than omitted.
 -- It does not alter roles, grants, policies, tables, or data.
 
@@ -23,17 +24,17 @@ select
   r.oid is not null as role_exists,
   c.relrowsecurity as row_level_security_enabled,
   coalesce(has_schema_privilege(r.rolname, n.oid, 'USAGE'), false) as schema_usage,
-  coalesce(has_table_privilege(r.rolname, c.oid, 'SELECT'), false) as can_select,
-  coalesce(has_table_privilege(r.rolname, c.oid, 'INSERT'), false) as can_insert,
-  coalesce(has_table_privilege(r.rolname, c.oid, 'UPDATE'), false) as can_update,
-  coalesce(has_table_privilege(r.rolname, c.oid, 'DELETE'), false) as can_delete,
-  coalesce(has_table_privilege(r.rolname, c.oid, 'TRUNCATE'), false) as can_truncate,
-  coalesce(has_table_privilege(r.rolname, c.oid, 'REFERENCES'), false) as can_references,
-  coalesce(has_table_privilege(r.rolname, c.oid, 'TRIGGER'), false) as can_trigger,
+  coalesce(has_table_privilege(r.rolname, c.oid, 'SELECT'), false) as table_acl_can_select,
+  coalesce(has_table_privilege(r.rolname, c.oid, 'INSERT'), false) as table_acl_can_insert,
+  coalesce(has_table_privilege(r.rolname, c.oid, 'UPDATE'), false) as table_acl_can_update,
+  coalesce(has_table_privilege(r.rolname, c.oid, 'DELETE'), false) as table_acl_can_delete,
+  coalesce(has_table_privilege(r.rolname, c.oid, 'TRUNCATE'), false) as table_acl_can_truncate,
+  coalesce(has_table_privilege(r.rolname, c.oid, 'REFERENCES'), false) as table_acl_can_references,
+  coalesce(has_table_privilege(r.rolname, c.oid, 'TRIGGER'), false) as table_acl_can_trigger,
   case when current_setting('server_version_num')::integer >= 170000
     then coalesce(has_table_privilege(r.rolname, c.oid, 'MAINTAIN'), false)
     else false
-  end as can_maintain,
+  end as table_acl_can_maintain,
   coalesce((
     select string_agg(
       format('%s:%s->%s=%s', grantor_role.rolname,
