@@ -34,6 +34,7 @@ export function playBrowserSpeech({ text, language = "en-US", speechSynthesis, U
 
   return new Promise((resolve) => {
     let settled = false;
+    let aborting = false;
     let abortListener;
     const cleanup = () => {
       if (signal && abortListener) {
@@ -51,15 +52,21 @@ export function playBrowserSpeech({ text, language = "en-US", speechSynthesis, U
         try { onEvent({ type: "start", voice: voiceName }); } catch { /* Observer errors do not break playback. */ }
       }
     };
-    utterance.onend = () => finish({ ok: true, reason: "ended", voice: voiceName });
-    utterance.onerror = (event) => finish({
-      ok: false,
-      reason: typeof event?.error === "string" ? event.error : "playback-error",
-      voice: voiceName,
-    });
+    utterance.onend = () => {
+      if (!aborting) finish({ ok: true, reason: "ended", voice: voiceName });
+    };
+    utterance.onerror = (event) => {
+      if (aborting) return;
+      finish({
+        ok: false,
+        reason: typeof event?.error === "string" ? event.error : "playback-error",
+        voice: voiceName,
+      });
+    };
 
     if (signal) {
       abortListener = () => {
+        aborting = true;
         try {
           speechSynthesis.cancel();
           finish({ ok: false, reason: "cancelled", voice: voiceName });
