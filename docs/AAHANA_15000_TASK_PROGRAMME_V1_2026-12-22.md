@@ -1894,3 +1894,38 @@ The same evidence refresh is recorded as a comment on controlling issue [#797](h
 - Grounded unique assignments: **31 / 15,000**. Remaining uninstantiated: **14,969**.
 - Assignment accounting is separate from implementation, exact-head CI, preview, authenticated device acceptance and production-release counts.
 - No merge, production promotion, external workflow execution, provider spend, production data/schema/Auth/RLS/grant/credential/billing change or deployment quota bypass occurred.
+
+
+## Append-only controller checkpoint — 31 Dec 2026, 02:20 IST
+
+### Canonical recount
+- Source branch: `programme/15000-task-successor-v1-20261222`.
+- Prior blob SHA: `4c3c1e2a8abe4cdf0e1d794bf292cc5b688ca758`.
+- Explicit Stable ID rows: **31**; unique IDs: **31**; duplicates: **0**.
+- Category totals from current Stable ID namespace: Student Mode **3**, Core Intelligence **9**, Flow **3**, Shield **9**, P1 Universe Design **3**, other Experience **4**.
+- Grounded unique assignments: **31 / 15,000**; remaining uninstantiated: **14969**. PRs, runs, deployments, placeholders and historical 500/1,500 records are excluded.
+- This checkpoint preserves the historical programme records. ChatGPT's 15,000 engineering target remains distinct from Aahana's operating target of 150 tasks/day.
+
+### Student Mode evidence refresh
+| Assignment | PR / exact head | Exact-head CI/build | Exact-SHA preview | Review / acceptance |
+|---|---|---|---|---|
+| SM15-00001 — invalid quiz payload recovery | [PR #735](https://github.com/abhishekpsalimath-hue/Aahana.ai/pull/735), `ba9d1fdc35a15eb106f1e055a3137f3721f2907e` | No pull_request workflow run returned | **READY**, deployment `dpl_9o66YpmU2ANphfuSWhU2ReTQy2tg`, metadata SHA matches | Reviews 0; inline threads 0; authenticated desktop/Android acceptance not evidenced; not production-live |
+| SM15-00002 — Student Mode CI path coverage | [PR #807](https://github.com/abhishekpsalimath-hue/Aahana.ai/pull/807), `9637c51599cdf776a3191339cad6b5695688f784` | **PASS**, workflow `51267587865` | No deployment for exact SHA | Reviews 0; inline threads 0; authenticated desktop/Android acceptance not evidenced; not production-live |
+| SM15-00003 — Aahana Lingua initial mode | [PR #843](https://github.com/abhishekpsalimath-hue/Aahana.ai/pull/843), `69f932d8af94b6985c397da5c48351ff44c5e078` | **PASS**, six exact-head workflows `51593478428`, `51593478444`, `51593478417`, `51593041911`, `51593042066`, `51593041878` | No deployment for exact SHA | Reviews 0; inline threads 0; authenticated desktop/Android acceptance not evidenced; not production-live |
+
+### Duplicate Lingua PR disposition
+- [PR #849](https://github.com/abhishekpsalimath-hue/Aahana.ai/pull/849), head `ef3ecfedca2c5b7ebbace70dfb5de9661c24b635`, is a duplicate/overlapping Lingua entry: it adds a Lingua link to the assistant workspace and repeats the separate Lingua workspace/catalogue scope already represented by PR #843.
+- Its three exact-head workflows pass, but it does not create a distinct Stable ID assignment. No preview, independent review, or authenticated device acceptance was verified. It remains open/draft; do not double-count it.
+
+### Student Mode stage totals
+- Grounded assignments: **3**.
+- Implemented in open draft PRs: **3**.
+- Exact-current-head CI/build passed: **2**; missing: **1**.
+- Exact-SHA READY previews: **1**.
+- Independent PR reviews: **0**; inline review threads: **0**.
+- Authenticated desktop acceptance: **0 evidenced**; Android acceptance: **0 evidenced**; production-live: **0 evidenced**.
+- All Student Mode PRs remain open/draft/unmerged. Student Mode protected layout, navigation, learning structure, prompts, routes and data boundaries remain unchanged by this controller run.
+
+### Release gates and safety
+- Next: exact-head CI for #735, exact-SHA previews for #807/#843 via normal capacity, independent reviews, authenticated desktop/Android acceptance, and controlling issue #797 gates.
+- No merge, production promotion, deployment quota bypass, production data/schema/Auth/RLS/grant mutation, credential/provider/billing change, paid provider spend or autonomous agent task-queue activation occurred.
