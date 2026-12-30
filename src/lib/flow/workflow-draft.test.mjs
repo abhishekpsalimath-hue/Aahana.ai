@@ -54,3 +54,22 @@ test("workflow request size and invalid input are bounded", () => {
   assert.equal(createWorkflowDraft("x".repeat(501)).ok, false);
   assert.equal(createWorkflowDraft(null).ok, false);
 });
+
+test("draft creation strips control characters before planning and exposes only normalized request text", () => {
+  const raw = "Run a cycle\u0000count\u0007 and review stock variance";
+  const result = createWorkflowDraft(raw);
+  assert.equal(result.ok, true);
+  assert.equal(result.workflow.id, "inventory");
+  assert.equal(result.requestSummary, "Run a cycle count and review stock variance");
+  assert.equal(/[\u0000-\u001f\u007f]/.test(result.requestSummary), false);
+  assert.equal(result.executionEnabled, false);
+  assert.equal(result.externalSideEffects, false);
+});
+
+test("control-character-only requests cannot produce an executable workflow draft", () => {
+  const result = createWorkflowDraft("\u0000\u0007\u001f");
+  assert.equal(result.ok, false);
+  assert.equal(result.workflow, null);
+  assert.equal(result.executionEnabled, undefined);
+  assert.equal(result.externalSideEffects, undefined);
+});
