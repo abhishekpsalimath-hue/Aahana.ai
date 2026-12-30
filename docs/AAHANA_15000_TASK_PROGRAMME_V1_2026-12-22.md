@@ -1862,3 +1862,35 @@ The same evidence refresh is recorded as a comment on controlling issue [#797](h
 2. Obtain fresh exact-SHA READY previews for #807 and #843 through normal capacity only.
 3. Obtain independent reviews and authenticated desktop/Android acceptance.
 4. Keep Student Mode protected and do not merge/promote until controlling issue #797 release gates are met.
+
+
+## Append-only Flow assignment — FL15-00003: validate persisted workflow definitions before editor hydration — 31 Dec 2026
+
+| Field | Evidence |
+|---|---|
+| Stable ID | `FL15-00003` |
+| Programme/category | Aahana Flow / persisted workflow read validation and safe editor hydration |
+| Owner | Aahana engineering — Flow |
+| Priority | P1 data-integrity and workflow safety |
+| Source / requirement | PR #873 identified that `GET /api/flow/workflows` returned persisted `definition` values directly, while the editor hydrates `found.definition.steps` without revalidation. A malformed or metadata-mismatched legacy row could therefore enter the interactive workspace before dry-run validation. Exact changed paths were verified as `src/app/api/flow/workflows/route.js`, `src/lib/flow/saved-workflow-read.mjs`, and `tests/flow-saved-workflow-read.test.mjs`. |
+| Measurable acceptance criteria | (1) Valid saved rows preserve the response shape and are returned unchanged for editor hydration. (2) Invalid definitions and mismatched workflow ID/name metadata are omitted before reaching the browser. (3) Invalid rows are counted without exposing their contents. (4) Accessor-backed rows are rejected without invoking getters. (5) Invalid revisions and malformed collections fail closed. (6) No persisted records are mutated or deleted. (7) Flow remains dry-run/review-request-only; no provider, connector or external action is executed. (8) Exact-head CI and production build pass. (9) Fresh preview metadata matches the exact tested head. (10) Independent review and authenticated workflow-editor acceptance pass before release. |
+| Dependencies | Canonical workflow validator; existing Flow draft/review-only boundary |
+| Conflict key | `src/app/api/flow/workflows/route.js + src/lib/flow/saved-workflow-read.mjs + tests/flow-saved-workflow-read.test.mjs` |
+| Status | Implemented; exact-head Flow/Shield quality-gate CI passed; preview, independent review and authenticated acceptance pending |
+| Branch / PR / commit | `fix/flow-validate-persisted-workflow-reads-20261225` / [PR #873](https://github.com/abhishekpsalimath-hue/Aahana.ai/pull/873) / exact head `451a7a019203d4e17da86ef2c6d878cedd32129c` |
+| Exact-head CI/build | Workflow `52132223791`, “Flow and Shield quality gate”, completed SUCCESS on the exact PR head. Job “PostgreSQL 16 security regression, tests and production build” completed successfully. |
+| Preview / device evidence | No matching READY preview or authenticated desktop/mobile acceptance verified in this run. |
+| Review evidence | No submitted PR reviews; zero inline review threads at this check. |
+| Production status | Not released; PR remains draft/open/unmerged. No production database or persisted-row mutation was performed. |
+| Blocker / next action | Obtain fresh exact-SHA preview, independent review and authenticated editor acceptance. Keep execution disabled and do not infer production readiness from CI. |
+
+### Canonical allocation recount after FL15-00003
+
+- Source branch: `programme/15000-task-successor-v1-20261222`.
+- Previous source blob: `951f2128395fd2384e2ef9d595e6719e37abf612`.
+- New unique assignment: `FL15-00003`, grounded in PR #873 and its distinct read-path/test conflict key.
+- Explicit Stable ID rows: **31**; unique IDs: **31**; duplicates: **0**.
+- Category totals: Student Mode **3**, Core Intelligence **9**, Aahana Flow **3**, Aahana Shield **9**, P1 UI & Universe Design **4**, other Experience & Visual Engineering **3**.
+- Grounded unique assignments: **31 / 15,000**. Remaining uninstantiated: **14,969**.
+- Assignment accounting is separate from implementation, exact-head CI, preview, authenticated device acceptance and production-release counts.
+- No merge, production promotion, external workflow execution, provider spend, production data/schema/Auth/RLS/grant/credential/billing change or deployment quota bypass occurred.
