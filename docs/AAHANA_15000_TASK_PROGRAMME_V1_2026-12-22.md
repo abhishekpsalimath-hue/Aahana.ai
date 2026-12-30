@@ -1826,3 +1826,39 @@ No Student Mode runtime source was changed in this checkpoint. No schema/Auth/RL
 - Updated category breakdown: Student Mode 3, Core Intelligence 9, Aahana Flow 2, Aahana Shield 9, P1 UI & Universe Design 4, Other Experience & Visual Engineering 3.
 - Remaining ungrounded/uninstantiated: 14,970. Assignment count is not an implementation or production-readiness metric.
 - No module integration, Student Mode runtime/layout/navigation change, worker activation, production mutation, schema/Auth/RLS/grant/credential change, provider spend, merge or production promotion occurred.
+
+## Append-only Student Mode control-plane refresh — 30 Dec 2026, 09:00 IST
+
+This is a fresh live recheck after the new Core Intelligence assignment CI15-00009 was appended. It updates aggregate programme accounting while preserving Student Mode's existing scope and evidence. No new Student Mode Stable ID is created.
+
+### Canonical programme recount
+- Source branch: `programme/15000-task-successor-v1-20261222`.
+- Source blob before this append: `743543f116c094360b80dadadadab7407b366fbc`.
+- Counted only explicit assignment-table rows whose first cell is `Stable ID` and whose second cell contains a valid successor Stable ID.
+- Explicit Stable ID rows: **30**; unique IDs: **30**; duplicates: **0**.
+- Category totals: Student Mode **3**, Core Intelligence **9**, Aahana Flow **2**, Aahana Shield **9**, P1 UI & Universe Design **4**, other Experience & Visual Engineering **3**.
+- Grounded unique assignments: **30 / 15,000**. Remaining uninstantiated: **14,970**. PRs, workflow runs, deployments, historical totals and reserved ranges are excluded.
+
+### Student Mode current-head evidence (rechecked 30 Dec)
+| Assignment | PR / exact head | CI/build | Exact-SHA preview | Review / acceptance |
+|---|---|---|---|---|
+| SM15-00001 — invalid quiz payload recovery | [PR #735](https://github.com/abhishekpsalimath-hue/Aahana.ai/pull/735), `ba9d1fdc35a15eb106f1e055a3137f3721f2907e` | No `pull_request` workflow run returned for exact head | **READY**, `dpl_9o66YpmU2ANphfuSWhU2ReTQy2tg`, matching SHA | Independent reviews **0**; inline threads **0**; authenticated desktop/Android acceptance not evidenced; not production-live |
+| SM15-00002 — Student Mode CI path coverage | [PR #807](https://github.com/abhishekpsalimath-hue/Aahana.ai/pull/807), `9637c51599cdf776a3191339cad6b5695688f784` | **PASS**, workflow `51267587865`, exact SHA | No deployment found for exact SHA | Independent reviews **0**; inline threads **0**; authenticated desktop/Android acceptance not evidenced; not production-live |
+| SM15-00003 — Aahana Lingua initial mode | [PR #843](https://github.com/abhishekpsalimath-hue/Aahana.ai/pull/843), `69f932d8af94b6985c397da5c48351ff44c5e078` | **PASS**, exact-head workflows `51593478428`, `51593478444`, `51593478417`, plus successful reruns `51593041911`, `51593042066`, `51593041878` | No deployment found for exact SHA; older READY deployment is excluded | Independent reviews **0**; inline threads **0**; authenticated desktop/Android acceptance not evidenced; not production-live |
+
+### Student Mode stage totals
+- Grounded assignments: **3**; implemented in open draft PRs: **3**.
+- Exact-current-head CI/build passed: **2**; missing: **1** (PR #735).
+- Exact-current-head READY preview: **1** (PR #735).
+- Independent reviews: **0**; inline review threads: **0**.
+- Authenticated desktop acceptance: **0 evidenced**; authenticated Android acceptance: **0 evidenced**; production-live: **0 evidenced**.
+- All three PRs remain open, draft and unmerged. Student Mode layout, navigation, learning structure, prompts, routes and data boundaries remain protected. PR #843's Lingua route is a separate mode; its language catalog tests do not substitute for authenticated route-boundary acceptance.
+
+### Control-plane issue record
+The same evidence refresh is recorded as a comment on controlling issue [#797](https://github.com/abhishekpsalimath-hue/Aahana.ai/issues/797#issuecomment-8193989242). No production mutation, merge, deployment retry, quota bypass, credential/provider/billing change or autonomous worker activation occurred.
+
+### Next gates
+1. Obtain exact-head CI/build for PR #735 without substituting stacked PR #807 evidence.
+2. Obtain fresh exact-SHA READY previews for #807 and #843 through normal capacity only.
+3. Obtain independent reviews and authenticated desktop/Android acceptance.
+4. Keep Student Mode protected and do not merge/promote until controlling issue #797 release gates are met.
