@@ -88,6 +88,39 @@ test("cancels active browser speech when the supplied signal aborts", async () =
   assert.deepEqual(await resultPromise, { ok: false, reason: "cancelled", voice: null });
 });
 
+test("synchronous browser error emitted by cancel cannot overwrite cancellation", async () => {
+  const controller = new AbortController();
+  let spoken;
+  const resultPromise = playBrowserSpeech({
+    text: "Hello", signal: controller.signal, Utterance: FakeUtterance,
+    speechSynthesis: {
+      getVoices: () => [],
+      speak: (utterance) => { spoken = utterance; },
+      cancel: () => spoken.onerror({ error: "canceled" }),
+    },
+  });
+  controller.abort();
+  assert.deepEqual(await resultPromise, { ok: false, reason: "cancelled", voice: null });
+});
+
+test("cancel failure remains observable even if cancel emits a synchronous browser error", async () => {
+  const controller = new AbortController();
+  let spoken;
+  const resultPromise = playBrowserSpeech({
+    text: "Hello", signal: controller.signal, Utterance: FakeUtterance,
+    speechSynthesis: {
+      getVoices: () => [],
+      speak: (utterance) => { spoken = utterance; },
+      cancel: () => {
+        spoken.onerror({ error: "canceled" });
+        throw new Error("cancel failed");
+      },
+    },
+  });
+  controller.abort();
+  assert.deepEqual(await resultPromise, { ok: false, reason: "cancel-failed", voice: null });
+});
+
 test("does not let observer callback exceptions escape the browser event handler", async () => {
   let spoken;
   const resultPromise = playBrowserSpeech({
