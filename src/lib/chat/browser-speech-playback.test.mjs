@@ -30,15 +30,15 @@ test("uses the installed locale-matched voice and resolves on actual end event",
   assert.deepEqual(await resultPromise, { ok: true, reason: "ended", voice: "English US" });
 });
 
-test("surfaces browser playback errors", async () => {
+test("surfaces browser playback errors including interruption", async () => {
   const result = await playBrowserSpeech({
     text: "Hello", Utterance: FakeUtterance,
     speechSynthesis: {
       getVoices: () => [],
-      speak: (utterance) => queueMicrotask(() => utterance.onerror({ error: "not-allowed" })),
+      speak: (utterance) => queueMicrotask(() => utterance.onerror({ error: "interrupted" })),
     },
   });
-  assert.deepEqual(result, { ok: false, reason: "not-allowed", voice: null });
+  assert.deepEqual(result, { ok: false, reason: "interrupted", voice: null });
 });
 
 test("catches synchronous speech engine failures", async () => {
@@ -47,4 +47,55 @@ test("catches synchronous speech engine failures", async () => {
     speechSynthesis: { getVoices: () => [], speak: () => { throw new Error("blocked"); } },
   });
   assert.deepEqual(result, { ok: false, reason: "speak-threw", voice: null });
+});
+
+test("returns a stable unavailable result when voice enumeration throws", async () => {
+  const result = await playBrowserSpeech({
+    text: "Hello", Utterance: FakeUtterance,
+    speechSynthesis: { getVoices: () => { throw new Error("unavailable"); }, speak() {} },
+  });
+  assert.deepEqual(result, { ok: false, reason: "speech-unavailable" });
+});
+
+test("does not start playback when the cancellation signal is already aborted", async () => {
+  const controller = new AbortController();
+  controller.abort();
+  let speakCalls = 0;
+  const result = await playBrowserSpeech({
+    text: "Hello", signal: controller.signal, Utterance: FakeUtterance,
+    speechSynthesis: { getVoices: () => [], speak() { speakCalls += 1; }, cancel() {} },
+  });
+  assert.deepEqual(result, { ok: false, reason: "cancelled" });
+  assert.equal(speakCalls, 0);
+});
+
+test("cancels active browser speech when the supplied signal aborts", async () => {
+  const controller = new AbortController();
+  let spoken;
+  let cancelCalls = 0;
+  const resultPromise = playBrowserSpeech({
+    text: "Hello", signal: controller.signal, Utterance: FakeUtterance,
+    speechSynthesis: {
+      getVoices: () => [],
+      speak: (utterance) => { spoken = utterance; },
+      cancel: () => { cancelCalls += 1; },
+    },
+  });
+  controller.abort();
+  assert.equal(cancelCalls, 1);
+  assert.deepEqual(await resultPromise, { ok: false, reason: "cancelled", voice: null });
+  spoken.onend();
+  assert.deepEqual(await resultPromise, { ok: false, reason: "cancelled", voice: null });
+});
+
+test("does not let observer callback exceptions escape the browser event handler", async () => {
+  let spoken;
+  const resultPromise = playBrowserSpeech({
+    text: "Hello", Utterance: FakeUtterance,
+    speechSynthesis: { getVoices: () => [], speak: (utterance) => { spoken = utterance; } },
+    onEvent: () => { throw new Error("observer failed"); },
+  });
+  assert.doesNotThrow(() => spoken.onstart());
+  spoken.onend();
+  assert.deepEqual(await resultPromise, { ok: true, reason: "ended", voice: null });
 });
