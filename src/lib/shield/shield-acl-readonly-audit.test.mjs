@@ -33,12 +33,12 @@ test("Shield ACL audit covers every protected table and relevant role", () => {
   ]) {
     assert.ok(
       auditSql.includes(`has_table_privilege(r.rolname, c.oid, '${privilege}')`),
-      `missing effective ${privilege} privilege check`,
+      `missing table ACL ${privilege} privilege check`,
     );
   }
 });
 
-test("Shield ACL audit distinguishes explicit direct ACL entries from effective privileges", () => {
+test("Shield ACL audit distinguishes table ACL privileges from direct ACL entries and RLS", () => {
   assert.match(auditSql, /aclexplode\(c\.relacl\)/i);
   assert.match(auditSql, /x\.grantee\s*=\s*r\.oid\s+or\s+x\.grantee\s*=\s*0/i);
   assert.match(auditSql, /as\s+direct_table_acl/i);
