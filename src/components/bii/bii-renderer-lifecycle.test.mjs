@@ -68,3 +68,28 @@ test("GPU cleanup errors cannot prevent Bii's static fallback from activating", 
   }));
   assert.deepEqual(calls, ["fallback", "stop"]);
 });
+
+
+test("context-loss cleanup always activates the static fallback after independent teardown failures", async () => {
+  const { handleBiiRendererContextLoss } = await import("./bii-renderer-lifecycle.mjs");
+  const calls = [];
+  assert.doesNotThrow(() => handleBiiRendererContextLoss({
+    stopLoop: () => { calls.push("stop"); throw new Error("raf already unavailable"); },
+    clearDraw: () => { calls.push("clear"); throw new Error("draw ref unavailable"); },
+    disposeResources: () => { calls.push("dispose"); throw new Error("context already lost"); },
+    markFailed: () => calls.push("fallback"),
+  }));
+  assert.deepEqual(calls, ["stop", "clear", "dispose", "fallback"]);
+});
+
+test("context-loss cleanup clears draw access and activates fallback on normal teardown", async () => {
+  const { handleBiiRendererContextLoss } = await import("./bii-renderer-lifecycle.mjs");
+  const calls = [];
+  handleBiiRendererContextLoss({
+    stopLoop: () => calls.push("stop"),
+    clearDraw: () => calls.push("clear"),
+    disposeResources: () => calls.push("dispose"),
+    markFailed: () => calls.push("fallback"),
+  });
+  assert.deepEqual(calls, ["stop", "clear", "dispose", "fallback"]);
+});
