@@ -39,6 +39,12 @@ test("Shield ACL audit covers every protected table and relevant role", () => {
 });
 
 test("Shield ACL audit distinguishes table ACL privileges from direct ACL entries and RLS", () => {
+  assert.match(auditSql, /table ACL privileges alone do not/i);
+  assert.match(auditSql, /as\s+table_acl_can_select/i);
+  assert.match(auditSql, /as\s+table_acl_can_insert/i);
+  assert.match(auditSql, /as\s+table_acl_can_update/i);
+  assert.match(auditSql, /as\s+table_acl_can_delete/i);
+  assert.match(auditSql, /as\s+table_acl_can_maintain/i);
   assert.match(auditSql, /aclexplode\(c\.relacl\)/i);
   assert.match(auditSql, /x\.grantee\s*=\s*r\.oid\s+or\s+x\.grantee\s*=\s*0/i);
   assert.match(auditSql, /as\s+direct_table_acl/i);
@@ -51,7 +57,7 @@ test("Shield ACL audit surfaces missing tables and roles instead of silently dro
   assert.match(auditSql, /r\.oid\s+is\s+not\s+null\s+as\s+role_exists/i);
   assert.match(auditSql, /left\s+join\s+pg_class\s+c/i);
   assert.match(auditSql, /left\s+join\s+pg_roles\s+r/i);
-  assert.match(auditSql, /coalesce\(has_table_privilege\(r\.rolname,\s*c\.oid,\s*'SELECT'\),\s*false\)/i);
+  assert.match(auditSql, /coalesce\(has_table_privilege\(r\.rolname,\s*c\.oid,\s*'SELECT'\),\s*false\)\s+as\s+table_acl_can_select/i);
 });
 
 test("Shield ACL audit includes RLS state and policy inventory", () => {
