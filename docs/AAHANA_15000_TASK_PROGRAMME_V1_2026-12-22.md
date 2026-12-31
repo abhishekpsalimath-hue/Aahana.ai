@@ -2027,3 +2027,12 @@ No PR was merged or closed; no production promotion, deployment retry or quota b
 - New assignments proposed in this ledger PR: CI15-00015 and FL15-00004, each grounded in a distinct open issue requirement and conflict key.
 - Proposed explicit Stable ID rows: **33 unique**; Student Mode **3**, Core Intelligence **10**, Aahana Flow **4**, Aahana Shield **9**, P1 UI & Universe Design **4**, other Experience & Visual Engineering **3**. Remaining uninstantiated: **14,967**.
 - These are assigned records, not claims that all implementation, CI, preview, device or production stages are complete.
+
+
+## Evidence refresh — 1 Jan 2027, 05:13 IST (PR #910 proposal branch only)
+
+- Rechecked PR #840 exact head `c7aae21d847ecccb2dc2551afbcd706e0e0969e7`. GitHub Actions workflow `53035757159` completed SUCCESS on that exact SHA; this supersedes the earlier IN_PROGRESS wording above.
+- Vercel bot comment on PR #840 reports deployment `6wQZskXuJGJgzHSqpz4w664gtJ8x` READY for the same commit. Preview: https://aahana-ai-git-fix-flow-b967a7-abhishekpsalimath-8291s-projects.vercel.app.
+- PR #840 remains open/draft/unmerged. Independent review submissions: 0; inline review threads: 0. Authenticated desktop and Android acceptance are not evidenced. Flow remains dry-run/review-request-only.
+- PR #910 itself remains open/draft/unmerged and GitHub reports its branch diverged from the canonical programme branch: 3 commits ahead, 1 behind. This append-only evidence update is on the PR #910 proposal branch, not the canonical programme branch. It does not change the canonical assignment count of 31 or make CI15-00015 / FL15-00004 canonical.
+- No source code, protected paths, production configuration, provider, database, credential, billing or external workflow state was changed.
