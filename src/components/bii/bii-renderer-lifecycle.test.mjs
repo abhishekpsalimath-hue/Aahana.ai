@@ -44,8 +44,8 @@ test("frame limiter safely rejects invalid timestamps and intervals", () => {
   assert.equal(shouldRenderBiiFrame(40, 0, -1), false);
 });
 
-
-test("render failure stops the loop, clears draw access, releases WebGL and activates fallback", () => {
+test("render failure stops the loop, clears draw access, releases WebGL and activates fallback", async () => {
+  const { failBiiRenderer } = await import("./bii-renderer-lifecycle.mjs");
   const calls = [];
   const drawRef = { current: () => {} };
   failBiiRenderer({
@@ -58,7 +58,8 @@ test("render failure stops the loop, clears draw access, releases WebGL and acti
   assert.deepEqual(calls, ["fallback", "stop", "dispose"]);
 });
 
-test("GPU cleanup errors cannot prevent Bii's static fallback from activating", () => {
+test("GPU cleanup errors cannot prevent Bii's static fallback from activating", async () => {
+  const { failBiiRenderer } = await import("./bii-renderer-lifecycle.mjs");
   const calls = [];
   assert.doesNotThrow(() => failBiiRenderer({
     markFailed: () => calls.push("fallback"),
@@ -69,8 +70,33 @@ test("GPU cleanup errors cannot prevent Bii's static fallback from activating", 
   assert.deepEqual(calls, ["fallback", "stop"]);
 });
 
+test("fallback notification failure cannot prevent loop stop, draw clearing or GPU disposal", async () => {
+  const { failBiiRenderer } = await import("./bii-renderer-lifecycle.mjs");
+  const calls = [];
+  const drawRef = { current: () => {} };
+  assert.doesNotThrow(() => failBiiRenderer({
+    markFailed: () => { calls.push("fallback"); throw new Error("React state notification failed"); },
+    stopLoop: () => calls.push("stop"),
+    drawRef,
+    disposeResources: () => calls.push("dispose"),
+  }));
+  assert.equal(drawRef.current, null);
+  assert.deepEqual(calls, ["fallback", "stop", "dispose"]);
+});
 
-test("context-loss cleanup always activates the static fallback after independent teardown failures", async () => {
+test("context-loss fallback notification failure does not escape or skip cleanup", async () => {
+  const { handleBiiRendererContextLoss } = await import("./bii-renderer-lifecycle.mjs");
+  const calls = [];
+  assert.doesNotThrow(() => handleBiiRendererContextLoss({
+    stopLoop: () => calls.push("stop"),
+    clearDraw: () => calls.push("clear"),
+    disposeResources: () => calls.push("dispose"),
+    markFailed: () => { calls.push("fallback"); throw new Error("React state notification failed"); },
+  }));
+  assert.deepEqual(calls, ["stop", "clear", "dispose", "fallback"]);
+});
+
+test("context-loss cleanup always attempts fallback after independent teardown failures", async () => {
   const { handleBiiRendererContextLoss } = await import("./bii-renderer-lifecycle.mjs");
   const calls = [];
   assert.doesNotThrow(() => handleBiiRendererContextLoss({
