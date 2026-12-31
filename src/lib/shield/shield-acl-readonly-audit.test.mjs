@@ -76,6 +76,8 @@ test("Shield ACL audit reports schema default privileges for future objects", ()
   assert.match(auditSql, /aclexplode\(d\.defaclacl\)/i);
   assert.match(auditSql, /default_schema\.oid\s*=\s*n\.oid/i);
   assert.match(auditSql, /owner_role\.rolname/i);
+  assert.match(auditSql, /x\.is_grantable/i);
+  assert.match(auditSql, /grantable=%s/i);
   assert.match(auditSql, /coalesce\(grantee_role\.rolname,\s*'PUBLIC'\)/i);
   for (const objectType of ["table", "sequence", "function"]) {
     assert.ok(auditSql.includes(`'${objectType}'`), `missing ${objectType} default ACL label`);
