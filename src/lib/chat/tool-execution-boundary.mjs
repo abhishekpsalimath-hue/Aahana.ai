@@ -53,11 +53,16 @@ function cloneJson(value, budget, depth = 0) {
 
   try {
     if (Array.isArray(value)) {
-      if (Object.getPrototypeOf(value) !== Array.prototype || value.length > MAX_RESULT_NODES) return { ok: false };
+      if (Object.getPrototypeOf(value) !== Array.prototype) return { ok: false };
+      const lengthDescriptor = Object.getOwnPropertyDescriptor(value, "length");
+      const length = lengthDescriptor && Object.hasOwn(lengthDescriptor, "value")
+        ? lengthDescriptor.value
+        : null;
+      if (!Number.isSafeInteger(length) || length < 0 || length > MAX_RESULT_NODES) return { ok: false };
       const keys = Reflect.ownKeys(value);
-      if (keys.length !== value.length + 1 || !keys.includes("length")) return { ok: false };
+      if (keys.length !== length + 1 || !keys.includes("length")) return { ok: false };
       const result = [];
-      for (let index = 0; index < value.length; index += 1) {
+      for (let index = 0; index < length; index += 1) {
         const descriptor = Object.getOwnPropertyDescriptor(value, String(index));
         if (!descriptor || !Object.hasOwn(descriptor, "value") || !descriptor.enumerable) return { ok: false };
         const item = cloneJson(descriptor.value, budget, depth + 1);
@@ -89,15 +94,19 @@ function cloneJson(value, budget, depth = 0) {
 
 function validateCalls(value) {
   try {
-    if (!Array.isArray(value) || Object.getPrototypeOf(value) !== Array.prototype ||
-        value.length < 1 || value.length > MAX_TOOL_CALLS) return null;
+    if (!Array.isArray(value) || Object.getPrototypeOf(value) !== Array.prototype) return null;
+    const lengthDescriptor = Object.getOwnPropertyDescriptor(value, "length");
+    const length = lengthDescriptor && Object.hasOwn(lengthDescriptor, "value")
+      ? lengthDescriptor.value
+      : null;
+    if (!Number.isSafeInteger(length) || length < 1 || length > MAX_TOOL_CALLS) return null;
     const keys = Reflect.ownKeys(value);
-    if (keys.length !== value.length + 1 || !keys.includes("length")) return null;
+    if (keys.length !== length + 1 || !keys.includes("length")) return null;
     const calls = [];
     const indexes = new Set();
     const ids = new Set();
 
-    for (let position = 0; position < value.length; position += 1) {
+    for (let position = 0; position < length; position += 1) {
       const descriptor = Object.getOwnPropertyDescriptor(value, String(position));
       if (!descriptor || !Object.hasOwn(descriptor, "value") || !descriptor.enumerable) return null;
       const call = ownDataRecord(descriptor.value, new Set(["index", "id", "name", "arguments"]));
