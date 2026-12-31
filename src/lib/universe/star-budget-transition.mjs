@@ -45,13 +45,26 @@ export function createDebouncedStarBudgetTransition({
 
       let completedSynchronously = false;
       try {
-        const cancelBuild = build(target, (value) => {
-          if (disposed || currentGeneration !== generation) return;
-          activeTarget = target;
-          cancelActiveBuild = null;
-          completedSynchronously = true;
-          onReady(value, target);
-        });
+        const cancelBuild = build(
+          target,
+          (value) => {
+            if (disposed || currentGeneration !== generation) return;
+            activeTarget = target;
+            requestedTarget = target;
+            cancelActiveBuild = null;
+            completedSynchronously = true;
+            onReady(value, target);
+          },
+          (error) => {
+            if (disposed || currentGeneration !== generation) return;
+            cancelActiveBuild = null;
+            // A failed build never becomes the active tier. Reset the request
+            // so the same tier can be retried from an explicit user action.
+            requestedTarget = activeTarget;
+            completedSynchronously = true;
+            onError(error, target);
+          },
+        );
 
         // A test adapter or cache may complete synchronously. Do not retain a
         // stale disposer after its completion callback has already run.
