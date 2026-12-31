@@ -55,3 +55,6 @@
 
 /* Inputs and selectors must remain keyboard-visible, not just buttons. */
 .prompt input:focus-visible,.addStep input:focus-visible,.addStep select:focus-visible,.builderActions select:focus-visible{outline:2px solid #bca0ec;outline-offset:2px;}
+
+
+.starterBrowser{width:min(1100px,100%);margin:0 auto}.templateSearch{display:block;margin:0 0 12px}.templateSearch input{width:min(100%,420px);height:40px;border:1px solid #393344;border-radius:9px;background:#111018;color:#eee7f7;padding:0 12px;font-size:11px}.templateSearch input:focus-visible{outline:2px solid #bca0ec;outline-offset:3px}.emptyTemplates{margin:0;padding:18px;border:1px dashed #514365;border-radius:10px;color:#aaa0b8;font-size:11px;line-height:1.5}
