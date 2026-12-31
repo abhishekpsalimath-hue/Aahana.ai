@@ -90,3 +90,9 @@ test("Shield ACL audit is a read-only SELECT query", () => {
     /^\s*(?:insert|update|delete|truncate|alter|grant|revoke|drop|create|call|do)\b/gim,
   );
 });
+
+
+test("Shield ACL audit includes global default privileges as well as public-schema defaults", () => {
+  assert.ok(auditSql.includes("d.defaclnamespace = 0 or default_schema.oid = n.oid"));
+  assert.ok(auditSql.includes("case when d.defaclnamespace = 0 then 'GLOBAL'"));
+});
