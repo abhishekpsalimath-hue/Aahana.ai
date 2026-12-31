@@ -49,7 +49,7 @@ select
   coalesce((
     select string_agg(
       format(
-        '%s:%s:%s->%s=%s',
+        '%s:%s:%s->%s=%s (grantable=%s)',
         case when d.defaclnamespace = 0 then 'GLOBAL' else default_schema.nspname end,
         case d.defaclobjtype
           when 'r' then 'table'
@@ -61,7 +61,8 @@ select
         end,
         owner_role.rolname,
         coalesce(grantee_role.rolname, 'PUBLIC'),
-        x.privilege_type
+        x.privilege_type,
+        x.is_grantable
       ),
       '; ' order by default_schema.nspname nulls first, owner_role.rolname,
         grantee_role.rolname nulls first, d.defaclobjtype, x.privilege_type
