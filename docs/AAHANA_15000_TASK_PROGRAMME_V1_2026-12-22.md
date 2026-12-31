@@ -1999,3 +1999,31 @@ No PR was merged or closed; no production promotion, deployment retry or quota b
 - Proposed explicit Stable ID rows: **32 unique**; category totals: Student Mode **3**, Core Intelligence **10**, Aahana Flow **3**, Aahana Shield **9**, P1 UI & Universe Design **4**, other Experience & Visual Engineering **3**. Remaining uninstantiated: **14,968**.
 - This record is assignment accounting only. It does not claim current-main implementation, preview verification, authenticated device acceptance or production release.
 - No production, provider, credential, database/schema/RLS/Auth/grant, billing, external action or deployment quota changes were made.
+
+
+## Append-only Aahana Flow assignment — FL15-00004: searchable workflow starter catalogue
+
+| Field | Evidence |
+|---|---|
+| Stable ID | `FL15-00004` |
+| Programme/category | Aahana Flow / beginner-friendly workflow builder and starter discovery |
+| Owner | Aahana engineering |
+| Priority | P1 user-facing usability |
+| Source / requirement | Open issue [#425 — FLOW-01 beginner-friendly workflow builder](https://github.com/abhishekpsalimath-hue/Aahana.ai/issues/425) explicitly requires starter search alongside create/edit/save/preview/restoration. The current-main Flow workspace exposed eight starter cards but no search/filter. Older PR #403 contained an unmerged prototype; current-main successor PR #840 did not contain search. |
+| Acceptance criteria | (1) Users can search built-in starter names, categories and descriptions. (2) Matching is case-insensitive and trims surrounding whitespace. (3) Empty/non-string query preserves all starters in original order. (4) No-match state is visible and announced with status semantics. (5) Search input has an accessible label and visible keyboard focus on desktop/mobile. (6) Pure helper tests cover matching, empty query, source immutability and malformed catalogue values. (7) Exact-head Flow/Shield quality gate and production build pass. (8) Fresh exact-head preview and independent review pass. (9) Authenticated desktop and Android acceptance verifies search, selection and that search does not save or execute a workflow. |
+| Dependencies | Current-main Flow UX candidate PR #840; existing saved-workflow restoration and review-request-only controls must remain intact. |
+| Conflict key | `src/app/flow/flow-workspace.jsx + src/app/flow/flow.module.css + src/lib/flow/workflow-template-search.mjs + src/lib/flow/workflow-template-search.test.mjs` |
+| Status | Implemented; exact-head CI queued; preview and authenticated acceptance pending |
+| Branch / PR / commit | `fix/flow-review-request-only-ui-main-sync-20261224` / [PR #840](https://github.com/abhishekpsalimath-hue/Aahana.ai/pull/840) / current exact head `c7aae21d847ecccb2dc2551afbcd706e0e0969e7` |
+| Exact-head CI/build | GitHub check run `164222865173`, workflow run `53035757159`, is **QUEUED** on exact head `c7aae21d847ecccb2dc2551afbcd706e0e0969e7`. No pass is claimed. |
+| Preview / device evidence | Vercel check is **PENDING** for the exact head; deployment `6wQZskXuJGJgzHSqpz4w664gtJ8x` has not been reported READY. Authenticated desktop/Android acceptance not supplied. |
+| Review evidence | No submitted independent reviews or inline review threads at this check. |
+| Production status | Not released. |
+| Blocker / next action | Await exact-head quality gate and Vercel status; do not trigger quota-bypassing retries. Then obtain independent review and authenticated desktop/Android starter-search acceptance. Keep Flow dry-run/review-request-only. |
+
+### Canonical allocation recount after CI15-00015 and FL15-00004
+
+- Source branch: `programme/15000-task-successor-v1-20261222`.
+- New assignments proposed in this ledger PR: CI15-00015 and FL15-00004, each grounded in a distinct open issue requirement and conflict key.
+- Proposed explicit Stable ID rows: **33 unique**; Student Mode **3**, Core Intelligence **10**, Aahana Flow **4**, Aahana Shield **9**, P1 UI & Universe Design **4**, other Experience & Visual Engineering **3**. Remaining uninstantiated: **14,967**.
+- These are assigned records, not claims that all implementation, CI, preview, device or production stages are complete.
