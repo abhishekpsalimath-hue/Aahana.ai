@@ -1968,3 +1968,34 @@ No PR was merged or closed; no production promotion, deployment retry or quota b
 - Despite the different catalogue module paths, both PRs implement the same user-visible Lingua route and Assistant navigation destination, with the same 15-language and eight-area launch scope. #843 remains the canonical SM15-00003 owner. #849's separate catalogue path does not establish a distinct user-visible assignment; keep it excluded from Stable ID counts and do not merge both implementations.
 - PR #735 latest evidenced commit `4f82e869abba2ee7d44cf5dc3c25b717a70cc810` adds two focused malformed-prose recovery tests in `src/lib/learning/quiz-payload.test.mjs`. Exact-head pull_request workflow lookup still returns no runs. No CI pass is inferred from the commit itself.
 - This correction adds no Stable ID and changes no source code or protected Student Mode runtime surface.
+
+
+## Append-only Core Intelligence assignment — CI15-00015: multilingual conversation context integrity
+
+| Field | Evidence |
+|---|---|
+| Stable ID | `CI15-00015` |
+| Programme/category | Core Intelligence / multilingual conversation context ordering, truncation and script-preservation regression coverage |
+| Owner | Aahana engineering |
+| Priority | P1 reliability and multilingual correctness |
+| Source / requirement | Open issue [#406 — CORE-02 Multilingual context regression](https://github.com/abhishekpsalimath-hue/Aahana.ai/issues/406). The existing chat route assembled recent history inline; ordering, bounded truncation, surrogate-pair safety, image-message preservation and mixed-script/RTL context behaviour need deterministic regression coverage. Existing draft [PR #435](https://github.com/abhishekpsalimath-hue/Aahana.ai/pull/435) extracts the pure conversation-context helper and adds focused tests. This is distinct from CI15-00002's research-freshness intent routing and from CI15-00010's browser speech cancellation proposal. |
+| Acceptance criteria | (1) Persisted newest-first history is supplied to the model in chronological order. (2) Context is bounded to the newest 20 messages and a 24,000 UTF-16 code-unit budget. (3) Older context is dropped before the newest message is truncated. (4) Truncation never splits a surrogate pair. (5) Current-image payload shape and position are preserved. (6) RTL and Indic text survive context assembly without corruption. (7) Mixed-script and code-switch guidance tests cover script preservation without unsupported language certainty. (8) Rebased current-main exact-head full tests and production build pass. (9) Fresh exact-head preview and independent review pass. (10) Authenticated desktop and Android acceptance verifies multilingual ordering, truncation and RTL rendering. |
+| Dependencies | Existing chat stream lifecycle work in PR #806; reconcile the chat route hunk before integration. Native-speaker review remains required for dialect/transliteration quality. |
+| Conflict key | `src/app/api/chat/route.js + src/lib/chat/conversation-context.mjs + src/lib/chat/conversation-context.test.mjs + src/lib/chat/language-guidance.test.mjs` |
+| Status | Assigned; prior implementation exists on a stale draft branch; current-main integration and release acceptance pending |
+| Branch / PR / commit | `test/core-02-multilingual-context-fixtures-20261209` / [PR #435](https://github.com/abhishekpsalimath-hue/Aahana.ai/pull/435) / exact head `259aec05b1ccedbad0dee57084e8b60ffaab9129` |
+| Exact-head CI/build | Workflow `48280594157` completed SUCCESS on the recorded exact head. PR comments report 718 passed, 0 failed, 0 skipped and an optimized production build with 32/32 static pages. This evidence is historical for the PR head, not a current-main integration pass. |
+| Preview / device evidence | No READY preview for this exact head. Vercel reported `api-deployments-free-per-day`; no quota bypass or retry is authorized. Authenticated desktop/Android acceptance not supplied. |
+| Review evidence | No submitted PR reviews and zero inline review threads at the latest connector check. |
+| Production status | Not released. |
+| Blocker / next action | PR #435 is 8 commits ahead and 55 commits behind current `main` (compare status `diverged`); it modifies `src/app/api/chat/route.js`, which is also changed by PR #806. Reconcile/rebase the context helper and tests onto the current stream-lifecycle implementation, resolve route ownership, then rerun exact-head CI/build and obtain a fresh preview after normal quota recovery. Do not merge stale #435 as-is. |
+
+### Canonical allocation recount after CI15-00015
+
+- Source branch: `programme/15000-task-successor-v1-20261222`.
+- Prior ledger blob SHA: `d748f9ed8265aaf6153b4e1d39d4153e12e7c629`.
+- New grounded assignment: `CI15-00015`, sourced from open issue #406 and its distinct context-ordering/truncation/script-preservation acceptance criteria.
+- The ID was checked against the current canonical ledger, open PRs and commit search. CI15-00010 is proposed by PR #900; CI15-00011 through CI15-00014 are proposed in PR #858. CI15-00015 had no existing ledger, PR or commit match at this check.
+- Proposed explicit Stable ID rows: **32 unique**; category totals: Student Mode **3**, Core Intelligence **10**, Aahana Flow **3**, Aahana Shield **9**, P1 UI & Universe Design **4**, other Experience & Visual Engineering **3**. Remaining uninstantiated: **14,968**.
+- This record is assignment accounting only. It does not claim current-main implementation, preview verification, authenticated device acceptance or production release.
+- No production, provider, credential, database/schema/RLS/Auth/grant, billing, external action or deployment quota changes were made.
