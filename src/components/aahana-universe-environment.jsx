@@ -8,6 +8,7 @@ import { createCosmicDustField } from "@/lib/universe/cosmic-dust-field.mjs";
 import { createStarfieldLayerData } from "@/lib/universe/starfield-data.mjs";
 import { createAllSkyStarfieldData } from "@/lib/universe/all-sky-starfield-data.mjs";
 import { classifyUniverseTouchGesture, classifyUniverseTouchRelease } from "@/lib/universe/touch-orbit-gesture.mjs";
+import { getUniverseKeyboardAction } from "@/lib/universe/keyboard-orbit-controls.mjs";
 import { getKeplerianMeanMotion, getKeplerianOrbitPath, getKeplerianPosition } from "@/lib/universe/orbital-mechanics.mjs";
 
 export default function AahanaUniverseEnvironment() {
@@ -1100,6 +1101,31 @@ if(uSurfaceStyle<.5){
       dragging = false;
     };
     const onPointerCancel = () => { dragging = false; touchCandidate = null; };
+    // Keyboard controls provide an equivalent path to pointer orbit/zoom.
+    // The region is focusable; ignore modified shortcuts and nested form controls.
+    const onKeyDown = (event) => {
+      if (event.altKey || event.ctrlKey || event.metaKey
+        || event.target?.closest?.("button,a,input,textarea,select,[contenteditable=true]")) return;
+      const action = getUniverseKeyboardAction(event.key);
+      if (!action) return;
+      event.preventDefault();
+      const orbitStep = 0.14;
+      if (action === "orbit-left") cameraYaw += orbitStep;
+      else if (action === "orbit-right") cameraYaw -= orbitStep;
+      else if (action === "orbit-up") cameraPitch = THREE.MathUtils.clamp(cameraPitch - orbitStep, -1.48, 1.48);
+      else if (action === "orbit-down") cameraPitch = THREE.MathUtils.clamp(cameraPitch + orbitStep, -1.48, 1.48);
+      else if (action === "zoom-in") cameraDistanceGoal = THREE.MathUtils.clamp(cameraDistanceGoal - 1.6, 9, 32);
+      else if (action === "zoom-out") cameraDistanceGoal = THREE.MathUtils.clamp(cameraDistanceGoal + 1.6, 9, 32);
+      else if (action === "reset") {
+        cameraYaw = 0;
+        cameraPitch = 0;
+        cameraDistanceGoal = 20;
+        cameraTargetGoal.set(0, 1.3, -5.5);
+      }
+      requestDraw();
+    };
+    host.addEventListener("keydown", onKeyDown);
+
     // Preserve normal document scrolling; use the conventional Ctrl/trackpad-pinch gesture to zoom.
     const onWheel = (event) => {
       // The listener is attached at window capture so pinch-to-zoom is observed
@@ -1342,6 +1368,7 @@ if(uSurfaceStyle<.5){
       window.removeEventListener("pointerup", onPointerUp, true);
       window.removeEventListener("pointercancel", onPointerCancel, true);
       window.removeEventListener("wheel", onWheel, true);
+      host.removeEventListener("keydown", onKeyDown);
       scene.traverse((object) => {
         object.geometry?.dispose?.();
         if (Array.isArray(object.material)) object.material.forEach((material) => material.dispose());
@@ -1352,5 +1379,5 @@ if(uSurfaceStyle<.5){
     };
   }, []);
 
-  return <div ref={hostRef} className="aahana-universe-environment" aria-hidden="true" />;
+  return <div ref={hostRef} className="aahana-universe-environment" role="region" tabIndex={0} aria-label="Interactive 3D universe. Focus this region, then use arrow keys to orbit, plus and minus to zoom, and Home to reset the view." />;
 }
