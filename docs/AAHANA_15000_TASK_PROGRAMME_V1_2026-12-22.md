@@ -2015,7 +2015,7 @@ No PR was merged or closed; no production promotion, deployment retry or quota b
 | Conflict key | `src/app/flow/flow-workspace.jsx + src/app/flow/flow.module.css + src/lib/flow/workflow-template-search.mjs + src/lib/flow/workflow-template-search.test.mjs` |
 | Status | Implemented; exact-head CI queued; preview and authenticated acceptance pending |
 | Branch / PR / commit | `fix/flow-review-request-only-ui-main-sync-20261224` / [PR #840](https://github.com/abhishekpsalimath-hue/Aahana.ai/pull/840) / current exact head `c7aae21d847ecccb2dc2551afbcd706e0e0969e7` |
-| Exact-head CI/build | GitHub check run `164222865173`, workflow run `53035757159`, is **QUEUED** on exact head `c7aae21d847ecccb2dc2551afbcd706e0e0969e7`. No pass is claimed. |
+| Exact-head CI/build | GitHub check run `164222865173`, workflow run `53035757159`, is **IN_PROGRESS** on exact head `c7aae21d847ecccb2dc2551afbcd706e0e0969e7`. No pass is claimed. |
 | Preview / device evidence | Vercel check is **PENDING** for the exact head; deployment `6wQZskXuJGJgzHSqpz4w664gtJ8x` has not been reported READY. Authenticated desktop/Android acceptance not supplied. |
 | Review evidence | No submitted independent reviews or inline review threads at this check. |
 | Production status | Not released. |
