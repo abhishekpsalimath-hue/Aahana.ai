@@ -1929,3 +1929,32 @@ The same evidence refresh is recorded as a comment on controlling issue [#797](h
 ### Release gates and safety
 - Next: exact-head CI for #735, exact-SHA previews for #807/#843 via normal capacity, independent reviews, authenticated desktop/Android acceptance, and controlling issue #797 gates.
 - No merge, production promotion, deployment quota bypass, production data/schema/Auth/RLS/grant mutation, credential/provider/billing change, paid provider spend or autonomous agent task-queue activation occurred.
+
+
+## Append-only controller evidence refresh — 31 Dec 2026, 16:49 IST
+
+### Canonical ledger integrity
+- Source branch: `programme/15000-task-successor-v1-20261222`; fetched blob SHA before this update: `250c9f40ca972c32255765b18a73a7c5c5bfe801`.
+- Recount of explicit `Stable ID` rows: **31 rows, 31 unique IDs, 0 duplicates**. Grounded assignments remain **31 / 15,000**; **14,969** are not yet instantiated. This refresh adds no assignment and does not count PRs, workflows, deployments or checkpoints as tasks.
+- The ledger contains inconsistent historical category recounts in prior appended checkpoints (P1 Universe vs other Experience). Preserve the raw assignment rows and do not publish a new category split until the full record set is independently categorized from those rows.
+
+### Student Mode exact-head refresh
+- **SM15-00001 / PR #735:** latest evidenced head in the PR conversation is `4f82e869abba2ee7d44cf5dc3c25b717a70cc810`, superseding the previously recorded `ba9d1fdc35a15eb106f1e055a3137f3721f2907e`. Exact-head pull_request workflow lookup for the new SHA returned no runs. A Vercel deployment was reported QUEUED for this newer SHA, not READY. The earlier READY preview and 817-test/build evidence belong to the prior SHA and are not current-head evidence. Keep CI, READY preview and authenticated learner acceptance pending.
+- **SM15-00002 / PR #807:** exact head `9637c51599cdf776a3191339cad6b5695688f784`; workflow `51267587865` completed SUCCESS. No exact-SHA READY preview, independent review or authenticated desktop/Android acceptance evidenced.
+- **SM15-00003 / PR #843:** exact head `69f932d8af94b6985c397da5c48351ff44c5e078`; six exact-head workflows `51593478428`, `51593478444`, `51593478417`, `51593041911`, `51593042066`, `51593041878` completed SUCCESS. Previously READY preview `dpl_C45a1fPN1ezeuB4Gh6eqbtc99qDH` is for older SHA `08a9f8bc15c717f0a10e5d59ae0eba0168601adb`, not current head. Current-head preview, independent review and authenticated desktop/Android acceptance remain pending.
+- All three PRs remain open/draft/unmerged. No independent PR review submissions or inline review threads were returned for these PRs.
+
+### Duplicate Lingua PR
+- **PR #849**, head `ef3ecfedca2c5b7ebbace70dfb5de9661c24b635`, remains open/draft. Its three exact-head workflows passed, but its changed-file scope overlaps canonical PR #843 and it has no second Stable ID.
+- The duplicate-scope request comment `8251108547` remains the latest disposition in the PR conversation; no contributor response or closure was observed. Do not merge both branches or count #849 separately.
+
+### Stage totals — Student Mode
+- Grounded unique assignments: **3**; implemented in open draft PRs: **3**.
+- Exact-current-head CI/build passed: **2** (#807 and #843); missing: **1** (#735).
+- Exact-current-head READY previews: **0** (previous READY deployments belong to older heads).
+- Independent reviews: **0**; inline review threads: **0**.
+- Authenticated desktop acceptance: **0 evidenced**; Android acceptance: **0 evidenced**; production-live: **0 evidenced**.
+- Student Mode protected layout, navigation, learning structure, prompts, routes and data boundaries were not changed by this controller refresh.
+
+### Release controls
+No PR was merged or closed; no production promotion, deployment retry or quota bypass, production data/schema/Auth/RLS/grant/credential/billing change, paid provider spend, external action execution or autonomous worker activation occurred.
