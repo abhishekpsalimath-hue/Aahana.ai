@@ -78,6 +78,8 @@ export function createDebouncedStarBudgetTransition({
       } catch (error) {
         if (disposed || currentGeneration !== generation) return;
         cancelActiveBuild = null;
+        // Synchronous failures are retryable just like worker event failures.
+        requestedTarget = activeTarget;
         onError(error, target);
       }
     }, delayMs);
