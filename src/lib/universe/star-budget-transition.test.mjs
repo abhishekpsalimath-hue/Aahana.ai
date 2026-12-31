@@ -162,3 +162,36 @@ test("does not retain a stale disposer when a build completes synchronously", ()
   assert.deepEqual(ready, [{ value: "ready", target: 180_000 }]);
   assert.equal(cancelCount, 1);
 });
+
+test("forwards asynchronous worker failure and permits retrying the same tier", () => {
+  const timers = fakeTimers();
+  const builds = [];
+  const failures = [];
+  const ready = [];
+  const transition = createDebouncedStarBudgetTransition({
+    initialTarget: 0,
+    schedule: timers.schedule,
+    cancelSchedule: timers.cancel,
+    build(target, onComplete, onBuildError) {
+      const build = { target, onComplete, onBuildError, cancelled: false };
+      builds.push(build);
+      return () => { build.cancelled = true; };
+    },
+    onReady: (value, target) => ready.push({ value, target }),
+    onError: (error, target) => failures.push({ message: error.message, target }),
+  });
+
+  transition.request(1_000_000);
+  timers.runAll();
+  builds[0].onBuildError(new Error("worker unavailable"));
+
+  assert.deepEqual(failures, [{ message: "worker unavailable", target: 1_000_000 }]);
+  transition.request(1_000_000);
+  timers.runAll();
+  assert.equal(builds.length, 2);
+
+  builds[1].onComplete("million-star-buffer");
+  assert.deepEqual(ready, [{ value: "million-star-buffer", target: 1_000_000 }]);
+  transition.dispose();
+  assert.equal(builds[1].cancelled, true);
+});
