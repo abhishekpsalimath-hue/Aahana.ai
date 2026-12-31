@@ -111,3 +111,59 @@ test("rejects correctly typed but truncated worker buffers", () => {
   assert.equal(message, "The Universe star catalogue worker returned invalid buffers.");
   assert.equal(worker.terminated, true);
 });
+
+test("reports worker construction failure and leaves no worker handle", () => {
+  const errors = [];
+  assert.doesNotThrow(() => createUniverseStarCatalogWorker({
+    target: 2,
+    workerFactory: () => { throw new Error("private constructor details"); },
+    onComplete: () => {},
+    onError: (error) => errors.push(error.message),
+  }));
+  assert.deepEqual(errors, ["The Universe star catalogue worker is unavailable."]);
+});
+
+test("reports postMessage failure and terminates the constructed worker", () => {
+  const worker = fakeWorker();
+  worker.postMessage = () => { throw new Error("private transport details"); };
+  const errors = [];
+  createUniverseStarCatalogWorker({
+    target: 2,
+    workerFactory: () => worker,
+    onComplete: () => {},
+    onError: (error) => errors.push(error.message),
+  });
+  assert.deepEqual(errors, ["The Universe star catalogue worker is unavailable."]);
+  assert.equal(worker.terminated, true);
+  assert.equal(worker.onmessage, null);
+  assert.equal(worker.onerror, null);
+  assert.equal(worker.onmessageerror, null);
+});
+
+test("reports structured worker error messages and terminates the worker", () => {
+  const worker = fakeWorker();
+  const errors = [];
+  createUniverseStarCatalogWorker({
+    target: 2,
+    workerFactory: () => worker,
+    onComplete: () => {},
+    onError: (error) => errors.push(error.message),
+  });
+  worker.emit({ type: "error", detail: "untrusted worker diagnostic" });
+  assert.deepEqual(errors, ["The Universe star catalogue could not be prepared."]);
+  assert.equal(worker.terminated, true);
+});
+
+test("reports message deserialization errors and terminates the worker", () => {
+  const worker = fakeWorker();
+  const errors = [];
+  createUniverseStarCatalogWorker({
+    target: 2,
+    workerFactory: () => worker,
+    onComplete: () => {},
+    onError: (error) => errors.push(error.message),
+  });
+  worker.onmessageerror?.({ data: "untrusted malformed payload" });
+  assert.deepEqual(errors, ["The Universe star catalogue worker response was invalid."]);
+  assert.equal(worker.terminated, true);
+});
