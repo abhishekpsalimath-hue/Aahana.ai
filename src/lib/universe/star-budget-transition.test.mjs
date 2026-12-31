@@ -195,3 +195,29 @@ test("forwards asynchronous worker failure and permits retrying the same tier", 
   transition.dispose();
   assert.equal(builds[1].cancelled, true);
 });
+
+test("retries the same tier after a synchronous build exception", () => {
+  const timers = fakeTimers();
+  let attempts = 0;
+  const failures = [];
+  const transition = createDebouncedStarBudgetTransition({
+    initialTarget: 0,
+    schedule: timers.schedule,
+    cancelSchedule: timers.cancel,
+    build(target) {
+      attempts += 1;
+      if (attempts === 1) throw new Error("worker construction failed");
+      return () => {};
+    },
+    onReady: () => {},
+    onError: (error, target) => failures.push({ message: error.message, target }),
+  });
+
+  transition.request(180_000);
+  timers.runAll();
+  transition.request(180_000);
+  timers.runAll();
+
+  assert.equal(attempts, 2);
+  assert.deepEqual(failures, [{ message: "worker construction failed", target: 180_000 }]);
+});
