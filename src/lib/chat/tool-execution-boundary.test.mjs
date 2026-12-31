@@ -184,3 +184,35 @@ test("rejects tool results deeper than the configured JSON depth", async () => {
   });
   assert.equal(result.failure.code, "tool_result_out_of_bounds");
 });
+
+
+test("does not invoke proxy get traps while validating call-array length", async () => {
+  let getTrapInvoked = false;
+  const proxiedCalls = new Proxy([...calls], {
+    get(target, property, receiver) {
+      if (property === "length") getTrapInvoked = true;
+      return Reflect.get(target, property, receiver);
+    },
+  });
+  const result = await executeToolCalls(proxiedCalls, {
+    executeTool: async () => ({ status: "ok", value: {} }),
+  });
+  assert.equal(result.status, "completed");
+  assert.equal(getTrapInvoked, false);
+});
+
+test("does not invoke proxy get traps while cloning array results", async () => {
+  let getTrapInvoked = false;
+  const proxiedValue = new Proxy(["safe"], {
+    get(target, property, receiver) {
+      if (property === "length") getTrapInvoked = true;
+      return Reflect.get(target, property, receiver);
+    },
+  });
+  const result = await executeToolCalls(calls, {
+    executeTool: async () => ({ status: "ok", value: { items: proxiedValue } }),
+  });
+  assert.equal(result.status, "completed");
+  assert.deepEqual(result.results[0].value, { items: ["safe"] });
+  assert.equal(getTrapInvoked, false);
+});
