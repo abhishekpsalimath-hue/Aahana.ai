@@ -1274,7 +1274,7 @@ if(uSurfaceStyle<.5){
     const starBudgetTransition = createDebouncedStarBudgetTransition({
       initialTarget: 0,
       delayMs: 120,
-      build: (target, onComplete) => createUniverseStarCatalogWorker({
+      build: (target, onComplete, onBuildError) => createUniverseStarCatalogWorker({
         target,
         totalCount: 1_000_000,
         chunkSize: 10_000,
