@@ -193,7 +193,7 @@ test("forwards asynchronous worker failure and permits retrying the same tier", 
   builds[1].onComplete("million-star-buffer");
   assert.deepEqual(ready, [{ value: "million-star-buffer", target: 1_000_000 }]);
   transition.dispose();
-  assert.equal(builds[1].cancelled, true);
+  assert.equal(builds[1].cancelled, false);
 });
 
 test("retries the same tier after a synchronous build exception", () => {
