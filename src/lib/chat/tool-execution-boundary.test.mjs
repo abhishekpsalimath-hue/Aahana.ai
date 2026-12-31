@@ -117,3 +117,70 @@ test("rejects invalid timeout configuration", async () => {
     RangeError,
   );
 });
+
+
+test("rejects sparse call arrays and arrays with unexpected own keys", async () => {
+  let invoked = false;
+  const sparse = new Array(1);
+  const withExtra = [...calls];
+  withExtra.extra = true;
+  for (const malformed of [sparse, withExtra]) {
+    const result = await executeToolCalls(malformed, {
+      executeTool: async () => { invoked = true; return { status: "ok", value: {} }; },
+    });
+    assert.equal(result.failure.code, "malformed_tool_call");
+  }
+  assert.equal(invoked, false);
+});
+
+test("rejects duplicate identifiers and non-contiguous call indexes before execution", async () => {
+  let invoked = false;
+  const duplicateIds = [
+    calls[0],
+    { index: 1, id: "call_one", name: "summarize", arguments: {} },
+  ];
+  const indexGap = [
+    { index: 0, id: "first", name: "lookup", arguments: {} },
+    { index: 2, id: "third", name: "summarize", arguments: {} },
+  ];
+  for (const malformed of [duplicateIds, indexGap]) {
+    const result = await executeToolCalls(malformed, {
+      executeTool: async () => { invoked = true; return { status: "ok", value: {} }; },
+    });
+    assert.equal(result.failure.code, "malformed_tool_call");
+  }
+  assert.equal(invoked, false);
+});
+
+test("executes the eight-call ceiling and rejects a ninth call before execution", async () => {
+  const eight = Array.from({ length: 8 }, (_, index) => ({
+    index,
+    id: `call_${index}`,
+    name: "lookup",
+    arguments: { index },
+  }));
+  let count = 0;
+  const accepted = await executeToolCalls(eight, {
+    executeTool: async () => { count += 1; return { status: "ok", value: { accepted: true } }; },
+  });
+  assert.equal(accepted.status, "completed");
+  assert.equal(accepted.results.length, 8);
+  assert.equal(count, 8);
+
+  count = 0;
+  const nine = [...eight, { index: 8, id: "call_8", name: "lookup", arguments: {} }];
+  const rejected = await executeToolCalls(nine, {
+    executeTool: async () => { count += 1; return { status: "ok", value: {} }; },
+  });
+  assert.equal(rejected.failure.code, "malformed_tool_call");
+  assert.equal(count, 0);
+});
+
+test("rejects tool results deeper than the configured JSON depth", async () => {
+  let value = "leaf";
+  for (let index = 0; index < 9; index += 1) value = { child: value };
+  const result = await executeToolCalls(calls, {
+    executeTool: async () => ({ status: "ok", value }),
+  });
+  assert.equal(result.failure.code, "tool_result_out_of_bounds");
+});
