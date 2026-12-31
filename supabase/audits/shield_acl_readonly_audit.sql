@@ -49,7 +49,8 @@ select
   coalesce((
     select string_agg(
       format(
-        '%s:%s->%s=%s',
+        '%s:%s:%s->%s=%s',
+        case when d.defaclnamespace = 0 then 'GLOBAL' else default_schema.nspname end,
         case d.defaclobjtype
           when 'r' then 'table'
           when 'S' then 'sequence'
@@ -62,16 +63,16 @@ select
         coalesce(grantee_role.rolname, 'PUBLIC'),
         x.privilege_type
       ),
-      '; ' order by owner_role.rolname, grantee_role.rolname nulls first,
-        d.defaclobjtype, x.privilege_type
+      '; ' order by default_schema.nspname nulls first, owner_role.rolname,
+        grantee_role.rolname nulls first, d.defaclobjtype, x.privilege_type
     )
     from pg_default_acl d
-    join pg_namespace default_schema on default_schema.oid = d.defaclnamespace
+    left join pg_namespace default_schema on default_schema.oid = d.defaclnamespace
     join pg_roles owner_role on owner_role.oid = d.defaclrole
     cross join lateral aclexplode(d.defaclacl) x
     left join pg_roles grantee_role on grantee_role.oid = x.grantee
-    where default_schema.nspname = n.nspname
-  ), 'no schema default ACL entries') as schema_default_privileges,
+    where d.defaclnamespace = 0 or default_schema.oid = n.oid
+  ), 'no schema or global default ACL entries') as schema_default_privileges,
   coalesce((
     select string_agg(
       format('%s [%s]', p.cmd, array_to_string(p.roles, ',')),
