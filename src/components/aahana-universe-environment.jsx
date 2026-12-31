@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import * as THREE from "three";
 import { getUniverseRenderProfile } from "@/lib/universe/render-quality.mjs";
 import { shouldRenderUniverseFrame, shouldScheduleStaticUniverseRedraw, shouldScheduleUniverseFrame } from "@/lib/universe/frame-policy.mjs";
@@ -17,6 +17,8 @@ import { getKeplerianMeanMotion, getKeplerianOrbitPath, getKeplerianPosition } f
 
 export default function AahanaUniverseEnvironment() {
   const hostRef = useRef(null);
+  const retryStarCatalogRef = useRef(null);
+  const [catalogUnavailable, setCatalogUnavailable] = useState(false);
   useEffect(() => {
     const host = hostRef.current;
     if (!host) return undefined;
@@ -1286,22 +1288,28 @@ if(uSurfaceStyle<.5){
           delete host.dataset.universeStarCatalog;
           onComplete(buffers);
         },
-        onError: () => {
+        onError: (error) => {
           host.dataset.universeStarCatalog = "worker-unavailable";
+          onBuildError(error);
         },
       }),
       onReady: (buffers) => {
         if (disposed) return;
+        delete host.dataset.universeStarCatalog;
+        setCatalogUnavailable(false);
         const nextGeometry = createMillionStarGeometry(buffers);
         const previousGeometry = millionStarPoints.geometry;
         millionStarPoints.geometry = nextGeometry;
         previousGeometry.dispose();
         requestDraw();
       },
-      onError: () => {
+      onError: (error) => {
+        if (disposed) return;
         host.dataset.universeStarCatalog = "transition-error";
+        setCatalogUnavailable(true);
       },
     });
+    retryStarCatalogRef.current = () => starBudgetTransition.request(activeRenderProfile.starCount);
     const resize = () => {
       const width = Math.max(1, host.clientWidth);
       const height = Math.max(1, host.clientHeight);
@@ -1484,6 +1492,7 @@ if(uSurfaceStyle<.5){
 
     return () => {
       disposed = true;
+      retryStarCatalogRef.current = null;
       starBudgetTransition.dispose();
       cancelAnimationFrame(frame);
       document.removeEventListener("visibilitychange", onVisibilityChange);
@@ -1509,5 +1518,53 @@ if(uSurfaceStyle<.5){
     };
   }, []);
 
-  return <div ref={hostRef} className="aahana-universe-environment" aria-hidden="true" />;
+  return (
+    <>
+      <div ref={hostRef} className="aahana-universe-environment" aria-hidden="true" />
+      {catalogUnavailable ? (
+        <div
+          role="status"
+          aria-live="polite"
+          style={{
+            position: "fixed",
+            left: "50%",
+            bottom: "max(14px, env(safe-area-inset-bottom))",
+            transform: "translateX(-50%)",
+            zIndex: 30,
+            display: "flex",
+            alignItems: "center",
+            gap: 10,
+            maxWidth: "min(92vw, 520px)",
+            padding: "9px 12px",
+            border: "1px solid rgba(191,162,255,.42)",
+            borderRadius: 12,
+            background: "rgba(7,5,13,.92)",
+            color: "#f3efff",
+            fontSize: 12,
+            lineHeight: 1.4,
+            boxShadow: "0 8px 28px rgba(0,0,0,.28)",
+          }}
+        >
+          <span>The full star catalogue is unavailable. The lightweight sky remains visible.</span>
+          <button
+            type="button"
+            onClick={() => retryStarCatalogRef.current?.()}
+            style={{
+              flex: "0 0 auto",
+              border: "1px solid rgba(191,162,255,.6)",
+              borderRadius: 8,
+              padding: "6px 9px",
+              background: "rgba(143,92,255,.22)",
+              color: "inherit",
+              font: "inherit",
+              fontWeight: 700,
+              cursor: "pointer",
+            }}
+          >
+            Retry
+          </button>
+        </div>
+      ) : null}
+    </>
+  );
 }
