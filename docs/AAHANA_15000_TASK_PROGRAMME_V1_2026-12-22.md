@@ -1958,3 +1958,13 @@ The same evidence refresh is recorded as a comment on controlling issue [#797](h
 
 ### Release controls
 No PR was merged or closed; no production promotion, deployment retry or quota bypass, production data/schema/Auth/RLS/grant/credential/billing change, paid provider spend, external action execution or autonomous worker activation occurred.
+
+
+## Append-only Student Mode scope precision correction — 31 Dec 2026
+
+- Rechecked GitHub's complete changed-file lists for PRs #843 and #849.
+- Shared changed paths are `src/app/assistant-workspace.jsx`, `src/app/lingua/lingua-workspace.jsx`, `src/app/lingua/lingua.css`, and `src/app/lingua/page.jsx`.
+- The catalogue paths are **not identical**: #843 changes `src/lib/learning/lingua-catalog.mjs` and its test; #849 changes `src/lib/lingua/catalog.mjs` and its test. This corrects the earlier broad wording that implied both PRs touched the same catalogue files.
+- Despite the different catalogue module paths, both PRs implement the same user-visible Lingua route and Assistant navigation destination, with the same 15-language and eight-area launch scope. #843 remains the canonical SM15-00003 owner. #849's separate catalogue path does not establish a distinct user-visible assignment; keep it excluded from Stable ID counts and do not merge both implementations.
+- PR #735 latest evidenced commit `4f82e869abba2ee7d44cf5dc3c25b717a70cc810` adds two focused malformed-prose recovery tests in `src/lib/learning/quiz-payload.test.mjs`. Exact-head pull_request workflow lookup still returns no runs. No CI pass is inferred from the commit itself.
+- This correction adds no Stable ID and changes no source code or protected Student Mode runtime surface.
