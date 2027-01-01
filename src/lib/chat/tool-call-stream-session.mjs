@@ -42,7 +42,9 @@ export function createToolCallStreamSession({ maxEvents = DEFAULT_MAX_EVENTS, ma
       discardPending();
       return outcome(state, typeof result?.code === "string" ? result.code : "malformed_provider_event");
     }
-    pending = result.pending;
+    // A non-tool event (including an empty choices heartbeat) does not
+    // change fragments already accumulated by earlier provider events.
+    if (result.kind !== "no_tool_calls") pending = result.pending;
     return Object.freeze({ state, code: result.kind, pending, eventCount });
   }
 
