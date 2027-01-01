@@ -2118,3 +2118,24 @@ No PR was merged or closed; no production promotion, deployment retry or quota b
 - Student Mode evidence totals: **3 grounded assignments; 3 represented by open draft PRs; 2 exact-head CI/build passed (#807, #843); 1 missing (#735); 0 exact-head READY previews; 0 independent reviews; 0 inline threads; 0 authenticated desktop acceptances; 0 Android acceptances; 0 production-live**.
 - No protected Student Mode layout, navigation, learning structure, prompts, routes or data boundaries were changed. No merge, deployment retry, quota bypass or production promotion occurred.
 - The 15,000 target remains ChatGPT's engineering execution programme, not Aahana's autonomous task queue. Aahana's separate operating target remains **150 tasks/day**.
+
+
+## Append-only Core Intelligence assignment — CI15-00018: research freshness and topic-routing regression coverage
+
+| Field | Evidence |
+|---|---|
+| Stable ID | `CI15-00018` |
+| Programme/category | Core Intelligence / research intent and source-routing correctness |
+| Owner | Aahana engineering — Core Intelligence |
+| Priority | P1 correctness and regression prevention |
+| Source / requirement | Existing `src/lib/chat/research-intent.mjs` defines freshness routing, image suppression, empty-input handling and news/general classification. The isolated regression test gap is grounded in [PR #897](https://github.com/abhishekpsalimath-hue/Aahana.ai/pull/897), linked to the current-source research requirement in issue #10. The test file is `src/lib/chat/research-intent.test.mjs`; it is not part of the shared tool-call adapter or lifecycle conflict keys CI15-00016/00017. |
+| Measurable acceptance criteria | (1) `node --test src/lib/chat/research-intent.test.mjs` passes on the exact PR head. (2) Tests cover English freshness/date phrases and supported regional-language freshness signals. (3) Timeless prompts remain non-freshness prompts. (4) Image-bearing prompts suppress web routing. (5) Empty/null/whitespace prompts do not trigger research. (6) News prompts classify as `news` and non-news research as `general`. (7) Tests make no provider calls or external requests. (8) Exact-head CI and fresh preview SHA evidence are recorded separately. (9) Independent review and authenticated desktop/Android acceptance remain separate release gates. |
+| Dependencies | Existing research-intent routing utility; no dependency on tool-call streaming PRs #875/#876. |
+| Conflict key | `src/lib/chat/research-intent.test.mjs` |
+| Status | Test-only implementation exists in draft PR #897; exact-head workflow SUCCESS and matching Vercel preview READY verified. Runtime routing utility is unchanged. Independent review and authenticated desktop/Android acceptance remain outstanding. |
+| Branch / PR / commit | `core/research-intent-contract-tests-20261230` / [PR #897](https://github.com/abhishekpsalimath-hue/Aahana.ai/pull/897) / exact head `c00297d0643558a9cf9efd7c91c07492eb15d306`. |
+| Exact-head CI/build | GitHub Actions workflow [52705454515](https://github.com/abhishekpsalimath-hue/Aahana.ai/actions/runs/52705454515) completed SUCCESS on exact head `c00297d0643558a9cf9efd7c91c07492eb15d306`. |
+| Preview evidence | Vercel deployment `dpl_93L9JZbXKEqAR1D93W9C1yVFUipw` is READY; Git metadata SHA exactly matches `c00297d0643558a9cf9efd7c91c07492eb15d306`. Preview URL: https://aahana-kjtj8d5cm-abhishekpsalimath-8291s-projects.vercel.app. |
+| Browser/device evidence | Authenticated desktop and Android acceptance not supplied. |
+| Production status | Not released; PR #897 remains draft/open/unmerged. |
+| Blocker / next action | Obtain independent review and authenticated desktop/Android acceptance. Preserve the test-only scope; no provider activation, runtime routing changes or production promotion. |
