@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { canAnimateBiiRenderer, handleBiiRendererContextLoss } from "./bii-renderer-lifecycle.mjs";
+import { canAnimateBiiRenderer, failBiiRenderer, handleBiiRendererContextLoss } from "./bii-renderer-lifecycle.mjs";
 import { createBiiRendererCleanup } from "./bii-renderer-cleanup.mjs";
 import { readFileSync } from "node:fs";
 
@@ -217,4 +217,39 @@ test("Bii unmount during an active animation frame cancels RAF and clears the dr
   assert.equal(canAnimateBiiRenderer({ disposed: true }), false);
   assert.equal(canAnimateBiiRenderer({ contextLost: true }), false);
   assert.equal(canAnimateBiiRenderer({}), true);
+});
+
+
+test("renderer failure isolates every cleanup step and still activates the SVG fallback", () => {
+  const calls = [];
+  const drawRef = {
+    set current(value) {
+      calls.push(value === null ? "clear" : "set");
+      if (value === null) throw new Error("draw reference cleanup failed");
+    },
+  };
+
+  assert.doesNotThrow(() => failBiiRenderer({
+    stopLoop: () => { calls.push("stop"); throw new Error("RAF cancellation failed"); },
+    drawRef,
+    disposeResources: () => { calls.push("dispose"); throw new Error("GPU disposal failed"); },
+    markFailed: () => calls.push("fallback"),
+  }));
+
+  assert.deepEqual(calls, ["stop", "clear", "dispose", "fallback"]);
+});
+
+test("renderer failure notification errors cannot escape or undo completed cleanup", () => {
+  const calls = [];
+  const drawRef = { current: () => {} };
+
+  assert.doesNotThrow(() => failBiiRenderer({
+    stopLoop: () => calls.push("stop"),
+    drawRef,
+    disposeResources: () => calls.push("dispose"),
+    markFailed: () => { calls.push("fallback"); throw new Error("state notification failed"); },
+  }));
+
+  assert.deepEqual(calls, ["stop", "dispose", "fallback"]);
+  assert.equal(drawRef.current, null);
 });
