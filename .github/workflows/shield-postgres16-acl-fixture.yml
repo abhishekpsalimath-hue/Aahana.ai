@@ -7,6 +7,7 @@ on:
     paths:
       - "supabase/audits/shield_acl_readonly_audit.sql"
       - "tests/shield/postgres16-acl-fixture.sql"
+      - "tests/shield/postgres16-acl-fixture-assertions.sql"
       - ".github/workflows/shield-postgres16-acl-fixture.yml"
   push:
     branches:
@@ -14,6 +15,7 @@ on:
     paths:
       - "supabase/audits/shield_acl_readonly_audit.sql"
       - "tests/shield/postgres16-acl-fixture.sql"
+      - "tests/shield/postgres16-acl-fixture-assertions.sql"
       - ".github/workflows/shield-postgres16-acl-fixture.yml"
 
 permissions:
