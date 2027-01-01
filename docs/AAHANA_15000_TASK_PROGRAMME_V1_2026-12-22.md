@@ -2042,3 +2042,22 @@ No PR was merged or closed; no production promotion, deployment retry or quota b
 - These are assignment identities, not implementation/release totals. PRs, CI runs and deployments are not counted as assignments.
 - Historical 500/1,500 programmes remain preserved. ChatGPT's 15,000 engineering target remains distinct from Aahana's 150 tasks/day operating target.
 
+## Append-only Core Intelligence assignment — CI15-00017: preserve pending tool-call fragments across no-tool provider events
+
+| Field | Evidence |
+|---|---|
+| Stable ID | `CI15-00017` |
+| Programme/category | Core Intelligence / streamed tool-call lifecycle correctness |
+| Owner | Aahana engineering — Core Intelligence |
+| Priority | P1 correctness |
+| Source / requirement | Code inspection of `src/lib/chat/tool-call-stream-session.mjs` found that every successful adapter result overwrote the session's pending-call count. The adapter deliberately returns `kind: "no_tool_calls"` and `pending: 0` for an empty-choice or content-only provider event. If such an event follows an earlier fragmented tool-call event, the session incorrectly forgets the pending count; a later clean `tool_calls` terminal then fails with `missing_tool_calls` and discards a valid accumulated call. This is distinct from multi-choice rejection in CI15-00016. |
+| Measurable acceptance criteria | (1) After a valid fragmented tool-call event, a subsequent `choices: []` event leaves the session open and preserves the previous pending count. (2) A subsequent fragment and clean `tool_calls` terminal still expose exactly the complete assembled call. (3) A no-tool event before any tool-call fragment keeps pending at zero. (4) Existing cancellation, failure, malformed-event, ordinary-completion and event-limit paths still clear pending state. (5) Regression test verifies the exact call ID, name and parsed arguments after an empty-choice event. (6) Exact-head Core workflow and production build pass. (7) Fresh preview deployment SHA matches the tested head. (8) Independent review and authenticated desktop/Android acceptance remain separate release gates. (9) No tool execution, provider call or dispatcher activation is introduced. |
+| Dependencies | Existing decoded-event adapter and bounded accumulator in PRs #875 and #876 |
+| Conflict key | `src/lib/chat/tool-call-stream-session.mjs + src/lib/chat/tool-call-stream-session.test.mjs` |
+| Status | Implemented; exact-head CI pending; preview queued; independent review and authenticated device acceptance pending |
+| Branch / PR / commit | `feat/core-tool-call-stream-session-20261225` / [PR #876](https://github.com/abhishekpsalimath-hue/Aahana.ai/pull/876) / current head `cdeda85dd6847946a161f4b1fcdccc136fb15634` |
+| Exact-head CI/build | No Actions workflow run has yet been returned for `cdeda85dd6847946a161f4b1fcdccc136fb15634`; do not reuse historical #876 workflow results. |
+| Preview evidence | Vercel deployment `dpl_DupGvB4ykCeYLDabg27Cax9BTNqR` was found for the exact head and is currently QUEUED. Preview URL: https://aahana-9klmihb18-abhishekpsalimath-8291s-projects.vercel.app. |
+| Browser/device evidence | Authenticated desktop and Android acceptance not supplied. |
+| Production status | Not released; PR #876 remains draft/open/unmerged. |
+| Blocker / next action | Wait for exact-head CI and the existing queued preview to finish; verify the deployment Git SHA; then reconcile the stacked #876 branch with the current #875 base before integrated lifecycle acceptance. |
