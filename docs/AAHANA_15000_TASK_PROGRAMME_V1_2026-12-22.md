@@ -2101,3 +2101,20 @@ No PR was merged or closed; no production promotion, deployment retry or quota b
 - #876 remains draft/open and has zero submitted reviews. #875 has one author COMMENTED review and no independent approval. #840 and #907 have zero submitted reviews. Independent review and authenticated desktop/Android acceptance remain outstanding.
 - No runtime code, Student, Shield, or Experience source paths were changed by this recount. No Flow external execution or production promotion occurred.
 - ChatGPT's 15,000-assignment engineering target remains separate from Aahana's 150 tasks/day operating target.
+
+
+## Append-only Student Mode controller audit — 2 January 2027
+
+- Re-fetched the canonical ledger from `programme/15000-task-successor-v1-20261222` immediately before this audit; pre-update blob SHA: `862f0481f86beb8792de42c960cc3db54bd44890`.
+- Recounted only explicit Stable ID table rows: **34** rows, **34** unique IDs, **0** duplicate IDs. This is the canonical programme total; no PR, workflow, preview, narrative ID mention or reserved range was counted.
+- Category split from the explicit assignment rows: Student Mode **3**, Core Intelligence **11**, Aahana Flow **4**, Aahana Shield **9**, Experience & Visual Engineering **7** (P1 vs other Experience must be read from the individual task category fields, not inferred from the EV namespace). Remaining uninstantiated: **14966**.
+
+### Student Mode exact-head audit
+- PR #735 current head: `ba9d1fdc35a15eb106f1e055a3137f3721f2907e`; exact-head `pull_request` workflow lookup returned **no runs**. The separate commit `4f82e869abba2ee7d44cf5dc3c25b717a70cc810` is not the current PR head and does not satisfy this gate.
+- PR #807 current head: `9637c51599cdf776a3191339cad6b5695688f784`; exact-head workflow `51267587865` completed SUCCESS.
+- PR #843 current head: `69f932d8af94b6985c397da5c48351ff44c5e078`; six exact-head workflows `51593478444`, `51593478417`, `51593478428`, `51593041878`, `51593041911`, and `51593042066` completed SUCCESS. No fresh exact-SHA READY preview is evidenced in this audit; older-SHA previews are not reusable.
+- PR #849 current head: `ef3ecfedca2c5b7ebbace70dfb5de9661c24b635`; three exact-head workflows `51592370597`, `51592370794`, and `51592370753` completed SUCCESS. It remains overlapping/duplicate Lingua scope against #843 and is not a fourth Student assignment.
+- Submitted independent review counts: **0** across #735/#807/#843/#849. Inline review-thread counts: **0** across the same PRs. All remain open, draft and unmerged.
+- Student Mode evidence totals: **3 grounded assignments; 3 represented by open draft PRs; 2 exact-head CI/build passed (#807, #843); 1 missing (#735); 0 exact-head READY previews; 0 independent reviews; 0 inline threads; 0 authenticated desktop acceptances; 0 Android acceptances; 0 production-live**.
+- No protected Student Mode layout, navigation, learning structure, prompts, routes or data boundaries were changed. No merge, deployment retry, quota bypass or production promotion occurred.
+- The 15,000 target remains ChatGPT's engineering execution programme, not Aahana's autonomous task queue. Aahana's separate operating target remains **150 tasks/day**.
