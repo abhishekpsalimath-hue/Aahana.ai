@@ -50,6 +50,13 @@ export function pushToolCallPayload(accumulator, payload) {
     if (choices.length === 0) {
       return Object.freeze({ ok: true, kind: "no_tool_calls", pending: 0 });
     }
+    // This adapter supports one completion choice only. Reject the entire
+    // event rather than silently ignoring additional choices and returning
+    // an incomplete tool-call set as if it were valid.
+    if (choices.length !== 1) {
+      return Object.freeze({ ok: false, code: "unexpected_choice_count", pending: 0 });
+    }
+
     const firstChoice = arrayItem(choices, 0);
     if (!firstChoice.ok || !isPlainRecord(firstChoice.value)) {
       return Object.freeze({ ok: false, code: "malformed_provider_event", pending: 0 });
