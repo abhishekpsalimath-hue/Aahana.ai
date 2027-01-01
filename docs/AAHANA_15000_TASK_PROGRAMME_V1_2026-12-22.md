@@ -1980,3 +1980,25 @@ No PR was merged or closed; no production promotion, deployment retry or quota b
 - Current Student Mode review audit: zero submitted independent review records and zero inline review threads across #735, #807, #843 and #849. All four remain open, draft and unmerged. No exact-current-head READY preview is evidenced for canonical Student assignments.
 - Student Mode stage totals remain: **3 grounded unique assignments; 3 represented by open draft PRs; 2 exact-current-head CI/build passed (#807, #843); 1 exact-current-head CI missing (#735); 0 exact-current-head READY previews; 0 independent reviews; 0 inline review threads; 0 authenticated desktop acceptances; 0 Android acceptances; 0 production-live**.
 - No Student Mode protected layout/navigation/learning structure/prompt/route/data boundary was changed. No merge, deployment retry or quota bypass, production promotion, production mutation, provider spend, credential change or autonomous task-queue activation occurred. The 15,000 engineering programme remains ChatGPT's engineering execution target and is not an Aahana autonomous-agent queue; Aahana's separate operating target remains 150 tasks/day.
+
+
+## Append-only Flow assignment — FL15-00004: searchable workflow starter catalogue
+
+| Field | Evidence |
+|---|---|
+| Stable ID | `FL15-00004` |
+| Programme/category | Aahana Flow / beginner-friendly searchable workflow starters |
+| Owner | Aahana engineering — Core Intelligence + Flow workstream |
+| Priority | P1 usability and discoverability |
+| Source / requirement | Open issue [#425](https://github.com/abhishekpsalimath-hue/Aahana.ai/issues/425) explicitly requires starter search. The current Flow workspace catalogue had no local search control, leaving users to scan the starter list manually. The exact implementation is in [PR #840](https://github.com/abhishekpsalimath-hue/Aahana.ai/pull/840). |
+| Acceptance criteria | (1) Search matches starter name, category and descriptive detail. (2) Matching is case-insensitive and trims surrounding query whitespace. (3) Empty/non-string query returns all starters in original order. (4) Search never mutates the source catalogue. (5) Null/malformed catalogue entries fail closed without throwing. (6) No search action saves, requests approval, schedules or executes a workflow. (7) Exact-head CI and production build pass. (8) Fresh exact-head READY preview, independent review and authenticated desktop/Android acceptance are separately recorded before release. (9) Flow remains dry-run/review-request-only. |
+| Dependencies | Existing Flow starter catalogue and workspace; no connector or scheduler activation |
+| Conflict key | `src/lib/flow/workflow-template-search.mjs + src/lib/flow/workflow-template-search.test.mjs` |
+| Status | Implemented; exact-head CI passed; fresh preview, independent review and authenticated desktop/Android acceptance not verified in this checkpoint |
+| Branch / PR / commit | `fix/flow-review-request-only-ui-main-sync-20261224` / [PR #840](https://github.com/abhishekpsalimath-hue/Aahana.ai/pull/840) / exact head `c7aae21d847ecccb2dc2551afbcd706e0e0969e7` |
+| CI/build evidence | Exact-head Flow and Shield quality gate workflow [53035757159](https://github.com/abhishekpsalimath-hue/Aahana.ai/actions/runs/53035757159) completed SUCCESS for `c7aae21d847ecccb2dc2551afbcd706e0e0969e7`. |
+| Preview evidence | Not independently re-verified for this checkpoint; do not reuse an earlier preview without matching deployment SHA. |
+| Browser/device evidence | Authenticated desktop and Android/mobile acceptance not supplied. |
+| Production status | Not released; PR remains draft/open/unmerged. No production data or persisted-row mutation was performed. |
+| Blocker / next action | Obtain fresh exact-SHA preview, independent review and authenticated desktop/Android acceptance. Keep execution disabled and do not infer production readiness from CI. |
+
