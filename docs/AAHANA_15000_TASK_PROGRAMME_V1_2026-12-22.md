@@ -2160,3 +2160,23 @@ No PR was merged or closed; no production promotion, deployment retry or quota b
 | Browser/device evidence | Authenticated desktop and Android acceptance not supplied. |
 | Production status | Not released; no merge or production promotion. |
 | Blocker / next action | Obtain independent review and authenticated desktop/Android acceptance. Preserve dry-run-only behaviour; no external execution, merge or production promotion. |
+
+
+## Append-only Aahana Flow assignment — FL15-00006: workflow-intent normalization and ambiguity regression contract
+
+| Field | Evidence |
+|---|---|
+| Stable ID | `FL15-00006` |
+| Programme/category | Aahana Flow / local workflow-intent planner correctness |
+| Owner | Aahana engineering — Flow |
+| Priority | P1 usability and fail-closed planner reliability |
+| Source / requirement | Existing `suggestWorkflowTemplate` helper must normalize equivalent user phrasing while preserving whole-phrase boundaries and refusing ambiguous multi-intent suggestions. The isolated test gap is grounded in [PR #893](https://github.com/abhishekpsalimath-hue/Aahana.ai/pull/893); the concrete hyphenated follow-up mismatch and fix are grounded in [PR #894](https://github.com/abhishekpsalimath-hue/Aahana.ai/pull/894). This is separate from starter-catalogue search (FL15-00004) and persisted workflow identity (FL15-00005). |
+| Measurable acceptance criteria | (1) Empty, whitespace, null, undefined, numeric and object requests return no suggestion. (2) NFKC/full-width and punctuation normalization preserve valid intent matches. (3) Whole-phrase matching does not produce substring false positives. (4) Multiple equally supported intents fail closed to manual choice. (5) Hyphenated, spaced and uppercase follow-up phrases resolve consistently to the enquiries starter. (6) Non-matching hyphenated compounds remain unmatched. (7) Focused planner tests and full Flow quality gate pass on exact head. (8) No workflow is saved, approved, scheduled or executed by the planner. (9) Preview, independent review and authenticated desktop/Android acceptance remain separate release gates. |
+| Dependencies | Existing local workflow planner and starter definitions; no dependency on Core, Student, Shield or Experience paths. |
+| Conflict key | `src/lib/flow/workflow-planner.mjs + src/lib/flow/workflow-planner.test.mjs` |
+| Status | Implemented in draft PRs #893/#894; exact-head Flow quality workflows SUCCESS on both heads. No matching READY preview or independent review is claimed. |
+| Branch / PR / commit | Test coverage: `test/flow-workflow-planner-regressions-20261229` / [PR #893](https://github.com/abhishekpsalimath-hue/Aahana.ai/pull/893) / `fd8bbc6789fa9f9e0a82aefa12ff7c9b6ee0c1f9`. Hyphen normalization: `fix/flow-hyphenated-intent-20261229` / [PR #894](https://github.com/abhishekpsalimath-hue/Aahana.ai/pull/894) / `6c2e711d3c75acc15f06f623f3792fd7143a2812`. |
+| Exact-head CI/build | PR #893 workflow [52361112421](https://github.com/abhishekpsalimath-hue/Aahana.ai/actions/runs/52361112421) completed SUCCESS on `fd8bbc6789fa9f9e0a82aefa12ff7c9b6ee0c1f9`. PR #894 workflow [52392027656](https://github.com/abhishekpsalimath-hue/Aahana.ai/actions/runs/52392027656) completed SUCCESS on `6c2e711d3c75acc15f06f623f3792fd7143a2812`. |
+| Preview / device evidence | No fresh exact-head READY preview established in this run; authenticated desktop and Android acceptance not supplied. |
+| Production status | Not released; both PRs remain draft/open/unmerged. |
+| Blocker / next action | Review whether #894's stacked test suite fully subsumes #893 before merging either; obtain independent review and a fresh matching preview, then authenticated desktop/Android acceptance. Preserve review-only/dry-run boundaries. |
