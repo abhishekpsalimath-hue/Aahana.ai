@@ -36,18 +36,14 @@ jobs:
           --health-retries 20
     steps:
       - uses: actions/checkout@v4
-      - name: Install PostgreSQL client
+      - name: Execute read-only ACL audit against isolated PostgreSQL 16 fixture
         run: |
-          sudo apt-get update
-          sudo apt-get install -y postgresql-client-16
-      - name: Execute read-only ACL audit against isolated fixture
-        env:
-          PGPASSWORD: postgres
-        run: |
+          container_id="$(docker ps --filter ancestor=postgres:16 --format '{{.ID}}' | head -n 1)"
+          test -n "$container_id"
           {
             cat tests/shield/postgres16-acl-fixture.sql
             printf '\nCREATE TEMP TABLE audit_results AS\n'
             cat supabase/audits/shield_acl_readonly_audit.sql
             printf '\n'
             cat tests/shield/postgres16-acl-fixture-assertions.sql
-          } | psql -h localhost -U postgres -v ON_ERROR_STOP=1 -X
+          } | docker exec -i "$container_id" psql -U postgres -v ON_ERROR_STOP=1 -X
