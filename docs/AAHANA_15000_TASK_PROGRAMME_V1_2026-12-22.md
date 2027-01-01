@@ -2139,3 +2139,24 @@ No PR was merged or closed; no production promotion, deployment retry or quota b
 | Browser/device evidence | Authenticated desktop and Android acceptance not supplied. |
 | Production status | Not released; PR #897 remains draft/open/unmerged. |
 | Blocker / next action | Obtain independent review and authenticated desktop/Android acceptance. Preserve the test-only scope; no provider activation, runtime routing changes or production promotion. |
+
+
+## Append-only Aahana Flow assignment — FL15-00005: persisted workflow identity before dry-run planning
+
+| Field | Evidence |
+|---|---|
+| Stable ID | `FL15-00005` |
+| Programme/category | Aahana Flow / persisted workflow integrity and dry-run eligibility |
+| Owner | Aahana engineering — Flow |
+| Priority | P1 integrity; prevent stale or mismatched persisted identity from entering a dry-run plan |
+| Source / requirement | [PR #886](https://github.com/abhishekpsalimath-hue/Aahana.ai/pull/886) identifies a distinct gap: the dry-run endpoint independently reloads a persisted row and did not verify that definition `id`/`name` match persisted `workflow_key`/`name`. The read-path validation in PR #873 does not protect this separate endpoint because the dry-run handler reloads the row independently. |
+| Measurable acceptance criteria | (1) Valid row/definition identity produces the existing deterministic, side-effect-free dry-run plan. (2) Definition ID or name mismatch returns a fail-closed conflict before any run record is inserted. (3) Malformed revisions, unknown keys, inherited/accessor-backed values are rejected without invoking getters. (4) Invalid workflow steps with consistent row identity retain the existing blocked-plan behaviour. (5) Focused Flow tests and production build pass on the exact current PR head. (6) Flow remains dry-run/review-request-only; no external workflow execution is added. (7) Exact-head CI and preview evidence are recorded separately; independent review and authenticated desktop/Android acceptance remain release gates. |
+| Dependencies | Existing canonical workflow validator and persisted workflow read validation in FL15-00003 / PR #873; no dependency on Core or other automation-owned paths. |
+| Conflict key | `src/app/api/flow/runs/route.js + src/lib/flow/workflow-run-eligibility.mjs + src/lib/flow/workflow-run-eligibility.test.mjs + src/lib/flow/server-validation.test.mjs` |
+| Status | Existing implementation and regression tests are present in draft/open PR #886. Current exact PR head SHA and exact-head workflow outcome are not yet independently retrieved in this checkpoint; do not mark verified or complete. |
+| Branch / PR / commit | PR #886; exact branch/head commit pending current-head retrieval. |
+| Exact-head CI/build | Pending exact current-head lookup; no historical or adjacent PR workflow is substituted. |
+| Preview evidence | Pending exact-SHA deployment lookup; no other Flow preview is substituted. |
+| Browser/device evidence | Authenticated desktop and Android acceptance not supplied. |
+| Production status | Not released; no merge or production promotion. |
+| Blocker / next action | Retrieve the exact current #886 head SHA and its workflow; if successful, verify matching preview or record quota blocker. Obtain independent review and authenticated desktop/Android acceptance. Preserve dry-run-only behaviour. |
