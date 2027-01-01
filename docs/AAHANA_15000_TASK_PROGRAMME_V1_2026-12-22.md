@@ -2086,3 +2086,18 @@ No PR was merged or closed; no production promotion, deployment retry or quota b
 - The #876 branch's adapter source and regression test contain the multi-choice rejection (`unexpected_choice_count`) and empty-accumulator regression. The branch therefore carries the correction at source level, but ancestry remains divergent and is not represented as reconciled/merged.
 - No branch force-update, merge, PR closure, or new assignment was performed. Independent PR #876 reviews remain zero.
 - Next action: reconcile ancestry through a reviewable, non-force integration path; rerun exact-head CI and verify a fresh matching preview after any new commit. Preserve the existing no-provider/no-external-execution boundary.
+
+
+## Append-only Core + Flow controller recount correction — 2 January 2027
+
+- Re-fetched this canonical file from `programme/15000-task-successor-v1-20261222`; pre-update blob SHA: `16f55dad81afae058f167855a4a5c157f2466dbc`.
+- Recount method: count only table fields matching `| Stable ID | ` followed by one ID. Do not count namespace boundary examples, IDs repeated in narrative, or the fixed allocation ranges.
+- Verified Stable ID field rows: **34**; unique IDs: **34**; duplicate IDs: **0**.
+- Category counts: Student Mode **3**, Core Intelligence **11**, Aahana Flow **4**, Aahana Shield **9**, P1 UI & Universe Design **4**, other Experience & Visual Engineering **3**.
+- Correct grounded assignment total: **34 / 15,000**; not instantiated: **14,966**.
+- This supersedes the earlier 2 January checkpoint sentence claiming 37 records. That number accidentally included repeated ID mentions and namespace endpoints; it is not a valid assignment count.
+- Current exact PR heads fetched: #876 `cf995d6477d48e4011ae08e4b8860b93a839cea4`; #875 `223ed93fcd4d43e14995d9cf43a56ffc4c304db2`; #840 `c7aae21d847ecccb2dc2551afbcd706e0e0969e7`; #907 `99fd71b646182d42f785cf4a54c0310bd955f085`.
+- Exact-head workflow lookups: #876 workflow 53175321319 SUCCESS; #875 workflow 53127335888 SUCCESS; #840 workflow 53035757159 SUCCESS; #907 workflow 52975498557 SUCCESS. Workflow outcomes are evidence, not assignment records.
+- #876 remains draft/open and has zero submitted reviews. #875 has one author COMMENTED review and no independent approval. #840 and #907 have zero submitted reviews. Independent review and authenticated desktop/Android acceptance remain outstanding.
+- No runtime code, Student, Shield, or Experience source paths were changed by this recount. No Flow external execution or production promotion occurred.
+- ChatGPT's 15,000-assignment engineering target remains separate from Aahana's 150 tasks/day operating target.
