@@ -167,3 +167,52 @@ test("reports message deserialization errors and terminates the worker", () => {
   assert.deepEqual(errors, ["The Universe star catalogue worker response was invalid."]);
   assert.equal(worker.terminated, true);
 });
+
+
+test("termination failure cannot suppress worker error notification", () => {
+  const worker = fakeWorker();
+  worker.terminate = () => { throw new Error("private termination failure"); };
+  const errors = [];
+  createUniverseStarCatalogWorker({
+    target: 2,
+    workerFactory: () => worker,
+    onComplete: () => {},
+    onError: (error) => errors.push(error.message),
+  });
+  assert.doesNotThrow(() => worker.onerror?.({ message: "worker failed" }));
+  assert.deepEqual(errors, ["The Universe star catalogue worker failed."]);
+});
+
+test("handler detachment failures cannot prevent worker termination", () => {
+  const worker = fakeWorker();
+  let terminated = false;
+  for (const key of ["onmessage", "onerror", "onmessageerror"]) {
+    Object.defineProperty(worker, key, {
+      configurable: true,
+      get: () => null,
+      set: () => { throw new Error("private handler detach failure"); },
+    });
+  }
+  worker.terminate = () => { terminated = true; };
+  const errors = [];
+  createUniverseStarCatalogWorker({
+    target: 2,
+    workerFactory: () => worker,
+    onComplete: () => {},
+    onError: (error) => errors.push(error.message),
+  });
+  assert.deepEqual(errors, ["The Universe star catalogue worker is unavailable."]);
+  assert.equal(terminated, true);
+});
+
+test("cancellation remains idempotent when worker termination throws", () => {
+  const worker = fakeWorker();
+  worker.terminate = () => { throw new Error("private termination failure"); };
+  const cancel = createUniverseStarCatalogWorker({
+    target: 2,
+    workerFactory: () => worker,
+    onComplete: () => {},
+  });
+  assert.doesNotThrow(cancel);
+  assert.doesNotThrow(cancel);
+});
