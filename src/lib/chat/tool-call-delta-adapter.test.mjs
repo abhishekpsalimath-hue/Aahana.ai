@@ -43,6 +43,21 @@ test("rejects malformed choices, choice records, and non-zero choice indices", (
   }).code, "unexpected_choice_index");
 });
 
+test("rejects multiple choices instead of silently dropping later tool calls", () => {
+  const accumulator = createToolCallAccumulator();
+  const result = pushToolCallPayload(accumulator, {
+    choices: [
+      { index: 0, delta: { content: "first choice" } },
+      { index: 1, delta: { tool_calls: [
+        { index: 0, id: "call_second", type: "function", function: { name: "second_tool", arguments: "{}" } },
+      ] } },
+    ],
+  });
+
+  assert.deepEqual(result, { ok: false, code: "unexpected_choice_count", pending: 0 });
+  assert.deepEqual(accumulator.finish(), { ok: true, calls: [] });
+});
+
 test("rejects accessor-backed provider event fields without invoking getters", () => {
   let invoked = false;
   const payload = {};
