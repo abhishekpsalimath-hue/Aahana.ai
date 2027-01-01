@@ -19,18 +19,18 @@ export function shouldRenderBiiFrame(now, lastFrameAt, intervalMs = BII_RENDER_F
   return now - lastFrameAt >= intervalMs;
 }
 
-/** Stop a broken WebGL mount even when fallback-state notification itself fails. */
+/**
+ * Stop a broken WebGL mount and release GPU resources before activating the
+ * SVG fallback. Cleanup and fallback notification are isolated independently.
+ */
 export function failBiiRenderer({ markFailed = () => {}, stopLoop = () => {}, drawRef, disposeResources = () => {} } = {}) {
-  try { markFailed(); } catch { /* UI notification must not block GPU cleanup. */ }
-  try { stopLoop(); } catch { /* Continue releasing independent resources. */ }
+  try { stopLoop(); } catch { /* Continue teardown even if RAF cancellation fails. */ }
   try { if (drawRef) drawRef.current = null; } catch { /* Continue to GPU cleanup. */ }
-  try { disposeResources(); } catch { /* A failed GPU cleanup must not block the static fallback. */ }
+  try { disposeResources(); } catch { /* A failed GPU cleanup must not block fallback. */ }
+  try { markFailed(); } catch { /* UI notification must not escape renderer failure handling. */ }
 }
 
-/**
- * Context loss can make individual WebGL teardown operations throw. Keep each
- * step isolated so a failed cleanup cannot prevent the SVG fallback mounting.
- */
+/** Context-loss cleanup remains best-effort and never lets UI notification escape the event boundary. */
 export function handleBiiRendererContextLoss({
   stopLoop = () => {},
   clearDraw = () => {},
