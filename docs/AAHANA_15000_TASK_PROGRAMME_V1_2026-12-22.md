@@ -2002,3 +2002,43 @@ No PR was merged or closed; no production promotion, deployment retry or quota b
 | Production status | Not released; PR remains draft/open/unmerged. No production data or persisted-row mutation was performed. |
 | Blocker / next action | Obtain fresh exact-SHA preview, independent review and authenticated desktop/Android acceptance. Keep execution disabled and do not infer production readiness from CI. |
 
+
+
+## Append-only Core Intelligence assignment — CI15-00016: reject multi-choice provider events before tool-call accumulation
+
+| Field | Evidence |
+|---|---|
+| Stable ID | `CI15-00016` |
+| Programme/category | Core Intelligence / streamed provider-event integrity and complete tool-call reconstruction |
+| Owner | Aahana engineering — Core Intelligence |
+| Priority | P1 correctness and fail-closed stream handling |
+| Source / requirement | Review finding on [PR #875](https://github.com/abhishekpsalimath-hue/Aahana.ai/pull/875), review comment 5074342130: the decoded-event adapter read only `choices[0]` and could silently ignore later choices containing additional tool calls, yielding an incomplete call set. The same correction was separately proposed in overlapping [PR #889](https://github.com/abhishekpsalimath-hue/Aahana.ai/pull/889); repository patch comparison confirms both touch the same adapter and test files. Count this observable defect once only. |
+| Measurable acceptance criteria | (1) For a non-empty choices array, reject any cardinality other than exactly one before forwarding any delta to the accumulator. (2) Return stable code `unexpected_choice_count` and `pending: 0`. (3) A regression fixture with choice 0 and choice 1 carrying tool calls is rejected with an empty accumulator. (4) Preserve empty-choice no-tool-call handling. (5) Preserve single-choice text and fragmented tool-call handling. (6) Exact-head locked-dependency CI and production build pass. (7) Fresh Vercel preview metadata SHA matches the tested head. (8) Independent review and authenticated desktop/Android acceptance remain separate release gates. (9) No provider execution, dispatcher integration, external action or production promotion occurs in this assignment. |
+| Dependencies | Existing bounded tool-call accumulator and decoded-event adapter in PRs #874/#875 |
+| Conflict key | `src/lib/chat/tool-call-delta-adapter.mjs + src/lib/chat/tool-call-delta-adapter.test.mjs` |
+| Status | Implemented; exact-head CI passed; exact-SHA preview READY; independent review and authenticated device acceptance pending |
+| Branch / PR / commit | `feat/core-tool-call-delta-adapter-20261225` / [PR #875](https://github.com/abhishekpsalimath-hue/Aahana.ai/pull/875) / exact head `223ed93fcd4d43e14995d9cf43a56ffc4c304db2` |
+| Exact-head CI/build | GitHub Actions workflow [53127335888](https://github.com/abhishekpsalimath-hue/Aahana.ai/actions/runs/53127335888), “Core tool-call stream checks”, completed SUCCESS on the exact head. |
+| Preview evidence | Vercel deployment `dpl_31us53ukSBcjcPrFFJHHqAvrtHMt` is READY; deployment Git metadata SHA exactly matches `223ed93fcd4d43e14995d9cf43a56ffc4c304db2`. Preview: https://aahana-lz8v1zhz4-abhishekpsalimath-8291s-projects.vercel.app |
+| Review evidence | The focused review thread on #875 is resolved by the author after the correction. No independent approval is evidenced. PR #889 is a duplicate implementation of the same two-file correction and is not a second assignment. |
+| Browser/device evidence | Authenticated desktop and Android acceptance not supplied. |
+| Production status | Not released; PR #875 remains draft/open/unmerged. |
+| Blocker / next action | Obtain independent review and authenticated desktop/Android acceptance. Reconcile downstream stream-session branch #876 with the corrected #875 base before integrated lifecycle claims; do not merge duplicate #889. |
+
+## Append-only Flow preview verification — FL15-00004
+
+- Current assignment remains FL15-00004; no additional Stable ID is created.
+- PR #840 exact head: `c7aae21d847ecccb2dc2551afbcd706e0e0969e7`.
+- Exact-head Flow and Shield quality gate workflow [53035757159](https://github.com/abhishekpsalimath-hue/Aahana.ai/actions/runs/53035757159) completed SUCCESS.
+- Fresh Vercel deployment lookup by exact SHA returned READY deployment `dpl_6wQZskXuJGJgzHSqpz4w664gtJ8x`, with Git metadata SHA matching the PR head. Preview: https://aahana-bsxgm3riv-abhishekpsalimath-8291s-projects.vercel.app.
+- Independent review and authenticated desktop/Android acceptance remain outstanding; PR #840 remains draft/open/unmerged. No Flow external execution or production promotion occurred.
+
+### Canonical recount after FL15-00004 and CI15-00016
+
+- Source branch: `programme/15000-task-successor-v1-20261222`.
+- Explicit Stable ID rows: **33**; unique IDs: **33**; duplicates: **0**.
+- Category totals: Student Mode **3**, Core Intelligence **10**, Aahana Flow **4**, Aahana Shield **9**, P1 UI & Universe Design **4**, other Experience & Visual Engineering **3**.
+- Grounded unique assignments: **33 / 15,000**; remaining uninstantiated: **14,967**.
+- These are assignment identities, not implementation/release totals. PRs, CI runs and deployments are not counted as assignments.
+- Historical 500/1,500 programmes remain preserved. ChatGPT's 15,000 engineering target remains distinct from Aahana's 150 tasks/day operating target.
+
