@@ -22,12 +22,16 @@ export function createUniverseStarCatalogWorker({
   let worker;
   let disposed = false;
   const cleanup = () => {
-    if (!worker) return;
-    worker.onmessage = null;
-    worker.onerror = null;
-    worker.onmessageerror = null;
-    worker.terminate();
+    const activeWorker = worker;
     worker = null;
+    if (!activeWorker) return;
+
+    // Each detach/termination step is best-effort. A partially broken Worker
+    // implementation must not suppress the caller's recovery notification.
+    try { activeWorker.onmessage = null; } catch { /* Continue teardown. */ }
+    try { activeWorker.onerror = null; } catch { /* Continue teardown. */ }
+    try { activeWorker.onmessageerror = null; } catch { /* Continue teardown. */ }
+    try { activeWorker.terminate(); } catch { /* The worker may already be unavailable. */ }
   };
 
   try {
