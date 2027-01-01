@@ -4,6 +4,8 @@ CREATE ROLE authenticated;
 CREATE ROLE service_role;
 CREATE ROLE fixture_owner;
 
+GRANT CREATE ON SCHEMA public TO fixture_owner;
+
 ALTER DEFAULT PRIVILEGES FOR ROLE fixture_owner IN SCHEMA public
   GRANT SELECT ON TABLES TO anon WITH GRANT OPTION;
 
