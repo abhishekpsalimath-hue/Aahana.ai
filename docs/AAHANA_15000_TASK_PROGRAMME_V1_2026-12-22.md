@@ -2077,3 +2077,12 @@ No PR was merged or closed; no production promotion, deployment retry or quota b
 - PR #876 independent reviews: **0**; authenticated desktop and Android acceptance: **not supplied**. These remain release blockers. PRs remain open; no merge or production promotion occurred.
 - No new assignment ID was created in this checkpoint. Existing Stable IDs only; PR count and CI runs are not assignments.
 - The 15,000 target remains ChatGPT's engineering execution programme; Aahana's autonomous operating target remains 150 tasks/day and is not part of its task queue.
+
+
+## Append-only Core branch reconciliation evidence — 2 January 2027
+
+- Compared adapter PR #875 exact head `223ed93fcd4d43e14995d9cf43a56ffc4c304db2` against lifecycle PR #876 exact deployed head `cf995d6477d48e4011ae08e4b8860b93a839cea4` using GitHub compare.
+- Result: **diverged**, #876 is **14 commits ahead** and **7 commits behind** #875; merge base remains `d68b07a978d9dc6db17c8bb2c762210a594819f5`.
+- The #876 branch's adapter source and regression test contain the multi-choice rejection (`unexpected_choice_count`) and empty-accumulator regression. The branch therefore carries the correction at source level, but ancestry remains divergent and is not represented as reconciled/merged.
+- No branch force-update, merge, PR closure, or new assignment was performed. Independent PR #876 reviews remain zero.
+- Next action: reconcile ancestry through a reviewable, non-force integration path; rerun exact-head CI and verify a fresh matching preview after any new commit. Preserve the existing no-provider/no-external-execution boundary.
