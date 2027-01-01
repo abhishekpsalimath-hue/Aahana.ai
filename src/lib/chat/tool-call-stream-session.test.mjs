@@ -138,3 +138,20 @@ test("every terminal path clears pending fragment state", () => {
     assert.notEqual(session.getState(), "open", terminal);
   }
 });
+
+test("empty-choice events preserve previously accumulated tool-call fragments", () => {
+  const session = createToolCallStreamSession();
+  assert.equal(session.push(firstFragment).pending, 1);
+  assert.deepEqual(session.push({ choices: [] }), {
+    state: "open",
+    code: "no_tool_calls",
+    pending: 1,
+    eventCount: 2,
+  });
+  assert.equal(session.push(secondFragment).pending, 1);
+  assert.deepEqual(session.finish("tool_calls"), {
+    state: "completed",
+    code: "tool_calls_ready",
+    calls: [{ index: 0, id: "call_one", name: "lookup", arguments: { city: "Bengaluru" } }],
+  });
+});
