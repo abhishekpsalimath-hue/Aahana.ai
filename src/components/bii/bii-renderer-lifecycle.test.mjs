@@ -4,6 +4,7 @@ import {
   BII_RENDER_FPS,
   BII_RENDER_FRAME_INTERVAL_MS,
   canAnimateBiiRenderer,
+  createBiiContextLossHandler,
   failBiiRenderer,
   handleBiiRendererContextLoss,
   shouldRenderBiiFrame,
@@ -145,4 +146,43 @@ test("context-loss cleanup clears draw access and activates fallback on normal t
     markFailed: () => calls.push("fallback"),
   });
   assert.deepEqual(calls, ["stop", "clear", "dispose", "fallback"]);
+});
+
+test("dispatched WebGL context-loss event is prevented and tears down exactly once", () => {
+  const calls = [];
+  let contextLost = false;
+  const handler = createBiiContextLossHandler({
+    isDisposed: () => false,
+    isContextLost: () => contextLost,
+    markContextLost: () => { contextLost = true; calls.push("lost"); },
+    stopLoop: () => calls.push("stop"),
+    clearDraw: () => calls.push("clear-draw"),
+    disposeResources: () => calls.push("dispose"),
+    markFailed: () => calls.push("fallback"),
+    cleanup: () => calls.push("cleanup"),
+  });
+  const event = { preventDefault: () => calls.push("prevent-default") };
+
+  assert.equal(handler(event), true);
+  assert.equal(handler(event), false);
+  assert.deepEqual(calls, [
+    "prevent-default", "lost", "stop", "clear-draw", "dispose", "fallback", "cleanup",
+    "prevent-default",
+  ]);
+  assert.equal(canAnimateBiiRenderer({ contextLost, visible: true, documentHidden: false }), false);
+});
+
+test("disposed Bii renderer prevents browser context restoration without repeating teardown", () => {
+  const calls = [];
+  const handler = createBiiContextLossHandler({
+    isDisposed: () => true,
+    stopLoop: () => calls.push("stop"),
+    clearDraw: () => calls.push("clear-draw"),
+    disposeResources: () => calls.push("dispose"),
+    markFailed: () => calls.push("fallback"),
+    cleanup: () => calls.push("cleanup"),
+  });
+
+  assert.equal(handler({ preventDefault: () => calls.push("prevent-default") }), false);
+  assert.deepEqual(calls, ["prevent-default"]);
 });
