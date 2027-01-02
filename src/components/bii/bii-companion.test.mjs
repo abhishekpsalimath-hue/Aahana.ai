@@ -156,14 +156,14 @@ test("all plush fur patches reuse one shared fibre geometry", () => {
   assert.equal(artwork.split("new THREE.SphereGeometry(0.012, 7, 5)").length - 1, 1);
 });;
 
-test("mounted WebGL context loss tears down observers and cannot restart on visibility changes", () => {
+test("context-loss handler is wired to release observers and cannot restart on visibility changes", () => {
   assert.ok(artwork.includes("let cleanupRenderer = null"));
   const lostHandlerStart = artwork.indexOf("const handleContextLost =");
   const resizeStart = artwork.indexOf("const resize =");
   assert.ok(lostHandlerStart >= 0 && resizeStart > lostHandlerStart);
   const lostHandler = artwork.slice(lostHandlerStart, resizeStart);
   assert.ok(lostHandler.includes("createBiiContextLossHandler"));
-  assert.ok(lostHandler.includes("cleanupRenderer?.();"));
+  assert.ok(lostHandler.includes("cleanup: () => cleanupRenderer?.(),"));
   assert.ok(artwork.includes("cleanupRenderer = createBiiRendererCleanup({"));
   assert.ok(artwork.includes("resizeObserver,"));
   assert.ok(artwork.includes("intersectionObserver,"));
