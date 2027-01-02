@@ -2344,3 +2344,23 @@ All four PRs remain open/draft/unmerged. No protected Student Mode layout, navig
 - Existing FL15-00002 test-strengthening commit `069d9e93d90062edecf83329f891f0f2725c80f4` on PR #907 now has exact-head Flow and Shield quality workflow [53299101508](https://github.com/abhishekpsalimath-hue/Aahana.ai/actions/runs/53299101508) **SUCCESS**. The job completed PostgreSQL 16 security regression, full test suite and production build. This is CI evidence for the existing FL15-00002 work, not a new assignment. PR #907 remains draft/open; independent review and authenticated desktop/Android acceptance remain outstanding.
 - Existing CI15-00016/00017 integration PR #915 exact head `dab6106b39f17c9ec0a60f21ab385d22c2a5f819` now has GitHub Actions workflow [53299198906](https://github.com/abhishekpsalimath-hue/Aahana.ai/actions/runs/53299198906) running. At this checkpoint, job `verify` is in progress; dependency installation and tests/build have not yet returned terminal outcomes. No CI pass is claimed. PR #915 remains draft/open/mergeable.
 - No assignment count change: **39 unique grounded assignments**. No production promotion, external Flow execution or protected-path changes.
+
+
+## Core/Flow exact-head terminal verification — 2 Jan 2027, 19:13 IST
+
+### Core stream integration — existing CI15-00016 / CI15-00017
+- Re-fetched PR #915. It remains open/draft/mergeable, base `feat/core-tool-call-delta-adapter-20261225`, exact head `dab6106b39f17c9ec0a60f21ab385d22c2a5f819`, three changed files.
+- Exact-head GitHub Actions pull_request workflow [53299198906](https://github.com/abhishekpsalimath-hue/Aahana.ai/actions/runs/53299198906) is now terminal **SUCCESS**. Its `verify` job completed successfully. This supersedes the prior 18:13 IST running checkpoint; it is not a new assignment.
+- Source inspection confirms the integration candidate retains the bounded event count, only exposes accumulated calls after a clean `tool_calls` terminal, and discards fragments on ordinary completion, cancellation, malformed event, event-limit failure and transport failure. Regression tests cover those paths and empty-choice heartbeat preservation.
+- No independent review submission or inline review thread is present on #915. Authenticated desktop/Android streaming acceptance and a matching preview remain outstanding. No provider/tool execution is wired by this isolated candidate.
+
+### Flow contract — existing FL15-00002
+- Re-fetched PR #907. It remains open/draft/mergeable at exact head `069d9e93d90062edecf83329f891f0f2725c80f4`, base `main`.
+- Exact-head GitHub Actions pull_request workflow [53299101508](https://github.com/abhishekpsalimath-hue/Aahana.ai/actions/runs/53299101508) is terminal **SUCCESS**. Its single job, PostgreSQL 16 security regression, full tests and production build, completed successfully.
+- No independent review submission or inline review thread is present on #907. Flow remains dry-run/review-only; provider consent/activation, scheduling and external actions remain disabled.
+
+### Assignment accounting and controls
+- This checkpoint adds no Stable ID and does not change the latest canonical reconciliation: **39 unique grounded assignments** (Student 3, Core 14, Flow 6, Shield 9, P1 Universe 4, other Experience 3); **14,961** allocations remain uninstantiated.
+- The 15,000 target remains ChatGPT's engineering execution target; Aahana's own operating target remains 150 tasks/day. No autonomous queue changes.
+- No Student, Shield or Experience-owned source paths changed. No paid provider calls/spend, production schema/RLS/Auth/grants/data/credential/billing changes, external Flow execution, production promotion or deployment quota bypass occurred.
+- Next: obtain independent review and authenticated streaming/Flow acceptance; verify a matching preview if quota permits. Keep both PRs draft and do not activate Flow.
