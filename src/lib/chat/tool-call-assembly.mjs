@@ -152,5 +152,10 @@ export function createToolCallAccumulator({
     return Object.freeze({ ok: true, calls: Object.freeze(calls) });
   }
 
-  return Object.freeze({ push, finish });
+  function discard() {
+    entries.clear();
+    closed = true;
+  }
+
+  return Object.freeze({ push, finish, discard });
 }
