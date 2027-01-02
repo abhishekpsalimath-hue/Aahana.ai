@@ -2308,3 +2308,33 @@ All four PRs remain open/draft/unmerged. No protected Student Mode layout, navig
 - Core: create a non-destructive integration candidate from the common ancestry, reconcile the 14/8 divergence, retain adapter/assembly/session suites, and run exact-head full tests/build. Independent review and authenticated desktop/Android streaming acceptance remain outstanding.
 - Flow: independent review and authenticated desktop/Android acceptance remain outstanding for #840/#907/#893/#894. Keep all execution and activation paths disabled.
 - No paid provider calls/spend, production migrations/schema/RLS/Auth/grants/data changes, credential/provider/billing changes, external side effects, production promotion or deployment quota bypass occurred.
+
+## Append-only Core/Flow engineering checkpoint — 2 Jan 2027, 18:13 IST
+
+### Canonical accounting
+- Live ledger fetched immediately before this append; prior blob SHA: `4871d9ea6c2ca50e961a58b9beff3b68a1180e3d`.
+- Explicit Stable ID table rows: **39**; unique IDs: **39**; duplicate IDs: **0**.
+- Category totals from the distinct explicit assignment rows remain Student **3**, Core **14**, Flow **6**, Shield **9**, P1 Universe **4**, other Experience **3**. Total **39 / 15,000**; **14,961** remain uninstantiated.
+- No new Stable ID is created in this checkpoint. Existing assignments CI15-00016/00017 and FL15-00002 are strengthened/reconciled; CI and Flow PRs and workflow runs are not additional assignments.
+
+### Core stream integration candidate — existing CI15-00016 / CI15-00017
+- Refreshed PR #875 and #876 heads: #875 `02c0e1ab2e7465d67a9ed9b03030a197c5d39ecf`; #876 `cf995d6477d48e4011ae08e4b8860b93a839cea4`.
+- Fresh comparison remains diverged: #876 is 14 commits ahead and 8 behind #875; merge base `d68b07a978d9dc6db17c8bb2c762210a594819f5`. #876 remains open/draft and GitHub reports not mergeable. No rebase, force-push or merge was attempted.
+- Created a non-destructive integration branch from the exact #875 head: `core/tool-call-stream-session-integration-20270102`.
+- Carried only the bounded session lifecycle and accumulator discard implementation from #876, plus its session regression suite. Preserved #875's multi-choice adapter implementation and strengthened test unchanged.
+- Integration PR [#915](https://github.com/abhishekpsalimath-hue/Aahana.ai/pull/915) targets the #875 adapter branch. Exact head: `dab6106b39f17c9ec0a60f21ab385d22c2a5f819`. Compared with the base branch: 4 commits ahead, 0 behind; exactly three changed files: `src/lib/chat/tool-call-assembly.mjs`, `src/lib/chat/tool-call-stream-session.mjs`, `src/lib/chat/tool-call-stream-session.test.mjs`.
+- PR #915 is open/draft/mergeable at the latest lookup. No exact-head Actions run has yet been returned for the integration SHA; do not claim CI success. Existing PR #875 workflow `53286358277` passed on #875's different exact head and is not evidence for #915.
+- No tool dispatcher, provider call, external execution or production change is introduced. Independent review and authenticated desktop/Android streaming acceptance remain required.
+
+### Flow — existing FL15-00002 regression strengthening
+- PR #907 branch `flow/integration-trigger-contract-mainline-20261231` received an additional test proving that validating a Proxy-wrapped scopes array never invokes ordinary `get` traps for length/index access.
+- Test asserts successful allowlisted scope snapshot, unchanged values and zero getter invocations.
+- Source conflict key remains the existing FL15-00002 key: `src/lib/flow/integration-contract.mjs + tests/flow-integration-contract.test.mjs`. This is a test-strengthening change within FL15-00002, not a new assignment.
+- Exact test commit: `069d9e93d90062edecf83329f891f0f2725c80f4`; PR #907 head matches. Exact-head Flow and Shield quality workflow `53299101508` was **IN_PROGRESS** at this checkpoint. No pass is claimed.
+- PR #907 is open/draft/mergeable at the latest lookup. External actions remain disabled and provider grants remain pending consent; no connector or trigger was activated.
+
+### Safety and next action
+- No Student, Shield or Experience-owned source paths were changed.
+- No provider spend, production schema/RLS/Auth/grants/data/credential changes, external side effects, production promotion or deployment quota bypass occurred.
+- Next: fetch exact-head result for #915 (if a workflow is dispatched; otherwise explicitly record missing CI path and add a scoped workflow trigger only if the change is proven necessary); fetch terminal result for #907 workflow `53299101508`; continue non-destructive stream lifecycle integration and independent review. Flow remains dry-run/review-only.
+- The 15,000 target remains ChatGPT's engineering execution target; Aahana's own operating target remains 150 tasks/day. No autonomous task queue change.
