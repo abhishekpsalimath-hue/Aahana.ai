@@ -19,23 +19,18 @@ export function shouldRenderBiiFrame(now, lastFrameAt, intervalMs = BII_RENDER_F
   return now - lastFrameAt >= intervalMs;
 }
 
-/** Stop a broken WebGL mount and release its GPU resources before using the SVG fallback. */
+/**
+ * Stop a broken WebGL mount and release GPU resources before activating the
+ * SVG fallback. Cleanup and fallback notification are isolated independently.
+ */
 export function failBiiRenderer({ markFailed = () => {}, stopLoop = () => {}, drawRef, disposeResources = () => {} } = {}) {
-  markFailed();
-  stopLoop();
-  if (drawRef) drawRef.current = null;
-  try {
-    disposeResources();
-  } catch {
-    // A failed GPU cleanup must not prevent the static fallback from rendering.
-  }
+  try { stopLoop(); } catch { /* Continue teardown even if RAF cancellation fails. */ }
+  try { if (drawRef) drawRef.current = null; } catch { /* Continue to GPU cleanup. */ }
+  try { disposeResources(); } catch { /* A failed GPU cleanup must not block fallback. */ }
+  try { markFailed(); } catch { /* UI notification must not escape renderer failure handling. */ }
 }
 
-
-/**
- * Context loss can make individual WebGL teardown operations throw. Keep each
- * step isolated so a failed cleanup cannot prevent the SVG fallback mounting.
- */
+/** Context-loss cleanup remains best-effort and never lets UI notification escape the event boundary. */
 export function handleBiiRendererContextLoss({
   stopLoop = () => {},
   clearDraw = () => {},
@@ -45,5 +40,5 @@ export function handleBiiRendererContextLoss({
   try { stopLoop(); } catch { /* Best-effort animation shutdown. */ }
   try { clearDraw(); } catch { /* Best-effort draw reference cleanup. */ }
   try { disposeResources(); } catch { /* Best-effort GPU teardown. */ }
-  finally { markFailed(); }
+  try { markFailed(); } catch { /* UI notification must not escape the context-loss handler. */ }
 }

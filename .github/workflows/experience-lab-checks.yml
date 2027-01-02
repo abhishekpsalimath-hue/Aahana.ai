@@ -16,6 +16,8 @@ on:
       - integration/creative-continuity-mainline
       - integration/universe-starfield-motion-reduced-motion-20261211
       - fix/core-knowledge-intelligence-mainline
+      - feat/bii-clean-mainline-integration-20261224
+      - fix/bii-fallback-callback-failure-isolation-20261231
     paths:
       - "src/app/experience-lab/**"
       - "src/app/universe-lab/**"
@@ -59,6 +61,7 @@ on:
       - release/assistance-creative-mainline
       - integration/creative-continuity-mainline
       - feat/bii-clean-mainline-integration-20261224
+      - fix/bii-fallback-callback-failure-isolation-20261231
     paths:
       - "src/app/experience-lab/**"
       - "src/app/api/build/**"
