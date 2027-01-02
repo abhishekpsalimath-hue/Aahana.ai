@@ -2180,3 +2180,30 @@ No PR was merged or closed; no production promotion, deployment retry or quota b
 | Preview / device evidence | No fresh exact-head READY preview established in this run; authenticated desktop and Android acceptance not supplied. |
 | Production status | Not released; both PRs remain draft/open/unmerged. |
 | Blocker / next action | Review whether #894's stacked test suite fully subsumes #893 before merging either; obtain independent review and a fresh matching preview, then authenticated desktop/Android acceptance. Preserve review-only/dry-run boundaries. |
+
+
+
+## Append-only Core Intelligence assignment — CI15-00019: cancellable browser speech lifecycle
+
+| Field | Evidence |
+|---|---|
+| Stable ID | `CI15-00019` |
+| Programme/category | Core Intelligence / native browser voice playback reliability |
+| Owner | Aahana engineering — Core Intelligence |
+| Priority | P1 capability reliability and cancellation correctness |
+| Source / requirement | Founder requirement [issue #418 — LANG-02](https://github.com/abhishekpsalimath-hue/Aahana.ai/issues/418) requires browser support, voice enumeration, cancellation, interruption and readable fallback states. Existing `src/lib/chat/browser-speech-playback.mjs` lacked an AbortSignal cancellation contract and adjacent tests did not cover abort-before-start, abort-during-playback or synchronous error events emitted by `speechSynthesis.cancel()`. Existing Core PRs #874–#876 and #889 have disjoint paths and do not own browser speech playback. |
+| Measurable acceptance criteria | (1) A pre-aborted signal never calls `speechSynthesis.speak`. (2) Aborting active playback calls native cancel exactly once and resolves once with a stable cancelled result. (3) Synchronous or late end/error events cannot overwrite cancellation. (4) If native cancel throws after a synchronous callback, return a stable cancel-failed result. (5) Interrupted playback returns an unsuccessful interrupted outcome. (6) Voice enumeration and utterance construction failures return structured unavailable outcomes. (7) Observer callback exceptions do not escape browser event handlers. (8) Deterministic regression tests and exact-head CI/build pass. (9) No paid speech provider, credentials, external action, database or production change is introduced. (10) Independent review and authenticated desktop/Android acceptance remain separate release gates. |
+| Dependencies | Existing native browser SpeechSynthesis API and LANG-02 requirement; no paid provider dependency. |
+| Conflict key | `src/lib/chat/browser-speech-playback.mjs + src/lib/chat/browser-speech-playback.test.mjs` |
+| Status | Implemented in draft PR #899; exact-head interactive experience lab workflow SUCCESS and matching Vercel preview READY verified. Independent review and authenticated desktop/Android acceptance remain outstanding; not released. |
+| Branch / PR / commit | `core/browser-speech-cancellation-20261230` / [PR #899](https://github.com/abhishekpsalimath-hue/Aahana.ai/pull/899) / exact head `07d962d615daf94373b45ddb5853f7692f829b38`. |
+| Exact-head CI/build | GitHub Actions workflow [52783847280](https://github.com/abhishekpsalimath-hue/Aahana.ai/actions/runs/52783847280) completed SUCCESS on exact head `07d962d615daf94373b45ddb5853f7692f829b38`. |
+| Preview evidence | Vercel deployment `dpl_Eh8yo5c1aCuFcgqFt74Kog8XCxBJ` is READY; Git metadata SHA exactly matches `07d962d615daf94373b45ddb5853f7692f829b38`. Preview: https://aahana-oflkn5mav-abhishekpsalimath-8291s-projects.vercel.app. |
+| Browser/device evidence | Independent authenticated desktop and Android acceptance not supplied. |
+| Production status | Not released; PR #899 remains draft/open/unmerged. |
+| Blocker / next action | Obtain independent review and authenticated desktop/Android speech start/stop/restart, unsupported-browser, interruption and late-event acceptance. Preserve native browser-only playback; no paid provider activation or production promotion. |
+
+
+## Canonical allocation reconciliation — 2 Jan 2027
+
+After adding CI15-00019 and deduplicating explicit Stable ID record rows, the current grounded successor assignment count is **38 / 15,000**: Student Mode **3**, Core Intelligence **13**, Aahana Flow **6**, Aahana Shield **9**, P1 UI & Universe Design **4**, and other Experience & Visual Engineering **3**. **14,962** allocations remain ungrounded/uninstantiated. This is assignment accounting only; it does not imply that all 38 records are implemented, exact-head CI-tested, preview-verified, authenticated device-accepted or production-released. Earlier aggregate checkpoints are retained as history and superseded by this reconciliation.
