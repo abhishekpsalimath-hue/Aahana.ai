@@ -2,6 +2,8 @@
 
 import { useCallback, useEffect, useState } from "react";
 import styles from "./agent.module.css";
+import BiiCompanion from "@/components/bii/bii-companion";
+import { resolveAgentBiiPresentation } from "./agent-bii-state.mjs";
 
 const WORKSTREAMS = [
   ["core-assistant", "Core Assistant"],
@@ -126,6 +128,7 @@ export default function AgentWorkspace() {
   }
 
   const pendingReviews = records.filter((record) => record.task?.state === "awaiting-owner-review");
+  const biiPresentation = resolveAgentBiiPresentation(records, { busy, serviceUnavailable });
 
   return (
     <main className={styles.page}>
@@ -135,6 +138,14 @@ export default function AgentWorkspace() {
           <div className={styles.eyebrow}>AAHANA · AUTONOMOUS WORKSPACE</div>
           <h1>Agent tasks, with you in control.</h1>
           <p>Queue bounded work, inspect its progress and review proposed changes before anything is approved.</p>
+          <div className={styles.biiCompanion}>
+            <BiiCompanion
+              compact
+              state={biiPresentation.state}
+              label={biiPresentation.label}
+              onActivate={loadTasks}
+            />
+          </div>
         </header>
 
         <section className={styles.summary} aria-label="Task queue summary">
