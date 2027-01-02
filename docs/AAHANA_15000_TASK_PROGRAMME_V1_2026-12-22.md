@@ -2364,3 +2364,25 @@ All four PRs remain open/draft/unmerged. No protected Student Mode layout, navig
 - The 15,000 target remains ChatGPT's engineering execution target; Aahana's own operating target remains 150 tasks/day. No autonomous queue changes.
 - No Student, Shield or Experience-owned source paths changed. No paid provider calls/spend, production schema/RLS/Auth/grants/data/credential/billing changes, external Flow execution, production promotion or deployment quota bypass occurred.
 - Next: obtain independent review and authenticated streaming/Flow acceptance; verify a matching preview if quota permits. Keep both PRs draft and do not activate Flow.
+
+
+## Exact-SHA preview verification — Core/Flow — 2 Jan 2027, 20:13 IST
+
+### Core stream integration — existing CI15-00016 / CI15-00017, PR #915
+- Re-fetched PR #915: open/draft/mergeable; exact head `dab6106b39f17c9ec0a60f21ab385d22c2a5f819`; base `feat/core-tool-call-delta-adapter-20261225`; three changed files.
+- Exact-head pull_request workflow [53299198906](https://github.com/abhishekpsalimath-hue/Aahana.ai/actions/runs/53299198906) is terminal SUCCESS on that SHA.
+- Read-only Vercel deployment lookup confirms preview deployment `dpl_5iQDZRecnEESX6ZUpTwjjVkeoeq3` is READY and its Git source SHA exactly matches `dab6106b39f17c9ec0a60f21ab385d22c2a5f819`. Preview alias: https://aahana-ai-git-core-tool-fe54df-abhishekpsalimath-8291s-projects.vercel.app.
+- No independent review submissions or inline review threads were returned. Authenticated desktop/Android streaming acceptance remains outstanding. READY preview is not browser/device acceptance or production release.
+
+### Flow contract — existing FL15-00002, PR #907
+- Re-fetched PR #907: open/draft/mergeable; exact head `069d9e93d90062edecf83329f891f0f2725c80f4`; base `main`.
+- Exact-head pull_request workflow [53299101508](https://github.com/abhishekpsalimath-hue/Aahana.ai/actions/runs/53299101508) is terminal SUCCESS on that SHA.
+- Read-only Vercel deployment lookup confirms preview deployment `dpl_EV2Hx3Fu8YbjKSPeNk8xDUyXTL8b` is READY and its Git source SHA exactly matches `069d9e93d90062edecf83329f891f0f2725c80f4`. Preview alias: https://aahana-ai-git-flow-inte-544a2c-abhishekpsalimath-8291s-projects.vercel.app.
+- No independent review submissions or inline review threads were returned. Flow remains dry-run/review-only; no connector consent, schedule registration, external action or production activation occurred.
+
+### Reconciliation and controls
+- Fresh commit comparison of #875 head `02c0e1ab2e7465d67a9ed9b03030a197c5d39ecf` to #876 head `cf995d6477d48e4011ae08e4b8860b93a839cea4` remains diverged: 14 ahead / 8 behind; merge base `d68b07a978d9dc6db17c8bb2c762210a594819f5`. Overlap remains in stream workflow, assembly, adapter and adapter tests; #876 also adds stream-session implementation/tests. Preserve both branches; no merge/rebase/force-push.
+- No new Stable ID. Latest explicit assignment reconciliation remains 39 unique grounded records; 14,961 allocations remain uninstantiated. Workflow runs and previews do not create assignments.
+- No Student, Shield or Experience-owned source paths changed. No paid provider calls/spend, production schema/RLS/Auth/grants/data/credential/billing changes, external Flow execution, production promotion or deployment quota bypass.
+- Next: obtain independent review and authenticated desktop/Android acceptance for #915 and #907; keep both PRs draft and Flow dry-run/review-only.
+- Founder accounting distinction unchanged: 15,000 is ChatGPT's engineering execution target; Aahana's operating target is 150 tasks/day. No autonomous task queue change.
