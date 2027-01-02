@@ -106,3 +106,21 @@ test("rejects accessor-backed nested delta fields without invoking getters", () 
   assert.equal(result.code, "malformed_provider_event");
   assert.equal(invoked, false);
 });
+
+
+test("rejects multiple choices when both contain tool calls before forwarding either", () => {
+  const accumulator = createToolCallAccumulator();
+  const result = pushToolCallPayload(accumulator, {
+    choices: [
+      { index: 0, delta: { tool_calls: [
+        { index: 0, id: "call_first", type: "function", function: { name: "first", arguments: "{}" } },
+      ] } },
+      { index: 1, delta: { tool_calls: [
+        { index: 0, id: "call_second", type: "function", function: { name: "second", arguments: "{}" } },
+      ] } },
+    ],
+  });
+
+  assert.deepEqual(result, { ok: false, code: "unexpected_choice_count", pending: 0 });
+  assert.deepEqual(accumulator.finish(), { ok: true, calls: [] });
+});
