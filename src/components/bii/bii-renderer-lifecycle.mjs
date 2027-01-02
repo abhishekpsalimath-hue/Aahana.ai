@@ -42,3 +42,27 @@ export function handleBiiRendererContextLoss({
   try { disposeResources(); } catch { /* Best-effort GPU teardown. */ }
   try { markFailed(); } catch { /* UI notification must not escape the context-loss handler. */ }
 }
+
+/**
+ * The context-loss contract is deliberately fallback-only for the current mount.
+ * A fresh mount may create a new renderer; this handler never revives a lost one.
+ */
+export function createBiiContextLossHandler({
+  isDisposed = () => false,
+  isContextLost = () => false,
+  markContextLost = () => {},
+  stopLoop = () => {},
+  clearDraw = () => {},
+  disposeResources = () => {},
+  markFailed = () => {},
+  cleanup = () => {},
+} = {}) {
+  return (event) => {
+    try { event?.preventDefault?.(); } catch { /* Keep the renderer failure boundary closed. */ }
+    if (isDisposed() || isContextLost()) return false;
+    markContextLost();
+    handleBiiRendererContextLoss({ stopLoop, clearDraw, disposeResources, markFailed });
+    try { cleanup(); } catch { /* Teardown is best-effort after the static fallback is selected. */ }
+    return true;
+  };
+}

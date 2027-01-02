@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { canAnimateBiiRenderer, handleBiiRendererContextLoss } from "./bii-renderer-lifecycle.mjs";
+import { canAnimateBiiRenderer, failBiiRenderer, handleBiiRendererContextLoss } from "./bii-renderer-lifecycle.mjs";
 import { createBiiRendererCleanup } from "./bii-renderer-cleanup.mjs";
 import { readFileSync } from "node:fs";
 
@@ -57,9 +57,9 @@ test("3D renderer limits redraw cadence and keeps SVG fallback on context loss",
   assert.match(lifecycle, /BII_RENDER_FPS = 30/);
   assert.match(lifecycle, /BII_RENDER_FRAME_INTERVAL_MS = 1000 \/ BII_RENDER_FPS/);
   assert.match(artwork, /lost context intentionally falls back to the static SVG/);
-  assert.match(artwork, /handleBiiRendererContextLoss\(\{/);
+  assert.match(artwork, /createBiiContextLossHandler\(\{/);
   assert.match(artwork, /markFailed: \(\) => setWebglFailed\(true\)/);
-  assert.match(lifecycle, /export function handleBiiRendererContextLoss/);
+  assert.match(lifecycle, /export function createBiiContextLossHandler/);
 });
 
 
@@ -156,14 +156,14 @@ test("all plush fur patches reuse one shared fibre geometry", () => {
   assert.equal(artwork.split("new THREE.SphereGeometry(0.012, 7, 5)").length - 1, 1);
 });;
 
-test("mounted WebGL context loss tears down observers and cannot restart on visibility changes", () => {
+test("context-loss handler is wired to release observers and cannot restart on visibility changes", () => {
   assert.ok(artwork.includes("let cleanupRenderer = null"));
   const lostHandlerStart = artwork.indexOf("const handleContextLost =");
   const resizeStart = artwork.indexOf("const resize =");
   assert.ok(lostHandlerStart >= 0 && resizeStart > lostHandlerStart);
   const lostHandler = artwork.slice(lostHandlerStart, resizeStart);
-  assert.ok(lostHandler.includes("handleBiiRendererContextLoss"));
-  assert.ok(lostHandler.includes("cleanupRenderer?.();"));
+  assert.ok(lostHandler.includes("createBiiContextLossHandler"));
+  assert.ok(lostHandler.includes("cleanup: () => cleanupRenderer?.(),"));
   assert.ok(artwork.includes("cleanupRenderer = createBiiRendererCleanup({"));
   assert.ok(artwork.includes("resizeObserver,"));
   assert.ok(artwork.includes("intersectionObserver,"));
@@ -217,4 +217,39 @@ test("Bii unmount during an active animation frame cancels RAF and clears the dr
   assert.equal(canAnimateBiiRenderer({ disposed: true }), false);
   assert.equal(canAnimateBiiRenderer({ contextLost: true }), false);
   assert.equal(canAnimateBiiRenderer({}), true);
+});
+
+
+test("renderer failure isolates every cleanup step and still activates the SVG fallback", () => {
+  const calls = [];
+  const drawRef = {
+    set current(value) {
+      calls.push(value === null ? "clear" : "set");
+      if (value === null) throw new Error("draw reference cleanup failed");
+    },
+  };
+
+  assert.doesNotThrow(() => failBiiRenderer({
+    stopLoop: () => { calls.push("stop"); throw new Error("RAF cancellation failed"); },
+    drawRef,
+    disposeResources: () => { calls.push("dispose"); throw new Error("GPU disposal failed"); },
+    markFailed: () => calls.push("fallback"),
+  }));
+
+  assert.deepEqual(calls, ["stop", "clear", "dispose", "fallback"]);
+});
+
+test("renderer failure notification errors cannot escape or undo completed cleanup", () => {
+  const calls = [];
+  const drawRef = { current: () => {} };
+
+  assert.doesNotThrow(() => failBiiRenderer({
+    stopLoop: () => calls.push("stop"),
+    drawRef,
+    disposeResources: () => calls.push("dispose"),
+    markFailed: () => { calls.push("fallback"); throw new Error("state notification failed"); },
+  }));
+
+  assert.deepEqual(calls, ["stop", "dispose", "fallback"]);
+  assert.equal(drawRef.current, null);
 });

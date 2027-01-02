@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import * as THREE from "three";
 import styles from "./bii-companion.module.css";
-import { canAnimateBiiRenderer, failBiiRenderer, handleBiiRendererContextLoss, shouldRenderBiiFrame } from "./bii-renderer-lifecycle.mjs";
+import { canAnimateBiiRenderer, createBiiContextLossHandler, failBiiRenderer, shouldRenderBiiFrame } from "./bii-renderer-lifecycle.mjs";
 import { createBiiRendererCleanup, createBiiWebGLResourceDisposer, disposeBiiSceneResources } from "./bii-renderer-cleanup.mjs";
 import { getBiiExpressionPose, getBiiMotionFrame } from "./bii-motion.mjs";
 
@@ -426,19 +426,17 @@ export default function BiiThreeDArtwork({ state = "idle", expression = null, fa
     };
     // A lost context intentionally falls back to the static SVG for this mount.
     // A fresh mount creates a new renderer; restoration never revives a disposed context.
-    const handleContextLost = (event) => {
-      event.preventDefault();
-      if (contextLost || disposed) return;
-      contextLost = true;
-      handleBiiRendererContextLoss({
-        stopLoop,
-        clearDraw: () => { lastFrameAt = null; drawRef.current = null; },
-        disposeResources,
-        markFailed: () => setWebglFailed(true),
-      });
+    const handleContextLost = createBiiContextLossHandler({
+      isDisposed: () => disposed,
+      isContextLost: () => contextLost,
+      markContextLost: () => { contextLost = true; },
+      stopLoop,
+      clearDraw: () => { lastFrameAt = null; drawRef.current = null; },
+      disposeResources,
+      markFailed: () => setWebglFailed(true),
       // Context loss ends this mount's WebGL lifecycle; release observers and listeners too.
-      cleanupRenderer?.();
-    };
+      cleanup: () => cleanupRenderer?.(),
+    });
     renderer.domElement.addEventListener("webglcontextlost", handleContextLost, false);
     const resize = () => {
       if (contextLost || disposed) return;
