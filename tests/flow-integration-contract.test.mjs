@@ -131,3 +131,19 @@ test("forged snapshots and unsupported transitions are denied", () => {
     tenantId: "tenant-a", requiredScope: "email.read",
   }).allowed, false);
 });
+
+test("scope validation never invokes proxy get traps for length or indexed entries", () => {
+  let getCount = 0;
+  const scopes = new Proxy(["email.read", "email.draft"], {
+    get(target, key, receiver) {
+      getCount += 1;
+      throw new Error(`unexpected scope property read: ${String(key)}`);
+    },
+  });
+
+  const result = validateIntegrationGrant(validGrant({ scopes }));
+
+  assert.equal(result.valid, true);
+  assert.deepEqual(result.connection.scopes, ["email.read", "email.draft"]);
+  assert.equal(getCount, 0);
+});
