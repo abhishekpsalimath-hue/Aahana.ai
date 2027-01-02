@@ -218,3 +218,13 @@ test("Bii unmount during an active animation frame cancels RAF and clears the dr
   assert.equal(canAnimateBiiRenderer({ contextLost: true }), false);
   assert.equal(canAnimateBiiRenderer({}), true);
 });
+
+test("left and right wing rims reuse edge geometry and one lilac rim material", () => {
+  assert.match(artwork, /const foreWingEdges = new THREE\\.EdgesGeometry\\(foreWingGeometry, 24\\)/);
+  assert.match(artwork, /const rearWingEdges = new THREE\\.EdgesGeometry\\(rearWingGeometry, 24\\)/);
+  assert.match(artwork, /const wingRimMaterial = new THREE\\.LineBasicMaterial\\(\\{ color: 0xe9d5ff/);
+  assert.match(artwork, /const wingEdgeGeometries = \\[foreWingEdges, rearWingEdges\\]/);
+  assert.match(artwork, /new THREE\\.Mesh\\(wingEdgeGeometries\\[index\\], wingRimMaterial\\)/);
+  assert.equal(artwork.split("new THREE.EdgesGeometry(").length - 1, 2);
+  assert.equal(artwork.split("new THREE.LineBasicMaterial({ color: 0xe9d5ff").length - 1, 1);
+});
