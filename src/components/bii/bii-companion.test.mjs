@@ -57,9 +57,9 @@ test("3D renderer limits redraw cadence and keeps SVG fallback on context loss",
   assert.match(lifecycle, /BII_RENDER_FPS = 30/);
   assert.match(lifecycle, /BII_RENDER_FRAME_INTERVAL_MS = 1000 \/ BII_RENDER_FPS/);
   assert.match(artwork, /lost context intentionally falls back to the static SVG/);
-  assert.match(artwork, /handleBiiRendererContextLoss\(\{/);
+  assert.match(artwork, /createBiiContextLossHandler\(\{/);
   assert.match(artwork, /markFailed: \(\) => setWebglFailed\(true\)/);
-  assert.match(lifecycle, /export function handleBiiRendererContextLoss/);
+  assert.match(lifecycle, /export function createBiiContextLossHandler/);
 });
 
 
@@ -162,7 +162,7 @@ test("mounted WebGL context loss tears down observers and cannot restart on visi
   const resizeStart = artwork.indexOf("const resize =");
   assert.ok(lostHandlerStart >= 0 && resizeStart > lostHandlerStart);
   const lostHandler = artwork.slice(lostHandlerStart, resizeStart);
-  assert.ok(lostHandler.includes("handleBiiRendererContextLoss"));
+  assert.ok(lostHandler.includes("createBiiContextLossHandler"));
   assert.ok(lostHandler.includes("cleanupRenderer?.();"));
   assert.ok(artwork.includes("cleanupRenderer = createBiiRendererCleanup({"));
   assert.ok(artwork.includes("resizeObserver,"));
