@@ -2233,3 +2233,27 @@ After adding CI15-00019 and deduplicating explicit Stable ID record rows, the cu
 ## Canonical allocation reconciliation — 2 Jan 2027, Core/Flow run 11
 
 The canonical ledger was fetched from the controlling branch and explicit `Stable ID` fields were counted (not prose mentions, PR count, namespace ranges or workflow runs). Before this append there were 38 explicit unique records: Student 3, Core 13, Flow 6, Shield 9, P1 Universe 4 and other Experience 3. CI15-00020 adds one distinct Core Intelligence assignment grounded in PR #836 and its disjoint parser/test conflict key. Current total: **39 / 15,000**; Core 14, Student 3, Flow 6, Shield 9, P1 Universe 4, other Experience 3. **14,961** allocations remain uninstantiated. This accounting does not imply production release or authenticated acceptance.
+
+
+## Append-only Core Intelligence assignment — CI15-00021: research freshness and topic-routing regression coverage
+
+| Field | Evidence |
+|---|---|
+| Stable ID | `CI15-00021` |
+| Programme/category | Core Intelligence / research intent routing correctness |
+| Owner | Aahana engineering — Core Intelligence |
+| Priority | P1 capability reliability and research routing |
+| Source / requirement | Founder requirement in [issue #10](https://github.com/abhishekpsalimath-hue/Aahana.ai/issues/10) requires current-source research with reliable routing and citations. The existing `src/lib/chat/research-intent.mjs` had no adjacent regression test file on the canonical `main` branch. PR #897 adds the missing deterministic test suite without changing runtime routing or invoking providers. |
+| Measurable acceptance criteria | (1) English freshness requests including today/latest/current/week/month/date/release-note signals return `shouldSearchWeb=true`. (2) Representative Kannada, Hindi, Tamil, Telugu, Bengali, Japanese and Korean freshness prompts return true. (3) Timeless prompts return false. (4) Image-bearing prompts suppress web research. (5) Empty/null/whitespace prompts return false. (6) News prompts classify as `news`; timeless/research-method prompts classify as `general`. (7) `node --test src/lib/chat/research-intent.test.mjs` and exact-head CI/build pass. (8) No provider call, credential, external side effect, persistence/auth/data change or production promotion is introduced. (9) Independent review and authenticated desktop/Android acceptance remain separate release gates. |
+| Dependencies | Existing `src/lib/chat/research-intent.mjs` and founder requirement issue #10; no provider dependency. |
+| Conflict key | `src/lib/chat/research-intent.mjs + src/lib/chat/research-intent.test.mjs` |
+| Status | Implemented in draft PR #897; exact-head Aahana interactive experience lab workflow SUCCESS. Independent review and authenticated desktop/Android acceptance remain outstanding; not released. |
+| Branch / PR / commit | `core/research-intent-contract-tests-20261230` / [PR #897](https://github.com/abhishekpsalimath-hue/Aahana.ai/pull/897) / exact head `c00297d0643558a9cf9efd7c91c07492eb15d306`. |
+| Exact-head CI/build | GitHub Actions workflow [52705454515](https://github.com/abhishekpsalimath-hue/Aahana.ai/actions/runs/52705454515) completed SUCCESS on exact head `c00297d0643558a9cf9efd7c91c07492eb15d306`. |
+| Preview / device evidence | No matching exact-head READY preview or authenticated desktop/Android acceptance is established. |
+| Production status | Not released; PR #897 remains draft/open/unmerged. |
+| Blocker / next action | Obtain independent review and authenticated desktop/Android research-routing acceptance. Preserve routing-only test scope; no provider activation or production promotion. |
+
+## Canonical allocation reconciliation — 2 Jan 2027, Core/Flow continuation
+
+The preceding canonical reconciliation records 39 unique grounded assignments: Student 3, Core 14, Flow 6, Shield 9, P1 Universe 4 and other Experience 3. CI15-00021 adds one distinct Core Intelligence assignment grounded in issue #10, the previously untested research-intent routing module, PR #897, measurable language/freshness/topic acceptance criteria and the disjoint research-intent source/test conflict key. Current total: **40 / 15,000**; Student 3, Core 15, Flow 6, Shield 9, P1 Universe 4, other Experience 3. **14,960** allocations remain uninstantiated. Assignment accounting does not imply that every record is implemented, exact-head tested, preview-verified, authenticated device-accepted or production-released.
