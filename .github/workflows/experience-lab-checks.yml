@@ -30,6 +30,7 @@ on:
       - "src/app/api/videos/**"
       - "src/app/assistant-workspace.jsx"
       - "src/app/astronaut-companion.jsx"
+      - "src/components/bii/**"
       - "src/lib/ui/**"
       - "src/components/universe-scene.jsx"
       - "src/components/aahana-universe-environment.jsx"
@@ -57,6 +58,7 @@ on:
       - feat/creative-director-multimodel-foundation
       - release/assistance-creative-mainline
       - integration/creative-continuity-mainline
+      - feat/bii-clean-mainline-integration-20261224
     paths:
       - "src/app/experience-lab/**"
       - "src/app/api/build/**"
@@ -64,6 +66,7 @@ on:
       - "src/app/api/images/**"
       - "src/app/api/videos/**"
       - "src/app/assistant-workspace.jsx"
+      - "src/components/bii/**"
       - "src/components/universe-scene.jsx"
       - "src/lib/build/**"
       - "src/lib/creative/**"
