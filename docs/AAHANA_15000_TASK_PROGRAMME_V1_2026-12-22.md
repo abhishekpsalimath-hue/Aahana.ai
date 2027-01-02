@@ -2233,3 +2233,29 @@ After adding CI15-00019 and deduplicating explicit Stable ID record rows, the cu
 ## Canonical allocation reconciliation — 2 Jan 2027, Core/Flow run 11
 
 The canonical ledger was fetched from the controlling branch and explicit `Stable ID` fields were counted (not prose mentions, PR count, namespace ranges or workflow runs). Before this append there were 38 explicit unique records: Student 3, Core 13, Flow 6, Shield 9, P1 Universe 4 and other Experience 3. CI15-00020 adds one distinct Core Intelligence assignment grounded in PR #836 and its disjoint parser/test conflict key. Current total: **39 / 15,000**; Core 14, Student 3, Flow 6, Shield 9, P1 Universe 4, other Experience 3. **14,961** allocations remain uninstantiated. This accounting does not imply production release or authenticated acceptance.
+
+
+## Student Mode controller reconciliation — 2 Jan 2027, 12:24 IST
+
+### Canonical assignment count
+- Re-fetched the controlling branch `programme/15000-task-successor-v1-20261222`; pre-update blob SHA: `21adfcf3665ddc0143481e453746c31d5b6993fc`.
+- Counted only explicit `Stable ID` table rows: **39 records / 39 unique IDs / 0 duplicate IDs**.
+- Reconciled allocation by the explicit `Programme/category` fields: Student Mode **3**, Core Intelligence **14**, Aahana Flow **6**, Aahana Shield **9**, P1 UI & Universe Design **4**, other Experience & Visual Engineering **3**. Total **39 / 15,000**; **14,961** remain uninstantiated.
+- This supersedes the 2 Jan controller comment that said 34 records / 14,966 uninstantiated. The latest ledger also contains the subsequent CI15-00020 record and its 39-record reconciliation. No new assignment is created by this controller checkpoint.
+
+### Student Mode — exact-head evidence correction
+- **SM15-00001 / PR #735:** current head confirmed in PR discussion as `ba9d1fdc35a15eb106f1e055a3137f3721f2907e`. Exact-head GitHub `pull_request` workflow lookup returns no runs. However, Vercel deployment `dpl_9o66YpmU2ANphfuSWhU2ReTQy2tg` is explicitly recorded READY for this exact SHA, with 817 tests passing and Next.js production build/static generation successful. This is exact-head preview/build/test evidence, not GitHub Actions CI evidence or authenticated learner acceptance. Commit `4f82e869abba2ee7d44cf5dc3c25b717a70cc810` is a later follow-up commit in the PR discussion but is not the current PR head and is not used as the current validation reference.
+- **SM15-00002 / PR #807:** exact head `9637c51599cdf776a3191339cad6b5695688f784`; workflow `51267587865` completed SUCCESS. The PR discussion reports a Vercel deployment rate-limit failure; no exact-head READY preview is evidenced.
+- **SM15-00003 / PR #843:** exact head `69f932d8af94b6985c397da5c48351ff44c5e078`; six exact-head workflows `51593478428`, `51593478444`, `51593478417`, `51593041911`, `51593042066`, `51593041878` completed SUCCESS. The READY preview `dpl_C45a1fPN1ezeuB4Gh6eqbtc99qDH` is for older head `08a9f8bc15c717f0a10e5d59ae0eba0168601adb`; no current-head READY preview is evidenced. Route-auth source inspection is not authenticated device acceptance.
+- **PR #849:** remains open/draft and duplicate/overlapping with canonical #843; three successful exact-head workflows do not justify a second assignment. Duplicate-scope comment `8251108547` remains without a recorded contributor response.
+
+### Student Mode stage accounting
+- Grounded assignments: **3**; implemented in open draft PRs: **3**.
+- Exact-head GitHub pull_request CI: **2 passed** (#807, #843), **1 absent** (#735).
+- Exact-head READY preview: **1** (#735); #807 and #843 have no matching READY preview evidenced.
+- Exact-head test/build evidence for #735: **817 passed / 0 failed** and production build generated 32/32 static pages, via the matching READY Vercel deployment.
+- Independent review submissions: **0**; inline review threads: **0**.
+- Authenticated desktop acceptance: **0 evidenced**; Android acceptance: **0 evidenced**; production-live: **0 evidenced**.
+
+### Controls
+All four PRs remain open/draft/unmerged. No protected Student Mode layout, navigation, prompts, routes, learning structure or data boundaries were changed. No merge, production promotion, deployment retry/quota bypass, production mutation, provider spend or external execution occurred.
