@@ -2207,3 +2207,29 @@ No PR was merged or closed; no production promotion, deployment retry or quota b
 ## Canonical allocation reconciliation — 2 Jan 2027
 
 After adding CI15-00019 and deduplicating explicit Stable ID record rows, the current grounded successor assignment count is **38 / 15,000**: Student Mode **3**, Core Intelligence **13**, Aahana Flow **6**, Aahana Shield **9**, P1 UI & Universe Design **4**, and other Experience & Visual Engineering **3**. **14,962** allocations remain ungrounded/uninstantiated. This is assignment accounting only; it does not imply that all 38 records are implemented, exact-head CI-tested, preview-verified, authenticated device-accepted or production-released. Earlier aggregate checkpoints are retained as history and superseded by this reconciliation.
+
+
+
+## Append-only Core Intelligence assignment — CI15-00020: propagate SSE delta consumer failures
+
+| Field | Evidence |
+|---|---|
+| Stable ID | `CI15-00020` |
+| Programme/category | Core Intelligence / server-sent-event stream delivery and failure propagation |
+| Owner | Aahana engineering — Core Intelligence |
+| Priority | P1 stream reliability |
+| Source / requirement | Existing PR #836 demonstrates that downstream `onDelta` consumer exceptions were previously swallowed by the malformed-provider-frame JSON parsing boundary. The consumer/controller failure must propagate to the stream handler, while malformed provider metadata frames remain safely ignored. This distinct source/test gap is not recorded in the preceding canonical assignment set. |
+| Measurable acceptance criteria | (1) A throwing downstream `onDelta` callback rejects/propagates the original consumer error to the caller. (2) Malformed provider metadata/JSON frames remain isolated and do not masquerade as consumer failures. (3) Regression tests cover callback error propagation, final unterminated frames, LF, CRLF, lone-CR delimiters and CRLF split across network chunks. (4) Focused parser tests and full application test/build gate pass on the exact current head. (5) No provider call, persistence/auth/data change, external side effect or production promotion is introduced. (6) Independent review and authenticated streaming acceptance remain separate release gates. |
+| Dependencies | Existing SSE parser and stream handler; no dependency on Student, Shield or Experience source paths. |
+| Conflict key | `src/lib/chat/sse-content-parser.mjs + src/lib/chat/sse-content-parser.test.mjs` |
+| Status | Implemented in draft PR #836; exact-head interactive experience lab workflow SUCCESS. Independent review and authenticated streaming acceptance remain outstanding; not released. |
+| Branch / PR / commit | [PR #836](https://github.com/abhishekpsalimath-hue/Aahana.ai/pull/836) / exact head `22e62b1803450dfadd0bb9c9554008995443c76c`. |
+| Exact-head CI/build | GitHub Actions workflow [51399541309](https://github.com/abhishekpsalimath-hue/Aahana.ai/actions/runs/51399541309) completed SUCCESS on exact head `22e62b1803450dfadd0bb9c9554008995443c76c`. |
+| Preview / device evidence | No matching exact-head READY preview or authenticated desktop/Android streaming acceptance is established by this run. |
+| Production status | Not released; PR #836 remains draft/open/unmerged. |
+| Blocker / next action | Obtain independent review, matching preview if quota permits, and authenticated streaming acceptance for consumer failure propagation and chunk-boundary cases. |
+
+
+## Canonical allocation reconciliation — 2 Jan 2027, Core/Flow run 11
+
+The canonical ledger was fetched from the controlling branch and explicit `Stable ID` fields were counted (not prose mentions, PR count, namespace ranges or workflow runs). Before this append there were 38 explicit unique records: Student 3, Core 13, Flow 6, Shield 9, P1 Universe 4 and other Experience 3. CI15-00020 adds one distinct Core Intelligence assignment grounded in PR #836 and its disjoint parser/test conflict key. Current total: **39 / 15,000**; Core 14, Student 3, Flow 6, Shield 9, P1 Universe 4, other Experience 3. **14,961** allocations remain uninstantiated. This accounting does not imply production release or authenticated acceptance.
