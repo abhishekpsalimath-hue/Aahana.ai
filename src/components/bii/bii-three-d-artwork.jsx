@@ -233,6 +233,12 @@ export default function BiiThreeDArtwork({ state = "idle", expression = null, fa
       geometry.translate(0, 0, -0.006); return geometry;
     };
     const foreWingGeometry = createWingGeometry(0.49, 0.72, 0.04), rearWingGeometry = createWingGeometry(0.38, 0.58, -0.02);
+    // Left/right wings share the same immutable edge topology and rim material.
+    // Their individual pivots and mirrored transforms retain independent animation.
+    const foreWingEdges = new THREE.EdgesGeometry(foreWingGeometry, 24);
+    const rearWingEdges = new THREE.EdgesGeometry(rearWingGeometry, 24);
+    const wingRimMaterial = new THREE.LineBasicMaterial({ color: 0xe9d5ff, transparent: true, opacity: 0.26 });
+    const wingEdgeGeometries = [foreWingEdges, rearWingEdges];
     const wings = [];
     for (const side of [-1, 1]) {
       const root = new THREE.Group(); root.position.set(side * 0.36, -0.02, -0.22); bee.add(root);
@@ -241,7 +247,7 @@ export default function BiiThreeDArtwork({ state = "idle", expression = null, fa
       for (const [index, geometry] of [foreWingGeometry, rearWingGeometry].entries()) {
         const pivot = new THREE.Group(); pivot.position.set(side * (index ? 0.10 : 0.02), index ? -0.12 : 0.03, index ? -0.015 : 0.025); root.add(pivot);
         const wing = new THREE.Mesh(geometry, wingMaterial); wing.position.x = side * 0.05; wing.rotation.z = side * (index ? -0.34 : -0.16); wing.castShadow = true; pivot.add(wing);
-        const wingRim = new THREE.Mesh(new THREE.EdgesGeometry(geometry, 24), new THREE.LineBasicMaterial({ color: 0xe9d5ff, transparent: true, opacity: 0.26 }));
+        const wingRim = new THREE.Mesh(wingEdgeGeometries[index], wingRimMaterial);
         wingRim.position.copy(wing.position); wingRim.rotation.copy(wing.rotation); pivot.add(wingRim);
         const veinZ = 0.052;
         tube(pivot, [[side * 0.04, 0.01, veinZ], [side * 0.12, 0.31, veinZ], [side * 0.09, 0.67, veinZ]], veinMaterial, 0.007);
