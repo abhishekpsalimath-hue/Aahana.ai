@@ -2259,3 +2259,13 @@ The canonical ledger was fetched from the controlling branch and explicit `Stabl
 
 ### Controls
 All four PRs remain open/draft/unmerged. No protected Student Mode layout, navigation, prompts, routes, learning structure or data boundaries were changed. No merge, production promotion, deployment retry/quota bypass, production mutation, provider spend or external execution occurred.
+
+
+## Core Intelligence run note — CI15-00016 regression strengthening, 2 Jan 2027 16:13 IST
+
+- Existing assignment only: `CI15-00016`; no new Stable ID and no additional count. Conflict key remains `src/lib/chat/tool-call-delta-adapter.mjs + src/lib/chat/tool-call-delta-adapter.test.mjs`.
+- Strengthened the PR #875 regression suite with a second-choice fixture where both choice 0 and choice 1 contain tool-call fragments; the adapter must reject the event before forwarding either call and leave the accumulator empty.
+- Exact source commit: `02c0e1ab2e7465d67a9ed9b03030a197c5d39ecf` on `feat/core-tool-call-delta-adapter-20261225`; PR #875 head was verified to match this SHA.
+- Exact-head GitHub Actions: PR workflow `53286358277` and push workflow `53286354859` were both observed **IN_PROGRESS** at this checkpoint. Dependency installation completed; the test + production-build step was still running. No CI success is claimed until a terminal result is fetched for this exact SHA.
+- PR #889 remains an overlapping duplicate on the same two-file conflict key; its older exact-head workflow `52304923895` succeeded, but it is not a second assignment or a substitute for #875's new exact-head run.
+- No provider execution, tool dispatch, external action, production mutation or promotion occurred. Independent review and authenticated desktop/Android acceptance remain outstanding.
