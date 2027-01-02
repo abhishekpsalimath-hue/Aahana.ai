@@ -2277,3 +2277,34 @@ All four PRs remain open/draft/unmerged. No protected Student Mode layout, navig
 - Pull-request workflow [53286358277](https://github.com/abhishekpsalimath-hue/Aahana.ai/actions/runs/53286358277) completed **SUCCESS** on that exact head. The `verify` job completed locked dependency installation, tests and production build successfully.
 - Separate push workflow [53286354859](https://github.com/abhishekpsalimath-hue/Aahana.ai/actions/runs/53286354859) was still **IN_PROGRESS** at this check; it is not counted as a second test result or required to claim the PR workflow success.
 - The assignment remains CI15-00016; total grounded records remain **39**. The PR remains draft/open/unmerged; independent review and authenticated desktop/Android acceptance are outstanding.
+
+
+## Core/Flow exact-head checkpoint — 2 Jan 2027, 17:13 IST
+
+### Canonical accounting and ownership
+- Re-fetched this ledger from `programme/15000-task-successor-v1-20261222`; pre-update blob SHA: `13c26dd949ee464e15442d3c20c29e3a0b3f2c8f`.
+- The latest explicit Stable ID reconciliation remains **39 unique grounded records**: Student 3, Core 14, Flow 6, Shield 9, P1 Universe 4, other Experience 3. **14,961** allocations remain uninstantiated. Earlier table counts and historical checkpoints are not additive.
+- No new assignment is created by this checkpoint. The Core/Flow automation did not modify Student, Shield or Experience-owned source paths.
+- The founder's 15,000 target remains ChatGPT's engineering execution target; Aahana's operating target remains 150 tasks/day. No autonomous task queue change.
+
+### Core stream branch reconciliation
+- PR #875 current head: `02c0e1ab2e7465d67a9ed9b03030a197c5d39ecf`, branch `feat/core-tool-call-delta-adapter-20261225`, base branch `feat/core-tool-call-assembly-foundation-20261225`, base SHA `1bc048e271ff77ece442a78f29993f7174a1219d`, open/draft, mergeable.
+- PR #876 current head: `cf995d6477d48e4011ae08e4b8860b93a839cea4`, branch `feat/core-tool-call-stream-session-20261225`, base branch `feat/core-tool-call-delta-adapter-20261225`, recorded base SHA `d68b07a978d9dc6db17c8bb2c762210a594819f5`, open/draft, GitHub reports not mergeable.
+- Fresh compare of #875 head (base) to #876 head: **diverged**, #876 is 14 commits ahead and 8 behind; merge base `d68b07a978d9dc6db17c8bb2c762210a594819f5`.
+- Changed-file overlap includes `.github/workflows/core-tool-call-stream-checks.yml`, `src/lib/chat/tool-call-assembly.mjs`, `src/lib/chat/tool-call-delta-adapter.mjs`, and `src/lib/chat/tool-call-delta-adapter.test.mjs`; #876 additionally changes stream-session implementation/tests. Do not merge, rebase or force-push either branch until a controlled integration retains all suites and is tested.
+- Exact-head PR workflow #875: [53286358277](https://github.com/abhishekpsalimath-hue/Aahana.ai/actions/runs/53286358277), **SUCCESS** on `02c0e1ab2e7465d67a9ed9b03030a197c5d39ecf`.
+- Exact-head PR workflow #876: [53175321319](https://github.com/abhishekpsalimath-hue/Aahana.ai/actions/runs/53175321319), **SUCCESS** on `cf995d6477d48e4011ae08e4b8860b93a839cea4`.
+- The multi-choice event regression in #875 rejects a payload where both choices contain tool-call fragments before forwarding either; accumulator remains empty. It remains part of existing CI15-00016, not a new assignment.
+
+### Flow contract checkpoint
+- PR #907 remains open/draft and mergeable; exact head `99fd71b646182d42f785cf4a54c0310bd955f085`, base `main` at `af4c057a66b9addd6ab7d8950f42d7e656b3fc51`.
+- Exact-head workflow [52975498557](https://github.com/abhishekpsalimath-hue/Aahana.ai/actions/runs/52975498557), **SUCCESS** on that exact SHA.
+- Patch inspection confirms integration grants remain pending provider consent, credentials are not returned to clients, provider scopes are allowlisted, trigger policies require approval and bounded retries, and `externalActionsEnabled` remains false. The trigger module is declarative; it does not register schedules, subscribe to events or execute workflows.
+- PR #840 is a separate Flow UX conflict area; its latest head `c7aae21d847ecccb2dc2551afbcd706e0e0969e7` is open/draft and mergeable. Its scope is review-only UI, saved-workflow restoration, keyboard focus and local starter search. No source-path overlap with #907 was observed from the inspected patch.
+- PR #893 exact head `fd8bbc6789fa9f9e0a82aefa12ff7c9b6ee0c1f9` and #894 exact head `6c2e711d3c75acc15f06f623f3792fd7143a2812` remain open/draft. Their exact-head workflows 52361112421 and 52392027656 respectively succeeded. #894 is stacked on #893; review the combined planner tests before integration.
+- Flow remains dry-run/review-only. No connector consent, schedule registration, external action, or production activation occurred.
+
+### Release blockers and next actions
+- Core: create a non-destructive integration candidate from the common ancestry, reconcile the 14/8 divergence, retain adapter/assembly/session suites, and run exact-head full tests/build. Independent review and authenticated desktop/Android streaming acceptance remain outstanding.
+- Flow: independent review and authenticated desktop/Android acceptance remain outstanding for #840/#907/#893/#894. Keep all execution and activation paths disabled.
+- No paid provider calls/spend, production migrations/schema/RLS/Auth/grants/data changes, credential/provider/billing changes, external side effects, production promotion or deployment quota bypass occurred.
